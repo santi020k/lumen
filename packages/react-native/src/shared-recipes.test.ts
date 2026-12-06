@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   resolveLumenAlertColors,
@@ -9,26 +9,64 @@ import {
   resolveLumenSurfacePadding,
   resolveLumenSurfaceRadius
 } from './shared-recipes.js'
-import { lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { luminousTheme } from './themes/luminous.js'
+
+const opaqueHex = /^#[\dA-F]{6}$/u
 
 describe('Lumen React Native shared component recipes', () => {
-  test('maps alert and card variants to semantic colors', () => {
-    expect(resolveLumenAlertColors(lumenLightTheme.colors, 'destructive').color).toBe(
-      lumenLightTheme.colors.danger
-    )
-    expect(resolveLumenAlertColors(lumenDarkTheme.colors, 'success').color).toBe(
-      lumenDarkTheme.colors.success
-    )
-    expect(resolveLumenCardColor(lumenDarkTheme.colors, 'muted')).toBe(
-      lumenDarkTheme.colors.surfaceMuted
-    )
-    expect(resolveLumenCardColors(lumenLightTheme.colors, 'warning')).toEqual({
-      backgroundColor: `${lumenLightTheme.colors.warning}0F`,
-      borderColor: `${lumenLightTheme.colors.warning}3D`
+  it('keeps alert copy in ink on opaque tone surfaces', () => {
+    const { colors } = lumenLightTheme
+
+    expect(resolveLumenAlertColors(colors, 'default')).toEqual({
+      backgroundColor: colors.surface,
+      borderColor: colors.line,
+      color: colors.ink
+    })
+    expect(resolveLumenAlertColors(colors, 'destructive')).toEqual({
+      backgroundColor: '#FBF2F2',
+      borderColor: '#CAA6AA',
+      color: colors.ink
+    })
+    expect(resolveLumenAlertColors(colors, 'warning')).toEqual({
+      backgroundColor: '#F8F3EB',
+      borderColor: '#C3AE98',
+      color: colors.ink
+    })
+    expect(resolveLumenAlertColors(lumenDarkTheme.colors, 'success')).toEqual({
+      backgroundColor: '#1D2326',
+      borderColor: '#4C6661',
+      color: lumenDarkTheme.colors.ink
     })
   })
 
-  test('normalizes invalid and out-of-range progress values', () => {
+  it('maps card variants to opaque surfaces and lighter default edges', () => {
+    expect(resolveLumenCardColors(lumenLightTheme, 'default')).toEqual({
+      backgroundColor: lumenLightTheme.colors.surface,
+      borderColor: '#E4E4E8'
+    })
+    const luminous = createLumenTheme('light', { definition: luminousTheme })
+
+    expect(resolveLumenCardColors(luminous, 'default').borderColor).toBe(luminousTheme.light.line)
+    expect(resolveLumenCardColors(lumenDarkTheme, 'muted')).toEqual({
+      backgroundColor: lumenDarkTheme.colors.surfaceMuted,
+      borderColor: 'transparent'
+    })
+    expect(resolveLumenCardColor(lumenDarkTheme, 'muted')).toBe(lumenDarkTheme.colors.surfaceMuted)
+    expect(resolveLumenCardColors(lumenLightTheme, 'warning')).toEqual({
+      backgroundColor: '#F8F3EB',
+      borderColor: '#C3AE98'
+    })
+
+    for (const variant of ['accent', 'destructive', 'success', 'warning'] as const) {
+      const colors = resolveLumenCardColors(lumenDarkTheme, variant)
+
+      expect(colors.backgroundColor).toMatch(opaqueHex)
+      expect(colors.borderColor).toMatch(opaqueHex)
+    }
+  })
+
+  it('normalizes invalid and out-of-range progress values', () => {
     expect(resolveLumenProgressValue(120, 100)).toEqual({
       max: 100,
       percentage: 100,
@@ -46,13 +84,13 @@ describe('Lumen React Native shared component recipes', () => {
     })
   })
 
-  test('keeps avatar dimensions consistent', () => {
+  it('keeps avatar dimensions consistent', () => {
     expect(resolveLumenAvatarSize('sm')).toBe(32)
     expect(resolveLumenAvatarSize('md')).toBe(40)
     expect(resolveLumenAvatarSize('lg')).toBe(56)
   })
 
-  test('maps card padding and radius options to canonical theme tokens', () => {
+  it('maps card padding and radius options to canonical theme tokens', () => {
     expect(resolveLumenSurfacePadding(lumenLightTheme, 'none')).toBe(0)
     expect(resolveLumenSurfacePadding(lumenLightTheme, 'sm')).toBe(lumenLightTheme.spacing.sm)
     expect(resolveLumenSurfacePadding(lumenLightTheme, 'md')).toBe(lumenLightTheme.spacing.md)
@@ -67,4 +105,13 @@ describe('Lumen React Native shared component recipes', () => {
     expect(resolveLumenSurfaceRadius(lumenLightTheme, '2xl')).toBe(lumenLightTheme.radii['2xl'])
     expect(resolveLumenSurfaceRadius(lumenLightTheme, '3xl')).toBe(lumenLightTheme.radii['3xl'])
   })
+})
+
+test('keeps Classic card borders full strength without changing ordinary cards', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const classic = createLumenTheme(scheme, { definition: { light: {}, dark: {}, flatCards: true } })
+    expect(classic.appearance?.flatCards).toBe(true)
+    expect(resolveLumenCardColors(classic, 'default').borderColor).toBe(classic.colors.line)
+    expect(createLumenTheme(scheme).appearance?.flatCards).toBeUndefined()
+  }
 })

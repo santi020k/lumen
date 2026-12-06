@@ -1,9 +1,27 @@
 ---
-import { Button, Field, FilterBar, Label, NativeSelect, SearchField } from '@santi020k/lumen-astro'
+import { Button, Field, FilterBar, Icon, InputGroup, Label, SearchField, Select } from '@santi020k/lumen-astro'
 ---
+
 <FilterBar label="Filters" resultLabel="12 matching records">
-  <Field><Label for="filter-search">Search</Label><SearchField id="filter-search" placeholder="Search records" /></Field>
-  <Field><Label for="filter-status">Status</Label><NativeSelect id="filter-status"><option>Active</option><option>All</option></NativeSelect></Field>
-  <Button slot="active" variant="outline" size="sm" aria-label="Remove status: Active">Status: Active ×</Button>
+  <Field>
+    <Label class="ui-sr-only" for="filter-search">Search records</Label>
+    <InputGroup>
+      <Icon name="search" decorative />
+      <SearchField id="filter-search" placeholder="Search records" />
+    </InputGroup>
+  </Field>
+  <Field>
+    <Label class="ui-sr-only" for="filter-status">Status</Label>
+    <Select
+      id="filter-status"
+      name="status"
+      options={[
+        { label: 'Active', value: 'active' },
+        { label: 'All statuses', value: 'all' }
+      ]}
+      value="active"
+    />
+  </Field>
+  <Button slot="active" variant="outline" size="sm" aria-label="Remove status: Active">Status: Active<Icon name="x" /></Button>
   <Button slot="actions" variant="ghost" size="sm">Reset filters</Button>
 </FilterBar>

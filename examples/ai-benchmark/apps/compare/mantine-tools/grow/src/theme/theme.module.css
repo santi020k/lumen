@@ -1,0 +1,14 @@
+/* The default off track is too faint to read as a control; the checked track still wins (higher specificity). */
+[data-mantine-color-scheme='light'] .switchTrack {
+  --switch-bg: var(--mantine-color-gray-6);
+}
+
+[data-mantine-color-scheme='dark'] .switchTrack {
+  --switch-bg: var(--mantine-color-dark-2);
+}
+
+.dialogTitle {
+  font-family: var(--mantine-font-family-headings);
+  font-weight: var(--mantine-font-weight-bold);
+  font-size: var(--mantine-font-size-lg);
+}

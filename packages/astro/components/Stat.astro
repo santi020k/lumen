@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/stat.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { getLumenStatToneClassName, type LumenStatTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   as?: 'article' | 'div' | 'section'
@@ -13,6 +13,8 @@ interface Props extends HTMLAttributes<'div'> {
   label?: string
   value?: string
   variant?: 'accent' | 'bare' | 'default' | 'glass'
+  /** Colors StatValue and StatIcon parts with an AA-contrast semantic tone. */
+  tone?: LumenStatTone
 }
 
 const {
@@ -22,19 +24,23 @@ const {
   label,
   value,
   variant = 'default',
+  tone = 'default',
   ...rest
 } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-stat',
-  variant !== 'default' && `ui-stat--${variant}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-stat', variant !== 'default' && `ui-stat--${variant}`, getLumenStatToneClassName(tone)],
+  classProp,
+  className
+)
 ---
 
 <Tag
   class:list={classList}
   data-slot="stat"
   data-variant={variant}
+  data-tone={tone === 'default' ? undefined : tone}
   {...passthrough}
 >
   {label && <div class="ui-stat-label" data-slot="stat-label">{label}</div>}

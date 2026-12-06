@@ -24,6 +24,10 @@ const bindCommand = (root: HTMLElement): void => {
   input.addEventListener('input', () => {
     filterItems(input, items)
   })
+
+  // The feature binds lazily, so a query typed before it loaded has not filtered the list yet. Replay the
+  // input so the filter runs and listeners that sync after it, such as a result count, see the result.
+  if (input.value) input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 export const initCommand = (scope: ParentNode): void => {

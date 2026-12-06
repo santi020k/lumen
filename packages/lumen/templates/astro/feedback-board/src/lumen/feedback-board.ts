@@ -22,7 +22,10 @@ const renderFeedbackItems = (template: HTMLTemplateElement, items: readonly Feed
     if (!(clone instanceof DocumentFragment)) throw new Error('Invalid feedback template')
 
     const parts: readonly (readonly [string, string])[] = [
-      ['title', item.title], ['description', item.description], ['status', item.status], ['votes', item.votes]
+      ['title', item.title],
+      ['description', item.description],
+      ['status', item.status],
+      ['votes', item.votes]
     ]
 
     for (const [part, text] of parts) {
@@ -65,10 +68,10 @@ export const initializeFeedbackBoard = (root: HTMLElement, actions: FeedbackActi
     success: root.dataset.success ?? ''
   }
 
-  const required = <T extends Element>(selector: string, constructor: new (...args: never[]) => T): T => {
+  const required = <T extends Element>(selector: string, ElementType: new (...args: never[]) => T): T => {
     const element = root.querySelector(selector)
 
-    if (!(element instanceof constructor)) throw new Error(`Missing feedback recipe element ${selector}`)
+    if (!(element instanceof ElementType)) throw new Error(`Missing feedback recipe element ${selector}`)
 
     return element
   }
@@ -122,7 +125,7 @@ export const initializeFeedbackBoard = (root: HTMLElement, actions: FeedbackActi
       const fragment = renderFeedbackItems(template, items)
 
       if (sort.value !== requestedSort) {
-        void load()
+        load().catch(reportError)
 
         return
       }
@@ -173,35 +176,51 @@ export const initializeFeedbackBoard = (root: HTMLElement, actions: FeedbackActi
     }
   }
 
-  form.addEventListener('submit', event => {
-    event.preventDefault()
+  form.addEventListener(
+    'submit',
+    event => {
+      event.preventDefault()
 
-    const values = new FormData(form)
+      const values = new FormData(form)
 
-    void mutate(() => actions.submit(values, lifetime.signal), submit)
-  }, { signal: lifetime.signal })
+      mutate(() => actions.submit(values, lifetime.signal), submit).catch(reportError)
+    },
+    { signal: lifetime.signal }
+  )
 
-  list.addEventListener('click', event => {
-    const button = event.target instanceof Element ? event.target.closest('button[data-item-id]') : null
+  list.addEventListener(
+    'click',
+    event => {
+      const button = event.target instanceof Element ? event.target.closest('button[data-item-id]') : null
 
-    if (button instanceof HTMLButtonElement && button.dataset.itemId) {
-      const id = button.dataset.itemId
+      if (button instanceof HTMLButtonElement && button.dataset.itemId) {
+        const id = button.dataset.itemId
 
-      void mutate(() => actions.vote(id, lifetime.signal), button)
-    }
-  }, { signal: lifetime.signal })
+        mutate(() => actions.vote(id, lifetime.signal), button).catch(reportError)
+      }
+    },
+    { signal: lifetime.signal }
+  )
 
-  sort.addEventListener('change', () => {
-    void load()
-  }, { signal: lifetime.signal })
+  sort.addEventListener(
+    'change',
+    () => {
+      load().catch(reportError)
+    },
+    { signal: lifetime.signal }
+  )
 
-  retry.addEventListener('click', () => {
-    void load()
-  }, { signal: lifetime.signal })
+  retry.addEventListener(
+    'click',
+    () => {
+      load().catch(reportError)
+    },
+    { signal: lifetime.signal }
+  )
 
   // History restoration can update native form values after Astro's page-load event.
   const synchronizeSort = () => {
-    if (isActive() && requestedSort !== sort.value) void load()
+    if (isActive() && requestedSort !== sort.value) load().catch(reportError)
   }
 
   window.addEventListener('pageshow', synchronizeSort, { signal: lifetime.signal })
@@ -220,7 +239,7 @@ export const initializeFeedbackBoard = (root: HTMLElement, actions: FeedbackActi
 
   mountedBoards.set(root, dispose)
 
-  void load()
+  load().catch(reportError)
 
   return dispose
 }

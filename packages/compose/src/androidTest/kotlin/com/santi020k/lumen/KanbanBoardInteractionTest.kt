@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -32,22 +33,22 @@ class KanbanBoardInteractionTest {
     @Test fun finalPositionsExposeOnlyRealNeighborsAndRetainCapacityDisabledActions() {
         val columns = mutableStateOf(listOf(work, LumenKanbanColumnData("done", "Done", emptyList(), capacity = 0)))
         rule.setContent { LumenTheme { LumenKanbanBoard("Board", columns.value, { columns.value = it }) } }
-        rule.onNodeWithText("Move First to Work, position 0").assertDoesNotExist()
-        rule.onNodeWithText("Move Second to Work, position 3").assertDoesNotExist()
-        rule.onNodeWithText("Move First to Done, position 1").assertIsNotEnabled()
-        rule.onNodeWithText("Move First to Work, position 2").performClick()
+        rule.onNodeWithContentDescription("Move First to Work, position 0").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move Second to Work, position 3").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move First to Done, position 1").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Move First to Work, position 2").performClick()
         rule.runOnIdle { assertEquals(listOf("b", "a"), columns.value[0].cards.map { it.id }) }
-        rule.onNodeWithText("Move First to Work, position 1").performClick()
+        rule.onNodeWithContentDescription("Move First to Work, position 1").performClick()
         rule.runOnIdle { assertEquals(listOf("a", "b"), columns.value[0].cards.map { it.id }) }
     }
 
     @Test fun longPressDragReordersAndButtonsRestoreControlledOrder() {
         val columns = mutableStateOf(listOf(work))
         rule.setContent { LumenTheme { LumenKanbanBoard("Board", columns.value, { columns.value = it }) } }
-        val destination = rule.onNodeWithText("Move Second to Work, position 1").fetchSemanticsNode().boundsInRoot.center
+        val destination = rule.onNodeWithContentDescription("Move Second to Work, position 1").fetchSemanticsNode().boundsInRoot.center
         drag("First", destination)
         rule.runOnIdle { assertEquals(listOf("b", "a"), columns.value[0].cards.map { it.id }) }
-        rule.onNodeWithText("Move First to Work, position 1").performClick()
+        rule.onNodeWithContentDescription("Move First to Work, position 1").performClick()
         rule.runOnIdle { assertEquals(listOf("a", "b"), columns.value[0].cards.map { it.id }) }
     }
 
@@ -79,4 +80,23 @@ class KanbanBoardInteractionTest {
         drag("First", destination())
         rule.runOnIdle { assertEquals(1, proposals); assertEquals(listOf("a", "b"), columns.value[0].cards.map { it.id }) }
     }
+    @Test fun detailedMoveCallbackMatchesAccessibleAndDragRequests() {
+        val columns = mutableStateOf(listOf(work))
+        val details = mutableListOf<LumenKanbanMoveDetail>()
+        rule.setContent { LumenTheme {
+            LumenKanbanBoard("Board", columns.value, { columns.value = it }, onMove = { details.add(it) })
+        } }
+        rule.onNodeWithContentDescription("Move First to Work, position 2").performClick()
+        rule.runOnIdle {
+            assertEquals(listOf(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1)), details)
+        }
+        rule.onNodeWithContentDescription("Move First to Work, position 1").performClick()
+        val destination = rule.onNodeWithContentDescription("Move Second to Work, position 1").fetchSemanticsNode().boundsInRoot.center
+        drag("First", destination)
+        rule.runOnIdle {
+            assertEquals(3, details.size)
+            assertEquals(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1), details.last())
+        }
+    }
+
 }

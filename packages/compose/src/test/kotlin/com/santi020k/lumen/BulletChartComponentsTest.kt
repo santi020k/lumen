@@ -20,6 +20,15 @@ class BulletChartComponentsTest {
         assertEquals(0.4f, signed.position(0.0), 0f)
     }
 
+    @Test fun automaticAxisRoundsOutAndExplicitBoundsRemainExact() {
+        val automatic = lumenBulletModel(72.0, 83.0, emptyList(), null)
+        assertEquals(0.0..100.0, automatic.domain)
+        assertEquals(listOf(0.0, 25.0, 50.0, 75.0, 100.0), automatic.ticks)
+        val explicit = lumenBulletModel(72.0, 83.0, emptyList(), 0.0..83.0)
+        assertEquals(0.0..83.0, explicit.domain)
+        assertTrue(explicit.ticks.all { it in explicit.domain })
+    }
+
     @Test fun rejectsInvalidValuesAmbiguousRangesAndTruncatedBaselines() {
         val models = listOf(
             lumenBulletModel(Double.NaN, 80.0, emptyList(), null),
@@ -40,5 +49,14 @@ class BulletChartComponentsTest {
         assertTrue(model.valid)
         assertEquals(0.5f, model.position(0.0), 0f)
         assertTrue(model.ticks.all(Double::isFinite))
+    }
+
+    @Test fun rangeRulesMixTheirToneOrSoftInkIntoTheSurface() {
+        val theme = LumenThemeValues.preset(LumenThemePreset.Default, false)
+        assertEquals(lumenColorMix(theme.colors.inkSoft, theme.colors.surface, 0.25f), lumenBulletRangeRuleColor(theme, null))
+        assertEquals(
+            lumenColorMix(theme.chartColors.series2, theme.colors.surface, 0.25f),
+            lumenBulletRangeRuleColor(theme, LumenChartTone.Series2)
+        )
     }
 }

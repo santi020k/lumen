@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url'
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const diagnosticMarker = / \[#api-digester-breaking-change\]$/u
 
-export const parseSwiftApiBreakages = output => [
-  ...new Set(
-    [...output.matchAll(/API breakage:\s+(.+)$/gm)]
-      .map(match => match[1].trim().replace(diagnosticMarker, ''))
-  )
-].sort()
+export const parseSwiftApiBreakages = output =>
+  [
+    ...new Set(
+      [...output.matchAll(/API breakage:\s+(.+)$/gm)].map(match => match[1].trim().replace(diagnosticMarker, ''))
+    )
+  ].sort()
 
 export const assertSwiftApiBreakages = (actual, expected) => {
   assert.deepEqual(
@@ -30,7 +30,10 @@ export const resolveSwiftCompatibilityExpectation = (major, contract) => {
 
   assert.match(baseline ?? '', /^v\d+\.\d+\.\d+$/u, 'The Swift baseline must be an immutable release tag')
 
-  assert.ok(breakages.every(item => typeof item === 'string' && item.length > 0), 'Expected Swift diagnostics must be non-empty strings')
+  assert.ok(
+    breakages.every(item => typeof item === 'string' && item.length > 0),
+    'Expected Swift diagnostics must be non-empty strings'
+  )
 
   assert.equal(new Set(breakages).size, breakages.length, 'Expected Swift diagnostics must be unique')
 
@@ -41,9 +44,7 @@ const readSwiftCompatibilityExpectation = () => {
   const manifest = JSON.parse(readFileSync(resolve(repositoryRoot, 'packages/lumen/package.json'), 'utf8'))
   const major = Math.max(3, Number.parseInt(manifest.version, 10))
 
-  const contract = JSON.parse(
-    readFileSync(resolve(repositoryRoot, `registry/lumen-${major}-contract.json`), 'utf8')
-  )
+  const contract = JSON.parse(readFileSync(resolve(repositoryRoot, `registry/lumen-${major}-contract.json`), 'utf8'))
 
   return resolveSwiftCompatibilityExpectation(major, contract)
 }
@@ -51,11 +52,10 @@ const readSwiftCompatibilityExpectation = () => {
 const checkSwiftSourceCompatibility = () => {
   const { baseline, breakages } = readSwiftCompatibilityExpectation()
 
-  const result = spawnSync(
-    'swift',
-    ['package', 'diagnose-api-breaking-changes', baseline, '--products', 'LumenUI'],
-    { cwd: repositoryRoot, encoding: 'utf8' }
-  )
+  const result = spawnSync('swift', ['package', 'diagnose-api-breaking-changes', baseline, '--products', 'LumenUI'], {
+    cwd: repositoryRoot,
+    encoding: 'utf8'
+  })
 
   if (result.error) throw result.error
 
@@ -69,9 +69,7 @@ const checkSwiftSourceCompatibility = () => {
 
   assertSwiftApiBreakages(actualBreakages, breakages)
 
-  process.stdout.write(
-    `Validated ${actualBreakages.length} reviewed Swift source breakages against ${baseline}.\n`
-  )
+  process.stdout.write(`Validated ${actualBreakages.length} reviewed Swift source breakages against ${baseline}.\n`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

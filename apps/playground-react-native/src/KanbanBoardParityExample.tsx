@@ -1,12 +1,30 @@
+import {
+  LumenKanbanBoard,
+  type LumenKanbanColumnData,
+  type LumenKanbanMoveDetail,
+  LumenText
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenCheckbox, LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
+import { DemoCheckbox, DemoControls } from './DemoControls'
 
 export const KanbanBoardParityExample = (): ReactElement => {
   const [columns, setColumns] = useState<readonly LumenKanbanColumnData[]>([
-    { id: 'todo', label: 'To do', cards: [{ id: 'design', label: 'Design mobile board' }, { id: 'test', label: 'Test keyboard moves' }] },
-    { id: 'done', label: 'Done (capacity 1)', cards: [], capacity: 1 }
+    {
+      id: 'todo',
+      label: 'To do',
+      cards: [
+        { id: 'design', label: 'Design mobile board', meta: 'Due tomorrow', tag: 'Design' },
+        { id: 'test', label: 'Test keyboard moves', meta: '2 checks', tag: 'Accessibility' }
+      ]
+    },
+    {
+      id: 'done',
+      label: 'Done',
+      cards: [{ id: 'docs', label: 'Publish board guide', meta: 'Shipped Monday', tag: 'Docs' }],
+      capacity: 2
+    }
   ])
 
   const [disabled, setDisabled] = useState(false)
@@ -14,23 +32,32 @@ export const KanbanBoardParityExample = (): ReactElement => {
   const [readOnly, setReadOnly] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const [lastMove, setLastMove] = useState('No move requested')
+  const describeMove = (move: LumenKanbanMoveDetail): void => {
+    const { card, fromColumnId, toColumnId, toIndex } = move
+    setLastMove(`${card.label}: ${fromColumnId} → ${toColumnId}, position ${toIndex + 1}`)
+  }
 
   return (
-    <View>
-      <LumenCheckbox label="Disable board" checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label="Empty board" checked={empty} onCheckedChange={setEmpty} />
-      <LumenCheckbox label="Read-only board" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
+    <View style={{ gap: 16 }}>
       <LumenKanbanBoard
         label="Project board"
         columns={empty ? [] : columns}
         onColumnsChange={setColumns}
+        onMove={describeMove}
         disabled={disabled}
         readOnly={readOnly}
         loading={loading}
         error={error ? 'Board unavailable' : null}
       />
+      <DemoControls>
+        <LumenText>{lastMove}</LumenText>
+        <DemoCheckbox label="Disable board" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label="Empty board" checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox label="Read-only board" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+      </DemoControls>
     </View>
   )
 }

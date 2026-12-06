@@ -1,0 +1,174 @@
+/* Design tokens: colors (light + dark), radii, shadows and density-driven spacing. */
+
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Surfaces */
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --surface-hover: #eceff3;
+  --overlay: rgb(15 18 25 / 0.5);
+
+  /* Text — all ≥ 4.5:1 on --surface, --surface-2 and --bg */
+  --text: #161a22;
+  --text-muted: #4f5766;
+  --text-subtle: #5d6574;
+
+  /* Lines — --border-strong ≥ 3:1 for form-control boundaries */
+  --border: #dde1e8;
+  --border-strong: #767e8c;
+
+  /* Accent */
+  --primary: #4338ca;
+  --primary-hover: #3730a3;
+  --on-primary: #ffffff;
+  --primary-soft: #eef0ff;
+  --primary-soft-text: #3730a3;
+  --focus-ring: #4338ca;
+
+  /* Feedback */
+  --danger: #b42318;
+  --danger-hover: #912018;
+  --on-danger: #ffffff;
+  --danger-text: #b42318;
+  --danger-soft: #fef0ef;
+  --success: #15803d;
+
+  --warning-bg: #fff6e5;
+  --warning-border: #b45309;
+  --warning-text: #5c2d00;
+  --warning-icon: #a14a06;
+
+  /* Status badges */
+  --badge-planning-bg: #eceff4;
+  --badge-planning-text: #3d4452;
+  --badge-planning-dot: #6b7383;
+  --badge-active-bg: #e4f0ff;
+  --badge-active-text: #0b55a3;
+  --badge-active-dot: #1d6fd1;
+  --badge-at-risk-bg: #fdeceb;
+  --badge-at-risk-text: #a4161a;
+  --badge-at-risk-dot: #d92d20;
+  --badge-done-bg: #e3f5ea;
+  --badge-done-text: #136434;
+  --badge-done-dot: #1f9a52;
+
+  /* Progress */
+  --track: #e3e6ec;
+  --fill: #4f46e5;
+  --fill-success: #16803c;
+  --fill-danger: #c8321f;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08), 0 2px 4px rgb(16 24 40 / 0.04);
+  --shadow-lg: 0 24px 48px rgb(16 24 40 / 0.18), 0 8px 16px rgb(16 24 40 / 0.08);
+
+  --radius-lg: 14px;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-pill: 999px;
+
+  /* Density: comfortable (default) */
+  --page-pad: 2rem;
+  --section-gap: 1.5rem;
+  --card-pad: 1.5rem;
+  --stack-gap: 1.25rem;
+  --row-pad-y: 0.9rem;
+  --row-pad-x: 1rem;
+  --list-gap: 1rem;
+  --control-h: 2.625rem;
+  --control-pad-x: 0.85rem;
+  --field-gap: 1.1rem;
+
+  --header-h: 4rem;
+  --transition: 150ms ease;
+}
+
+:root[data-density='compact'] {
+  --page-pad: 1.25rem;
+  --section-gap: 1rem;
+  --card-pad: 1rem;
+  --stack-gap: 0.75rem;
+  --row-pad-y: 0.45rem;
+  --row-pad-x: 0.75rem;
+  --list-gap: 0.55rem;
+  --control-h: 2.25rem;
+  --control-pad-x: 0.7rem;
+  --field-gap: 0.75rem;
+  --header-h: 3.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d1016;
+  --surface: #161a22;
+  --surface-2: #1d222c;
+  --surface-hover: #242a36;
+  --overlay: rgb(0 0 0 / 0.65);
+
+  --text: #e9ecf2;
+  --text-muted: #a8b0bf;
+  --text-subtle: #9ba3b3;
+
+  --border: #2a303c;
+  --border-strong: #6f788a;
+
+  --primary: #a5b4fc;
+  --primary-hover: #c7d2fe;
+  --on-primary: #0f1220;
+  --primary-soft: #262c4d;
+  --primary-soft-text: #cdd5ff;
+  --focus-ring: #a5b4fc;
+
+  --danger: #f97066;
+  --danger-hover: #fda29b;
+  --on-danger: #1a0705;
+  --danger-text: #ffa39b;
+  --danger-soft: #3a1714;
+  --success: #6ee7a0;
+
+  --warning-bg: #2f2410;
+  --warning-border: #c98a2b;
+  --warning-text: #fbe3bd;
+  --warning-icon: #f5b453;
+
+  --badge-planning-bg: #2a303c;
+  --badge-planning-text: #d3d8e2;
+  --badge-planning-dot: #9aa3b4;
+  --badge-active-bg: #12304f;
+  --badge-active-text: #a9d0ff;
+  --badge-active-dot: #5ea8ff;
+  --badge-at-risk-bg: #47191b;
+  --badge-at-risk-text: #ffb8b3;
+  --badge-at-risk-dot: #ff6b5e;
+  --badge-done-bg: #123923;
+  --badge-done-text: #97e3b6;
+  --badge-done-dot: #4cc985;
+
+  --track: #2b313d;
+  --fill: #a5b4fc;
+  --fill-success: #5fd394;
+  --fill-danger: #ff8a7f;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 24px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+@media (max-width: 600px) {
+  :root {
+    --page-pad: 1rem;
+    --card-pad: 1.1rem;
+  }
+
+  :root[data-density='compact'] {
+    --page-pad: 0.75rem;
+    --card-pad: 0.8rem;
+  }
+}

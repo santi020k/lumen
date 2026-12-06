@@ -39,9 +39,7 @@ const initialValue = value ?? defaultValue ?? locales[0]?.value
 const { current, next } = getLumenLocalePair(locales, initialValue)
 const accessibleLabel = formatLumenLanguageLabel(labelTemplate, current, next)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-language-toggle'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-language-toggle'], classProp, className)
 ---
 
 <button

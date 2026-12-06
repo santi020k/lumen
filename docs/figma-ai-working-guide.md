@@ -1,7 +1,7 @@
 # Lumen Figma Library — AI Working Guide
 
 This is the operational guide for AI agents maintaining the Lumen Figma library. It records the
-first-release baseline, the code sources of truth, safe editing conventions, audit procedures,
+historical release baselines, the current working-source contract, safe editing conventions, audit procedures,
 publishing workflow, and tool limitations discovered while preparing the library.
 
 Use this guide for code-to-Figma library maintenance. For implementing a Figma design in code, use
@@ -41,9 +41,10 @@ Use sources in this order:
 | Figma component coverage and semantic roles | [`registry/figma-design-map.json`](../registry/figma-design-map.json)                       |
 | Canonical Lumen theme values                | [`tokens/lumen.tokens.json`](../tokens/lumen.tokens.json)                                   |
 | Web theme variables                         | [`packages/lumen/styles.css`](../packages/lumen/styles.css)                                 |
+| Theme font catalog                          | [`fonts/lumen.fonts.json`](../fonts/lumen.fonts.json)                                       |
 | Astro component appearance and behavior     | [`packages/astro`](../packages/astro)                                                       |
 | Shared component contracts and metadata     | [`packages/core`](../packages/core)                                                         |
-| santi020k theme values                      | Pinned `@santi020k/theme/site.css` and the generated Lumen theme stylesheet |
+| santi020k theme values                      | Pinned `@santi020k/theme/site.css` and the generated Lumen theme stylesheet                 |
 | Figma integration and Code Connect          | [figma.md](figma.md), [`figma.config.json`](../figma.config.json), and [`figma/`](../figma) |
 | Brand voice and visual guidance             | [brand-guidelines.md](brand-guidelines.md)                                                  |
 
@@ -91,12 +92,172 @@ For future updates, compare the live catalog with the release registry. Publish 
 accept applicable updates on all pages of both companions, and verify a new variable and component
 from a consuming file. Record Community publication separately.
 
+## Visual QA update
+
+On November 13, 2026, a visual QA pass published 38 component changes with no invalid assets, and
+both companions accepted the update on all pages. It fixed clipped and stacked variant sets,
+spacing and contrast defects, unbound chart paints and stray Inter text. That structural audit
+returned 239 assets (203 public, 36 hidden) with no missing descriptions or unused properties.
+
+Keep these findings in mind for future passes:
+
+- The library LineChart and BarChart are fixed sample drawings without axes or labels. Template
+  charts stay as drawn artwork bound to chart tokens so their real data survives.
+- Template status tables use the records layout on narrow screens, matching `StatusTable`.
+- At that QA revision, the React Native, SwiftUI and Compose pages in Playgrounds were static
+  captures of the running apps. The v6 source previews described below supersede those interiors;
+  their version labels still follow each native package version.
+- That published QA revision used Instrument Serif, DM Sans and Montserrat on companion covers.
+  Current cover work follows the v6 brand guide; do not restore the historical font pairing as a rule.
+
 ## Published v5 Community file
 
-On November 6, 2026, Santi020k updated the existing [Lumen UI Library v5 listing](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5).
-The published thumbnail shows the v5 cover. The description and Getting Started page link to the
+On November 6, 2026, Santi020k updated the existing
+[Lumen UI Library listing](https://www.figma.com/community/file/1662337342676541513), then titled
+Lumen UI Library v5. The published thumbnail showed the v5 cover. The description and Getting Started page link to the
 companion files. Following the public listing links while signed out exposed all six Templates
 pages and the Web, React Native, SwiftUI and Compose pages in Playgrounds.
+
+## Published v6 team library and Community files
+
+On December 5, 2026, the Lumen project published the team library with the December 3 and
+December 5 updates. Templates and Playgrounds accepted all updates on all pages, and no instance
+lost its main component. After two successful publishes the library panel still listed 53 modified
+components with no visible differences. Treat that list as a Figma display issue unless a component
+comparison shows a real change.
+
+The same day, Santi020k updated the three existing Community listings in place, so their likes,
+users and earlier links carry over:
+
+- [Lumen UI Library v6](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6) was renamed from Lumen UI Library v5, and its description was updated
+  for v6. The old `lumen-ui-library-v5` address redirects to it.
+- [Lumen Templates](https://www.figma.com/community/file/1700607667944072280/lumen-templates) and
+  [Lumen Playgrounds](https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds)
+  keep their names, addresses and descriptions.
+
+Each listing uses its file thumbnail, the v6 cover, and the four gallery images in the
+[Community artwork](../apps/docs/src/assets/figma-community/README.md), exported on December 5. The
+library cover's second gallery frame shows the eleven appearances. Figma Community pages refuse
+scripted requests, so check listing links in a browser.
+
+A follow-up library publish the same day closed the last UI-only items. The DataTable amount cells
+use a new `Doc/body-numeric` text style, `Doc/body` with tabular lining figures, matching
+`tabular-nums`. Option order now follows the code: Stack Gap runs None, Xs, Sm, Md, Lg, Xl, 2xl, 3xl,
+Related, Group, Section; Card Variant runs Default, Interactive, Muted, Unstyled; ButtonLink Variant
+runs Primary, Secondary, Outline, Ghost, Inline, Unstyled; and DeviceFrame lists Laptop, Desktop,
+iPhone, Android, Tablet and then the legacy devices, with Tone Dark before Light. Templates accepted
+the ButtonLink update; Playgrounds uses none of these components.
+
+## V6 working-source update
+
+The December 1–2, 2026 source update refreshed foundation values and local interface text styles for
+v6 while preserving existing component and variable IDs. The original 203 public assets were
+retained. Adding 38 registry families and `Button / Tone` brings the working catalog to 242 public
+assets: 234 registry families, seven presentation sets and the preserved legacy Sonner asset.
+The final source inventory confirms 303 top-level assets, including 61 private dependencies, and
+893 variables. Its 816 component nodes include variants within 142 component sets; do not count
+those variants as additional public assets. The earlier property audit covered 294 assets without
+unused properties or missing descriptions; it remains historical evidence. Rerun that audit before
+recording a new property count.
+
+The December 5 working-source inventory has 247 public assets: all 239 registry families, the seven
+presentation sets and Legacy/Sonner. It also has 63 private dependencies (310 top-level assets),
+967 component nodes in 151 component sets, 1,123 variables and 12 effect styles. The property audit
+found no unused properties and no missing public descriptions. Eight public assets have no component
+properties by design: `ColorPicker`, `Slider`, `GradientDivider`, and the `CardFooter`, `DialogBody`,
+`DialogFooter`, `DescriptionDetail` and `StatIcon` slot parts. Sheet (`Side=End|Start`) and
+SectionHeader (`Size=Md|Sm`) became component sets. Their original components are the first
+variants and keep their keys, which the plugin's `catalogFormerKeys` still resolves. The Card and
+Dialog presentation sets now expose `Glass=False|True|Subtle|Strong`, and the plugin reads both that
+axis and the older shapes.
+
+A follow-up pass added the remaining v6 variant axes without removing variants or changing keys:
+Graphic `Tone` and `Size`, Illustration and Backdrop `Tone`, LineChart `Dash`, and DeviceFrame
+`Laptop`, `Android`, `Desktop` and `Tablet` devices with `Orientation` and `Tone`. DeviceFrame now
+defaults to Laptop, Landscape and Dark, matching the code. Graphic and Backdrop gradients bind to the
+brand or accent role, line chart areas fade from 20% of the series color, and the Backdrop sample
+cards lost a raw teal overlay. Select, Combobox, Cascader, TreeSelect, DatePicker and
+DateRangePicker triggers use the `color/line` border and `radius/sm`, and the open Select, Combobox,
+Cascader and TreeSelect states add the brand focus ring. NativeSelect's default size is 40px, like
+Input. Remaining Inter labels bind `font/body`; code, terminal and secret values keep the fixed mono
+face. Catalog coverage does not establish complete runtime behavior parity.
+
+The plugin API has no direct way to reorder variant values. Figma keeps that order separately
+from layer order and appends a value when its last variant is renamed to a new name. Renaming each
+value away and back, in the target order, rebuilds the list without changing variant names, keys or
+defaults. A value with a single variant is renamed in place, so give it a temporary second variant
+first. The API also can't set OpenType features, so tabular figures come from a text style edited in
+the Figma UI.
+
+The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
+Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and
+Playgrounds accepted all-page updates and show no pending library updates. The covers and gallery
+images exported on December 2, 2026 were replaced by the December 5 exports recorded in
+[Published v6 team library and Community files](#published-v6-team-library-and-community-files).
+
+The December 3 working update retains the Themes specimen frame (`600:3`) on page `600:2` with
+ten paired Light/Dark rows and 40 linked Button/Card instances (eleven rows and 44 instances after
+the December 5 Aura row). Studio follows the current product
+theme and Santi020k Mono has a new extension mode. Field, Clay and KinJar retain their identities
+under Legacy modes and the separate migration reference (`811:604`). This update was published
+with the December 5 team library and accepted by both companion files. Use the collection selectors described below. Main-theme
+variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
+and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
+
+The December 5 working update re-resolved every Theme and Theme extension value from the release
+CSS and corrected the drifted ones, including the Glass font (Inter). Two deviations are deliberate:
+Lumen dark `on-danger` keeps the token-document value because the CSS override is a library bug, and
+Paper's reading-heading weight keeps its declared 500 because of a `paper.css` specificity bug. The
+update adds the Aura extension mode, the multi-layer elevation and brand-fill variables described
+below, an Aura row and an Aura brand-fill/Shadow row in the Themes frame, and the component changes
+from the v6 catalog audit. It was published on December 5 and accepted by both companion files.
+
+The Library, Templates and Playgrounds covers use the canonical Open light vector logo, Inter
+typography and the shared decorative artwork. Their navigation remains editable. Both companion
+covers now bind to published Color roles; the hidden `Lumen 6 cover preview` collection is unused
+historical staging and does not need removal. Templates and Playgrounds retain their published
+component references. All six template families have refreshed editable desktop and mobile
+compositions. Both companions have accepted the current published library update.
+
+The working library exposes eleven appearances, including Aura and the optional Glass effect. The
+native Playgrounds working file aligns menus with Lumen, Classic, Glass, Paper, Luminous, Voltage,
+Signal, Studio, Aura and santi020k. On December 5 the native Theme mode `55:7` (formerly Legacy /
+Field) was renamed Aura and re-pointed to new `Aura/*` palette variables; the unused `Legacy / Field/*`
+palette variables remain. `native/color/actionFillStart|End` and `progressFillStart|End` drive a
+135° gradient layer on primary actions and progress bars, equal to the solid fill outside Aura;
+disabled actions stay solid. The Playgrounds Community listing includes it since December 5. All
+published adapters share major 6; preview labels must still match their actual source revision.
+
+Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
+Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
+previews include discovery controls and initial source sections; remaining component demonstrations
+stay in the apps. Preview modes do not execute system appearance, platform actions, screen-reader
+behavior or Dynamic Type. Theme typography follows the declared Inter, Geist, Montserrat, Manrope and
+Bricolage Grotesque assignments, with Paper's Tinos heading substitute preserved. No Apple font spans remain: unused SF Symbols text placeholders
+were removed while their visible editable Lumen vector substitutes stayed intact. Android keeps its
+source font roles, and Compose uses documented Lumen icon substitutes. These design-preview choices
+do not change the native runtime's platform fonts or icons. The Figma audit passed 42 native radius
+and font checks and found no Apple or missing fonts across 728 text spans.
+
+The four-option native State selectors and the Harbor segmented control use 8px horizontal padding
+in Figma to show complete labels; the runtime source retains its 14px padding. This is a preview
+adaptation.
+
+The native string-variable audit resolved alternate preset/scheme text correctly in the API and SVG
+export, while MCP raster screenshots retained the initial glyphs. Keep the variable/property bindings;
+do not detach or hardcode alternate-mode text to compensate for this renderer limitation. The native
+selling previews were exported from the matching Normal/Light default state.
+
+The new `Reasoning`, `MessageActions` and `PromptSuggestions` sets reuse public Button/Icon
+instances and inherited theme roles. Keep their source states and editable content; do not claim
+that static shimmer, clipboard results, retry actions, feedback or prompt submission execute in
+Figma. PromptSuggestions' Wide/Compact axis is a container example, not an API prop.
+
+The source Button uses theme-aware paint roles for each prominence and semantic tone. Card borders
+and both shadow layers follow resolved release CSS, including Signal's offset shadow and the second
+Luminous/Kinjar outline shadow. Icon buttons keep their own size role, separate from the default
+labelled button's height. Collapsible, CardHeader, Progress and ErrorState retain their original IDs
+with responsive sizing; ErrorState has neutral surfaces and optional graphic, reference and actions.
 
 ## Page organization
 
@@ -116,7 +277,9 @@ Use:
 
 - `Cover` for release identity and high-level status.
 - `Getting Started` for consumption instructions and theme guidance.
-- `Foundations` for color, radius, effect, typography, and theme specimens.
+- `Foundations` for color, radius, effect and typography references.
+- `Themes` for the eleven supported paired appearance specimens using linked Button and Card
+  instances, plus the Aura brand-fill and Shadow specimen row.
 - `Icons` for the public icon specimen and icon guidance.
 - Category pages for canonical component assets and their nearby specimens.
 - `Utilities` for cross-cutting and helper primitives.
@@ -125,48 +288,81 @@ Use:
 
 ### Collections
 
-- **Color** exposes public semantic roles. Light and Dark select the scheme. The two original
-  santi020k modes retain their stored color values for older designs.
-- **Theme** supplies Lumen, Studio, Paper, Field, santi020k and Glass values to the public roles.
+- **Color** exposes public semantic roles. Light and Dark select the scheme and resolve through
+  **Theme extension**. The two original santi020k modes retain their stored values for older designs.
+- **Theme** retains ten identities: Lumen, Studio, Paper, Legacy / Field, santi020k, Glass, Classic,
+  Legacy / Clay, Luminous and Voltage. Studio now matches the v6 product theme.
+- **Theme extension** contains Inherit, Signal, Legacy / KinJar, santi020k Mono and Aura. Inherit
+  remains the default alias to **Theme**. Public Light/Dark colors and shared font/radius roles use it.
+- **Button tone** contains Default, Danger and Success. Its public paint roles forward through the
+  selected appearance and color scheme. `Button / Tone` exposes a canonical nested Button; keep its
+  prominence, size and content controls independent from the tone.
 - **Radius**, **Effects** and **Foundations** hold dimensions, glass settings, fonts and shadow
   geometry. Use the public roles on component layers. Keep a description, suitable scopes and
   the matching web code syntax on every variable.
 
-Set Theme and Color independently on the Themes page. Test both schemes for each appearance on
-real instances, check explicit nested modes and verify that editable overrides survive. Verify the
-two pinned colors separately. See [the file guide](figma.md#design-files) for designer instructions.
+The current workspace enforces ten modes per collection. Preserve the ten existing **Theme** modes
+and use **Theme extension** for Signal, santi020k Mono and Aura; do not delete or repurpose a main mode
+to make space. Keep Inherit as the extension's default and preserve its aliases to the main
+collection. This is the observed limit for this workspace, not a claim about every Figma plan.
+
+Aura is a **Theme extension** mode whose values were resolved from the release CSS
+(`styles/themes/aura.css`). Its brand gradient can't live in a COLOR variable, so filled brand
+surfaces use two fills: the solid bound fill, then a `GRADIENT_LINEAR` paint at 135° whose three
+stops bind `color/brand-fill/start|mid|end` (Button variants bind `button/default/fill-*`, which is
+transparent in the Danger and Success tones). The stops are transparent outside Aura. Apply the same
+pair to any new brand-filled surface, compute the transform for the node's size, and keep the solid
+fill first. Disabled specimens keep the gradient; the CSS turns it off only for high contrast and
+forced colors.
+
+Elevation variables mirror each CSS shadow layer. Slot `1` reuses the original `sm`, `md`, `lg`,
+`card` and `primary` variables (with shared `offsetX` and themeable `spread` added); further outer
+layers are `sm-2`, `md-2`, `md-3`, `lg-2`, `lg-3`, `lg-4`, `card-secondary` and `primary-2`, and the
+inset highlights are `sm-inset`, `md-inset`, `lg-inset`, `card-inset` and `primary-inset-1|2|3`
+(color only; geometry is fixed in the style). Each slot has Theme and Theme extension Light/Dark
+values, public `color/shadow/<slot>` and hidden `scheme/effect/shadow/<slot>/*` Color variables, and
+`effect/shadow/<slot>/*` Foundations aliases. Unused layers are transparent with zero geometry. Bind
+new effects to these layers or apply the `Shadow/*` styles; `Shadow/overlay` stacks sm and lg for
+floating surfaces.
+
+For a supported main appearance, set **Theme** to that appearance, **Theme extension** to
+Inherit, and **Color** to Light or Dark. For Signal, santi020k Mono or Aura, select that extension
+mode and use **Color** for its scheme. Children inherit these choices. A nested main appearance must
+explicitly select Inherit to stop an inherited extension mode masking its **Theme** choice.
+
+Test both schemes for all eleven supported appearances on real instances, including nested overrides and
+editable component properties. Check the two pinned website colors separately. For new branded
+frames use Theme=santi020k, Theme extension=Inherit, and Color=Light/Dark. See
+[the file guide](figma.md#design-files) for designer instructions.
 
 The core Lumen semantic names are:
 
 `canvas`, `surface`, `surface-muted`, `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`,
 `brand`, `brand-solid`, `brand-soft`, `accent`, `success`, `warning`, and `danger`.
 
-The library also has the supporting `color/on-danger` variable:
-
-- CSS equivalent: `--ui-on-danger`.
-- Light modes use a dark foreground.
-- Dark modes alias the canvas foreground.
-- Use it for text and icons on solid danger surfaces.
-- It is currently bound to destructive buttons and floating badges.
-
-Do not hard-code a white foreground on danger fills. The light danger color does not provide
-adequate contrast with white.
+Use `color/on-danger` (`--ui-on-danger`) for text and icons on solid danger surfaces, including
+destructive buttons and floating badges. Resolve its foreground from the matching release theme
+and scheme instead of hard-coding white, dark ink or a canvas alias. The v6 canonical light
+palette uses white on danger; dark and named-theme values must follow their own tokens. Verify
+contrast on the actual resolved pair, including the retained website color modes.
 
 ## Typography
 
-- Runtime CSS default: `"Montserrat", "Avenir Next", "Segoe UI", sans-serif`.
-- Current canonical Figma family: `Montserrat`.
-- Code-only family: `Cascadia Mono`.
-- Cascadia Mono is intentionally limited to the small amount of code-style text.
-- The file contains 38 text styles.
-- Figma expects the Montserrat style names `SemiBold` and `ExtraBold`, not `Semi Bold` or
-  `Extra Bold`.
-- Keep all interface and documentation text on Montserrat. Preserve Cascadia Mono only for
-  intentional code specimens.
+- Runtime default: `"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif`.
+- Current canonical Figma interface family and local interface text styles: `Inter`.
+- Preserve variable-bound theme typography. Classic retains Montserrat, Signal uses Bricolage
+  Grotesque, and Luminous and Kinjar use Manrope according to their release sources. Aura uses
+  Geist, the fifth bundled theme font, once it has a mode. Do not flatten those bindings to Inter
+  when refreshing the default.
+- Preserve intentional code specimens and their code-only style; the v6 interface-style migration
+  excludes `Code/md`.
+- Read the [font catalog](../fonts/lumen.fonts.json) and theme stylesheets before changing a family.
+  Load the exact available Figma font style before editing text; style spelling can differ by family.
+- Audit text-style counts after a change rather than treating the historical count as a v6 target.
 
 ## Effects and visual bindings
 
-- The file contains 8 effect styles.
+- The file contains 11 effect styles.
 - Component fills, strokes, radii, and effects should bind to local variables or styles.
 - Hidden accessibility labels may still be bound to semantic colors; hidden does not mean detached.
 - QR codes should use `ink` for the modules and `canvas` for the background.
@@ -184,11 +380,10 @@ A canonical public asset is:
 
 - A `COMPONENT_SET`, or
 - A `COMPONENT` whose parent is not a `COMPONENT_SET`,
-- Excluding names beginning with `__`.
+- Excluding names beginning with `__` or `.`.
 
-The 36 `__IconAsset/*` components are private instance-swap dependencies. They make icon properties
-work without adding 36 separate icons to the public component count. Keep them hidden and exclude
-them from catalog coverage reports.
+The original 36 `__IconAsset/*` components and newer private helpers support instance swaps and
+compositions. Keep all 61 private assets hidden and exclude them from public catalog coverage.
 
 Do not count individual variants inside a component set as separate public assets.
 
@@ -199,6 +394,13 @@ Do not count individual variants inside a component set as separate public asset
   `<Button variant="destructive" size="sm" />`.
 - Bind every non-variant component property to at least one real descendant property.
 - Remove dead properties that cannot affect the component.
+- Do not share one text-property default across variants that must display different computed
+  output. Number formats, timer states and character counts retain their own resolved text.
+- Do not expose a shared instance-swap default when it replaces a nested variant selected by the
+  parent. FeatureGrid Card items, reorder controls and testimonial emphasis must follow the outer
+  variant while keeping nested content editable.
+- After adding a specimen section, let its category page grow with content. A fixed parent height
+  can clip valid component sets even when their own layout is correct.
 - Keep component descriptions concise and include the relevant code component or prop vocabulary.
 - Prefer component sets for state, size, orientation, and visual-variant axes.
 - Use instance swaps for replaceable controls or icons.
@@ -247,7 +449,9 @@ For any theme or shared component change:
 
 1. Create a temporary QA page or frame.
 2. Place actual component instances, not reconstructed lookalikes.
-3. Render the same grid in both schemes across the six Theme modes, then check historical pinned colors.
+3. Render the same grid in both schemes across all eleven supported appearances: eight main Theme modes
+   with Theme extension=Inherit, then the Signal, santi020k Mono and Aura extension modes. Check nested mode resets and
+   historical pinned colors separately.
 4. Compare backgrounds, borders, primary text, muted text, brand actions, status colors, and danger
    surfaces.
 5. Inspect focus, disabled, hover, selected, and open states where available.
@@ -297,7 +501,7 @@ for (const page of figma.root.children) {
     assets.push({
       id: node.id,
       name: node.name,
-      hidden: node.name.startsWith("__"),
+      hidden: node.name.startsWith("__") || node.name.startsWith("."),
       description: node.description || "",
       unused,
     });
@@ -369,7 +573,7 @@ Before publishing:
 2. Confirm no invalid assets, unused properties, missing descriptions, or duplicate names.
 3. Confirm all intended variables, styles, and assets are selected.
 4. Run the theme and scheme visual checks above and capture each completed page.
-5. Run the repository validations below.
+5. At the push or publication boundary, run the repository validations below under the active AGENTS.md policy.
 6. Add concise release notes.
 
 Figma UI paths:
@@ -394,16 +598,17 @@ The local Code Connect setup uses the HTML parser, language `html`, and label `L
 
 The initial templates are:
 
-| Component | Figma node | Template                                            |
-| --------- | ---------- | --------------------------------------------------- |
-| Button    | `6:69`     | [`figma/Button.figma.ts`](../figma/Button.figma.ts) |
-| Input     | `14:21`    | [`figma/Input.figma.ts`](../figma/Input.figma.ts)   |
-| Field     | `14:22`    | [`figma/Field.figma.ts`](../figma/Field.figma.ts)   |
-| Card      | `14:27`    | [`figma/Card.figma.ts`](../figma/Card.figma.ts)     |
-| Tabs      | `355:43`   | [`figma/Tabs.figma.ts`](../figma/Tabs.figma.ts)     |
-| Dialog    | `45:12`    | [`figma/Dialog.figma.ts`](../figma/Dialog.figma.ts) |
+| Component     | Figma node | Template                                                    |
+| ------------- | ---------- | ----------------------------------------------------------- |
+| Button        | `6:69`     | [`figma/Button.figma.ts`](../figma/Button.figma.ts)         |
+| Button / Tone | `748:375`  | [`figma/ButtonTone.figma.ts`](../figma/ButtonTone.figma.ts) |
+| Input         | `14:21`    | [`figma/Input.figma.ts`](../figma/Input.figma.ts)           |
+| Field         | `14:22`    | [`figma/Field.figma.ts`](../figma/Field.figma.ts)           |
+| Card          | `14:27`    | [`figma/Card.figma.ts`](../figma/Card.figma.ts)             |
+| Tabs          | `355:43`   | [`figma/Tabs.figma.ts`](../figma/Tabs.figma.ts)             |
+| Dialog        | `45:12`    | [`figma/Dialog.figma.ts`](../figma/Dialog.figma.ts)         |
 
-Validate locally:
+At the validation boundary, validate locally:
 
 ```bash
 pnpm dlx @figma/code-connect@1.5.0 connect parse --config figma.config.json
@@ -416,7 +621,10 @@ Validate published mappings on an instance after the team library receives its r
 
 ## Repository validation
 
-From the repository root:
+Follow the active [AGENTS.md](../AGENTS.md) validation budget. During local implementation, write
+regression coverage and run required committed-source generators; defer builds, type checks, lint
+and test suites until the push boundary. Rendered Figma inspection and screenshots are not deferred.
+For an authorized push or publication, run the relevant checks from the repository root:
 
 ```bash
 pnpm dlx @figma/code-connect@1.5.0 connect parse --config figma.config.json
@@ -432,7 +640,8 @@ For a broad component or token release, also run:
 pnpm run validate
 ```
 
-If components, tokens, or `llms.txt` change, regenerate the MCP snapshot:
+If components, tokens, the root `README.md`, `docs/ai-usage.md`, or `llms.txt` change, regenerate
+the MCP snapshot during implementation:
 
 ```bash
 pnpm --filter @santi020k/lumen-mcp run generate
@@ -453,7 +662,7 @@ Documentation-only changes do not need a changeset. User-visible package changes
 - [ ] Test representative instances in both schemes for each theme, including nested scopes and legacy pins.
 - [ ] Check accessibility contrast, focus, and disabled states.
 - [ ] Run the structural Figma audit.
-- [ ] Run repository validation.
+- [ ] Run repository validation at the required push or publication boundary; record deferred checks for local work.
 - [ ] Publish only when the dialog has no invalid assets.
 - [ ] Confirm the post-publication dialog reports `Unchanged`.
 - [ ] Update this guide if the workflow or release baseline changes.

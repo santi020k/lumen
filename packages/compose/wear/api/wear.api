@@ -11,11 +11,17 @@ public final class com/santi020k/lumen/LumenWearTone : java/lang/Enum {
 }
 
 public final class com/santi020k/lumen/WearComponentsKt {
-	public static final fun LumenWearActionButton-iHT-50w (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenWearTone;FZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenWearActionButton-gNPyAyM (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenWearTone;FZZLjava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWearListRow (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWearMetric (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenWearTone;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWearProgressRing-WH-ejsw (FLandroidx/compose/ui/Modifier;FLcom/santi020k/lumen/LumenWearTone;FLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWearStatus (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenWearTone;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun LumenWearTheme (ZLcom/santi020k/lumen/LumenThemeValues;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenWearTheme (ZLcom/santi020k/lumen/LumenThemeValues;Lcom/santi020k/lumen/LumenNamedTheme;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/santi020k/lumen/WearControlsKt {
+	public static final fun LumenWearActionRow (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenWearToggle (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenWearValueStepper (Ljava/lang/String;ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/IntRange;IZLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 

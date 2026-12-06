@@ -1,7 +1,6 @@
-import { type Ref, useState } from 'react'
-
 import { Badge, Button, Card, CodeTabs, Field, Label, ScrollArea, Select, Stack } from '@santi020k/lumen-react'
 import { ArrowLeft, ArrowRight, CodeXml, Download, Icon, ListChecks } from '@santi020k/lumen-react/icons'
+import { type Ref, useState } from 'react'
 
 import type { PluginResult } from './model.js'
 import { platforms } from './targets.js'
@@ -11,7 +10,12 @@ const setupTab = (result: PluginResult) => {
 
   if (webModule) return { value: 'layout', label: 'Install', code: result.layout, language: 'javascript' }
 
-  return { value: 'layout', label: result.target === 'astro' ? 'Layout' : 'Install', code: result.layout, language: result.target === 'astro' ? 'html' : 'text' }
+  return {
+    value: 'layout',
+    label: result.target === 'astro' ? 'Layout' : 'Install',
+    code: result.layout,
+    language: result.target === 'astro' ? 'html' : 'text'
+  }
 }
 
 const download = (contents: string, name: string) => {
@@ -49,41 +53,28 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
   }))
 
   return (
-    <Card
-      aria-labelledby="findings-title"
-      as="section"
-      className="result-card"
-    >
+    <Card aria-labelledby="findings-title" as="section" className="result-card" variant="unstyled">
       <div className="section-heading">
         <h2 id="findings-title" ref={headingRef} tabIndex={-1}>
           <Icon icon={ListChecks} />
           Design review
         </h2>
-        <Badge variant={verified > 0 ? 'success' : 'outline'}>
-          {verified}
-          {' '}
-          verified
-        </Badge>
+        <Badge variant={verified > 0 ? 'success' : 'outline'}>{verified} verified</Badge>
       </div>
       <p className="review-intro">
-        Lumen
-        {' '}
-        {result.lumenVersion}
-        {' '}
-        ·
-        {' '}
-        {review.length}
-        {' '}
-        {review.length === 1 ? 'item to review' : 'items to review'}
+        Lumen {result.lumenVersion} · {review.length} {review.length === 1 ? 'item to review' : 'items to review'}
       </p>
       {review.length > 0 && (
         <Field className="review-filter">
-          <Label htmlFor="finding-filter" id="finding-filter-label">Show findings</Label>
+          <Label htmlFor="finding-filter" id="finding-filter-label">
+            Show findings
+          </Label>
           <Select
             aria-labelledby="finding-filter-label"
             id="finding-filter"
             onValueChange={value => {
-              if (value === 'all' || value === 'unsupported' || value === 'review' || value === 'inferred') setFilter(value)
+              if (value === 'all' || value === 'unsupported' || value === 'review' || value === 'inferred')
+                setFilter(value)
             }}
             options={options}
             value={filter}
@@ -92,13 +83,7 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
       )}
       {review.length === 0 && <p className="review-intro">No additional review notes for this selection.</p>}
       {review.length > 0 && (
-        <ScrollArea
-          aria-label="Items to review"
-          className="findings-scroll"
-          key={filter}
-          role="region"
-          tabIndex={0}
-        >
+        <ScrollArea aria-label="Items to review" className="findings-scroll" key={filter} role="region" tabIndex={0}>
           <ul className="findings">
             {visible.map(finding => (
               <li data-status={finding.status} key={`${finding.nodeId}-${finding.message}`}>
@@ -111,15 +96,17 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
             ))}
           </ul>
           {visible.length === 0 && (
-            <p className="review-intro">
-              {`No ${filters[filter].toLowerCase()} findings in this selection.`}
-            </p>
+            <p className="review-intro">{`No ${filters[filter].toLowerCase()} findings in this selection.`}</p>
           )}
         </ScrollArea>
       )}
-      {!result.code && <p className="review-intro">No starter is available for this selection. You can still export the setup and AI handoff.</p>}
+      {!result.code && (
+        <p className="review-intro">
+          No starter is available for this selection. You can still export the setup and AI handoff.
+        </p>
+      )}
       <div className="step-actions">
-        <Button onClick={onBack} variant="outline">
+        <Button onClick={onBack} variant="ghost">
           <Icon icon={ArrowLeft} />
           Back to setup
         </Button>
@@ -141,7 +128,7 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
   if (result.target === 'astro') setupFile = 'LumenLayout.astro'
 
   return (
-    <Card aria-labelledby="handoff-title" as="section" className="result-card">
+    <Card aria-labelledby="handoff-title" as="section" className="result-card" variant="unstyled">
       <div className="section-heading">
         <h2 id="handoff-title" ref={headingRef} tabIndex={-1}>
           <Icon icon={CodeXml} />
@@ -152,12 +139,16 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
           Back to review
         </Button>
       </div>
-      <p className="review-intro">Copy the code or save your files. The AI handoff includes all design context and review notes.</p>
+      <p className="review-intro">
+        Copy the code or save your files. The AI handoff includes all design context and review notes.
+      </p>
       <CodeTabs
         ariaLabel="Conversion output"
         className="conversion-code"
         items={[
-          ...(result.code ? [{ value: 'starter', label: 'Starter', code: result.code, language: output.language }] : []),
+          ...(result.code
+            ? [{ value: 'starter', label: 'Starter', code: result.code, language: output.language }]
+            : []),
           { value: 'handoff', label: 'AI handoff', code: result.handoff, language: 'text' },
           setupTab(result)
         ]}
@@ -166,7 +157,7 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
         {result.code && (
           <Button
             onClick={() => {
-              download(result.code, 'LumenSelection.' + output.extension)
+              download(result.code, `LumenSelection.${output.extension}`)
             }}
             size="sm"
           >

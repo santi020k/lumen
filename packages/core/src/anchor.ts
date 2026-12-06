@@ -7,12 +7,12 @@ export const decodeLumenAnchorFragment = (fragment: string): string => {
   }
 }
 
-const isOrdinaryAnchorClick = (event: MouseEvent): boolean => !event.defaultPrevented && event.button === 0 &&
-  !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+const isOrdinaryAnchorClick = (event: MouseEvent): boolean =>
+  !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 const usesCurrentBrowsingContext = (link: HTMLAnchorElement): boolean => {
-  const target = link.getAttribute('target') ??
-    link.ownerDocument.querySelector('base[target]')?.getAttribute('target') ?? ''
+  const target =
+    link.getAttribute('target') ?? link.ownerDocument.querySelector('base[target]')?.getAttribute('target') ?? ''
 
   return link.isConnected && !link.hasAttribute('download') && (!target || target.toLowerCase() === '_self')
 }
@@ -21,8 +21,11 @@ const hasCurrentDocumentURL = (link: HTMLAnchorElement, location: Location): boo
   try {
     const destination = new URL(link.href)
 
-    return destination.origin === location.origin && destination.pathname === location.pathname &&
+    return (
+      destination.origin === location.origin &&
+      destination.pathname === location.pathname &&
       destination.search === location.search
+    )
   } catch {
     // A non-hierarchical base URL can leave a fragment unresolved.
     return false
@@ -76,14 +79,14 @@ export const activateLumenAnchor = (link: HTMLAnchorElement, event: MouseEvent):
   return target ? focusAnchorDestination(target) : false
 }
 
-const measuredPadding = new WeakMap<Document, { key: string, value: number }>()
+const measuredPadding = new WeakMap<Document, { key: string; value: number }>()
 
 const scrollLength = (value: string | undefined, basis: number): number => {
   const amount = Number.parseFloat(value ?? '')
 
   if (!Number.isFinite(amount)) return 0
 
-  return value?.trim().endsWith('%') ? amount * basis / 100 : amount
+  return value?.trim().endsWith('%') ? (amount * basis) / 100 : amount
 }
 
 const getScrollPadding = (owner: Document, scrollingElement: Element): number => {
@@ -131,10 +134,7 @@ const atDocumentEnd = (scrollingElement: Element): boolean => {
 }
 
 /** Selects a document heading using its native fragment landing line. Returns -1 for no targets. */
-export const getLumenActiveAnchorIndex = (
-  targets: readonly HTMLElement[],
-  activationOffset = 0
-): number => {
+export const getLumenActiveAnchorIndex = (targets: readonly HTMLElement[], activationOffset = 0): number => {
   const owner = targets[0]?.ownerDocument
 
   if (!owner) return -1
@@ -160,6 +160,23 @@ export const getLumenActiveAnchorIndex = (
   }
 
   return active
+}
+
+export const lumenScrollProgressTones = ['brand', 'accent', 'success', 'warning', 'danger', 'ink'] as const
+
+export type LumenScrollProgressTone = (typeof lumenScrollProgressTones)[number]
+
+const scrollProgressTones: ReadonlySet<string> = new Set(lumenScrollProgressTones)
+const isScrollProgressTone = (tone: string): tone is LumenScrollProgressTone => scrollProgressTones.has(tone)
+
+/**
+ * Returns the ScrollProgress tone modifier class. The default brand tone, and unknown runtime values, add no
+ * class so existing markup is unchanged. Consumers can also set `--ui-scroll-progress-color` directly.
+ */
+export const getLumenScrollProgressToneClassName = (tone: string | undefined): string | undefined => {
+  if (!tone || tone === 'brand' || !isScrollProgressTone(tone)) return undefined
+
+  return `ui-scroll-progress--${tone}`
 }
 
 /** Returns document or content-scoped reading progress as a ratio between zero and one. */

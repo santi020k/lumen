@@ -26,14 +26,14 @@ example twice with Vite. Only the imports change between the catalog and granula
 opens a cold browser page, fills the email control and records requested JS and CSS response bodies.
 Gzip totals compress each response locally at level 9; React totals include React and React DOM.
 
-| Adapter | Traversed modules, catalog → granular | Requested JS + CSS gzip, catalog → granular |
-| --- | ---: | ---: |
-| React | 2,364 → 35 | 66,564 → 66,564 B |
-| Elements | 2,217 → 22 | 509,741 → 14,110 B |
+| Adapter  | Traversed modules, catalog → granular | Requested JS + CSS gzip, catalog → granular |
+| -------- | ------------------------------------: | ------------------------------------------: |
+| React    |                            2,364 → 35 |                           66,564 → 66,564 B |
+| Elements |                            2,217 → 22 |                          509,741 → 14,110 B |
 
 These November 6, 2026 measurements use candidate fce87932. The React fixture also includes Field, FieldError and Checkbox. These are development measurements on packed candidates. React's improvement is in the build graph.
 Both Elements costs fell. The fixture checks for an unexpected catalog import and compares the module
-counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,000 for
+counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,300 for
 Elements. Actual route requests on a consumer app depend on its bundler and shared chunks.
 
 ## November 5, 2026 Astro route delivery
@@ -43,14 +43,14 @@ Chromium routes, Node 22.23.4, pnpm 12.8.1, and Astro 7.3.5. Each row sums reque
 compressed individually with gzip level 9. CSS inlining is disabled so the stylesheet totals include
 all styles. These are local fixture bytes, not production traffic or measured network transfer.
 
-| Route | v4 JS gzip | v5 JS gzip | v4 CSS gzip | v5 CSS gzip |
-| --- | ---: | ---: | ---: | ---: |
-| Static Card/Button, no runtime | 0 B | 0 B | 35,620 B | 7,025 B |
-| Static Card/Button, root runtime | 35,300 B | 4,763 B | 36,026 B | 7,472 B |
-| Dialog | 35,985 B | 5,448 B | 36,026 B | 8,705 B |
-| CodeTabs with scroll cues | 35,300 B | 9,638 B | 36,026 B | 8,071 B |
-| Form, Field, Input, Select | 35,300 B | 8,734 B | 36,026 B | 6,501 B |
-| Calendar | 35,300 B | 8,768 B | 36,026 B | 6,132 B |
+| Route                            | v4 JS gzip | v5 JS gzip | v4 CSS gzip | v5 CSS gzip |
+| -------------------------------- | ---------: | ---------: | ----------: | ----------: |
+| Static Card/Button, no runtime   |        0 B |        0 B |    35,620 B |     7,025 B |
+| Static Card/Button, root runtime |   35,300 B |    4,763 B |    36,026 B |     7,472 B |
+| Dialog                           |   35,985 B |    5,448 B |    36,026 B |     8,705 B |
+| CodeTabs with scroll cues        |   35,300 B |    9,638 B |    36,026 B |     8,071 B |
+| Form, Field, Input, Select       |   35,300 B |    8,734 B |    36,026 B |     6,501 B |
+| Calendar                         |   35,300 B |    8,768 B |    36,026 B |     6,132 B |
 
 No additional assets were requested during the measured first interaction. Simple routes contain no
 phone, map, rich-text, or scheduler controller. Dynamic toasts separately load their controller and
@@ -90,12 +90,12 @@ policies were identical. Production-only installs disabled scripts and automatic
 host frameworks and optional peers are excluded, so this is not a complete application measurement.
 
 | Direct package | Production packages | Installed content MB | Compressed tarballs MB |
-| --- | ---: | ---: | ---: |
-| Core | 3 → 3 | 41.98 → 42.76 | 5.46 → 5.59 |
-| Astro | 8 → 5 | 68.30 → 43.63 | 10.39 → 5.78 |
-| React | 13 → 10 | 69.80 → 45.07 | 10.71 → 6.08 |
-| Elements | 7 → 4 | 68.09 → 43.38 | 10.35 → 5.72 |
-| CLI | 6 → 6 | 67.55 → 68.51 | 10.22 → 10.39 |
+| -------------- | ------------------: | -------------------: | ---------------------: |
+| Core           |               3 → 3 |        41.98 → 42.76 |            5.46 → 5.59 |
+| Astro          |               8 → 5 |        68.30 → 43.63 |           10.39 → 5.78 |
+| React          |             13 → 10 |        69.80 → 45.07 |           10.71 → 6.08 |
+| Elements       |               7 → 4 |        68.09 → 43.38 |           10.35 → 5.72 |
+| CLI            |               6 → 6 |        67.55 → 68.51 |          10.22 → 10.39 |
 
 MB means 1,000,000 bytes. Installed content is logical regular-file bytes, excluding links, store
 metadata, and allocated-disk overhead. Tarballs are distinct compressed package lengths; network
@@ -125,12 +125,12 @@ imports for predictable dependency graphs, while measuring output before claimin
 The Astro fixture renders the same `Card`, `Button`, and `Icon` through package-root and
 per-component imports.
 
-| Scenario | Median build | Peak RSS | Static output |
-| --- | ---: | ---: | ---: |
-| Per-component with Icon | 729 ms | 127.3 MB | 596 B |
-| Per-component without Icon | 900 ms | 127.1 MB | 199 B |
-| Root with Icon | 913 ms | 127.0 MB | 80,323 B |
-| Root without Icon | 1,306 ms | 129.3 MB | 79,926 B |
+| Scenario                   | Median build | Peak RSS | Static output |
+| -------------------------- | -----------: | -------: | ------------: |
+| Per-component with Icon    |       729 ms | 127.3 MB |         596 B |
+| Per-component without Icon |       900 ms | 127.1 MB |         199 B |
+| Root with Icon             |       913 ms | 127.0 MB |      80,323 B |
+| Root without Icon          |     1,306 ms | 129.3 MB |      79,926 B |
 
 At this historical baseline, the root barrel caused the Astro runtime asset to be emitted even
 when the selected primitives were static. The November measurement above supersedes this behavior.
@@ -152,10 +152,10 @@ The Next.js fixture renders the same stateless `Badge`, `Progress`, and `Skeleto
 the client package root and the implementation-level `@santi020k/lumen-react/server` entrypoint.
 Each scenario was built three times with Next.js 16.3.2:
 
-| Scenario | Median build | `.next/static` |
-| --- | ---: | ---: |
-| Client package root | 3,682 ms | 1,497,737 B |
-| Server-safe entrypoint | 2,379 ms | 566,254 B |
+| Scenario               | Median build | `.next/static` |
+| ---------------------- | -----------: | -------------: |
+| Client package root    |     3,682 ms |    1,497,737 B |
+| Server-safe entrypoint |     2,379 ms |      566,254 B |
 
 The server-safe entrypoint reduced emitted static output by 931,483 bytes in this fixture. It owns
 the stateless implementations directly and contains no `"use client"` directive; the client root
@@ -171,12 +171,12 @@ The additive component-set API limits which constructors enter a custom element 
 also expose implementation-level entrypoints. The repeatable measurement covers both stateless and
 behavior-backed granular registration:
 
-| Scenario | Minified bundle | Gzip |
-| --- | ---: | ---: |
-| Complete catalog | 1,039,784 B | 248,372 B |
-| Badge, Button, and Card through `define` | 1,039,809 B | 248,384 B |
-| Badge, Button, and Card granular entrypoints | 4,793 B | 1,835 B |
-| Combobox granular entrypoint | 5,966 B | 2,384 B |
+| Scenario                                     | Minified bundle |      Gzip |
+| -------------------------------------------- | --------------: | --------: |
+| Complete catalog                             |     1,039,784 B | 248,372 B |
+| Badge, Button, and Card through `define`     |     1,039,809 B | 248,384 B |
+| Badge, Button, and Card granular entrypoints |         4,793 B |   1,835 B |
+| Combobox granular entrypoint                 |         5,966 B |   2,384 B |
 
 The selected `define` scenario still includes the full catalog and adds 25 raw bytes for its
 component-name arguments. The stateless granular path is 1,034,991 raw bytes and 246,537 gzip bytes

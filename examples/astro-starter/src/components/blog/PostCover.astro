@@ -1,0 +1,50 @@
+---
+import { Graphic, VisualEffect } from '@santi020k/lumen-astro'
+import type { HTMLAttributes } from 'astro/types'
+
+import type { BlogPost } from '../../lib/posts'
+
+/** Other attributes, such as the `data-starter-motion-part` route motion reads, pass to the surface. */
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
+  class?: string
+  /** `card` for grid cards, `feature` for the index lead, `hero` for the post header. */
+  size?: 'card' | 'feature' | 'hero'
+  cover: BlogPost['data']['cover']
+  tone: BlogPost['data']['coverTone']
+}
+
+const { class: className, cover, size = 'card', tone, ...rest } = Astro.props
+
+// Each tone gets its own surface treatment, so two posts that share a pattern still look distinct.
+const effect = ({ accent: 'aurora', brand: 'mesh', neutral: 'grain' } as const)[tone]
+const intensity = tone === 'neutral' ? 0.9 : { card: 0.45, feature: 0.55, hero: 0.55 }[size]
+---
+
+<!-- Decorative artwork: original compositions of Lumen graphics, drawn only with theme tokens. -->
+<VisualEffect
+  {...rest}
+  aria-hidden="true"
+  class:list={['starter-cover', `starter-cover-${cover}`, `starter-cover-${tone}`, `starter-cover-size-${size}`, className]}
+  intensity={intensity}
+  variant={effect}
+>
+  <Graphic class="starter-cover-main" size="lg" tone={tone} variant={cover} />
+  <Graphic class="starter-cover-echo" size="sm" tone={tone} variant={cover === 'glow' ? 'orbit' : 'glow'} />
+  {cover === 'grid' && (
+    <span class="starter-cover-sheet">
+      <span class="starter-cover-sheet-bar"></span>
+      <span class="starter-cover-sheet-line"></span>
+      <span class="starter-cover-sheet-line starter-cover-sheet-line-short"></span>
+      <span class="starter-cover-sheet-tile"></span>
+      <span class="starter-cover-sheet-tile"></span>
+    </span>
+  )}
+  {cover === 'orbit' && <span class="starter-cover-planet"></span>}
+  {cover === 'glow' && (
+    <span class="starter-cover-swatches">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  )}
+</VisualEffect>

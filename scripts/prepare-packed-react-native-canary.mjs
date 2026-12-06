@@ -40,12 +40,7 @@ try {
     ['lumen-core', coreArchiveName],
     ['lumen-react-native', reactNativeArchiveName]
   ]) {
-    const installDirectory = join(
-      playgroundDirectory,
-      'node_modules',
-      '@santi020k',
-      packageName
-    )
+    const installDirectory = join(playgroundDirectory, 'node_modules', '@santi020k', packageName)
 
     await rm(installDirectory, { force: true, recursive: true })
 
@@ -53,13 +48,7 @@ try {
 
     run(
       'tar',
-      [
-        '-xzf',
-        join(temporaryDirectory, archiveName),
-        '--strip-components=1',
-        '-C',
-        installDirectory,
-      ],
+      ['-xzf', join(temporaryDirectory, archiveName), '--strip-components=1', '-C', installDirectory],
       repositoryRoot
     )
   }
@@ -67,9 +56,7 @@ try {
   for (const packageName of ['core', 'react-native']) {
     const packedDirectory = join(playgroundDirectory, 'node_modules', '@santi020k', `lumen-${packageName}`)
 
-    const packedManifest = JSON.parse(
-      await readFile(join(packedDirectory, 'package.json'), 'utf8')
-    )
+    const packedManifest = JSON.parse(await readFile(join(packedDirectory, 'package.json'), 'utf8'))
 
     assert.equal(
       typeof packedManifest.dependencies,
@@ -94,12 +81,7 @@ try {
         `Packed Lumen package contains an unsafe dependency name: ${dependencyName}`
       )
 
-      const sourceRoot = resolve(
-        repositoryRoot,
-        'packages',
-        packageName,
-        'node_modules'
-      )
+      const sourceRoot = resolve(repositoryRoot, 'packages', packageName, 'node_modules')
 
       const destinationRoot = resolve(packedDirectory, 'node_modules')
       const source = resolve(sourceRoot, ...dependencySegments)

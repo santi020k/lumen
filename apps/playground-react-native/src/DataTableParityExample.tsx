@@ -1,7 +1,15 @@
-import { type ReactElement, useState } from 'react'
+// cspell:words Controles prueba
 
-import { LumenCheckbox, LumenDataTable, type LumenTableColumn, type LumenTableRow,
-  type LumenTableSort, LumenText } from '@santi020k/lumen-react-native'
+import {
+  LumenDataTable,
+  type LumenTableColumn,
+  type LumenTableRow,
+  type LumenTableSort
+} from '@santi020k/lumen-react-native'
+import { type ReactElement, useState } from 'react'
+import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const english = {
   package: 'Package',
@@ -37,6 +45,7 @@ const english = {
   missing: 'Unavailable',
   selectAll: 'Select visible packages',
   deselectAll: 'Deselect visible packages',
+  testControls: 'Test controls',
   locale: 'en'
 }
 
@@ -74,40 +83,51 @@ const spanish = {
   missing: 'Sin datos',
   selectAll: 'Seleccionar visibles',
   deselectAll: 'Deseleccionar visibles',
+  testControls: 'Controles de prueba',
   locale: 'es'
 }
 
 const rowsForLocale = (copy: typeof english): readonly LumenTableRow[] => [
-  { id: 'astro',
+  {
+    id: 'astro',
     label: 'Astro',
     cells: {
       package: { text: '@santi020k/lumen-astro' },
       target: { text: 'Astro' },
       downloads: { text: copy.astroDownloads, sortValue: 24800 },
       status: { text: copy.ready }
-    } },
-  { id: 'react',
+    }
+  },
+  {
+    id: 'react',
     label: 'React',
     cells: {
       package: { text: '@santi020k/lumen-react' },
       target: { text: 'React' },
       downloads: { text: copy.reactDownloads, sortValue: 8450 },
       status: { text: copy.review }
-    } },
-  { id: 'elements',
+    }
+  },
+  {
+    id: 'elements',
     label: 'Elements',
     cells: {
       package: { text: '@santi020k/lumen-elements' },
       target: { text: copy.elementsTarget },
       downloads: { text: copy.elementsDownloads, sortValue: 5120 },
       status: { text: copy.ready }
-    } },
-  { id: 'archived',
+    }
+  },
+  {
+    id: 'archived',
     label: copy.locked,
     disabled: true,
     cells: {
-      package: { text: copy.syntheticArchive }, target: { text: copy.archive }, downloads: { text: '—', sortValue: null }
-    } }
+      package: { text: copy.syntheticArchive },
+      target: { text: copy.archive },
+      downloads: { text: '—', sortValue: null }
+    }
+  }
 ]
 
 const sortDescription = (copy: typeof english, sort: LumenTableSort | null): string => {
@@ -141,18 +161,7 @@ export const DataTableParityExample = (): ReactElement => {
   const formatSort = (value: LumenTableSort | null): string => sortDescription(copy, value)
 
   return (
-    <>
-      <LumenCheckbox label={copy.localSort} checked={client} onCheckedChange={setClient} />
-      <LumenCheckbox label={copy.horizontal} checked={scroll} onCheckedChange={setScroll} />
-      <LumenCheckbox label={copy.hideReact} checked={hideReact} onCheckedChange={setHideReact} />
-      <LumenCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label={copy.disable} checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label={copy.loading} checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label={copy.error} checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label={copy.empty} checked={empty} onCheckedChange={setEmpty} />
-      <LumenCheckbox label="Español" checked={useSpanish} onCheckedChange={setUseSpanish} />
-      <LumenText>{`${copy.selected}: ${[...selected].sort().join(', ')}`}</LumenText>
-      <LumenText>{`${client ? 'Client' : 'Manual'}: ${sortDescription(copy, sort)}`}</LumenText>
+    <View style={{ gap: 16 }}>
       <LumenDataTable
         label={copy.label}
         columns={columns}
@@ -179,6 +188,21 @@ export const DataTableParityExample = (): ReactElement => {
         formatSort={formatSort}
         locale={copy.locale}
       />
-    </>
+      <DemoControls collapsible title={copy.testControls}>
+        <View style={{ flexBasis: '100%', gap: 4 }}>
+          <DemoReadout text={`${copy.selected}: ${[...selected].sort().join(', ')}`} />
+          <DemoReadout text={`${client ? 'Client' : 'Manual'}: ${sortDescription(copy, sort)}`} />
+        </View>
+        <DemoLanguage spanish={useSpanish} onSpanishChange={setUseSpanish} />
+        <DemoCheckbox label={copy.localSort} checked={client} onCheckedChange={setClient} />
+        <DemoCheckbox label={copy.horizontal} checked={scroll} onCheckedChange={setScroll} />
+        <DemoCheckbox label={copy.hideReact} checked={hideReact} onCheckedChange={setHideReact} />
+        <DemoCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label={copy.disable} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={copy.loading} checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label={copy.error} checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label={copy.empty} checked={empty} onCheckedChange={setEmpty} />
+      </DemoControls>
+    </View>
   )
 }

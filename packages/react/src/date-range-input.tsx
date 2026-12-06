@@ -1,24 +1,29 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  isLumenDateRangeValid as isCalendarRangeValid,
+  parseLumenDate as parseCalendarDate,
+  resolveLumenDateLabels as resolveDateControlLabels
+} from '@santi020k/lumen-core'
+import { Calendar, ChevronDown } from '@santi020k/lumen-core/icon-data'
+import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { isLumenDateRangeValid as isCalendarRangeValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels } from '@santi020k/lumen-core'
-
-import { Button, Icon } from './components.js'
-import type { CalendarRange, DateRangeCalendarProps } from './date-range-calendar.js'
-import { DateRangeCalendar } from './date-range-calendar.js'
+import { Button } from './components.js'
+import { type CalendarRange, DateRangeCalendar, type DateRangeCalendarProps } from './date-range-calendar.js'
 import { usePopover } from './hooks.js'
+import { IconView } from './icon-view.js'
 
 const viewportBounds = (view: Window) => {
   const viewport = view.visualViewport
   const left = (viewport?.offsetLeft ?? 0) + 8
   const top = (viewport?.offsetTop ?? 0) + 8
 
-  return { left,
+  return {
+    left,
     top,
     right: left + (viewport?.width ?? view.innerWidth) - 16,
-    bottom: top + (viewport?.height ?? view.innerHeight) - 16 }
+    bottom: top + (viewport?.height ?? view.innerHeight) - 16
+  }
 }
 
 const positionPanel = (panel: HTMLElement, control: HTMLElement, view: Window) => {
@@ -112,7 +117,15 @@ const scrollSmallViewport = (control: HTMLElement, view: Window): void => {
   }
 }
 
-const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, readOnly }: {
+const RangePopover = ({
+  open,
+  onOpenChange,
+  label,
+  trigger,
+  children,
+  disabled,
+  readOnly
+}: {
   open: boolean
   onOpenChange: (open: boolean) => void
   label: string
@@ -121,7 +134,11 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
   disabled: boolean
   readOnly: boolean
 }) => {
-  const { panelRef, triggerRef, rootRef, rootProps, panelProps, triggerProps } = usePopover({ open, onOpenChange, positioning: 'none' })
+  const { panelRef, triggerRef, rootRef, rootProps, panelProps, triggerProps } = usePopover({
+    open,
+    onOpenChange,
+    positioning: 'none'
+  })
 
   useLayoutEffect(() => {
     if (!open) return
@@ -142,7 +159,8 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
 
     position()
 
-    const initialFocus = panel.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]') ??
+    const initialFocus =
+      panel.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]') ??
       panel.querySelector<HTMLElement>('button:not(:disabled)')
 
     initialFocus?.focus({ preventScroll: true })
@@ -151,6 +169,9 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
     const NodeType = owner.defaultView?.Node
 
     const closeOnFocusOutside = (event: FocusEvent) => {
+      // Focus falling back to the document during a calendar re-render is not a move outside.
+      if (event.target === owner.body || event.target === owner.documentElement) return
+
       if (NodeType && event.target instanceof NodeType && !rootRef.current?.contains(event.target)) onOpenChange(false)
     }
 
@@ -169,9 +190,17 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
 
   return (
     <div {...rootProps} className="ui-range-input">
-      <Button {...triggerProps} disabled={disabled} aria-disabled={readOnly || undefined} variant="outline" aria-haspopup="dialog" aria-label={label}>
+      <Button
+        {...triggerProps}
+        disabled={disabled}
+        aria-disabled={readOnly || undefined}
+        variant="outline"
+        aria-haspopup="dialog"
+        aria-label={label}
+      >
         {trigger}
       </Button>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the dialog handles Escape and focus for the controls inside it. */}
       <div
         {...panelProps}
         popover="manual"
@@ -203,14 +232,18 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
   )
 }
 
-export interface DateRangeInputProps extends Pick<DateRangeCalendarProps, 'value' | 'onValueChange' | 'locale' | 'min' | 'max' | 'presets' | 'formatDate' | 'disabled' | 'readOnly'> {
+export interface DateRangeInputProps
+  extends Pick<
+    DateRangeCalendarProps,
+    'value' | 'onValueChange' | 'locale' | 'min' | 'max' | 'presets' | 'formatDate' | 'disabled' | 'readOnly'
+  > {
   /** Accessible trigger and non-modal dialog name. */
   label: string
-  labels: DateRangeCalendarProps['labels'] & { apply: string, cancel: string, invalidRange?: string }
+  labels: DateRangeCalendarProps['labels'] & { apply: string; cancel: string; invalidRange?: string }
   className?: string
   form?: string
   /** Optional native form entries containing the applied ISO endpoints. */
-  name?: { start: string, end: string }
+  name?: { start: string; end: string }
   /** Return a localized message to prevent applying an invalid draft. */
   validate?: (value: CalendarRange) => string | undefined
   /** Optional localized summary below the calendars. */
@@ -227,11 +260,14 @@ const useRangeDraft = (value: CalendarRange, disabled: boolean, readOnly: boolea
     setState({ revision, open: false, draft: value })
   }
 
-  const changeOpen = useCallback((next: boolean) => {
-    if (next && (disabled || readOnly)) return
+  const changeOpen = useCallback(
+    (next: boolean) => {
+      if (next && (disabled || readOnly)) return
 
-    setState(current => ({ revision, open: next, draft: next ? { start, end } : current.draft }))
-  }, [disabled, readOnly, start, end, revision])
+      setState(current => ({ revision, open: next, draft: next ? { start, end } : current.draft }))
+    },
+    [disabled, readOnly, start, end, revision]
+  )
 
   const setDraft = (draft: CalendarRange) => {
     setState(current => ({ ...current, draft }))
@@ -250,20 +286,33 @@ const rangeError = (
   props: Pick<DateRangeInputProps, 'min' | 'max' | 'locale' | 'labels'> & { validate: DateRangeInputProps['validate'] }
 ) => {
   if (!isCalendarRangeValid(draft, props.min, props.max)) {
-    return props.labels.invalidRange ?? resolveDateControlLabels(props.locale || 'en').invalidRange
+    return (
+      props.labels.invalidRange ??
+      resolveDateControlLabels(props.locale === undefined || props.locale === '' ? 'en' : props.locale).invalidRange
+    )
   }
 
   return props.validate?.(draft)
 }
 
-const displayRangeDate = (date: string, formatDate: (date: string) => string) => (
+const displayRangeDate = (date: string, formatDate: (date: string) => string) =>
   parseCalendarDate(date) ? formatDate(date) : date
-)
 
 /** Input-attached range editor. Only Apply publishes the draft to onValueChange. */
 export const DateRangeInput = ({
-  value, onValueChange, label, labels, disabled = false, readOnly = false, className, name, form,
-  validate, renderSummary, formatDate = isoDate, ...calendarProps
+  value,
+  onValueChange,
+  label,
+  labels,
+  disabled = false,
+  readOnly = false,
+  className,
+  name,
+  form,
+  validate,
+  renderSummary,
+  formatDate = isoDate,
+  ...calendarProps
 }: DateRangeInputProps) => {
   const { open, draft, changeOpen, setDraft } = useRangeDraft(value, disabled, readOnly)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -313,21 +362,17 @@ export const DateRangeInput = ({
         label={label}
         disabled={disabled}
         readOnly={readOnly}
-        trigger={(
+        trigger={
           <>
             <span className="ui-range-input__value">
-              <Icon name="calendar" size="sm" />
+              <IconView icon={Calendar} size="sm" />
               <span>
-                {displayRangeDate(value.start, formatDate)}
-                {' '}
-                –
-                {' '}
-                {displayRangeDate(value.end, formatDate)}
+                {displayRangeDate(value.start, formatDate)} – {displayRangeDate(value.end, formatDate)}
               </span>
             </span>
-            <Icon name="chevron-down" size="sm" />
+            <IconView icon={ChevronDown} size="sm" />
           </>
-        )}
+        }
       >
         <div className="ui-range-input__body">
           <DateRangeCalendar
@@ -339,7 +384,14 @@ export const DateRangeInput = ({
             disabled={disabled}
             readOnly={readOnly}
           />
-          <div id={messageId} className="ui-range-input__summary" aria-live="polite" data-invalid={Boolean(error) || undefined}>{error ?? (validDraft ? renderSummary?.(draft) : undefined)}</div>
+          <div
+            id={messageId}
+            className="ui-range-input__summary"
+            aria-live="polite"
+            data-invalid={Boolean(error) || undefined}
+          >
+            {error ?? (validDraft ? renderSummary?.(draft) : undefined)}
+          </div>
         </div>
         <div className="ui-range-input__actions">
           <Button

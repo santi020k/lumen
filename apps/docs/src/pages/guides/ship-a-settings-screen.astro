@@ -1,16 +1,10 @@
 ---
-import {
-  Alert,
-  Badge,
-  ButtonLink,
-  Card,
-  CodeTabs,
-  Icon,
-  Marker
-} from '@santi020k/lumen-astro'
+import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon, Marker } from '@santi020k/lumen-astro'
 
 import { getGuide } from '../../data/guides'
+import { astroScreenExample } from '../../data/snippets/ship-a-settings-screen'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/ship-a-settings-screen')
 
@@ -28,23 +22,7 @@ const installExamples = [
 
 const screenExamples = [
   {
-    code: `---
-import '@santi020k/lumen-astro/styles.css'
-import { Alert, Button, Card, Field, Input, Label, Switch } from '@santi020k/lumen-astro'
----
-
-<Card as="section" aria-labelledby="profile-title">
-  <h2 id="profile-title">Profile</h2>
-  <form data-ui-form>
-    <Field>
-      <Label for="display-name">Display name</Label>
-      <Input id="display-name" name="displayName" required />
-    </Field>
-    <Switch name="productUpdates">Product updates</Switch>
-    <Button type="submit">Save changes</Button>
-  </form>
-  <Alert role="status">Changes are saved after a successful response.</Alert>
-</Card>`,
+    code: astroScreenExample,
     label: 'Astro',
     language: 'astro',
     value: 'astro'
@@ -98,7 +76,10 @@ document.querySelector('#app').innerHTML = \
 
 const verification = [
   ['Keyboard', 'Reach every control, see focus, submit the form, and recover from invalid input without a pointer.'],
-  ['Screen reader', 'Confirm the section heading, labels, validation messages, switch state, and save result are announced.'],
+  [
+    'Screen reader',
+    'Confirm the section heading, labels, validation messages, switch state, and save result are announced.'
+  ],
   ['Product states', 'Exercise initial, dirty, submitting, success, error, disabled, and destructive states.'],
   ['Responsive layout', 'Test narrow content and text zoom without clipping actions or hiding validation feedback.']
 ] as const
@@ -111,8 +92,8 @@ const verification = [
     { href: '/guides', label: 'Guides' },
     { href: guide.href, label: guide.title }
   ]}
-  description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  description={guide.metaDescription ?? guide.description}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <main class="tutorial-page">
     <header class="tutorial-hero">
@@ -189,7 +170,7 @@ const verification = [
               <p>Announce success through a status region without moving keyboard focus unexpectedly.</p>
             </Card>
             <Card as="article" variant="muted">
-              <Icon decorative name="triangle-alert" />
+              <Icon decorative name="triangle-exclamation-point" />
               <h3>Failed</h3>
               <p>Keep the entered values, identify the problem, and leave a direct path to retry.</p>
             </Card>

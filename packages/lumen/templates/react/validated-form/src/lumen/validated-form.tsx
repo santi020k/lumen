@@ -1,11 +1,9 @@
-import type { ReactNode, SyntheticEvent } from 'react'
-import { useLayoutEffect, useRef, useState } from 'react'
-
 import { type LumenFormErrorInput, type LumenFormErrors, normalizeLumenFormErrors } from '@santi020k/lumen-core'
 import { Alert, ErrorSummary } from '@santi020k/lumen-react'
+import { type ReactNode, type SyntheticEvent, useLayoutEffect, useRef, useState } from 'react'
 
 export interface ValidatedFormRecipeProps {
-  children: (state: { errors: LumenFormErrors, pending: boolean }) => ReactNode
+  children: (state: { errors: LumenFormErrors; pending: boolean }) => ReactNode
   id: string
   label: string
   summaryHeading: string
@@ -26,8 +24,10 @@ const nativeErrors = (form: HTMLFormElement): LumenFormErrors => {
   if (!view) return emptyErrors
 
   for (const control of form.elements) {
-    const isControl = control instanceof view.HTMLInputElement ||
-      control instanceof view.HTMLSelectElement || control instanceof view.HTMLTextAreaElement
+    const isControl =
+      control instanceof view.HTMLInputElement ||
+      control instanceof view.HTMLSelectElement ||
+      control instanceof view.HTMLTextAreaElement
 
     if (!isControl) continue
 
@@ -41,7 +41,16 @@ const nativeErrors = (form: HTMLFormElement): LumenFormErrors => {
 
 /** Product validation, network policy and idempotency remain in the supplied callbacks. */
 export const ValidatedFormRecipe = ({
-  children, id, label, summaryHeading, failureMessage, successMessage, validate, submit, onFailure, onReset
+  children,
+  id,
+  label,
+  summaryHeading,
+  failureMessage,
+  successMessage,
+  validate,
+  submit,
+  onFailure,
+  onReset
 }: ValidatedFormRecipeProps) => {
   const formRef = useRef<HTMLFormElement>(null)
   const activeRequestRef = useRef(false)
@@ -66,7 +75,8 @@ export const ValidatedFormRecipe = ({
     const targetId = errors.fields.find(item => item.controlId)?.controlId
     const target = targetId ? form.ownerDocument.getElementById(targetId) : undefined
 
-    if (target instanceof HTMLElement && (form.contains(target) || ('form' in target && target.form === form))) target.focus()
+    if (target instanceof HTMLElement && (form.contains(target) || ('form' in target && target.form === form)))
+      target.focus()
     else form.querySelector<HTMLElement>('[data-ui-error-summary]')?.focus()
 
     setFocusErrors(false)
@@ -120,6 +130,7 @@ export const ValidatedFormRecipe = ({
   }
 
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onBlur delegates focusout from the form's own controls to revalidate.
     <form
       ref={formRef}
       id={id}
@@ -127,13 +138,17 @@ export const ValidatedFormRecipe = ({
       aria-busy={pending}
       noValidate
       onSubmit={event => {
-        void handleSubmit(event)
+        handleSubmit(event).catch(reportError)
       }}
       onBlur={event => {
         const next = event.relatedTarget
 
         // Keep a focused action stationary between pointer down and click.
         if (next instanceof HTMLElement && next.closest('button') && event.currentTarget.contains(next)) return
+
+        // Leaving a button changes no value. Revalidating then would replace the errors the server returned
+        // when focus moves from the loading submit button to the first invalid field.
+        if (event.target instanceof HTMLButtonElement) return
 
         if (attemptedRef.current && !activeRequestRef.current) setErrors(readErrors(event.currentTarget))
       }}

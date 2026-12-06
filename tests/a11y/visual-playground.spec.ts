@@ -1,11 +1,15 @@
-import { expect, test } from '@playwright/test'
+import { expect, test as it, test } from '@playwright/test'
 
 for (const width of [390, 1280]) {
   for (const theme of ['light', 'dark']) {
-    test(`visual playground keeps styled controls and responsive comparisons at ${width}px in ${theme}`, async ({ page }) => {
+    test(`visual playground keeps styled controls and responsive comparisons at ${width}px in ${theme}`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/docs/visual-playground/motion')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const reverse = page.getByRole('button', { name: 'Reverse order', exact: true })
 
       await expect(reverse).toBeVisible()
@@ -27,12 +31,16 @@ for (const width of [390, 1280]) {
       const duration = page.getByLabel('Duration · milliseconds', { exact: true })
 
       await expect(duration).toHaveValue('240')
-      expect(await duration.evaluate(element => Number.parseFloat(getComputedStyle(element).borderTopWidth)))
-        .toBeGreaterThan(0)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
-        .toBeLessThanOrEqual(1)
-      const columns = await page.locator('.visual-demo-grid').first().evaluate(element =>
-        getComputedStyle(element).gridTemplateColumns.split(' ').length)
+      expect(
+        await duration.evaluate(element => Number.parseFloat(getComputedStyle(element).borderTopWidth))
+      ).toBeGreaterThan(0)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      ).toBeLessThanOrEqual(1)
+      const columns = await page
+        .locator('.visual-demo-grid')
+        .first()
+        .evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
 
       expect(columns).toBe(width < 720 ? 1 : 2)
       await reverse.press('Enter')
@@ -55,14 +63,13 @@ test('visual playground remains usable with reduced motion', async ({ page }) =>
   await expect(page.getByText('Saved for this demonstration.', { exact: true })).toBeVisible()
 })
 
-
 for (const width of [390, 1280]) {
   test.describe(`playground interactions at ${width}px`, () => {
-    test.beforeEach(async ({ page }) => {
+    it.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
     })
 
-    test('motion controls, tabs, disclosure and feedback', async ({ page }) => {
+    it('motion controls, tabs, disclosure and feedback', async ({ page }) => {
       await page.goto('/docs/visual-playground/motion')
       const section = page.getByRole('region', { name: 'Coordinated motion', exact: true })
       const items = section.getByRole('list', { name: 'Animated tasks' }).getByRole('listitem')
@@ -89,12 +96,16 @@ for (const width of [390, 1280]) {
       await section.getByRole('tab', { name: 'Activity', exact: true }).press('Home')
       await expect(section.getByRole('tabpanel')).toHaveText('Your project summary.')
       await section.getByText('Disclosure resizing', { exact: true }).click()
-      await expect(section.getByText('Browsers that support interpolate-size animate the content height. Other browsers open it immediately.')).toBeVisible()
+      await expect(
+        section.getByText(
+          'Browsers that support interpolate-size animate the content height. Other browsers open it immediately.'
+        )
+      ).toBeVisible()
       await section.getByRole('button', { name: 'Save demonstration' }).click()
       await expect(section.getByRole('status')).toHaveText('Saved for this demonstration.')
     })
 
-    test('all effects, intensity, animation and framework examples', async ({ page, context }) => {
+    it('all effects, intensity, animation and framework examples', async ({ page, context }) => {
       await page.goto('/docs/visual-playground/effects')
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       const section = page.getByRole('region', { name: 'Visual effects', exact: true })
@@ -104,9 +115,11 @@ for (const width of [390, 1280]) {
 
       for (const variant of ['mesh', 'aurora', 'spotlight', 'grain', 'border', 'draw', 'depth']) {
         await select.evaluate(async scope => {
-          const initialize = (window as Window & {
-            LumenInitUiPrimitives?: (root?: ParentNode) => Promise<void>
-          }).LumenInitUiPrimitives
+          const initialize = (
+            window as Window & {
+              LumenInitUiPrimitives?: (root?: ParentNode) => Promise<void>
+            }
+          ).LumenInitUiPrimitives
 
           if (!initialize) throw new Error('Expected the Astro runtime entry point')
 
@@ -136,7 +149,7 @@ for (const width of [390, 1280]) {
       }
     })
 
-    test('charts update, recover from empty and reset loading', async ({ page }) => {
+    it('charts update, recover from empty and reset loading', async ({ page }) => {
       await page.goto('/docs/visual-playground/charts')
       const section = page.getByRole('region', { name: 'Live chart continuity', exact: true })
 
@@ -171,7 +184,7 @@ for (const width of [390, 1280]) {
       await expect(section.getByRole('table').first().getByRole('row')).toHaveCount(5)
     })
 
-    test('AI send, stop, retry, disclosure and approvals', async ({ page }) => {
+    it('AI send, stop, retry, disclosure and approvals', async ({ page }) => {
       await page.goto('/docs/visual-playground/ai')
       const section = page.getByRole('region', { name: 'AI surfaces', exact: true })
 
@@ -188,23 +201,29 @@ for (const width of [390, 1280]) {
       await expect(section.getByText('Three fictional tasks are available. No files are read.')).toBeVisible()
       for (const decision of ['Approve', 'Reject']) {
         await section.getByRole('button', { name: decision, exact: true }).click()
-        await expect(section.getByText(`Decision: ${decision === 'Approve' ? 'approved' : 'rejected'}`, { exact: true })).toBeVisible()
+        await expect(
+          section.getByText(`Decision: ${decision === 'Approve' ? 'approved' : 'rejected'}`, { exact: true })
+        ).toBeVisible()
         await expect(section.getByRole('button', { name: decision, exact: true })).toBeDisabled()
         await section.getByRole('button', { name: 'Reset proposal' }).click()
         await expect(section.getByText('Waiting for your decision', { exact: true })).toBeVisible()
       }
     })
 
-    test('all recipes with keyboard commands and editable onboarding', async ({ page }) => {
+    it('all recipes with keyboard commands and editable onboarding', async ({ page }) => {
       await page.goto('/docs/visual-playground/recipes')
       const section = page.getByRole('region', { name: 'Installable product blocks', exact: true })
 
-      await section.getByRole('button', { name: 'Annual', exact: true }).click()
-      await expect(section.getByText('$240 / year', { exact: true })).toBeVisible()
-      await section.getByRole('button', { name: 'Choose team' }).click()
-      await expect(section.getByText('Selected team, annual.', { exact: true })).toBeVisible()
-      await section.getByRole('button', { name: 'Monthly', exact: true }).click()
-      await expect(section.getByText('$24 / month', { exact: true })).toBeVisible()
+      const pricing = section.getByRole('region', { name: 'Plans that grow with your project', exact: true })
+      const team = pricing.getByRole('article', { name: 'Team', exact: true })
+
+      await pricing.getByRole('radio', { name: 'Annual', exact: true }).check()
+      await expect(pricing.getByRole('status')).toHaveText('Showing annual prices in US dollars, with 2 months free.')
+      await expect(team).toContainText('Billed annually at')
+      await team.getByRole('button', { name: 'Choose Team', exact: true }).click()
+      await expect(pricing.getByRole('status')).toHaveText('Selected Team with annual billing.')
+      await pricing.getByRole('radio', { name: 'Monthly', exact: true }).check()
+      await expect(team).toContainText('Billed monthly')
       for (const stage of ['Review', 'Ship', 'Plan']) {
         await section.getByRole('button', { name: stage, exact: true }).click()
         await expect(section.getByText(`Previewing ${stage.toLowerCase()}.`, { exact: true })).toBeVisible()
@@ -250,7 +269,6 @@ for (const width of [390, 1280]) {
   })
 }
 
-
 test('aurora visibly moves, pauses in place, resumes and replays', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/docs/visual-playground/effects')
@@ -265,7 +283,9 @@ test('aurora visibly moves, pauses in place, resumes and replays', async ({ page
   await expect.poll(transform).not.toBe(first)
   expect(await previews.last().evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('none')
   await section.getByRole('button', { name: 'Pause animation' }).click()
-  await expect.poll(() => previews.first().evaluate(element => getComputedStyle(element, '::before').animationPlayState)).toBe('paused')
+  await expect
+    .poll(() => previews.first().evaluate(element => getComputedStyle(element, '::before').animationPlayState))
+    .toBe('paused')
   await previews.first().evaluate(async element => {
     await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.ready))
   })
@@ -293,7 +313,11 @@ test('line, area and bar geometry interpolate while the comparison and table upd
   for (const selector of ['.ui-line-chart__line', '.ui-line-chart__area', '.ui-bar-chart__marks rect']) {
     const mark = section.locator(selector).last()
 
-    await expect.poll(() => mark.evaluate(element => element.getAnimations().some(animation => animation.playState === 'running'))).toBe(true)
+    await expect
+      .poll(() =>
+        mark.evaluate(element => element.getAnimations().some(animation => animation.playState === 'running'))
+      )
+      .toBe(true)
     const property = selector.includes('rect') ? 'height' : 'd'
     const read = () => mark.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property)
     const initial = await read()
@@ -303,9 +327,16 @@ test('line, area and bar geometry interpolate while the comparison and table upd
   expect(await shapes.count()).toBeGreaterThan(12)
   const comparison = section.locator('[data-ui-chart-motion][data-ui-motion="reduce"]')
 
-  expect(await comparison.locator('[data-ui-chart-motion-key]').evaluateAll(elements => elements.every(element => element.getAnimations().length === 0))).toBe(true)
+  expect(
+    await comparison
+      .locator('[data-ui-chart-motion-key]')
+      .evaluateAll(elements => elements.every(element => element.getAnimations().length === 0))
+  ).toBe(true)
   await section.getByRole('button', { name: 'Play charts', exact: true }).click()
-  await expect(section.getByRole('button', { name: 'Pause charts', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(section.getByRole('button', { name: 'Pause charts', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
   const playingValues = await section.getByRole('table').first().innerText()
 
   await expect.poll(() => section.getByRole('table').first().innerText()).not.toBe(playingValues)
@@ -322,8 +353,16 @@ test('system reduced motion suppresses effects and every chart animation', async
   const effects = page.getByRole('region', { name: 'Visual effects', exact: true })
 
   await effects.getByRole('button', { name: 'Enable animation' }).click()
-  await expect(effects.getByRole('status', { name: 'Effect playback' })).toContainText('Your system requests reduced motion')
-  expect(await effects.locator('[data-ui-visual-effect]').evaluateAll(elements => elements.every(element => getComputedStyle(element, '::before').animationName === 'none'))).toBe(true)
+  await expect(effects.getByRole('status', { name: 'Effect playback' })).toContainText(
+    'Your system requests reduced motion'
+  )
+  expect(
+    await effects
+      .locator('[data-ui-visual-effect]')
+      .evaluateAll(elements =>
+        elements.every(element => getComputedStyle(element, '::before').animationName === 'none')
+      )
+  ).toBe(true)
   await page.goto('/docs/visual-playground/charts')
   const charts = page.getByRole('region', { name: 'Live chart continuity', exact: true })
 
@@ -331,15 +370,18 @@ test('system reduced motion suppresses effects and every chart animation', async
   await charts.getByRole('button', { name: 'Update values' }).click()
   // The shared reduced-motion reset uses a 1 ms CSS transition to retain transitionend
   // contracts. ChartMotion must never introduce its normal 900 ms geometry animation.
-  expect(await charts.locator('[data-ui-chart-motion-key]').evaluateAll(elements => elements.every(element =>
-    element.getAnimations().every(animation => {
-      const duration = animation.effect?.getComputedTiming().duration ?? 0
+  expect(
+    await charts.locator('[data-ui-chart-motion-key]').evaluateAll(elements =>
+      elements.every(element =>
+        element.getAnimations().every(animation => {
+          const duration = animation.effect?.getComputedTiming().duration ?? 0
 
-      return typeof duration === 'number' && duration <= 1
-    })
-  ))).toBe(true)
+          return typeof duration === 'number' && duration <= 1
+        })
+      )
+    )
+  ).toBe(true)
 })
-
 
 test('SVG drawing advances, pauses and replays after finishing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })

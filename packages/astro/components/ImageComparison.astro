@@ -29,8 +29,18 @@ interface Props extends HTMLAttributes<'figure'> {
 }
 
 const {
-  afterLabel = 'After', beforeLabel = 'Before', class: classProp = '', className = '',
-  disabled = false, fit = 'cover', label, locale, mode: requestedMode = 'reveal', name, ratio = 16 / 9, value = 50,
+  afterLabel = 'After',
+  beforeLabel = 'Before',
+  class: classProp = '',
+  className = '',
+  disabled = false,
+  fit = 'cover',
+  label,
+  locale,
+  mode: requestedMode = 'reveal',
+  name,
+  ratio = 16 / 9,
+  value = 50,
   ...rest
 } = Astro.props
 

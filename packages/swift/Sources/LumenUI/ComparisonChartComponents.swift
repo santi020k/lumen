@@ -15,7 +15,7 @@ struct LumenComparisonModel {
     let domain: ClosedRange<Double>
     let valid: Bool
     func position(_ value: Double) -> Double { lumenChartRatio(value, domain: domain) }
-    var ticks: [Double] { [domain.lowerBound, domain.lowerBound / 2 + domain.upperBound / 2, domain.upperBound] }
+    var ticks: [Double] { LumenChartAxisScale.ticks(.init(lower: domain.lowerBound, upper: domain.upperBound)) }
 }
 
 func lumenComparisonModel(_ data: [LumenComparisonDatum], paired: Bool, domain: ClosedRange<Double>?) -> LumenComparisonModel {
@@ -32,7 +32,8 @@ func lumenComparisonModel(_ data: [LumenComparisonDatum], paired: Bool, domain: 
             minimum = min(minimum, value); maximum = max(maximum, value)
         }
     }
-    let resolved = domain ?? minimum...(maximum == minimum ? maximum + 1 : maximum)
+    let automatic = LumenChartAxisScale.niceDomain(.init(lower: minimum, upper: minimum == maximum ? minimum + 1 : maximum))
+    let resolved = domain ?? automatic.range
     guard resolved.lowerBound.isFinite, resolved.upperBound.isFinite, resolved.lowerBound < resolved.upperBound,
           resolved.lowerBound <= minimum, resolved.upperBound >= maximum else { return invalid }
     return LumenComparisonModel(domain: resolved, valid: true)
@@ -40,16 +41,18 @@ func lumenComparisonModel(_ data: [LumenComparisonDatum], paired: Bool, domain: 
 
 private struct LumenComparisonChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     let data: [LumenComparisonDatum]
     let label: String
     let paired: Bool
     let domain: ClosedRange<Double>?
     let heading: String?
     let description: String?
-    let labels: LumenChartLabels
+    let suppliedLabels: LumenChartLabels
     let referenceLabel: String
     let valueLabel: String
     let showData: Bool
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
     private func format(_ value: Double?) -> String { value.map(labels.formatValue) ?? labels.notAvailable }
     var body: some View {
         let model = lumenComparisonModel(data, paired: paired, domain: domain)
@@ -67,12 +70,8 @@ private struct LumenComparisonChart: View {
                         plot(row, model: model, tone: row.tone ?? lumenComparisonTone(index))
                     }
                 }
-                HStack {
-                    ForEach(Array(model.ticks.enumerated()), id: \.offset) { index, tick in
-                        Text(labels.formatValue(tick)).font(.caption).monospacedDigit().foregroundStyle(theme.colors.inkSoft)
-                            .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : index == 2 ? .trailing : .center)
-                    }
-                }
+                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.customFormatValue, locale: locale)
+                LumenChartTickRow(labels: model.ticks.map(tickLabel), positions: model.ticks.map(model.position), inset: 8)
                 if showData {
                     LumenStructuredChartDataList(labels: labels, rows: data.map { row in
                         LumenChartDataRow(id: row.id, label: "\(row.label). \(paired ? "\(referenceLabel): \(format(row.reference)). " : "")\(valueLabel): \(format(row.value)).")
@@ -113,14 +112,14 @@ private func lumenComparisonTone(_ index: Int) -> LumenChartTone { [.series1, .s
 public struct LumenLollipopChart: View {
     private let content: LumenComparisonChart
     public init(data: [LumenComparisonDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, valueLabel: String? = nil, showData: Bool = true) {
-        content = LumenComparisonChart(data: data, label: label, paired: false, domain: domain, heading: heading, description: description, labels: labels, referenceLabel: "", valueLabel: valueLabel ?? labels.value, showData: showData)
+        content = LumenComparisonChart(data: data, label: label, paired: false, domain: domain, heading: heading, description: description, suppliedLabels: labels, referenceLabel: "", valueLabel: valueLabel ?? labels.value, showData: showData)
     }
     public var body: some View { content }
 }
 public struct LumenDumbbellChart: View {
     private let content: LumenComparisonChart
     public init(data: [LumenComparisonDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, referenceLabel: String = "Before", valueLabel: String? = nil, showData: Bool = true) {
-        content = LumenComparisonChart(data: data, label: label, paired: true, domain: domain, heading: heading, description: description, labels: labels, referenceLabel: referenceLabel, valueLabel: valueLabel ?? labels.value, showData: showData)
+        content = LumenComparisonChart(data: data, label: label, paired: true, domain: domain, heading: heading, description: description, suppliedLabels: labels, referenceLabel: referenceLabel, valueLabel: valueLabel ?? labels.value, showData: showData)
     }
     public var body: some View { content }
 }

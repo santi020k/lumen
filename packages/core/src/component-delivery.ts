@@ -98,6 +98,7 @@ export const componentDeliveryEntries = { react: reactEntries, elements: element
 
 /** Components exported by the React server entry, verified against its public exports. */
 export const reactServerComponents: readonly string[] = [
+  'AppHeader',
   'AttachmentList',
   'Badge',
   'Card',
@@ -116,14 +117,29 @@ export const reactServerComponents: readonly string[] = [
   'DialogHeader',
   'DialogTitle',
   'Direction',
+  'FeatureGrid',
+  'FeatureGridItem',
+  'FormattedNumber',
   'Grid',
+  'Hero',
   'Input',
   'Label',
+  'Meter',
+  'PageHeader',
+  'PageNav',
   'Progress',
+  'SectionHeader',
   'Separator',
+  'SettingsRow',
+  'SidebarItem',
+  'SiteFooter',
   'Skeleton',
   'Spinner',
   'Stack',
+  'StatGroup',
+  'StatusDot',
+  'Steps',
+  'StepsItem',
   'Textarea',
   'Typography',
   'VisuallyHidden'
@@ -136,7 +152,8 @@ export const getComponentEntry = (name: string, target: 'elements' | 'react'): s
   return entry ? `@santi020k/lumen-${target}/components/${entry}` : undefined
 }
 
-export const componentCssName = (name: string): string => name
-  .replaceAll(/([a-z\d])([A-Z])/g, '$1-$2')
-  .replaceAll(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-  .toLowerCase()
+export const componentCssName = (name: string): string =>
+  name
+    .replaceAll(/([a-z\d])([A-Z])/g, '$1-$2')
+    .replaceAll(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase()

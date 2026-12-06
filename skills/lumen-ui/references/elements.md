@@ -1,7 +1,8 @@
 # Web Components Setup
 
-This bundled-app example targets Lumen 5. Load the foundation once, select component CSS and
-register each required constructor. V4 consumers retain their existing stylesheet setup.
+This bundled-app example targets Lumen 5 and 6. Load the foundation once, select component CSS and
+register each required constructor once before using `lumen-*` elements. V4 consumers retain their
+existing stylesheet setup.
 
 ```bash
 pnpm add @santi020k/lumen-elements
@@ -24,11 +25,15 @@ defineLumenButton()
 <lumen-card><lumen-button>Continue</lumen-button></lumen-card>
 ```
 
+Lumen styles components, not the document. Paint the page once:
+`body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }`.
+
 Import CSS from a bundler entry, not a literal package path in an unbundled browser script. Full
 styles.css and `defineLumenElements` remain available. Components without a public granular export
 use a catalog fallback, which still traverses the catalog even when registering selected names.
 Compound children need their own CSS and registration. Registered elements own their behavior;
-do not add a parallel interaction library for the same primitive.
+do not add a parallel interaction library for the same primitive. Name icons with canonical Lucide
+names, such as `<lumen-icon name="search" label="Search"></lumen-icon>`.
 
 ## Elements labels and dialogs
 

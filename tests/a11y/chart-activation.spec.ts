@@ -25,7 +25,11 @@ for (const width of [320, 1440]) {
         await expect(result).toHaveAttribute('data-count', String(count))
         await expect(result).toHaveText(expected ?? '')
       }
-      const mark = chart.locator(name === 'range' ? 'svg rect[data-ui-chart-datum*="positive"]' : 'svg [data-ui-chart-datum*="positive"]').last()
+      const mark = chart
+        .locator(
+          name === 'range' ? 'svg rect[data-ui-chart-datum*="positive"]' : 'svg [data-ui-chart-datum*="positive"]'
+        )
+        .last()
       const payload = await mark.getAttribute('data-ui-chart-datum')
       if (name === 'pie') {
         const box = await mark.boundingBox()
@@ -50,7 +54,10 @@ for (const width of [320, 1440]) {
     await expect(result).toContainText('"y":40')
     await expect(page.locator('[data-activation-result]')).toHaveAttribute('data-count', '0')
     await bar.screenshot({ path: testInfo.outputPath('elements-bar-actions.png') })
-    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }))
     expect(widths.content).toBeLessThanOrEqual(widths.viewport)
   })
 
@@ -114,21 +121,26 @@ for (const width of [320, 1440]) {
     await expect(result).toHaveAttribute('data-count', String(count))
     await expect(page.locator('[data-activation-result]')).toHaveAttribute('data-count', '0')
     await bar.screenshot({ path: testInfo.outputPath('react-bar-actions.png') })
-    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }))
     expect(widths.content).toBeLessThanOrEqual(widths.viewport)
   })
 }
 
 for (const width of [390, 1280]) {
-  test(`bar chart plots fit their cards across web adapters at ${width}px`, async ({ page }) => {
+  test(`bar chart plots remain reachable inside their cards across web adapters at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/internal/chart-activation')
     const charts = page.locator('.ui-bar-chart')
     await expect(charts).toHaveCount(4)
     for (const chart of await charts.all()) {
       const plot = chart.locator('.ui-chart__plot')
-      expect(await plot.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
-      const plotBounds = await plot.boundingBox()
+      await plot.focus()
+      await expect(plot).toBeFocused()
+      await expect(plot).toHaveCSS('overflow-x', 'auto')
+      const plotBounds = await plot.locator(':scope > svg').boundingBox()
       if (!plotBounds) throw new Error('Missing chart plot')
       for (const label of await plot.locator('text').all()) {
         const bounds = await label.boundingBox()
@@ -137,5 +149,6 @@ for (const width of [390, 1280]) {
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(plotBounds.x + plotBounds.width + 1)
       }
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
   })
 }

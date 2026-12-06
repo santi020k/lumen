@@ -28,7 +28,11 @@ const readManifest = async root => {
 
   const manifest = JSON.parse(builtManifest.toString('utf8'))
 
-  if (manifest.main !== 'code.js' || manifest.ui !== 'ui.html' || manifest.networkAccess?.allowedDomains?.join() !== 'none') {
+  if (
+    manifest.main !== 'code.js' ||
+    manifest.ui !== 'ui.html' ||
+    manifest.networkAccess?.allowedDomains?.join() !== 'none'
+  ) {
     throw new Error('The plugin package must contain code.js, ui.html, and no network access.')
   }
 
@@ -112,13 +116,18 @@ export const packagePlugin = async (root, { revision, dirty }) => {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const { stdout: revision } = await execute('git', ['rev-parse', 'HEAD'], { cwd: root })
-  const { stdout: status } = await execute('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'], { cwd: root })
+  const { stdout: status } = await execute('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'], {
+    cwd: root
+  })
 
   if (process.env.CI && status.trim()) throw new Error('CI packaging requires a clean checkout.')
 
   const result = await packagePlugin(root, { revision: revision.trim(), dirty: Boolean(status.trim()) })
 
-  console.log(`Packaged ${result.archiveName} in ${result.output}.`)
+  process.stdout.write(`Packaged ${result.archiveName} in ${result.output}.\n`)
 
-  if (!result.metadata.pluginId) console.log('Development candidate: register the plugin in Figma and commit its assigned ID before publication.')
+  if (!result.metadata.pluginId)
+    process.stdout.write(
+      'Development candidate: register the plugin in Figma and commit its assigned ID before publication.\n'
+    )
 }

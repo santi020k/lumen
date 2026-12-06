@@ -13,8 +13,11 @@ test('the standalone device preview loads its own component styles without docum
   await expect(page.locator('.ui-card').first()).toHaveCSS('display', 'flex')
   await expect(page.locator('.ui-badge')).toHaveCSS('align-items', 'center')
   await page.evaluate(() => document.fonts.ready)
-  expect(fontRequests).toEqual([])
-  expect(await page.evaluate(() => document.fonts.size)).toBe(0)
+  // Lumen 6 components render in the library's own "Lumen Inter" face; the documentation fonts stay out.
+  for (const pathname of fontRequests) expect(pathname).toMatch(/^\/_astro\/inter-latin(?:-ext)?\.[\w-]+\.woff2$/u)
+  expect(new Set(await page.evaluate(() => [...document.fonts].map(font => font.family)))).toEqual(
+    new Set(['Lumen Inter'])
+  )
 })
 
 test('the device showcase is indexable and links to the component reference', async ({ page }) => {
@@ -22,20 +25,29 @@ test('the device showcase is indexable and links to the component reference', as
   await expect(page.getByRole('heading', { level: 1, name: 'One workspace across six device frames' })).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/device-frame-demo$/)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index,/)
-  await expect(page.getByRole('link', { name: 'Read the Device Frame docs' })).toHaveAttribute('href', '/docs/components/device-frame')
-  await expect(page.frameLocator('iframe[title="MacBook Pro Lumen workspace"]').getByRole('heading', { name: /A thoughtful start/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Read the Device Frame docs' })).toHaveAttribute(
+    'href',
+    '/docs/components/device-frame'
+  )
+  await expect(
+    page
+      .frameLocator('iframe[title="MacBook Pro Lumen workspace"]')
+      .getByRole('heading', { name: /A thoughtful start/ })
+  ).toBeVisible()
 })
 
 test('white, black and custom finishes preserve the screen content and dimensions', async ({ page }) => {
   await page.goto('/docs/components/device-frame')
   const frames = page.locator('[data-device-gallery] .ui-device-frame')
   const screens = frames.locator('.ui-device-frame__screen')
-  const original = await screens.evaluateAll(elements => elements.map(element => ({
-    source: element.querySelector('iframe')?.getAttribute('src'),
-    width: element.clientWidth,
-    height: element.clientHeight,
-    background: getComputedStyle(element).backgroundColor
-  })))
+  const original = await screens.evaluateAll(elements =>
+    elements.map(element => ({
+      source: element.querySelector('iframe')?.getAttribute('src'),
+      width: element.clientWidth,
+      height: element.clientHeight,
+      background: getComputedStyle(element).backgroundColor
+    }))
+  )
 
   await page.getByRole('button', { name: 'Black', exact: true }).focus()
   await page.keyboard.press('Enter')
@@ -44,27 +56,45 @@ test('white, black and custom finishes preserve the screen content and dimension
   await page.getByLabel('Custom color', { exact: true }).fill('#89a7b8')
   await expect(page.getByRole('button', { name: 'Custom', exact: true })).toHaveAttribute('aria-pressed', 'true')
   for (const frame of await frames.all()) await expect(frame).toHaveCSS('--ui-device-color', '#89a7b8')
-  expect(await screens.evaluateAll(elements => elements.map(element => ({
-    source: element.querySelector('iframe')?.getAttribute('src'),
-    width: element.clientWidth,
-    height: element.clientHeight,
-    background: getComputedStyle(element).backgroundColor
-  })))).toEqual(original)
+  expect(
+    await screens.evaluateAll(elements =>
+      elements.map(element => ({
+        source: element.querySelector('iframe')?.getAttribute('src'),
+        width: element.clientWidth,
+        height: element.clientHeight,
+        background: getComputedStyle(element).backgroundColor
+      }))
+    )
+  ).toEqual(original)
   await page.getByRole('button', { name: 'White', exact: true }).click()
   for (const frame of await frames.all()) await expect(frame).toHaveCSS('--ui-device-color', 'white')
 })
 
 for (const width of [320, 1440]) {
   for (const theme of ['light', 'dark']) {
-    test(`device frames preserve screen proportions and iframe viewport at ${width}px in ${theme}`, async ({ page }, testInfo) => {
+    test(`device frames preserve screen proportions and iframe viewport at ${width}px in ${theme}`, async ({
+      page
+    }, testInfo) => {
       const errors: string[] = []
 
-      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+      page.on('console', message => {
+        if (message.type() === 'error') errors.push(message.text())
+      })
       page.on('pageerror', error => errors.push(error.message))
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/docs/components/device-frame')
-      await expect.poll(async () => ({ scale: await page.locator('[data-device-gallery] .ui-device-frame__screen').first().evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale')), errors })).toMatchObject({ scale: expect.stringMatching(/.+/), errors: [] })
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await expect
+        .poll(async () => ({
+          scale: await page
+            .locator('[data-device-gallery] .ui-device-frame__screen')
+            .first()
+            .evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale')),
+          errors
+        }))
+        .toMatchObject({ scale: expect.stringMatching(/.+/), errors: [] })
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const frames = page.locator('[data-device-gallery] .ui-device-frame')
 
       await expect(frames).toHaveCount(6)
@@ -90,14 +120,23 @@ for (const width of [320, 1440]) {
         const content = slide.frameLocator('iframe')
 
         await expect(content.getByRole('heading', { name: /A thoughtful start/ })).toBeVisible()
-        expect(await content.locator('body').evaluate(body => body.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+        expect(
+          await content.locator('body').evaluate(body => body.scrollWidth - document.documentElement.clientWidth)
+        ).toBeLessThanOrEqual(1)
       }
-      const dimensions = await page.locator('[data-device-gallery] .ui-device-frame__screen').evaluateAll(screens => screens.map(screen => {
-        const bounds = screen.getBoundingClientRect()
-        const aspectRatio = getComputedStyle(screen).aspectRatio.split('/').map(Number)
+      const dimensions = await page.locator('[data-device-gallery] .ui-device-frame__screen').evaluateAll(screens =>
+        screens.map(screen => {
+          const bounds = screen.getBoundingClientRect()
+          const aspectRatio = getComputedStyle(screen).aspectRatio.split('/').map(Number)
 
-        return { width: bounds.width, height: bounds.height, ratio: Number(aspectRatio[0]) / Number(aspectRatio[1]), overflow: screen.scrollWidth - screen.clientWidth }
-      }))
+          return {
+            width: bounds.width,
+            height: bounds.height,
+            ratio: Number(aspectRatio[0]) / Number(aspectRatio[1]),
+            overflow: screen.scrollWidth - screen.clientWidth
+          }
+        })
+      )
 
       for (const size of dimensions) {
         expect(size.width / size.height).toBeCloseTo(size.ratio, 2)
@@ -115,12 +154,23 @@ for (const width of [320, 1440]) {
       if (!content) throw new Error('Expected loaded demo iframe')
       expect(await content.evaluate(() => window.innerWidth)).toBe(1280)
       await expect(content.getByRole('heading', { name: /A thoughtful start/ })).toBeVisible()
-      await expect(frames.locator('.ui-device-frame__camera[aria-hidden="true"], .ui-device-frame__base[aria-hidden="true"]')).toHaveCount(12)
+      await expect(
+        frames.locator('.ui-device-frame__camera[aria-hidden="true"], .ui-device-frame__base[aria-hidden="true"]')
+      ).toHaveCount(12)
       await page.getByRole('button', { name: 'Google Pixel', exact: true }).click()
-      await page.frameLocator('iframe[title="Google Pixel Lumen workspace"]').getByRole('link', { name: 'Explore the library', exact: true }).focus()
-      await expect(page.frameLocator('iframe[title="Google Pixel Lumen workspace"]').getByRole('link', { name: 'Explore the library', exact: true })).toBeFocused()
+      await page
+        .frameLocator('iframe[title="Google Pixel Lumen workspace"]')
+        .getByRole('link', { name: 'Explore the library', exact: true })
+        .focus()
+      await expect(
+        page
+          .frameLocator('iframe[title="Google Pixel Lumen workspace"]')
+          .getByRole('link', { name: 'Explore the library', exact: true })
+      ).toBeFocused()
       expect(errors).toEqual([])
-      await page.locator('[data-device-slide][data-device-name="Google Pixel"] .device-gallery-stage').screenshot({ path: testInfo.outputPath('pixel-frame.png') })
+      await page
+        .locator('[data-device-slide][data-device-name="Google Pixel"] .device-gallery-stage')
+        .screenshot({ path: testInfo.outputPath('pixel-frame.png') })
       await page.getByRole('button', { name: 'MacBook Pro', exact: true }).click()
       await frames.first().screenshot({ path: testInfo.outputPath('laptop-frame.png') })
     })
@@ -132,13 +182,19 @@ test('device iframe stays fixed when the available width changes', async ({ page
   await page.goto('/docs/components/device-frame')
   const screen = page.locator('[data-device-gallery] .ui-device-frame__screen').first()
 
-  await expect.poll(() => screen.evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale'))).not.toBe('')
+  await expect
+    .poll(() => screen.evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale')))
+    .not.toBe('')
   const initial = await screen.evaluate(element => Number(element.style.getPropertyValue('--ui-device-frame-scale')))
 
   await page.setViewportSize({ width: 375, height: 1000 })
-  await expect.poll(() => screen.evaluate(element => Number(element.style.getPropertyValue('--ui-device-frame-scale')))).toBeLessThan(initial)
+  await expect
+    .poll(() => screen.evaluate(element => Number(element.style.getPropertyValue('--ui-device-frame-scale'))))
+    .toBeLessThan(initial)
   await expect(screen.locator('iframe')).toHaveCSS('width', '1280px')
-  await page.evaluate(() => { document.documentElement.dir = 'rtl' })
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl'
+  })
   const bounds = await screen.locator('iframe').boundingBox()
   const screenBounds = await screen.boundingBox()
 
@@ -150,7 +206,9 @@ test('Astro screen cleans up on removal and initializes when reconnected', async
   await page.goto('/docs/components/device-frame')
   const screen = page.locator('[data-device-gallery] .ui-device-frame__screen').first()
 
-  await expect.poll(() => screen.evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale'))).not.toBe('')
+  await expect
+    .poll(() => screen.evaluate(element => element.style.getPropertyValue('--ui-device-frame-scale')))
+    .not.toBe('')
   const result = await screen.evaluate(element => {
     const parent = element.parentElement
     const iframe = element.querySelector('iframe')
@@ -161,7 +219,11 @@ test('Astro screen cleans up on removal and initializes when reconnected', async
 
     parent.append(element)
 
-    return { detachedScale, sameIframe: iframe === element.querySelector('iframe'), connectedScale: element.style.getPropertyValue('--ui-device-frame-scale') }
+    return {
+      detachedScale,
+      sameIframe: iframe === element.querySelector('iframe'),
+      connectedScale: element.style.getPropertyValue('--ui-device-frame-scale')
+    }
   })
 
   expect(result.detachedScale).toBe('')
@@ -172,7 +234,14 @@ test('Astro screen cleans up on removal and initializes when reconnected', async
 test('hardware details leave live content and its first controls unobstructed', async ({ page }) => {
   await page.goto('/docs/components/device-frame')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const [device, label] of [['macbook-pro', 'MacBook Pro'], ['macbook-air', 'MacBook Air'], ['imac', 'iMac'], ['iphone', 'iPhone'], ['pixel', 'Google Pixel'], ['ipad-pro', 'iPad Pro']] as const) {
+  for (const [device, label] of [
+    ['macbook-pro', 'MacBook Pro'],
+    ['macbook-air', 'MacBook Air'],
+    ['imac', 'iMac'],
+    ['iphone', 'iPhone'],
+    ['pixel', 'Google Pixel'],
+    ['ipad-pro', 'iPad Pro']
+  ] as const) {
     await page.getByRole('button', { name: label, exact: true }).click()
     const frame = page.locator(`[data-device-gallery] .ui-device-frame[data-device="${device}"]`)
 
@@ -184,10 +253,16 @@ test('hardware details leave live content and its first controls unobstructed', 
     expect(camera.y + camera.height).toBeLessThanOrEqual(screen.y + 1)
   }
   await page.getByRole('button', { name: 'Google Pixel', exact: true }).click()
-  await page.frameLocator('iframe[title="Google Pixel Lumen workspace"]').getByRole('link', { name: 'Explore the library', exact: true }).focus()
-  await expect(page.frameLocator('iframe[title="Google Pixel Lumen workspace"]').getByRole('link', { name: 'Explore the library', exact: true })).toBeFocused()
+  await page
+    .frameLocator('iframe[title="Google Pixel Lumen workspace"]')
+    .getByRole('link', { name: 'Explore the library', exact: true })
+    .focus()
+  await expect(
+    page
+      .frameLocator('iframe[title="Google Pixel Lumen workspace"]')
+      .getByRole('link', { name: 'Explore the library', exact: true })
+  ).toBeFocused()
 })
-
 
 test('device gallery selects one accessible slide and supports keyboard and button navigation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 1000 })
@@ -220,10 +295,13 @@ test('device gallery selects one accessible slide and supports keyboard and butt
   await page.keyboard.press('Home')
   await expect(page.getByRole('button', { name: 'MacBook Pro', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Google Pixel', exact: true }).click()
-  await expect(page.frameLocator('iframe[title="Google Pixel Lumen workspace"]').getByRole('link', { name: 'Explore the library', exact: true })).toBeVisible()
+  await expect(
+    page
+      .frameLocator('iframe[title="Google Pixel Lumen workspace"]')
+      .getByRole('link', { name: 'Explore the library', exact: true })
+  ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Choose what goes on screen', exact: true })).toBeVisible()
 })
-
 
 test('device gallery remains interactive after navigating away and returning', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -235,6 +313,9 @@ test('device gallery remains interactive after navigating away and returning', a
   await page.getByRole('button', { name: 'Next device', exact: true }).click()
   await expect(page.getByRole('button', { name: 'MacBook Air', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Black', exact: true }).click()
-  await expect(page.locator('[data-device-slide]:not([inert]) .ui-device-frame')).toHaveCSS('--ui-device-color', 'black')
+  await expect(page.locator('[data-device-slide]:not([inert]) .ui-device-frame')).toHaveCSS(
+    '--ui-device-color',
+    'black'
+  )
   await expect(page.getByText('scroll={false}', { exact: true })).toBeVisible()
 })

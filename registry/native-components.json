@@ -4,24 +4,17 @@
     "reactNative": {
       "package": "@santi020k/lumen-react-native",
       "sourceDirectory": "packages/react-native/src",
-      "publicEntrypoints": [
-        "index.ts",
-        "datetime.ts"
-      ]
+      "publicEntrypoints": ["index.ts", "datetime.ts"]
     },
     "swiftUI": {
       "package": "LumenUI",
       "sourceDirectory": "packages/swift/Sources/LumenUI",
-      "additionalSourceDirectories": [
-        "packages/swift-widget/Sources/LumenWidgetUI"
-      ]
+      "additionalSourceDirectories": ["packages/swift-widget/Sources/LumenWidgetUI"]
     },
     "compose": {
       "package": "com.santi020k:lumen-compose",
       "sourceDirectory": "packages/compose/src/main/kotlin/com/santi020k/lumen",
-      "additionalSourceDirectories": [
-        "packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"
-      ],
+      "additionalSourceDirectories": ["packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"],
       "toolchain": {
         "androidGradlePlugin": "9.5.0",
         "compileSdk": 37,
@@ -35,9 +28,7 @@
     "arkUI": {
       "package": "@santi020k/lumen-arkui",
       "sourceDirectory": "packages/arkui/src/main/ets/components",
-      "additionalSourceDirectories": [
-        "packages/arkui/src/main/ets/theme"
-      ],
+      "additionalSourceDirectories": ["packages/arkui/src/main/ets/theme"],
       "maturity": "pilot"
     }
   },
@@ -74,18 +65,20 @@
       "symbols": {
         "reactNative": "LumenIcon",
         "swiftUI": "LumenIcon",
-        "compose": "LumenIcon"
+        "compose": "LumenIcon",
+        "arkUI": "LumenIcon"
       }
     },
     {
       "id": "icon-button",
       "tier": "universal",
-      "contract": "Shared intent and native touch target; SwiftUI supports semantic roles and loading",
-      "accessibility": "Requires an action label; SwiftUI loading preserves the name and disables repeat activation",
+      "contract": "Shared intent, native touch targets, and loading states",
+      "accessibility": "Requires an action label; loading preserves the name and disables repeat activation",
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",
-        "compose": "LumenIconButton"
+        "compose": "LumenIconButton",
+        "arkUI": "LumenIconButton"
       }
     },
     {
@@ -132,7 +125,8 @@
       "symbols": {
         "reactNative": "LumenTextarea",
         "swiftUI": "LumenTextarea",
-        "compose": "LumenTextarea"
+        "compose": "LumenTextarea",
+        "arkUI": "LumenTextarea"
       }
     },
     {
@@ -143,18 +137,20 @@
       "symbols": {
         "reactNative": "LumenFieldGroup",
         "swiftUI": "LumenFieldGroup",
-        "compose": "LumenFieldGroup"
+        "compose": "LumenFieldGroup",
+        "arkUI": "LumenFieldGroup"
       }
     },
     {
       "id": "toggle",
       "tier": "shared",
-      "contract": "Full-row native switch behavior with visible label and disabled state",
-      "accessibility": "Exposes one labeled switch whose full row toggles the controlled state and preserves supporting guidance",
+      "contract": "Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose",
+      "accessibility": "Exposes one labeled switch with controlled state; the ArkUI pilot reserves a native control touch target beside its supporting copy",
       "symbols": {
         "reactNative": "LumenToggle",
         "swiftUI": "LumenToggle",
-        "compose": "LumenToggle"
+        "compose": "LumenToggle",
+        "arkUI": "LumenToggle"
       }
     },
     {
@@ -165,7 +161,8 @@
       "symbols": {
         "reactNative": "LumenSettingsRow",
         "swiftUI": "LumenSettingsRow",
-        "compose": "LumenSettingsRow"
+        "compose": "LumenSettingsRow",
+        "arkUI": "LumenSettingsRow"
       }
     },
     {
@@ -176,7 +173,8 @@
       "symbols": {
         "reactNative": "LumenSearchField",
         "swiftUI": "LumenSearchField",
-        "compose": "LumenSearchField"
+        "compose": "LumenSearchField",
+        "arkUI": "LumenSearchField"
       }
     },
     {
@@ -187,7 +185,8 @@
       "symbols": {
         "reactNative": "LumenDateField",
         "swiftUI": "LumenDateField",
-        "compose": "LumenDateField"
+        "compose": "LumenDateField",
+        "arkUI": "LumenDateField"
       }
     },
     {
@@ -198,7 +197,8 @@
       "symbols": {
         "reactNative": "LumenDateRangeField",
         "swiftUI": "LumenDateRangeField",
-        "compose": "LumenDateRangeField"
+        "compose": "LumenDateRangeField",
+        "arkUI": "LumenDateRangeField"
       }
     },
     {
@@ -209,18 +209,20 @@
       "symbols": {
         "reactNative": "LumenPhoneInput",
         "swiftUI": "LumenPhoneInput",
-        "compose": "LumenPhoneInput"
+        "compose": "LumenPhoneInput",
+        "arkUI": "LumenPhoneInput"
       }
     },
     {
       "id": "checkbox",
       "tier": "shared",
-      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware row target",
+      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware touch target",
       "accessibility": "Exposes native checkbox state, disabled state, and a readable label",
       "symbols": {
         "reactNative": "LumenCheckbox",
         "swiftUI": "LumenCheckbox",
-        "compose": "LumenCheckbox"
+        "compose": "LumenCheckbox",
+        "arkUI": "LumenCheckbox"
       }
     },
     {
@@ -231,7 +233,8 @@
       "symbols": {
         "reactNative": "LumenRadioGroup",
         "swiftUI": "LumenRadioGroup",
-        "compose": "LumenRadioGroup"
+        "compose": "LumenRadioGroup",
+        "arkUI": "LumenRadioGroup"
       }
     },
     {
@@ -242,7 +245,8 @@
       "symbols": {
         "reactNative": "LumenSegmentedControl",
         "swiftUI": "LumenSegmentedControl",
-        "compose": "LumenSegmentedControl"
+        "compose": "LumenSegmentedControl",
+        "arkUI": "LumenSegmentedControl"
       }
     },
     {
@@ -253,7 +257,8 @@
       "symbols": {
         "reactNative": "LumenTabs",
         "swiftUI": "LumenTabs",
-        "compose": "LumenTabs"
+        "compose": "LumenTabs",
+        "arkUI": "LumenTabs"
       }
     },
     {
@@ -264,7 +269,8 @@
       "symbols": {
         "reactNative": "LumenChip",
         "swiftUI": "LumenChip",
-        "compose": "LumenChip"
+        "compose": "LumenChip",
+        "arkUI": "LumenChip"
       }
     },
     {
@@ -275,7 +281,8 @@
       "symbols": {
         "reactNative": "LumenButtonGroup",
         "swiftUI": "LumenButtonGroup",
-        "compose": "LumenButtonGroup"
+        "compose": "LumenButtonGroup",
+        "arkUI": "LumenButtonGroup"
       }
     },
     {
@@ -286,7 +293,8 @@
       "symbols": {
         "reactNative": "LumenBadge",
         "swiftUI": "LumenBadge",
-        "compose": "LumenBadge"
+        "compose": "LumenBadge",
+        "arkUI": "LumenBadge"
       }
     },
     {
@@ -297,7 +305,8 @@
       "symbols": {
         "reactNative": "LumenDivider",
         "swiftUI": "LumenDivider",
-        "compose": "LumenDivider"
+        "compose": "LumenDivider",
+        "arkUI": "LumenDivider"
       }
     },
     {
@@ -308,7 +317,8 @@
       "symbols": {
         "reactNative": "LumenSpinner",
         "swiftUI": "LumenSpinner",
-        "compose": "LumenSpinner"
+        "compose": "LumenSpinner",
+        "arkUI": "LumenSpinner"
       }
     },
     {
@@ -331,7 +341,8 @@
       "symbols": {
         "reactNative": "LumenAlert",
         "swiftUI": "LumenAlert",
-        "compose": "LumenAlert"
+        "compose": "LumenAlert",
+        "arkUI": "LumenAlert"
       }
     },
     {
@@ -342,7 +353,8 @@
       "symbols": {
         "reactNative": "LumenToast",
         "swiftUI": "LumenToast",
-        "compose": "LumenToast"
+        "compose": "LumenToast",
+        "arkUI": "LumenToast"
       }
     },
     {
@@ -353,7 +365,8 @@
       "symbols": {
         "reactNative": "LumenProgress",
         "swiftUI": "LumenProgress",
-        "compose": "LumenProgress"
+        "compose": "LumenProgress",
+        "arkUI": "LumenProgress"
       }
     },
     {
@@ -364,7 +377,8 @@
       "symbols": {
         "reactNative": "LumenSkeleton",
         "swiftUI": "LumenSkeleton",
-        "compose": "LumenSkeleton"
+        "compose": "LumenSkeleton",
+        "arkUI": "LumenSkeleton"
       }
     },
     {
@@ -375,7 +389,8 @@
       "symbols": {
         "reactNative": "LumenGraphic",
         "swiftUI": "LumenGraphic",
-        "compose": "LumenGraphic"
+        "compose": "LumenGraphic",
+        "arkUI": "LumenGraphic"
       }
     },
     {
@@ -386,7 +401,8 @@
       "symbols": {
         "reactNative": "LumenBackdrop",
         "swiftUI": "LumenBackdrop",
-        "compose": "LumenBackdrop"
+        "compose": "LumenBackdrop",
+        "arkUI": "LumenBackdrop"
       }
     },
     {
@@ -397,7 +413,8 @@
       "symbols": {
         "reactNative": "LumenIllustration",
         "swiftUI": "LumenIllustration",
-        "compose": "LumenIllustration"
+        "compose": "LumenIllustration",
+        "arkUI": "LumenIllustration"
       }
     },
     {
@@ -408,7 +425,8 @@
       "symbols": {
         "reactNative": "LumenImage",
         "swiftUI": "LumenImage",
-        "compose": "LumenImage"
+        "compose": "LumenImage",
+        "arkUI": "LumenImage"
       }
     },
     {
@@ -419,7 +437,8 @@
       "symbols": {
         "reactNative": "LumenSparkline",
         "swiftUI": "LumenSparkline",
-        "compose": "LumenSparkline"
+        "compose": "LumenSparkline",
+        "arkUI": "LumenSparkline"
       }
     },
     {
@@ -430,7 +449,8 @@
       "symbols": {
         "reactNative": "LumenLineChart",
         "swiftUI": "LumenLineChart",
-        "compose": "LumenLineChart"
+        "compose": "LumenLineChart",
+        "arkUI": "LumenLineChart"
       }
     },
     {
@@ -441,7 +461,8 @@
       "symbols": {
         "reactNative": "LumenBarChart",
         "swiftUI": "LumenBarChart",
-        "compose": "LumenBarChart"
+        "compose": "LumenBarChart",
+        "arkUI": "LumenBarChart"
       }
     },
     {
@@ -452,7 +473,8 @@
       "symbols": {
         "reactNative": "LumenPieChart",
         "swiftUI": "LumenPieChart",
-        "compose": "LumenPieChart"
+        "compose": "LumenPieChart",
+        "arkUI": "LumenPieChart"
       }
     },
     {
@@ -463,7 +485,8 @@
       "symbols": {
         "reactNative": "LumenScatterChart",
         "swiftUI": "LumenScatterChart",
-        "compose": "LumenScatterChart"
+        "compose": "LumenScatterChart",
+        "arkUI": "LumenScatterChart"
       }
     },
     {
@@ -474,7 +497,8 @@
       "symbols": {
         "reactNative": "LumenWaterfallChart",
         "swiftUI": "LumenWaterfallChart",
-        "compose": "LumenWaterfallChart"
+        "compose": "LumenWaterfallChart",
+        "arkUI": "LumenWaterfallChart"
       }
     },
     {
@@ -485,7 +509,8 @@
       "symbols": {
         "reactNative": "LumenBulletChart",
         "swiftUI": "LumenBulletChart",
-        "compose": "LumenBulletChart"
+        "compose": "LumenBulletChart",
+        "arkUI": "LumenBulletChart"
       }
     },
     {
@@ -496,7 +521,8 @@
       "symbols": {
         "reactNative": "LumenLollipopChart",
         "swiftUI": "LumenLollipopChart",
-        "compose": "LumenLollipopChart"
+        "compose": "LumenLollipopChart",
+        "arkUI": "LumenLollipopChart"
       }
     },
     {
@@ -507,7 +533,8 @@
       "symbols": {
         "reactNative": "LumenDumbbellChart",
         "swiftUI": "LumenDumbbellChart",
-        "compose": "LumenDumbbellChart"
+        "compose": "LumenDumbbellChart",
+        "arkUI": "LumenDumbbellChart"
       }
     },
     {
@@ -518,7 +545,8 @@
       "symbols": {
         "reactNative": "LumenHistogram",
         "swiftUI": "LumenHistogram",
-        "compose": "LumenHistogram"
+        "compose": "LumenHistogram",
+        "arkUI": "LumenHistogram"
       }
     },
     {
@@ -529,7 +557,8 @@
       "symbols": {
         "reactNative": "LumenHeatmap",
         "swiftUI": "LumenHeatmap",
-        "compose": "LumenHeatmap"
+        "compose": "LumenHeatmap",
+        "arkUI": "LumenHeatmap"
       }
     },
     {
@@ -540,7 +569,8 @@
       "symbols": {
         "reactNative": "LumenRangeChart",
         "swiftUI": "LumenRangeChart",
-        "compose": "LumenRangeChart"
+        "compose": "LumenRangeChart",
+        "arkUI": "LumenRangeChart"
       }
     },
     {
@@ -551,7 +581,8 @@
       "symbols": {
         "reactNative": "LumenComboChart",
         "swiftUI": "LumenComboChart",
-        "compose": "LumenComboChart"
+        "compose": "LumenComboChart",
+        "arkUI": "LumenComboChart"
       }
     },
     {
@@ -562,7 +593,8 @@
       "symbols": {
         "reactNative": "LumenDisclosure",
         "swiftUI": "LumenDisclosure",
-        "compose": "LumenDisclosure"
+        "compose": "LumenDisclosure",
+        "arkUI": "LumenDisclosure"
       }
     },
     {
@@ -573,7 +605,8 @@
       "symbols": {
         "reactNative": "LumenAvatar",
         "swiftUI": "LumenAvatar",
-        "compose": "LumenAvatar"
+        "compose": "LumenAvatar",
+        "arkUI": "LumenAvatar"
       }
     },
     {
@@ -584,7 +617,8 @@
       "symbols": {
         "reactNative": "LumenEmptyState",
         "swiftUI": "LumenEmptyState",
-        "compose": "LumenEmptyState"
+        "compose": "LumenEmptyState",
+        "arkUI": "LumenEmptyState"
       }
     },
     {
@@ -595,7 +629,8 @@
       "symbols": {
         "reactNative": "LumenErrorState",
         "swiftUI": "LumenErrorState",
-        "compose": "LumenErrorState"
+        "compose": "LumenErrorState",
+        "arkUI": "LumenErrorState"
       }
     },
     {
@@ -606,7 +641,8 @@
       "symbols": {
         "reactNative": "LumenListRow",
         "swiftUI": "LumenListRow",
-        "compose": "LumenListRow"
+        "compose": "LumenListRow",
+        "arkUI": "LumenListRow"
       }
     },
     {
@@ -617,7 +653,8 @@
       "symbols": {
         "reactNative": "LumenBanner",
         "swiftUI": "LumenBanner",
-        "compose": "LumenBanner"
+        "compose": "LumenBanner",
+        "arkUI": "LumenBanner"
       }
     },
     {
@@ -628,7 +665,8 @@
       "symbols": {
         "reactNative": "LumenStat",
         "swiftUI": "LumenStat",
-        "compose": "LumenStat"
+        "compose": "LumenStat",
+        "arkUI": "LumenStat"
       }
     },
     {
@@ -639,7 +677,8 @@
       "symbols": {
         "reactNative": "LumenSectionHeader",
         "swiftUI": "LumenSectionHeader",
-        "compose": "LumenSectionHeader"
+        "compose": "LumenSectionHeader",
+        "arkUI": "LumenSectionHeader"
       }
     },
     {
@@ -650,7 +689,8 @@
       "symbols": {
         "reactNative": "LumenStatusBar",
         "swiftUI": "LumenStatusBar",
-        "compose": "LumenStatusBar"
+        "compose": "LumenStatusBar",
+        "arkUI": "LumenStatusBar"
       }
     },
     {
@@ -661,7 +701,8 @@
       "symbols": {
         "reactNative": "LumenPicker",
         "swiftUI": "LumenPicker",
-        "compose": "LumenPicker"
+        "compose": "LumenPicker",
+        "arkUI": "LumenPicker"
       }
     },
     {
@@ -672,18 +713,32 @@
       "symbols": {
         "reactNative": "LumenSlider",
         "swiftUI": "LumenSlider",
-        "compose": "LumenSlider"
+        "compose": "LumenSlider",
+        "arkUI": "LumenSlider"
       }
     },
     {
       "id": "gauge",
       "tier": "shared",
-      "contract": "Clamped circular metric with a formatted accessible value",
-      "accessibility": "Exposes a label, normalized range, and formatted current value",
+      "contract": "Normalized bounded metric with a formatted value and optional equal ring segments",
+      "accessibility": "One named metric exposes its formatted value; visual segmentation does not create extra focus stops",
       "symbols": {
         "reactNative": "LumenGauge",
         "swiftUI": "LumenGauge",
-        "compose": "LumenGauge"
+        "compose": "LumenGauge",
+        "arkUI": "LumenGauge"
+      }
+    },
+    {
+      "id": "timer",
+      "tier": "shared",
+      "contract": "Countdown or elapsed time from an absolute instant with localized clock or unit formatting and once-only completion",
+      "accessibility": "Named timer with opt-in polite minute or completion announcements; ticking digits are not live regions",
+      "symbols": {
+        "reactNative": "LumenTimer",
+        "swiftUI": "LumenTimer",
+        "compose": "LumenTimer",
+        "arkUI": "LumenTimer"
       }
     },
     {
@@ -694,7 +749,8 @@
       "symbols": {
         "reactNative": "LumenAlertDialog",
         "swiftUI": "lumenAlertDialog",
-        "compose": "LumenAlertDialog"
+        "compose": "LumenAlertDialog",
+        "arkUI": "LumenAlertDialog"
       }
     },
     {
@@ -705,7 +761,8 @@
       "symbols": {
         "reactNative": "LumenSheet",
         "swiftUI": "lumenSheet",
-        "compose": "LumenSheet"
+        "compose": "LumenSheet",
+        "arkUI": "LumenSheet"
       }
     },
     {
@@ -716,7 +773,8 @@
       "symbols": {
         "reactNative": "LumenMenu",
         "swiftUI": "LumenMenu",
-        "compose": "LumenMenu"
+        "compose": "LumenMenu",
+        "arkUI": "LumenMenu"
       }
     },
     {
@@ -727,7 +785,8 @@
       "symbols": {
         "reactNative": "LumenShareButton",
         "swiftUI": "LumenShareButton",
-        "compose": "LumenShareButton"
+        "compose": "LumenShareButton",
+        "arkUI": "LumenShareButton"
       }
     },
     {
@@ -738,7 +797,8 @@
       "symbols": {
         "reactNative": "LumenNavigationBar",
         "swiftUI": "LumenNavigationBar",
-        "compose": "LumenNavigationBar"
+        "compose": "LumenNavigationBar",
+        "arkUI": "LumenNavigationBar"
       }
     },
     {
@@ -797,6 +857,39 @@
       }
     },
     {
+      "id": "wearable-action-row",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Compact full-width wearable action with optional detail and a disabled state",
+      "accessibility": "Presents one named button target with readable wrapping text",
+      "symbols": {
+        "swiftUI": "LumenWatchActionRow",
+        "compose": "LumenWearActionRow"
+      }
+    },
+    {
+      "id": "wearable-toggle",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Controlled wearable boolean setting with optional detail and a disabled state",
+      "accessibility": "Exposes the setting name, checked state, and native toggle semantics",
+      "symbols": {
+        "swiftUI": "LumenWatchToggle",
+        "compose": "LumenWearToggle"
+      }
+    },
+    {
+      "id": "wearable-value-stepper",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Controlled bounded integer adjustment with localized labels and overflow-safe steps",
+      "accessibility": "Names the value and adjustment actions and disables unavailable changes",
+      "symbols": {
+        "swiftUI": "LumenWatchValueStepper",
+        "compose": "LumenWearValueStepper"
+      }
+    },
+    {
       "id": "time-field",
       "tier": "shared",
       "contract": "Controlled local wall-clock selection with optional inclusive same-day bounds and native keyboard or clock input",
@@ -804,7 +897,8 @@
       "symbols": {
         "reactNative": "LumenTimeField",
         "swiftUI": "LumenTimeField",
-        "compose": "LumenTimeField"
+        "compose": "LumenTimeField",
+        "arkUI": "LumenTimeField"
       }
     },
     {
@@ -815,7 +909,8 @@
       "symbols": {
         "reactNative": "LumenAutocomplete",
         "swiftUI": "LumenAutocomplete",
-        "compose": "LumenAutocomplete"
+        "compose": "LumenAutocomplete",
+        "arkUI": "LumenAutocomplete"
       }
     },
     {
@@ -826,7 +921,8 @@
       "symbols": {
         "reactNative": "LumenNumberField",
         "swiftUI": "LumenNumberField",
-        "compose": "LumenNumberField"
+        "compose": "LumenNumberField",
+        "arkUI": "LumenNumberField"
       }
     },
     {
@@ -837,7 +933,8 @@
       "symbols": {
         "reactNative": "LumenPasswordField",
         "swiftUI": "LumenPasswordField",
-        "compose": "LumenPasswordField"
+        "compose": "LumenPasswordField",
+        "arkUI": "LumenPasswordField"
       }
     },
     {
@@ -848,7 +945,8 @@
       "symbols": {
         "reactNative": "LumenInputOTP",
         "swiftUI": "LumenInputOTP",
-        "compose": "LumenInputOTP"
+        "compose": "LumenInputOTP",
+        "arkUI": "LumenInputOTP"
       }
     },
     {
@@ -859,7 +957,8 @@
       "symbols": {
         "reactNative": "LumenImageComparison",
         "swiftUI": "LumenImageComparison",
-        "compose": "LumenImageComparison"
+        "compose": "LumenImageComparison",
+        "arkUI": "LumenImageComparison"
       }
     },
     {
@@ -870,7 +969,8 @@
       "symbols": {
         "reactNative": "LumenMediaViewport",
         "swiftUI": "LumenMediaViewport",
-        "compose": "LumenMediaViewport"
+        "compose": "LumenMediaViewport",
+        "arkUI": "LumenMediaViewport"
       }
     },
     {
@@ -881,7 +981,8 @@
       "symbols": {
         "reactNative": "LumenMediaThumbnail",
         "swiftUI": "LumenMediaThumbnail",
-        "compose": "LumenMediaThumbnail"
+        "compose": "LumenMediaThumbnail",
+        "arkUI": "LumenMediaThumbnail"
       }
     },
     {
@@ -892,7 +993,8 @@
       "symbols": {
         "reactNative": "LumenMediaFilmstrip",
         "swiftUI": "LumenMediaFilmstrip",
-        "compose": "LumenMediaFilmstrip"
+        "compose": "LumenMediaFilmstrip",
+        "arkUI": "LumenMediaFilmstrip"
       }
     },
     {
@@ -903,7 +1005,8 @@
       "symbols": {
         "reactNative": "LumenCalendarHeatmap",
         "swiftUI": "LumenCalendarHeatmap",
-        "compose": "LumenCalendarHeatmap"
+        "compose": "LumenCalendarHeatmap",
+        "arkUI": "LumenCalendarHeatmap"
       }
     },
     {
@@ -914,7 +1017,8 @@
       "symbols": {
         "reactNative": "LumenFunnelChart",
         "swiftUI": "LumenFunnelChart",
-        "compose": "LumenFunnelChart"
+        "compose": "LumenFunnelChart",
+        "arkUI": "LumenFunnelChart"
       }
     },
     {
@@ -925,7 +1029,8 @@
       "symbols": {
         "reactNative": "LumenBoxPlot",
         "swiftUI": "LumenBoxPlot",
-        "compose": "LumenBoxPlot"
+        "compose": "LumenBoxPlot",
+        "arkUI": "LumenBoxPlot"
       }
     },
     {
@@ -936,7 +1041,8 @@
       "symbols": {
         "reactNative": "LumenRangeSlider",
         "swiftUI": "LumenRangeSlider",
-        "compose": "LumenRangeSlider"
+        "compose": "LumenRangeSlider",
+        "arkUI": "LumenRangeSlider"
       }
     },
     {
@@ -947,7 +1053,8 @@
       "symbols": {
         "reactNative": "LumenMultiSelect",
         "swiftUI": "LumenMultiSelect",
-        "compose": "LumenMultiSelect"
+        "compose": "LumenMultiSelect",
+        "arkUI": "LumenMultiSelect"
       }
     },
     {
@@ -958,7 +1065,8 @@
       "symbols": {
         "reactNative": "LumenRating",
         "swiftUI": "LumenRating",
-        "compose": "LumenRating"
+        "compose": "LumenRating",
+        "arkUI": "LumenRating"
       }
     },
     {
@@ -969,7 +1077,8 @@
       "symbols": {
         "reactNative": "LumenStepper",
         "swiftUI": "LumenStepper",
-        "compose": "LumenStepper"
+        "compose": "LumenStepper",
+        "arkUI": "LumenStepper"
       }
     },
     {
@@ -980,7 +1089,8 @@
       "symbols": {
         "reactNative": "LumenTimeline",
         "swiftUI": "LumenTimeline",
-        "compose": "LumenTimeline"
+        "compose": "LumenTimeline",
+        "arkUI": "LumenTimeline"
       }
     },
     {
@@ -991,7 +1101,8 @@
       "symbols": {
         "reactNative": "LumenBreadcrumb",
         "swiftUI": "LumenBreadcrumb",
-        "compose": "LumenBreadcrumb"
+        "compose": "LumenBreadcrumb",
+        "arkUI": "LumenBreadcrumb"
       }
     },
     {
@@ -1002,7 +1113,8 @@
       "symbols": {
         "reactNative": "LumenTable",
         "swiftUI": "LumenTable",
-        "compose": "LumenTable"
+        "compose": "LumenTable",
+        "arkUI": "LumenTable"
       }
     },
     {
@@ -1013,7 +1125,8 @@
       "symbols": {
         "reactNative": "LumenDataTable",
         "swiftUI": "LumenDataTable",
-        "compose": "LumenDataTable"
+        "compose": "LumenDataTable",
+        "arkUI": "LumenDataTable"
       }
     },
     {
@@ -1024,7 +1137,8 @@
       "symbols": {
         "reactNative": "LumenTree",
         "swiftUI": "LumenTree",
-        "compose": "LumenTree"
+        "compose": "LumenTree",
+        "arkUI": "LumenTree"
       }
     },
     {
@@ -1035,7 +1149,8 @@
       "symbols": {
         "reactNative": "LumenQRCode",
         "swiftUI": "LumenQRCode",
-        "compose": "LumenQRCode"
+        "compose": "LumenQRCode",
+        "arkUI": "LumenQRCode"
       }
     },
     {
@@ -1046,7 +1161,8 @@
       "symbols": {
         "reactNative": "LumenCascader",
         "swiftUI": "LumenCascader",
-        "compose": "LumenCascader"
+        "compose": "LumenCascader",
+        "arkUI": "LumenCascader"
       }
     },
     {
@@ -1057,7 +1173,8 @@
       "symbols": {
         "reactNative": "LumenCalendar",
         "swiftUI": "LumenCalendar",
-        "compose": "LumenCalendar"
+        "compose": "LumenCalendar",
+        "arkUI": "LumenCalendar"
       }
     },
     {
@@ -1068,18 +1185,20 @@
       "symbols": {
         "reactNative": "LumenAgenda",
         "swiftUI": "LumenAgenda",
-        "compose": "LumenAgenda"
+        "compose": "LumenAgenda",
+        "arkUI": "LumenAgenda"
       }
     },
     {
       "id": "kanban-board",
       "tier": "shared",
-      "contract": "Controlled stable-ID columns and cards with bounded immutable moves, capacity guards and native dragging",
+      "contract": "Controlled native card movement with capacity guards, next columns, and detailed move requests",
       "accessibility": "Localized accessible move alternatives, named cards and safe loading/error/empty states",
       "symbols": {
         "reactNative": "LumenKanbanBoard",
         "swiftUI": "LumenKanbanBoard",
-        "compose": "LumenKanbanBoard"
+        "compose": "LumenKanbanBoard",
+        "arkUI": "LumenKanbanBoard"
       }
     },
     {
@@ -1090,7 +1209,8 @@
       "symbols": {
         "reactNative": "LumenKanbanColumn",
         "swiftUI": "LumenKanbanColumn",
-        "compose": "LumenKanbanColumn"
+        "compose": "LumenKanbanColumn",
+        "arkUI": "LumenKanbanColumn"
       }
     },
     {
@@ -1101,7 +1221,8 @@
       "symbols": {
         "reactNative": "LumenSchedule",
         "swiftUI": "LumenSchedule",
-        "compose": "LumenSchedule"
+        "compose": "LumenSchedule",
+        "arkUI": "LumenSchedule"
       }
     },
     {
@@ -1112,7 +1233,8 @@
       "symbols": {
         "reactNative": "LumenColorPicker",
         "swiftUI": "LumenColorPicker",
-        "compose": "LumenColorPicker"
+        "compose": "LumenColorPicker",
+        "arkUI": "LumenColorPicker"
       }
     },
     {
@@ -1123,7 +1245,8 @@
       "symbols": {
         "reactNative": "LumenTreeSelect",
         "swiftUI": "LumenTreeSelect",
-        "compose": "LumenTreeSelect"
+        "compose": "LumenTreeSelect",
+        "arkUI": "LumenTreeSelect"
       }
     },
     {
@@ -1134,7 +1257,8 @@
       "symbols": {
         "reactNative": "LumenTransfer",
         "swiftUI": "LumenTransfer",
-        "compose": "LumenTransfer"
+        "compose": "LumenTransfer",
+        "arkUI": "LumenTransfer"
       }
     },
     {
@@ -1145,7 +1269,8 @@
       "symbols": {
         "reactNative": "LumenCarousel",
         "swiftUI": "LumenCarousel",
-        "compose": "LumenCarousel"
+        "compose": "LumenCarousel",
+        "arkUI": "LumenCarousel"
       }
     },
     {
@@ -1156,7 +1281,8 @@
       "symbols": {
         "reactNative": "LumenTooltip",
         "swiftUI": "LumenTooltip",
-        "compose": "LumenTooltip"
+        "compose": "LumenTooltip",
+        "arkUI": "LumenTooltip"
       }
     },
     {
@@ -1167,7 +1293,8 @@
       "symbols": {
         "reactNative": "LumenCommand",
         "swiftUI": "LumenCommand",
-        "compose": "LumenCommand"
+        "compose": "LumenCommand",
+        "arkUI": "LumenCommand"
       }
     },
     {
@@ -1178,7 +1305,8 @@
       "symbols": {
         "reactNative": "LumenTreeGrid",
         "swiftUI": "LumenTreeGrid",
-        "compose": "LumenTreeGrid"
+        "compose": "LumenTreeGrid",
+        "arkUI": "LumenTreeGrid"
       }
     },
     {
@@ -1189,7 +1317,8 @@
       "symbols": {
         "reactNative": "LumenTour",
         "swiftUI": "LumenTour",
-        "compose": "LumenTour"
+        "compose": "LumenTour",
+        "arkUI": "LumenTour"
       }
     },
     {
@@ -1200,7 +1329,445 @@
       "symbols": {
         "reactNative": "LumenMentions",
         "swiftUI": "LumenMentions",
-        "compose": "LumenMentions"
+        "compose": "LumenMentions",
+        "arkUI": "LumenMentions"
+      }
+    },
+    {
+      "id": "message",
+      "tier": "shared",
+      "contract": "Assistant or user chat message aligned to its sender, with an optional avatar",
+      "accessibility": "Keeps message content in reading order without merging nested links or actions",
+      "symbols": {
+        "reactNative": "LumenMessage",
+        "swiftUI": "LumenMessage",
+        "compose": "LumenMessage",
+        "arkUI": "LumenMessage"
+      }
+    },
+    {
+      "id": "stream-message",
+      "tier": "shared",
+      "contract": "Assistant reply with idle, streaming, complete, error, and canceled status plus action and source slots",
+      "accessibility": "Announces the status label once per change while streamed text stays out of live announcements",
+      "symbols": {
+        "reactNative": "LumenStreamMessage",
+        "swiftUI": "LumenStreamMessage",
+        "compose": "LumenStreamMessage",
+        "arkUI": "LumenStreamMessage"
+      }
+    },
+    {
+      "id": "prompt-composer",
+      "tier": "shared",
+      "contract": "Controlled multiline prompt with send and stop actions, a length limit, and a pending state",
+      "accessibility": "Visible label, named send and stop buttons, and send disabled until the trimmed prompt fits the limit",
+      "symbols": {
+        "reactNative": "LumenPromptComposer",
+        "swiftUI": "LumenPromptComposer",
+        "compose": "LumenPromptComposer",
+        "arkUI": "LumenPromptComposer"
+      }
+    },
+    {
+      "id": "reasoning",
+      "tier": "shared",
+      "contract": "Collapsible model reasoning that opens while streaming and closes on completion unless the user toggled it",
+      "accessibility": "Expanded state on the header button, with reasoning text kept out of live announcements",
+      "symbols": {
+        "reactNative": "LumenReasoning",
+        "swiftUI": "LumenReasoning",
+        "compose": "LumenReasoning",
+        "arkUI": "LumenReasoning"
+      }
+    },
+    {
+      "id": "message-actions",
+      "tier": "shared",
+      "contract": "Copy, retry, and positive or negative feedback for one message",
+      "accessibility": "Named action group with selected feedback state and a polite copy result announcement",
+      "symbols": {
+        "reactNative": "LumenMessageActions",
+        "swiftUI": "LumenMessageActions",
+        "compose": "LumenMessageActions",
+        "arkUI": "LumenMessageActions"
+      }
+    },
+    {
+      "id": "prompt-suggestions",
+      "tier": "shared",
+      "contract": "Starter prompts as wrapping pill buttons that report the selected value",
+      "accessibility": "Named group of buttons that renders nothing without suggestions",
+      "symbols": {
+        "reactNative": "LumenPromptSuggestions",
+        "swiftUI": "LumenPromptSuggestions",
+        "compose": "LumenPromptSuggestions",
+        "arkUI": "LumenPromptSuggestions"
+      }
+    },
+    {
+      "id": "tool-activity",
+      "tier": "shared",
+      "contract": "Collapsed disclosure for application-owned tool status and results",
+      "accessibility": "Expanded state on the summary button and the status label as a polite status",
+      "symbols": {
+        "reactNative": "LumenToolActivity",
+        "swiftUI": "LumenToolActivity",
+        "compose": "LumenToolActivity",
+        "arkUI": "LumenToolActivity"
+      }
+    },
+    {
+      "id": "approval-card",
+      "tier": "shared",
+      "contract": "Approve or reject decision for an application-owned pending request",
+      "accessibility": "Card named by its label, a polite decision status, and both responses disabled once decided",
+      "symbols": {
+        "reactNative": "LumenApprovalCard",
+        "swiftUI": "LumenApprovalCard",
+        "compose": "LumenApprovalCard",
+        "arkUI": "LumenApprovalCard"
+      }
+    },
+    {
+      "id": "source-citation",
+      "tier": "shared",
+      "contract": "Named source chip that opens a safe http or https link",
+      "accessibility": "Link role only for safe URLs; an unsafe or missing link renders inert text",
+      "symbols": {
+        "reactNative": "LumenSourceCitation",
+        "swiftUI": "LumenSourceCitation",
+        "compose": "LumenSourceCitation",
+        "arkUI": "LumenSourceCitation"
+      }
+    },
+    {
+      "id": "accordion",
+      "tier": "shared",
+      "contract": "Stacked disclosure sections with single or multiple expansion in card, flush, or hairline style",
+      "accessibility": "Each header is a button with expanded state; collapsed content stays out of the accessibility tree",
+      "symbols": {
+        "arkUI": "LumenAccordion",
+        "reactNative": "LumenAccordion",
+        "swiftUI": "LumenAccordion",
+        "compose": "LumenAccordion"
+      }
+    },
+    {
+      "id": "popover",
+      "tier": "shared",
+      "contract": "Anchored interactive panel with placement and outside dismissal: React Native uses a context-preserving native Modal; SwiftUI uses system popover presentation; Compose uses a focusable Popup; ArkUI uses a non-modal bindPopup without a background mask",
+      "accessibility": "The trigger reports expanded state; focus enters the panel and returns on close, with native modal focus/background semantics in React Native and platform presentation behavior elsewhere",
+      "symbols": {
+        "arkUI": "LumenPopover",
+        "reactNative": "LumenPopover",
+        "swiftUI": "lumenPopover",
+        "compose": "LumenPopover"
+      }
+    },
+    {
+      "id": "toggle-button",
+      "tier": "shared",
+      "contract": "Pressed-state button that turns one option on or off",
+      "accessibility": "Exposes pressed state with a visible or accessible label",
+      "symbols": {
+        "arkUI": "LumenToggleButton",
+        "reactNative": "LumenToggleButton",
+        "swiftUI": "LumenToggleButton",
+        "compose": "LumenToggleButton"
+      }
+    },
+    {
+      "id": "toggle-group",
+      "tier": "shared",
+      "contract": "Framed row of independent pressed-state buttons sharing one label",
+      "accessibility": "Named group whose items expose pressed state; disabled items cannot be activated",
+      "symbols": {
+        "arkUI": "LumenToggleGroup",
+        "reactNative": "LumenToggleGroup",
+        "swiftUI": "LumenToggleGroup",
+        "compose": "LumenToggleGroup"
+      }
+    },
+    {
+      "id": "checkbox-group",
+      "tier": "shared",
+      "contract": "Labeled group of checkboxes with multiple-value selection, orientation, and a group error",
+      "accessibility": "The group name and error reach every option; each option keeps its own checked state",
+      "symbols": {
+        "arkUI": "LumenCheckboxGroup",
+        "reactNative": "LumenCheckboxGroup",
+        "swiftUI": "LumenCheckboxGroup",
+        "compose": "LumenCheckboxGroup"
+      }
+    },
+    {
+      "id": "checkbox-card",
+      "tier": "shared",
+      "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
+      "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
+      "symbols": {
+        "arkUI": "LumenCheckboxCard",
+        "reactNative": "LumenCheckboxCard",
+        "swiftUI": "LumenCheckboxCard",
+        "compose": "LumenCheckboxCard"
+      }
+    },
+    {
+      "id": "radio-card",
+      "tier": "shared",
+      "contract": "Single choice from options presented as selectable cards",
+      "accessibility": "Named radio group whose cards expose selected state and position",
+      "symbols": {
+        "arkUI": "LumenRadioCardGroup",
+        "reactNative": "LumenRadioCardGroup",
+        "swiftUI": "LumenRadioCardGroup",
+        "compose": "LumenRadioCardGroup"
+      }
+    },
+    {
+      "id": "tag-group",
+      "tier": "shared",
+      "contract": "Wrapping list of tags that the host can remove by value",
+      "accessibility": "List semantics, named remove buttons, and focus moved to a neighbor after removal",
+      "symbols": {
+        "arkUI": "LumenTagGroup",
+        "reactNative": "LumenTagGroup",
+        "swiftUI": "LumenTagGroup",
+        "compose": "LumenTagGroup"
+      }
+    },
+    {
+      "id": "descriptions",
+      "tier": "shared",
+      "contract": "Term and detail pairs in a framed grid of one or more columns",
+      "accessibility": "Each item reads its term before its detail",
+      "symbols": {
+        "arkUI": "LumenDescriptions",
+        "reactNative": "LumenDescriptions",
+        "swiftUI": "LumenDescriptions",
+        "compose": "LumenDescriptions"
+      }
+    },
+    {
+      "id": "status-dot",
+      "tier": "shared",
+      "contract": "Small toned status dot with an optional pulse",
+      "accessibility": "Decorative unless labeled; a label makes it an image with that name",
+      "symbols": {
+        "arkUI": "LumenStatusDot",
+        "reactNative": "LumenStatusDot",
+        "swiftUI": "LumenStatusDot",
+        "compose": "LumenStatusDot"
+      }
+    },
+    {
+      "id": "input-group",
+      "tier": "shared",
+      "contract": "Text field joined with leading or trailing text, icon, or button addons in one frame",
+      "accessibility": "The field keeps its own accessible name; addon text joins its description and addon buttons keep their own names",
+      "symbols": {
+        "reactNative": "LumenInputGroup",
+        "swiftUI": "LumenInputGroup",
+        "compose": "LumenInputGroup"
+      }
+    },
+    {
+      "id": "character-count",
+      "tier": "shared",
+      "contract": "Remaining or over-limit character count for a text field with near and over states",
+      "accessibility": "Counts graphemes and announces only when crossing a threshold or the limit, never on every keystroke",
+      "symbols": {
+        "reactNative": "LumenCharacterCount",
+        "swiftUI": "LumenCharacterCount",
+        "compose": "LumenCharacterCount"
+      }
+    },
+    {
+      "id": "error-summary",
+      "tier": "shared",
+      "contract": "Form-level list of errors whose entries move focus to the invalid field",
+      "accessibility": "A heading names the summary; it can take focus when shown and each entry is an action that focuses its field",
+      "symbols": {
+        "reactNative": "LumenErrorSummary",
+        "swiftUI": "LumenErrorSummary",
+        "compose": "LumenErrorSummary"
+      }
+    },
+    {
+      "id": "filter-bar",
+      "tier": "shared",
+      "contract": "Collapsible filter controls with removable active filters, reset, and a result status",
+      "accessibility": "Expanded state on the summary, named remove buttons, and the result status announced politely",
+      "symbols": {
+        "reactNative": "LumenFilterBar",
+        "swiftUI": "LumenFilterBar",
+        "compose": "LumenFilterBar"
+      }
+    },
+    {
+      "id": "selection-bar",
+      "tier": "shared",
+      "contract": "Bulk-action bar with a pluralized selection count, actions, and clear",
+      "accessibility": "Hidden at zero; count changes are announced politely at most every 750 ms",
+      "symbols": {
+        "reactNative": "LumenSelectionBar",
+        "swiftUI": "LumenSelectionBar",
+        "compose": "LumenSelectionBar"
+      }
+    },
+    {
+      "id": "attachment",
+      "tier": "shared",
+      "contract": "File row with a leading tile, filename, metadata, trailing actions, and busy progress",
+      "accessibility": "Filename and metadata read as one element; a pressable attachment is a button and busy state is exposed",
+      "symbols": {
+        "reactNative": "LumenAttachment",
+        "swiftUI": "LumenAttachment",
+        "compose": "LumenAttachment"
+      }
+    },
+    {
+      "id": "attachment-list",
+      "tier": "shared",
+      "contract": "Framed list of attachments separated by hairline dividers",
+      "accessibility": "Named list whose rows keep their own actions",
+      "symbols": {
+        "reactNative": "LumenAttachmentList",
+        "swiftUI": "LumenAttachmentList",
+        "compose": "LumenAttachmentList"
+      }
+    },
+    {
+      "id": "floating-badge",
+      "tier": "shared",
+      "contract": "Count pill overlaid on the corner of an icon button or avatar",
+      "accessibility": "Decorative by default so the host includes the count in the anchor accessible name",
+      "symbols": {
+        "reactNative": "LumenFloatingBadge",
+        "swiftUI": "LumenFloatingBadge",
+        "compose": "LumenFloatingBadge"
+      }
+    },
+    {
+      "id": "stat-group",
+      "tier": "shared",
+      "contract": "Adaptive grid of stats, optionally joined in one frame with interior dividers",
+      "accessibility": "Named group that keeps each stat accessible summary",
+      "symbols": {
+        "reactNative": "LumenStatGroup",
+        "swiftUI": "LumenStatGroup",
+        "compose": "LumenStatGroup"
+      }
+    },
+    {
+      "id": "steps",
+      "tier": "shared",
+      "contract": "Numbered instructional steps with titles, bodies, and an optional rail connector",
+      "accessibility": "Ordered list whose markers stay decorative and whose titles are headings",
+      "symbols": {
+        "reactNative": "LumenSteps",
+        "swiftUI": "LumenSteps",
+        "compose": "LumenSteps"
+      }
+    },
+    {
+      "id": "speed-dial",
+      "tier": "shared",
+      "contract": "Floating action button that expands labeled actions in a chosen direction",
+      "accessibility": "The trigger exposes expanded state; actions are named menu items and the menu closes on selection, outside press, or back",
+      "symbols": {
+        "reactNative": "LumenSpeedDial",
+        "swiftUI": "LumenSpeedDial",
+        "compose": "LumenSpeedDial"
+      }
+    },
+    {
+      "id": "animated-number",
+      "tier": "shared",
+      "contract": "Formatted number that counts up or rolls odometer reels on first appearance",
+      "accessibility": "Exposes only the final formatted value to assistive technology; motion is decorative and static under reduced motion",
+      "symbols": {
+        "reactNative": "LumenAnimatedNumber",
+        "swiftUI": "LumenAnimatedNumber",
+        "compose": "LumenAnimatedNumber"
+      }
+    },
+    {
+      "id": "theme-toggle",
+      "tier": "shared",
+      "contract": "Round icon button that switches the host between its light and dark schemes",
+      "accessibility": "Named \"Toggle color theme\" and exposes the dark scheme as its pressed or selected state",
+      "symbols": {
+        "reactNative": "LumenThemeToggle",
+        "swiftUI": "LumenThemeToggle",
+        "compose": "LumenThemeToggle"
+      }
+    },
+    {
+      "id": "language-toggle",
+      "tier": "shared",
+      "contract": "Pill button that cycles to the next locale and shows that locale label",
+      "accessibility": "Named from a template that reads the current and next locale; the host applies the chosen locale",
+      "symbols": {
+        "reactNative": "LumenLanguageToggle",
+        "swiftUI": "LumenLanguageToggle",
+        "compose": "LumenLanguageToggle"
+      }
+    },
+    {
+      "id": "toolbar",
+      "tier": "shared",
+      "contract": "Framed row or column of compact controls with hairline group separators",
+      "accessibility": "Named toolbar container that keeps each control reachable with its own name and state",
+      "symbols": {
+        "reactNative": "LumenToolbar",
+        "swiftUI": "LumenToolbar",
+        "compose": "LumenToolbar"
+      }
+    },
+    {
+      "id": "secret-value",
+      "tier": "shared",
+      "contract": "Read-only masked value with show, hide, optional async loading, auto-hide, and copy",
+      "accessibility": "Toggle exposes expanded state, loading and hiding are announced politely, and the mask never reveals the value length",
+      "symbols": {
+        "reactNative": "LumenSecretValue",
+        "swiftUI": "LumenSecretValue",
+        "compose": "LumenSecretValue"
+      }
+    },
+    {
+      "id": "change-summary",
+      "tier": "shared",
+      "contract": "Static before and after review list for host-decided changes",
+      "accessibility": "Titled section whose rows read the field, change state, before, and after values in order",
+      "symbols": {
+        "reactNative": "LumenChangeSummary",
+        "swiftUI": "LumenChangeSummary",
+        "compose": "LumenChangeSummary"
+      }
+    },
+    {
+      "id": "toast-viewport",
+      "tier": "shared",
+      "contract": "Safe-area notification host that stacks, times, pauses, and dismisses toasts",
+      "accessibility": "Toasts announce by tone, pause while touched or focused, and stay dismissible from a named button",
+      "symbols": {
+        "reactNative": "LumenToastViewport",
+        "swiftUI": "LumenToastViewport",
+        "compose": "LumenToastViewport"
+      }
+    },
+    {
+      "id": "list-box",
+      "tier": "shared",
+      "contract": "Always-visible single or multiple selection list with sections, empty, and loading states",
+      "accessibility": "Named list whose options expose selected and disabled states; loading is announced as busy",
+      "symbols": {
+        "reactNative": "LumenListBox",
+        "swiftUI": "LumenListBox",
+        "compose": "LumenListBox"
       }
     }
   ],
@@ -1208,9 +1775,7 @@
     {
       "id": "shortcut-recorder",
       "adapter": "swiftUI",
-      "platforms": [
-        "macOS"
-      ],
+      "platforms": ["macOS"],
       "contract": "Keyboard shortcut capture, validation, clear, and cancel states",
       "accessibility": "Displays the current shortcut and exposes labeled controls",
       "symbol": "LumenShortcutRecorder"
@@ -1218,9 +1783,7 @@
     {
       "id": "symbol-picker",
       "adapter": "swiftUI",
-      "platforms": [
-        "macOS"
-      ],
+      "platforms": ["macOS"],
       "contract": "Searchable and categorized SF Symbols selection",
       "accessibility": "Labels every symbol and exposes selected state",
       "symbol": "LumenSymbolPicker"
@@ -1228,11 +1791,7 @@
     {
       "id": "link",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "visionOS"
-      ],
+      "platforms": ["iOS", "macOS", "visionOS"],
       "contract": "Token-aware URL action backed by SwiftUI native link opening",
       "accessibility": "Preserves the native link role, visible label, focus behavior, and disabled state",
       "symbol": "LumenLink"
@@ -1240,9 +1799,7 @@
     {
       "id": "tab-bar-minimization",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS"
-      ],
+      "platforms": ["iOS"],
       "contract": "Availability-safe native tab-bar minimization with automatic, never, and scroll-direction policies",
       "accessibility": "Delegates motion, safe-area, focus, and reduced-motion behavior to the native SwiftUI tab bar",
       "symbol": "lumenTabBarMinimizeBehavior"
@@ -1250,9 +1807,7 @@
     {
       "id": "tab-accessory",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS"
-      ],
+      "platforms": ["iOS"],
       "contract": "Adaptive expanded and compact content above or inline with a native tab bar",
       "accessibility": "Preserves the semantics of application-owned accessory content across native placements",
       "symbol": "LumenTabAccessory"
@@ -1260,10 +1815,7 @@
     {
       "id": "refresh-control",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Native pull-to-refresh state with semantic indicator colors",
       "accessibility": "Preserves native refresh gestures and exposes the application-provided loading label",
       "symbol": "LumenRefreshControl"
@@ -1271,10 +1823,7 @@
     {
       "id": "collapsible-navigation-bar",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Animated bottom navigation that hides after forward scroll travel and reveals on reverse travel or at the top",
       "accessibility": "Removes hidden destinations from interaction and the accessibility tree while preserving native list ownership",
       "symbol": "LumenCollapsibleNavigationBar"
@@ -1282,20 +1831,47 @@
     {
       "id": "navigation-accessory",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Compact status or action content above a React Native bottom navigation bar",
       "accessibility": "Preserves the semantics of application-owned accessory content and collapses with hidden navigation",
       "symbol": "LumenNavigationAccessory"
     },
     {
+      "id": "screen",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Themed screen scaffold with application-provided safe-area insets, keyboard avoidance, optional scrolling and pull-to-refresh, a centered readable content width, and pinned header and footer slots",
+      "accessibility": "Keeps content clear of system bars and the software keyboard while preserving native scroll, refresh, and child semantics",
+      "symbol": "LumenScreen"
+    },
+    {
+      "id": "adaptive-modal",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Controlled modal that presents a bottom sheet on compact windows and a centered dialog at 768 points, with keyboard avoidance, safe areas, and cancel and confirm actions",
+      "accessibility": "Contains focus in a modal named by its heading, moves focus to the heading on open, and closes through the platform back or Escape request unless loading",
+      "symbol": "LumenAdaptiveModal"
+    },
+    {
+      "id": "entrance",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "One-time fade and rise entrance with delay and index-based staggering built on React Native Animated",
+      "accessibility": "Renders the final state immediately when reduced motion is enabled and never hides content from assistive technology",
+      "symbol": "LumenEntrance"
+    },
+    {
+      "id": "text-link",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Theme-colored text link that opens an absolute http or https URL through React Native Linking or runs an application press handler, with a disabled state",
+      "accessibility": "Exposes the link role, visible label, disabled state, a 44-point touch target, and the Lumen focus ring on web",
+      "symbol": "LumenLink"
+    },
+    {
       "id": "navigation-bar-scroll-behavior",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Threshold-based nested-scroll visibility state for a Material navigation bar",
       "accessibility": "Stops exposing the navigation bar after its exit transition without consuming descendant scroll input",
       "symbol": "LumenNavigationBarScrollState"
@@ -1303,9 +1879,7 @@
     {
       "id": "navigation-bar-accessory",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Compact token-aware content above Material bottom navigation coordinated with its scroll visibility",
       "accessibility": "Preserves application-owned child semantics and exits the layout with hidden navigation",
       "symbol": "LumenNavigationBarAccessory"
@@ -1313,19 +1887,15 @@
     {
       "id": "adaptive-navigation-scaffold",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
-      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture",
+      "platforms": ["Android"],
+      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture, with an optional explicit bar or rail layout",
       "accessibility": "Uses Material navigation semantics while preserving application-owned destination content and routing",
       "symbol": "LumenAdaptiveNavigationScaffold"
     },
     {
       "id": "floating-action-button",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material-native floating action with semantic intent, sizing, and optional hide or follow-navigation behavior",
       "accessibility": "Requires a readable icon action description and preserves native button semantics",
       "symbol": "LumenFloatingActionButton"
@@ -1333,11 +1903,7 @@
     {
       "id": "widget-text",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "WidgetKit-safe semantic text with native Dynamic Type and rendering-mode adaptation",
       "accessibility": "Preserves localized or verbatim text and native text scaling",
       "symbol": "LumenWidgetText"
@@ -1345,11 +1911,7 @@
     {
       "id": "widget-icon",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "WidgetKit-safe SF Symbol treatment with semantic tone and optional label",
       "accessibility": "Decorative by default and labeled when it conveys meaning",
       "symbol": "LumenWidgetIcon"
@@ -1357,11 +1919,7 @@
     {
       "id": "widget-badge",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "Compact rendering-mode-aware status badge with optional symbol",
       "accessibility": "Combines the icon and text into one concise status value",
       "symbol": "LumenWidgetBadge"
@@ -1369,21 +1927,23 @@
     {
       "id": "widget-compact-stat",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "Compact WidgetKit label and metric treatment with optional semantic icon",
       "accessibility": "Combines the label and value while preserving large-text scaling",
       "symbol": "LumenWidgetCompactStat"
     },
     {
+      "id": "widget-progress",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "watchOS"],
+      "contract": "Determinate WidgetKit progress with bounded values and rendering-mode-aware semantic tone",
+      "accessibility": "Combines a localized or verbatim label and formatted value in one accessibility element",
+      "symbol": "LumenWidgetProgress"
+    },
+    {
       "id": "pull-to-refresh",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material refresh gesture with host-owned progress and request lifecycle around existing scrollable content",
       "accessibility": "Adds a named refresh accessibility action, announces progress, and removes refresh actions while disabled or refreshing",
       "symbol": "LumenPullToRefresh"
@@ -1391,9 +1951,7 @@
     {
       "id": "top-app-bar",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material app bar with named navigation and actions plus pinned or collapsing scroll behavior",
       "accessibility": "Heading semantics, native window insets, and application-owned navigation",
       "symbol": "LumenTopAppBar"
@@ -1401,9 +1959,7 @@
     {
       "id": "swipe-actions",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Logical start and end list actions with transient gesture state and application-owned operations",
       "accessibility": "RTL-aware gestures, named custom accessibility actions, visible keyboard buttons, and disabled states",
       "symbol": "LumenSwipeActions"
@@ -1411,9 +1967,7 @@
     {
       "id": "adaptive-list-detail-scaffold",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material full-window list/detail panes adapting to window size and separating hinges",
       "accessibility": "Named panes, compact back action, and application-owned selection and system back handling",
       "symbol": "LumenAdaptiveListDetailScaffold"

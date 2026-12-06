@@ -1,0 +1,223 @@
+[
+  {
+    "id": "chip",
+    "imports": ["LumenChip", "LumenText"],
+    "state": ["@State selected:boolean=false", "@State removed:boolean=false"],
+    "body": "if (!this.removed) {\n  LumenChip({label:'Design systems',selected:this.selected,removeLabel:'Remove Design systems',onPress:()=>{this.selected=!this.selected},onRemove:()=>{this.removed=true}})\n}\nLumenText({text:this.removed?'Topic removed':this.selected?'Topic selected':'Select a topic'})"
+  },
+  {
+    "id": "button-group",
+    "imports": ["LumenButtonGroup", "LumenButton", "LumenButtonIntent", "LumenText"],
+    "state": ["@State choice:string='Choose an action'"],
+    "body": "LumenButtonGroup() {\n  LumenButton({label:'Save draft',onPress:()=>{this.choice='Draft saved'}})\n  LumenButton({label:'Preview',intent:LumenButtonIntent.Secondary,onPress:()=>{this.choice='Preview requested'}})\n}\nLumenText({text:this.choice})"
+  },
+  {
+    "id": "toast",
+    "imports": ["LumenToast", "LumenButton", "LumenBannerVariant"],
+    "state": ["@State visible:boolean=false"],
+    "body": "LumenButton({label:'Save changes',onPress:()=>{this.visible=true}})\nLumenToast({title:'Changes saved',description:'Your draft is ready to review.',variant:LumenBannerVariant.Success,isVisible:this.visible,dismissLabel:'Dismiss saved notification',onDismiss:()=>{this.visible=false}})"
+  },
+  {
+    "id": "disclosure",
+    "imports": ["LumenDisclosure", "LumenText"],
+    "state": ["@State expanded:boolean=false"],
+    "body": "LumenDisclosure({title:'Delivery details',description:'Estimated arrival and tracking',expanded:this.expanded,onExpandedChange:(expanded:boolean)=>{this.expanded=expanded}}) {\n  LumenText({text:'Orders leave the studio within two working days. Tracking appears after dispatch.'})\n}"
+  },
+  {
+    "id": "avatar",
+    "imports": ["LumenAvatar", "LumenAvatarSize"],
+    "state": [],
+    "body": "Row({space:16}) {\n  LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n  LumenAvatar({fallback:'SM',label:'Santiago Molina'})\n}"
+  },
+  {
+    "id": "empty-state",
+    "imports": ["LumenEmptyState", "LumenIllustration", "LumenIllustrationVariant", "LumenButton", "LumenText"],
+    "state": [
+      "@State added:boolean=false",
+      "@Builder emptyArtwork() { LumenIllustration({variant:LumenIllustrationVariant.Empty}) }",
+      "@Builder createAction() { LumenButton({label:'Create collection',onPress:()=>{this.added=true}}) }"
+    ],
+    "body": "if (this.added) { LumenText({text:'Your first collection is ready.'}) }\nelse { LumenEmptyState({title:'No collections yet',description:'Group your favorite resources in one place.',graphic:this.emptyArtwork,actions:this.createAction}) }"
+  },
+  {
+    "id": "error-state",
+    "imports": ["LumenErrorState", "LumenErrorStateKind", "LumenButton", "LumenText"],
+    "state": [
+      "@State recovered:boolean=false",
+      "@Builder retryAction() { LumenButton({label:'Try again',onPress:()=>{this.recovered=true}}) }"
+    ],
+    "body": "if (this.recovered) { LumenText({text:'Connection restored.'}) }\nelse { LumenErrorState({title:'You are offline',description:'Check your connection, then try again.',kind:LumenErrorStateKind.Offline,reference:'DEMO-42',actions:this.retryAction}) }"
+  },
+  {
+    "id": "list-row",
+    "imports": ["LumenListRow", "LumenAvatar", "LumenText", "LumenButton", "LumenButtonIntent"],
+    "state": [
+      "@State following:boolean=false",
+      "@Builder leadingAvatar() { LumenAvatar({fallback:'LM',label:'Lumen team'}) }",
+      "@Builder rowText() { LumenText({text:'Lumen design team'}) }",
+      "@Builder followAction() { LumenButton({label:this.following?'Following':'Follow',intent:LumenButtonIntent.Secondary,onPress:()=>{this.following=!this.following}}) }"
+    ],
+    "body": "LumenListRow({leading:this.leadingAvatar,content:this.rowText,trailing:this.followAction})"
+  },
+  {
+    "id": "banner",
+    "imports": ["LumenBanner", "LumenBannerVariant", "LumenButton", "LumenText"],
+    "state": [
+      "@State visible:boolean=true",
+      "@State reviewed:boolean=false",
+      "@Builder reviewAction() { LumenButton({label:'Review changes',onPress:()=>{this.reviewed=true}}) }"
+    ],
+    "body": "if (this.visible) { LumenBanner({title:'A new version is ready',description:'Review the changes before updating.',variant:LumenBannerVariant.Accent,actions:this.reviewAction,onDismiss:()=>{this.visible=false}}) }\nLumenText({text:this.reviewed?'Changes reviewed':'Update available'})"
+  },
+  {
+    "id": "stat",
+    "imports": ["LumenStat", "LumenMetricTone"],
+    "state": [],
+    "body": "LumenStat({label:'Weekly active projects',value:'128',detail:'12 more than last week',tone:LumenMetricTone.Success})"
+  },
+  {
+    "id": "section-header",
+    "imports": ["LumenSectionHeader", "LumenButton", "LumenText"],
+    "state": [
+      "@State count:number=4",
+      "@Builder addProject() { LumenButton({label:'Add project',onPress:()=>{this.count++}}) }"
+    ],
+    "body": "LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),actions:this.addProject})"
+  },
+  {
+    "id": "status-bar",
+    "imports": ["LumenStatusBar", "LumenMetricTone", "LumenIconName", "LumenButton"],
+    "state": [
+      "@State synced:boolean=false",
+      "@Builder syncAction() { LumenButton({label:'Sync now',isDisabled:this.synced,onPress:()=>{this.synced=true}}) }"
+    ],
+    "body": "LumenStatusBar({message:this.synced?'All changes synced':'Two changes waiting to sync',tone:this.synced?LumenMetricTone.Success:LumenMetricTone.Warning,iconName:this.synced?LumenIconName.Check:LumenIconName.Clock,trailing:this.syncAction})"
+  },
+  {
+    "id": "image",
+    "imports": ["LumenImage", "LumenImageFit", "LumenText"],
+    "state": ["@State imageState:string='Loading illustration'"],
+    "body": "LumenImage({source:$rawfile('lumen-sample.svg'),label:'Violet shapes over a pale landscape',imageAspectRatio:16/9,fit:LumenImageFit.Contain,onLoad:()=>{this.imageState='Illustration loaded'},onError:()=>{this.imageState='Illustration could not load'}})\nLumenText({text:this.imageState})"
+  },
+  {
+    "id": "graphic",
+    "imports": ["LumenGraphic", "LumenGraphicVariant", "LumenArtworkTone"],
+    "state": [],
+    "body": "LumenGraphic({variant:LumenGraphicVariant.Orbit,tone:LumenArtworkTone.Brand,label:'Connected orbit illustration'})"
+  },
+  {
+    "id": "backdrop",
+    "imports": ["LumenBackdrop", "LumenBackdropVariant", "LumenText", "LumenTextVariant"],
+    "state": [],
+    "body": "LumenBackdrop({variant:LumenBackdropVariant.Aurora}) {\n  Column({space:12}) {\n    LumenText({text:'Make room for your next idea',variant:LumenTextVariant.Title})\n    LumenText({text:'A static decorative backdrop keeps text and actions accessible.'})\n  }.padding(24)\n}"
+  },
+  {
+    "id": "illustration",
+    "imports": ["LumenIllustration", "LumenIllustrationVariant", "LumenArtworkSize"],
+    "state": [],
+    "body": "LumenIllustration({variant:LumenIllustrationVariant.Success,artworkSize:LumenArtworkSize.Lg,label:'Task completed'})"
+  },
+  {
+    "id": "message",
+    "imports": ["LumenMessage", "LumenMessageSender"],
+    "state": [],
+    "body": "LumenMessage({sender:LumenMessageSender.User,text:'What should I review before sharing this draft?'})\nLumenMessage({sender:LumenMessageSender.Assistant,text:'Check the heading, confirm the figures, and add a clear next step for the reviewer.'})"
+  },
+  {
+    "id": "stream-message",
+    "imports": ["LumenStreamMessage", "LumenStreamStatus", "LumenButton"],
+    "state": ["@State complete:boolean=false"],
+    "body": "LumenStreamMessage({status:this.complete?LumenStreamStatus.Complete:LumenStreamStatus.Streaming,statusLabel:this.complete?'Response complete':'Generating response',text:this.complete?'The draft is clear. Add a concise next step for the reviewer.':'The draft is clear.'})\nLumenButton({label:'Complete example response',isDisabled:this.complete,onPress:()=>{this.complete=true}})"
+  },
+  {
+    "id": "prompt-composer",
+    "imports": ["LumenPromptComposer", "LumenButton", "LumenText"],
+    "state": [
+      "@State prompt:string='Summarize the project update'",
+      "@State pending:boolean=false",
+      "@State submitted:string=''"
+    ],
+    "body": "LumenPromptComposer({value:this.prompt,label:'Message',maxLength:240,pending:this.pending,onValueChange:(value:string)=>{this.prompt=value},onSubmit:(value:string)=>{this.submitted=value;this.pending=true},onStop:()=>{this.pending=false;this.submitted='Request stopped'}})\nif (this.pending) { LumenButton({label:'Complete example request',onPress:()=>{this.pending=false;this.prompt=''}}) }\nLumenText({text:this.submitted})"
+  },
+  {
+    "id": "reasoning",
+    "imports": ["LumenReasoning", "LumenStreamStatus", "LumenButton"],
+    "state": ["@State complete:boolean=false"],
+    "body": "LumenReasoning({label:'Review approach',status:this.complete?LumenStreamStatus.Complete:LumenStreamStatus.Streaming,text:'I will check the requested scope, compare the sources, and summarize the verified result.'})\nLumenButton({label:this.complete?'Start another review':'Finish review',onPress:()=>{this.complete=!this.complete}})"
+  },
+  {
+    "id": "message-actions",
+    "imports": ["LumenMessageActions", "LumenMessageFeedback", "LumenText"],
+    "state": ["@State feedback:LumenMessageFeedback=LumenMessageFeedback.None", "@State retries:number=0"],
+    "body": "LumenMessageActions({messageId:'example-response',feedback:this.feedback,onFeedback:(_id:string,feedback:LumenMessageFeedback)=>{this.feedback=feedback},onRetry:(_id:string)=>{this.retries++}})\nLumenText({text:`Feedback: ${this.feedback}; retry requests: ${this.retries}`})"
+  },
+  {
+    "id": "prompt-suggestions",
+    "imports": ["LumenPromptSuggestions", "LumenPromptComposer", "LumenText"],
+    "state": ["@State prompt:string=''", "@State sent:string=''"],
+    "body": "LumenPromptSuggestions({label:'Try a prompt',suggestions:[{label:'Summarize',value:'Summarize this project update'},{label:'Next steps',value:'Suggest the next three steps'}],onSelect:(value:string)=>{this.prompt=value}})\nLumenPromptComposer({value:this.prompt,label:'Selected prompt',onValueChange:(value:string)=>{this.prompt=value},onSubmit:(value:string)=>{this.sent=value;this.prompt=''}})\nLumenText({text:this.sent.length>0?`Submitted: ${this.sent}`:'Choose a suggestion or type a prompt.'})"
+  },
+  {
+    "id": "tool-activity",
+    "imports": ["LumenToolActivity", "LumenToolStatus", "LumenText", "LumenButton"],
+    "state": ["@State complete:boolean=false"],
+    "body": "LumenToolActivity({label:'Search project notes',status:this.complete?LumenToolStatus.Success:LumenToolStatus.Running,statusLabel:this.complete?'Found three relevant notes':'Searching notes'}) {\n  LumenText({text:'This example reports host-owned progress and does not execute a tool.'})\n}\nLumenButton({label:'Finish example search',isDisabled:this.complete,onPress:()=>{this.complete=true}})"
+  },
+  {
+    "id": "approval-card",
+    "imports": ["LumenApprovalCard", "LumenApprovalStatus", "LumenApprovalResponse", "LumenText"],
+    "state": ["@State status:LumenApprovalStatus=LumenApprovalStatus.Pending"],
+    "body": "LumenApprovalCard({requestId:'example-publish-draft',label:'Publish this draft?',status:this.status,statusLabel:this.status===LumenApprovalStatus.Pending?'Awaiting your decision':this.status===LumenApprovalStatus.Approved?'Approved in this example':'Rejected in this example',onResponse:(_id:string,response:LumenApprovalResponse)=>{this.status=response===LumenApprovalResponse.Approve?LumenApprovalStatus.Approved:LumenApprovalStatus.Rejected}}) {\n  LumenText({text:'This local example records your decision. A host application must authorize and execute the operation.'})\n}"
+  },
+  {
+    "id": "source-citation",
+    "imports": ["LumenSourceCitation", "LumenText"],
+    "state": ["@State requestedUrl:string=''"],
+    "body": "LumenSourceCitation({label:'Lumen documentation',href:'https://lumen.santi020k.com',onOpen:(href:string)=>{this.requestedUrl=href}})\nLumenText({text:this.requestedUrl.length>0?`Host open request: ${this.requestedUrl}`:'Select the citation to inspect its validated URL.'})"
+  },
+  {
+    "id": "image-comparison",
+    "imports": ["LumenImageComparison"],
+    "state": ["@State fraction:number=0.5"],
+    "body": "LumenImageComparison({before:$rawfile('lumen-sample.svg'),after:$rawfile('lumen-sample-after.svg'),label:'Compare illustration versions',beforeLabel:'Original',afterLabel:'Updated',value:this.fraction,imageAspectRatio:16/9,onValueChange:(value:number)=>{this.fraction=value}})"
+  },
+  {
+    "id": "media-viewport",
+    "imports": ["LumenMediaViewport", "LumenMediaViewportValue", "LumenImage", "LumenImageFit"],
+    "state": ["@State viewport:LumenMediaViewportValue={x:0,y:0,zoom:1}"],
+    "body": "LumenMediaViewport({label:'Illustration preview',value:this.viewport,imageAspectRatio:16/9,onValueChange:(value:LumenMediaViewportValue)=>{this.viewport=value}}) {\n  LumenImage({source:$rawfile('lumen-sample.svg'),label:'Violet landscape illustration',imageAspectRatio:16/9,fit:LumenImageFit.Contain})\n}"
+  },
+  {
+    "id": "media-thumbnail",
+    "imports": ["LumenMediaThumbnail", "LumenMediaState", "LumenImage", "LumenText"],
+    "state": ["@State selected:boolean=false", "@State state:LumenMediaState=LumenMediaState.Loading"],
+    "body": "Column() {\nLumenMediaThumbnail({label:'Violet landscape',selected:this.selected,state:this.state,order:1,orderLabel:'Item 1',onSelectionChange:(selected:boolean)=>{this.selected=selected}}) {\n  LumenImage({source:$rawfile('lumen-sample.svg'),decorative:true,onLoad:()=>{this.state=LumenMediaState.Ready},onError:()=>{this.state=LumenMediaState.Error}})\n}\n}.width(160)\nLumenText({text:this.selected?'Selected':'Not selected'})"
+  },
+  {
+    "id": "media-filmstrip",
+    "imports": ["LumenMediaFilmstrip", "LumenMediaThumbnail", "LumenMediaState", "LumenImage"],
+    "state": [
+      "@State firstSelected:boolean=false",
+      "@State secondSelected:boolean=false",
+      "@State firstState:LumenMediaState=LumenMediaState.Loading",
+      "@State secondState:LumenMediaState=LumenMediaState.Loading"
+    ],
+    "body": "LumenMediaFilmstrip({label:'Project images',selectionLabel:`${Number(this.firstSelected)+Number(this.secondSelected)} of 2 selected`}) {\n  Column() {\nLumenMediaThumbnail({label:'Original landscape',order:1,orderLabel:'Item 1',selected:this.firstSelected,state:this.firstState,onSelectionChange:(selected:boolean)=>{this.firstSelected=selected}}) {\n    LumenImage({source:$rawfile('lumen-sample.svg'),decorative:true,onLoad:()=>{this.firstState=LumenMediaState.Ready},onError:()=>{this.firstState=LumenMediaState.Error}})\n  }\n}.width(144)\n  Column() {\nLumenMediaThumbnail({label:'Updated landscape',order:2,orderLabel:'Item 2',selected:this.secondSelected,state:this.secondState,onSelectionChange:(selected:boolean)=>{this.secondSelected=selected}}) {\n    LumenImage({source:$rawfile('lumen-sample-after.svg'),decorative:true,onLoad:()=>{this.secondState=LumenMediaState.Ready},onError:()=>{this.secondState=LumenMediaState.Error}})\n  }\n}.width(144)\n}"
+  },
+  {
+    "id": "carousel",
+    "imports": ["LumenCarousel", "LumenCarouselSlide", "LumenText", "LumenTextVariant"],
+    "state": [
+      "@State index:number=0",
+      "private slides:LumenCarouselSlide[]=[{id:'discover',label:'Discover'},{id:'organize',label:'Organize'},{id:'share',label:'Share'}]",
+      "@Builder slideContent(slide:LumenCarouselSlide,index:number) { Column({space:12}) { LumenText({text:slide.label,variant:LumenTextVariant.Title}); LumenText({text:index===0?'Find resources for your next idea.':index===1?'Keep useful work in named collections.':'Invite your team to review the result.'}) }.padding(24) }"
+    ],
+    "body": "LumenCarousel({label:'A simple project workflow',slides:this.slides,index:this.index,viewportHeight:180,onIndexChange:(index:number)=>{this.index=index},renderSlide:this.slideContent})"
+  },
+  {
+    "id": "qr-code",
+    "imports": ["LumenQRCode", "LumenQRCodeCorrection"],
+    "state": [],
+    "body": "LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200})"
+  }
+]

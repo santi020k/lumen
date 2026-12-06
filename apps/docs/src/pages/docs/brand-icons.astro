@@ -1,9 +1,6 @@
 ---
 import { CodeTabs, Link } from '@santi020k/lumen-astro'
-import { renderLumenIconSvg } from '@santi020k/lumen-core'
-import {
-  registerLumenBrandIcons
-} from '@santi020k/lumen-icons-brand'
+import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -21,12 +18,12 @@ const featuredIcons = [
   'apple',
   'discord',
   'figma',
-  'x',
+  'x-twitter',
   'linkedin',
   'youtube',
   'whatsapp',
   'medium'
-].map(name => renderLumenIconSvg(`brand:${name}`))
+].map(name => `brand:${name}`)
 
 const webSetup = [
   {
@@ -88,8 +85,9 @@ LumenIcon(
 ---
 
 <DocsLayout
-  description={`Browse ${brandCount} namespaced brand icons through the same accessible Lumen Icon API.`}
-  title="Brand icons - Lumen UI"
+  breadcrumbLabel="Brand icons"
+  description={`Search ${brandCount} brand icons from Font Awesome Free and render them with the same Lumen Icon API in Astro, React, Web Components, React Native, SwiftUI, and Compose.`}
+  title="Brand Icons for Web and Native Apps - Lumen UI"
 >
   <div class="icons-page">
     <DocsPageHero
@@ -112,14 +110,14 @@ LumenIcon(
     </DocsPageHero>
 
     <p class="icons-attribution">
-      Brand paths from
+      Brand paths from{' '}
       <Link
         href="https://fontawesome.com/"
         rel="noopener noreferrer"
         target="_blank"
       >
         {' Font Awesome Free'}
-      </Link>. The artwork retains
+      </Link>. The artwork retains{' '}
       <Link
         href="https://creativecommons.org/licenses/by/4.0/"
         rel="noopener noreferrer"

@@ -1,0 +1,24 @@
+---
+import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-astro'
+---
+
+<Stack gap="related">
+  <SiteHeader sticky={false} navLabel="Example site" style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);">
+    <a slot="brand" href="/docs">Acme</a>
+    <a href="/docs" aria-current="page">Docs</a>
+    <a href="/docs">Components</a>
+    <a href="/docs">Pricing</a>
+    <ThemeToggle slot="actions" />
+    <ButtonLink slot="actions" href="/docs">Get started</ButtonLink>
+  </SiteHeader>
+  <SiteHeader collapse="sheet" sticky={false} navLabel="Sheet example site" style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);">
+    <a slot="brand" href="/docs">Acme</a>
+    <a href="/docs">Docs</a>
+    <a href="/docs">Components</a>
+    <a href="/docs">Pricing</a>
+    <ButtonLink slot="actions" href="/docs">Get started</ButtonLink>
+  </SiteHeader>
+  <Typography>
+    <p>Below 40rem, the first header opens its links below the brand. The second, with collapse="sheet", opens them in a sheet from the edge of the screen.</p>
+  </Typography>
+</Stack>

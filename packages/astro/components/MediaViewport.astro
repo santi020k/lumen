@@ -4,7 +4,15 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/media-viewport.css'
 
-import { formatLumenMediaZoom, lumenMediaViewportActions, type LumenMediaViewportLabels, lumenMediaViewportLabels, type LumenMediaViewportValue, normalizeLumenMediaViewport, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  formatLumenMediaZoom,
+  type LumenMediaViewportLabels,
+  type LumenMediaViewportValue,
+  lumenMediaViewportActions,
+  lumenMediaViewportLabels,
+  normalizeLumenMediaViewport,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 import Button from './Button.astro'
 
@@ -19,7 +27,18 @@ interface Props extends HTMLAttributes<'figure'> {
   value?: Partial<LumenMediaViewportValue>
 }
 
-const { class: classProp, className, disabled = false, label, labels, locale, maxZoom = 4, ratio = 16 / 9, value, ...rest } = Astro.props
+const {
+  class: classProp,
+  className,
+  disabled = false,
+  label,
+  labels,
+  locale,
+  maxZoom = 4,
+  ratio = 16 / 9,
+  value,
+  ...rest
+} = Astro.props
 const current = normalizeLumenMediaViewport(value, maxZoom)
 const copy = { ...lumenMediaViewportLabels, ...labels }
 const safeRatio = Number.isFinite(ratio) && ratio >= 0.1 && ratio <= 10 ? ratio : 16 / 9

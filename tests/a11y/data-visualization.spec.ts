@@ -1,9 +1,15 @@
 import { createRequire } from 'node:module'
 
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, test as it, type Locator, type Page, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
-const adapters = [{ id: 'astro', name: 'Astro' }, { id: 'react', name: 'React' }, { id: 'elements', name: 'Web Components' }]
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
+const adapters = [
+  { id: 'astro', name: 'Astro' },
+  { id: 'react', name: 'React' },
+  { id: 'elements', name: 'Web Components' }
+]
 
 const expectScrollableDataPanel = async (page: Page, chart: Locator, chartWidth: number): Promise<void> => {
   const disclosure = chart.locator('.ui-chart__data')
@@ -17,9 +23,13 @@ const expectScrollableDataPanel = async (page: Page, chart: Locator, chartWidth:
   await tableRegion.focus()
   await page.keyboard.press('End')
   await expect.poll(() => tableRegion.evaluate(region => region.scrollTop)).toBeGreaterThan(0)
-  // Sticky column labels must remain visible while the last source row is reachable.
+  // Sticky column labels must remain visible while the last source row is reachable. They pin to the
+  // region's inner top edge; v6 draws no frame around the table inside a chart, so that edge has no border.
   const stickyHeaderTop = (await tableRegion.locator('thead th').first().boundingBox())?.y
-  expect(stickyHeaderTop).toBeCloseTo(((await tableRegion.boundingBox())?.y ?? 0) + 1, 0)
+  const regionInnerTop = await tableRegion.evaluate(
+    region => region.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(region).borderTopWidth)
+  )
+  expect(stickyHeaderTop).toBeCloseTo(regionInnerTop, 0)
   await expect(tableRegion.locator('tbody tr').last()).toBeInViewport()
 }
 
@@ -38,7 +48,9 @@ const expectComparisonCharts = async (page: Page, scope: Locator): Promise<void>
 }
 
 for (const width of [390, 1440]) {
-  test(`chart interaction, exact tables and missing values agree across web adapters at ${width}px`, async ({ page }) => {
+  test(`chart interaction, exact tables and missing values agree across web adapters at ${width}px`, async ({
+    page
+  }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/docs/web/data-visualization/gallery')
     for (const { id: adapter, name } of adapters) {
@@ -102,10 +114,17 @@ for (const width of [390, 1440]) {
       await expect(scope.locator('.ui-waterfall-chart .ui-bar-chart__marks rect')).toHaveCount(6)
       await expect(scope.locator('.ui-pie-chart__slices path')).toHaveCount(4)
       await expect(scope.locator('.ui-heatmap__row-label:visible')).toHaveCount(7)
-      const clippedLabels = await scope.locator('.ui-chart__grid text:visible').evaluateAll(labels => labels.filter(label => {
-        const plot = label.closest('.ui-chart__plot')?.getBoundingClientRect()
-        return plot && label.getBoundingClientRect().left < plot.left - 1
-      }).map(label => label.textContent))
+      // Narrow v6 plots keep labels readable by scrolling inside their keyboard-reachable viewport, and End
+      // scrolls the cursor's last point into view. Measure labels from the start of the scrolled content.
+      const clippedLabels = await scope.locator('.ui-chart__grid text:visible').evaluateAll(labels =>
+        labels
+          .filter(label => {
+            const plot = label.closest('.ui-chart__plot')
+            if (!plot) return false
+            return label.getBoundingClientRect().left + plot.scrollLeft < plot.getBoundingClientRect().left - 1
+          })
+          .map(label => label.textContent)
+      )
       expect(clippedLabels).toEqual([])
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
@@ -118,7 +137,9 @@ test('cursor synchronization uses the same X identity across the three adapters'
   await page.locator('[data-chart-demo="astro"] [data-ui-chart-interaction-plot]').focus()
   await page.keyboard.press('End')
   for (const adapter of ['astro', 'react', 'elements']) {
-    await expect(page.locator(`[data-chart-demo="${adapter}"] [data-ui-chart-point]:not([hidden])`)).toContainText('12:00')
+    await expect(page.locator(`[data-chart-demo="${adapter}"] [data-ui-chart-point]:not([hidden])`)).toContainText(
+      '12:00'
+    )
   }
 })
 
@@ -129,7 +150,9 @@ test('leaving a previously hovered chart does not clear the active keyboard curs
   await expect(passive).toHaveAttribute('data-ui-chart-enhanced', 'true')
   await passive.locator('[data-ui-chart-interaction-plot]').hover({ position: { x: 150, y: 60 } })
   await page.getByRole('tablist', { name: 'Chart framework' }).getByRole('tab', { name: 'React', exact: true }).click()
-  await active.locator('[data-ui-chart-interaction-plot]').evaluate(plot => { plot.focus({ preventScroll: true }); })
+  await active.locator('[data-ui-chart-interaction-plot]').evaluate(plot => {
+    plot.focus({ preventScroll: true })
+  })
   await page.keyboard.press('End')
   await passive.dispatchEvent('pointerleave')
   await expect(active.locator('[data-ui-chart-point]:visible')).toContainText('12:00')
@@ -144,17 +167,21 @@ test('a pinned inspection stays inside the card after resizing and switching fra
     await page.getByRole('tablist', { name: 'Chart framework' }).getByRole('tab', { name, exact: true }).click()
     const chart = page.locator(`[data-chart-demo="${id}"] .ui-line-chart`)
     await expect(chart.locator('[data-ui-chart-inspection]')).toContainText('12:00')
-    await expect.poll(async () => {
-      const bounds = await chart.boundingBox()
-      const panel = await chart.locator('[data-ui-chart-inspection]').boundingBox()
-      return Boolean(bounds && panel && panel.x >= bounds.x && panel.x + panel.width <= bounds.x + bounds.width)
-    }).toBe(true)
+    await expect
+      .poll(async () => {
+        const bounds = await chart.boundingBox()
+        const panel = await chart.locator('[data-ui-chart-inspection]').boundingBox()
+        return Boolean(bounds && panel && panel.x >= bounds.x && panel.x + panel.width <= bounds.x + bounds.width)
+      })
+      .toBe(true)
   }
 })
 
 for (const theme of ['lumen-light', 'lumen-dark']) {
   test(`chart gallery passes accessibility checks in ${theme}`, async ({ page }) => {
-    await page.addInitScript(value => { localStorage.setItem('lumen-theme', value); }, theme)
+    await page.addInitScript(value => {
+      localStorage.setItem('lumen-theme', value)
+    }, theme)
     await page.goto('/docs/web/data-visualization/gallery')
     await page.addScriptTag({ path: axePath })
     for (const width of [390, 1440]) {
@@ -174,15 +201,14 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         await bullet.locator('summary').click()
         await page.locator(`[data-chart-demo="${id}"] .ui-line-chart .ui-chart__data > summary`).click()
       }
-
     }
   })
 }
 
 test.describe('touch inspection', () => {
-  test.use({ hasTouch: true, viewport: { width: 390, height: 900 } })
+  it.use({ hasTouch: true, viewport: { width: 390, height: 900 } })
 
-  test('tap pins an observation and Escape clears it in every adapter', async ({ page }) => {
+  it('tap pins an observation and Escape clears it in every adapter', async ({ page }) => {
     await page.goto('/docs/web/data-visualization/gallery')
     for (const { id: adapter, name } of adapters) {
       await page.getByRole('tablist', { name: 'Chart framework' }).getByRole('tab', { name, exact: true }).click()

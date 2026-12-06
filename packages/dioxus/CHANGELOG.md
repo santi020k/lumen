@@ -1,0 +1,184 @@
+# Changelog
+
+All notable changes to `lumen-dioxus` are documented here. The crate follows
+[semantic versioning](https://semver.org) and shares the Lumen major version with every other
+published Lumen package.
+
+## 6.0.0
+
+The first stable release, part of Lumen 6. It is versioned 6.0.0 rather than 1.0.0 so the crate
+shares the Lumen major version; no earlier version was published to crates.io.
+
+### Added
+
+- Tables: `TableLayout::Condensed`, `TableProps.sticky_header` and `TableProps.scroll_cue`
+  (`TableScrollCue`, from `bool`, `&str` or `String`), which wraps the table in a keyboard scroll
+  region with a hint shown while it overflows; renderers that don't report element sizes keep the hint
+  hidden. The hint re-measures after every render, so rows or columns that arrive through props
+  update it. Records and condensed tables respond to the table's width (48rem), not the viewport.
+  `TableRecordSlot`, `resolve_table_record_slots`, `table_cell_class` and `table_header_class` place
+  columns in stacked record cards.
+- `DataTable` takes `layout`, `sticky_header`, `loading`, `loading_label`, `loading_rows` (default 3,
+  at most 100) and `empty`. `DataTableColumn` gains `.record(slot)` and `.secondary()`; a narrow
+  table repeats secondary values under the title. Placeholder and empty rows are never selected,
+  sorted or counted. A sortable header cycles ascending, descending, then the original order
+  (`cycle_data_table_sorting`); with `multi_sort` it toggles between ascending and descending.
+  `DataTableView` gives its tables a sticky header by default and sets `data-ui-density="compact"`
+  for compact density; tables nested in their cells or details keep their own defaults. A sticky
+  header makes the table frame a focusable region named "Table" unless authored attributes say
+  otherwise. The loading `role="status"` is always rendered and filled only while loading, so
+  screen readers announce loading that starts after the table renders.
+- `AvatarSize` and `AvatarProps.size`, `BadgeVariant::Info` and `BadgeProps.dot`, and
+  `ProgressProps.show_value` and `value_label`.
+
+- `SiteHeader` takes `collapse: SiteHeaderCollapse::Sheet` to open its navigation and actions below
+  40rem in an off-canvas native popover sheet, with a close button named by `close_label`. On web and
+  desktop a script mirrors `data-state` and `aria-expanded`, manages focus, and closes the sheet
+  after a link click, when focus leaves it, or when the header widens. `Panel` stays the default.
+- `DialogForm`, an async form inside `Dialog` or `AlertDialog`. While its request runs, Escape,
+  outside clicks and `DialogClose` can't close the dialog (`data-dismiss-locked`). Returned errors
+  fill `ErrorSummary` and move focus, failures show `failure_message`, and success closes the dialog
+  and calls `on_success`. `render` exposes `{ errors, pending, submit }`.
+- `SearchDialog` and `SearchDialogTrigger`, with `use_search_dialog`, `SearchResult`,
+  `SearchDialogFuture`, `SearchDialogLabels` and `SearchDialogStatus`: a modal site search fed by an
+  async provider, with stale-request cancellation, http(s) and relative result links, a live status
+  with retry, arrow-key navigation, Enter to follow the first result, and Ctrl+K or ⌘K on web and
+  desktop.
+- `InlineEdit` with `InlineEditLabels` and a cancelable `InlineEditChangeDetail`: trimmed saves with
+  required, max length and pattern checks, `data-error-*` message overrides, and the focus moves and
+  polite announcements of lumen-react. On Dioxus Native, `pattern` is not checked and focus does not
+  move.
+- `ChartSeriesDash` and `ChartSeries::with_dash` for explicit solid, dashed, or dotted LineChart
+  and ComboChart strokes. Constructors retain automatic patterns; direct `ChartSeries` struct
+  literals now need `dash: None` (or an explicit pattern).
+- Match compact 22px chart-label measurement, culling, and gutter caps across BarChart, LineChart,
+  RangeChart, ScatterChart, and ComboChart. Line-only combo charts now share measured margins
+  and formatter-aware category geometry without drawing placeholder bars.
+
+- Generated Native SVG paints for `BarChart`, `PieChart`, and `Sparkline`, automatically following
+  nested and changing `LumenTheme` schemes/presets. Web/SSR styling remains unchanged; custom CSS
+  palettes, other SVG families, and renderer focus/pointer/overlay limitations remain documented.
+
+- Locale-aware number rendering and accessible long readings for `FormattedNumber`,
+  `ImageComparison`, and `MediaViewport`, including regional grouping, currency placement,
+  Unicode numbering systems, plural units, and compact notation. Pure-Rust ICU4X and generated
+  Unicode CLDR 49 data work across web, webviews, SSR, and Native. Experimental formatting APIs
+  are pinned internally; Rust 1.88 and the default English formatting contract are unchanged.
+
+- `SectionHeaderSize::Sm` for compact card headings without changing heading levels, and
+  `DataTableColumn::numeric(bool)` plus the native Table `data-numeric` cell contract for
+  numeric presentation independent of sorting.
+- Align BarChart's default SVG frame with LineChart at 640 × 240, and expose validated `width`
+  and `height` props on BarChart, RangeChart, and ComboChart. Range and combo retain 640 × 320
+  defaults. Pass `width: 480.0` to preserve earlier bar-chart proportions.
+
+- Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
+  with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
+- The AI surfaces `Reasoning`, `MessageActions`, and `PromptSuggestions`, with
+  `resolve_reasoning_open`, `next_message_feedback`, and `normalize_prompt_suggestions` exposing
+  the rules they share with Lumen core. `PromptSuggestions` fills its `target` composer on web and
+  desktop; on Dioxus Native, set the composer value from `on_suggestion_select`.
+- A responsive `Sidebar`: `collapse: SidebarCollapse::Sheet` keeps it in the page flow from 48rem
+  and turns it into a native popover sheet below that width, which the new `SidebarTrigger` opens
+  and closes through the Popover API with no script. The sheet needs an `id` for the trigger to
+  target. Dioxus Native has no Popover API, so keep `collapse` at `None` there.
+- `Sheet` takes `side: SheetSide::Start` to dock and slide in from the inline start;
+  `SheetSide::End` stays the default. `SheetProps` is now its own struct.
+- `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
+  renderer.
+- `LumenPreset::Studio`, a dense and quiet preset for pro tools: pure grays with ink actions and one
+  blue for selection, links, focus, and the first chart series; 4, 6, and 8px radii with flat
+  bordered surfaces; and 32px controls with 13px control text on fine pointers.
+- `LumenPreset::Aura`, a bright preset for AI products and developer tools: a violet-to-blue
+  gradient on primary buttons, checked switches, progress bars, and other large brand fills;
+  brand-tinted glow elevation; Geist type; and 8, 12, and 20px radii. The gradient is a plain
+  three-stop `linear-gradient` layered over the solid brand color, so Dioxus Native draws it too, and
+  any renderer that can't shows the solid fill.
+- The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
+  `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
+- An `icon-names` default feature for runtime icon names; turn it off to link only the icon
+  constants an app uses.
+- Public building blocks: `hooks::{use_unique_id, use_id_or, use_controllable}` with
+  `Controllable::select` for picks that confirm the current value,
+  `overlay::{DismissLayer, is_escape, focus_element, wrap_index}`, and `time::sleep`.
+- Desktop, web, and server-rendering examples beside the Dioxus Native gallery.
+- Bundled `FONT_NOTICES.md` and `THIRD_PARTY_NOTICES.md` for the embedded fonts and icon artwork.
+- A Dioxus tab with a compiled example on every component page of the documentation site, and a
+  Dioxus framework guide.
+
+### Changed
+
+- A loading `Button` stays focusable: it renders `aria-disabled` and `aria-busy` instead of the native
+  `disabled` attribute and ignores clicks until loading ends, matching lumen-react.
+- `BarChart`, `ComboChart`, `RangeChart`, `ScatterChart`, and `CalendarHeatmap` name their plot region
+  from the `aria-label` attribute, then `heading`, then `labels.chart_data`, like `LineChart`.
+- Public enums that can gain variants, such as `ButtonVariant`, `BadgeVariant`, `CardVariant`,
+  `Glass`, and `LumenPreset`, are `#[non_exhaustive]`; add a wildcard arm when matching on them.
+  Closed pairs such as `Orientation` and sort directions stay exhaustive.
+- Toast actions own their handler (`ToastActionHandler`), so an action still runs after the
+  component that created the toast unmounts.
+- `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
+  the `Toggle` component.
+- `CardVariant::Glass` is removed; use the Card `glass` prop.
+- Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.
+- `Input`, `Textarea`, `Checkbox`, and `Switch` inside an invalid `Field` merge your own
+  `aria_describedby` with the error id instead of rendering the attribute twice.
+- The minimum supported Rust version is 1.88.
+- Number columns in `DataTable` sort cells that are not numbers after every number, in both
+  directions, and carousel arrow keys pressed inside a slide are left to the slide.
+- The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0 AND Unicode-3.0`, covering locale data, the embedded fonts and the
+  bundled icon artwork.
+- Charts follow the Lumen 6 axes: value domains round to nice ticks, category labels are centred,
+  and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary
+  labels use en-US grouping (`1,000`) and switch the whole axis to compact notation (`15K`) when
+  labels get long; pass `format_value` or `format_boundary` for another locale or style.
+- Comparison, bullet, and box plots use the same readable tick engine. Automatic bounds round
+  outward; explicit domains and observations stay exact, with labels positioned on the numeric scale.
+- Chart ticks remain within exact explicit bounds even for narrow ranges at large offsets, with
+  endpoint fallback when floating-point precision cannot represent a distinct tick sequence.
+- `FilterBar` removable chips show an `x` icon instead of a `×` character.
+- `Transfer` renders its empty-list message as markup from the new `empty_label` prop (default
+  `No items`) instead of stylesheet text, so the message can be translated and assistive
+  technology reads it.
+- `CalendarHeatmap` names each month once on its axis instead of printing a date every fourth week.
+  Names follow the chart's `lang` and default to English; pass `month_labels` to supply your own.
+- A `Tree` branch with `aria-expanded="false"` hides its `role="group"` children, so the app's
+  click and key handlers own the expanded state.
+
+### Fixed
+
+- Keep the generated `ThemeBuilder` `brand` color readable as text, as Lumen core does. It keeps
+  its hue and saturation and moves its lightness until it reaches 4.5:1 on `canvas`, `surface`,
+  `surface-muted` and `brand-soft`, so hue 264 in the dark scheme gives `264 88% 70%` instead of
+  `264 88% 60%`.
+
+- `Avatar` without `src` names itself from a non-empty `alt` with `role="img"` and `aria-label`,
+  matching `lumen-react`.
+- `Avatar` renders no empty fallback element when only children are given, matching
+  `lumen-react`, so initials passed as children are centered.
+- Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value
+  such as an email address takes its own line instead of breaking mid-word, and `100%` stays whole.
+  `ui-table__cell--actions` places row actions at the end of the record's first line.
+- Give every component root in `assets/lumen.css` the theme font. 89 roots, including `Stat`,
+  `DataTable`, the charts and the layout primitives, set no font, so without a `body` font they
+  rendered in the browser's default font. Parts still inherit and code keeps its mono font.
+- Size `Anchor` index numbers and descriptions at 0.75rem and round the `WorldMap` hover label
+  with the theme's `--ui-radius`. Both rules read `--ui-text-xs` and `--ui-radius-md`, which Lumen
+  never defined, so the meta text took the link size and the label had square corners.
+- Cancel stale `ReorderableList` interactions when item identities change, preserving newly added
+  entries instead of emitting an outdated list when an item is dropped.
+- Cancel pending and active reorder interactions when the grabbed item becomes disabled, and ignore
+  delayed row measurements from an earlier drag session.
+- Move `ReorderableList` rows instead of rebuilding them when the order changes, so a focused drag
+  handle keeps focus. Each keyed row sat inside a wrapper without a key, so every reorder replaced
+  the moved rows and their handles.
+- Format numbers in an explicit `-u-nu-` numbering system with that system's own decimal, group,
+  and sign symbols, as `Intl` does. ICU4X has no symbols for most such pairs, so `en-u-nu-arab`
+  showed `١,٢٣٤.٥` instead of `١٬٢٣٤٫٥`.
+- Join Japanese and Chinese long currency readings without a space (`1,235円`). The currency
+  pattern was always read from the root locale.
+
+## 0.1.0
+
+The experimental first wave: buttons, cards, badges, alerts, progress, spinners, avatars,
+separators, form basics, checkboxes, switches, and tabs.

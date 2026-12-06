@@ -16,20 +16,23 @@ test('uses the latest visibility change in an observer batch', () => {
   const callbacks: IntersectionObserverCallback[] = []
   const observers: IntersectionObserver[] = []
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
-  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0]
-    disconnect = vi.fn()
-    observe = vi.fn()
-    unobserve = vi.fn()
-    takeRecords = (): IntersectionObserverEntry[] => []
-    constructor(callback: IntersectionObserverCallback) {
-      callbacks.push(callback)
-      observers.push(this)
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class implements IntersectionObserver {
+      root = null
+      rootMargin = '0px'
+      scrollMargin = '0px'
+      thresholds = [0]
+      disconnect = vi.fn()
+      observe = vi.fn()
+      unobserve = vi.fn()
+      takeRecords = (): IntersectionObserverEntry[] => []
+      constructor(callback: IntersectionObserverCallback) {
+        callbacks.push(callback)
+        observers.push(this)
+      }
     }
-  })
+  )
   initMotionControllers(document)
   const callback = callbacks[0]
   const observer = observers[0]
@@ -47,4 +50,108 @@ test('uses the latest visibility change in an observer batch', () => {
   expect(root.classList.contains('is-revealed')).toBe(false)
   callback([entry(false), entry(true)], observer)
   expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+test('cleanupMotionControllers disconnects pending AnimatedNumber observer, cancels RAF, clears bound state, and allows re-init', () => {
+  document.body.innerHTML =
+    '<div data-ui-animated-number data-ui-animated-number-from="0" data-ui-animated-number-value="100"><span data-ui-animated-number-output>0</span></div>'
+
+  const root = document.querySelector<HTMLElement>('[data-ui-animated-number]')
+  const output = document.querySelector<HTMLElement>('[data-ui-animated-number-output]')
+
+  if (!root || !output) throw new Error('Expected animated number fixture')
+
+  const callbacks: IntersectionObserverCallback[] = []
+  const frames = new Map<number, FrameRequestCallback>()
+  let nextFrame = 0
+
+  class AnimatedNumberObserver implements IntersectionObserver {
+    root = null
+    rootMargin = '0px'
+    scrollMargin = '0px'
+    thresholds = [0.15]
+    disconnect = vi.fn()
+    observe = vi.fn()
+    unobserve = vi.fn()
+    takeRecords = (): IntersectionObserverEntry[] => []
+
+    constructor(callback: IntersectionObserverCallback) {
+      callbacks.push(callback)
+      observers.push(this)
+    }
+  }
+
+  const observers: AnimatedNumberObserver[] = []
+
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn((callback: FrameRequestCallback) => {
+      const id = ++nextFrame
+
+      frames.set(id, callback)
+
+      return id
+    })
+  )
+  vi.stubGlobal(
+    'cancelAnimationFrame',
+    vi.fn((id: number) => {
+      frames.delete(id)
+    })
+  )
+  vi.stubGlobal('IntersectionObserver', AnimatedNumberObserver)
+
+  initMotionControllers(document)
+
+  const firstObserver = observers[0]
+
+  if (!firstObserver) throw new Error('Expected initial observer')
+
+  expect(root.dataset.uiBound).toBe('true')
+  expect(firstObserver.observe).toHaveBeenCalledWith(root)
+
+  // Cleanup while observer is still pending disconnects it and clears data-ui-bound.
+  cleanupMotionControllers()
+
+  expect(firstObserver.disconnect).toHaveBeenCalledTimes(1)
+  expect(root.dataset.uiBound).toBeUndefined()
+
+  // Re-initialize, trigger intersection so RAF is active, then cleanup mid-animation.
+  initMotionControllers(document)
+
+  const secondObserver = observers[1]
+  const secondCallback = callbacks[1]
+
+  if (!secondObserver || !secondCallback) throw new Error('Expected re-initialized observer')
+
+  secondCallback(
+    [
+      {
+        boundingClientRect: root.getBoundingClientRect(),
+        intersectionRatio: 1,
+        intersectionRect: root.getBoundingClientRect(),
+        isIntersecting: true,
+        rootBounds: null,
+        target: root,
+        time: 0
+      }
+    ],
+    secondObserver
+  )
+
+  expect(frames.size).toBe(1)
+
+  const [activeId] = [...frames.keys()]
+
+  cleanupMotionControllers()
+
+  expect(cancelAnimationFrame).toHaveBeenCalledWith(activeId)
+  expect(frames.size).toBe(0)
+  expect(root.dataset.uiBound).toBeUndefined()
+
+  // Re-init works cleanly after cleanup.
+  initMotionControllers(document)
+  expect(root.dataset.uiBound).toBe('true')
+  expect(observers).toHaveLength(3)
 })

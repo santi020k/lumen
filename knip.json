@@ -12,11 +12,13 @@
     ".": {
       "entry": [
         "scripts/check-maven-pom-metadata.mjs",
+        "scripts/check-theme-pack-native.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
-        "examples/astro-starter/src/pages/**/*.astro"
+        "examples/astro-starter/src/pages/**/*.{astro,ts}"
       ],
       "ignoreBinaries": ["codex", "infisical", "pod", "quality", "swift"],
+      "ignoreDependencies": ["figma", "react"],
       "project": [
         "*.{js,css}",
         "scripts/*.mjs",
@@ -26,10 +28,13 @@
       ]
     },
     "apps/docs": {
-      "entry": ["src/pages/**/*.astro", "scripts/**/*.{js,mjs}"],
-      "ignoreDependencies": [
-        "@santi020k/lumen-playground-react-native"
+      "entry": [
+        "src/pages/**/*.astro",
+        "src/components/ComponentDocPage.astro",
+        "src/components/ReactHookDocPage.astro",
+        "scripts/**/*.{js,mjs}"
       ],
+      "ignoreDependencies": ["@santi020k/lumen-playground-react-native"],
       "project": ["src/**/*.{astro,css,ts,tsx}", "scripts/**/*.{js,mjs}"]
     },
     "apps/playground-harmony": {
@@ -78,17 +83,22 @@
         "templates/astro/editable-ticket/src/lumen/editable-ticket.css",
         "templates/astro/site-search-dialog/src/lumen/site-search-provider.ts",
         "templates/elements/article-reading/src/lumen/article-reading.ts",
+        "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay.ts",
+        "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay-elements.css",
+        "templates/elements/changelog/src/lumen/changelog.ts",
         "templates/elements/image-viewer/src/lumen/image-viewer.ts",
+        "templates/elements/notification-bell/src/lumen/notification-bell.ts",
         "templates/elements/site-search-dialog/src/lumen/site-search-dialog.ts",
+        "templates/shared/changelog/src/lumen/changelog-events.ts",
+        "templates/shared/notification-bell/src/lumen/notification-bell-events.ts",
         "templates/react/article-reading/src/lumen/article-reading.css",
         "templates/react/image-viewer/src/lumen/image-viewer.css",
-        "templates/react/site-search-dialog/src/lumen/site-search-dialog.css"
+        "templates/react/site-search-dialog/src/lumen/site-search-dialog.css",
+        "templates/react/tauri-ai-workbench/src/lumen/tauri-ai-transport.ts"
       ],
-      "ignoreDependencies": ["@types/react", "react"],
       "project": ["bin/*.mjs", "**/*.{css,ts}"]
     },
     "packages/mcp": {
-      "entry": ["src/cloudflare-worker.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/react-native": {

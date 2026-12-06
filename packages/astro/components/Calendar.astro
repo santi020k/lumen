@@ -4,7 +4,16 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/calendar.css'
 
-import { isLumenDateBoundsValid, type LumenDateLabels, parseLumenDate, resolveLumenAstroProps, resolveLumenDateLabels, resolveLumenDateLocale } from '@santi020k/lumen-core'
+import {
+  isLumenDateBoundsValid,
+  type LumenDateLabels,
+  parseLumenDate,
+  resolveLumenAstroProps,
+  resolveLumenDateLabels,
+  resolveLumenLocale
+} from '@santi020k/lumen-core'
+
+import Icon from './Icon.astro'
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'value'> {
   class?: string | null
@@ -30,10 +39,11 @@ const createDate = (year: number, month: number, day: number): Date => {
 }
 
 const parseIsoDate = (date: string | undefined): Date | undefined => parseLumenDate(date) ?? undefined
-const parseIsoMonth = (date: string | undefined): Date | undefined => date ? parseIsoDate(`${date}-01`) : undefined
+const parseIsoMonth = (date: string | undefined): Date | undefined => (date ? parseIsoDate(`${date}-01`) : undefined)
 const formatIsoDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
 const formatIsoMonth = (date: Date): string => formatIsoDate(date).slice(0, -3)
-const addDays = (date: Date, days: number): Date => createDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
+const addDays = (date: Date, days: number): Date =>
+  createDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
 const isBefore = (date: Date, limit: Date | undefined): boolean => Boolean(limit && date < limit)
 const isAfter = (date: Date, limit: Date | undefined): boolean => Boolean(limit && date > limit)
 
@@ -55,13 +65,17 @@ const {
 } = Astro.props
 
 const disabled = requestedDisabled || !isLumenDateBoundsValid(min, max)
-const resolvedLocale = resolveLumenDateLocale(locale)
+const resolvedLocale = resolveLumenLocale(locale)
 const resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }
 const weekdayFormatter = new Intl.DateTimeFormat(resolvedLocale, { timeZone: 'UTC', weekday: 'short' })
 const monthFormatter = new Intl.DateTimeFormat(resolvedLocale, { month: 'long', timeZone: 'UTC', year: 'numeric' })
 
 const dayFormatter = new Intl.DateTimeFormat(resolvedLocale, {
-  day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'long', year: 'numeric'
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  weekday: 'long',
+  year: 'numeric'
 })
 
 const today = new Date()
@@ -71,7 +85,8 @@ const minDate = parseIsoDate(min ?? '0001-01-01')
 const maxDate = parseIsoDate(max ?? '9999-12-31')
 const selectedIso = selectedDate ? formatIsoDate(selectedDate) : ''
 
-const monthDate = parseIsoMonth(month) ??
+const monthDate =
+  parseIsoMonth(month) ??
   (selectedDate ? createDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : undefined) ??
   createDate(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), 1)
 
@@ -83,30 +98,43 @@ const firstWeekday = (monthDate.getUTCDay() + 6) % 7
 const firstCell = addDays(monthDate, -firstWeekday)
 const visibleDates = Array.from({ length: 42 }, (_, index) => addDays(firstCell, index))
 
-const firstSelectableDate = visibleDates.find(date => date.getUTCMonth() === monthDate.getUTCMonth() &&
-  !isBefore(date, minDate) &&
-  !isAfter(date, maxDate))
+const firstSelectableDate = visibleDates.find(
+  date => date.getUTCMonth() === monthDate.getUTCMonth() && !isBefore(date, minDate) && !isAfter(date, maxDate)
+)
 
 let focusIso = formatIsoDate(monthDate)
 
-if (selectedDate && !isBefore(selectedDate, minDate) && !isAfter(selectedDate, maxDate) && formatIsoMonth(selectedDate) === monthIso) focusIso = selectedIso
+if (
+  selectedDate &&
+  !isBefore(selectedDate, minDate) &&
+  !isAfter(selectedDate, maxDate) &&
+  formatIsoMonth(selectedDate) === monthIso
+)
+  focusIso = selectedIso
 else if (
-  !isBefore(todayUtc, minDate) && !isAfter(todayUtc, maxDate) &&
+  !isBefore(todayUtc, minDate) &&
+  !isAfter(todayUtc, maxDate) &&
   todayUtc.getUTCMonth() === monthDate.getUTCMonth() &&
   todayUtc.getUTCFullYear() === monthDate.getUTCFullYear()
-) focusIso = todayIso
+)
+  focusIso = todayIso
 else if (firstSelectableDate) focusIso = formatIsoDate(firstSelectableDate)
 
-const weekdays = Array.from(
-  { length: 7 }, (_, index) => weekdayFormatter.format(new Date(Date.UTC(2026, 0, 5 + index)))
+const weekdays = Array.from({ length: 7 }, (_, index) =>
+  weekdayFormatter.format(new Date(Date.UTC(2026, 0, 5 + index)))
 )
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-calendar',
-  glass && 'ui-calendar--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-calendar',
+    glass && 'ui-calendar--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 ---
 
 <div
@@ -143,7 +171,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
       disabled={disabled || isBefore(addDays(monthDate, -1), minDate) || undefined}
       type="button"
     >
-      <span aria-hidden="true">&lsaquo;</span>
+      <Icon name="chevron-left" />
     </button>
     <strong class="ui-calendar__label" data-ui-calendar-label id={labelId}>{monthFormatter.format(monthDate)}</strong>
     <button
@@ -153,7 +181,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
       disabled={disabled || isAfter(createDate(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1), maxDate) || undefined}
       type="button"
     >
-      <span aria-hidden="true">&rsaquo;</span>
+      <Icon name="chevron-right" />
     </button>
   </div>
 

@@ -1,12 +1,11 @@
+import { Badge, Breadcrumb, Link, PageHeader, Stack } from '@santi020k/lumen-react'
 import type { ReactNode } from 'react'
-
-import { Badge, Breadcrumb, Link, Stack, Typography } from '@santi020k/lumen-react'
 
 export interface PageHeaderRecipeProps {
   actions?: ReactNode
   actionsLabel?: string
   breadcrumbLabel?: string
-  breadcrumbs?: readonly { href: string, label: string }[]
+  breadcrumbs?: readonly { href: string; label: string }[]
   description?: string
   headingId: string
   status?: string
@@ -15,27 +14,41 @@ export interface PageHeaderRecipeProps {
 
 const emptyBreadcrumbs: NonNullable<PageHeaderRecipeProps['breadcrumbs']> = []
 
-export const PageHeaderRecipe = ({ actions, actionsLabel = 'Page actions', breadcrumbLabel = 'Breadcrumb', breadcrumbs = emptyBreadcrumbs, description, headingId, status, title }: PageHeaderRecipeProps) => (
-  <header aria-labelledby={headingId}>
-    <Stack gap="group">
-      {breadcrumbs.length > 0 && (
-        <Breadcrumb aria-label={breadcrumbLabel}>
-          <ol>
-            {breadcrumbs.map(item => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
-            <li aria-current="page">{title}</li>
-          </ol>
-        </Breadcrumb>
-      )}
-      <Stack direction="horizontal" align="start" justify="between" gap="group" wrap>
-        <Stack gap="related" style={{ flex: '1 1 20rem', minWidth: 0, overflowWrap: 'anywhere' }}>
-          <Typography>
-            <h1 id={headingId}>{title}</h1>
-            {description && <p>{description}</p>}
-          </Typography>
-          {status && <Badge variant="outline" style={{ alignSelf: 'flex-start' }}>{status}</Badge>}
-        </Stack>
-        {actions && <Stack direction="horizontal" align="center" gap="related" wrap role="group" aria-label={actionsLabel}>{actions}</Stack>}
-      </Stack>
-    </Stack>
-  </header>
+export const PageHeaderRecipe = ({
+  actions,
+  actionsLabel = 'Page actions',
+  breadcrumbLabel = 'Breadcrumb',
+  breadcrumbs = emptyBreadcrumbs,
+  description,
+  headingId,
+  status,
+  title
+}: PageHeaderRecipeProps) => (
+  <Stack gap="group">
+    {breadcrumbs.length > 0 && (
+      <Breadcrumb aria-label={breadcrumbLabel}>
+        <ol>
+          {breadcrumbs.map(item => (
+            <li key={item.href}>
+              <Link href={item.href}>{item.label}</Link>
+            </li>
+          ))}
+          <li aria-current="page">{title}</li>
+        </ol>
+      </Breadcrumb>
+    )}
+    <PageHeader
+      actions={
+        actions ? (
+          <Stack direction="horizontal" align="center" gap="related" wrap role="group" aria-label={actionsLabel}>
+            {actions}
+          </Stack>
+        ) : undefined
+      }
+      description={description}
+      title={<span id={headingId}>{title}</span>}
+    >
+      {status && <Badge variant="outline">{status}</Badge>}
+    </PageHeader>
+  </Stack>
 )

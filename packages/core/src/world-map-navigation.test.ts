@@ -52,7 +52,7 @@ test('RTL fit centers highlighted geometry using negative browser scroll offsets
 test('empty or invalid geometry leaves the world unchanged; tiny regions clamp at maximum zoom', () => {
   const { root, viewport } = fixture()
   const update = vi.fn()
-  addCountry(root, new DOMRect(NaN, 0, 1, 1))
+  addCountry(root, new DOMRect(Number.NaN, 0, 1, 1))
   fitHighlightedMap(root, viewport, update)
   expect(update).not.toHaveBeenCalled()
   addCountry(root, new DOMRect(500, 200, 0, 0))

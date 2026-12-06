@@ -1,7 +1,8 @@
+import { LumenButton, LumenStepper } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenCheckbox, LumenStepper, LumenText } from '@santi020k/lumen-react-native'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const english = {
   label: 'Example progress',
@@ -38,79 +39,82 @@ const spanish = {
 }
 
 export const StepperParityExample = (): ReactElement => {
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(1)
   const [horizontal, setHorizontal] = useState(false)
   const [invalid, setInvalid] = useState(false)
   const [localized, setLocalized] = useState(false)
   const copy = localized ? spanish : english
-  const steps = copy.titles.map((title, index) => ({ id: invalid ? 'duplicate' : `step-${index}`, title, description: copy.description }))
+  const steps = copy.titles.map((title, index) => ({
+    id: invalid ? 'duplicate' : `step-${index}`,
+    title,
+    description: copy.description
+  }))
 
   const move = (offset: number): void => {
     setCurrent(value => Math.min(3, Math.max(0, (Number.isFinite(value) ? value : 0) + offset)))
   }
 
   return (
-    <View style={{ gap: 12 }}>
-      <LumenButton
-        intent="secondary"
-        onPress={() => {
-          setLocalized(value => !value)
-        }}
-      >
-        <LumenText>English / Español</LumenText>
-      </LumenButton>
-      <LumenCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
-      <LumenCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
-      <LumenStepper label={copy.label} steps={steps} currentStep={current} orientation={horizontal ? 'horizontal' : 'vertical'} formatState={state => copy.states[state]} invalidText={copy.unavailable} />
-      <LumenText>{copy.host(current)}</LumenText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+    <View style={{ gap: 16 }}>
+      <LumenStepper
+        label={copy.label}
+        steps={steps}
+        currentStep={current}
+        orientation={horizontal ? 'horizontal' : 'vertical'}
+        formatState={state => copy.states[state]}
+        invalidText={copy.unavailable}
+      />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <LumenButton
-          intent="secondary"
+          intent="outline"
           onPress={() => {
             move(-1)
           }}
+          size="sm"
         >
-          <LumenText>{copy.back}</LumenText>
-        </LumenButton>
-        <LumenButton onPress={() => {
-          move(1)
-        }}
-        >
-          <LumenText>{copy.next}</LumenText>
+          {copy.back}
         </LumenButton>
         <LumenButton
-          intent="secondary"
           onPress={() => {
-            setCurrent(0)
+            move(1)
           }}
+          size="sm"
         >
-          <LumenText>{copy.reset}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(99)
-          }}
-        >
-          <LumenText>{copy.past}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(-3)
-          }}
-        >
-          <LumenText>{copy.negative}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(Number.NaN)
-          }}
-        >
-          <LumenText>{copy.nonfinite}</LumenText>
+          {copy.next}
         </LumenButton>
       </View>
+      <DemoReadout text={copy.host(current)} />
+      <DemoControls>
+        <DemoLanguage spanish={localized} onSpanishChange={setLocalized} />
+        <DemoCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
+        <DemoCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
+        <DemoActions>
+          <DemoAction
+            label={copy.reset}
+            onPress={() => {
+              setCurrent(0)
+            }}
+          />
+          <DemoAction
+            label={copy.past}
+            onPress={() => {
+              setCurrent(99)
+            }}
+          />
+          <DemoAction
+            label={copy.negative}
+            onPress={() => {
+              setCurrent(-3)
+            }}
+          />
+          <DemoAction
+            label={copy.nonfinite}
+            onPress={() => {
+              setCurrent(Number.NaN)
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

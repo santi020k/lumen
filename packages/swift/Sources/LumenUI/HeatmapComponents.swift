@@ -64,9 +64,10 @@ func lumenHeatmapModel(_ data: [LumenHeatmapDatum], colorScale: LumenHeatmapColo
 
 public struct LumenHeatmap: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenHeatmapDatum]
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let showData: Bool
     private let summary: String?
     private let heading: String?
@@ -84,7 +85,7 @@ public struct LumenHeatmap: View {
         self.label = label
         self.data = data
         self.summary = summary
-        self.labels = labels
+        self.suppliedLabels = labels
         self.showData = showData
         self.heading = heading
         self.description = description
@@ -92,6 +93,8 @@ public struct LumenHeatmap: View {
         self.domain = domain
         self.midpoint = midpoint
     }
+
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
 
     private func gradient(_ model: LumenHeatmapModel) -> Gradient {
         if colorScale == .diverging {
@@ -179,23 +182,22 @@ public struct LumenHeatmap: View {
     }
 
     private func legend(_ model: LumenHeatmapModel) -> some View {
-        VStack(spacing: LumenSpacing.xs) {
+        let low = labels.formatValue(model.domain.lowerBound)
+        let high = labels.formatValue(model.domain.upperBound)
+        let diverging = colorScale == .diverging
+        let middle = labels.formatValue(model.midpoint)
+
+        return VStack(spacing: LumenSpacing.xs) {
             LinearGradient(gradient: gradient(model), startPoint: .leading, endPoint: .trailing)
                 .frame(height: 8).clipShape(Capsule())
-                .accessibilityHidden(true)
-            HStack {
-                Text(labels.formatValue(model.domain.lowerBound))
-                Spacer()
-                Text(labels.formatValue(model.domain.upperBound))
-            }
-            if colorScale == .diverging {
-                GeometryReader { geometry in
-                    Text(labels.formatValue(model.midpoint)).fixedSize()
-                        .position(x: geometry.size.width * min(0.9, max(0.1, model.midpointRatio)), y: geometry.size.height / 2)
-                }.frame(height: 16)
-            }
+            // Every scale label shares one baseline: the domain ends at the edges and, on a diverging
+            // scale, the midpoint under its own place in the gradient.
+            LumenChartTickRow(
+                labels: diverging ? [low, middle, high] : [low, high],
+                positions: diverging ? [0, model.midpointRatio, 1] : [0, 1]
+            )
         }
-        .font(.caption)
-        .foregroundStyle(theme.colors.inkSoft)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(diverging ? "\(low), \(middle), \(high)" : "\(low), \(high)"))
     }
 }

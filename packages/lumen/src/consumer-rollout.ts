@@ -9,34 +9,28 @@ import { type ConsumerRelease, loadConsumerRelease } from './consumer-release.js
 import { consumerPackageVersion, consumerReleaseVersions } from './consumer-release-versions.js'
 import { inspectLumenIntegration, type LumenDiagnosticReport } from './integration-diagnostics.js'
 
-/* eslint-disable complexity -- Consumer inventory, semver checks, mutation, and verification intentionally evaluate full repository contracts. */
-
 const execFileAsync = promisify(execFile)
 
-const lumenPackageSuffixPattern =
-  '(?:astro|core|elements|icons-brand|mcp|react(?:-hook-form|-native)?|tokens)'
+const lumenPackageSuffixPattern = '(?:astro|core|elements|icons-brand|mcp|react(?:-hook-form|-native)?|tokens)'
 
 const lumenPackageNamePattern = `@santi020k/lumen(?:-${lumenPackageSuffixPattern})?`
 const lumenPackagePattern = new RegExp(`^${lumenPackageNamePattern}$`)
 
-const lumenYamlKeyPattern = new RegExp(
-  `^[\\t ]*['"]?(${lumenPackageNamePattern})['"]?[\\t ]*:[\\t ]*`,
-  'u'
-)
+const lumenYamlKeyPattern = new RegExp(`^[\\t ]*['"]?(${lumenPackageNamePattern})['"]?[\\t ]*:[\\t ]*`, 'u')
 
 const readCatalogRange = (line: string) => {
   const key = lumenYamlKeyPattern.exec(line)
   const packageName = key?.[1]
 
-  if (!key || !packageName) return undefined
+  if (!key || !packageName) return
 
   const scalar = line.slice(key[0].length)
   const quote = scalar[0]
-  const quoted = quote === '\'' || quote === '"'
+  const quoted = quote === "'" || quote === '"'
   const start = quoted ? 1 : 0
   const end = quoted ? scalar.indexOf(quote, start) : scalar.search(/[\r\n#]/u)
 
-  if (quoted && end === -1) return undefined
+  if (quoted && end === -1) return
 
   const version = scalar.slice(start, end === -1 ? undefined : end).trimEnd()
 
@@ -101,9 +95,9 @@ export interface ConsumerRolloutOptions {
 export interface ConsumerRolloutReport {
   generatedAt: string
   mode: 'apply' | 'inventory'
-  nativeTargets?: { composeVersion: string, swiftTag: string }
+  nativeTargets?: { composeVersion: string; swiftTag: string }
   repositories: (ConsumerInventory & {
-    commands: { command: string, ok: boolean, output: string }[]
+    commands: { command: string; ok: boolean; output: string }[]
   })[]
   targetVersion?: string
 }
@@ -113,9 +107,8 @@ export interface ConsumerRolloutTargets {
   targetVersion?: string
 }
 
-export const consumerRolloutSucceeded = (report: ConsumerRolloutReport): boolean => report.repositories.every(
-  repository => repository.valid && repository.commands.every(command => command.ok)
-)
+export const consumerRolloutSucceeded = (report: ConsumerRolloutReport): boolean =>
+  report.repositories.every(repository => repository.valid && repository.commands.every(command => command.ok))
 
 interface PackageManifest {
   dependencies?: Record<string, string>
@@ -184,7 +177,8 @@ const findPackageManifests = async (root: string): Promise<string[]> => {
   return results
 }
 
-const readManifest = async (path: string): Promise<PackageManifest> => JSON.parse(await readFile(path, 'utf8')) as PackageManifest
+const readManifest = async (path: string): Promise<PackageManifest> =>
+  JSON.parse(await readFile(path, 'utf8')) as PackageManifest
 
 const readGitValue = async (root: string, args: string[]): Promise<string | undefined> => {
   try {
@@ -205,18 +199,17 @@ export const satisfiesNodeEngine = (
   return satisfies(currentVersion, engine)
 }
 
-const collectManifestReferences = (
-  manifest: PackageManifest,
-  file: string,
-  root: string
-): ConsumerReference[] => dependencyFields.flatMap(field => Object.entries(manifest[field] ?? {})
-  .filter(([packageName]) => isLumenPackage(packageName))
-  .map(([packageName, version]) => ({
-    file: relative(root, file),
-    packageName,
-    source: 'manifest' as const,
-    version
-  })))
+const collectManifestReferences = (manifest: PackageManifest, file: string, root: string): ConsumerReference[] =>
+  dependencyFields.flatMap(field =>
+    Object.entries(manifest[field] ?? {})
+      .filter(([packageName]) => isLumenPackage(packageName))
+      .map(([packageName, version]) => ({
+        file: relative(root, file),
+        packageName,
+        source: 'manifest' as const,
+        version
+      }))
+  )
 
 const collectYamlReferences = (source: string, file: string): ConsumerReference[] => {
   const references: ConsumerReference[] = []
@@ -400,7 +393,10 @@ const replaceRange = (range: string, targetVersion: string): string => {
 }
 
 export const updateLumenManifestSource = (
-  source: string, targetVersion: string, packageVersions?: Readonly<Record<string, string>>, preserveCompatible = false
+  source: string,
+  targetVersion: string,
+  packageVersions?: Readonly<Record<string, string>>,
+  preserveCompatible = false
 ): string => {
   const manifest = JSON.parse(source) as PackageManifest
   let changed = false
@@ -429,28 +425,37 @@ export const updateLumenManifestSource = (
 }
 
 export const updateLumenWorkspaceSource = (
-  source: string, targetVersion: string, packageVersions?: Readonly<Record<string, string>>, preserveCompatible = false
+  source: string,
+  targetVersion: string,
+  packageVersions?: Readonly<Record<string, string>>,
+  preserveCompatible = false
 ): string => {
   let inCatalog = false
 
-  return source.split(/(?<=\n)/u).map(line => {
-    if (/^[^\s#]/u.test(line)) inCatalog = /^(?:catalog|catalogs):/u.test(line)
+  return source
+    .split(/(?<=\n)/u)
+    .map(line => {
+      if (/^[^\s#]/u.test(line)) inCatalog = /^(?:catalog|catalogs):/u.test(line)
 
-    if (!inCatalog) return line
+      if (!inCatalog) return line
 
-    const range = readCatalogRange(line)
+      const range = readCatalogRange(line)
 
-    if (!range || !validRange(range.version)) return line
+      if (!range || !validRange(range.version)) return line
 
-    const target = packageVersions ? packageVersions[range.packageName] : targetVersion
+      const target = packageVersions ? packageVersions[range.packageName] : targetVersion
 
-    if (!target) return line
+      if (!target) return line
 
-    if (preserveCompatible && satisfies(target, range.version)) return line
+      if (preserveCompatible && satisfies(target, range.version)) return line
 
-    return line.slice(0, range.offset) + replaceRange(range.version, target) +
-      line.slice(range.offset + range.version.length)
-  }).join('')
+      return (
+        line.slice(0, range.offset) +
+        replaceRange(range.version, target) +
+        line.slice(range.offset + range.version.length)
+      )
+    })
+    .join('')
 }
 
 const getVerificationScripts = (manifest: PackageManifest, frameworks: LumenFramework[]): string[] => {
@@ -478,7 +483,7 @@ const commandFileExists = async (path: string): Promise<boolean> => {
   }
 }
 
-const corepackCommand = async (root: string): Promise<{ executable: string, args: string[] }> => {
+const corepackCommand = async (root: string): Promise<{ executable: string; args: string[] }> => {
   if (process.platform !== 'win32') return { executable: 'corepack', args: [] }
 
   for (const entry of (process.env.PATH ?? '').split(';').filter(Boolean)) {
@@ -500,7 +505,9 @@ const corepackCommand = async (root: string): Promise<{ executable: string, args
 
       if (await commandFileExists(script)) return { executable: process.execPath, args: [await realpath(script)] }
 
-      throw new Error('The Corepack installation is missing its JavaScript entry. Reinstall Corepack before applying a rollout.')
+      throw new Error(
+        'The Corepack installation is missing its JavaScript entry. Reinstall Corepack before applying a rollout.'
+      )
     }
   }
 
@@ -520,7 +527,7 @@ const runCommand = async (
   root: string,
   executable: string,
   args: string[]
-): Promise<{ command: string, ok: boolean, output: string }> => {
+): Promise<{ command: string; ok: boolean; output: string }> => {
   const command = [executable, ...args].join(' ')
 
   try {
@@ -548,14 +555,14 @@ const parseFlowSequence = (source: string): string[] | undefined => {
 
   const values: string[] = []
   let current = ''
-  let quote: '"' | '\'' | undefined
+  let quote: '"' | "'" | undefined
 
   for (const character of match[1] ?? '') {
     if (quote) {
       current += character
 
       if (character === quote) quote = undefined
-    } else if (character === '"' || character === '\'') {
+    } else if (character === '"' || character === "'") {
       current += character
 
       quote = character
@@ -574,7 +581,7 @@ const parseFlowSequence = (source: string): string[] | undefined => {
     .map(value => {
       const trimmed = value.trim()
 
-      if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith('\'') && trimmed.endsWith('\''))) {
+      if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
         return trimmed.slice(1, -1)
       }
 
@@ -590,18 +597,18 @@ const releaseAgeSection = (source: string) => {
   const firstKey = lines.find(line => /^ *[^#\s-][^:]*:/u.test(line))
   const rootIndent = firstKey?.match(/^ */u)?.[0] ?? ''
 
-  const start = lines.findIndex(line => (
-    line.startsWith(rootIndent) && /^minimumReleaseAgeExclude *:/u.test(line.slice(rootIndent.length))
-  ))
+  const start = lines.findIndex(
+    line => line.startsWith(rootIndent) && /^minimumReleaseAgeExclude *:/u.test(line.slice(rootIndent.length))
+  )
 
-  if (start < 0) return undefined
+  if (start < 0) return
 
   const declaration = lines[start] ?? ''
   const value = declaration.slice(declaration.indexOf(':') + 1).trim()
   const inlineValues = parseFlowSequence(value)
   const block = !value || value.startsWith('#')
 
-  if (!block && !inlineValues) return undefined
+  if (!block && !inlineValues) return
 
   let end = start + 1
   let itemIndent: string | undefined
@@ -621,7 +628,7 @@ const releaseAgeSection = (source: string) => {
     end++
   }
 
-  return { end, indent: itemIndent ?? rootIndent + '  ', inlineValues, lines, newline, start }
+  return { end, indent: itemIndent ?? `${rootIndent}  `, inlineValues, lines, newline, start }
 }
 
 export const addReleaseAgeTarget = (source: string, packages: string[], version: string): string => {
@@ -658,7 +665,9 @@ export const addReleaseAgeTarget = (source: string, packages: string[], version:
 }
 
 export const removeObsoleteReleaseAgeEntries = (
-  source: string, targetVersion: string, packageVersions?: Readonly<Record<string, string>>
+  source: string,
+  targetVersion: string,
+  packageVersions?: Readonly<Record<string, string>>
 ): string => {
   const section = releaseAgeSection(source)
 
@@ -679,14 +688,15 @@ export const removeObsoleteReleaseAgeEntries = (
   }
 
   if (section.inlineValues) {
-    const kept = section.inlineValues.filter(value => isCurrent('- ' + JSON.stringify(value)))
+    const kept = section.inlineValues.filter(value => isCurrent(`- ${JSON.stringify(value)}`))
 
     if (kept.length === section.inlineValues.length) return source
 
     const declaration = lines[start] ?? ''
     const values = kept.map(value => JSON.stringify(value)).join(', ')
 
-    lines[start] = declaration.slice(0, declaration.indexOf('[') + 1) + values + declaration.slice(declaration.indexOf(']'))
+    lines[start] =
+      declaration.slice(0, declaration.indexOf('[') + 1) + values + declaration.slice(declaration.indexOf(']'))
 
     return lines.join(newline)
   }
@@ -702,7 +712,7 @@ const upgradeConsumer = async (
   allowDirty: boolean,
   verify: boolean,
   release?: ConsumerRelease
-): Promise<{ command: string, ok: boolean, output: string }[]> => {
+): Promise<{ command: string; ok: boolean; output: string }[]> => {
   if (inventory.dirty && !allowDirty) {
     throw new Error(`${inventory.repository} is dirty. Commit a baseline or pass --allow-dirty.`)
   }
@@ -728,9 +738,9 @@ const upgradeConsumer = async (
     }
   }
 
-  const packageNames = [...new Set(inventory.references
-    .filter(item => !release || validRange(item.version))
-    .map(item => item.packageName))]
+  const packageNames = [
+    ...new Set(inventory.references.filter(item => !release || validRange(item.version)).map(item => item.packageName))
+  ]
 
   if (packageNames.length === 0) return []
 
@@ -768,19 +778,21 @@ const upgradeConsumer = async (
     if (updated !== source) await writeFile(workspacePath, updated)
   }
 
-  const directPackages = new Set(inventory.references
-    .filter(item => item.source !== 'lockfile')
-    .map(item => item.packageName))
+  const directPackages = new Set(
+    inventory.references.filter(item => item.source !== 'lockfile').map(item => item.packageName)
+  )
 
-  const updates = packageNames.map(name => !release || directPackages.has(name) ?
-    `${name}@${consumerPackageVersion(name, targetVersion, packageVersions)}` :
-    name)
+  const updates = packageNames.map(name =>
+    !release || directPackages.has(name)
+      ? `${name}@${consumerPackageVersion(name, targetVersion, packageVersions)}`
+      : name
+  )
 
   commands.push(await runCommand(inventory.repository, 'corepack', ['pnpm', 'update', '--recursive', ...updates]))
 
   // pnpm update may rewrite declared ranges or catalog references.
   for (const [path, source] of desiredDeclarations) {
-    if (!(await regularFileExists(path)) || await readFile(path, 'utf8') !== source) await writeFile(path, source)
+    if (!(await regularFileExists(path)) || (await readFile(path, 'utf8')) !== source) await writeFile(path, source)
   }
 
   if (!commands.at(-1)?.ok) return commands
@@ -789,7 +801,7 @@ const upgradeConsumer = async (
 
   if (!commands.at(-1)?.ok) return commands
 
-  if (!release && await regularFileExists(workspacePath)) {
+  if (!release && (await regularFileExists(workspacePath))) {
     const source = await readFile(workspacePath, 'utf8')
     const updated = removeObsoleteReleaseAgeEntries(source, targetVersion, packageVersions)
 
@@ -800,7 +812,8 @@ const upgradeConsumer = async (
     }
   }
 
-  if (release) commands.push(await runCommand(inventory.repository, 'corepack', ['pnpm', 'install', '--frozen-lockfile']))
+  if (release)
+    commands.push(await runCommand(inventory.repository, 'corepack', ['pnpm', 'install', '--frozen-lockfile']))
 
   if (verify && commands.every(command => command.ok)) {
     const manifest = await readManifest(join(inventory.repository, 'package.json'))
@@ -826,9 +839,9 @@ export const runConsumerRollout = async (options: ConsumerRolloutOptions): Promi
     throw new Error('A target version is required with --manifest.')
   }
 
-  const release = options.targetVersion ?
-    await loadConsumerRelease(options.targetVersion, options.manifestPath) :
-    undefined
+  const release = options.targetVersion
+    ? await loadConsumerRelease(options.targetVersion, options.manifestPath)
+    : undefined
 
   const excluded = new Set((options.exclude ?? []).map(path => resolve(path)))
   const repositories = options.repositories.map(path => resolve(path)).filter(path => !excluded.has(path))
@@ -844,9 +857,15 @@ export const runConsumerRollout = async (options: ConsumerRolloutOptions): Promi
   for (const repository of repositories) {
     const before = await inspectLumenConsumer(repository, options.targetVersion, release)
 
-    const commands = options.apply ?
-      await upgradeConsumer(before, options.targetVersion ?? '', options.allowDirty ?? false, options.verify ?? true, release) :
-      []
+    const commands = options.apply
+      ? await upgradeConsumer(
+          before,
+          options.targetVersion ?? '',
+          options.allowDirty ?? false,
+          options.verify ?? true,
+          release
+        )
+      : []
 
     const after = options.apply ? await inspectLumenConsumer(repository, options.targetVersion, release) : before
 
@@ -872,12 +891,22 @@ export const formatConsumerRollout = (report: ConsumerRolloutReport): string => 
   const lines = [
     `Lumen consumer ${report.mode} (${report.repositories.length} repositories)`,
     ...(report.targetVersion ? [`Target: ${report.targetVersion}`] : []),
-    ...(report.nativeTargets ? [`Native targets: Swift ${report.nativeTargets.swiftTag}, Compose ${report.nativeTargets.composeVersion} (see lumen doctor-native for consumer pins)`] : [])
+    ...(report.nativeTargets
+      ? [
+          `Native targets: Swift ${report.nativeTargets.swiftTag}, Compose ${report.nativeTargets.composeVersion} (see lumen doctor-native for consumer pins)`
+        ]
+      : [])
   ]
 
   for (const repository of report.repositories) {
     lines.push(
-      '', repository.repository, `  package manager: ${repository.packageManager ?? 'missing'}`, `  node engine: ${repository.nodeEngine ?? 'unspecified'}`, `  frameworks: ${repository.frameworks.join(', ') || 'none'}`, `  resolved graph: ${JSON.stringify(repository.resolvedVersions)}`, `  status: ${repository.valid && repository.commands.every(command => command.ok) ? 'ok' : 'attention required'}`
+      '',
+      repository.repository,
+      `  package manager: ${repository.packageManager ?? 'missing'}`,
+      `  node engine: ${repository.nodeEngine ?? 'unspecified'}`,
+      `  frameworks: ${repository.frameworks.join(', ') || 'none'}`,
+      `  resolved graph: ${JSON.stringify(repository.resolvedVersions)}`,
+      `  status: ${repository.valid && repository.commands.every(command => command.ok) ? 'ok' : 'attention required'}`
     )
 
     if (repository.packageTargets) lines.push(`  package targets: ${JSON.stringify(repository.packageTargets)}`)

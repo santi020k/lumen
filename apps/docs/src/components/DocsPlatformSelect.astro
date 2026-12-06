@@ -1,0 +1,66 @@
+---
+import { Label, Select } from '@santi020k/lumen-astro'
+
+import { getDocsPlatform, getPlatformGuide, productPlatformGuides } from '../data/platforms'
+
+interface Props {
+  currentPath: string
+  id: string
+}
+
+const { currentPath, id } = Astro.props
+const activePlatform = getDocsPlatform(currentPath)
+const foundationsGuide = getPlatformGuide('foundations')
+---
+
+<div class="docs-platform-select" data-docs-platform-selector data-current-platform={activePlatform ?? ''}>
+  <Label for={id}>Browse</Label>
+  <Select
+    id={id}
+    aria-label="Browse documentation"
+    data-docs-platform-select
+    size="sm"
+  >
+    <option value="/docs" selected={!activePlatform}>Project overview</option>
+    <optgroup label="Shared documentation">
+      <option value={foundationsGuide.href} selected={activePlatform === foundationsGuide.id}>
+        Shared foundations
+      </option>
+    </optgroup>
+    <optgroup label="Platform documentation">
+      {productPlatformGuides.map(guide => (
+        <option value={guide.href} selected={activePlatform === guide.id}>{guide.shortLabel}</option>
+      ))}
+    </optgroup>
+  </Select>
+</div>
+
+<script>
+  const docsPlatformStorageKey = 'lumen-docs-platform'
+
+  const initDocsPlatformSelects = (): void => {
+    for (const select of document.querySelectorAll<HTMLSelectElement>('select[data-docs-platform-select]')) {
+      if (select.dataset.docsPlatformBound === 'true') continue
+
+      select.dataset.docsPlatformBound = 'true'
+
+      select.addEventListener('change', () => {
+        try {
+          if (select.value === '/docs') {
+            window.localStorage.removeItem(docsPlatformStorageKey)
+          } else {
+            window.localStorage.setItem(docsPlatformStorageKey, select.value)
+          }
+        } catch {
+          // The selected page still opens when browser storage is unavailable.
+        }
+
+        window.location.assign(select.value)
+      })
+    }
+  }
+
+  initDocsPlatformSelects()
+
+  document.addEventListener('astro:after-swap', initDocsPlatformSelects)
+</script>

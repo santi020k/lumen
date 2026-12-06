@@ -69,7 +69,7 @@ func lumenWaterfallModel(_ data: [LumenWaterfallDatum]) -> LumenIntervalModel {
         }
         marks.append(LumenIntervalMark(
             id: datum.id, label: datum.label, start: start, end: end, value: datum.value,
-            tone: datum.tone ?? (datum.kind == .total ? .series1 : datum.value < 0 ? .series3 : .series2), count: nil
+            tone: datum.tone ?? (datum.kind == .total ? .series1 : datum.value < 0 ? .series5 : .series2), count: nil
         ))
         balance = end
     }
@@ -119,11 +119,12 @@ private func intervalSummary(_ model: LumenIntervalModel, labels: LumenChartLabe
 
 public struct LumenWaterfallChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenWaterfallDatum]
     private let label: String
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let showData: Bool
     private let valueLabel: String?
 
@@ -132,14 +133,22 @@ public struct LumenWaterfallChart: View {
         self.label = label
         self.heading = heading
         self.description = description
-        self.labels = labels
+        self.suppliedLabels = labels
         self.showData = showData
         self.valueLabel = valueLabel
     }
 
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
+
     public var body: some View {
         let model = lumenWaterfallModel(data)
         let title = valueLabel ?? labels.value
+        let axis = LumenChartValueAxis(
+            values: model.marks.flatMap { [Optional($0.start), Optional($0.end)] },
+            includeZero: true,
+            format: labels.customFormatValue,
+            locale: locale
+        )
         LumenChartFrame(label: label, heading: heading, description: description, summary: intervalSummary(model, labels: labels, valueLabel: title)) {
             if model.marks.isEmpty {
                 Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft)
@@ -164,19 +173,15 @@ public struct LumenWaterfallChart: View {
                     AxisMarks(values: Array(Set([0, (model.marks.count - 1) / 2, model.marks.count - 1])).sorted().map { Double($0) + 0.5 }) { value in
                         AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == value.count - 1 ? .topTrailing : .top) {
                             if let position = value.as(Double.self), model.marks.indices.contains(Int(position)) {
-                                Text(model.marks[Int(position)].label).lineLimit(1)
+                                Text(model.marks[Int(position)].label)
+                                    .font(.caption)
+                                    .foregroundStyle(theme.colors.inkMuted)
+                                    .lineLimit(1)
                             }
                         }
                     }
                 }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 5]))
-                        AxisValueLabel {
-                            if let number = value.as(Double.self) { Text(labels.formatValue(number)) }
-                        }
-                    }
-                }
+                .lumenChartValueYAxis(axis, theme: theme)
                 .frame(height: 240)
                 .accessibilityLabel(label)
                 if showData {
@@ -189,31 +194,44 @@ public struct LumenWaterfallChart: View {
 
 public struct LumenHistogram: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenHistogramBin]
     private let label: String
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let frequency: LumenHistogramFrequency
     private let tone: LumenChartTone
     private let showData: Bool
-    private let formatBoundary: (Double) -> String
+    private let suppliedFormatBoundary: ((Double) -> String)?
 
-    public init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() }) {
+    public init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil) {
         self.data = data
         self.label = label
         self.heading = heading
         self.description = description
-        self.labels = labels
+        self.suppliedLabels = labels
         self.frequency = frequency
         self.tone = tone
         self.showData = showData
-        self.formatBoundary = formatBoundary
+        self.suppliedFormatBoundary = formatBoundary
     }
 
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
+
     public var body: some View {
+        let formatBoundary: (Double) -> String = suppliedFormatBoundary ?? { [locale] in lumenChartNumber($0, locale: locale) }
         let model = lumenHistogramModel(data, frequency: frequency, tone: tone, formatBoundary: formatBoundary)
         let title = frequency == .density ? labels.density : labels.count
+        let axis = LumenChartValueAxis(
+            values: model.marks.map { Optional($0.value) },
+            includeZero: true,
+            format: labels.customFormatValue,
+            locale: locale
+        )
+        // Boundary labels share one rule, as core formats histogram edges with its tick formatter.
+        let boundaries = Array(Set(model.marks.flatMap { [$0.start, $0.end] })).sorted()
+        let boundaryLabel = LumenChartAxisScale.tickLabelFormatter(for: boundaries, format: suppliedFormatBoundary, locale: locale)
         LumenChartFrame(label: label, heading: heading, description: description, summary: intervalSummary(model, labels: labels, valueLabel: title)) {
             if model.marks.isEmpty {
                 Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft)
@@ -226,20 +244,16 @@ public struct LumenHistogram: View {
                 .chartXScale(domain: (model.marks.first?.start ?? 0)...(model.marks.last?.end ?? 1))
                 .chartXAxis {
                     AxisMarks { value in
-                        AxisGridLine()
                         AxisValueLabel {
-                            if let boundary = value.as(Double.self) { Text(formatBoundary(boundary)) }
+                            if let boundary = value.as(Double.self) {
+                                Text(boundaryLabel(boundary))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(theme.colors.inkMuted)
+                            }
                         }
                     }
                 }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 5]))
-                        AxisValueLabel {
-                            if let number = value.as(Double.self) { Text(labels.formatValue(number)) }
-                        }
-                    }
-                }
+                .lumenChartValueYAxis(axis, theme: theme)
                 .frame(height: 240)
                 .accessibilityLabel(label)
                 if showData {

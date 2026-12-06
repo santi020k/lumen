@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from '@playwright/test'
+import { expect, test as it, type Locator, test } from '@playwright/test'
 
 interface FrameworkScenario {
   id: 'astro' | 'elements' | 'react'
@@ -32,12 +32,13 @@ const exerciseFramework = async (root: Locator, scenario: FrameworkScenario) => 
   const unselectedSelectors = root.locator('[data-framework-select][aria-pressed="false"]')
 
   await expect(unselectedSelectors).toHaveCount(2)
-  await expect.poll(async () => unselectedSelectors.evaluateAll(nodes => (
-    nodes.every(node => node.getAttribute('data-variant') === 'ghost')
-  ))).toBe(true)
+  await expect
+    .poll(async () =>
+      unselectedSelectors.evaluateAll(nodes => nodes.every(node => node.getAttribute('data-variant') === 'ghost'))
+    )
+    .toBe(true)
   await advance.click()
-  await expect.poll(async () => Number(await progress.getAttribute('aria-valuenow')))
-    .toBeGreaterThan(initialProgress)
+  await expect.poll(async () => Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(initialProgress)
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
     if ((await readiness.textContent())?.includes('Ready for review.')) break
@@ -66,7 +67,7 @@ const exerciseFramework = async (root: Locator, scenario: FrameworkScenario) => 
 for (const width of [390, 1440]) {
   for (const scheme of ['light', 'dark'] as const) {
     test.describe(`web playground at ${width}px in ${scheme}`, () => {
-      test.use({
+      it.use({
         colorScheme: scheme,
         hasTouch: width === 390,
         isMobile: width === 390,
@@ -74,7 +75,7 @@ for (const width of [390, 1440]) {
         viewport: { height: 900, width }
       })
 
-      test('switches and exercises each real framework adapter', async ({ page }, testInfo) => {
+      it('switches and exercises each real framework adapter', async ({ page }, testInfo) => {
         const errors: string[] = []
         page.on('pageerror', error => errors.push(error.message))
         await page.addInitScript(mode => {
@@ -119,8 +120,7 @@ test('web playground loads optional framework runtimes only when selected', asyn
   await expect(playground).toHaveAttribute('data-ready', 'true')
   await expect(status).toHaveText('Rendering with Astro')
   await expect(reactPanel.locator('[data-framework-runtime="react"]')).toHaveCount(0)
-  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined))
-    .toBe(false)
+  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined)).toBe(false)
 
   await playground.getByRole('button', { exact: true, name: 'React' }).click()
   await expect(status).toHaveText('Loading React preview…')
@@ -128,15 +128,12 @@ test('web playground loads optional framework runtimes only when selected', asyn
   await expect(reactPanel.locator('[data-framework-runtime="react"]')).toBeVisible()
   await expect(status).toHaveText('Rendering with React')
   await expect(viewport).not.toHaveAttribute('aria-busy', 'true')
-  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined))
-    .toBe(false)
+  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined)).toBe(false)
 
   await playground.getByRole('button', { exact: true, name: 'Elements' }).click()
   await expect(playground.locator('[data-framework-panel="elements"]')).toBeVisible()
-  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined))
-    .toBe(true)
-  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-dialog') !== undefined))
-    .toBe(false)
+  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-alert') !== undefined)).toBe(true)
+  await expect.poll(async () => page.evaluate(() => customElements.get('lumen-dialog') !== undefined)).toBe(false)
 })
 
 test('web playground keeps the framework chooser usable on a phone viewport', async ({ page }) => {
@@ -150,4 +147,37 @@ test('web playground keeps the framework chooser usable on a phone viewport', as
 
   await chooser.getByRole('button', { exact: true, name: 'Elements' }).click()
   await expect(page.locator('[data-framework-panel="elements"]')).toBeVisible()
+})
+
+test('web playground previews each framework in a chosen Lumen 6 theme and scheme', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'lumen-light')
+  })
+  await page.goto('/docs/web/playground')
+
+  const playground = page.locator('.web-framework-playground')
+  const stage = playground.locator('[data-playground-stage]')
+  const scheme = playground.getByRole('group', { name: 'Preview color scheme' })
+
+  await expect(playground).toHaveAttribute('data-ready', 'true')
+  await expect(stage).toHaveAttribute('data-lumen-preset', 'default')
+  await expect(stage).toHaveAttribute('data-lumen-scheme', 'light')
+
+  const defaultBrand = await stage.evaluate(node => getComputedStyle(node).getPropertyValue('--brand-solid').trim())
+
+  await playground.locator('select[data-playground-appearance]').selectOption('paper', { force: true })
+  await expect(stage).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect
+    .poll(async () => stage.evaluate(node => getComputedStyle(node).getPropertyValue('--brand-solid').trim()))
+    .not.toBe(defaultBrand)
+
+  await scheme.getByRole('radio', { name: 'Dark' }).check()
+  await expect(stage).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(stage).toHaveCSS('color-scheme', 'dark')
+
+  // The theme belongs to the stage, so it survives a framework switch.
+  await playground.getByRole('button', { exact: true, name: 'React' }).click()
+  await expect(playground.locator('[data-framework-panel="react"] [data-framework-runtime="react"]')).toBeVisible()
+  await expect(stage).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(stage).toHaveAttribute('data-lumen-scheme', 'dark')
 })

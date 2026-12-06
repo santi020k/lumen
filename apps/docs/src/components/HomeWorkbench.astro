@@ -237,6 +237,8 @@ const activity = [
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: 0 24px 64px -40px hsl(var(--ink) / .3);
+    /* The shell is an app frame, so its header and body meet without the card's content gap. */
+    gap: 0;
     padding: 0;
   }
 
@@ -379,8 +381,6 @@ const activity = [
     display: grid;
     gap: .75rem;
     min-width: 0;
-    border-color: hsl(var(--line) / .8);
-    box-shadow: none;
     padding: 1rem;
   }
 
@@ -438,8 +438,6 @@ const activity = [
   .home-workbench__chart,
   .home-workbench__activity {
     min-width: 0;
-    border-color: hsl(var(--line) / .8);
-    box-shadow: none;
     padding: 1rem;
   }
 

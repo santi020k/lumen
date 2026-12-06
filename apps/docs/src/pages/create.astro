@@ -1,0 +1,150 @@
+---
+import { createLumenConfig, lumenCreateCommand } from '@santi020k/lumen/create'
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Checkbox,
+  Field,
+  Form,
+  Input,
+  Label,
+  Select,
+  Stack,
+  Stat,
+  Textarea
+} from '@santi020k/lumen-astro'
+
+import BaseLayout from '../layouts/BaseLayout.astro'
+
+const config = createLumenConfig()
+---
+
+<BaseLayout title="Lumen Create: Project Starter Generator - Lumen UI" description="Start a Lumen project with Lumen Create: choose a framework, theme, and editable template, preview the design, and generate a safe local starter to build on.">
+  <main class="create-page" id="main-content" data-lumen-create>
+    <header class="create-heading">
+      <Badge variant="outline">Lumen Create</Badge>
+      <h1>A starting point that feels like yours.</h1>
+      <p>Choose your framework and appearance. Preview real components, then take an editable starter into your project.</p>
+    </header>
+    <div class="create-workbench">
+      <Card class="create-controls">
+        <Form enhance={false} data-create-form aria-label="Configure your Lumen starter">
+          <h2>Make it yours</h2>
+          <Field><Label for="create-framework">Framework</Label><Select
+id="create-framework"
+name="framework"
+value="astro"
+options={[
+            { value: 'astro', label: 'Astro' },
+{ value: 'react', label: 'React' },
+{ value: 'elements', label: 'Web Components' },
+            { value: 'react-native', label: 'React Native / Expo' },
+{ value: 'swiftui', label: 'SwiftUI' },
+{ value: 'compose', label: 'Jetpack Compose' }
+          ]}
+                                                                /></Field>
+          <Field><Label for="create-theme">Theme</Label><Select
+id="create-theme"
+name="theme"
+value="default"
+options={[
+            { value: 'default', label: 'Lumen' },
+{ value: 'glass', label: 'Glass' },
+{ value: 'paper', label: 'Paper' },
+{ value: 'santi020k', label: 'santi020k' },
+{ value: 'custom', label: 'Custom colors · web' }
+          ]}
+                                                        /></Field>
+          <Field><Label for="create-scheme">Appearance</Label><Select id="create-scheme" name="scheme" value="light" options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]} /></Field>
+          <div data-create-custom hidden>
+            <Field><Label for="create-hue">Brand hue</Label><Input id="create-hue" name="hue" type="number" min="0" max="360" step="1" value="264" /></Field>
+            <Field><Label for="create-accent">Accent hue</Label><Input id="create-accent" name="accentHue" type="number" min="0" max="360" step="1" value="54" /></Field>
+          </div>
+          <Field><Label for="create-template">Starting template</Label><Select
+id="create-template"
+name="template"
+value="blank"
+options={[
+            { value: 'blank', label: 'Essential screen' },
+{ value: 'analytics-dashboard', label: 'Analytics dashboard · web' },
+            { value: 'saas-admin', label: 'SaaS admin · web' },
+{ value: 'auth-onboarding', label: 'Authentication and onboarding · web' }
+          ]}
+                                                                       /></Field>
+          <p class="create-help">Native starters use the essential screen and named themes. Custom hue exports and dashboard templates target web apps.</p>
+          <Button type="button" variant="outline" data-create-share>Copy configuration link</Button>
+        </Form>
+      </Card>
+
+      <section class="create-preview-shell" aria-labelledby="create-preview-title">
+        <div class="create-preview-heading"><h2 id="create-preview-title">Your component preview</h2><Badge variant="outline" data-create-preview-label>Web preview</Badge></div>
+        <div class="create-preview" data-create-preview data-theme="lumen-light" data-lumen-scheme="light">
+          <Card class="create-preview-card">
+            <Stack gap="group">
+              <Badge variant="secondary">Your workspace</Badge>
+              <div><h3 data-create-title>Your next idea starts here.</h3><p>Small details. A clear direction.</p></div>
+              <div class="create-metrics" data-create-metrics hidden><Stat label="Active projects" value="12" /><Stat label="Completed" value="86%" /></div>
+              <Field><Label for="create-preview-name">Workspace name</Label><Input id="create-preview-name" value="Example studio" /></Field>
+              <label class="create-check"><Checkbox />Keep me updated</label>
+              <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-preview-action>Continue</Button><Button type="button" variant="outline">Explore</Button></Stack>
+              <p role="status" data-create-preview-status></p>
+            </Stack>
+          </Card>
+        </div>
+        <p class="create-help" data-create-platform-note>This preview uses the same Lumen web primitives and semantic tokens as your starter.</p>
+        <ButtonLink href="/templates" variant="inline" data-create-template-link>Explore complete templates</ButtonLink>
+      </section>
+    </div>
+
+    <Card class="create-delivery">
+      <Stack gap="group">
+        <div class="create-delivery-heading"><Badge variant="outline">Ready when you are</Badge><h2>Preview the files. Then create.</h2><p data-create-output-note>Your editable app includes framework setup, the selected theme, and a working screen.</p></div>
+        <Field><Label for="create-command">Preview command</Label><Textarea id="create-command" data-create-command readonly rows={4}>{lumenCreateCommand(config)}</Textarea></Field>
+        <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-copy>Copy preview command</Button><Button type="button" variant="outline" data-create-download>Download configuration</Button><ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink></Stack>
+        <p class="create-help">Run the preview in your terminal. Remove <code>--dry-run</code> to write files into <code>my-lumen-app</code>. Existing files cause a conflict before writing; dependencies are installed separately.</p>
+        <p class="create-help">To use your downloaded configuration: <code>pnpm dlx @santi020k/lumen create --config ./lumen-create.json --cwd ./my-lumen-app --dry-run</code>.</p>
+        <p role="status" aria-live="polite" data-create-status></p>
+        <div data-create-copy-recovery hidden>
+          <Field><Label for="create-copy-fallback">Copy manually</Label><Textarea id="create-copy-fallback" data-create-copy-fallback readonly rows={4}></Textarea></Field>
+        </div>
+      </Stack>
+    </Card>
+  </main>
+  <script>
+    import { initializeLumenCreate } from '../lib/lumen-create'
+
+    initializeLumenCreate()
+
+    document.addEventListener('astro:page-load', initializeLumenCreate)
+  </script>
+</BaseLayout>
+
+<style>
+  .create-page { max-inline-size: 78rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); display: grid; gap: var(--ui-space-section); }
+  .create-heading { max-inline-size: 52rem; display: grid; gap: var(--ui-space-group); }
+  /* Headings set their own weight; the CSS reset otherwise leaves them at body weight. */
+  .create-page :is(h1, h2, h3) { color: hsl(var(--ink)); font-weight: 800; }
+  .create-heading h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.04em; }
+  .create-controls h2, .create-preview-heading h2 { font-size: 1.125rem; font-weight: 700; }
+  .create-delivery-heading { display: grid; gap: 0.5rem; justify-items: start; }
+  .create-delivery-heading h2 { font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .create-delivery-heading p { color: hsl(var(--ink-soft)); }
+  .create-heading p { max-inline-size: 60ch; color: hsl(var(--ink-soft)); font-size: 1.125rem; }
+  .create-workbench { display: grid; grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.25fr); gap: var(--ui-space-section); align-items: start; }
+  .create-controls, .create-delivery { padding: clamp(1.25rem, 3vw, 2rem); }
+  .create-controls form { display: grid; gap: var(--ui-space-group); }
+  .create-preview-shell { min-inline-size: 0; display: grid; gap: var(--ui-space-group); }
+  .create-preview-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-space-related); }
+  .create-preview { padding: clamp(1rem, 4vw, 3rem); border: var(--ui-border-width) solid hsl(var(--line)); border-radius: var(--ui-radius-lg); background: hsl(var(--canvas)); color: hsl(var(--ink)); }
+  .create-preview-card { padding: clamp(1rem, 3vw, 2rem); }
+  .create-preview h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.15; }
+  .create-preview p { color: hsl(var(--ink-soft)); }
+  .create-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-group); }
+  .create-check { display: flex; align-items: center; gap: var(--ui-space-related); }
+  .create-help { color: hsl(var(--ink-soft)); font-size: 0.875rem; line-height: 1.6; }
+  [data-create-command] { font-family: var(--docs-font-mono); overflow-wrap: anywhere; }
+  [hidden] { display: none; }
+  @media (max-width: 48rem) { .create-workbench { grid-template-columns: minmax(0, 1fr); } }
+</style>

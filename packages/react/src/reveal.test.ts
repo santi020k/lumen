@@ -31,7 +31,10 @@ class MockIntersectionObserver implements IntersectionObserver {
 
 const components = [
   { name: 'ScrollReveal', render: (once: boolean) => createElement(ScrollReveal, { once, threshold: 2 }) },
-  { name: 'RevealGroup', render: (once: boolean) => createElement(RevealGroup, { once, threshold: 2 }, createElement('span')) }
+  {
+    name: 'RevealGroup',
+    render: (once: boolean) => createElement(RevealGroup, { once, threshold: 2 }, createElement('span'))
+  }
 ]
 
 const mount = (element: ReactElement): HTMLElement => {
@@ -52,15 +55,17 @@ const latestObserver = (): ObserverRecord => {
 
 const deliver = (target: HTMLElement, states: boolean[]) => {
   const { callback, observer } = latestObserver()
-  const entries = states.map((isIntersecting): IntersectionObserverEntry => ({
-    boundingClientRect: target.getBoundingClientRect(),
-    intersectionRatio: isIntersecting ? 1 : 0,
-    intersectionRect: target.getBoundingClientRect(),
-    isIntersecting,
-    rootBounds: null,
-    target,
-    time: 0
-  }))
+  const entries = states.map(
+    (isIntersecting): IntersectionObserverEntry => ({
+      boundingClientRect: target.getBoundingClientRect(),
+      intersectionRatio: isIntersecting ? 1 : 0,
+      intersectionRect: target.getBoundingClientRect(),
+      isIntersecting,
+      rootBounds: null,
+      target,
+      time: 0
+    })
+  )
   act(() => {
     callback(entries, observer)
   })
@@ -80,12 +85,36 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+test('ScrollReveal composes curtain, distance and scene classes', () => {
+  const reveal = mount(createElement(ScrollReveal, { animation: 'curtain', distance: 'lg', duration: 'scene' }))
+  expect([...reveal.classList]).toEqual(
+    expect.arrayContaining([
+      'ui-scroll-reveal',
+      'ui-scroll-reveal-curtain',
+      'ui-reveal-distance-lg',
+      'ui-motion-duration-scene'
+    ])
+  )
+})
+
+test('RevealGroup composes rule, the default distance and entrance classes', () => {
+  const group = mount(createElement(RevealGroup, { animation: 'rule', duration: 'entrance' }, createElement('hr')))
+  expect([...group.classList]).toEqual(
+    expect.arrayContaining([
+      'ui-reveal-group',
+      'ui-reveal-group-rule',
+      'ui-reveal-distance-md',
+      'ui-motion-duration-entrance'
+    ])
+  )
+})
+
 describe.each(components)('$name', ({ render }) => {
   test('observes its root with a clamped threshold and disconnects on unmount', () => {
     const reveal = mount(render(true))
     const { observer, options } = latestObserver()
     expect(observer.observe).toHaveBeenCalledWith(reveal)
-    expect(options?.threshold).toBe(1)
+    expect(options?.threshold).toContain(1)
     expect(reveal.dataset.uiScrollRevealBound).toBe('true')
     act(() => root?.unmount())
     root = undefined

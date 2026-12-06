@@ -1,7 +1,7 @@
 name: Launch Mac playground release
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 concurrency:
   group: lumen-playground-mac-app-store-release

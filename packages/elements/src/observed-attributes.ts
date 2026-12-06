@@ -1,4 +1,24 @@
+/** Each validity flag and the `data-error-*` attribute whose text replaces the browser's message for it. */
+export const validityMessageAttributes = [
+  ['valueMissing', 'data-error-required'],
+  ['typeMismatch', 'data-error-type'],
+  ['patternMismatch', 'data-error-pattern'],
+  ['tooShort', 'data-error-too-short'],
+  ['tooLong', 'data-error-too-long'],
+  ['rangeUnderflow', 'data-error-min'],
+  ['rangeOverflow', 'data-error-max'],
+  ['stepMismatch', 'data-error-step'],
+  ['badInput', 'data-error-bad-input'],
+  ['customError', 'data-error-custom']
+] as const
+
+/**
+ * Host attributes a scalar form control element copies to its internal native control. The
+ * `data-error-*` messages go along so the form workflow, which validates that native control, reads
+ * the messages authored on the host.
+ */
 export const scalarControlAttributes = [
+  ...validityMessageAttributes.map(([, attributeName]) => attributeName),
   'accept',
   'aria-describedby',
   'aria-label',
@@ -31,6 +51,11 @@ export const scalarObservedAttributeNames = [
   'visual-size'
 ] as const
 
+/**
+ * Attributes almost every element observes. Renders write `role`, `aria-live` and `aria-label`, so
+ * those stay out of this shared list: an element that reacts to one observes it in its own list and
+ * writes it only when the value changes.
+ */
 export const observedAttributeNames = [
   'target-id',
   'start-date',
@@ -55,6 +80,8 @@ export const observedAttributeNames = [
   'autocomplete',
   'border-position',
   'caption',
+  'height',
+  'width',
   'x-scale',
   'x-min',
   'x-max',
@@ -81,11 +108,13 @@ export const observedAttributeNames = [
   'decorative',
   'direction',
   'disabled',
+  'distance',
   'duration',
   'empty-label',
   'from',
   'form',
   'gap',
+  'grouping',
   'glass',
   'heading',
   'high-label',
@@ -122,6 +151,7 @@ export const observedAttributeNames = [
   'domain-max',
   'x-min',
   'x-max',
+  'icon',
   'interactive',
   'sync-group',
   'annotations',
@@ -143,9 +173,9 @@ export const observedAttributeNames = [
   'drilldown',
   'explore-data-label',
   'datum-action-prefix',
+  'side',
   'size',
   'size-label',
-  'surface',
   'stagger',
   'summary',
   'step',

@@ -25,7 +25,7 @@ jobs:
       published: ${{ steps.publication.outputs.published }}
     steps:
       - name: Check out the released revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
@@ -54,7 +54,7 @@ jobs:
     environment: production
     steps:
       - name: Check out the released revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
@@ -62,14 +62,14 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
 
       - name: Verify approval and immutable release revision
         run: |
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          node scripts/check-lumen-4-contract.mjs --require-approved
+          node scripts/check-release-contract.mjs --require-approved
           node scripts/check-approved-release-revision.mjs
           version="$(node -p "require('./packages/lumen/package.json').version")"
           test "$(git rev-parse "v${version}^{commit}")" = "$(git rev-parse HEAD)"
@@ -81,7 +81,7 @@ jobs:
         run: |
           pnpm run check:mcp-snapshot
           pnpm --filter @santi020k/lumen-mcp run typecheck
-          pnpm --filter @santi020k/lumen-mcp run lint
+          pnpm exec pawl check packages/mcp
           pnpm --filter @santi020k/lumen-mcp test
           pnpm --filter @santi020k/lumen-mcp run build
           node packages/mcp/scripts/evaluate.mjs

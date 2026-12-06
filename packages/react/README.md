@@ -26,6 +26,11 @@
   <a href="https://github.com/santi020k/lumen/issues">Issues</a>
 </p>
 
+> **For AI agents:** don't read this whole README. Read the short [AGENTS.md](AGENTS.md) for setup,
+> then each component's API in `dist/types/<kebab-name>.d.ts`, about 1 KB each (`ls dist/types` lists
+> them). The Lumen MCP server (`npx -y @santi020k/lumen-mcp`) and the `lumen-ui` skill give usage
+> contracts.
+
 **Package:** `@santi020k/lumen-react`
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Appearance presets](#appearance-presets) · [Resources](#resources)
@@ -38,6 +43,7 @@
 - [Appearance presets](#appearance-presets)
 - [Usage](#usage)
 - [Dropdown menus](#dropdown-menus)
+- [Tree selection](#tree-selection)
 - [Language selection](#language-selection)
 - [Forms](#forms)
 - [Error states](#error-states)
@@ -84,8 +90,9 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires React 19 or newer in the consuming application.
@@ -94,7 +101,7 @@ Requires React 19 or newer in the consuming application.
 pnpm add @santi020k/lumen-react
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -107,26 +114,46 @@ Import the shared foundation once and component CSS where the component is used.
 conditional and runtime-inserted content as well as the initial render.
 
 ```tsx
-import "@santi020k/lumen-react/styles/foundation.css";
-import "@santi020k/lumen-react/styles/components/button.css";
-import "@santi020k/lumen-react/styles/components/dialog.css";
+import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-react/styles/components/button.css'
+import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
 ```tsx
-import "@santi020k/lumen-react/styles.css";
+import '@santi020k/lumen-react/styles.css'
 ```
 
 For an essential application shell using forms, feedback, tabs, dialogs, calendar, and DataTable,
 import `@santi020k/lumen-react/styles/critical.css` instead. It is generated from the canonical
 stylesheet and remains materially smaller than the complete catalog.
 
-The stylesheet defaults `--ui-font` to `"Montserrat", "Avenir Next", "Segoe UI", sans-serif`.
-It declares the family stack but does not bundle or load font files. Load Montserrat once through
-your preferred delivery path, or override `--ui-font` in application CSS.
+The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
+required for these appearances.
+
+To choose a family independently of its theme, use the public face stylesheets from
+`@santi020k/lumen` or `@santi020k/lumen-core`, then override `--ui-font`. Those packages also export
+WOFF2 URLs for optional preloads. For a custom font, keep your application's font loader and set
+`--ui-font` at the desired theme boundary. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
+
+Lumen styles its components, not the document. Paint the page once so plain text and the canvas
+follow the active theme:
+
+```css
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+```
 
 ## Selective imports
 
@@ -150,20 +177,24 @@ These entries use the same implementation and types as root imports. Interactive
 smaller final bundle: a bundler can already remove unused root exports. Run the repository's
 `pnpm run measure:selective-imports` benchmark for the measured comparison.
 
+Each public component also ships a small declaration file at `dist/types/<kebab-name>.d.ts` with its
+props, import line and stylesheets; [AGENTS.md](AGENTS.md) describes them.
+
 ## Public styling parts
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
-ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size.
+ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size, and
+`--ui-theme-toggle-glow-color` sets the hover border highlight, which defaults to `--accent`.
 
 ## Appearance presets
 
-Use a scoped `data-lumen-preset="studio"` container, or select a preset with `useThemeBuilder`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides and explicit glass surfaces.
+Use a scoped `data-lumen-preset="glass"` container, or select a preset with `useThemeBuilder`. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides, custom palettes and explicit glass surfaces.
 
 ## Usage
 
 ```tsx
-import { Button, Card, Input, Label } from "@santi020k/lumen-react";
+import { Button, Card, Input, Label } from '@santi020k/lumen-react'
 
 export function SubscribeForm() {
   return (
@@ -172,12 +203,13 @@ export function SubscribeForm() {
       <Input id="email" type="email" placeholder="you@example.com" />
       <Button>Subscribe</Button>
     </Card>
-  );
+  )
 }
 ```
 
-`PhoneInput` supports a controlled international phone model while preserving the legacy custom
-country-option API:
+`PhoneInput` uses a controlled international phone model. Restrict the picker by passing
+`countryOptions` (`LumenPhoneCountry[]` from `getLumenPhoneCountry`); omit it for every supported
+country:
 
 ```tsx
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
@@ -204,7 +236,27 @@ buttons are excluded from the Tab sequence while Enter and pointer selection sti
 Select and `useSelect` treat Space like Enter on the trigger and options unless it continues an
 active typeahead query, focus the target option after the opened listbox renders, and close the
 listbox when focus leaves the field. Select passes its
-`aria-label` or `aria-labelledby` to the listbox as well as the trigger.
+`aria-label` or `aria-labelledby` to the listbox as well as the trigger. Without either, the trigger
+and listbox are named from a `<label for>` or wrapping label associated with the Select `id`.
+Clicking that label focuses the visible trigger instead of the hidden native control, and focus
+that reaches the native control through validation or `focus()` moves to the trigger.
+
+Select reads declarative `<option>` and `<optgroup>` children when `options` is omitted; a
+disabled group disables its options. When both are provided, `options` drives the listbox. Localize
+the trigger text with `placeholder` and the empty listbox with `emptyMessage`.
+While nothing is selected, or a controlled `value` matches no option, the native control keeps an
+empty value, so forms never submit an option the person did not choose and `required` reports a
+missing value.
+
+```tsx
+<Label htmlFor="city">City</Label>
+<Select emptyMessage="No cities yet" id="city" name="city" placeholder="Choose a city">
+  <option value="bog">Bogotá</option>
+  <optgroup label="Andes">
+    <option value="med">Medellín</option>
+  </optgroup>
+</Select>
+```
 
 ```tsx
 import {
@@ -212,10 +264,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@santi020k/lumen-react";
+  DropdownMenuTrigger
+} from '@santi020k/lumen-react'
 
-<DropdownMenu>
+;<DropdownMenu>
   <DropdownMenuTrigger>Download</DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuItem>macOS</DropdownMenuItem>
@@ -225,8 +277,95 @@ import {
       Android
     </DropdownMenuItem>
   </DropdownMenuContent>
-</DropdownMenu>;
+</DropdownMenu>
 ```
+
+## Confirmation popovers
+
+`Popconfirm` accepts one trigger element (including a single-child fragment) or a text label.
+Text and noninteractive intrinsic elements are wrapped in a native button.
+Custom trigger components must forward their ref and DOM event/ARIA props to the actual control.
+It opens a named dialog, initially focuses Cancel, and restores trigger focus after dismissal
+when focus was inside the panel. Disabled triggers do not open it. Escape and outside presses
+close without invoking either action callback.
+
+```tsx
+;<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
+  <Button variant="destructive">Delete</Button>
+</Popconfirm>
+```
+
+Use `defaultOpen` for an initial uncontrolled state or `open` and `onOpenChange` for controlled
+state. `onConfirm` and `onCancel` receive a React button mouse event; call `event.preventDefault()`
+to keep the confirmation open (for example, while application-owned validation fails). A callback
+requesting closure does not override a controlled `open` value. Supply translated `title`,
+`confirmLabel`, and `cancelLabel` text. `onCancel` handles the Cancel action; it is no longer
+forwarded as a generic root DOM cancellation handler.
+
+## Transfer lists
+
+`Transfer` moves checked items between labeled source and target lists using native checkboxes
+and buttons. `items` and `targetItems` supply the item catalog; keys must be unique across both
+arrays. If duplicate keys are supplied, the first item wins. Missing target keys are ignored.
+Set an item's `disabled` flag to prevent moving it, or disable the whole transfer with `disabled`.
+
+```tsx
+;<Transfer
+  items={[
+    { key: 'read', label: 'Read' },
+    { key: 'write', label: 'Write' }
+  ]}
+  name="permissions"
+  onValueChange={setSelectedPermissions}
+  value={selectedPermissions}
+/>
+```
+
+Without `value`, membership is local state initialized by `defaultValue`, or by `targetItems`
+keys when `defaultValue` is omitted. Changing those initial keys deliberately resets membership;
+recreating arrays with the same keys preserves moves. Updating item labels or availability
+updates the rendered catalog. With `value`, the application owns the target keys and receives
+requested membership through `onValueChange`; target membership never changes until the
+owner updates `value`. Checked rows are temporary move selections and clear after an accepted move. A controlled
+request that the owner declines keeps the checks and focused action available. Accepted keyboard
+moves focus a moved checkbox unless application code has moved focus elsewhere.
+
+`name` submits one hidden form field per target key. A disabled transfer submits no fields.
+Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
+reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
+`targetTitle` labels, which also name each list, and a translated `emptyLabel` for the message an
+empty list shows (`No items` by default); move buttons use the same `Move to …` naming convention
+as Astro.
+
+## Tree selection
+
+Use `TreeSelect` for a single choice from a hierarchy. Give each node a unique string `value`,
+a `label` and optional `children`. Parents and leaves are selectable. Setting `disabled` on a
+node disables its descendants. The control's `disabled` prop also excludes it from form submission.
+
+```tsx
+;<TreeSelect
+  defaultValue="drafts"
+  name="destination"
+  placeholder="Choose destination"
+  treeData={[
+    { value: 'projects', label: 'Projects', children: [{ value: 'drafts', label: 'Drafts' }] },
+    { value: 'archive', label: 'Archive' }
+  ]}
+/>
+```
+
+Opening the tree focuses the selected or first enabled node. Up/Down and Home/End move focus.
+Branches start expanded. Left collapses a branch or moves to its parent. Right expands a
+branch or moves to its first enabled child. Enter or Space selects the focused node.
+Escape returns focus to the trigger. Pass
+`aria-label` or `aria-labelledby` to give the control a persistent accessible name.
+
+Use `value` and `onValueChange(value)` for controlled selection. Activating an option also emits
+a bubbling `ui:tree-select-change` event with `{ value }` in its detail. The trigger and named
+form field reflect the accepted value. When its node is absent, the trigger displays the
+placeholder and the form submits an empty string. Resetting the form restores the uncontrolled
+default and closes the tree. A canceled reset preserves both selection and disclosure.
 
 ## Language selection
 
@@ -262,6 +401,10 @@ and Spanish defaults when `locales` is omitted.
 accessibility contract without replacing form state. Native-backed controls forward refs to their
 submitted DOM controls and work directly with React Hook Form's `register()`.
 
+`useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
+control. The browser's own validation bubble appears only when that control's `FieldError` shows no
+message, so the two never repeat each other.
+
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
 `DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, and `Combobox` only restore uncontrolled defaults when
 the reset is not prevented, and leave a controlled `value` untouched. `DatePicker` calendar
@@ -295,6 +438,20 @@ and accessibility tree. An unselected required single list remains invalid until
 validation focuses the visible list. Canceled form resets preserve the current selection, and
 `aria-activedescendant` identifies the enabled option reached by keyboard navigation.
 
+## Pending buttons
+
+`Button loading` shows a spinner and sets `aria-busy` and `aria-disabled` instead of the native
+`disabled` attribute, so a focused button keeps keyboard focus while its request runs. It ignores
+clicks until loading ends, which also blocks form submission, including Enter in a text field, and
+`onClick` isn't called. With `asChild`, the child gets the same state and stays focusable. Use
+`disabled` for an action that is unavailable; it also removes the button from the tab order.
+
+```tsx
+;<Button loading={saving} onClick={saveView}>
+  Save view
+</Button>
+```
+
 ## Error states
 
 Use `ErrorState` as a visible fallback when a page or region cannot show its primary content. It can
@@ -302,7 +459,7 @@ be rendered by an application or router error boundary, but Lumen does not catch
 diagnostics, or decide whether retrying is safe.
 
 ```tsx
-<ErrorState
+;<ErrorState
   actions={<Button onClick={reload}>Try again</Button>}
   description="Check your connection and try again."
   title="Could not load projects"
@@ -312,9 +469,36 @@ diagnostics, or decide whether retrying is safe.
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
 example, error-boundary ownership, announcement behavior, and verification guidance.
 
+`ErrorBoundary` is a React-only adapter utility, not a cross-framework catalog component. It catches
+render errors in its children and, by default, shows a politely announced `ErrorState` with a retry
+`Button`. The default copy never includes the thrown message or stack; localize it with `title`,
+`description`, and `retryLabel`, and record diagnostics through `onError(error, info)`.
+
+```tsx
+import { ErrorBoundary } from '@santi020k/lumen-react'
+
+;<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  onReset={() => queryClient.resetQueries({ queryKey: ['projects'] })}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>
+```
+
+`fallback` replaces the default with a node or a render function receiving `{ error, reset }`; any
+error details you show from it must be sanitized first. The retry action and a change to any
+`resetKeys` entry (compared with `Object.is`) clear the error, render the children again, and call
+`onReset`. Like every React error boundary, it does not catch errors from event handlers, async
+work, or server rendering.
+
 For long articles, `Anchor` accepts optional `depth`, `index`, and `description` metadata plus an
 `activationOffset`. It synchronizes the current link on click and scroll. `ScrollProgress` tracks
-the document without requiring a separate hook. The activation line uses the greater of
+the document without requiring a separate hook. Its `tone` prop accepts `brand` (default),
+`accent`, `success`, `warning`, `danger` or `ink`; the root `--ui-scroll-progress-color` custom
+property sets any other bar color without descendant selectors. The activation line uses the greater of
 `activationOffset` and the root `scroll-padding-top` plus each heading's `scroll-margin-top`, with a
 one CSS pixel rounding tolerance. Live styles keep enlarged text and responsive headers aligned
 with native fragment navigation. A page that cannot scroll keeps its first visible section current.
@@ -343,7 +527,7 @@ Use `CopyButton` for clipboard actions on generated names, descriptions, message
 either a `value` or a `target` selector; `toast` opts into Lumen Toast feedback.
 
 ```tsx
-<CopyButton
+;<CopyButton
   copiedContent="Link copied"
   recoveryLabel="Select and copy the link"
   size="sm"
@@ -373,6 +557,12 @@ clears after a successful retry. Changing the value, target selector, or recover
 recovery. Missing or invalid targets produce error feedback without an empty recovery field.
 
 ## Data visualization
+
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
 
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
@@ -408,7 +598,7 @@ const series = [{
 ## Next.js and server components
 
 React Select (including custom `useSelect` roots), DatePicker, Calendar (including custom
-`useCalendar` roots), InputOTP, and ListBox render
+`useCalendar` roots), InputOTP, ListBox, and a `collapse="sheet"` Sidebar render
 `data-ui-owner="react"`. The Astro runtime and Elements enhancers skip owned roots, so React islands
 keep their ids, labels, and state on pages that also load those runtimes.
 
@@ -419,7 +609,7 @@ the server runtime.
 
 ```tsx
 // app/page.tsx — this file remains a Server Component.
-import { Badge, Card } from "@santi020k/lumen-react";
+import { Badge, Card } from '@santi020k/lumen-react'
 
 export default function Page() {
   return (
@@ -427,7 +617,7 @@ export default function Page() {
       <Badge>Ready</Badge>
       Server-rendered page content
     </Card>
-  );
+  )
 }
 ```
 
@@ -438,7 +628,7 @@ For stateless primitives that should execute directly in a React Server Componen
 server-safe entrypoint:
 
 ```tsx
-import { Badge, Progress, Skeleton } from "@santi020k/lumen-react/server";
+import { Badge, Progress, Skeleton } from '@santi020k/lumen-react/server'
 
 export default function Status() {
   return (
@@ -447,7 +637,7 @@ export default function Status() {
       <Progress aria-label="Migration progress" value={72} />
       <Skeleton aria-label="Loading activity" />
     </section>
-  );
+  )
 }
 ```
 
@@ -496,6 +686,18 @@ import NextLink from 'next/link'
 <NativeSelect size={8} visualSize="lg" />
 ```
 
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Labels accept React nodes. Children keep working when `items` is omitted.
+
+```tsx
+;<Breadcrumb
+  items={[{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Breadcrumb' }]}
+/>
+```
+
 ## Context navigation
 
 Use `ContextNavigation` below a primary header when links change with a selected platform,
@@ -503,13 +705,9 @@ product, or workspace. Pass the stable selector or identity through `context` an
 related links with one independently named `NavigationMenu`. Long link sets scroll horizontally.
 
 ```tsx
-import {
-  ContextNavigation,
-  NativeSelect,
-  NavigationMenu,
-} from "@santi020k/lumen-react";
+import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lumen-react'
 
-<ContextNavigation
+;<ContextNavigation
   context={
     <NativeSelect aria-label="Documentation platform" visualSize="sm">
       <option>Web</option>
@@ -525,13 +723,13 @@ import {
     <a href="/docs/components">Components</a>
     <a href="/docs/web/playground">Playground</a>
   </NavigationMenu>
-</ContextNavigation>;
+</ContextNavigation>
 ```
 
 Use `Icon` for Lucide icons by name across framework adapters.
 
 ```tsx
-import { Button, Icon } from "@santi020k/lumen-react";
+import { Button, Icon } from '@santi020k/lumen-react'
 
 export function SettingsButton() {
   return (
@@ -539,9 +737,148 @@ export function SettingsButton() {
       <Icon name="wand-sparkles" decorative />
       Generate
     </Button>
-  );
+  )
 }
 ```
+
+## Responsive app shell
+
+`Sidebar collapse="sheet"` stays in the page flow from 48rem and becomes an off-canvas popover below
+that width, so it requires an `id`. Point a `SidebarTrigger` at that `id`, usually from the
+`AppHeader` leading slot. The native Popover API opens it before hydration and closes it on Escape
+or an outside press; React also closes it after a link inside is followed, when focus leaves it, and
+when the viewport widens. The trigger hides itself from 48rem and in browsers without popover
+support, where the sidebar stays in the page flow.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/app-header.css'
+import '@santi020k/lumen-react/styles/components/sidebar.css'
+import '@santi020k/lumen-react/styles/components/sidebar-item.css'
+import '@santi020k/lumen-react/styles/components/sidebar-trigger.css'
+
+import { AppHeader, Sidebar, SidebarItem, SidebarTrigger } from '@santi020k/lumen-react'
+
+export function ProjectsShell() {
+  return (
+    <>
+      <AppHeader leading={<SidebarTrigger target="app-nav" />}>Projects</AppHeader>
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/projects" label="Projects" />
+          <SidebarItem href="/settings" label="Settings" />
+        </nav>
+      </Sidebar>
+    </>
+  )
+}
+```
+
+`SidebarTrigger` renders a ghost icon `Button` named "Menu"; set `label` to rename it, or pass
+children to replace the icon and name. Use `action="close"` for a close button inside the sidebar.
+Without `collapse`, `Sidebar` keeps its in-flow markup and needs no `id`.
+
+## Responsive site header
+
+`SiteHeader` collapses its navigation and actions behind a menu button below a 40rem header width.
+The default `collapse="panel"` opens them below the brand. `collapse="sheet"` opens them in an
+off-canvas native popover from the inline-end edge, with a close button named by `closeLabel`
+(default "Close menu"). The Popover API opens the sheet before hydration; React moves focus into it,
+closes it after a link is followed, when focus leaves it, and when the header widens, and returns
+focus to the menu button. Browsers without popover support keep the links inline.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/site-header.css'
+
+import { SiteHeader } from '@santi020k/lumen-react'
+
+export function MarketingHeader() {
+  return (
+    <SiteHeader brand={<a href="/">Acme</a>} collapse="sheet" navLabel="Main">
+      <a aria-current="page" href="/">
+        Home
+      </a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+  )
+}
+```
+
+Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
+
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. Pass the provider as `search`: it receives the trimmed query and an `AbortSignal`, and returns
+`{ href, title, description? }` results, directly or as a promise. A newer query, closing the
+dialog, or unmounting it aborts the signal, and late responses are ignored. Keep the provider
+stable: define it outside the component or wrap it in `useCallback`, because a new function runs
+the open query again. Import both components from the package root or from
+`@santi020k/lumen-react/components/search-dialog`, which also exports the `LumenSearchProvider`
+and `LumenSearchResult` types.
+
+```tsx
+'use client'
+
+import '@santi020k/lumen-react/styles/components/search-dialog.css'
+import '@santi020k/lumen-react/styles/components/search-dialog-trigger.css'
+
+import {
+  type LumenSearchResult,
+  SearchDialog,
+  SearchDialogTrigger
+} from '@santi020k/lumen-react/components/search-dialog'
+
+const pages: LumenSearchResult[] = [
+  { description: 'Add Lumen to a React app.', href: '/guides/install/', title: 'Install' },
+  { href: '/guides/themes/', title: 'Themes' }
+]
+
+const searchPages = (query: string) => pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+
+export function SiteSearch() {
+  return (
+    <>
+      <SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+      <SearchDialog id="site-search" search={searchPages} />
+    </>
+  )
+}
+```
+
+Before hydration and without JavaScript, the trigger is a plain link to `fallbackHref`, and a
+modified click such as Ctrl+click still follows it. Once the dialog mounts, the trigger opens it and
+shows a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens it outside text fields; set
+`shortcut={false}` when the app already uses that shortcut. Set `search` inside a Client Component,
+as above, because a Server Component can't pass a function as a prop. Without `search`, the dialog
+dispatches the cancelable `ui:search-dialog-request` event, which `bindLumenSearchDialog` from
+`@santi020k/lumen-core` answers. Throwing or rejecting shows a Retry search button; `labels`
+localizes every string, and `labels.results` keeps its `{count}` placeholder.
+
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```tsx
+;<Accordion icon="plus" variant="hairline">
+  <Collapsible>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </Collapsible>
+</Accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
 ## Optimized images
 
@@ -550,17 +887,17 @@ Next keeps control of image sizing, format negotiation, caching, placeholders, a
 Lumen supplies its presentation class.
 
 ```tsx
-import NextImage from "next/image";
-import { Image as LumenImage } from "@santi020k/lumen-react";
+import NextImage from 'next/image'
+import { Image as LumenImage } from '@santi020k/lumen-react'
 
-<LumenImage
+;<LumenImage
   alt="Team collaborating around a table"
   as={NextImage}
   height={800}
   sizes="(max-width: 768px) 100vw, 50vw"
   src="/team.jpg"
   width={1200}
-/>;
+/>
 ```
 
 Keep the default lazy loading for images below the fold. For the single likely LCP image, follow
@@ -571,13 +908,13 @@ artwork authored for light surfaces; leave it off for photos and colorful illust
 name on the SVG itself.
 
 ```tsx
-import { AnimatedLogo } from "@santi020k/lumen-react";
+import { AnimatedLogo } from '@santi020k/lumen-react'
 
-<AnimatedLogo style={{ height: "3rem" }}>
+;<AnimatedLogo style={{ height: '3rem' }}>
   <svg aria-label="Acme" role="img" viewBox="0 0 120 32">
     {/* Your logo artwork */}
   </svg>
-</AnimatedLogo>;
+</AnimatedLogo>
 ```
 
 For a choreographed logo, set `animation="sequence"` and mark individual SVG layers with
@@ -593,9 +930,19 @@ ARIA, keyboard, Escape, dismissal, context menu, form
 validation, calendar grids, OTP segmentation, date range syncing, rich text command, schedule
 drag/drop, controlled Kanban move requests, theme export and switching, resizable pane sizing, and
 toast controller semantics for React applications.
+`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme })` shares the theme contract of
+the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document root, saves
+the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On mount it
+only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark` to the
+toggle's `aria-pressed`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
+Set `announce="off"` on `Toast`, or pass `announce: 'off'` to `useToast().create`, when another
+status region already announces the result. The option also accepts `polite` and `assertive`;
+omitting it preserves the variant default. Explicit `aria-live` and `role` props override the
+static Toast defaults. ToastViewport and the provider viewport default to `aria-live="off"`,
+leaving each toast responsible for its own announcement.
 `useRichTextEditor` honors consumer event cancellation before toolbar and shortcut commands.
 It also provides `getEditableProps`, value-bearing commands, common formatting
 shortcuts, active toolbar state, and `{ html, text }` change details.
@@ -617,11 +964,24 @@ requests for keyboard, mouse, and touch input. It never moves application data o
 state, persistence, rollback, and workflow rules in the host. Use `Empty variant="compact"` inside
 columns and card-shaped `Skeleton` blocks while loading.
 
+`useKanban({ locale, labels: { requested, completed, failed }, onMoveRequest })` exposes
+`announcement` and `liveRegionProps`. Render `<span {...kanban.liveRegionProps} />` inside the board
+for polite, atomic announcements. Message templates accept `{column}` and `{item}`; locale defaults
+to the board's inherited `lang`. Identical messages are cleared briefly before being announced again.
+After the host confirms the outcome, call `kanban.reportMoveResult({ ...move, status: 'completed' })`
+or `'failed'`. A callback returning or its promise resolving never implies success. Results can
+include `columnLabel` and `itemLabel`, and always use their own move detail instead of the latest request.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
 ## Motion
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and
 `AnimatedNumber` for meaningful metric changes. Their `duration` prop uses the shared `fast`,
-`standard`, and `slow` vocabulary, and every primitive honors reduced-motion preferences.
+`standard`, and `slow` vocabulary, plus `entrance` and `scene` for editorial entrances, and every
+primitive honors reduced-motion preferences. Reveals accept `animation="curtain"`, which uncovers
+content from its bottom edge while direct media settles, and `animation="rule"`, which draws a
+divider from the start edge; neither stays clipped once revealed. `distance="sm" | "md" | "lg"`
+sets slide-up travel.
 `ScrollReveal` and `RevealGroup` use the latest visibility update when the browser delivers a
 batch. They stop observing after that update reveals the content by default; use `once={false}`
 to repeat the entrance as the content leaves and enters the viewport.
@@ -634,6 +994,48 @@ to repeat the entrance as the content leaves and enters the viewport.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+<AnimatedNumber grouping={false} value={2026} variant="odometer" />
+```
+
+`SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
+with one visually hidden accessible copy. Decorative fragments use generated content, so the DOM
+contains the phrase only once. `trigger` accepts `visible` (default), `load`
+(CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
+element and `offset` continues a stagger across several runs. `maxDelay` caps the last item's
+delay in milliseconds, and `by="line"` staggers each rendered line as one step after mount,
+regrouping after resizes.
+
+```tsx
+;<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+```
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations; they
+use no hooks, effects, or scroll listeners. Both stay static where scroll-driven animations are
+unsupported, under reduced motion, and inside a `data-ui-motion="reduce"` ancestor.
+Their roots are `div` elements. With selective styles, import
+`@santi020k/lumen-react/styles/components/parallax.css` and `.../view-progress.css`.
+
+`Parallax` moves its direct children with the individual `translate` and `scale` properties while
+the root crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when `clip`
+is set, so use at least 1 + 2 × the largest offset. A `style` prop is merged with the generated
+`--ui-parallax-*` properties. Lumen owns `translate`, `scale`, and `animation` on the direct
+children, so wrap a child that already sets them, and keep unclipped drift modest because a moving
+child paints above its neighbors.
+
+`ViewProgress` runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on its own
+root across the `range` (`cover`, `contain`, `entry`, or `exit`). Style the root through
+`className` with `calc()`, make 1 the intended static appearance, and opt a descendant in with
+`--ui-view-progress: inherit`.
+
+```tsx
+<Parallax clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" height={800} src="/team.jpg" width={1200} />
+</Parallax>
+
+<ViewProgress className="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
 ```
 
 ## Glass surfaces
@@ -654,13 +1056,17 @@ Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared g
 form a standalone item, or `as="section"` when it is a labeled region in a larger view.
 
 ```tsx
-<Stat as="article" label="Active workspaces" value="1,234" variant="accent">
+;<Stat as="article" label="Active workspaces" value="1,234" variant="accent">
   <p>Across all production organizations.</p>
 </Stat>
 ```
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
+
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 
 ## Consumer composition recipes
 
@@ -674,12 +1080,16 @@ For icons known at build time, use the static entrypoint to avoid loading the ru
 ```tsx
 import { Icon, Search } from '@santi020k/lumen-react/icons'
 
-<Icon icon={Search} label="Search" />
+;<Icon icon={Search} label="Search" />
 ```
 
 The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
-shared mobile labels are documented in the consumer recipe linked above.
+shared mobile labels are documented in the consumer recipe linked above. `layout="condensed"` keeps
+the row layout and hides `ui-table__cell--secondary` columns while the table is narrower than 48rem;
+repeat their values in the title cell inside `<span class="ui-table__meta ui-table__narrow">`.
+`stickyHeader` keeps the header row in view while rows scroll; set `--ui-table-max-height` through
+`style` to change the 32rem cap.
 
 ## Exact amount fields
 
@@ -687,10 +1097,15 @@ shared mobile labels are documented in the consumer recipe linked above.
 complete decimal string through its named hidden input. Use `defaultValue` for an uncontrolled
 field or `value` with `onValueChange` for application-owned drafts. It preserves precision and
 never rounds through a JavaScript number. Updating `defaultValue` changes the next reset baseline
-without replacing the active draft. Currency rules and limits remain application-owned.
+without replacing the active draft. `min` and `max` are exact ASCII decimal bounds that set native
+validity; `rangeUnderflowMessage` and `rangeOverflowMessage` localize the messages with `{min}` and
+`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. An invalid
+bound such as `"1,000"` is reported with `reportError` and leaves only that field without
+enhancement, so sibling components keep rendering. Currency rules remain application-owned.
 
 ```tsx
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required aria-label="Deposit" />
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for
@@ -730,6 +1145,10 @@ SSR and hydration.
 ## Input-attached date range selection
 
 `DateRangeInput` wraps `DateRangeCalendar` in an anchored, non-modal popover.
+`useCalendar` presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 It measures and observes its owning viewport, including iframe documents. Apply and Cancel restore
 trigger focus, and native reset follows the current associated form. Outside-focus dismissal
 follows the owning document, including same-origin iframe and portal rendering. Use it
@@ -754,7 +1173,7 @@ export function ReportPeriod() {
       labels={{ start: 'From', end: 'To', presets: 'Quick ranges', apply: 'Apply', cancel: 'Cancel' }}
       presets={[{ label: 'September', value: { start: '2026-09-01', end: '2026-09-30' } }]}
       name={{ start: 'from', end: 'to' }}
-      validate={draft => draft.start < '2026-01-01' ? 'Choose dates in 2026 or later.' : undefined}
+      validate={draft => (draft.start < '2026-01-01' ? 'Choose dates in 2026 or later.' : undefined)}
       renderSummary={draft => `${draft.start} through ${draft.end}`}
     />
   )
@@ -862,8 +1281,8 @@ accepts `inputRef`. Web Components use `disabled`, `readonly`, `required`, `erro
 `show-validation-error="false"`, and `input-id`, with native input attributes on the host.
 Both controls lock together and validation remains associated with the input. React forwards
 `inputProps.form` to the country picker and read-only country value as well as the number input,
-so an external form receives both values. Legacy `countries` pickers also retain their selected
-country while read-only and restore it after an accepted native form reset.
+so an external form receives both values. The selected country is retained while read-only and
+restored after an accepted native form reset.
 
 The `phone-input`, `phone-country`, and `country-flag` styling parts plus `--ui-phone-height`,
 `--ui-phone-padding`, and `--ui-phone-country-gap` replace consumer CSS overlays.
@@ -891,7 +1310,8 @@ Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (defaul
 or canonical `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` sizes. Card owns the inset and gap
 between its visible parts; use `density="compact"`, `"comfortable"` (default) or `"spacious"`.
 Elements uses the same names as attributes. Use a nested Stack for CardContent groups and Field
-for label/control/feedback. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
+for label/control/feedback. Render Grid or Stack as a list with `as="ul"` or `as="ol"`
+and `role="list"`: Lumen removes the bullets and indent, and the role keeps the list announced in Safari. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
 [v4 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) for ownership and changed explicit gaps.
 
 ### Reading and complete compositions
@@ -922,12 +1342,20 @@ closure through the enclosing Dialog controller, including controlled dialogs.
 The four static structural parts are also exported from `@santi020k/lumen-react/server`.
 
 ```tsx
-<Dialog open={open} onOpenChange={setOpen} aria-labelledby="record-title">
-  <DialogHeader><DialogTitle id="record-title">Edit record</DialogTitle></DialogHeader>
-  <DialogBody><Form id="record-form"><Input name="name" aria-label="Name" /></Form></DialogBody>
+;<Dialog open={open} onOpenChange={setOpen} aria-labelledby="record-title">
+  <DialogHeader>
+    <DialogTitle id="record-title">Edit record</DialogTitle>
+  </DialogHeader>
+  <DialogBody>
+    <Form id="record-form">
+      <Input name="name" aria-label="Name" />
+    </Form>
+  </DialogBody>
   <DialogFooter>
     <DialogClose variant="outline">Cancel</DialogClose>
-    <Button type="submit" form="record-form">Save</Button>
+    <Button type="submit" form="record-form">
+      Save
+    </Button>
   </DialogFooter>
 </Dialog>
 ```
@@ -937,6 +1365,50 @@ FileUpload keeps its native file input uncontrolled: `value` and `defaultValue` 
 Reset feedback follows the current native form owner, including replaced external forms.
 Accepted native form resets clear selected-file feedback; cancelled resets preserve it.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form, so place `DialogHeader`, `DialogBody`, and `DialogFooter` inside it. Its
+children can be a function that receives `errors` and `pending`.
+
+```tsx
+;<Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+  <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+    {({ errors, pending }) => (
+      <>
+        <DialogHeader>
+          <DialogTitle id="rename-title">Rename project</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <ErrorSummary errors={errors} heading="Check these fields" />
+          <Field>
+            <Label htmlFor="project-name">Project name</Label>
+            <Input id="project-name" name="name" required />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="outline">Cancel</DialogClose>
+          <Button type="submit" loading={pending}>
+            Rename
+          </Button>
+        </DialogFooter>
+      </>
+    )}
+  </DialogForm>
+</Dialog>
+```
+
+- Client validation runs first. Invalid fields fill the `ErrorSummary`, and focus moves to the
+  first one.
+- `submit` receives the `FormData`. Resolve with field or form errors to keep the dialog open and
+  focus the first error that has a `controlId`. Resolve with `undefined` to close the dialog, return
+  focus to the opener, and call `onSuccess`.
+- While `submit` is pending, Escape, outside presses, and `DialogClose` can't close the dialog. You
+  don't need `dismissOn*` props. The form sets `aria-busy`, and `DialogClose` disables itself.
+- A rejected `submit` shows `failureMessage` in the summary and keeps every value. Closing the
+  dialog clears the errors.
+- Without `submit`, a valid form submits natively with `method="dialog"`, the default.
+
 ### Rich description rows
 
 `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail` accept native props
@@ -945,10 +1417,12 @@ rich values, alongside the existing `items` array when needed. The three static
 parts are also available from `@santi020k/lumen-react/server` for use inside a native `dl`.
 
 ```tsx
-<Descriptions>
+;<Descriptions>
   <DescriptionItem>
     <DescriptionTerm>Status</DescriptionTerm>
-    <DescriptionDetail><Badge variant="success">Active</Badge></DescriptionDetail>
+    <DescriptionDetail>
+      <Badge variant="success">Active</Badge>
+    </DescriptionDetail>
   </DescriptionItem>
 </Descriptions>
 ```
@@ -991,6 +1465,16 @@ and labeled reference lines/regions. See [consumer UI recipes](https://github.co
 for dashboard tables, freshness, import review, activity inbox, and persistent Kanban patterns.
 
 React DataTable adds `layout="records"`, rich `column.render`, and expandable `renderDetails`.
+`layout="condensed"` and `stickyHeader` work as on `Table`. A column's `record` slot (`title`,
+`meta`, `trailing`, `actions` or `wide`; `wide: true` stays an alias) places it in a stacked record
+card; without a `title` column the first non-secondary column without a slot is the title. `secondary: true` hides a column
+while a records or condensed table is narrower than 48rem and repeats its non-empty values under the
+title.
+`loading` marks the table busy, announces `loadingLabel` and, with no rows, shows `loadingRows`
+placeholder rows (3 by default, at most 100). With no rows and no loading, `empty` (default
+“No records”) fills one full-width row. Placeholder and empty rows are never selectable or sorted.
+A header cycles ascending, descending, then the original order; with `multiSort` it toggles between
+ascending and descending.
 Use stable record IDs and controlled `expandedRowIds` across pages. Row identity uses `rowValue`,
 then `id`, then a legacy `value` fallback; ordinary value cells do not override explicit IDs.
 Rows without an explicit identity keep their original input index across client sorting.
@@ -1002,6 +1486,14 @@ the column headers remain available. Client sorting only applies to columns mark
 Rows without an explicit `rowValue`, `value`, or `id` use their original input index as identity
 during client sorting, preserving expanded details and local edits. Supply stable IDs when replacing,
 filtering, or paginating the input rows.
+`selectable` renders a checkbox column controlled by `selectedRowIds`/`onSelectedRowIdsChange`
+or started with `defaultSelectedRowIds`. Ordered `sorting`/`onSortingChange` criteria sort by several
+columns, and `multiSort` adds criteria with Shift+click or Shift+Enter. Multi-sort needs `sorting` or
+`defaultSorting`: a controlled `sort` holds a single criterion, so Shift additions collapse back to the
+primary column. Selected rows carry `data-state="selected"`; the table has no `aria-selected` because
+it is a static table, not a grid. `getRowLabel` names the
+disclosure, selection and row-action controls after the record. Put row actions in a
+`column.render` DropdownMenu whose trigger is labelled “Actions for {record}”.
 
 Popover and DropdownMenu support anchored top-layer placement, viewport collision handling, logical
 start/end alignment, and focus handoff in their owning document, including iframes.
@@ -1030,7 +1522,8 @@ values and expose exact data. See the [shared visualization contract](https://gi
 CalendarHeatmap takes date-only UTC `startDate`/`endDate`, nullable `{ date, value }` data and optional
 `weekStartsOn` (0 for Sunday or 1 for Monday). It fills omitted dates as missing, keeps zero distinct,
 and limits the inclusive range to 3,660 days. `weekdayLabels` always indexes Sunday through Saturday;
-`formatDate` customizes readable dates without changing their identity.
+`formatDate` customizes readable dates without changing their identity. The axis names each month
+once in the chart's `lang` (English by default), for example `lang="es"` for `ene`, `feb`.
 
 FunnelChart takes ordered `{ id, label, value, tone? }` stages with nonnegative nullable values.
 Stages retain the supplied order, including increasing values; the chart derives no conversion rates.
@@ -1081,7 +1574,10 @@ before table processing. Import it from
 [composition and server-mode guide](https://github.com/santi020k/lumen/blob/main/docs/data-table-views.md).
 
 Existing `Table` and `DataTable` APIs remain available. This integration is React-specific and does
-not change the Astro or Elements runtime.
+not change the Astro or Elements runtime. A `Table` or `DataTable` rendered inside the view defaults
+to `stickyHeader` (pass `stickyHeader={false}` to opt out), and compact density sets
+`data-ui-density="compact"` on the view root so both inherit the compact cell padding.
+
 ## Advanced form workflows
 
 Use the optional `@santi020k/lumen-react/forms` entry point for validation, dependent fields,
@@ -1136,12 +1632,13 @@ viewports, not physical display specifications.
 ```tsx
 import { DeviceFrame } from '@santi020k/lumen-react/components/device-frame'
 
-<DeviceFrame device="laptop" screenWidth={1440} screenHeight={900}>
+;<DeviceFrame device="laptop" screenWidth={1440} screenHeight={900}>
   <iframe src="/demo" title="Application demo" loading="lazy" />
 </DeviceFrame>
 ```
 
 This component uses a client effect to maintain the scaled iframe viewport.
+
 ## Visual interactions
 
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
@@ -1149,6 +1646,57 @@ This component uses a client effect to maintain the scaled iframe viewport.
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
+
+`Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
+same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
+when streaming ends, unless the person opened or closed it; `defaultOpen` sets the initial state and
+`collapseOnComplete={false}` keeps it open. `MessageActions` reports `onRetry({ messageId })` and
+`onFeedback({ messageId, value })`, where `value` is `null` when the person clears their rating. Pass
+`feedback` (`'positive'`, `'negative'`, or `null`) to control the rating, or `defaultFeedback` to let
+the component keep it. `copyValue` adds a copy action, and `disabled` turns off retry and rating while
+copy stays available. `PromptSuggestions` calls `onSuggestionSelect({ value })`; with `target` set to a
+`PromptComposer` `id`, it also fills that composer, and `submitOnSelect` sends it. The application
+owns regeneration, rating storage, and sending.
+
+```tsx
+<Reasoning label={thinking ? 'Thinking…' : 'Thought for 12 seconds'} status={thinking ? 'streaming' : 'complete'}>
+  {reasoning}
+</Reasoning>
+<MessageActions copyValue={answer} messageId={message.id} onFeedback={saveRating} onRetry={regenerate} retry />
+<PromptSuggestions suggestions={[{ label: 'Summarize', value: 'Summarize this thread' }]} target="composer" />
+<PromptComposer id="composer" onPromptSubmit={send} />
+```
+
+## Editorial and sharing
+
+`Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main
+package. They render the same markup and classes as their Astro and Elements counterparts.
+`ShareLinks` requires an absolute `url`; it reveals its native share button only on the client when
+`navigator.share` exists. `onShareStart` runs when a native share begins, and `onShareResult`
+receives the outcome after focus returns to the button if the share sheet left nothing focused.
+A press while a share is pending runs neither callback. `Pagination` accepts
+`current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
+and `focusTarget`.
+
+`Marquee` also accepts `<li>` children instead of `items`. They render once in a visible list,
+named by `label`, and again in an `aria-hidden`, `inert` loop clone with every `id` prop removed.
+`decorative` defaults to true for `items` and false for children, so always pass `label` with
+children; `decorative` with children hides the whole track.
+`direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
+`duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
+and reduced motion renders a static result. `velocity="boost"` speeds the loop up with page scroll
+speed, and `velocity="follow"` also reverses it while scrolling up; only then does `Marquee` add a
+small client binder, so a band without `velocity` still renders on the server.
+
+```tsx
+;<Marquee fade gap="sm" label="Partner organizations">
+  {partners.map(partner => (
+    <li key={partner.href}>
+      <a href={partner.href}>{partner.name}</a>
+    </li>
+  ))}
+</Marquee>
+```
 
 ## World map
 
@@ -1176,6 +1724,71 @@ duplicate submission and uncertain outcomes. Compose it with the installable Rea
 `review-workflow`, `import-review` and `record-workspace` recipes.
 See [operational recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#installable-operational-workflows).
 
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. Pass `loadValue` to fetch
+the value on the first reveal, with a busy Spinner state and a retryable alert on failure, or pass
+`value` when it is already on the client. The reveal toggle uses disclosure semantics
+(`aria-expanded`) because its visible text changes between Show and Hide. Hidden values leave the
+DOM and accessibility tree, and the CopyButton appears only after reveal.
+
+A `value` passed from a server-rendered page or a Server Component is serialized into the page
+source and the hydration payload, so masking does not keep it from anyone who can view the page.
+Use `loadValue` for sensitive values so they are requested only when the user reveals them.
+
+```tsx
+const loadKey = async (): Promise<string> => {
+  const response = await fetch('/api/key')
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+  return response.text()
+}
+
+;<SecretValue autoHideAfter={30000} label="API key" loadValue={loadKey} onLoadError={reportToMonitoring} />
+```
+
+Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
+after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
+application decide how to report failures. `labels` localizes every visible and announced string.
+
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps in a labelled Input, or a
+Textarea with `multiline`, plus Save and Cancel, and moves focus to the field. Save trims the text,
+checks native constraints such as `required`, `maxLength`, and `pattern` (single-line only), and
+shows the browser's message in a FieldError. A `data-error-required` attribute, or another
+`data-error-*` attribute, on the root replaces that message. A server render without hydration
+shows only the value, because Edit stays hidden until the component runs.
+
+```tsx
+const [name, setName] = useState('Ada Lovelace')
+
+const handleNameChange = (next: string, { previousValue }: InlineEditChangeDetails) => {
+  setName(next)
+
+  // Restore the previous value if the request fails.
+  saveDisplayName(next).catch(() => {
+    setName(previousValue)
+  })
+}
+
+;<InlineEdit label="Display name" name="displayName" onValueChange={handleNameChange} required value={name} />
+```
+
+Enter saves a single-line field; in `multiline`, Enter adds a line and Control or Command with Enter
+saves. Escape or Cancel restores the committed value, and Escape doesn't reach a surrounding dialog
+or popover. `onValueChange(value, details)` runs only when a valid save changed the value; call
+`details.preventDefault()` before it returns to keep the editor open with focus in the field. Pass
+`value` to control the committed value, or `defaultValue` to let the component hold it. After a
+saved change, focus returns to Edit and a polite status announces `labels.saved`. `headingLevel`
+renders the value as a heading, and `labels` localizes the buttons and the announcement.
+
+Persistence stays in the application: Lumen never awaits a request. Save optimistically, as above,
+or validate first and call `preventDefault()` to reject a value. The React component reports
+changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-change` DOM event.
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the
@@ -1184,13 +1797,13 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) | Complete product compositions and application-owned behavior. |
-| [React Hook Form adapters](https://github.com/santi020k/lumen/blob/main/packages/react-hook-form/README.md) | Managed fields, composite controls, and schema validation. |
-| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md) | Selective imports and reproducible bundle measurements. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                                           | What you will find                                            |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md)                 | Complete product compositions and application-owned behavior. |
+| [React Hook Form adapters](https://github.com/santi020k/lumen/blob/main/packages/react-hook-form/README.md)     | Managed fields, composite controls, and schema validation.    |
+| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md) | Selective imports and reproducible bundle measurements.       |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                    | Setup, checks, and contribution workflow.                     |
+| [Release history](https://github.com/santi020k/lumen/releases)                                                  | Published releases and version notes.                         |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -1250,8 +1863,9 @@ the complete source. Pass the original `code` when supplying highlighted or prev
 Set `stickyFirstColumn` on `Table` in Astro/React or `sticky-first-column="true"` on
 `<lumen-table>` to keep the first cell of each row visible during horizontal scrolling.
 Use `th scope="row"` for row identifiers and label the scroll region with `aria-label` or
-`aria-labelledby`, `role="region"`, and `tabindex="0"` (`tabIndex` in React). Astro's
-`scrollCue` option supplies the keyboard region and an overflow-only hint automatically.
+`aria-labelledby`, `role="region"`, and `tabindex="0"` (`tabIndex` in React). The Astro and React
+`scrollCue` option supplies the keyboard region and an overflow-only hint automatically with the
+`scroll` and `condensed` layouts; pass a string to replace the default label.
 
 The first column follows writing direction, including RTL. It returns to normal flow in
 containers narrower than 12rem, in records layouts, and when printing, so enlarged text and
@@ -1293,7 +1907,7 @@ import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/radio-card.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 
-<RadioGroup>
+;<RadioGroup>
   <legend>Workspace</legend>
   <RadioCard name="workspace" value="personal" label="Personal" description="For your own projects." defaultChecked>
     One member
@@ -1309,3 +1923,134 @@ styles the card; the `ref`, `id`, ARIA and remaining input props reach the nativ
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA
 references are preserved. Cards support controlled `checked`/`onChange` or uncontrolled
 `defaultChecked` and are exported from the main React entry, not the server-only entry.
+
+## Record editing and collection workbenches
+
+Use `RecordEditor` for reviewed row or cell changes, `DataTableView`'s optional `layout` controls for
+column widths/order/pinning, and `useCollectionMovement` for controlled collection moves. These
+capabilities preserve host ownership of data, revisions, authorization and persistence. Optional
+entry points are `/components/record-editor`, `/components/data-table-layout` and
+`/collection-movement`. See the [complete workbench recipes](../../docs/workbench-recipes.md) for
+installation, runnable examples and the provider-neutral AI conversation workflow.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Hover card previews
+
+Use `HoverCard` with the existing `PopoverTrigger` and `PopoverPanel` components to enable
+pointer and keyboard previews. Raw children remain supported as static content; they are not
+cloned or automatically bound as triggers.
+
+```tsx
+;<HoverCard>
+  <PopoverTrigger>Preview profile</PopoverTrigger>
+  <PopoverPanel>
+    <a href="/profile">View profile</a>
+  </PopoverPanel>
+</HoverCard>
+```
+
+Import these components from `@santi020k/lumen-react`, plus the foundation, hover-card,
+button, and popover component styles. The panel opens on pointer or focus entry and stays open
+while focus moves within the card. Pointer departure waits 150 ms so the pointer can cross the
+panel gap; re-entry cancels that timer. Escape closes it and returns focus to the trigger; outside
+pointer presses and focus departure close it. Disabled triggers do not open previews on hover
+or focus. Root mouse/focus handlers compose with this behavior and can prevent it.
+
+`open` and `onOpenChange` provide controlled state; `defaultOpen` initializes local state.
+Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
+and static children keep their previous behavior.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
+## Cascading selection
+
+`Cascader` supports controlled `value`/`onValueChange` and uncontrolled `defaultValue` leaf
+selection across nested `options`, with `disabled` propagation on branches, full keyboard column
+navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`ArrowRight`/`ArrowLeft`/`Escape`), form submission
+via a hidden input when `name` is set, and native form `reset` handling. Selecting a leaf closes
+the popover, emits a bubbling `ui:cascader-change` event with `{ value }` in its detail, and calls
+`onValueChange`. Focus returns to the trigger when it was in the panel or fell back to the page
+or enclosing dialog. A control that your application explicitly focused keeps focus.
+
+## Guided tours
+
+`Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
+`defaultOpen`/`defaultStep`. The open state sets the root `hidden` attribute, so `Tour` doesn't
+accept a `hidden` prop. Set `label` for the dialog `aria-label` (default `"Guided tour"`) and
+`prevLabel` to render a Back control on steps after the first. When `id` is provided, matching
+`[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
+`[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
+mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
+the tour closes, focus returns to the element that had focus before opening if it is still connected.
+
+## Interactive toggles
+
+`Toggle` activates on click in React without requiring the Astro runtime. Pressed state follows
+`pressed` over inherited `aria-pressed` over uncontrolled `defaultPressed`; passing `pressed` or
+`aria-pressed` keeps pressed state externally owned and calls `onPressedChange` with the requested
+boolean state without self-mutating `aria-pressed`. Setting `controlled` or a direct
+`data-ui-controlled` attribute also prevents internal state mutation while still emitting
+`ui:toggle-intent` and invoking `onPressedChange`. On click, consumer `onClick` runs first; if
+`event.defaultPrevented` is set, or the button is disabled (`disabled`, an enclosing
+`<fieldset disabled>`, or `aria-disabled="true"`), toggle activation (`ui:toggle-intent`,
+`onPressedChange`, and pressed state updates) is blocked. Otherwise `Toggle` dispatches a bubbling,
+cancelable `ui:toggle-intent` event with `{ pressed }` in its detail, and calling
+`event.preventDefault()` on that intent cancels `onPressedChange` and state updates.
+
+`ToggleGroup` manages roving keyboard focus across its owned toggles, buttons, links, and
+`[role="button"]` / `[role="menuitem"]` controls with Arrow, `Home`, and `End` keys (including RTL
+direction reversal), skipping native disabled, hidden, and inert controls while keeping
+`aria-disabled="true"` controls focusable. Arrow navigation moves focus only without altering
+`aria-pressed` or emitting toggle activation events; individual `Toggle` controls retain independent
+click, keyboard activation, cancellation, and controlled state. Nested roving groups and foreign
+`[data-ui-owner]` subtrees remain isolated, and `ToggleGroup` forwards React 19 `ref` handles.
+
+`Toolbar` and `Menubar` share the same focus-only roving keyboard contract with Arrow, `Home`, and
+`End` navigation (including RTL horizontal reversal), skipping native disabled, hidden, and inert
+items while keeping `aria-disabled="true"` controls focusable. Navigation moves focus only without
+changing pressed or expanded state or emitting click or change events; nested roving groups (such as
+a `ToggleGroup` inside a `Toolbar`) and foreign `[data-ui-owner]` subtrees stay isolated, and both
+components forward React 19 `ref` handles to their root elements.
+
+## Dashboard composition
+
+`SectionHeader size="sm"` fits headings inside cards; `size="md"` keeps the default section
+scale. Choose `headingLevel` for the document outline independently of visual size.
+
+Set `numeric: true` on a `DataTable` column to end-align its header and cells and use tabular
+figures without enabling sorting. When omitted, numeric presentation follows `sort: 'number'`;
+`numeric: false` explicitly opts out without changing the comparison or sort controls.
+
+The native child contract of `Table` also supports `data-numeric="true"` on matching `th` and
+`td` elements. Use semantic table children, keep `scope="col"` on column headers, and apply the
+marker to each numeric cell. Alignment follows the writing direction, including RTL. The compact
+records layout retains its start-aligned labels and values.
+
+```tsx
+<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<DataTable
+  columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
+  rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
+/>
+```

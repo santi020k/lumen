@@ -1,0 +1,377 @@
+---
+import '../../styles/blog.css'
+
+import {
+  AnimatedNumber,
+  Badge,
+  Eyebrow,
+  Icon,
+  RevealGroup,
+  ScrollReveal,
+  SplitText,
+  TextRoll,
+  Toggle,
+  ToggleGroup
+} from '@santi020k/lumen-astro'
+import { splitLumenText } from '@santi020k/lumen-core'
+
+import BlogFollow from '../../components/BlogFollow.astro'
+import BlogPostCard from '../../components/BlogPostCard.astro'
+import DocsActionLink from '../../components/DocsActionLink.astro'
+import { blogFeedHref, getBlogPostHref, getBlogTopicCounts, getVisibleBlogPosts } from '../../data/blog'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const posts = getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV })
+const [latest] = posts
+const topics = getBlogTopicCounts(posts)
+const filterTopics = topics.slice(0, 7)
+// The title rises a character at a time; the accent continues the same stagger.
+const titleLead = 'Notes on interfaces that'
+const titleAccent = 'hold up.'
+const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
+---
+
+<BaseLayout
+  description="Notes on UI design, accessibility, design tokens, and building components for web and native apps, from the team behind Lumen UI."
+  title="Blog: UI Design, Components & Accessibility - Lumen UI"
+>
+  <main class="blog-page blog-home">
+    <header class="blog-hero blog-shell">
+      <div class="blog-hero__copy">
+        <ScrollReveal animation="fade" duration="entrance">
+          <Badge variant="outline">Lumen blog</Badge>
+        </ScrollReveal>
+        <h1 class="blog-hero__title">
+          <SplitText by="char" stagger={18} text={titleLead} trigger="load" />{' '}
+          <em><SplitText by="char" offset={titleLeadCount} stagger={18} text={titleAccent} trigger="load" /></em>
+        </h1>
+        <ScrollReveal animation="slide-up" class="blog-hero__rest" delay={260} distance="sm" duration="entrance">
+          <p class="blog-hero__lede">
+            Design decisions, accessibility contracts, and component architecture from the work on
+            Lumen, for people who build product interfaces on the web and on native platforms.
+          </p>
+          <div class="blog-hero__actions">
+            {latest && (
+              <DocsActionLink class="blog-hero__action" href={getBlogPostHref(latest)}>
+                <TextRoll text="Read the latest" />
+                <Icon decorative name="arrow-right" size="sm" />
+              </DocsActionLink>
+            )}
+            <DocsActionLink class="blog-hero__action" href={blogFeedHref} variant="outline">
+              <Icon decorative name="rss" size="sm" />
+              <TextRoll text="Follow via RSS" />
+            </DocsActionLink>
+          </div>
+          <dl aria-label="Blog overview" class="blog-hero__stats">
+            <div>
+              <dt>Posts</dt>
+              <dd><AnimatedNumber grouping={false} value={posts.length} variant="odometer" /></dd>
+            </div>
+            <div>
+              <dt>Topics</dt>
+              <dd><AnimatedNumber grouping={false} value={topics.length} variant="odometer" /></dd>
+            </div>
+            <div>
+              <dt>Cadence</dt>
+              <dd>Monthly</dd>
+            </div>
+          </dl>
+        </ScrollReveal>
+      </div>
+
+      {latest && (
+        <ScrollReveal animation="curtain" class="blog-hero__feature" delay={160} duration="scene">
+          <BlogPostCard
+            eager
+            featured
+            post={latest}
+            sizes="(min-width: 64rem) 30rem, (min-width: 40rem) 80vw, 100vw"
+          />
+        </ScrollReveal>
+      )}
+    </header>
+
+    <section aria-labelledby="blog-archive-title" class="blog-archive blog-shell" id="archive">
+      <div class="blog-section-heading">
+        <Eyebrow>Browse the archive</Eyebrow>
+        <SplitText as="h2" by="char" id="blog-archive-title" maxDelay={420} text="Every post, newest first" trigger="visible" />
+        <p class="blog-section-heading__note">Design, accessibility, tokens, and components. Pick a topic to narrow the list.</p>
+      </div>
+
+      <!-- The filter needs the script below, so it stays hidden until the script binds and every post shows without it. -->
+      <div class="blog-filter" data-blog-filter hidden>
+        <ToggleGroup aria-label="Filter posts by topic" class="blog-filter__group">
+          <Toggle controlled data-topic="" pressed>
+            All posts{' '}
+            <span aria-hidden="true" class="blog-filter__count">{posts.length}</span>
+          </Toggle>
+          {filterTopics.map(({ count, topic }) => (
+            <Toggle controlled data-topic={topic} pressed={false}>
+              {topic}
+              <span aria-hidden="true" class="blog-filter__count">{count}</span>
+            </Toggle>
+          ))}
+        </ToggleGroup>
+        <p aria-live="polite" class="blog-filter__status" data-blog-filter-status role="status">
+          Showing all {posts.length} posts
+        </p>
+      </div>
+
+      <RevealGroup animation="slide-up" as="ol" class="blog-grid blog-archive__grid" stagger={70}>
+        {posts.map(post => (
+          <li data-topics={post.tags.join('|')}>
+            <BlogPostCard post={post} />
+          </li>
+        ))}
+      </RevealGroup>
+    </section>
+
+    <BlogFollow copyFeed secondaryHref="/guides" secondaryLabel="Browse the guides" />
+  </main>
+</BaseLayout>
+
+<script>
+  // Single-select topic filter over the archive. Toggles are controlled, so this script owns their
+  // pressed state; posts only hide while it runs, and every post shows without it.
+  const bindFilter = (): void => {
+    const filter = document.querySelector<HTMLElement>('[data-blog-filter]')
+    const status = document.querySelector<HTMLElement>('[data-blog-filter-status]')
+    const entries = [...document.querySelectorAll<HTMLElement>('.blog-archive__grid > li[data-topics]')]
+
+    if (!filter || !status || filter.dataset.bound === 'true') return
+
+    filter.dataset.bound = 'true'
+    filter.hidden = false
+
+    const apply = (topic: string): void => {
+      let shown = 0
+
+      for (const entry of entries) {
+        const matches = !topic || (entry.dataset.topics ?? '').split('|').includes(topic)
+
+        entry.hidden = !matches
+        entry.removeAttribute('data-blog-filter-enter')
+
+        if (!matches) continue
+
+        entry.style.setProperty('--blog-filter-index', String(shown))
+        shown += 1
+      }
+
+      // Replay the entrance on the posts that stay, after the attribute removal above has applied.
+      requestAnimationFrame(() => {
+        for (const entry of entries) if (!entry.hidden) entry.setAttribute('data-blog-filter-enter', '')
+      })
+
+      for (const toggle of filter.querySelectorAll<HTMLButtonElement>('[data-topic]'))
+        toggle.setAttribute('aria-pressed', String((toggle.dataset.topic ?? '') === topic))
+
+      status.textContent = topic
+        ? `Showing ${shown} ${shown === 1 ? 'post' : 'posts'} about ${topic}`
+        : `Showing all ${shown} posts`
+    }
+
+    filter.addEventListener('ui:toggle-intent', event => {
+      const toggle = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-topic]') : null
+
+      if (toggle) apply(toggle.dataset.topic ?? '')
+    })
+  }
+
+  document.addEventListener('astro:page-load', bindFilter)
+</script>
+
+<style>
+  .blog-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: center;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    overflow: hidden;
+    border: 1px solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(circle at 88% 8%, hsl(var(--brand) / 0.18), transparent 34%),
+      radial-gradient(circle at 6% 100%, hsl(var(--accent) / 0.1), transparent 30%),
+      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
+  }
+
+  .blog-hero__title {
+    max-width: 13ch;
+    margin-top: 1.1rem;
+    color: hsl(var(--ink));
+    font-size: clamp(2.6rem, 6.4vw, 5.25rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  /* The accent words carry the brand-to-accent gradient and a hand-drawn underline. */
+  .blog-hero__title em {
+    position: relative;
+    display: inline-block;
+    color: hsl(var(--brand));
+    font-style: normal;
+  }
+
+  @supports (background-clip: text) {
+    .blog-hero__title em :global(.ui-split-text__item) {
+      background: linear-gradient(110deg, hsl(var(--brand)), hsl(var(--accent)));
+      background-attachment: fixed;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  .blog-hero__title em::after {
+    position: absolute;
+    right: -0.04em;
+    bottom: -0.06em;
+    left: -0.04em;
+    height: 0.08em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent)));
+    content: "";
+    transform: rotate(-1.5deg) scaleX(0);
+    transform-origin: left;
+    animation: blog-underline var(--ui-duration-scene, 900ms) var(--ui-ease) 700ms forwards;
+  }
+
+  @keyframes blog-underline {
+    to {
+      transform: rotate(-1.5deg) scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-hero__title em::after {
+      transform: rotate(-1.5deg);
+      animation: none;
+    }
+  }
+
+  .blog-hero__lede {
+    max-width: 38rem;
+    margin-top: 1.4rem;
+    color: hsl(var(--ink-soft));
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.7;
+  }
+
+  .blog-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .blog-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 2.5rem;
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid hsl(var(--line));
+  }
+
+  .blog-hero__stats dt {
+    color: hsl(var(--ink-muted));
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .blog-hero__stats dd {
+    margin: 0.3rem 0 0;
+    color: hsl(var(--ink));
+    font-size: 1.6rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .blog-archive {
+    margin-top: clamp(4.5rem, 9vw, 7rem);
+    scroll-margin-top: 6rem;
+  }
+
+  .blog-filter {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .blog-filter :global(.blog-filter__group) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .blog-filter :global(.blog-filter__group [data-topic]) {
+    flex: none;
+    gap: 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .blog-filter__count {
+    display: inline-grid;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding-inline: 0.35rem;
+    place-items: center;
+    border-radius: 999px;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .blog-filter :global([aria-pressed="true"]) .blog-filter__count {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+  }
+
+  .blog-filter__status {
+    color: hsl(var(--ink-muted));
+    font-size: 0.85rem;
+  }
+
+  .blog-home :global(.blog-archive__grid) {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .blog-hero {
+      grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 0.85fr);
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .blog-filter :global(.blog-filter__group) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: none;
+    }
+
+    .blog-hero__stats {
+      gap: 1.5rem;
+    }
+  }
+
+  /* When the two hero actions can't share a row, stack them at one full width. */
+  @media (max-width: 30rem) {
+    .blog-hero__actions > :global(*) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

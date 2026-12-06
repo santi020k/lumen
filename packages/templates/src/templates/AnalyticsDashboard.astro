@@ -3,19 +3,21 @@ import {
   BarChart,
   Button,
   Card,
+  DatePicker,
   DateRangePicker,
   Field,
-  Icon,
-  Input,
+  FilterBar,
   Label,
   LineChart,
-  NativeSelect
+  SectionHeader,
+  Select
 } from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
 import TemplateHeader from '../components/TemplateHeader.astro'
 import TemplateShell from '../components/TemplateShell.astro'
+import type { TemplateMetric, TemplateStatusRow } from '../components/types'
 
 const navigation = [
   { href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
@@ -25,11 +27,45 @@ const navigation = [
 ] as const
 
 const metrics = [
-  { change: '+12.4%', direction: 'up', label: 'Monthly revenue', points: [31, 33, 32, 38, 41, 46, 52], value: '$184,320' },
-  { change: '+8.2%', direction: 'up', label: 'Active accounts', points: [40, 42, 45, 44, 49, 53, 57], value: '12,480' },
-  { change: '-1.6%', direction: 'up', label: 'Customer churn', points: [26, 25, 24, 22, 23, 20, 18], value: '2.8%' },
-  { change: '+3.1%', direction: 'up', label: 'Net retention', points: [44, 45, 43, 47, 49, 50, 54], value: '116%' }
-] as const
+  {
+    change: '12.4%',
+    comparison: 'vs. May',
+    label: 'Monthly revenue',
+    points: [31, 33, 32, 38, 41, 46, 52],
+    tone: 'success',
+    trend: 'up',
+    value: '$184,320'
+  },
+  {
+    change: '8.2%',
+    comparison: 'vs. May',
+    label: 'Active accounts',
+    points: [40, 42, 45, 44, 49, 53, 57],
+    tone: 'success',
+    trend: 'up',
+    value: '12,480'
+  },
+  {
+    change: '1.6 pts',
+    comparison: 'lower churn',
+    label: 'Customer churn',
+    points: [26, 25, 24, 22, 23, 20, 18],
+    tone: 'success',
+    trend: 'down',
+    value: '2.8%'
+  },
+  {
+    change: '3.1 pts',
+    comparison: 'vs. May',
+    label: 'Net retention',
+    points: [44, 45, 43, 47, 49, 50, 54],
+    tone: 'success',
+    trend: 'up',
+    value: '116%'
+  }
+] as const satisfies readonly TemplateMetric[]
+
+const formatRevenue = (value: number): string => `$${value}K`
 
 const revenueSeries = [
   {
@@ -56,41 +92,78 @@ const revenueSeries = [
     ],
     id: 'target',
     label: 'Target',
-    tone: 'accent'
+    tone: 'neutral'
   }
+] as const
+
+// Compact axis labels stay readable at every card width; the data table keeps exact counts.
+const compactCount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, notation: 'compact' })
+const exactCount = new Intl.NumberFormat('en-US')
+const formatCount = (value: number): string => compactCount.format(value)
+
+const channels = [
+  { converted: 810, name: 'Organic', visitors: 4820 },
+  { converted: 620, name: 'Referral', visitors: 3180 },
+  { converted: 540, name: 'Paid', visitors: 2640 },
+  { converted: 320, name: 'Social', visitors: 1840 }
 ] as const
 
 const channelSeries = [
   {
-    data: [
-      { x: 'Organic', y: 4820 },
-      { x: 'Referral', y: 3180 },
-      { x: 'Paid', y: 2640 },
-      { x: 'Social', y: 1840 }
-    ],
+    data: channels.map(channel => ({
+      label: exactCount.format(channel.visitors),
+      x: channel.name,
+      y: channel.visitors
+    })),
     id: 'visitors',
     label: 'Visitors',
     tone: 'brand'
   },
   {
-    data: [
-      { x: 'Organic', y: 810 },
-      { x: 'Referral', y: 620 },
-      { x: 'Paid', y: 540 },
-      { x: 'Social', y: 320 }
-    ],
+    data: channels.map(channel => ({
+      label: exactCount.format(channel.converted),
+      x: channel.name,
+      y: channel.converted
+    })),
     id: 'converted',
     label: 'Converted',
     tone: 'success'
   }
 ] as const
 
+const compareOptions = [
+  { label: 'Compare to previous period', value: 'previous-period' },
+  { label: 'Compare to previous year', value: 'previous-year' },
+  { label: 'No comparison', value: 'none' }
+]
+
+const segmentOptions = [
+  { label: 'All segments', value: 'all' },
+  { label: 'Enterprise', value: 'enterprise' },
+  { label: 'Growth', value: 'growth' },
+  { label: 'Scale', value: 'scale' }
+]
+
 const rows = [
-  { detail: 'Enterprise', id: 'AC-2048', label: 'Northstar Labs', owner: 'Amina Bello', status: 'Active', value: '$18,400' },
+  {
+    detail: 'Enterprise',
+    id: 'AC-2048',
+    label: 'Northstar Labs',
+    owner: 'Amina Bello',
+    status: 'Healthy',
+    value: '$18,400'
+  },
   { detail: 'Growth', id: 'AC-1982', label: 'Common Ground', owner: 'Jon Bell', status: 'Trial', value: '$8,250' },
-  { detail: 'Enterprise', id: 'AC-1894', label: 'Arc & Field', owner: 'Maya Chen', status: 'At risk', value: '$14,780' },
-  { detail: 'Scale', id: 'AC-1771', label: 'Beacon Works', owner: 'Nora Singh', status: 'Active', value: '$11,960' }
-] as const
+  {
+    detail: 'Enterprise',
+    id: 'AC-1894',
+    label: 'Arc & Field',
+    owner: 'Maya Chen',
+    status: 'At risk',
+    value: '$14,780'
+  },
+  { detail: 'Scale', id: 'AC-1771', label: 'Beacon Works', owner: 'Nora Singh', status: 'Healthy', value: '$11,960' }
+] as const satisfies readonly TemplateStatusRow[]
 ---
 
 <TemplateShell activeItem="Overview" {navigation} product="Pulse" workspace="Growth workspace">
@@ -102,53 +175,61 @@ const rows = [
     title="Growth overview"
   />
 
-  <div class="template-toolbar" id="reports" aria-label="Dashboard filters">
+  <FilterBar class="template-filters" id="reports" label="Report filters" resultLabel="12,480 accounts in range">
     <DateRangePicker aria-label="Reporting period">
-      <Field>
-        <Label for="analytics-start-date">Start</Label>
-        <Input id="analytics-start-date" type="date" value="2026-06-01" />
-      </Field>
-      <span aria-hidden="true">–</span>
-      <Field>
-        <Label for="analytics-end-date">End</Label>
-        <Input id="analytics-end-date" type="date" value="2026-06-30" />
-      </Field>
+      <DatePicker aria-label="Start date" id="analytics-start-date" value="2026-06-01" />
+      <DatePicker aria-label="End date" id="analytics-end-date" value="2026-06-30" />
     </DateRangePicker>
-    <NativeSelect aria-label="Compare reporting period">
-      <option>Previous period</option>
-      <option>Previous year</option>
-      <option>No comparison</option>
-    </NativeSelect>
-    <Button variant="outline">
-      <Icon name="sliders-horizontal" size="sm" />
-      Filters
-    </Button>
-  </div>
+    <Field>
+      <Label class="ui-sr-only" for="analytics-compare">Comparison period</Label>
+      <Select id="analytics-compare" name="compare" options={compareOptions} value="previous-period" />
+    </Field>
+    <Field>
+      <Label class="ui-sr-only" for="analytics-segment">Account segment</Label>
+      <Select id="analytics-segment" name="segment" options={segmentOptions} value="all" />
+    </Field>
+  </FilterBar>
 
   <MetricGrid {metrics} />
 
-  <section class="template-chart-grid" id="acquisition" aria-label="Growth charts">
-    <LineChart
-      area
-      description="Monthly recurring revenue compared with the operating target."
-      heading="Revenue trajectory"
-      series={revenueSeries}
-    />
-    <BarChart
-      description="Visitor and converted account volume by acquisition source."
-      heading="Channel performance"
-      series={channelSeries}
-    />
+  <section class="template-chart-grid template-chart-grid--even" id="acquisition" aria-labelledby="acquisition-title">
+    <h2 class="ui-sr-only" id="acquisition-title">Growth charts</h2>
+    <Card>
+      <LineChart
+        area
+        description="Monthly recurring revenue compared with the operating target."
+        formatValue={formatRevenue}
+        heading="Revenue trajectory"
+        height={240}
+        presentation="bare"
+        series={revenueSeries}
+        width={480}
+      />
+    </Card>
+    <Card>
+      <BarChart
+        description="Visitors and converted accounts by acquisition source."
+        formatValue={formatCount}
+        heading="Channel performance"
+        height={240}
+        presentation="bare"
+        series={channelSeries}
+        width={480}
+      />
+    </Card>
   </section>
 
-  <Card as="section" class="template-section" id="audience">
-    <div class="template-section__header">
-      <div>
-        <h2>Accounts to watch</h2>
-        <p>Expansion opportunities and accounts showing a change in health.</p>
-      </div>
-      <Button variant="ghost">View all accounts</Button>
-    </div>
-    <StatusTable caption="Accounts requiring review" {rows} />
+  <Card as="section" class="template-section template-section--table" id="audience">
+    <SectionHeader
+      description="Expansion opportunities and accounts showing a change in health."
+      title="Accounts to watch"
+    >
+      <Button slot="actions" variant="ghost">View all accounts</Button>
+    </SectionHeader>
+    <StatusTable
+      caption="Accounts to watch"
+      columns={{ owner: 'Owner', primary: 'Account', status: 'Health', value: 'Annual value' }}
+      {rows}
+    />
   </Card>
 </TemplateShell>

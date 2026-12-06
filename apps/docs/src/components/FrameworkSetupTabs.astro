@@ -4,6 +4,7 @@ import { Tabs } from '@santi020k/lumen-astro'
 import type { FrameworkSetup } from '../data/docs'
 
 import CodeBlock from './CodeBlock.astro'
+import InstallCommandList from './InstallCommandList.astro'
 
 interface Props {
   setups: FrameworkSetup[]
@@ -32,22 +33,7 @@ const { setups } = Astro.props
       id={`setup-panel-${setup.id}`}
       role="tabpanel"
     >
-      <div class="
-        grid gap-3
-        md:grid-cols-3
-      "
-      >
-        {setup.installCommands.map(install => (
-          <div class="space-y-2">
-            <p class="
-              text-xs font-black tracking-[0.14em] text-ink-muted uppercase
-            "
-            >{install.label}
-            </p>
-            <CodeBlock code={install.command} codeLabel={`${setup.label} ${install.label} installation command`} lang="bash" />
-          </div>
-        ))}
-      </div>
+      <InstallCommandList commands={setup.installCommands} subject={setup.label} />
       <p class="text-sm/7 text-ink-soft">{setup.note}</p>
       <CodeBlock code={setup.usage} codeLabel={`${setup.label} component usage example`} lang={setup.lang} />
     </section>

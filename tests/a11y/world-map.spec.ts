@@ -6,14 +6,17 @@ test('RTL map zoom preserves viewport and pointer anchors and fits highlighted g
   await page.goto('/docs/components/world-map')
   const map = page.locator('[data-ui-world-map]').first()
   const viewport = map.locator('[data-ui-world-map-viewport]')
-  await map.evaluate(element => { element.setAttribute('dir', 'rtl') })
+  await map.evaluate(element => {
+    element.setAttribute('dir', 'rtl')
+  })
   await map.getByRole('button', { name: 'Zoom in', exact: true }).click()
-  const read = () => viewport.evaluate(element => ({
-    raw: element.scrollLeft,
-    left: element.scrollWidth - element.clientWidth + element.scrollLeft,
-    width: element.clientWidth,
-    zoom: Number(getComputedStyle(element).getPropertyValue('--ui-world-map-zoom'))
-  }))
+  const read = () =>
+    viewport.evaluate(element => ({
+      raw: element.scrollLeft,
+      left: element.scrollWidth - element.clientWidth + element.scrollLeft,
+      width: element.clientWidth,
+      zoom: Number(getComputedStyle(element).getPropertyValue('--ui-world-map-zoom'))
+    }))
   const center = await read()
   expect(center.raw).toBeLessThan(0)
   expect(Math.abs(center.left - center.width / 4)).toBeLessThan(2)
@@ -24,12 +27,18 @@ test('RTL map zoom preserves viewport and pointer anchors and fits highlighted g
   await page.mouse.move(bounds.x + x, bounds.y + bounds.height / 3)
   const before = await read()
   await page.keyboard.down('Control')
-  try { await page.mouse.wheel(0, -100) } finally { await page.keyboard.up('Control') }
+  try {
+    await page.mouse.wheel(0, -100)
+  } finally {
+    await page.keyboard.up('Control')
+  }
   await expect.poll(async () => (await read()).zoom).toBeGreaterThan(before.zoom)
   const after = await read()
-  expect(Math.abs(after.left - ((before.left + x) * after.zoom / before.zoom - x))).toBeLessThan(2)
+  expect(Math.abs(after.left - (((before.left + x) * after.zoom) / before.zoom - x))).toBeLessThan(2)
   await map.locator('.ui-world-map__country--highlighted').evaluateAll(paths => {
-    for (const path of paths) if (path.getAttribute('data-ui-world-map-country') !== 'CO') path.classList.remove('ui-world-map__country--highlighted')
+    for (const path of paths)
+      if (path.getAttribute('data-ui-world-map-country') !== 'CO')
+        path.classList.remove('ui-world-map__country--highlighted')
   })
   await map.getByRole('button', { name: 'Fit highlighted countries', exact: true }).click()
   const country = await map.locator('[data-ui-world-map-country="CO"]').boundingBox()
@@ -38,7 +47,9 @@ test('RTL map zoom preserves viewport and pointer anchors and fits highlighted g
   expect(Math.abs(country.x + country.width / 2 - fitted.x - fitted.width / 2)).toBeLessThan(2)
 })
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 for (const width of [360, 1440]) {
   for (const theme of ['light', 'dark']) {
@@ -48,7 +59,9 @@ for (const width of [360, 1440]) {
       page.on('pageerror', error => errors.push(error.message))
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/docs/components/world-map')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const map = page.locator('[data-ui-world-map]').first()
       const chooser = map.getByRole('combobox', { name: 'Choose a country' })
 
@@ -85,8 +98,11 @@ test('hover labels work through country geometry and clicks emit the country eve
       if (event instanceof CustomEvent) element.setAttribute('data-last-selection', JSON.stringify(event.detail))
     })
   })
-  await map.locator('svg').scrollIntoViewIfNeeded()
-  const plot = await map.locator('svg').boundingBox()
+  // The zoom controls carry icon SVGs too; measure the map plot itself.
+  const plotSvg = map.locator('svg.ui-world-map__plot')
+
+  await plotSvg.scrollIntoViewIfNeeded()
+  const plot = await plotSvg.boundingBox()
 
   if (!plot) throw new Error('Expected map bounds')
 
@@ -97,7 +113,10 @@ test('hover labels work through country geometry and clicks emit the country eve
   await page.mouse.move(x, y)
   await expect(map.locator('.ui-world-map__inspection')).toHaveText('Colombia')
   await page.mouse.click(x, y)
-  await expect(map).toHaveAttribute('data-last-selection', JSON.stringify({ countryId: 'CO', highlighted: true, label: 'Colombia' }))
+  await expect(map).toHaveAttribute(
+    'data-last-selection',
+    JSON.stringify({ countryId: 'CO', highlighted: true, label: 'Colombia' })
+  )
 })
 
 test('reduced motion disables country and marker animations', async ({ page }) => {
@@ -152,12 +171,11 @@ test('multiple map instances isolate patterns, localized labels and selections',
   await expect(path).toHaveCSS('fill', accent)
 })
 
-
 test('zoom preserves the viewport center, respects limits and resets without affecting selection', async ({ page }) => {
   await page.goto('/docs/components/world-map')
   const map = page.locator('[data-ui-world-map]').first()
   const viewport = map.locator('[data-ui-world-map-viewport]')
-  const plot = map.locator('svg')
+  const plot = map.locator('svg.ui-world-map__plot')
   const zoomIn = map.getByRole('button', { name: 'Zoom in', exact: true })
   const zoomOut = map.getByRole('button', { name: 'Zoom out', exact: true })
   const reset = map.getByRole('button', { name: 'Reset zoom', exact: true })
@@ -206,14 +224,23 @@ for (const index of [0, 1]) {
     const viewport = map.locator('[data-ui-world-map-viewport]')
     await map.getByRole('combobox').selectOption('IR')
     for (let step = 0; step < 6; step++) await map.getByRole('button', { name: 'Zoom in', exact: true }).click()
-    await viewport.evaluate(element => { element.scrollLeft = 2150; element.scrollTop = 300 })
+    // Leave room to drag in both directions whatever width the docs layout gives the map.
+    await viewport.evaluate(element => {
+      element.scrollLeft = Math.min(2150, element.scrollWidth - element.clientWidth - 200)
+      element.scrollTop = 300
+    })
     await map.screenshot({ path: `/tmp/lumen-map-pan-after-${index}.png` })
     const outline = map.locator('.ui-world-map__selection')
     const country = map.locator('.ui-world-map__country--selected')
-    await expect(outline).toHaveAttribute('d', await country.getAttribute('d') ?? '')
+    await expect(outline).toHaveAttribute('d', (await country.getAttribute('d')) ?? '')
     const styles = await outline.evaluate(element => {
       const style = getComputedStyle(element)
-      return { join: style.strokeLinejoin, fill: style.fill, effect: style.vectorEffect, last: element === element.parentElement?.lastElementChild }
+      return {
+        join: style.strokeLinejoin,
+        fill: style.fill,
+        effect: style.vectorEffect,
+        last: element === element.parentElement?.lastElementChild
+      }
     })
     expect(styles).toEqual({ join: 'round', fill: 'none', effect: 'non-scaling-stroke', last: true })
     const bounds = await viewport.boundingBox()
@@ -251,7 +278,11 @@ test('modified wheel keeps the cursor anchor while ordinary scrolling remains na
   await page.mouse.wheel(0, -100)
   await page.keyboard.up('Control')
   await expect(map.locator('output')).not.toHaveText('200%')
-  const after = await viewport.evaluate(element => ({ left: element.scrollLeft, top: element.scrollTop, zoom: Number(element.style.getPropertyValue('--ui-world-map-zoom')) }))
+  const after = await viewport.evaluate(element => ({
+    left: element.scrollLeft,
+    top: element.scrollTop,
+    zoom: Number(element.style.getPropertyValue('--ui-world-map-zoom'))
+  }))
   expect((after.left + x) / after.zoom).toBeCloseTo((before.left + x) / 2, 0)
   expect((after.top + y) / after.zoom).toBeCloseTo((before.top + y) / 2, 0)
 })
@@ -267,7 +298,10 @@ test('regional guide fits its highlights on load, can reset and fit again', asyn
   await expect(map.locator('.ui-world-map__country--highlighted')).toHaveCount(5)
   await expect(page.getByRole('tab', { name: 'React', exact: true }).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Fit a regional view.', exact: true })).toBeVisible()
-  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', await page.locator('body').evaluate(element => element.clientWidth))
+  await expect(page.locator('body')).toHaveJSProperty(
+    'scrollWidth',
+    await page.locator('body').evaluate(element => element.clientWidth)
+  )
   await page.addScriptTag({ path: axePath })
   const results: unknown = await page.evaluate('axe.run("main")')
   expect(results).toMatchObject({ violations: [] })
@@ -276,19 +310,31 @@ test('regional guide fits its highlights on load, can reset and fit again', asyn
 
 test('package directory exposes all public npm packages with grouped usage links', async ({ page }) => {
   await page.goto('/docs/packages')
-  for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: / on npm$/ })).toHaveCount(10)
-  await page.getByRole('link', { name: 'Destination examples', exact: true }).click()
-  await expect(page).toHaveURL(/\/docs\/web\/world-map\/destinations/)
+  for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations'])
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(10)
+  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(10)
+  await page.getByRole('link', { name: 'Setup guide for Lumen Astro', exact: true }).click()
+  await expect(page).toHaveURL(/\/docs\/frameworks\/astro$/u)
 })
 
+// The package directory dropped its WorldMap usage cards in Lumen 6; the WorldMap guide now lists them.
+test('the WorldMap guide links to its destination examples', async ({ page }) => {
+  await page.goto('/docs/web/world-map')
+  await page
+    .getByRole('region', { name: 'Choose a usage.', exact: true })
+    .getByRole('link', { name: 'Destination examples', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/docs\/web\/world-map\/destinations$/u)
+})
 
 test('adopted maps keep zoom and use current-realm selection through interaction mode changes', async ({ page }) => {
   await page.goto('/docs/components/world-map')
   const map = page.locator('[data-ui-world-map]').first()
   await map.getByRole('button', { name: 'Zoom in', exact: true }).click()
   const result = await map.evaluate(async element => {
-    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
     const frame = document.createElement('iframe')
     document.body.append(frame)
     const destination = frame.contentDocument
@@ -301,15 +347,21 @@ test('adopted maps keep zoom and use current-realm selection through interaction
     const waitForDisabled = async (disabled: boolean): Promise<void> => {
       for (let attempt = 0; attempt < 100; attempt += 1) {
         if (select.disabled === disabled) return
-        await new Promise<void>(resolve => { setTimeout(resolve, 20) })
+        await new Promise<void>(resolve => {
+          setTimeout(resolve, 20)
+        })
       }
       throw new Error('Map controller did not apply the current interaction mode')
     }
     const ownedEvents: boolean[] = []
-    element.addEventListener('ui:world-map-select', event => { ownedEvents.push(event instanceof view.CustomEvent) })
+    element.addEventListener('ui:world-map-select', event => {
+      ownedEvents.push(event instanceof view.CustomEvent)
+    })
     await init(destination)
     await init(destination)
-    await new Promise<void>(resolve => { setTimeout(resolve, 0) })
+    await new Promise<void>(resolve => {
+      setTimeout(resolve, 0)
+    })
     select.value = 'JP'
     select.dispatchEvent(new view.Event('change', { bubbles: true }))
     path.dispatchEvent(new view.MouseEvent('click', { bubbles: true }))
@@ -325,7 +377,23 @@ test('adopted maps keep zoom and use current-realm selection through interaction
     await init(destination)
     await waitForDisabled(false)
     select.dispatchEvent(new view.Event('change', { bubbles: true }))
-    return { clicked, disabled, heldEvents, enabled: !select.disabled, selected: select.value, ownedEvents, zoom: viewport.style.getPropertyValue('--ui-world-map-zoom') }
+    return {
+      clicked,
+      disabled,
+      heldEvents,
+      enabled: !select.disabled,
+      selected: select.value,
+      ownedEvents,
+      zoom: viewport.style.getPropertyValue('--ui-world-map-zoom')
+    }
   })
-  expect(result).toEqual({ clicked: true, disabled: true, heldEvents: 2, enabled: true, selected: 'JP', ownedEvents: [true, true, true], zoom: '1.5' })
+  expect(result).toEqual({
+    clicked: true,
+    disabled: true,
+    heldEvents: 2,
+    enabled: true,
+    selected: 'JP',
+    ownedEvents: [true, true, true],
+    zoom: '1.5'
+  })
 })

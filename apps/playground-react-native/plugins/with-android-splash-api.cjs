@@ -21,29 +21,35 @@ const qualifySplashStyles = styles => {
       ...styles,
       resources: {
         ...styles.resources,
-        style: styles.resources.style?.map(group => group.$.name === splashName ?
-          { ...group, item: group.item.filter(item => item.$.name !== behaviorName) } :
-          group)
+        style: styles.resources.style?.map(group =>
+          group.$.name === splashName
+            ? { ...group, item: group.item.filter(item => item.$.name !== behaviorName) }
+            : group
+        )
       }
     }
   }
 }
 
 /** @type {import('expo/config-plugins').ConfigPlugin} */
-const withAndroidSplashApi = config => withFinalizedMod(config, ['android', async mod => {
-  const resources = join(mod.modRequest.platformProjectRoot, 'app/src/main/res')
-  const basePath = join(resources, 'values/styles.xml')
-  const qualifiedPath = join(resources, 'values-v33/lumen-splash-api.xml')
-  const styles = await AndroidConfig.Resources.readResourcesXMLAsync({ path: basePath })
-  const { base, api33 } = qualifySplashStyles(styles)
+const withAndroidSplashApi = config =>
+  withFinalizedMod(config, [
+    'android',
+    async mod => {
+      const resources = join(mod.modRequest.platformProjectRoot, 'app/src/main/res')
+      const basePath = join(resources, 'values/styles.xml')
+      const qualifiedPath = join(resources, 'values-v33/lumen-splash-api.xml')
+      const styles = await AndroidConfig.Resources.readResourcesXMLAsync({ path: basePath })
+      const { base, api33 } = qualifySplashStyles(styles)
 
-  if (api33) {
-    await XML.writeXMLAsync({ path: qualifiedPath, xml: api33 })
+      if (api33) {
+        await XML.writeXMLAsync({ path: qualifiedPath, xml: api33 })
 
-    await XML.writeXMLAsync({ path: basePath, xml: base })
-  }
+        await XML.writeXMLAsync({ path: basePath, xml: base })
+      }
 
-  return mod
-}])
+      return mod
+    }
+  ])
 
 module.exports = Object.assign(withAndroidSplashApi, { qualifySplashStyles })

@@ -1,18 +1,24 @@
 ---
 import {
   BarChart,
-  Button,
+  ButtonLink,
   Card,
   Icon,
   PieChart,
   Progress,
-  Stat
+  SectionHeader,
+  Stat,
+  StatDescription,
+  StatLabel,
+  StatTrend,
+  StatValue
 } from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
 import TemplateHeader from '../components/TemplateHeader.astro'
 import TemplateShell from '../components/TemplateShell.astro'
+import type { TemplateMetric, TemplateStatusRow } from '../components/types'
 
 const navigation = [
   { href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
@@ -23,26 +29,62 @@ const navigation = [
 ] as const
 
 const metrics = [
-  { change: '+18.6%', direction: 'up', label: 'Gross sales', points: [32, 36, 34, 41, 44, 49, 58], value: '$92,840' },
-  { change: '+7.4%', direction: 'up', label: 'Orders', points: [41, 43, 46, 45, 50, 53, 55], value: '1,284' },
-  { change: '+$6.20', direction: 'up', label: 'Average order', points: [64, 65, 63, 68, 69, 71, 72], value: '$72.31' },
-  { change: '-0.4%', direction: 'up', label: 'Return rate', points: [28, 27, 26, 25, 25, 24, 22], value: '2.1%' }
+  {
+    change: '7.4%',
+    label: 'Orders',
+    points: [41, 43, 46, 45, 50, 53, 55],
+    tone: 'success',
+    trend: 'up',
+    value: '1,284'
+  },
+  {
+    change: '$6.20',
+    label: 'Average order',
+    points: [64, 65, 63, 68, 69, 71, 72],
+    tone: 'success',
+    trend: 'up',
+    value: '$72.31'
+  },
+  {
+    change: '0.4 pts',
+    label: 'Return rate',
+    points: [28, 27, 26, 25, 25, 24, 22],
+    tone: 'success',
+    trend: 'down',
+    value: '2.1%'
+  }
+] as const satisfies readonly TemplateMetric[]
+
+// Compact axis labels keep the weekly chart readable; the data table keeps exact amounts.
+const compactCurrency = new Intl.NumberFormat('en-US', {
+  currency: 'USD',
+  maximumFractionDigits: 1,
+  // Currency formats default to two minimum fraction digits, which would print "$20.0K" and "$0.0".
+  minimumFractionDigits: 0,
+  notation: 'compact',
+  style: 'currency'
+})
+const exactCurrency = new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' })
+const formatSalesValue = (value: number): string => compactCurrency.format(value)
+
+const dailySales = [
+  { x: 'Mon', y: 11200 },
+  { x: 'Tue', y: 13800 },
+  { x: 'Wed', y: 12600 },
+  { x: 'Thu', y: 15400 },
+  { x: 'Fri', y: 16800 },
+  { x: 'Sat', y: 14100 },
+  { x: 'Sun', y: 8940 }
 ] as const
 
-const salesSeries = [{
-  data: [
-    { x: 'Mon', y: 11200 },
-    { x: 'Tue', y: 13800 },
-    { x: 'Wed', y: 12600 },
-    { x: 'Thu', y: 15400 },
-    { x: 'Fri', y: 16800 },
-    { x: 'Sat', y: 14100 },
-    { x: 'Sun', y: 8940 }
-  ],
-  id: 'sales',
-  label: 'Sales',
-  tone: 'brand'
-}] as const
+const salesSeries = [
+  {
+    data: dailySales.map(day => ({ ...day, label: exactCurrency.format(day.y) })),
+    id: 'sales',
+    label: 'Sales',
+    tone: 'brand'
+  }
+] as const
 
 const orderSources = {
   data: [
@@ -54,78 +96,97 @@ const orderSources = {
   label: 'Orders'
 } as const
 
+const inventorySignals = [
+  { detail: 'below safety stock', icon: 'triangle-exclamation-point', value: '3 products' },
+  { detail: 'arriving this week', icon: 'truck', value: '8 transfers' },
+  { detail: 'inventory accuracy', icon: 'circle-check', value: '94%' }
+] as const
+
 const rows = [
   { detail: '2 items', id: '#10482', label: 'Nora Singh', owner: 'Maya Chen', status: 'Completed', value: '$148.00' },
   { detail: '1 item', id: '#10481', label: 'Theo Martin', owner: 'Jon Bell', status: 'Pending', value: '$84.50' },
   { detail: '4 items', id: '#10480', label: 'Amina Bello', owner: 'Maya Chen', status: 'At risk', value: '$312.20' },
   { detail: '3 items', id: '#10479', label: 'Luca Reed', owner: 'Nora Singh', status: 'Completed', value: '$226.40' }
-] as const
+] as const satisfies readonly TemplateStatusRow[]
 ---
 
 <TemplateShell activeItem="Overview" {navigation} product="Mercury" workspace="Northstar Goods">
   <TemplateHeader
-    actionIcon="package-plus"
-    actionLabel="Add product"
+    actionHref="#orders"
+    actionIcon="arrow-down"
+    actionLabel="Review orders"
     description="Track store performance, fulfillment pressure, and inventory risk."
     eyebrow="Store overview"
-    title="Commerce command center"
+    title="Your store, in focus."
   />
 
-  <MetricGrid {metrics} />
-
-  <section class="template-chart-grid" id="products" aria-label="Commerce charts">
-    <BarChart
-      description="Daily gross sales for the current week."
-      heading="Sales this week"
-      series={salesSeries}
-    />
-    <PieChart
-      centerLabel="orders"
-      centerValue="1,284"
-      description="Order volume grouped by sales channel."
-      heading="Order sources"
-      series={orderSources}
-    />
-  </section>
-
-  <section class="template-commerce-grid" id="inventory">
-    <Card as="section" class="template-section">
-      <div class="template-section__header">
-        <div>
-          <h2>Fulfillment</h2>
-          <p>Today’s packing and shipping queue.</p>
-        </div>
-        <Button variant="ghost">Open queue</Button>
-      </div>
-      <div class="template-fulfillment">
-        <Stat label="Orders ready" value="42" />
-        <Progress aria-label="42 of 58 orders fulfilled" max={58} value={42} />
-        <span>16 orders remain before the 4:00 PM pickup.</span>
-      </div>
+  <section class="template-commerce-grid" id="products" aria-label="Sales overview">
+    <Card as="section" class="template-sales-focus" variant="muted" aria-labelledby="sales-focus-title">
+      <SectionHeader id="sales-focus-title" title="Gross sales this week" />
+      <Stat class="template-sales-focus__stat" variant="bare">
+        <StatValue>$92,840</StatValue>
+        <StatTrend tone="success">
+          <Icon label="Up" name="trending-up" size="sm" />
+          18.6%
+        </StatTrend>
+        <StatDescription>vs. last week</StatDescription>
+      </Stat>
+      <BarChart
+        description="Daily gross sales for the current week."
+        formatValue={formatSalesValue}
+        heading="Daily sales"
+        presentation="bare"
+        series={salesSeries}
+      />
+      <MetricGrid framed={false} label="Store summary" layout="summary" {metrics} />
     </Card>
-    <Card as="section" class="template-section">
-      <div class="template-section__header">
-        <div>
-          <h2>Inventory signals</h2>
-          <p>Items that need a purchasing decision.</p>
-        </div>
-      </div>
-      <ul class="template-signal-list">
-        <li><Icon name="triangle-alert" /><span><strong>3 products</strong> below safety stock</span></li>
-        <li><Icon name="timer" /><span><strong>8 transfers</strong> arriving this week</span></li>
-        <li><Icon name="circle-check" /><span><strong>94%</strong> inventory accuracy</span></li>
-      </ul>
-    </Card>
-  </section>
 
-  <Card as="section" class="template-section" id="orders">
-    <div class="template-section__header">
-      <div>
-        <h2>Recent orders</h2>
-        <p>Orders placed across every active channel.</p>
-      </div>
-      <Button variant="ghost">View all orders</Button>
+    <div class="template-commerce-grid__side">
+      <Card>
+        <PieChart
+          centerLabel="orders"
+          centerValue="1,284"
+          description="Order volume grouped by sales channel."
+          heading="Order sources"
+          presentation="bare"
+          series={orderSources}
+        />
+      </Card>
+      <Card as="section" class="template-section template-fulfillment" aria-label="Fulfillment">
+        <SectionHeader description="Today’s packing and shipping queue." title="Fulfillment">
+          <ButtonLink href="#orders" slot="actions" variant="ghost">Review queue</ButtonLink>
+        </SectionHeader>
+        <Stat variant="bare">
+          <StatLabel>Orders ready to ship</StatLabel>
+          <StatValue>42 of 58</StatValue>
+          <Progress aria-label="42 of 58 orders ready to ship" max={58} value={42} />
+          <StatDescription>16 orders remain before the 4:00 PM pickup.</StatDescription>
+        </Stat>
+      </Card>
     </div>
-    <StatusTable caption="Recent commerce orders" id="customers" {rows} />
-  </Card>
+  </section>
+
+  <section class="template-section template-section--open" id="inventory">
+    <SectionHeader description="Items that need a purchasing decision." title="Inventory signals" />
+    <ul class="template-signal-grid">
+      {inventorySignals.map(signal => (
+        <li>
+          <Card class="template-signal" density="compact" variant="muted">
+            <Icon name={signal.icon} decorative />
+            <span><strong>{signal.value}</strong> {signal.detail}</span>
+          </Card>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="template-section template-section--open" id="orders">
+    <SectionHeader count={rows.length} description="Orders placed across every active channel." title="Recent orders" />
+    <StatusTable
+      caption="Recent commerce orders"
+      columns={{ owner: 'Assignee', primary: 'Customer', status: 'Status', value: 'Order total' }}
+      id="customers"
+      {rows}
+    />
+  </section>
 </TemplateShell>

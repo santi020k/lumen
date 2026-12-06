@@ -1,9 +1,23 @@
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Field, Input, Label, Stack } from '@santi020k/lumen-react'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Field,
+  Input,
+  Label,
+  Stack
+} from '@santi020k/lumen-react'
 
 export const ContentFlowSettingsRecipe = () => (
   <Card as="section" aria-labelledby="notification-heading">
     <CardHeader>
-      <CardTitle as="h2" id="notification-heading">Notifications</CardTitle>
+      <CardTitle as="h2" id="notification-heading">
+        Notifications
+      </CardTitle>
       <CardDescription>Choose where your team receives updates.</CardDescription>
     </CardHeader>
     <CardContent>

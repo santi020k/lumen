@@ -1,5 +1,4 @@
-import type { RefObject } from 'react'
-import { useEffect } from 'react'
+import { type RefObject, useEffect } from 'react'
 
 export const useSelectFormReset = (
   rootRef: RefObject<HTMLElement | null>,

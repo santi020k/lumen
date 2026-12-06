@@ -26,6 +26,7 @@ export const AdvancedFieldsRecipe = () => (
     </DateRangePicker>
     <ColorPicker aria-label="Brand color" defaultValue="#2563eb" />
     <TagGroup aria-label="Selected filters">
+      {/* biome-ignore lint/a11y/useSemanticElements: an li is invalid inside TagGroup's div list host. */}
       <span data-ui-tag role="listitem">
         Active
         <button data-ui-tag-remove type="button">

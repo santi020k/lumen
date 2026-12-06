@@ -33,21 +33,30 @@ for component previews and setup instructions.
 A SwiftUI reference application for the shared and Apple-specific `LumenUI` components. Its four
 primary destinations are Home, Examples, Components, and Settings:
 
-- Home is a component-release workspace with factual catalog readiness, quick actions, featured
-  workflows, and category distribution.
+- Home opens with **Explore Lumen**, quick navigation, and an editable project preview on phones,
+  tablets, and Mac. Theme swatches, category shortcuts, and product examples follow the preview.
+  Creating a project confirms its name and notification preference locally; editing either clears
+  the confirmation, and the draft survives changes between narrow and wide layouts.
 - Examples provides interactive release, catalog-health, and contributor-profile patterns,
   including loading, empty, error, success, disabled, validation, and destructive states.
   The Motion pattern adds expandable content, simulated save feedback, and a native sheet. Demo
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
-- Components adds the shared six-category discovery structure to the searchable catalog while preserving the
-  deterministic launch filters used by screenshot automation.
-- Settings offers Normal, Studio, Glass, santi020k, Paper and Field with System, Light and Dark
+- Components opens a searchable directory grouped by category. Wide content panes show two
+  columns of component rows; narrow panes retain one. Select a row to try its
+  focused example, then return to the same search and category. Deterministic `--component` launches
+  continue to render examples directly for screenshot automation.
+  Choose **App UI** for the existing catalog or **Wearables** for eight searchable, watch-sized
+  previews. Each section retains its filters and demo state when switching sections. Wearable
+  previews use public app components and the shared theme; they do not emulate watchOS input or
+  accessibility. Launch with `--destination components --section wearables` to open them directly.
+- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k
+  with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover
   accessibility, runtime localization, app information and privacy resources.
 
-> **Local candidate:** This checkout uses the Lumen 4 adapter. Search accepts component IDs and
-> supports filter reset. See the [v4 playground guide](../../docs/playgrounds.md#lumen-4-workspace)
+> **Local candidate:** This checkout uses the local Lumen 6 adapter. Search accepts component IDs and
+> supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally
@@ -62,6 +71,17 @@ gallery to verify full-color, accented, increased-contrast, and accessibility-te
 actual device. The widget keeps its timeline, supported families, and container background in the
 playground rather than moving product policy into Lumen.
 
+The widget's Focus demo adapts to small and medium Home Screen widgets and rectangular, circular,
+and inline accessories. It shows a sample snapshot, with a placeholder supplied by the host;
+it does not run a background timer. The medium composition includes all five WidgetKit primitives.
+
+Select the `LumenWatchPlayground` scheme for local watch testing. The watch app is not included
+in phone store releases. Normal launch opens a navigable component catalog, a local Focus session,
+and appearance controls. Start, pause, advance, and reset explore
+application-owned state without scheduling background work. Component examples include loading and
+disabled actions. Existing `--component "Wearable action"` and other capture names still open the
+focused examples directly.
+
 Run the macOS gallery from the repository root as a Swift Package executable:
 
 ```bash
@@ -69,12 +89,22 @@ pnpm playground:apple:build
 swift run --package-path apps/playground-apple LumenApplePlayground
 ```
 
-The Mac home screen presents a live editable project preview, catalog metrics, and category cards
-that open the corresponding component filter. Its desktop sidebar includes destination descriptions,
-the adapter version, and author attribution. Theme and appearance pickers stay available in the
-window toolbar. The home composition stacks in narrower windows; the iPhone and iPad home screen
-and deterministic `--component` captures keep their existing layout. The preview is local and
-in-memory: Create confirms the entered project name without creating a persisted project.
+The home screen presents a live editable project preview and category cards that open the
+corresponding component directory. iPad uses a native List sidebar; Mac uses the Lumen sidebar
+described below. Both include destination descriptions, the adapter version, and author attribution. On iPad, the same split navigation collapses in a narrow
+window; selecting a destination opens its detail, with native navigation back to the sidebar.
+iPhone keeps its compact tab navigation. Resizing does not replace the active destination. Visited
+destinations retain their drafts, searches, and focused examples when switching through the sidebar;
+inactive content is hidden from interaction and accessibility.
+
+Theme and appearance pickers stay in the Mac toolbar. On iPad, the palette button opens both
+controls in a popover, or a system sheet when space is limited. Sidebar destinations support
+**Command-1** through **Command-4** with a hardware keyboard. Native sheets and popovers keep
+keyboard navigation on their presenting destination until dismissed. The home composition and Settings
+appearance preview use the content width remaining after the sidebar, stacking when space is limited.
+The same editable preview remains available at every width. Deterministic `--component` captures keep their existing launch behavior.
+The preview is local and in-memory: Create confirms the entered project name without creating a
+persisted project.
 
 For a local Mac app with the Lumen icon, application name, About metadata, and native menus:
 
@@ -98,8 +128,8 @@ signing. The default App Store identifier remains unchanged.
 The Navigate menu supports **Command-1** through **Command-4** for Home, Examples, Components, and
 Settings. **Command-comma** opens Settings in the active playground window. The View menu provides
 the native sidebar toggle, and Help links to the playground guide and component documentation.
-Navigation commands are disabled in deterministic component captures and when no gallery window
-is active. Each window keeps its own destination and theme controls.
+Navigation commands are disabled in deterministic component captures, while a native Mac sheet or
+alert is presented, and when no gallery window is active. Each window keeps its own destination and theme controls.
 
 For the distributable macOS application, open `LumenApplePlayground.xcodeproj`, select the shared
 `LumenMacPlayground` scheme, and run on **My Mac**. The target reuses the same gallery sources while
@@ -114,8 +144,9 @@ project structure changes.
 
 Run the local preflight from the repository root with
 `pnpm playground:apple:release-preflight`. It checks release metadata, runs Swift tests, and builds
-unsigned iOS Simulator and macOS archive candidates, including a check that every macOS app file
-is readable and every directory is traversable by ordinary users.
+unsigned iOS Simulator, iPhone, and macOS archive candidates. It verifies the iPhone release
+metadata, rejects embedded watch payloads, and checks that every macOS app file is readable and
+every directory is traversable by ordinary users.
 
 For this public repository, **Launch Apple playground release** and **Launch Mac playground release**
 route delivery through the [Public Apple store delivery workflow](../../.github/workflows/apple-store-release.yml)
@@ -132,6 +163,61 @@ before export and upload. Mac archives use the validated distribution identity f
 including Swift resource bundles. A second guard verifies the archive signature and checks every
 nested signed bundle against the selected profile certificate before upload. The profile is scoped
 to the app target so resource bundles do not inherit an unsupported provisioning profile.
+
+### Apple Watch local testing
+
+`LumenWatchPlayground` is a separate local testing target using
+`com.santi020k.lumen.playground.apple.watch`. Its scheme remains available for simulator and
+physical-device development. The iPhone target does not depend on or embed it, and the watch
+scheme does not build an archive. The public phone app includes the App UI and Wearables sections;
+wearable previews there do not install an app on Apple Watch.
+
+The iOS delivery job selects distribution profiles only for the phone and WidgetKit extension.
+The phone archive guard rejects any `Watch` payload before export or upload. Watch App Store
+profiles, screenshots, review metadata, and TestFlight delivery are not part of the playground
+release process. Keep the existing phone and widget signing, review, and approval gates.
+
+The watch icon is generated from the existing shared artwork with
+`apps/playground-apple/scripts/generate-app-icons.sh --watch-only`. Xcode derives watch icon sizes
+from the opaque 1024px asset. See the [native release runbook](../../docs/native-release-runbook.md#local-wearable-playgrounds)
+for the publication boundary and [watch and wearables guide](https://lumen.santi020k.com/docs/wearables)
+for consumer setup.
+
+The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
+runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
+`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The existing **Apple swift** GitHub check
+installs the watch runtime and runs this scheme as part of its gate. No additional CI provider or
+paid runner is required. Simulator tests do not establish physical-watch behavior. Use local
+development signing for physical-watch testing; no watch store submission is configured.
+
+The watch UI-test runner requires watchOS 10 or later to match Xcode's XCTest frameworks. The
+playground application and LumenUI library retain their watchOS 9 minimum.
+
+`WatchControlsVoiceOverTests` exercises the actual guest VoiceOver service on watchOS 27 or later
+with Xcode 27 and Swift 6.4. It checks spoken names, roles, values, disabled states, focus traversal,
+double-tap activation, and adjustable gestures for the action row, toggle, and value stepper.
+The tests retain speech and accessibility-tree attachments and restore the initial VoiceOver
+setting. Older SDKs and operating systems explicitly skip this suite; a skip is not VoiceOver
+verification.
+
+On the watchOS 27 simulator, guest VoiceOver resolves a double tap as its Activate command but
+presses the gesture's location instead of the focused element. The activation tests therefore
+double-tap the focused control and assert exactly one state change; a double tap that bypassed
+VoiceOver would change it twice. VoiceOver there also speaks nothing after a switch changes, even
+when the press lands on the native track, so the toggle test rereads the focused toggle to check its
+new state. `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
+focused native `NavigationLink`. When that link does not open, the test skips and routing an
+off-target double tap to the focused control stays unverified on that runtime; check it on a
+physical watch. Use a dedicated simulator or test watch:
+
+```bash
+xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
+  -scheme LumenWatchPlayground \
+  -destination 'platform=watchOS Simulator,id=<owned-simulator-udid>' \
+  -only-testing:LumenWatchPlaygroundUITests/WatchControlsVoiceOverTests \
+  -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO test
+```
 
 See [`docs/playgrounds.md`](../../docs/playgrounds.md) for prerequisites and the complete Xcode,
 device, signing, and TestFlight workflow.
@@ -163,18 +249,26 @@ VoiceOver, TalkBack or minimum-operating-system qualification.
 
 ## Widget component previews
 
-Generate the four WidgetKit primitive examples with the actual `LumenWidgetUI` views:
+Generate WidgetKit primitive and state previews with the actual `LumenWidgetUI` views:
 
 ```bash
 swift run --package-path apps/playground-apple LumenWidgetCaptures apps/playground-apple/Screenshots/widgets
-pnpm run sync:native-captures -- --platform=apple --components=widget-text,widget-icon,widget-badge,widget-compact-stat
 ```
 
-These are light-mode macOS SwiftUI renders, labeled as previews in the documentation. They show
-text, icon, badge and compact-stat styling; they do not verify WidgetKit timelines, extension
-rendering modes, App Intents or device behavior. Run the Swift command on macOS from the repository
-root. The generated PNG files remain local; the capture synchronization script publishes the WebP
-examples and their digest manifest.
+These macOS SwiftUI previews cover light/dark appearance, progress, placeholder content, accented
+and vibrant environments, and large text. They do not establish real WidgetKit
+host behavior, App Intents, timelines, or device qualification. Run the command on macOS from the
+repository root; its PNG files remain local verification evidence.
+
+Published component images use actual Home Screen widget captures, saved separately under
+`Screenshots/widget-host/`. After capturing the real host, synchronize its five component images:
+
+```bash
+pnpm run sync:native-captures -- --platform=apple --components=widget-text,widget-icon,widget-badge,widget-compact-stat,widget-progress
+```
+
+See the [capture provenance rules](../../docs/playgrounds.md#documentation-captures) before updating
+published images. The preview renderer cannot replace host evidence.
 
 ## Mac appearance and secondary views
 
@@ -188,10 +282,42 @@ Settings places appearance controls beside a live surface preview when space per
 accessibility, build details, localization, and resources in responsive cards. Narrow windows stack
 those groups. Component launch filters retain the compact deterministic capture layout.
 
+Home's product-example rows, component-directory rows, and theme swatches keep their native button
+activation while showing neutral hover and pressed feedback on Mac. Keyboard focus has a separate
+ring around the whole button; a selected theme keeps its tile outline and contrasting check badge.
+macOS 13 retains the native focus halo. With macOS Keyboard navigation enabled, verify Tab and
+Shift-Tab visit each control once, Space activates the focused button, and focusing a theme does not
+select it. Restore the original system preference after the check.
+The Icon button example shows primary, secondary, outline, quiet, loading, and disabled controls
+together so their pointer feedback and icon contrast can be compared in either appearance.
+
 For regression verification, switch Dark → System → Light → System on Settings and through the
 toolbar on Examples and Components. Confirm selected menu values remain visible, entered demo
 values survive appearance changes, and light/dark chrome matches the preview. Inspect both the
-1240 × 860 default window and the 760 × 620 minimum window.
+1240 × 860 default window and the 760 × 620 minimum content size (plus native window chrome). On iPad, check portrait, landscape,
+and a narrow multitasking window; enter a project draft and a catalog search before resizing,
+then verify the draft, search, and selected example remain intact.
+
+## Mac sidebar selection
+
+The Mac sidebar uses quiet Lumen buttons with a neutral selected surface, a small accent marker,
+and full-strength label colors. Selection, hover, and keyboard focus have distinct treatments;
+the selected destination is also exposed to assistive technology. Descriptions wrap at narrow
+sidebar widths, and the header keeps the release below the app name instead of crowding a badge
+beside it. Up/Down moves between focused destinations; Command-1 through Command-4 still work.
+
+Keep row fill, text, and icon colors under the same owner. Native `List(selection:)` can supply
+an operating-system accent fill while `LumenText` and `LumenIcon` retain their explicit semantic
+foregrounds, creating unreadable selected labels. Use system-inherited labels in native selection
+containers, or own the complete row treatment as the Mac sidebar does.
+
+For a visual regression pass, inspect every destination at the default and minimum Mac window
+sizes in light and dark, with focus both inside the sidebar and in the content. Include a narrow
+sidebar, alternate themes, keyboard navigation, and Increased Contrast. Tab to an unselected row
+and use Space to activate it; focus alone must not navigate. On macOS 14 and later, Return also
+activates the focused row. Keep focus and activation connected: adding keyboard focus alone does
+not activate a nested button. The app's Swift package includes rendered sidebar regressions for
+themes, wrapping, and selection geometry; run them at the repository's validation boundary.
 
 ## Component screenshots
 
@@ -215,16 +341,28 @@ artifacts. Pass a destination directory as the first argument when preparing rel
 Xcode project, disables code signing for the simulator build, and waits for each filtered gallery
 state before capture.
 
+For dark component captures, pass `LUMEN_CAPTURE_APPEARANCE=dark` and a separate output folder.
+The script waits for the SwiftUI playground view to appear before its layout settling delay;
+an app that never renders fails capture instead of publishing a blank launch screen.
+`LUMEN_CAPTURE_THEME=classic` selects Classic for a focused card comparison. For repeated local passes, `LUMEN_CAPTURE_APP=/absolute/path/to/LumenApplePlayground.app`
+reuses a simulator bundle you just built from the intended source; the caller owns that source
+match. CI continues to use its verified `LUMEN_CAPTURE_PRODUCTS` bundle. The script restores
+the simulator appearance after capture; it never writes Store screenshots by default. For example:
+
+```bash
+CI=true LUMEN_CAPTURE_APPEARANCE=dark apps/playground-apple/scripts/capture-component-screenshots.sh apps/playground-apple/Screenshots/dark Stat Sheet Schedule
+```
+
 The macOS gallery supports the same filter. Launch each macOS-only component, then use the standard
 window-capture cursor to select the playground window:
 
 ```bash
-mkdir -p apps/playground-apple/Screenshots
+mkdir -p apps/playground-apple/Screenshots/macOS
 swift run --package-path apps/playground-apple LumenApplePlayground --component "Shortcut recorder"
-screencapture -w apps/playground-apple/Screenshots/shortcut-recorder.png
+screencapture -w apps/playground-apple/Screenshots/macOS/shortcut-recorder.png
 
 swift run --package-path apps/playground-apple LumenApplePlayground --component "Symbol picker"
-screencapture -w apps/playground-apple/Screenshots/symbol-picker.png
+screencapture -w apps/playground-apple/Screenshots/macOS/symbol-picker.png
 ```
 
 macOS requests Screen Recording permission the first time `screencapture` runs. Window selection is
@@ -236,19 +374,27 @@ verifying its bundled icons. Use the [release asset capture guide](../../docs/as
 for the exact window size, raw filenames, proportional 16:10 crop, and provenance update command.
 The export removes native window chrome; it does not redraw application content.
 
-The repository also includes a standalone watchOS gallery. Capture every wearable component on a
+The repository also includes a watchOS gallery for local testing. Capture every wearable component on a
 booted watch simulator with:
 
 ```bash
 apps/playground-apple/scripts/capture-watch-component-screenshots.sh
 ```
 
+The watch gallery includes interactive action-row, toggle, and integer value-stepper examples.
+Their captures use `--controls-only` to show the control without the gallery heading on small
+screens. Launch them with `--component "Wearable action row"`, `"Wearable toggle"`, or
+`"Wearable value stepper"`. Optional fixture flags are `--disabled`, `--long-labels`, and
+`--large-text` (the largest standard Dynamic Type size); the value stepper also accepts
+`--at-minimum` and `--at-maximum`. These flags set initial presentation state; actions and bindings
+remain interactive. Use `LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch for the capture script.
+
 After iPhone, macOS, and watchOS evidence is current, run `pnpm run sync:native-captures` from the
 repository root to update the optimized documentation gallery.
 
 Pass `--dark` to launch either gallery in its deterministic dark appearance. The Apple playground
-also accepts `--destination settings --theme paper` and the theme IDs `lumen`, `studio`, `glass`,
-`santi020k` and `field`. An unknown theme opens Normal. Public App Store copy,
+also accepts `--destination settings --theme paper` and the theme IDs `lumen`, `glass` and
+`santi020k`. An unknown theme opens Normal. Public App Store copy,
 review notes, and phone, tablet, and Mac screenshot candidates live in `Store`; the opaque application
 icon is generated from the shared Lumen mark with `scripts/generate-app-icons.sh`. Follow
 [`docs/playground-publication.md`](../../docs/playground-publication.md) before building a signed
@@ -272,3 +418,9 @@ Home, Examples, Components, and Settings, including light and dark appearances.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+Launch with `--component button-tone-audit-ready` to show primary, secondary, and quiet
+danger/success actions, including icon buttons. Replace `ready` with `disabled` or `loading`.
+Use `--dark` for dark appearance, and the simulator's Dynamic Type setting for enlarged text.

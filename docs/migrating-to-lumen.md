@@ -96,16 +96,19 @@ Use the guide for your starting version:
 
 - [Lumen 4 → 5](migrating-v4-to-v5.md): runtime-only adapters, async Astro readiness,
   modular delivery, and editable recipes. Verify target availability in your configured registry.
+- [Lumen 5 → 6](migrating-v5-to-v6.md): the new default design, removed compatibility aliases,
+  `lumen doctor` findings, and [Lumen Classic](lumen-classic.md) for keeping the Lumen 5 look.
 
-When skipping major versions, complete and verify each step in order. The `lumen migrate v2`
-command migrates v1 contracts to v2. The v3/v4 commands have their own supported transforms;
-`lumen migrate v5` reports review and adoption guidance without rewriting source.
+When skipping major versions, complete and verify each step in order. Lumen 6 removed the
+`lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated migrations; run them with
+the Lumen 5 CLI (`npx @santi020k/lumen@5 migrate v2`, then `migrate v3` and `migrate v4`) before
+continuing. `lumen migrate v5` reports review and adoption guidance without rewriting source.
 
 ### Migrating from version 3 to version 4
 
 See the [dedicated v3 → v4 migration guide](migrating-v3-to-v4.md). It includes the content-flow
 spacing map, component review checklist, native API changes, and package installation guidance.
-For applications already on v4, read the [v4.2 highlights](lumen-4.2.md).
+For applications already on v4, read the [v4.2 highlights](releases/v4.2.0.md).
 
 ### Migrating from version 2 to version 3
 
@@ -116,10 +119,10 @@ available; Swift exhaustive icon switches need review before rebuilding.
 
 Lumen 1.0 removes the compatibility aliases that were deprecated during the pre-1.0 releases:
 
-| Removed contract | Replacement |
-| --- | --- |
-| `ui:datatable-selection-change` | `ui:data-table-selection-change` |
-| Overlay `surface="glass"` | `glass` or `glass="subtle"` / `glass="strong"` |
+| Removed contract                | Replacement                                    |
+| ------------------------------- | ---------------------------------------------- |
+| `ui:datatable-selection-change` | `ui:data-table-selection-change`               |
+| Overlay `surface="glass"`       | `glass` or `glass="subtle"` / `glass="strong"` |
 
 DataTable emits only the canonical event name with `{ values: string[] }` detail. Run
 `lumen doctor <path>` before upgrading to find either removed contract and receive its exact
@@ -217,7 +220,7 @@ semantics and runtime inside an established visual system. `Sidebar variant="uns
 
 ## V4 appearance configuration
 
-Named Default, Studio and Glass presets are opt-in; existing calls preserve their color defaults. See [appearance presets](appearance-presets.md). Rebuild Swift and Compose consumers for defaulted initializer changes. React Native numeric theme scales accept custom values without casts. Keep explicit foreground/background pairs readable and retain opaque material fallbacks. No application data migration is involved.
+Named Default and Glass presets are opt-in; existing calls preserve their color defaults. Lumen 6 replaced the color-only Studio preset with the Studio product theme; see [retired themes and the Studio preset](migrating-v5-to-v6.md#retired-field-clay-and-kinjar-themes-and-the-studio-preset). See [appearance presets](appearance-presets.md). Rebuild Swift and Compose consumers for defaulted initializer changes. React Native numeric theme scales accept custom values without casts. Keep explicit foreground/background pairs readable and retain opaque material fallbacks. No application data migration is involved.
 
 ### Native heatmap color scales
 

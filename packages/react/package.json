@@ -1,11 +1,29 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "5.3.0",
-  "publishConfig": {
-    "access": "public"
-  },
+  "version": "6.0.0",
   "description": "React primitive components for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-library",
+    "design-system",
+    "lumen",
+    "react",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/frameworks/react",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/react"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./layers.css",
     "./styles.css",
@@ -14,9 +32,7 @@
     "./tailwind.css",
     "./styles/**/*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -113,9 +129,13 @@
     },
     "./tailwind.css": "./tailwind.css",
     "./styles/foundation.css": "./styles/foundation.css",
-    "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
-    "./styles/themes/field.css": "./styles/themes/field.css",
+    "./styles/themes/luminous.css": "./styles/themes/luminous.css",
+    "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+    "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/signal.css": "./styles/themes/signal.css",
+    "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
@@ -134,6 +154,10 @@
     "./components/kbd": {
       "types": "./dist/entries/kbd.d.ts",
       "import": "./dist/entries/kbd.js"
+    },
+    "./components/search-dialog": {
+      "types": "./dist/entries/search-dialog.d.ts",
+      "import": "./dist/entries/search-dialog.js"
     },
     "./components/search-field": {
       "types": "./dist/entries/search-field.d.ts",
@@ -178,27 +202,41 @@
     "./components/checkbox": {
       "types": "./dist/entries/checkbox.d.ts",
       "import": "./dist/entries/checkbox.js"
+    },
+    "./components/record-editor": {
+      "types": "./dist/editable-records.d.ts",
+      "import": "./dist/editable-records.js"
+    },
+    "./components/data-table-layout": {
+      "types": "./dist/table-layout.d.ts",
+      "import": "./dist/table-layout.js"
+    },
+    "./collection-movement": {
+      "types": "./dist/collection-movement.d.ts",
+      "import": "./dist/collection-movement.js"
     }
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "layers.css",
     "styles.css",
     "styles",
+    "AGENTS.md",
     "README.md",
     "LICENSE",
     "tailwind.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/minify-build.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/write-component-types.mjs && node scripts/minify-build.mjs",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "measure:selective-imports": "node scripts/measure-selective-imports.mjs",
     "test": "vitest run --config ../../vitest.config.ts --project react",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project react --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage",
-    "measure:selective-imports": "node scripts/measure-selective-imports.mjs"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -218,8 +256,8 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "react": ">=19",
-    "motion": "^14.0.0"
+    "motion": "^14.0.0",
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "motion": {
@@ -229,26 +267,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/react"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/frameworks/react",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-library",
-    "design-system",
-    "lumen",
-    "react",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

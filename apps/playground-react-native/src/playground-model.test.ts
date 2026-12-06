@@ -1,16 +1,28 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   componentCategories,
   componentNames,
   getComponentCategory,
+  getComponentName,
+  getPlaygroundShellLayout,
   getVisibleComponentNames,
   isAppDestination,
   isComponentCategory
 } from './playground-model.js'
 
 describe('React Native playground model', () => {
-  test('assigns every component to exactly one discovery category', () => {
+  it.each([
+    { width: 390, layout: 'bar', railWidth: 0 },
+    { width: 767, layout: 'bar', railWidth: 0 },
+    { width: 768, layout: 'rail', railWidth: 208 },
+    { width: 1024, layout: 'rail', railWidth: 208 },
+    { width: 1440, layout: 'rail', railWidth: 224 }
+  ])('reserves navigation space at $width points', ({ width, layout, railWidth }) => {
+    expect(getPlaygroundShellLayout(width)).toEqual({ layout, railWidth })
+  })
+
+  it('assigns every component to exactly one discovery category', () => {
     const categorizedNames = componentCategories.flatMap(category => category.names)
 
     expect(new Set(categorizedNames).size).toBe(categorizedNames.length)
@@ -20,7 +32,7 @@ describe('React Native playground model', () => {
     expect(componentNames.every(name => getComponentCategory(name) !== undefined)).toBe(true)
   })
 
-  test('combines category and partial-name discovery for the full catalog', () => {
+  it('combines category and partial-name discovery for the full catalog', () => {
     expect(getVisibleComponentNames('chart', 'data', false)).toEqual([
       'Line chart',
       'Bar chart',
@@ -42,25 +54,36 @@ describe('React Native playground model', () => {
       'Menu',
       'Share button',
       'Tooltip',
-      'Command'
+      'Command',
+      'Toggle button',
+      'Toggle group',
+      'Popover',
+      'Selection bar',
+      'Speed dial',
+      'Toolbar',
+      'Theme toggle',
+      'Language toggle',
+      'Text link'
     ])
 
     expect(getVisibleComponentNames('command', 'actions', false)).toEqual(['Command'])
+    expect(getVisibleComponentNames('text-link', 'actions', true)).toEqual(['Text link'])
     expect(getVisibleComponentNames('tooltip', 'actions', false)).toEqual(['Tooltip'])
   })
 
-  test('keeps deterministic embeds exact while ordinary search stays flexible', () => {
+  it('keeps deterministic embeds exact while ordinary search stays flexible', () => {
     expect(getVisibleComponentNames('Button', 'all', true)).toEqual(['Button'])
 
     expect(getVisibleComponentNames('Button', 'all', false)).toEqual([
       'Icon button',
       'Button',
       'Button group',
-      'Share button'
+      'Share button',
+      'Toggle button'
     ])
   })
 
-  test('accepts component IDs, padded text, and collapsed labels', () => {
+  it('accepts component IDs, padded text, and collapsed labels', () => {
     expect(getVisibleComponentNames('  DATE-range_field  ', 'forms', false)).toEqual(['Date range field'])
     expect(getVisibleComponentNames('IconButton', 'all', false)).toEqual(['Icon button'])
     expect(getVisibleComponentNames('lollipop-chart', 'data', true)).toEqual(['Lollipop chart'])
@@ -72,7 +95,7 @@ describe('React Native playground model', () => {
     expect(getVisibleComponentNames('button', 'all', true)).toEqual(['Button'])
   })
 
-  test('recognizes only supported destinations and categories', () => {
+  it('recognizes only supported destinations and categories', () => {
     expect(isAppDestination('examples')).toBe(true)
 
     expect(isAppDestination('about')).toBe(false)
@@ -80,5 +103,17 @@ describe('React Native playground model', () => {
     expect(isComponentCategory('foundations')).toBe(true)
 
     expect(isComponentCategory('all')).toBe(false)
+  })
+
+  it('opens explicit component links without treating a partial search as a detail selection', () => {
+    expect(getComponentName('  icon-button ')).toBe('Icon button')
+    expect(getComponentName('DateRangeField')).toBe('Date range field')
+    expect(getComponentName('button')).toBe('Button')
+    expect(getComponentName('chart')).toBeUndefined()
+    expect(getComponentName('')).toBeUndefined()
+    expect(getComponentName('unknown-component')).toBeUndefined()
+
+    // Selecting Button opens only that detail; typing it still discovers all matching actions.
+    expect(getVisibleComponentNames('button', 'all', false)).toContain('Button group')
   })
 })

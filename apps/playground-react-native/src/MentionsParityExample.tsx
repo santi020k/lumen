@@ -1,8 +1,18 @@
 // cspell:words Menciones sugerencias coincidencias Cargando selección inválida Restaurar lectura Deshabilitado
+
+import { LumenMentions, type LumenMentionsValue } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenMentions, type LumenMentionsValue, LumenText } from '@santi020k/lumen-react-native'
+import {
+  DemoAction,
+  DemoActions,
+  DemoCheckbox,
+  DemoChoice,
+  DemoControls,
+  DemoLanguage,
+  DemoReadout
+} from './DemoControls'
 
 const initial: LumenMentionsValue = { text: 'Hello 😀 @al!', selection: { start: 12, end: 12 } }
 
@@ -21,68 +31,7 @@ export const MentionsParityExample = (): ReactElement => {
   const [status, setStatus] = useState<'ready' | 'loading' | 'error'>('ready')
 
   return (
-    <View testID="mentions-parity-example" style={{ gap: 12 }}>
-      <LumenButton onPress={() => {
-        setSpanish(!spanish)
-      }}
-      >
-        English / Español
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setDisabled(!disabled)
-      }}
-      >
-        {spanish ? 'Deshabilitado' : 'Disabled'}
-        :
-        {String(disabled)}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setReadOnly(!readOnly)
-      }}
-      >
-        {spanish ? 'Solo lectura' : 'Read-only'}
-        :
-        {String(readOnly)}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setComposing(!composing)
-      }}
-      >
-        Composition hint:
-        {String(composing)}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'loading' ? 'ready' : 'loading')
-      }}
-      >
-        Loading
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'error' ? 'ready' : 'error')
-      }}
-      >
-        Error
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setValue({ ...value, selection: { start: -1, end: -1 } })
-      }}
-      >
-        {spanish ? 'Selección inválida' : 'Invalid selection'}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setValue(initial)
-
-        setDisabled(false)
-
-        setReadOnly(false)
-
-        setComposing(false)
-
-        setStatus('ready')
-      }}
-      >
-        {spanish ? 'Restaurar' : 'Restore'}
-      </LumenButton>
+    <View testID="mentions-parity-example" style={{ gap: 16 }}>
       <LumenMentions
         label={spanish ? 'Menciones de ejemplo' : 'Example mentions'}
         value={value}
@@ -92,16 +41,58 @@ export const MentionsParityExample = (): ReactElement => {
         readOnly={readOnly}
         isComposing={composing}
         status={status}
-        labels={spanish ?
-          { suggestions: 'Sugerencias',
-            empty: 'Sin coincidencias',
-            loading: 'Cargando sugerencias',
-            error: 'No se pudieron cargar las sugerencias',
-            invalid: 'Selección inválida',
-            readOnly: 'Solo lectura' } :
-          undefined}
+        labels={
+          spanish
+            ? {
+                suggestions: 'Sugerencias',
+                empty: 'Sin coincidencias',
+                loading: 'Cargando sugerencias',
+                error: 'No se pudieron cargar las sugerencias',
+                invalid: 'Selección inválida',
+                readOnly: 'Solo lectura'
+              }
+            : undefined
+        }
       />
-      <LumenText>{value.text}</LumenText>
+      <DemoReadout text={`Text: ${value.text}`} />
+      <DemoControls>
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoChoice
+          label="Status"
+          value={status}
+          options={[
+            { label: 'Ready', value: 'ready' },
+            { label: 'Loading', value: 'loading' },
+            { label: 'Error', value: 'error' }
+          ]}
+          onValueChange={setStatus}
+        />
+        <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={spanish ? 'Solo lectura' : 'Read-only'} checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Composition hint" checked={composing} onCheckedChange={setComposing} />
+        <DemoActions>
+          <DemoAction
+            label={spanish ? 'Selección inválida' : 'Invalid selection'}
+            onPress={() => {
+              setValue({ ...value, selection: { start: -1, end: -1 } })
+            }}
+          />
+          <DemoAction
+            label={spanish ? 'Restaurar' : 'Restore'}
+            onPress={() => {
+              setValue(initial)
+
+              setDisabled(false)
+
+              setReadOnly(false)
+
+              setComposing(false)
+
+              setStatus('ready')
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

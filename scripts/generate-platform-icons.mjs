@@ -1,14 +1,8 @@
-import {
-  mkdir,
-  readdir,
-  readFile,
-  rm,
-  unlink,
-  writeFile
-} from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 
 import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
+import { formatGenerated } from './format-generated.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const catalogPath = join(repositoryRoot, 'icons/lumen.icons.json')
@@ -17,32 +11,22 @@ const reactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.ge
 const nativeIconDictionaryPath = join(repositoryRoot, 'icons/native-icon-words.generated.txt')
 const reactNativeGraphicsPath = join(repositoryRoot, 'packages/react-native/src/static-icons')
 const reactNativeGraphicExportsPath = join(repositoryRoot, 'packages/react-native/src/static-icon-exports.generated.ts')
-const legacyReactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.generated.ts')
 const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Icons.generated.swift')
 
-const swiftAssetsPath = join(
-  repositoryRoot,
-  'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets'
-)
+const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
 
-const composePath = join(
-  repositoryRoot,
-  'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt'
-)
+const composePath = join(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt')
 
 const composeDrawablesPath = join(repositoryRoot, 'packages/compose/src/main/res/drawable')
+const arkUIIconsPath = join(repositoryRoot, 'packages/arkui/src/main/ets/icons')
 
 const packageNoticePaths = [
   join(repositoryRoot, 'packages/react-native/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/swift/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/THIRD_PARTY_NOTICES.md'),
+  join(repositoryRoot, 'packages/arkui/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md')
 ]
-
-const legacyComposeNoticePath = join(
-  repositoryRoot,
-  'packages/compose/src/main/resources/META-INF/LICENSE-lucide.txt'
-)
 
 const checkOnly = process.argv.includes('--check')
 
@@ -95,25 +79,12 @@ const readCatalog = async () => {
 
   validateBrandPack(brandPack)
 
-  const interfaceAliases = requiredRecord(interfacePack.aliases, 'packs.0.aliases')
-  const brandAliases = requiredRecord(brandPack.aliases, 'packs.1.aliases')
-
-  const normalizeAliases = (aliases, path) => Object.fromEntries(
-    Object.entries(aliases).map(([name, target]) => [
-      name,
-      requiredString(target, `${path}.${name}`)
-    ])
-  )
-
-  return {
-    brandAliases: normalizeAliases(brandAliases, 'packs.1.aliases'),
-    interfaceAliases: normalizeAliases(interfaceAliases, 'packs.0.aliases')
+  if ('aliases' in interfacePack || 'aliases' in brandPack) {
+    throw new Error('Icon catalog aliases were removed in Lumen 6; use canonical icon names.')
   }
 }
 
-const toCamelCase = value => value.replaceAll(/[-:]([a-z0-9])/g, (_, character) => (
-  character.toUpperCase()
-))
+const toCamelCase = value => value.replaceAll(/[-:]([a-z0-9])/g, (_, character) => character.toUpperCase())
 
 const safeCamelCase = value => {
   const camelCase = toCamelCase(value)
@@ -137,19 +108,15 @@ const toPascalCase = value => {
 
 const toResourceName = value => value.replaceAll(/[-:]/g, '_')
 
-const xmlEscape = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
+const xmlEscape = value =>
+  value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-const svgAttributeName = value => value.replaceAll(/[A-Z]/g, character => (
-  `-${character.toLowerCase()}`
-))
+const svgAttributeName = value => value.replaceAll(/[A-Z]/g, character => `-${character.toLowerCase()}`)
 
-const svgAttribution = source => source === 'font-awesome-free-brands' ?
-  '<!-- Font Awesome Free Brands: CC BY 4.0; converted by Lumen. -->' :
-  '<!-- Lucide Icons: ISC License; converted by Lumen. -->'
+const svgAttribution = source =>
+  source === 'font-awesome-free-brands'
+    ? '<!-- Font Awesome Free Brands: CC BY 4.0; converted by Lumen. -->'
+    : '<!-- Lucide Icons: ISC License; converted by Lumen. -->'
 
 // Xcode's CoreSVG parser rejects compact, spec-valid arc flags. The normalizer
 // preserves ordinary path data exactly, so apply it to every generated path
@@ -158,9 +125,7 @@ const renderSvgNode = ([tagName, rawAttributes]) => {
   const attributes = Object.entries(rawAttributes)
     .filter(([name]) => name !== 'key')
     .map(([name, value]) => {
-      const normalizedValue = name === 'd' ?
-        normalizeCoreSvgPathData(String(value)) :
-        String(value)
+      const normalizedValue = name === 'd' ? normalizeCoreSvgPathData(String(value)) : String(value)
 
       return `${svgAttributeName(name)}="${xmlEscape(normalizedValue)}"`
     })
@@ -195,7 +160,11 @@ ${icon.node.map(renderSvgNode).join('\n')}
 }
 
 const number = value => Number.parseFloat(value)
-const pointList = value => value.trim().split(/[\s,]+/).map(number)
+const pointList = value =>
+  value
+    .trim()
+    .split(/[\s,]+/)
+    .map(number)
 const coordinate = value => String(value)
 
 const renderOvalPath = (attributes, radiusXName, radiusYName) => {
@@ -204,9 +173,11 @@ const renderOvalPath = (attributes, radiusXName, radiusYName) => {
   const radiusX = number(attributes[radiusXName])
   const radiusY = number(attributes[radiusYName])
 
-  return `M${coordinate(centerX - radiusX)} ${coordinate(centerY)}`
-    + `a${radiusX} ${radiusY} 0 1 0 ${radiusX * 2} 0`
-    + `a${radiusX} ${radiusY} 0 1 0 ${radiusX * -2} 0`
+  return (
+    `M${coordinate(centerX - radiusX)} ${coordinate(centerY)}` +
+    `a${radiusX} ${radiusY} 0 1 0 ${radiusX * 2} 0` +
+    `a${radiusX} ${radiusY} 0 1 0 ${radiusX * -2} 0`
+  )
 }
 
 const renderPointPath = (attributes, closed) => {
@@ -239,14 +210,16 @@ const renderRectanglePath = attributes => {
     return `M${x} ${y}h${width}v${height}h${-width}Z`
   }
 
-  return `M${x + radiusX} ${y}h${width - radiusX * 2}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${radiusY}`
-    + `v${height - radiusY * 2}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${radiusY}`
-    + `h${-(width - radiusX * 2)}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${-radiusY}`
-    + `v${-(height - radiusY * 2)}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${-radiusY}Z`
+  return (
+    `M${x + radiusX} ${y}h${width - radiusX * 2}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${radiusY}` +
+    `v${height - radiusY * 2}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${radiusY}` +
+    `h${-(width - radiusX * 2)}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${-radiusY}` +
+    `v${-(height - radiusY * 2)}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${-radiusY}Z`
+  )
 }
 
 const vectorPathRenderers = {
@@ -270,9 +243,8 @@ const vectorPathData = ([tagName, attributes]) => {
 const renderVectorPath = (icon, node) => {
   const [, attributes] = node
 
-  const fillColor = icon.style === 'fill' || attributes.fill === 'currentColor' ?
-    '#FF000000' :
-    '@android:color/transparent'
+  const fillColor =
+    icon.style === 'fill' || attributes.fill === 'currentColor' ? '#FF000000' : '@android:color/transparent'
 
   if (icon.style === 'fill') {
     return `        <path
@@ -293,13 +265,14 @@ const renderVectorDrawable = icon => {
   const viewport = iconViewport(icon)
   const paths = icon.node.map(node => renderVectorPath(icon, node)).join('\n')
 
-  const preservesComplexBrandPath = icon.style === 'fill' && icon.node.some(([, attributes]) => (
-    typeof attributes.d === 'string' && attributes.d.length > 3_000
-  ))
+  const preservesComplexBrandPath =
+    icon.style === 'fill' &&
+    icon.node.some(([, attributes]) => typeof attributes.d === 'string' && attributes.d.length > 3_000)
 
-  const translatedPaths = viewport.translateX === 0 && viewport.translateY === 0 ?
-    paths :
-    `    <group
+  const translatedPaths =
+    viewport.translateX === 0 && viewport.translateY === 0
+      ? paths
+      : `    <group
         android:translateX="${viewport.translateX}"
         android:translateY="${viewport.translateY}">
 ${paths}
@@ -319,9 +292,7 @@ ${translatedPaths}
 
 const reactNativeElement = value => `${value.slice(0, 1).toUpperCase()}${value.slice(1)}`
 
-const reactNativeAttribute = value => value.replaceAll(/-([a-z])/g, (_, character) => (
-  character.toUpperCase()
-))
+const reactNativeAttribute = value => value.replaceAll(/-([a-z])/g, (_, character) => character.toUpperCase())
 
 const renderReactNativeNode = ([tagName, rawAttributes]) => {
   const attributes = Object.entries(rawAttributes)
@@ -329,9 +300,7 @@ const renderReactNativeNode = ([tagName, rawAttributes]) => {
     .map(([name, value]) => {
       const attributeName = reactNativeAttribute(name)
 
-      return value === 'currentColor' ?
-        `${attributeName}={color}` :
-        `${attributeName}=${JSON.stringify(String(value))}`
+      return value === 'currentColor' ? `${attributeName}={color}` : `${attributeName}=${JSON.stringify(String(value))}`
     })
     .join(' ')
 
@@ -388,15 +357,15 @@ export { ${componentName} }
 }
 
 const generateReactNative = icons => {
-  const elementImports = [...new Set(icons.flatMap(icon => (
-    icon.node.map(([tagName]) => reactNativeElement(tagName))
-  )))].sort().join(',\n  ')
+  const elementImports = [...new Set(icons.flatMap(icon => icon.node.map(([tagName]) => reactNativeElement(tagName))))]
+    .sort()
+    .join(',\n  ')
 
   const components = icons.map(generateReactNativeComponent).join('\n\n')
 
-  const entries = icons.map(icon => (
-    `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`
-  )).join(',\n')
+  const entries = icons
+    .map(icon => `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`)
+    .join(',\n')
 
   return `${generatedHeader}
 
@@ -424,11 +393,18 @@ export const getLumenIconGraphic = (name: LumenIconName): LumenIconGraphic => lu
 `
 }
 
-const generateNativeIconDictionary = icons => `${[...new Set(icons.flatMap(icon => [
-  `Lumen${toPascalCase(icon.publicName)}IconGraphic`,
-  graphicSlug(icon),
-  ...icon.publicName.split(':').flatMap(part => part.split('-'))
-]))].sort().join('\n')}\n`
+const generateNativeIconDictionary = icons =>
+  `${[
+    ...new Set(
+      icons.flatMap(icon => [
+        `Lumen${toPascalCase(icon.publicName)}IconGraphic`,
+        graphicSlug(icon),
+        ...icon.publicName.split(':').flatMap(part => part.split('-'))
+      ])
+    )
+  ]
+    .sort()
+    .join('\n')}\n`
 
 const generateReactNativeGraphicExports = icons => `${generatedHeader}
 
@@ -436,9 +412,7 @@ ${icons.map(icon => `export { Lumen${toPascalCase(icon.publicName)}IconGraphic }
 `
 
 const generateSwift = icons => {
-  const cases = icons.map(icon => (
-    `    case ${swiftIdentifier(icon.publicName)} = "${icon.publicName}"`
-  )).join('\n')
+  const cases = icons.map(icon => `    case ${swiftIdentifier(icon.publicName)} = "${icon.publicName}"`).join('\n')
 
   return `${generatedHeader}
 
@@ -455,33 +429,151 @@ ${cases}
 const javaStringHash = value => {
   let hash = 0
 
-  for (const character of value) hash = Math.imul(31, hash) + character.codePointAt(0) | 0
+  for (const character of value) hash = (Math.imul(31, hash) + character.codePointAt(0)) | 0
 
   return hash & 0x7fff_ffff
 }
 
 const composeLookupChunkCount = 16
 
-const generateCompose = icons => {
-  const entries = icons.map(icon => {
-    const propertyName = toPascalCase(icon.publicName)
+const generateArkUI = icons => {
+  const chunks = Array.from({ length: 16 }, () => [])
 
-    return `        val ${propertyName}: LumenIconName get() = LumenIconName("${icon.publicName}")`
-  }).join('\n')
+  for (const icon of icons) chunks[javaStringHash(icon.publicName) % chunks.length].push(icon)
+
+  const renderVector = icon => {
+    const viewport = iconViewport(icon)
+    const paths = icon.node.map(node => {
+      const filled = icon.style === 'fill' || node[1].fill === 'currentColor'
+
+      return `new LumenIconPath(${JSON.stringify(vectorPathData(node))}, ${filled}, ${icon.style === 'stroke' ? 2 : 0})`
+    })
+
+    return `new LumenIconVector(${viewport.dimension}, ${viewport.minX}, ${viewport.minY}, [${paths.join(', ')}])`
+  }
+
+  const fallback = icons.find(icon => icon.publicName === 'circle-question-mark')
+
+  if (!fallback) throw new Error('The ArkUI icon fallback must exist in the canonical catalog.')
+
+  const files = new Map()
+  const add = (name, source) => {
+    const path = join(arkUIIconsPath, name)
+
+    files.set(path, formatGenerated(path, `${generatedHeader}\n\n${source}`))
+  }
+
+  chunks.forEach((chunk, index) => {
+    add(
+      `IconVectors${index}.generated.ts`,
+      `import { LumenIconPath, LumenIconVector } from './IconData.generated'
+import { LumenIconName } from './IconNames.generated'
+
+export const lumenIconVector${index} = (name: string): LumenIconVector | undefined => {
+  switch (name) {
+${chunk.map(icon => `    case LumenIconName.${toPascalCase(icon.publicName)}: return ${renderVector(icon)}`).join('\n')}
+    default: return undefined
+  }
+}
+`
+    )
+  })
+
+  add(
+    'IconNames.generated.ts',
+    `export enum LumenIconName {
+${icons.map(icon => `  ${toPascalCase(icon.publicName)} = ${JSON.stringify(icon.publicName)}`).join(',\n')}
+}
+`
+  )
+
+  add(
+    'IconData.generated.ts',
+    `/** Canonical path geometry; fill and stroke are independent for filled Lucide details. */
+export class LumenIconPath {
+  readonly commands: string
+  readonly filled: boolean
+  readonly strokeWidth: number
+
+  constructor(commands: string, filled: boolean, strokeWidth: number) {
+    this.commands = commands
+    this.filled = filled
+    this.strokeWidth = strokeWidth
+  }
+}
+
+/** Square source viewport, centered without distorting non-square brand artwork. */
+export class LumenIconVector {
+  readonly dimension: number
+  readonly minX: number
+  readonly minY: number
+  readonly paths: LumenIconPath[]
+
+  constructor(dimension: number, minX: number, minY: number, paths: LumenIconPath[]) {
+    this.dimension = dimension
+    this.minX = minX
+    this.minY = minY
+    this.paths = paths
+  }
+}
+`
+  )
+
+  add(
+    'Icons.generated.ts',
+    `import { LumenIconPath, LumenIconVector } from './IconData.generated'
+${chunks.map((_, index) => `import { lumenIconVector${index} } from './IconVectors${index}.generated'`).join('\n')}
+
+export { LumenIconPath, LumenIconVector } from './IconData.generated'
+export { LumenIconName } from './IconNames.generated'
+
+// Small dispatch modules keep generated source and ArkTS bytecode methods bounded.
+export const lumenIconVector = (name: string): LumenIconVector => {
+  if (name.length > ${Math.max(...icons.map(icon => icon.publicName.length))}) return ${renderVector(fallback)}
+
+  let hash = 0
+
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (Math.imul(31, hash) + name.charCodeAt(index)) | 0
+  }
+
+  let vector: LumenIconVector | undefined
+
+  switch ((hash & 0x7fff_ffff) % ${chunks.length}) {
+${chunks.map((_, index) => `    case ${index}: vector = lumenIconVector${index}(name); break`).join('\n')}
+  }
+
+  return vector ?? ${renderVector(fallback)}
+}
+`
+  )
+
+  return files
+}
+
+const generateCompose = icons => {
+  const entries = icons
+    .map(icon => {
+      const propertyName = toPascalCase(icon.publicName)
+
+      return `        val ${propertyName}: LumenIconName get() = LumenIconName("${icon.publicName}")`
+    })
+    .join('\n')
 
   const entryChunks = []
 
   for (let index = 0; index < icons.length; index += 180) {
     const chunk = icons.slice(index, index + 180)
 
-    entryChunks.push(chunk.map(icon => (
-      `            LumenIconName("${icon.publicName}")`
-    )).join(',\n'))
+    entryChunks.push(chunk.map(icon => `            LumenIconName("${icon.publicName}")`).join(',\n'))
   }
 
-  const entryFunctions = entryChunks.map((entriesChunk, index) => (
-    `        private fun entries${index}(): List<LumenIconName> = listOf(\n${entriesChunk}\n        )`
-  )).join('\n\n')
+  const entryFunctions = entryChunks
+    .map(
+      (entriesChunk, index) =>
+        `        private fun entries${index}(): List<LumenIconName> = listOf(\n${entriesChunk}\n        )`
+    )
+    .join('\n\n')
 
   const entryAssembly = entryChunks.map((_, index) => `            addAll(entries${index}())`).join('\n')
   const lookupChunks = Array.from({ length: composeLookupChunkCount }, () => [])
@@ -490,17 +582,17 @@ const generateCompose = icons => {
     lookupChunks[javaStringHash(icon.publicName) % composeLookupChunkCount].push(icon)
   }
 
-  const lookupFunctions = lookupChunks.map((chunk, index) => {
-    const branches = chunk.map(icon => (
-      `        "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`
-    )).join('\n')
+  const lookupFunctions = lookupChunks
+    .map((chunk, index) => {
+      const branches = chunk
+        .map(icon => `        "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`)
+        .join('\n')
 
-    return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> error("Unknown Lumen icon: $name")\n}`
-  }).join('\n\n')
+      return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> error("Unknown Lumen icon: $name")\n}`
+    })
+    .join('\n\n')
 
-  const lookupDispatch = lookupChunks.map((_, index) => (
-    `    ${index} -> lumenIconResourceId${index}(name)`
-  )).join('\n')
+  const lookupDispatch = lookupChunks.map((_, index) => `    ${index} -> lumenIconResourceId${index}(name)`).join('\n')
 
   return `${generatedHeader}
 package com.santi020k.lumen
@@ -535,45 +627,45 @@ ${lookupFunctions}
 `
 }
 
-const swiftAssetContents = iconName => `${JSON.stringify({
-  images: [
-    {
-      filename: `${iconName}.svg`,
-      idiom: 'universal'
+const swiftAssetContents = iconName => `${JSON.stringify(
+  {
+    images: [
+      {
+        filename: `${iconName}.svg`,
+        idiom: 'universal'
+      }
+    ],
+    info: {
+      author: 'xcode',
+      version: 1
+    },
+    properties: {
+      'preserves-vector-representation': true,
+      'template-rendering-intent': 'template'
     }
-  ],
-  info: {
-    author: 'xcode',
-    version: 1
   },
-  properties: {
-    'preserves-vector-representation': true,
-    'template-rendering-intent': 'template'
-  }
-}, null, 2)}
+  null,
+  2
+)}
 `
 
-const assetCatalogContents = `${JSON.stringify({
-  info: {
-    author: 'xcode',
-    version: 1
-  }
-}, null, 2)}
+const assetCatalogContents = `${JSON.stringify(
+  {
+    info: {
+      author: 'xcode',
+      version: 1
+    }
+  },
+  null,
+  2
+)}
 `
 
-const createBrandIcons = (fab, aliases) => {
+const createBrandIcons = fab => {
   const brands = new Map()
 
   for (const icon of Object.values(fab)) {
     if (!brands.has(icon.iconName)) brands.set(icon.iconName, icon)
-  }
-
-  for (const [alias, target] of Object.entries(aliases)) {
-    const targetIcon = brands.get(target)
-
-    if (!targetIcon) throw new Error(`Unknown Font Awesome brand alias target: ${target}.`)
-
-    brands.set(alias, targetIcon)
   }
 
   return [...brands].map(([name, icon]) => ({
@@ -586,20 +678,8 @@ const createBrandIcons = (fab, aliases) => {
   }))
 }
 
-const createInterfaceIcons = (lucideIcons, aliases) => {
+const createInterfaceIcons = lucideIcons => {
   const interfaceIcons = new Map(Object.values(lucideIcons).map(icon => [icon.name, icon]))
-
-  for (const [alias, target] of Object.entries(aliases)) {
-    if (interfaceIcons.has(alias)) {
-      throw new Error(`Lucide interface alias conflicts with a canonical icon: ${alias}.`)
-    }
-
-    const targetIcon = interfaceIcons.get(target)
-
-    if (!targetIcon) throw new Error(`Unknown Lucide interface alias target: ${target}.`)
-
-    interfaceIcons.set(alias, targetIcon)
-  }
 
   return [...interfaceIcons].map(([name, icon]) => ({
     height: 'size' in icon ? icon.size : icon.height,
@@ -645,15 +725,15 @@ const validateIcons = icons => {
   }
 }
 
-const loadIcons = async catalog => {
+const loadIcons = async () => {
   const [{ icons: lucideIcons }, { fab }] = await Promise.all([
     import('@lucide/icons'),
     import('@fortawesome/free-brands-svg-icons')
   ])
 
-  const icons = createInterfaceIcons(lucideIcons, catalog.interfaceAliases)
+  const icons = createInterfaceIcons(lucideIcons)
 
-  icons.push(...createBrandIcons(fab, catalog.brandAliases))
+  icons.push(...createBrandIcons(fab))
 
   icons.sort((a, b) => a.publicName.localeCompare(b.publicName))
 
@@ -662,8 +742,8 @@ const loadIcons = async catalog => {
   return icons
 }
 
-const expectedFiles = async (catalog, notices) => {
-  const icons = await loadIcons(catalog)
+const expectedFiles = async notices => {
+  const icons = await loadIcons()
 
   const files = new Map([
     [reactNativePath, generateReactNative(icons)],
@@ -671,6 +751,7 @@ const expectedFiles = async (catalog, notices) => {
     [nativeIconDictionaryPath, generateNativeIconDictionary(icons)],
     [swiftPath, generateSwift(icons)],
     [composePath, generateCompose(icons)],
+    ...generateArkUI(icons),
     [join(swiftAssetsPath, 'Contents.json'), assetCatalogContents],
     ...packageNoticePaths.map(path => [path, notices])
   ])
@@ -704,11 +785,13 @@ const listFiles = async directory => {
     throw error
   }
 
-  const files = await Promise.all(entries.map(async entry => {
-    const path = join(directory, entry.name)
+  const files = await Promise.all(
+    entries.map(async entry => {
+      const path = join(directory, entry.name)
 
-    return entry.isDirectory() ? listFiles(path) : [path]
-  }))
+      return entry.isDirectory() ? listFiles(path) : [path]
+    })
+  )
 
   return files.flat()
 }
@@ -717,7 +800,7 @@ const readExisting = async path => {
   try {
     return await readFile(path, 'utf8')
   } catch (error) {
-    if (error?.code === 'ENOENT') return undefined
+    if (error?.code === 'ENOENT') return
 
     throw error
   }
@@ -726,17 +809,14 @@ const readExisting = async path => {
 const checkGeneratedFiles = async files => {
   const mismatches = []
 
-  for (const path of [legacyReactNativePath, legacyComposeNoticePath]) {
-    if (await readExisting(path) !== undefined) mismatches.push(relative(repositoryRoot, path))
-  }
-
   for (const [path, expected] of files) {
-    if (await readExisting(path) !== expected) mismatches.push(relative(repositoryRoot, path))
+    if ((await readExisting(path)) !== expected) mismatches.push(relative(repositoryRoot, path))
   }
 
   const generatedFiles = [
     ...(await listFiles(reactNativeGraphicsPath)),
     ...(await listFiles(swiftAssetsPath)),
+    ...(await listFiles(arkUIIconsPath)),
     ...(await listFiles(composeDrawablesPath)).filter(path => /lumen_icon_[^/]+\.xml$/.test(path))
   ]
 
@@ -745,20 +825,16 @@ const checkGeneratedFiles = async files => {
   }
 
   if (mismatches.length > 0) {
-    throw new Error(
-      `Generated platform icons are stale:\n${[...new Set(mismatches)].sort().join('\n')}`
-    )
+    throw new Error(`Generated platform icons are stale:\n${[...new Set(mismatches)].sort().join('\n')}`)
   }
 }
 
 const writeGeneratedFiles = async files => {
-  await rm(legacyReactNativePath, { force: true })
-
-  await rm(legacyComposeNoticePath, { force: true })
-
   await rm(reactNativeGraphicsPath, { force: true, recursive: true })
 
   await rm(swiftAssetsPath, { force: true, recursive: true })
+
+  await rm(arkUIIconsPath, { force: true, recursive: true })
 
   for (const path of await listFiles(composeDrawablesPath)) {
     if (/lumen_icon_[^/]+\.xml$/.test(path)) await unlink(path)
@@ -771,9 +847,10 @@ const writeGeneratedFiles = async files => {
   }
 }
 
-const catalog = await readCatalog()
+await readCatalog()
+
 const notices = await readFile(noticesPath, 'utf8')
-const { files, icons } = await expectedFiles(catalog, notices)
+const { files, icons } = await expectedFiles(notices)
 const interfaceCount = icons.filter(icon => icon.source === 'lucide').length
 const brandCount = icons.length - interfaceCount
 

@@ -22,10 +22,14 @@ const numericPattern = /^\d+$/u
 const isNumericIdentifier = value => numericPattern.test(value)
 const hasLeadingZero = value => value.length > 1 && value.startsWith('0')
 
-const isValidIdentifiers = (value, rejectNumericLeadingZero) => value.split('.').every(identifier => (
-  identifierPattern.test(identifier) &&
-  !(rejectNumericLeadingZero && isNumericIdentifier(identifier) && hasLeadingZero(identifier))
-))
+const isValidIdentifiers = (value, rejectNumericLeadingZero) =>
+  value
+    .split('.')
+    .every(
+      identifier =>
+        identifierPattern.test(identifier) &&
+        !(rejectNumericLeadingZero && isNumericIdentifier(identifier) && hasLeadingZero(identifier))
+    )
 
 /** Validates a full SemVer 2.0.0 version, including prerelease and build metadata, without backtracking. */
 export const isExactSemanticVersion = value => {
@@ -95,10 +99,12 @@ const run = async () => {
   const { stalePaths, version } = await syncPluginMcpVersion({ check })
 
   if (check && stalePaths.length > 0) {
-    throw new Error(`Plugin MCP pins are not synchronized with ${version}:\n${stalePaths.join('\n')}\nRun pnpm sync:plugin-mcp-version.`)
+    throw new Error(
+      `Plugin MCP pins are not synchronized with ${version}:\n${stalePaths.join('\n')}\nRun pnpm sync:plugin-mcp-version.`
+    )
   }
 
-  console.log(`Plugin MCP pins use @santi020k/lumen-mcp@${version}.`)
+  process.stdout.write(`Plugin MCP pins use @santi020k/lumen-mcp@${version}.\n`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await run()

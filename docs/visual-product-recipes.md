@@ -32,19 +32,25 @@ Elements constructors once before calling `renderMetricCard`.
 `CardDetailRecipe` accepts `title`, `summary`, `openLabel`, `closeLabel`, and
 `presentation="dialog" | "sheet"`. Its React children or Astro default slot provide the details.
 Astro also requires a unique `id`. The compact card contains a real Button; the entire card is not
-turned into a nested interactive control. Public Dialog and Sheet primitives own placement,
+turned into a nested interactive control. Public Dialog and Sheet primitives own placement, sizing,
 transitions, Escape handling, focus containment, and return focus. Reduced motion follows those
-public primitives.
+public primitives. The dialog presentation uses Dialog's `layout="responsive"`: it stays centered on
+wide screens and becomes a bottom drawer at 40rem and narrower. The sheet stays docked to the inline
+end at every width.
 
 ```tsx
-<CardDetailRecipe title="Release overview" summary="Inspect the scope and evidence.">
-  <Typography><p>The application supplies these details.</p></Typography>
+;<CardDetailRecipe title="Release overview" summary="Inspect the scope and evidence.">
+  <Typography>
+    <p>The application supplies these details.</p>
+  </Typography>
 </CardDetailRecipe>
 ```
 
 Astro must mount `@santi020k/lumen-astro/runtime` once in the root layout. The Elements starter uses
-`lumen-dialog`; change it to `lumen-sheet` and replace its trigger/close data attributes with
-`data-ui-sheet-trigger` and `data-ui-sheet-close` for a sheet. Give each instance unique IDs.
+`lumen-dialog layout="responsive"` around a native `dialog`, which keeps it hidden until it opens and
+modal while open; for a sheet, change it to `lumen-sheet`, remove `layout`, and
+replace its trigger/close data attributes with `data-ui-sheet-trigger` and `data-ui-sheet-close`.
+Give each instance unique IDs.
 
 ## Metric states
 
@@ -61,11 +67,19 @@ whether an increase or decrease is beneficial. Format the explanatory strings in
 locale. The numeric renderer accepts `locale`, `prefix`, `suffix`, and `decimals`.
 
 ```tsx
-<MetricCardRecipe label="Monthly revenue" prefix="$" snapshot={{
-  state: 'stale', value: 184320, values: [118, 126, 132, 148, 162, 184],
-  change: '+12.4%', comparison: 'versus the previous month', trend: 'positive',
-  updatedAt: 'Updated 12 minutes ago'
-}} />
+;<MetricCardRecipe
+  label="Monthly revenue"
+  prefix="$"
+  snapshot={{
+    state: 'stale',
+    value: 184320,
+    values: [118, 126, 132, 148, 162, 184],
+    change: '+12.4%',
+    comparison: 'versus the previous month',
+    trend: 'positive',
+    updatedAt: 'Updated 12 minutes ago'
+  }}
+/>
 ```
 
 Elements exports `renderMetricCard(root, options, onRetry?)`. Call it again with the next snapshot;
@@ -112,9 +126,11 @@ request is pending, handles errors, and re-enables them after the request settle
 updates directly to that same root:
 
 ```ts
-root.dispatchEvent(new CustomEvent('ui:task-update', {
-  detail: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' }
-}))
+root.dispatchEvent(
+  new CustomEvent('ui:task-update', {
+    detail: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' }
+  })
+)
 ```
 
 The controller validates unknown update payloads and ignores malformed values. Text is assigned as

@@ -1,24 +1,42 @@
 {
   "name": "@santi020k/lumen",
-  "version": "5.4.0",
-  "publishConfig": {
-    "access": "public"
-  },
+  "version": "6.0.0",
   "description": "Umbrella package for the Lumen multi-framework primitive UI system.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-library",
+    "cross-platform",
+    "design-system",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/lumen"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
+    "./fonts/*.css",
     "./layers.css",
     "./styles.css",
     "./styles/critical.css",
     "./styles/motion.css",
+    "./styles/route-motion.css",
     "./styles/world-map.css",
     "./tailwind.css",
     "./styles/**/*.css",
     "./mascot/lu.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -29,18 +47,33 @@
       "import": "./dist/registry.js"
     },
     "./cli": "./dist/cli.js",
+    "./create": {
+      "types": "./dist/create.d.ts",
+      "import": "./dist/create.js"
+    },
+    "./shadcn-registry": {
+      "types": "./dist/shadcn-registry.d.ts",
+      "import": "./dist/shadcn-registry.js"
+    },
     "./release-manifest.json": "./release-manifest.json",
     "./styles.css": "./styles.css",
     "./styles/critical.css": "./styles/critical.css",
     "./layers.css": "./layers.css",
     "./package.json": "./package.json",
+    "./fonts/*.css": "./fonts/*.css",
+    "./fonts/*.woff2": "./fonts/*.woff2",
     "./styles/motion.css": "./styles/motion.css",
+    "./styles/route-motion.css": "./styles/route-motion.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./tailwind.css": "./tailwind.css",
     "./styles/foundation.css": "./styles/foundation.css",
-    "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
-    "./styles/themes/field.css": "./styles/themes/field.css",
+    "./styles/themes/luminous.css": "./styles/themes/luminous.css",
+    "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+    "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/signal.css": "./styles/themes/signal.css",
+    "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
@@ -57,8 +90,16 @@
     "./lu/still.webp": "./mascot/lu-still.webp",
     "./lu/manifest.json": "./dist/lu-manifest.json"
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "lumen": "./bin/lumen.mjs"
+  },
   "files": [
     "bin",
+    "fonts",
+    "FONT_NOTICES.md",
     "dist",
     "layers.css",
     "native-components.json",
@@ -68,23 +109,17 @@
     "templates",
     "README.md",
     "LICENSE",
-    "v4-migration.json",
     "tailwind.css",
     "v5-migration.json",
     "mascot"
   ],
-  "bin": {
-    "lumen": "./bin/lumen.mjs"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project lumen",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project lumen --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -94,16 +129,19 @@
   "devDependencies": {
     "@playwright/test": "catalog:",
     "@santi020k/lumen-elements": "workspace:*",
+    "@santi020k/lumen-react": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@types/semver": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "astro": "catalog:",
     "jsdom": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "vitest": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -120,26 +158,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/lumen"
-  },
-  "homepage": "https://lumen.santi020k.com/docs",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-library",
-    "cross-platform",
-    "design-system",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

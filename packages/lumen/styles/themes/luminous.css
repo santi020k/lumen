@@ -1,0 +1,172 @@
+@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
+
+/* Self-hosted OFL font; it downloads only when a themed element renders text. */
+/* BEGIN:generated-fonts */
+@font-face {
+  font-family: "Lumen Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../../fonts/manrope-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lumen Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../../fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* END:generated-fonts */
+
+@layer lumen.tokens {
+  /* Scheme values inherit from the nearest light or dark boundary. */
+  :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
+    --_luminous-scheme: light;
+    /* BEGIN:generated-light */
+    --_luminous-canvas: 210 33% 98%;
+    --_luminous-surface: 0 0% 100%;
+    --_luminous-surface-muted: 210 30% 96%;
+    --_luminous-surface-strong: 212 26% 91%;
+    --_luminous-line: 214 14% 56%;
+    --_luminous-ink: 222 40% 11%;
+    --_luminous-ink-soft: 220 16% 30%;
+    --_luminous-ink-muted: 218 12% 40%;
+    --_luminous-brand-solid: 186 94% 26%;
+    --_luminous-brand-soft: 182 70% 93%;
+    --_luminous-on-brand: 0 0% 100%;
+    --_luminous-accent: 258 60% 52%;
+    --_luminous-danger: 2 70% 44%;
+    --_luminous-on-danger: 0 0% 100%;
+    --_luminous-success: 154 62% 26%;
+    --_luminous-warning: 30 90% 32%;
+    --_luminous-base-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06);
+    --_luminous-base-shadow-md:
+      0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1);
+    --_luminous-base-shadow-lg:
+      0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08),
+      0 32px 64px -16px hsl(240 16% 12% / 0.2);
+    /* END:generated-light */
+  }
+
+  :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
+    --_luminous-scheme: dark;
+    /* BEGIN:generated-dark */
+    --_luminous-canvas: 224 40% 6%;
+    --_luminous-surface: 224 32% 9%;
+    --_luminous-surface-muted: 224 26% 12%;
+    --_luminous-surface-strong: 224 22% 17%;
+    --_luminous-line: 222 14% 42%;
+    --_luminous-ink: 210 40% 97%;
+    --_luminous-ink-soft: 214 20% 80%;
+    --_luminous-ink-muted: 216 14% 66%;
+    --_luminous-brand-solid: 178 76% 56%;
+    --_luminous-brand-soft: 184 60% 14%;
+    --_luminous-on-brand: 190 70% 8%;
+    --_luminous-accent: 258 90% 78%;
+    --_luminous-danger: 4 85% 70%;
+    --_luminous-on-danger: 2 50% 10%;
+    --_luminous-success: 152 52% 58%;
+    --_luminous-warning: 38 88% 62%;
+    --_luminous-base-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.32), inset 0 1px 0 hsl(0 0% 100% / 0.04);
+    --_luminous-base-shadow-md:
+      0 2px 4px hsl(0 0% 0% / 0.2), 0 8px 20px -4px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --_luminous-base-shadow-lg:
+      0 4px 8px hsl(0 0% 0% / 0.24), 0 24px 56px -12px hsl(0 0% 0% / 0.56), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+    /* END:generated-dark */
+  }
+
+  /* Full CSS can set a base scheme on the same element as the preset. */
+  [data-lumen-preset="luminous"],
+  :root[data-lumen-preset="luminous"],
+  :root[data-theme][data-lumen-preset="luminous"],
+  [data-theme][data-lumen-preset="luminous"] {
+    color-scheme: var(--_luminous-scheme);
+    --canvas: var(--_luminous-canvas);
+    --surface: var(--_luminous-surface);
+    --surface-muted: var(--_luminous-surface-muted);
+    --surface-strong: var(--_luminous-surface-strong);
+    --line: var(--_luminous-line);
+    --ink: var(--_luminous-ink);
+    --ink-soft: var(--_luminous-ink-soft);
+    --ink-muted: var(--_luminous-ink-muted);
+    --brand-solid: var(--_luminous-brand-solid);
+    --brand-soft: var(--_luminous-brand-soft);
+    --on-brand: var(--_luminous-on-brand);
+    --accent: var(--_luminous-accent);
+    --danger: var(--_luminous-danger);
+    --on-danger: var(--_luminous-on-danger);
+    --success: var(--_luminous-success);
+    --warning: var(--_luminous-warning);
+    --brand: var(--brand-solid);
+    --ui-on-danger: var(--on-danger);
+    /* BEGIN:generated-radii */
+    --ui-radius-sm: 0.625rem;
+    --ui-radius: 0.875rem;
+    --ui-radius-lg: 1.25rem;
+    /* END:generated-radii */
+    /* BEGIN:generated-appearance */
+    --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+    --ui-heading-weight: 700;
+    --ui-heading-tracking: -0.03em;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: 0 1px 2px hsl(var(--ink) / 0.05), 0 0 0 1px hsl(var(--ink) / 0.03);
+    --ui-shadow-md: 0 2px 4px hsl(var(--ink) / 0.04), 0 12px 32px -8px hsl(var(--brand-solid) / 0.2);
+    --ui-shadow-lg: 0 2px 6px hsl(var(--ink) / 0.06), 0 24px 60px -16px hsl(var(--brand-solid) / 0.3);
+    /* END:generated-appearance */
+  }
+}
+
+/* Foundation layer: nested presets and explicit data-ui-density keep priority. */
+@layer lumen.tokens.foundation {
+  /* BEGIN:generated-nested */
+  :where([data-lumen-preset="luminous"] [data-lumen-preset]:not([data-lumen-preset="luminous"])) {
+    --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --ui-heading-weight: initial;
+    --ui-heading-tracking: initial;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: var(--_luminous-base-shadow-sm);
+    --ui-shadow-md: var(--_luminous-base-shadow-md);
+    --ui-shadow-lg: var(--_luminous-base-shadow-lg);
+  }
+  /* END:generated-nested */
+}
+
+@layer lumen.components {
+  @scope ([data-lumen-preset="luminous"]) to ([data-lumen-preset]) {
+    /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
+       content more width. */
+    @media (any-pointer: coarse), (max-width: 40rem) {
+      :scope {
+        --ui-density-target-min: 2.75rem;
+        --ui-density-input-font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      :scope {
+        --ui-space-inset: var(--ui-space-lg);
+      }
+    }
+
+    :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4),
+    .ui-card__title,
+    .ui-dialog-title,
+    .ui-stat-value {
+      font-weight: var(--ui-heading-weight);
+      letter-spacing: var(--ui-heading-tracking);
+    }
+
+    /* Pill actions keep the theme's soft geometry; icon buttons stay circular. */
+    .ui-button {
+      --ui-button-radius: 999px;
+    }
+
+    .ui-card--interactive:hover {
+      box-shadow: var(--ui-shadow-lg);
+    }
+  }
+}

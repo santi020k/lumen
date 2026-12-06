@@ -24,30 +24,31 @@ struct TimelineParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenButton("English / Español") { spanish.toggle() }
-            LumenButton(spanish ? "Marcador personalizado" : "Custom marker") { custom.toggle() }
-            LumenButton(spanish ? "Invertir orden" : "Reverse order") { reverse.toggle() }
-            LumenButton(spanish ? "Vacío" : "Empty") { empty.toggle() }
-            LumenButton(spanish ? "Deshabilitar acciones" : "Disable actions") { disabled.toggle() }
-            LumenButton(spanish ? "Restaurar" : "Restore") { empty = false; reverse = false; custom = false; disabled = false; selected = "" }
+            PlaygroundLanguageControl(spanish: $spanish)
+            LumenCheckbox(spanish ? "Marcador personalizado" : "Custom marker", isChecked: $custom)
+            LumenCheckbox(spanish ? "Invertir orden" : "Reverse order", isChecked: $reverse)
+            LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: $empty)
+            LumenCheckbox(spanish ? "Deshabilitar acciones" : "Disable actions", isChecked: $disabled)
+            LumenButton(spanish ? "Restaurar" : "Restore", intent: .quiet) { empty = false; reverse = false; custom = false; disabled = false; selected = "" }
             LumenTimeline(spanish ? "Cronología de ejemplo" : "Example timeline") {
                 ForEach(events) { event in
                     if custom {
-                        LumenTimelineItem(isLast: event.id == events.last?.id, dot: { LumenText("✓", variant: .caption) }) { content(event) }
+                        LumenTimelineItem(isLast: event.id == events.last?.id, dot: { LumenIcon(name: .check, size: .sm) }) { content(event) }
                     } else {
                         LumenTimelineItem(isLast: event.id == events.last?.id) { content(event) }
                     }
                 }
-                if empty { Text(spanish ? "Sin eventos" : "No events") }
+                if empty { LumenText(.verbatim(spanish ? "Sin eventos" : "No events"), tone: .muted) }
             }
-            Text("\(spanish ? "Acción elegida" : "Selected action"): \(selected)")
+            LumenText(.verbatim("\(spanish ? "Acción elegida" : "Selected action"): \(selected)"))
         }
     }
     private func content(_ event: TimelineExampleEvent) -> some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(.verbatim(event.time + " " + event.title), variant: .title)
-            Text(event.detail)
-            LumenButton(disabled: disabled, action: { selected = event.id }) { Text((spanish ? "Ver detalles " : "View details ") + event.time) }
+            LumenText(.verbatim(event.title), variant: .label)
+            LumenText(.verbatim(event.time), variant: .caption, tone: .muted)
+            LumenText(.verbatim(event.detail), tone: .soft)
+            LumenButton(.verbatim((spanish ? "Ver detalles " : "View details ") + event.time), intent: .quiet, disabled: disabled) { selected = event.id }
         }
     }
 }

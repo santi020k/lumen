@@ -44,8 +44,10 @@ const {
   ...rest
 } = Astro.props
 
-const normalizedOptions = options.map(option => typeof option === 'string' ? { label: option, value: option } : option)
-const optionGroups: { label?: string, options: ListBoxOption[] }[] = []
+const normalizedOptions = options.map(option =>
+  typeof option === 'string' ? { label: option, value: option } : option
+)
+const optionGroups: { label?: string; options: ListBoxOption[] }[] = []
 
 for (const option of normalizedOptions) {
   const currentGroup = optionGroups.at(-1)

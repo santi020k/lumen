@@ -1,4 +1,11 @@
-import { type LumenChartDomain, type LumenChartTone, lumenChartTones, scaleLumenChartValue } from './charts.js'
+import {
+  getLumenChartNiceDomain,
+  getLumenChartTicks,
+  type LumenChartDomain,
+  type LumenChartTone,
+  lumenChartTones,
+  scaleLumenChartValue
+} from './charts.js'
 
 export interface LumenBulletRange {
   end: number
@@ -18,8 +25,11 @@ const validBulletRange = (range: unknown): range is LumenBulletRange => {
 
   if (!('end' in range) || !('label' in range)) return false
 
-  return Number.isFinite(range.end) && typeof range.label === 'string' &&
+  return (
+    Number.isFinite(range.end) &&
+    typeof range.label === 'string' &&
     validBulletTone('tone' in range ? range.tone : undefined)
+  )
 }
 
 const validatedBulletRanges = (input: unknown): LumenBulletRange[] | null => {
@@ -67,9 +77,9 @@ const resolveBulletModel = (value: number | null, target: number, options: Lumen
   const { ranges: configuredRanges = [] } = options
   const inputRanges = validatedBulletRanges(configuredRanges)
   const finiteRanges = inputRanges !== null
-  const ranges = [...inputRanges ?? []].sort((left, right) => left.end - right.end)
-  const values = [0, target, ...ranges.map(range => range.end), ...value === null ? [] : [value]]
-  const requested = options.domain ?? automaticBulletDomain(values)
+  const ranges = [...(inputRanges ?? [])].sort((left, right) => left.end - right.end)
+  const values = [0, target, ...ranges.map(range => range.end), ...(value === null ? [] : [value])]
+  const requested = options.domain ?? getLumenChartNiceDomain(automaticBulletDomain(values))
   const domain = validBulletDomain(requested) ? requested : { min: 0, max: 1 }
   const withinDomain = values.every(number => Number.isFinite(number) && number >= domain.min && number <= domain.max)
   const valid = finiteRanges && validBulletDomain(requested) && withinDomain && orderedBulletRanges(ranges, domain)
@@ -87,22 +97,23 @@ export const createLumenBulletGeometry = (value: number | null, target: number, 
 
   return {
     domain,
-    ranges: valid ?
-      ranges.map(range => {
-        const segment = { ...range, start, startRatio: position(start), endRatio: position(range.end) }
+    ranges: valid
+      ? ranges.map(range => {
+          const segment = { ...range, start, startRatio: position(start), endRatio: position(range.end) }
 
-        start = range.end
+          start = range.end
 
-        return segment
-      }) :
-      [],
+          return segment
+        })
+      : [],
     target,
     targetRatio: valid ? position(target) : zero,
-    ticks: valid ?
-      [domain.min, domain.min / 2 + domain.max / 2, domain.max].map(tick => ({
-        value: tick, position: position(tick)
-      })) :
-      [],
+    ticks: valid
+      ? getLumenChartTicks(domain).map(tick => ({
+          value: tick,
+          position: position(tick)
+        }))
+      : [],
     valid,
     value,
     valueStartRatio: Math.min(zero, actual),

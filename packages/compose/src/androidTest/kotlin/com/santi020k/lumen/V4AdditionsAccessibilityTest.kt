@@ -31,6 +31,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 
 class V4AdditionsAccessibilityTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
@@ -79,13 +87,13 @@ class V4AdditionsAccessibilityTest {
             LumenMultiSelect("Teams", options.filter { it.label.contains(query.value, true) }, values.value,
                 { values.value = it }, query.value, { query.value = it }, readOnly = readOnly.value)
         } }
-        rule.onNodeWithText("Choose options · 1 selected").performClick()
+        rule.onNodeWithText("1 selected").performClick()
         rule.onNodeWithText("Locked").assertIsNotEnabled()
         rule.onNodeWithText("Search options").performTextReplacement("Second")
         rule.onNodeWithContentDescription("Second").performClick()
         rule.runOnIdle { assertEquals(setOf("first", "second"), values.value); readOnly.value = true }
         rule.onNodeWithText("Done").assertDoesNotExist()
-        rule.onNodeWithText("Choose options · 2 selected").assertIsNotEnabled()
+        rule.onNodeWithText("2 selected").assertIsNotEnabled()
     }
 
     @Test fun multiSelectLoadingErrorRetryAndEmptyStates() {
@@ -97,7 +105,7 @@ class V4AdditionsAccessibilityTest {
                 resultsErrorMessage = if (failed.value) "Search failed" else null,
                 onRetry = { retries++; failed.value = false })
         } }
-        rule.onNodeWithText("Choose options · 0 selected").performClick()
+        rule.onNodeWithText("Choose options").performClick()
         rule.onNodeWithContentDescription("Loading options").assertExists()
         rule.runOnIdle { loading.value = false; failed.value = true }
         rule.onNodeWithText("Search failed").assertExists()
@@ -134,6 +142,33 @@ class V4AdditionsAccessibilityTest {
         rule.onNodeWithText("Back").performClick()
         rule.onNodeWithText("Choose Studio").assertExists()
         rule.runOnIdle { assertEquals(null, selection.value) }
+    }
+
+    @Test fun singlePaneSkipsTheHiddenDetailAndKeepsTheHiddenListComposed() {
+        val selection = mutableStateOf<String?>(null)
+        rule.setContent {
+            val density = LocalDensity.current
+            // A font scale of 2 forces one pane on every test device.
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) { LumenTheme {
+                LumenAdaptiveListDetailScaffold(selection.value, { selection.value = null }, "Projects", "Details",
+                    listPane = {
+                        var opens by remember { mutableIntStateOf(0) }
+                        LumenButton(onClick = { opens++; selection.value = "studio" }) { LumenText("Open Studio $opens") }
+                    },
+                    // A framed empty state used to draw its border as a speck in the zero-size hidden pane.
+                    emptyDetail = { LumenEmptyState("Choose a project") },
+                    detailPane = { key, detailOnly -> LumenText("Selected $key alone $detailOnly") })
+            } }
+        }
+        rule.onNodeWithText("Choose a project").assertDoesNotExist()
+        rule.onNodeWithText("Open Studio 0").performClick()
+        rule.onNodeWithText("Selected studio alone true").assertIsDisplayed()
+        // The hidden list stays composed, so its state survives, but it isn't displayed.
+        rule.onNodeWithText("Open Studio 1").assertExists().assertIsNotDisplayed()
+        rule.onNodeWithText("Back").performClick()
+        rule.onNodeWithText("Open Studio 1").assertIsDisplayed()
+        rule.onNodeWithText("Selected studio alone true").assertDoesNotExist()
+        rule.onNodeWithText("Choose a project").assertDoesNotExist()
     }
     @Test fun swipeLogicalStartReversesInRtlAndDoesNotReplayOnRecomposition() {
         var calls = 0

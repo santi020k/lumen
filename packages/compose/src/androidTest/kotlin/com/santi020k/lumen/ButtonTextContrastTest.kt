@@ -9,9 +9,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
@@ -27,6 +30,41 @@ import org.junit.Test
 class ButtonTextContrastTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun independentToneKeepsQuietActionsAndReadableSuccessLabelsAcrossSchemes() {
+        val dark = mutableStateOf(false)
+        composeRule.setContent {
+            LumenTheme(darkTheme = dark.value) {
+                LumenSurface(tone = LumenSurfaceTone.Canvas) {
+                    Column {
+                        LumenButton(onClick = {}, intent = LumenButtonIntent.Quiet,
+                            tone = LumenButtonTone.Danger, modifier = Modifier.testTag("quiet-action")) {
+                            LumenText("Remove device", modifier = Modifier.testTag("quiet-label"))
+                        }
+                        LumenButton(onClick = {}, tone = LumenButtonTone.Success) {
+                            LumenText("Connect", modifier = Modifier.testTag("positive-label"))
+                        }
+                        LumenButton(onClick = {}, intent = LumenButtonIntent.Secondary,
+                            tone = LumenButtonTone.Danger, loading = true,
+                            modifier = Modifier.testTag("loading-action")) { LumenText("Deleting") }
+                    }
+                }
+            }
+        }
+        for (isDark in listOf(false, true)) {
+            composeRule.runOnIdle { dark.value = isDark }
+            composeRule.waitForIdle()
+            val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
+            assertTextColor("quiet-label", lumenColorMix(colors.danger, colors.ink, LumenToneTextMix))
+            // Both v6 default schemes keep the brand foreground, which reads at 4.5:1 on the success fill.
+            val (lighter, darker) = listOf(colors.success.luminance(), colors.onBrand.luminance()).sortedDescending()
+            assertTrue((lighter + 0.05f) / (darker + 0.05f) >= 4.5f)
+            assertTextColor("positive-label", colors.onBrand)
+            composeRule.onNodeWithTag("quiet-action").assertHasClickAction()
+            composeRule.onNodeWithTag("loading-action").assertIsNotEnabled()
+        }
+    }
 
     @Test
     fun defaultLabelsInheritButtonForegroundWhileExplicitTonesAndBodyStaySemantic() {

@@ -1,12 +1,12 @@
+# A workspace of one keeps this starter independent when it sits inside the Lumen monorepo.
 packages:
   - .
 allowBuilds:
   esbuild: true
   sharp: true
-minimumReleaseAgeExclude:
-  - astro@7.4.8
 catalog:
-  '@astrojs/check': 0.9.12
-  '@santi020k/lumen-astro': 5.0.0
-  astro: 7.4.8
-  typescript: 6.0.3
+  "@astrojs/check": ^0.9.12
+  "@astrojs/sitemap": ^3.7.7
+  "@santi020k/lumen-astro": ^6.0.0
+  astro: ^7.4.13
+  typescript: ^6.0.3

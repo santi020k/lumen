@@ -73,7 +73,7 @@ test('documentation scope uses the shared keyboard picker and remembers navigati
   await expect(trigger).toHaveJSProperty('tagName', 'BUTTON')
   await expect(trigger).toHaveText('Web')
   await expect(trigger).not.toHaveCSS('background-image', 'none')
-  await page.locator('[data-docs-platform-selector]').getByText('Browse', { exact: true }).click()
+  await page.locator('[data-docs-sidebar] [data-docs-platform-selector]').getByText('Browse', { exact: true }).click()
   await expect(trigger).toBeFocused()
   await page.keyboard.press('Space')
   await expect(page.getByRole('option', { name: 'Web', exact: true })).toBeFocused()
@@ -111,8 +111,12 @@ test('documentation scope typeahead supports option names containing spaces', as
 
 test('documentation scope still navigates when browser storage is unavailable', async ({ page }) => {
   await page.addInitScript(() => {
-    Storage.prototype.setItem = () => { throw new DOMException('Storage unavailable', 'SecurityError') }
-    Storage.prototype.removeItem = () => { throw new DOMException('Storage unavailable', 'SecurityError') }
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage unavailable', 'SecurityError')
+    }
+    Storage.prototype.removeItem = () => {
+      throw new DOMException('Storage unavailable', 'SecurityError')
+    }
   })
   await openEnhancedPage(page, '/docs/web')
   await expect(page.getByRole('combobox', { name: 'Browse documentation' })).toHaveText('Web')
@@ -125,7 +129,10 @@ test('documentation scope still navigates when browser storage is unavailable', 
   await expect(page).toHaveURL(/\/docs$/u)
 })
 
-test('documentation scope keeps its native fallback and direct links without JavaScript', async ({ browser, baseURL }) => {
+test('documentation scope keeps its native fallback and direct links without JavaScript', async ({
+  browser,
+  baseURL
+}) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
 
   try {
@@ -139,7 +146,7 @@ test('documentation scope keeps its native fallback and direct links without Jav
     await expect(native).toBeVisible()
     await expect(native).toHaveValue('/docs/web')
     await expect(native.locator('option')).toHaveCount(6)
-    await page.getByRole('navigation', { name: 'Web documentation' }).getByRole('link', { name: 'React', exact: true }).click()
+    await page.locator('[data-docs-sidebar]').getByRole('link', { name: 'React', exact: true }).click()
     await expect(page).toHaveURL(/\/docs\/frameworks\/react$/u)
   } finally {
     await context.close()
@@ -150,16 +157,23 @@ for (const width of [320, 390, 896, 1440]) {
   for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-dark']) {
     test(`documentation scope menu fits ${width}px in ${theme}`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value) }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await openEnhancedPage(page, '/docs/foundations')
+
+      // Below the desktop layout the scope picker lives in the Browse drawer.
+      const selectId = width < 1024 ? 'docs-platform-select-drawer' : 'docs-platform-select'
+
+      if (width < 1024) await page.locator('.docs-mobile-nav-trigger').click()
 
       const trigger = page.getByRole('combobox', { name: 'Browse documentation' })
       const label = trigger.locator('[data-ui-select-value]')
 
       await expect(trigger).toHaveJSProperty('tagName', 'BUTTON')
       await expect(trigger).toHaveText('Shared foundations')
-      const native = page.locator('#docs-context-platform-select')
+      const native = page.locator(`#${selectId}`)
 
       await expect(native).toHaveAttribute('aria-hidden', 'true')
       await expect(native).toHaveAttribute('tabindex', '-1')
@@ -169,7 +183,7 @@ for (const width of [320, 390, 896, 1440]) {
       expect((await trigger.boundingBox())?.height).toBeGreaterThanOrEqual(44)
       await trigger.click()
 
-      const list = page.locator('#docs-context-platform-select-listbox')
+      const list = page.locator(`#${selectId}-listbox`)
 
       await expect(list).toBeVisible()
       await expect(list).toHaveCSS('transform', 'none')
@@ -198,7 +212,6 @@ for (const width of [320, 390, 896, 1440]) {
   }
 }
 
-
 test('context navigation example demonstrates the styled Select menu', async ({ page }) => {
   await openPreview(page, 'context-navigation')
 
@@ -215,11 +228,11 @@ test('context navigation example demonstrates the styled Select menu', async ({ 
   await expect(preview.locator('#context-navigation-example')).toHaveValue('Android')
 })
 
-
 test('documentation scope scrolls within short windows and keeps keyboard options reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 430 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openEnhancedPage(page, '/docs/foundations')
+  await page.locator('.docs-mobile-nav-trigger').click()
 
   const trigger = page.getByRole('combobox', { name: 'Browse documentation' })
   const list = page.getByRole('listbox', { name: 'Browse documentation' })

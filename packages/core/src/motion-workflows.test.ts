@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { bindLumenMotionGroup, createLumenMotionGroupController, getLumenWorkflowTiming, runLumenViewTransition } from './motion-workflows.js'
+import {
+  bindLumenMotionGroup,
+  createLumenMotionGroupController,
+  getLumenWorkflowTiming,
+  resolveLumenMotionGroupStagger,
+  runLumenViewTransition
+} from './motion-workflows.js'
 
 const preference = {
   addEventListener: vi.fn(),
@@ -13,7 +19,7 @@ const preference = {
   removeEventListener: vi.fn(),
   removeListener: vi.fn()
 }
-const animations: { cancel: ReturnType<typeof vi.fn>, finished: Promise<void>, finish: () => void }[] = []
+const animations: { cancel: ReturnType<typeof vi.fn>; finished: Promise<void>; finish: () => void }[] = []
 const animate = vi.fn(() => {
   let finish = (): void => {
     throw new Error('Animation not initialized')
@@ -46,7 +52,9 @@ const fixture = (): HTMLDivElement => {
   root.innerHTML = '<button data-ui-motion-key="one" id="one">One</button><button data-ui-motion-key="two">Two</button>'
   document.body.append(root)
   for (const child of root.querySelectorAll<HTMLElement>('button')) {
-    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40))
+    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40)
+    )
   }
   return root
 }
@@ -63,7 +71,10 @@ test('moves stable keyed nodes without replacing them or losing keyboard focus',
   expect(document.activeElement).toBe(first)
   expect(root.lastElementChild).toBe(first)
   expect(animate).toHaveBeenCalledTimes(2)
-  expect(animate).toHaveBeenCalledWith([{ translate: '0px -40px' }, { translate: '0px 0px' }], expect.objectContaining({ duration: 160 }))
+  expect(animate).toHaveBeenCalledWith(
+    [{ translate: '0px -40px' }, { translate: '0px 0px' }],
+    expect.objectContaining({ duration: 160 })
+  )
   controller.destroy()
   expect(animations.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
 })
@@ -146,16 +157,30 @@ test('duration tokens accept milliseconds, seconds and zero while rejecting inva
   expect(getLumenWorkflowTiming(root).duration).toBe(160)
   root.style.setProperty('--ui-duration', '200')
   expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '10px solid s')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '200pxs')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '100ms 200ms')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', `${'1'.repeat(50_000)}xms`)
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '250MS')
+  expect(getLumenWorkflowTiming(root).duration).toBe(250)
+  root.style.setProperty('--ui-duration', '0.25S')
+  expect(getLumenWorkflowTiming(root).duration).toBe(250)
 })
 
 test('view changes execute once when unsupported, reduced, or synchronously rejected', async () => {
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  Object.defineProperty(document, 'startViewTransition', { configurable: true,
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
     value: () => {
       throw new Error('Unavailable')
-    } })
+    }
+  })
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(2)
   preference.matches = true
@@ -175,7 +200,205 @@ test('view transition rendering failure preserves successful updates and applica
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  await expect(runLumenViewTransition(document, () => {
-    throw new Error('Application error')
-  })).rejects.toThrow('Application error')
+  await expect(
+    runLumenViewTransition(document, () => {
+      throw new Error('Application error')
+    })
+  ).rejects.toThrow('Application error')
+})
+
+test('entering items stagger in document order, hold their first frame, and cap at maxDelay', () => {
+  const root = fixture()
+  const controller = createLumenMotionGroupController(root, { maxDelay: 80, stagger: 40 })
+
+  controller.update(() => {
+    for (const key of ['three', 'four', 'five', 'six']) {
+      const item = document.createElement('button')
+
+      item.dataset.uiMotionKey = key
+
+      root.append(item)
+    }
+  })
+
+  const calls: readonly unknown[][] = animate.mock.calls
+  const timings = calls.filter(call => JSON.stringify(call[0]).includes('"opacity":0')).map(call => call[1])
+
+  expect(timings).toEqual([
+    expect.objectContaining({ duration: 160 }),
+    expect.objectContaining({ delay: 40, fill: 'backwards' }),
+    expect.objectContaining({ delay: 80, fill: 'backwards' }),
+    expect.objectContaining({ delay: 80, fill: 'backwards' })
+  ])
+  expect(timings[0]).not.toHaveProperty('delay')
+
+  controller.destroy()
+})
+
+test('stagger timing clamps untrusted input and defaults the cap to eight staggers', () => {
+  expect(resolveLumenMotionGroupStagger(undefined, undefined)).toEqual({ maxDelay: 0, stagger: 0 })
+  expect(resolveLumenMotionGroupStagger('40', '320')).toEqual({ maxDelay: 320, stagger: 40 })
+  expect(resolveLumenMotionGroupStagger('40', undefined)).toEqual({ maxDelay: 320, stagger: 40 })
+  expect(resolveLumenMotionGroupStagger(-5, 'soon')).toEqual({ maxDelay: 0, stagger: 0 })
+  expect(resolveLumenMotionGroupStagger(1e9, 1e9)).toEqual({ maxDelay: 2000, stagger: 1000 })
+  expect(resolveLumenMotionGroupStagger(1000, undefined)).toEqual({ maxDelay: 2000, stagger: 1000 })
+})
+
+const appendKeyed = (root: HTMLElement, keys: readonly string[]): void => {
+  for (const key of keys) {
+    const item = document.createElement('button')
+
+    item.dataset.uiMotionKey = key
+
+    root.append(item)
+  }
+}
+
+const enteringDelays = (): unknown[] => {
+  const calls: readonly unknown[][] = animate.mock.calls
+
+  return calls
+    .filter(call => JSON.stringify(call[0]).includes('"opacity":0'))
+    .map(call => {
+      const timing = call[1]
+
+      return typeof timing === 'object' && timing !== null && 'delay' in timing ? timing.delay : 0
+    })
+}
+
+test('running entrances do not interrupt the next update, which staggers its own new items', () => {
+  const root = fixture()
+  const controller = createLumenMotionGroupController(root, { stagger: 40 })
+
+  controller.update(() => {
+    appendKeyed(root, ['three', 'four'])
+  })
+
+  expect(enteringDelays()).toEqual([0, 40])
+
+  animate.mockClear()
+
+  controller.update(() => {
+    appendKeyed(root, ['five', 'six'])
+  })
+
+  // The first entrances were committed before measuring, and the new items still rise in turn.
+  expect(animations.slice(0, 2).every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
+  expect(enteringDelays()).toEqual([0, 40])
+
+  controller.destroy()
+})
+
+test('focusing an item that is still waiting to enter shows it at once', () => {
+  const root = fixture()
+  const finish = vi.fn()
+
+  animate.mockImplementationOnce(() => {
+    const animation = { cancel: vi.fn(), finish, finished: new Promise<void>(() => undefined) }
+
+    animations.push(animation)
+
+    return animation
+  })
+
+  const controller = createLumenMotionGroupController(root, { stagger: 40 })
+
+  controller.update(() => {
+    appendKeyed(root, ['three'])
+  })
+
+  root
+    .querySelector<HTMLElement>('[data-ui-motion-key="three"]')
+    ?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  expect(finish).toHaveBeenCalledOnce()
+
+  controller.destroy()
+})
+
+test('a route move marks the root for the transition and clears once it settles', async () => {
+  let settle = (): void => undefined
+  const finished = new Promise<void>(resolve => {
+    settle = resolve
+  })
+  let marked: string | undefined
+
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      marked = document.documentElement.dataset.uiRouteMotion
+
+      const updateCallbackDone = update()
+
+      return { finished, ready: Promise.resolve(), updateCallbackDone }
+    }
+  })
+
+  const running = runLumenViewTransition(document, vi.fn(), { routeMove: { glide: true, motion: 'next' } })
+
+  await Promise.resolve()
+
+  expect(marked).toBe('next')
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(true)
+
+  settle()
+
+  await running
+
+  await Promise.resolve()
+
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(false)
+})
+
+test('a skipped transition never marks the root', async () => {
+  const startViewTransition = vi.fn()
+  const update = vi.fn()
+
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: startViewTransition })
+
+  preference.matches = true
+
+  await runLumenViewTransition(document, update, { routeMove: { glide: false, motion: 'deeper' } })
+
+  expect(startViewTransition).not.toHaveBeenCalled()
+  expect(update).toHaveBeenCalledOnce()
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+})
+
+test('an older transition settling never clears the marks of a newer one with the same motion', async () => {
+  const settles: (() => void)[] = []
+
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      const finished = new Promise<void>(resolve => {
+        settles.push(resolve)
+      })
+
+      return { finished, ready: Promise.resolve(), updateCallbackDone: update() }
+    }
+  })
+
+  const routeMove = { glide: true, motion: 'next' } as const
+  const first = runLumenViewTransition(document, vi.fn(), { routeMove })
+  const second = runLumenViewTransition(document, vi.fn(), { routeMove })
+
+  settles[0]?.()
+
+  await first
+
+  await Promise.resolve()
+
+  expect(document.documentElement.dataset.uiRouteMotion).toBe('next')
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(true)
+
+  settles[1]?.()
+
+  await second
+
+  await Promise.resolve()
+
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(false)
 })

@@ -28,16 +28,16 @@ Measurements below were rerun against `fc264ae2` with Node 22.23.4 and pnpm 12.8
 Core, umbrella, Astro, React, and Elements. Byte counts are synthetic fixture evidence, not production
 traffic or universal savings. Source sizes exclude transitive imports and bundler optimization.
 
-| Measurement | Current result | Implication |
-| --- | --- | --- |
-| Astro Card/Button/Icon, root versus component imports | Both emit 684 bytes; without Icon both emit 287 bytes, across three builds each | The historical barrel-emission issue is no longer reproduced. Preserve this behavior. |
-| React ImageComparison root versus selective export | Both 4,831 minified bytes; 2,165 versus 5 traversed modules | Selective imports improve the graph; this fixture does not show a browser-byte reduction. |
-| Elements VirtualList catalog versus selective registration | 509,377 versus 2,973 gzip bytes; 2,034 versus 7 modules | Expand true granular implementations and make installer output select them. |
-| Umbrella full CSS source | 247,296 raw / 41,047 gzip bytes | Shared global catalog CSS remains a distinct delivery cost. |
-| Generated critical CSS source | 72,295 raw / 12,253 gzip bytes | An essential-component preset already exists; it is not page-specific CSS. |
-| Astro runtime source | 165,796 raw / 33,285 gzip bytes | Several optional controllers are split, but many unrelated behaviors remain together. |
-| Adapter dependency graph | Web adapters depend on the umbrella, whose dependencies include TypeScript | Browser optimization and installation footprint need separate work. |
-| Current component installer | Astro/React wrappers import roots; Elements wrappers register the whole catalog | Installing one wrapper currently does not guarantee selective delivery. |
+| Measurement                                                | Current result                                                                  | Implication                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Astro Card/Button/Icon, root versus component imports      | Both emit 684 bytes; without Icon both emit 287 bytes, across three builds each | The historical barrel-emission issue is no longer reproduced. Preserve this behavior.     |
+| React ImageComparison root versus selective export         | Both 4,831 minified bytes; 2,165 versus 5 traversed modules                     | Selective imports improve the graph; this fixture does not show a browser-byte reduction. |
+| Elements VirtualList catalog versus selective registration | 509,377 versus 2,973 gzip bytes; 2,034 versus 7 modules                         | Expand true granular implementations and make installer output select them.               |
+| Umbrella full CSS source                                   | 247,296 raw / 41,047 gzip bytes                                                 | Shared global catalog CSS remains a distinct delivery cost.                               |
+| Generated critical CSS source                              | 72,295 raw / 12,253 gzip bytes                                                  | An essential-component preset already exists; it is not page-specific CSS.                |
+| Astro runtime source                                       | 165,796 raw / 33,285 gzip bytes                                                 | Several optional controllers are split, but many unrelated behaviors remain together.     |
+| Adapter dependency graph                                   | Web adapters depend on the umbrella, whose dependencies include TypeScript      | Browser optimization and installation footprint need separate work.                       |
+| Current component installer                                | Astro/React wrappers import roots; Elements wrappers register the whole catalog | Installing one wrapper currently does not guarantee selective delivery.                   |
 
 Reproduce with `pnpm run measure:imports`, `pnpm run measure:selective-imports`, and the commands in
 [import performance](../import-and-icon-performance.md). The existing import fixture does not mount
@@ -185,17 +185,17 @@ authored code remains checked, while ignored generated Expo output is checked at
 
 ## Final local validation
 
-| Check | Result |
-| --- | --- |
-| `pnpm run validate` on `420e0c72` | Passed: builds, types, lint, spelling, unused code, contracts, security, publication contents, and clean package consumers |
-| Unit tests within validation | 3,164 passed across 304 files |
-| `pnpm run test:a11y --workers=2` on `420e0c72` | 2,137 passed, zero failed or skipped |
-| `test:interactions`, `test:framework-conformance` | 88 and 348 passed |
-| `test:motion` | 107 passed; one existing WebKit disclosure-interpolation capability skip |
-| `test:editorial`, `test:product-workflows`, `test:portable-editorial` | 44, 22, and 34 passed |
-| `test:rendered-audit` | 16 passed |
-| `pnpm run check:route-delivery` | All unchanged asset budgets and navigation/recovery checks passed |
-| v4/candidate `--render` comparison | All 35 style and screenshot comparisons matched |
+| Check                                                                 | Result                                                                                                                     |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run validate` on `420e0c72`                                     | Passed: builds, types, lint, spelling, unused code, contracts, security, publication contents, and clean package consumers |
+| Unit tests within validation                                          | 3,164 passed across 304 files                                                                                              |
+| `pnpm run test:a11y --workers=2` on `420e0c72`                        | 2,137 passed, zero failed or skipped                                                                                       |
+| `test:interactions`, `test:framework-conformance`                     | 88 and 348 passed                                                                                                          |
+| `test:motion`                                                         | 107 passed; one existing WebKit disclosure-interpolation capability skip                                                   |
+| `test:editorial`, `test:product-workflows`, `test:portable-editorial` | 44, 22, and 34 passed                                                                                                      |
+| `test:rendered-audit`                                                 | 16 passed                                                                                                                  |
+| `pnpm run check:route-delivery`                                       | All unchanged asset budgets and navigation/recovery checks passed                                                          |
+| v4/candidate `--render` comparison                                    | All 35 style and screenshot comparisons matched                                                                            |
 
 The seven browser suites outside accessibility ran on `b328b53f`, the final runtime implementation;
 `420e0c72` adds validation configuration, documentation, and settled-theme test readiness. Together,
@@ -212,7 +212,6 @@ Astro initialization, selective setup, and optional recipe adoption.
 
 Publication remains a separate authorized task through the normal GitHub workflow. Do not remove
 the real website patch or claim published-package adoption from local candidate evidence.
-
 
 ## Prepared release validation (2026-11-05)
 
@@ -239,16 +238,16 @@ baseline, and reports registry availability as `unverified` rather than baking a
 into immutable packages. The subsequent-release umbrella-version constraint is documented in
 [CONTRIBUTING.md](../../CONTRIBUTING.md#publishing); the initial publication set is never rewritten.
 
-| Prepared-release check | Result |
-| --- | --- |
-| `pnpm run validate` on `b15052a5` | Passed: builds, strict types, zero-warning lint, spelling, unused code, contracts, security, publish contents, and packed consumers |
-| Unit tests within that run | 3,171 passed across 305 files |
-| Focused migration/rollout/audit suites | 73 passed, including future-patch targeting, mixed-version lockfile checks and 100,000 blank-line inputs |
-| Approval/publication/Swift-selector tests | 60 passed; the independent reviewer also ran these tests |
-| `pnpm run check:swift-source-compatibility` | Zero source breakages against v4.4.0 |
-| Clean packed consumers | Core, umbrella, React, React Hook Form, Elements, Astro, Next.js, brand icons, React Native and MCP passed |
-| Legacy React Hook Form consumer | Strict peer resolution, TypeScript and rendered form values passed with published Lumen React 4.3.0 |
-| MCP packed transport checks | External stdio and Streamable HTTP passed |
+| Prepared-release check                      | Result                                                                                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run validate` on `b15052a5`           | Passed: builds, strict types, zero-warning lint, spelling, unused code, contracts, security, publish contents, and packed consumers |
+| Unit tests within that run                  | 3,171 passed across 305 files                                                                                                       |
+| Focused migration/rollout/audit suites      | 73 passed, including future-patch targeting, mixed-version lockfile checks and 100,000 blank-line inputs                            |
+| Approval/publication/Swift-selector tests   | 60 passed; the independent reviewer also ran these tests                                                                            |
+| `pnpm run check:swift-source-compatibility` | Zero source breakages against v4.4.0                                                                                                |
+| Clean packed consumers                      | Core, umbrella, React, React Hook Form, Elements, Astro, Next.js, brand icons, React Native and MCP passed                          |
+| Legacy React Hook Form consumer             | Strict peer resolution, TypeScript and rendered form values passed with published Lumen React 4.3.0                                 |
+| MCP packed transport checks                 | External stdio and Streamable HTTP passed                                                                                           |
 
 The prior runtime browser and website evidence retains the exact revision/environment limits above;
 this preparation changes version metadata, migration tooling and release checks. Temporary release
@@ -282,7 +281,6 @@ GitHub CI on the preceding `dffee321` revision passed web validation but failed 
 updates require separate validation before release. Local documentation validation does not clear
 that CI gate. Publication remains unauthorized and the v5 contract remains draft.
 
-
 ## Dependency and native-toolchain audit (2026-11-05)
 
 The maintainer approved coordinated platform/API migrations for this release. The dependency
@@ -301,19 +299,19 @@ CLI/MCP mirrors, platform baselines and migration guide record that exhaustive s
 Independent reviews found missing legacy web exports and incomplete migration notes; both were
 fixed. The bounded final reviews found no further actionable regressions.
 
-| Dependency follow-up check | Result |
-| --- | --- |
-| `pnpm run validate` on the final implementation tree | Passed, including 3,176 tests across 306 files, strict types, zero-warning lint, spelling, contracts, security, builds and packed consumers |
-| Frozen install, workspace peer check and Expo dependency check | Passed; intentional TypeScript, Oxlint and SDK version holds remain documented |
-| Compose `test lint apiCheck assembleDebugAndroidTest verifyMavenPublication` | Passed, 223 tasks; phone and Wear Dokka artifacts included |
-| Compose candidate-artifact playground consumer and isolation assertion | Passed, 107 tasks |
-| `swift test` | 148 tests passed |
-| Swift platform API generation and source compatibility | Five LumenUI and three WidgetKit baselines generated; 188 precisely reviewed enum-case additions accepted |
-| Clean packed React Native Android application | Passed; this does not establish physical iOS font-scale behavior |
-| Chromium, WebKit and mobile interaction subset | 88 passed |
-| Rendered guide accessibility | All four Lumen/Santi020k light/dark themes passed; code and badge contrast, region names and pagination labels corrected |
-| Route-delivery budgets | Passed |
-| Expo runtime configuration | SDK 58 and fingerprint policy resolve locally; Android runtime differs from the old app-version runtime |
+| Dependency follow-up check                                                   | Result                                                                                                                                      |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run validate` on the final implementation tree                         | Passed, including 3,176 tests across 306 files, strict types, zero-warning lint, spelling, contracts, security, builds and packed consumers |
+| Frozen install, workspace peer check and Expo dependency check               | Passed; intentional TypeScript, Oxlint and SDK version holds remain documented                                                              |
+| Compose `test lint apiCheck assembleDebugAndroidTest verifyMavenPublication` | Passed, 223 tasks; phone and Wear Dokka artifacts included                                                                                  |
+| Compose candidate-artifact playground consumer and isolation assertion       | Passed, 107 tasks                                                                                                                           |
+| `swift test`                                                                 | 148 tests passed                                                                                                                            |
+| Swift platform API generation and source compatibility                       | Five LumenUI and three WidgetKit baselines generated; 188 precisely reviewed enum-case additions accepted                                   |
+| Clean packed React Native Android application                                | Passed; this does not establish physical iOS font-scale behavior                                                                            |
+| Chromium, WebKit and mobile interaction subset                               | 88 passed                                                                                                                                   |
+| Rendered guide accessibility                                                 | All four Lumen/Santi020k light/dark themes passed; code and badge contrast, region names and pagination labels corrected                    |
+| Route-delivery budgets                                                       | Passed                                                                                                                                      |
+| Expo runtime configuration                                                   | SDK 58 and fingerprint policy resolve locally; Android runtime differs from the old app-version runtime                                     |
 
 Before/after screenshots at 390px and 1440px and temporary validation logs remain untracked.
 The full raw dependency audit retains the existing Zod advisory, covered by the repository's
@@ -321,7 +319,6 @@ verified patch; the canonical security gate passes. Gradle still reports an upst
 notice for future Gradle 10 compatibility. No check, peer rule, security patch or release-age policy
 was weakened. GitHub CI must verify the pushed revision before the Compose CI blocker is declared
 cleared remotely. Publication remains unauthorized and the v5 contract remains draft.
-
 
 ## CI stabilization follow-up (2026-11-05)
 

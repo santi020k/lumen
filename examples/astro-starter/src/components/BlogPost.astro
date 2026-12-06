@@ -1,0 +1,182 @@
+---
+import '../styles/blog.css'
+
+import { render } from 'astro:content'
+import {
+  Anchor,
+  Avatar,
+  ButtonLink,
+  Card,
+  Collapsible,
+  Container,
+  Eyebrow,
+  FormattedDate,
+  Icon,
+  Link,
+  PageNav,
+  Pill,
+  Prose,
+  ScrollProgress
+} from '@santi020k/lumen-astro'
+
+import {
+  authorInitials,
+  type BlogPost,
+  formatPostDate,
+  getAdjacentPosts,
+  getPublishedPosts,
+  postContents,
+  postDateTime,
+  readingMinutes
+} from '../lib/posts'
+import { starterHref } from '../site'
+import PostCover from './blog/PostCover.astro'
+
+interface Props {
+  basePath: string
+  post: BlogPost
+}
+
+const { basePath, post } = Astro.props
+const { author, cover, coverTone, description, pubDate, tags, title, updatedDate } = post.data
+
+const { Content, headings } = await render(post.entry)
+const contents = postContents(headings)
+const { newer, older } = getAdjacentPosts(await getPublishedPosts(), post.id)
+
+const blogHref = starterHref(basePath, 'blog')
+const postHref = (id: string) => starterHref(basePath, `blog/${id}`)
+const tagHref = (tag: string) => `${blogHref}?tag=${encodeURIComponent(tag)}#posts`
+const contentsLabel = 'On this page'
+---
+
+<ScrollProgress class="starter-post-progress" targetId="post-body" />
+<!-- The motion data lets the cover and title morph from the post's blog card (see src/scripts/route-motion.ts). -->
+<Container
+  as="article"
+  size="lg"
+  class="starter-post"
+  aria-labelledby="post-title"
+  data-starter-motion-key={post.id}
+  data-starter-motion-pair={blogHref}
+>
+  <header class="starter-post-header">
+    <Link class="starter-post-back" href={blogHref} variant="inherit">
+      <Icon name="arrow-left" size="sm" />
+      All posts
+    </Link>
+    {tags.length > 0 && (
+      <ul aria-label="Tags" class="starter-post-tags">
+        {tags.map(tag => (
+          <li>
+            <Pill aria-label={`More posts tagged ${tag}`} href={tagHref(tag)} variant="brand">{tag}</Pill>
+          </li>
+        ))}
+      </ul>
+    )}
+    <h1 class="starter-post-title" data-starter-motion-part="title" id="post-title">{title}</h1>
+    <p class="starter-post-lede">{description}</p>
+    <div class="starter-post-byline">
+      <span class="starter-post-author">
+        <Avatar aria-hidden="true" fallback={authorInitials(author)} />
+        <span>
+          <span class="starter-post-author-label">Written by</span>
+          <strong>{author}</strong>
+        </span>
+      </span>
+      <ul aria-label="Post details" class="starter-post-facts">
+        <li>
+          <Icon name="calendar" size="sm" />
+          <span>
+            Published <FormattedDate datetime={postDateTime(pubDate)}>{formatPostDate(pubDate)}</FormattedDate>
+          </span>
+        </li>
+        {updatedDate && (
+          <li>
+            <Icon name="refresh-cw" size="sm" />
+            <span>
+              Updated <FormattedDate datetime={postDateTime(updatedDate)}>{formatPostDate(updatedDate)}</FormattedDate>
+            </span>
+          </li>
+        )}
+        <li>
+          <Icon name="clock" size="sm" />
+          <span>{readingMinutes(post)} min read</span>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- No scroll reveal here: a cover hidden until it reveals would vanish from the morph. -->
+  <div class="starter-post-cover-frame">
+    <PostCover
+      class="starter-post-cover"
+      cover={cover}
+      data-starter-motion-part="cover"
+      size="hero"
+      tone={coverTone}
+    />
+  </div>
+
+  <div class:list={['starter-post-layout', contents.length > 0 && 'starter-post-layout-with-contents']}>
+    {contents.length > 0 && (
+      <>
+        <div class="starter-post-rail">
+          <p aria-hidden="true" class="starter-post-rail-title">{contentsLabel}</p>
+          <Anchor aria-label={contentsLabel} class="starter-post-contents" items={contents} />
+        </div>
+        <Collapsible class="starter-post-disclosure" data-post-contents icon="chevron">
+          <summary>
+            <span class="starter-post-disclosure-label">
+              <Icon name="table-of-contents" size="sm" />
+              {contentsLabel}
+            </span>
+          </summary>
+          <Anchor aria-label={contentsLabel} class="starter-post-contents" items={contents} />
+        </Collapsible>
+      </>
+    )}
+    <div class="starter-post-body" id="post-body">
+      <Prose appearance="editorial" class="starter-post-prose">
+        <Content />
+      </Prose>
+    </div>
+  </div>
+
+  <footer class="starter-post-footer">
+    <Card as="section" class="starter-post-about" variant="muted" aria-labelledby="post-about-heading">
+      <Avatar aria-hidden="true" class="starter-post-about-avatar" fallback={authorInitials(author)} />
+      <div class="starter-post-about-copy">
+        <Eyebrow>About this post</Eyebrow>
+        <h2 id="post-about-heading">Written by {author}</h2>
+        <p>
+          A sample post by a fictional author. Write your own in <code>src/content/blog</code> and it appears on the
+          blog, in the feed, and here.
+        </p>
+      </div>
+      <ButtonLink class="starter-post-about-action" href={starterHref(basePath, 'rss.xml')} variant="secondary">
+        <Icon name="rss" size="sm" />
+        Subscribe with RSS
+      </ButtonLink>
+    </Card>
+    <PageNav
+      class="starter-post-nav"
+      labels={{ label: 'More posts', next: 'Newer post', previous: 'Older post' }}
+      {...(older ? { previous: { href: postHref(older.id), title: older.data.title } } : {})}
+      {...(newer ? { next: { href: postHref(newer.id), title: newer.data.title } } : {})}
+    />
+    <ButtonLink class="starter-post-back-bottom" href={blogHref} variant="ghost">
+      <Icon name="arrow-left" size="sm" />
+      Back to the blog
+    </ButtonLink>
+  </footer>
+</Container>
+
+<script>
+  // Close the phone contents list before the browser jumps to a heading, so the jump lands on the heading.
+  for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-post-contents]')) {
+    disclosure.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) disclosure.open = false
+    })
+  }
+</script>

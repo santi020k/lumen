@@ -3,25 +3,73 @@ import type { Server as HttpServer } from 'node:http'
 import { createMcpExpressApp } from '@modelcontextprotocol/express'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
-import type {
-  NextFunction,
-  Request as ExpressRequest,
-  Response as ExpressResponse
-} from 'express'
+import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express'
 
 import { loadLumenData } from './data.js'
+import { resolveLumenScope, scopeFromSearchParams } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
-export type { LumenData } from './data.js'
+export type { LumenComponentPartSnapshot, LumenData } from './data.js'
 export { loadLumenData } from './data.js'
+export {
+  type IconNameStatus,
+  type IconSearchReport,
+  iconNameStatus,
+  iconSearchOutputSchema,
+  searchIcons
+} from './icons.js'
 export { getMigration } from './migration.js'
-export { createLumenServer } from './server.js'
+export { lumenPromptTargets, registerLumenPrompts } from './prompts.js'
+export {
+  detectLumenScope,
+  type LumenServerScope,
+  lumenScopeAll,
+  parseScopeTargets,
+  resolveLumenScope,
+  type ScopeFileSystem,
+  scopeFrameworks,
+  scopePlatforms
+} from './scope.js'
+export { createLumenServer, type LumenServerOptions } from './server.js'
+export {
+  getSetup,
+  type LumenPackageManager,
+  type LumenSetupArgs,
+  type LumenSetupDetails,
+  type LumenSetupResult,
+  lumenPackageManagers
+} from './setup.js'
 export * from './tools.js'
 
-/** Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. */
-export const startLumenMcp = async (): Promise<void> => {
-  const server = createLumenServer()
+export interface LumenMcpStdioOptions {
+  /** Command-line arguments; `--target react` scopes the tools, `--target all` keeps every one. */
+  argv?: readonly string[] | undefined
+  /**
+   * The project directory whose manifests decide the scope when no target is given. lumen_get_project
+   * reads it by default and resolves relative paths from it.
+   */
+  cwd?: string | undefined
+  /** A target list used when argv has no `--target`; the `lumen-mcp` bin passes LUMEN_MCP_TARGET. */
+  envTarget?: string | undefined
+}
+
+/**
+ * Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. The server registers only
+ * the tools the project in the working directory uses, unless `--target` or `envTarget` says
+ * otherwise, and adds lumen_get_project and lumen_validate's projectPath, which read that project.
+ */
+export const startLumenMcp = async (options: LumenMcpStdioOptions = {}): Promise<void> => {
+  const data = loadLumenData()
+  const cwd = options.cwd ?? process.cwd()
+  const scope = resolveLumenScope({
+    argv: options.argv ?? process.argv.slice(2),
+    currentMajor: Number.parseInt(data.meta.serverVersion, 10),
+    cwd,
+    envTarget: options.envTarget
+  })
+  // Only this local server reads the project on disk; the HTTP and Worker servers never pass `project`.
+  const server = createLumenServer({ project: { cwd }, scope })
   const transport = new StdioServerTransport()
 
   await server.connect(transport)
@@ -56,11 +104,7 @@ interface RateLimitEntry {
 
 interface RateLimiter {
   close: () => void
-  middleware: (
-    request: ExpressRequest,
-    response: ExpressResponse,
-    next: () => void
-  ) => void
+  middleware: (request: ExpressRequest, response: ExpressResponse, next: () => void) => void
 }
 
 const defaultRateLimit = {
@@ -83,9 +127,7 @@ const validatePositiveInteger = (value: number, name: string): void => {
   }
 }
 
-const resolveRateLimit = (
-  rateLimit: LumenMcpHttpOptions['rateLimit']
-): LumenMcpRateLimit | false => {
+const resolveRateLimit = (rateLimit: LumenMcpHttpOptions['rateLimit']): LumenMcpRateLimit | false => {
   if (rateLimit === false) return false
 
   const resolved = rateLimit ?? defaultRateLimit
@@ -137,9 +179,10 @@ const createRateLimiter = (rateLimit: LumenMcpRateLimit | false): RateLimiter =>
         return
       }
 
-      const entry = !current || current.resetAt <= now ?
-        { count: 1, resetAt: now + rateLimit.windowMs } :
-        { ...current, count: current.count + 1 }
+      const entry =
+        !current || current.resetAt <= now
+          ? { count: 1, resetAt: now + rateLimit.windowMs }
+          : { ...current, count: current.count + 1 }
 
       entries.set(key, entry)
 
@@ -149,10 +192,7 @@ const createRateLimiter = (rateLimit: LumenMcpRateLimit | false): RateLimiter =>
         return
       }
 
-      response.setHeader(
-        'retry-after',
-        String(Math.max(1, Math.ceil((entry.resetAt - now) / 1000)))
-      )
+      response.setHeader('retry-after', String(Math.max(1, Math.ceil((entry.resetAt - now) / 1000))))
 
       response.status(429).json({ error: 'Too many MCP requests. Try again later.' })
     }
@@ -171,13 +211,11 @@ const toWebRequest = (request: ExpressRequest, host: string, options: LumenMcpHt
   const hostHeader = request.headers.host ?? `${host}:${options.port ?? 3000}`
   const method = request.method
 
-  return new Request(
-    `http://${hostHeader}${request.url}`, {
-      headers,
-      method,
-      ...(['GET', 'HEAD'].includes(method) ? {} : { body: JSON.stringify(request.body) })
-    }
-  )
+  return new Request(`http://${hostHeader}${request.url}`, {
+    headers,
+    method,
+    ...(['GET', 'HEAD'].includes(method) ? {} : { body: JSON.stringify(request.body) })
+  })
 }
 
 const streamResponse = async (webResponse: Response, response: ExpressResponse) => {
@@ -194,7 +232,9 @@ const streamResponse = async (webResponse: Response, response: ExpressResponse) 
   const reader = webResponse.body.getReader()
 
   response.once('close', () => {
-    reader.cancel().catch(() => { /* no-op */ })
+    reader.cancel().catch(() => {
+      /* no-op */
+    })
   })
 
   while (!response.destroyed) {
@@ -217,11 +257,7 @@ const methodNotAllowedBody = {
   jsonrpc: '2.0'
 } as const
 
-const sendJson = (
-  response: ExpressResponse,
-  status: number,
-  data: unknown
-): void => {
+const sendJson = (response: ExpressResponse, status: number, data: unknown): void => {
   response.setHeader('cache-control', 'no-store')
 
   response.setHeader('referrer-policy', 'no-referrer')
@@ -248,10 +284,22 @@ const handleMcpRequest = async (
     return
   }
 
+  // `/mcp?target=react` registers only the tools a React project uses; no target keeps every tool.
+  const queryStart = request.originalUrl.indexOf('?')
+  const requested = scopeFromSearchParams(
+    new URLSearchParams(queryStart === -1 ? '' : request.originalUrl.slice(queryStart + 1))
+  )
+
+  if ('error' in requested) {
+    sendJson(response, 400, requested)
+
+    return
+  }
+
   let mcpServer: ReturnType<typeof createLumenServer> | undefined
 
   try {
-    mcpServer = createLumenServer()
+    mcpServer = createLumenServer({ scope: requested.scope })
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true
@@ -286,9 +334,7 @@ const handleMcpRequest = async (
 }
 
 /** Start a self-hostable Streamable HTTP transport. Defaults to loopback for safety. */
-export const startLumenMcpHttp = async (
-  options: LumenMcpHttpOptions = {}
-): Promise<LumenMcpHttpServer> => {
+export const startLumenMcpHttp = async (options: LumenMcpHttpOptions = {}): Promise<LumenMcpHttpServer> => {
   const host = options.host ?? '127.0.0.1'
   const endpoint = options.endpoint ?? '/mcp'
   const rateLimit = resolveRateLimit(options.rateLimit)
@@ -318,18 +364,12 @@ export const startLumenMcpHttp = async (
   const rateLimiter = createRateLimiter(rateLimit)
 
   if (options.openAiChallenge !== undefined) {
-    app.get('/.well-known/openai-apps-challenge', (
-      _request: ExpressRequest,
-      response: ExpressResponse
-    ) => {
+    app.get('/.well-known/openai-apps-challenge', (_request: ExpressRequest, response: ExpressResponse) => {
       response.type('text/plain').send(options.openAiChallenge)
     })
   }
 
-  app.all(endpoint, rateLimiter.middleware, async (
-    request: ExpressRequest,
-    response: ExpressResponse
-  ) => {
+  app.all(endpoint, rateLimiter.middleware, async (request: ExpressRequest, response: ExpressResponse) => {
     await handleMcpRequest(request, response, host, options, activeServers)
   })
 
@@ -353,12 +393,7 @@ export const startLumenMcpHttp = async (
     }
   })
 
-  app.use((
-    error: unknown,
-    _request: ExpressRequest,
-    response: ExpressResponse,
-    next: NextFunction
-  ) => {
+  app.use((error: unknown, _request: ExpressRequest, response: ExpressResponse, next: NextFunction) => {
     options.onError?.(error)
 
     if (response.headersSent) {
@@ -367,8 +402,8 @@ export const startLumenMcpHttp = async (
       return
     }
 
-    const isTooLarge = typeof error === 'object' && error !== null &&
-      'type' in error && error.type === 'entity.too.large'
+    const isTooLarge =
+      typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.too.large'
 
     const status = isTooLarge ? 413 : 400
 

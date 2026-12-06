@@ -4,105 +4,218 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/data-table.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  getLumenDataTableColumnTitle as columnTitle,
+  type LumenDataTableColumn as DataTableColumn,
+  type LumenDataTableRow as DataTableRow,
+  formatLumenDataTableCell as formatCell,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
+  resolveLumenDataTableRecordValue as getRowValue,
+  getLumenDataTableCellSortValue as getSortValue,
+  type LumenDataTableSort,
+  lumenDataTableDefaults,
+  parseLumenDataTableSorting,
+  resolveLumenAstroProps,
+  resolveLumenTableDisclosureColumn,
+  resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots
+} from '@santi020k/lumen-core'
 
-type DataTableCell =
-  | boolean |
-  null |
-  number |
-  string |
-  undefined |
-  {
-    label?: boolean | null | number | string
-    sortValue?: boolean | null | number | string
-    value?: boolean | null | number | string
-  }
+import { createLumenAstroRenderId } from '../internal/render-id'
 
-interface DataTableColumn {
-  header?: string
-  key: string
-  label?: string
-  sort?: 'number' | 'string'
-  sortable?: boolean
-}
-
-type DataTableRow = Record<string, DataTableCell> & {
-  id?: number | string
-  rowValue?: number | string
-  value?: number | string
-}
+import Button from './Button.astro'
+import Icon from './Icon.astro'
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
   columns?: DataTableColumn[]
-  layout?: 'records' | 'scroll'
+  /** `records` stacks rows into cards and `condensed` hides secondary columns below 48rem. */
+  layout?: 'condensed' | 'records' | 'scroll'
+  /**
+   * Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. The
+   * scrolling root becomes a focusable region named "Table" unless you pass `role`, `tabindex`,
+   * `aria-label` or `aria-labelledby`.
+   */
+  stickyHeader?: boolean
+  /** Marks the table busy; without rows it shows `loadingRows` placeholder rows. */
+  loading?: boolean
+  /** Visually hidden status text announced while loading. */
+  loadingLabel?: string
+  loadingRows?: number
+  /** Text for the empty-state row when there are no rows; the `empty` slot replaces it. */
+  emptyLabel?: string
   sortMode?: 'client' | 'manual'
+  /** Shift+click or Shift+Enter appends or reverses criteria in priority order. */
+  multiSort?: boolean
+  defaultSorting?: readonly LumenDataTableSort[]
+  /** Accessible priority template with {priority} and {direction} placeholders. */
+  sortPriorityLabel?: string
+  sortAscendingLabel?: string
+  sortDescendingLabel?: string
   glass?: boolean | 'subtle' | 'strong'
   name?: string
   rows?: DataTableRow[]
   selectable?: boolean
+  /** Row field whose text renders in a full-width detail row behind a disclosure button. */
+  detailsKey?: string
+  /** Row values whose details start expanded. */
+  expandedRowIds?: readonly string[]
+  expandLabel?: string
+  collapseLabel?: string
+  detailsLabel?: string
 }
 
 const {
+  'aria-label': ariaLabel,
+  role,
+  tabindex,
   class: classProp = '',
   className = '',
   columns = [],
   glass = false,
   layout = 'scroll',
+  stickyHeader = false,
+  loading = false,
+  loadingLabel = lumenDataTableDefaults.loadingLabel,
+  loadingRows = lumenDataTableDefaults.loadingRows,
+  emptyLabel = lumenDataTableDefaults.emptyLabel,
   sortMode = 'client',
+  multiSort = false,
+  defaultSorting,
+  sortPriorityLabel,
+  sortAscendingLabel,
+  sortDescendingLabel,
   name,
   rows = [],
   selectable = false,
+  detailsKey,
+  expandedRowIds = [],
+  expandLabel = 'Expand record',
+  collapseLabel = 'Collapse record',
+  detailsLabel = 'Record details',
   ...rest
 } = Astro.props
 
 const hasData = columns.length > 0
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-data-table',
-  glass && 'ui-data-table--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-data-table',
+    glass && 'ui-data-table--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong',
+    layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
+    stickyHeader && 'ui-table-wrap--sticky-header'
+  ],
+  classProp,
+  className
+)
 
-const isCellObject = (cell: DataTableCell): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> => typeof cell === 'object' && cell !== null
+// A sticky header caps the root's height and scrolls it, so keyboard users need to reach and name it.
+const regionLabel = Astro.props['aria-labelledby'] ? undefined : 'Table'
 
-const formatCell = (cell: DataTableCell): string => {
-  const value = isCellObject(cell) ? cell.label ?? cell.value : cell
+const recordSlots = resolveLumenTableRecordSlots(columns)
+// Without a title nothing repeats secondary values, so secondary columns stay visible.
+const hasTitle = recordSlots.includes('title')
+// The expand toggle never sits in a secondary column that hides while narrow.
+const disclosureColumn = resolveLumenTableDisclosureColumn(columns, recordSlots)
+const columnViews = columns.map((column, index) => {
+  const slot = recordSlots[index]
+  const secondary = column.secondary === true
 
-  return value === undefined || value === null ? '' : String(value)
+  return {
+    cellClasses: getLumenTableCellClasses(slot, secondary, hasTitle),
+    column,
+    headerClasses: getLumenTableHeaderClasses(slot, secondary, hasTitle),
+    title: slot === 'title'
+  }
+})
+// The title cell folds the other secondary columns while narrow, never itself.
+const secondaryColumns = columns.filter((column, index) => column.secondary === true && recordSlots[index] !== 'title')
+
+/** Secondary values the title cell repeats while the table is narrow and their columns are hidden. */
+const foldFor = (row: DataTableRow): string[] =>
+  secondaryColumns.map(column => formatCell(row[column.key])).filter(value => value !== '')
+
+// Capped like every adapter, so an untrusted count can't stall rendering.
+const skeletonCount = Number.isFinite(loadingRows)
+  ? Math.min(Math.max(0, Math.trunc(loadingRows)), lumenDataTableDefaults.maxLoadingRows)
+  : lumenDataTableDefaults.loadingRows
+const skeletonRows = loading && rows.length === 0 ? Array.from({ length: skeletonCount }, (_row, index) => index) : []
+const showEmpty = !loading && rows.length === 0
+
+const detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')
+const tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')
+const detailId = (rowValue: string): string =>
+  `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`
+
+const recordLabel = (row: DataTableRow, rowValue: string): string => {
+  const first = columns[0]
+
+  return (first ? formatCell(row[first.key]) : '') || rowValue
 }
 
-const getSortValue = (cell: DataTableCell): string | undefined => {
-  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined
+/** A title cell also holds its folded secondary values, so it sorts by its own value instead of its text. */
+const sortValueFor = (row: DataTableRow, column: DataTableColumn, folded: boolean): string | undefined =>
+  getSortValue(row[column.key]) ?? (folded ? formatCell(row[column.key]) : undefined)
 
-  return String(cell.sortValue)
-}
+const records = rows.map((row, rowIndex) => {
+  const value = getRowValue(row, rowIndex)
+  const details = detailsFor(row)
+  const label = recordLabel(row, value)
+  const open = details !== '' && expandedRowIds.includes(value)
 
-const getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)
+  return {
+    details,
+    fold: foldFor(row),
+    label,
+    open,
+    regionId: detailId(value),
+    row,
+    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,
+    value
+  }
+})
 ---
 
 <div
+  aria-label={ariaLabel ?? (stickyHeader ? regionLabel : undefined)}
+  role={role ?? (stickyHeader ? 'region' : undefined)}
+  tabindex={tabindex ?? (stickyHeader ? 0 : undefined)}
   class:list={classList}
   data-ui-datatable
   data-ui-datatable-name={name}
   data-ui-datatable-sort-mode={sortMode}
+  data-ui-datatable-multi-sort={multiSort ? 'true' : undefined}
+  data-ui-datatable-sorting={defaultSorting === undefined ? undefined : JSON.stringify(parseLumenDataTableSorting(defaultSorting))}
+  data-ui-datatable-sort-priority-label={sortPriorityLabel}
+  data-ui-datatable-sort-ascending-label={sortAscendingLabel}
+  data-ui-datatable-sort-descending-label={sortDescendingLabel}
   data-layout={layout}
   data-ui-datatable-selectable={selectable ? 'true' : undefined}
   data-ui-glass-track={glass ? true : undefined}
+  aria-busy={loading ? 'true' : undefined}
   {...passthrough}
 >
+  {/* Mounted even when idle: assistive technology may skip a live region inserted with its text. */}
+  <span class="ui-sr-only" role="status">{loading ? loadingLabel : null}</span>
   {hasData ?
     (
       <table class="ui-table" data-layout={layout} role="table">
         <thead role="rowgroup">
           <tr role="row">
-            {columns.map(column => (
+            {columnViews.map(({ column, headerClasses }) => (
               <th
+                class:list={headerClasses}
+                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
                 data-ui-datatable-sort-key={column.key}
                 data-ui-datatable-sort-type={column.sort}
                 data-ui-datatable-sortable={column.sortable ? 'true' : undefined}
+                role="columnheader"
                 scope="col"
               >
                 {column.header ?? column.label ?? column.key}
@@ -110,21 +223,70 @@ const getRowValue = (row: DataTableRow, index: number): string => String(row.row
             ))}
           </tr>
         </thead>
-        <tbody role="rowgroup">
-          {rows.map((row, rowIndex) => (
-            <tr role="row" data-ui-datatable-row data-value={getRowValue(row, rowIndex)}>
-              {columns.map(column => {
-                const cell = row[column.key]
-
-                return (
-                  <td role="cell" data-sort-value={getSortValue(cell)}>
-                    {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{column.header ?? column.label ?? column.key}</span>}
-                    <div class="ui-table__value">{formatCell(cell)}</div>
+        <tbody role="rowgroup" aria-hidden={skeletonRows.length > 0 ? 'true' : undefined}>
+          {records.map(record => (
+            <Fragment>
+              <tr role="row" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>
+                {columnViews.map(({ cellClasses, column, title }, columnIndex) => (
+                  <td
+                    role="cell"
+                    class:list={cellClasses}
+                    data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
+                    data-sort-value={sortValueFor(record.row, column, title && record.fold.length > 0)}
+                  >
+                    {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
+                    <div class="ui-table__value">
+                      {columnIndex === disclosureColumn && record.details !== '' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="ui-data-table__expand"
+                          data-ui-datatable-expand
+                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}
+                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}
+                          aria-label={record.toggleLabel}
+                          aria-expanded={record.open ? 'true' : 'false'}
+                          aria-controls={record.regionId}
+                          hidden
+                        >
+                          <Icon name="chevron-right" />
+                        </Button>
+                      )}
+                      {formatCell(record.row[column.key])}
+                    </div>
+                    {title && record.fold.length > 0 && (
+                      <span class="ui-table__meta ui-table__narrow">{record.fold.map(value => <span>{value}</span>)}</span>
+                    )}
                   </td>
-                )
-              })}
+                ))}
+              </tr>
+              {record.details !== '' && (
+                <tr role="row" data-ui-datatable-detail>
+                  <td
+role="cell"
+colspan={columns.length}
+class="ui-table__cell--wide"
+                  >
+                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+          {skeletonRows.map(() => (
+            <tr class="ui-table__skeleton-row">
+              {columnViews.map(({ cellClasses }) => (
+                <td class:list={cellClasses}><span class="ui-skeleton ui-skeleton--text"></span></td>
+              ))}
             </tr>
           ))}
+          {showEmpty && (
+            <tr role="row">
+              <td role="cell" class="ui-table__empty" colspan={columns.length}>
+                <slot name="empty">{emptyLabel}</slot>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     ) :

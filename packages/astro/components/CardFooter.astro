@@ -12,16 +12,9 @@ interface Props extends HTMLAttributes<'div'> {
   className?: string
 }
 
-const {
-  as: Tag = 'div',
-  class: classProp = '',
-  className = '',
-  ...rest
-} = Astro.props
+const { as: Tag = 'div', class: classProp = '', className = '', ...rest } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(
-  rest, ['ui-card__footer'], classProp, className
-)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-card__footer'], classProp, className)
 ---
 
 <Tag class:list={classList} data-slot="card-footer" {...passthrough}>

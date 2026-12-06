@@ -1,0 +1,143 @@
+---
+import { Button, Card, Code, Field, Label, Link, Textarea } from '@santi020k/lumen-astro'
+import { createLumenThemePack, createThemePreset, serializeLumenThemePack } from '@santi020k/lumen-core'
+
+import DocsGuideContent from '../../components/DocsGuideContent.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+const initial = serializeLumenThemePack(
+  createLumenThemePack({
+    name: 'product',
+    modes: {
+      light: createThemePreset('default', { scheme: 'light' }),
+      dark: createThemePreset('default', { scheme: 'dark' })
+    }
+  })
+)
+---
+<DocsLayout breadcrumbLabel="Portable theme packs" title="Portable Theme Packs: Export to CSS, Figma & Native - Lumen UI" description="Validate paired light and dark themes or a Figma variable collection, preview both modes, and export CSS, Figma variables, React Native, SwiftUI, or Compose.">
+  <DocsGuideContent>
+    <DocsPageHero compact title="Portable theme packs" description="Keep light and dark tokens together, validate them once, and export the same theme to the web, Figma, and native adapters." eyebrow="Theming" />
+
+    <section aria-labelledby="validate-pack-title">
+      <h2 id="validate-pack-title">Validate a pack</h2>
+      <p>Paste a paired theme or a Figma variable collection. Each export validates the pack first, previews both modes, and lists compatibility findings for appearance settings a native adapter can't express.</p>
+      <Field><Label for="theme-pack-input">Paired theme or Figma collection JSON</Label><Textarea id="theme-pack-input" rows={12}>{initial}</Textarea></Field>
+      <div class="theme-pack-actions" role="group" aria-label="Export format">
+        <Button data-pack-format="css" variant="outline">Export CSS</Button>
+        <Button data-pack-format="figma" variant="outline">Export Figma variables</Button>
+        <Button data-pack-format="react-native" variant="outline">Export React Native</Button>
+        <Button data-pack-format="swiftui" variant="outline">Export SwiftUI</Button>
+        <Button data-pack-format="compose" variant="outline">Export Compose</Button>
+      </div>
+      <p id="theme-pack-status" role="status" aria-live="polite">Choose an export to validate and preview both modes.</p>
+      <div class="theme-pack-previews" data-docs-toc-ignore>
+        <section data-pack-preview="light" data-theme="lumen-light"><Card><h3>Light preview</h3><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
+        <section data-pack-preview="dark" data-theme="lumen-dark"><Card><h3>Dark preview</h3><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
+      </div>
+    </section>
+
+    <section aria-labelledby="export-pack-title">
+      <h2 id="export-pack-title">Export</h2>
+      <Field><Label for="theme-pack-output">Validated configuration</Label><Textarea id="theme-pack-output" rows={14} readonly /></Field>
+      <p>Native source is editable configuration for the named adapter; these browser previews show the web interpretation. Review the generated findings and test the source in the target application.</p>
+      <Code code="import { parseLumenThemePack, exportLumenThemePackNative } from '@santi020k/lumen-core'" language="ts" variant="block" copy />
+      <p>Build a pack visually in the <Link href="/docs/theme-playground">theme playground</Link>, or start a new project with it on the <Link href="/create">Create</Link> page.</p>
+    </section>
+  </DocsGuideContent>
+</DocsLayout>
+<script>
+  import { exportLumenThemePackCss, exportLumenThemePackFigma, exportLumenThemePackNative, importLumenThemePackFigma, parseLumenThemePack } from '@santi020k/lumen-core'
+
+  const exportPack = (
+    pack: ReturnType<typeof parseLumenThemePack>, format: string | undefined
+  ): { source: string, findings: string[] } => {
+    if (format === 'css') return { source: exportLumenThemePackCss(pack), findings: [] }
+
+    if (format === 'figma') return { source: JSON.stringify(exportLumenThemePackFigma(pack), null, 2), findings: [] }
+
+    if (format !== 'react-native' && format !== 'swiftui' && format !== 'compose') throw new Error('Unsupported export format.')
+
+    const result = exportLumenThemePackNative(pack, format)
+
+    return { source: result.source, findings: result.unsupportedTokens.map(item => `${item.scheme}.${item.token}`) }
+  }
+
+  const mount = () => {
+    const input = document.querySelector<HTMLTextAreaElement>('#theme-pack-input')
+    const output = document.querySelector<HTMLTextAreaElement>('#theme-pack-output')
+    const status = document.querySelector<HTMLElement>('#theme-pack-status')
+
+    if (!input || !output || !status || input.dataset.mounted) return
+
+    input.dataset.mounted = 'true'
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-pack-format]')) {
+      button.addEventListener('click', () => {
+        try {
+          const value: unknown = JSON.parse(input.value)
+
+          const pack = typeof value === 'object' && value !== null && 'collectionName' in value ?
+            importLumenThemePackFigma(value) :
+parseLumenThemePack(value)
+
+          const result = exportPack(pack, button.dataset.packFormat)
+
+          output.value = result.source
+
+          const findings = result.findings
+
+          for (const mode of ['light', 'dark'] as const) {
+            const preview = document.querySelector<HTMLElement>(`[data-pack-preview="${mode}"]`)
+
+            if (preview) {
+              preview.removeAttribute('style')
+
+              for (const [key, token] of Object.entries(pack.modes[mode])) preview.style.setProperty(`--${key}`, token)
+            }
+          }
+
+          status.textContent = findings.length ? `Exported with unsupported tokens: ${findings.join(', ')}. Review before using.` : 'Validated and exported. Both mode previews updated.'
+        } catch (error) {
+          output.value = ''
+
+          status.textContent = error instanceof Error ? error.message : 'Unable to export this pack.'
+        }
+      })
+    }
+  }
+
+  mount()
+
+  document.addEventListener('astro:page-load', mount)
+</script>
+
+<style>
+  .theme-pack-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .theme-pack-previews {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .theme-pack-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .theme-pack-previews h3 {
+    color: hsl(var(--ink));
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .theme-pack-previews :global(.ui-card) {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+</style>

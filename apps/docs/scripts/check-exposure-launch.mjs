@@ -8,19 +8,13 @@ const siteUrl = process.env.LUMEN_EXPOSURE_SITE ?? 'https://lumen.santi020k.com'
 const repositoryRawUrl = 'https://raw.githubusercontent.com/santi020k/lumen/main'
 
 const productionRoutes = [
-  ['/community', '<title>Community — Lumen UI</title>'],
-  ['/teams', '<title>For teams — Lumen UI</title>'],
-  ['/guides', '<title>Guides — Lumen UI</title>'],
-  [
-    '/guides/ship-a-settings-screen',
-    '<title>Ship an accessible settings screen — Lumen UI</title>'
-  ]
+  ['/community', '<title>Community Showcase and Contributions - Lumen UI</title>'],
+  ['/teams', '<title>Evaluate Lumen for Your Product Team - Lumen UI</title>'],
+  ['/guides', '<title>Astro &amp; React UI Tutorials - Lumen UI</title>'],
+  ['/guides/ship-a-settings-screen', '<title>Ship an accessible settings screen - Lumen UI</title>']
 ]
 
-const issueTemplates = [
-  '.github/ISSUE_TEMPLATE/showcase.yml',
-  '.github/ISSUE_TEMPLATE/adoption-feedback.yml'
-]
+const issueTemplates = ['.github/ISSUE_TEMPLATE/showcase.yml', '.github/ISSUE_TEMPLATE/adoption-feedback.yml']
 
 const launchAssets = [
   'figma-to-native-foundations.mp4',

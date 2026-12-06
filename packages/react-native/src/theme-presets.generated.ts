@@ -12,45 +12,6 @@ export const lumenThemePresetDefinitions = {
       "dark": {}
     }
   },
-  "studio": {
-    "radiusScale": 0.6,
-    "spacingScale": 1,
-    "elevationScale": 0,
-    "borderWidth": 1,
-    "material": "solid",
-    "colors": {
-      "light": {
-        "canvas": "#FFFFFF",
-        "surface": "#FFFFFF",
-        "surfaceMuted": "#F4F4F4",
-        "surfaceStrong": "#E8E8E8",
-        "line": "#E5E5E5",
-        "ink": "#171717",
-        "inkSoft": "#525252",
-        "inkMuted": "#737373",
-        "brand": "#171717",
-        "brandSolid": "#171717",
-        "brandSoft": "#EBEBEB",
-        "onBrand": "#FFFFFF",
-        "accent": "#171717"
-      },
-      "dark": {
-        "canvas": "#111111",
-        "surface": "#111111",
-        "surfaceMuted": "#1C1C1C",
-        "surfaceStrong": "#303030",
-        "line": "#383838",
-        "ink": "#F5F5F5",
-        "inkSoft": "#CCCCCC",
-        "inkMuted": "#A3A3A3",
-        "brand": "#F5F5F5",
-        "brandSolid": "#F5F5F5",
-        "brandSoft": "#242424",
-        "onBrand": "#111111",
-        "accent": "#F5F5F5"
-      }
-    }
-  },
   "glass": {
     "radiusScale": 1.4,
     "spacingScale": 1,

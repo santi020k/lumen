@@ -1,16 +1,14 @@
 // @vitest-environment jsdom
 
-import { isValidElement } from 'react'
-import * as reactJsxRuntime from 'react/jsx-runtime'
-import { renderToStaticMarkup } from 'react-dom/server'
-
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-
 import * as elements from '@santi020k/lumen-elements'
 import { lumenElementDefinitions } from '@santi020k/lumen-elements'
 import * as reactAdapter from '@santi020k/lumen-react'
+import { isValidElement } from 'react'
+import * as reactJsxRuntime from 'react/jsx-runtime'
+import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
@@ -42,14 +40,14 @@ test('only uses registered custom elements throughout the Elements catalog examp
 test('connects the copied Elements Toast example through the public controller', () => {
   const code = buildSnippets('Toast', '<lumen-toast-demo />')[2]?.code ?? ''
 
-  expect(code).toContain('import { defineLumenElements, LumenToast } from \'@santi020k/lumen-elements\'')
-  expect(code).toContain('getElementById(\'show-preview-toast\')?.addEventListener(\'click\'')
+  expect(code).toContain("import { defineLumenElements, LumenToast } from '@santi020k/lumen-elements'")
+  expect(code).toContain("getElementById('show-preview-toast')?.addEventListener('click'")
   expect(code).toContain('LumenToast.create(')
   expect(code).not.toContain('lumen-toast-demo')
 })
 
 test.each([
-  { name: 'CalendarHeatmap', value: '2026-08-31', label: 'Not available', rows: 184 },
+  { name: 'CalendarHeatmap', value: 'Aug 31, 2026', label: 'Not available', rows: 184 },
   { name: 'FunnelChart', value: '600', label: 'Activated', rows: 3 },
   { name: 'BoxPlot', value: '190 ms', label: 'Median', rows: 2 },
   { name: 'LollipopChart', value: '91', label: 'Score', rows: 3 },
@@ -112,9 +110,10 @@ const runExampleModule = (source: string): Record<string, unknown> => {
   return exports
 }
 
-const tableRows = (root: ParentNode): string[][] => [...root.querySelectorAll('table tbody tr')].map(row => (
-  [...row.querySelectorAll('th, td')].map(cell => cell.textContent.trim().replaceAll(/\s+/gu, ' '))
-))
+const tableRows = (root: ParentNode): string[][] =>
+  [...root.querySelectorAll('table tbody tr')].map(row =>
+    [...row.querySelectorAll('th, td')].map(cell => cell.textContent.trim().replaceAll(/\s+/gu, ' '))
+  )
 
 const isExampleFunction = (value: unknown): value is () => unknown => typeof value === 'function'
 
@@ -172,9 +171,8 @@ const getChart = (root: ParentNode): Element => {
   return chart
 }
 
-const textAt = (root: ParentNode, selector: string): string | undefined => (
+const textAt = (root: ParentNode, selector: string): string | undefined =>
   root.querySelector(selector)?.textContent.trim()
-)
 
 test.each([
   'BarChart',
@@ -224,7 +222,10 @@ test('copied Sparkline preserves the line geometry and accompanying statistic', 
   document.body.replaceChildren()
 })
 
-test.each([{ name: 'ComboChart', markers: 8 }, { name: 'RangeChart', markers: 0 }])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
+test.each([
+  { name: 'ComboChart', markers: 8 },
+  { name: 'RangeChart', markers: 0 }
+])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
   const { copied, preview } = renderChartExamples(name)
 
   for (const selector of ['.ui-chart__grid text', '.ui-chart__axis-labels text']) {
@@ -236,6 +237,64 @@ test.each([{ name: 'ComboChart', markers: 8 }, { name: 'RangeChart', markers: 0 
 
   expect(copied.querySelectorAll('.ui-line-chart__point')).toHaveLength(markers)
   expect(preview.querySelectorAll('.ui-line-chart__point')).toHaveLength(markers)
+
+  document.body.replaceChildren()
+})
+
+const renderTableExamples = (name: string) => {
+  const testPath = expect.getState().testPath
+
+  if (!testPath) throw new Error('Expected the active Vitest test path')
+
+  const source = readFileSync(join(dirname(testPath), `../examples/${name}.astro`), 'utf8')
+  const snippets = buildSnippets(name, source)
+
+  return {
+    copied: renderElementsExample(snippets[2]?.code ?? ''),
+    preview: renderReactExample(snippets[1]?.code ?? '')
+  }
+}
+
+const titleTexts = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('tbody .ui-table__cell--title')].map(cell =>
+    [...cell.childNodes]
+      .filter(node => !(node instanceof Element && node.classList.contains('ui-table__narrow')))
+      .map(node => node.textContent)
+      .join('')
+      .trim()
+  )
+
+test('copied DataTable keeps the condensed columns and secondary values in React and Elements', () => {
+  const { copied, preview } = renderTableExamples('DataTable')
+  const packages = ['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements']
+
+  for (const root of [preview, copied]) {
+    expect(root.querySelector('.ui-data-table')?.classList.contains('ui-table-wrap--condensed')).toBe(true)
+    expect(titleTexts(root).map(text => packages.find(name => text.includes(name)))).toEqual(packages)
+    expect(root.querySelectorAll('thead .ui-table__cell--secondary')).toHaveLength(1)
+    expect([...root.querySelectorAll('tbody .ui-table__narrow')].map(meta => meta.textContent.trim())).toEqual([
+      'Astro',
+      'React',
+      'Custom elements'
+    ])
+  }
+
+  document.body.replaceChildren()
+})
+
+test('copied DataTable loading and empty states match across React and Elements', () => {
+  const { copied, preview } = renderTableExamples('DataTableStates')
+
+  for (const root of [preview, copied]) {
+    const [loading, empty] = [...root.querySelectorAll('.ui-data-table')]
+
+    expect(loading?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('[role="status"]')?.textContent).toBe('Loading invoices')
+    expect(loading?.querySelectorAll('tbody[aria-hidden="true"] .ui-table__skeleton-row')).toHaveLength(3)
+    expect(empty?.hasAttribute('aria-busy')).toBe(false)
+    expect(empty?.querySelector('tbody .ui-table__empty')?.textContent.trim()).toBe('No invoices match these filters.')
+    expect(empty?.querySelector('tbody .ui-table__empty')?.getAttribute('colspan')).toBe('3')
+  }
 
   document.body.replaceChildren()
 })

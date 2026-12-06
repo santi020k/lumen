@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>
-  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.
+  An open-source UI system for Astro, React, Web Components, Dioxus, React Native, SwiftUI, and Jetpack Compose.
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 <p align="center">
   <strong>Figma Community</strong> ·
-  <a href="https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5">Lumen UI Library</a> ·
+  <a href="https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6">Lumen UI Library</a> ·
   <a href="https://www.figma.com/community/file/1700607667944072280/lumen-templates">Lumen Templates</a> ·
   <a href="https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds">Lumen Playgrounds</a>
 </p>
@@ -42,17 +42,19 @@ platform's own authoring conventions. Astro is the reference implementation.
 
 <p>
   <a href="https://lumen.santi020k.com/docs/web/playground">
-    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184" height="802">
+    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184" height="744">
   </a>
 </p>
 
-*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*
+_Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)_
 
 ## Start building
 
 **Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)
-includes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families
-and light/dark modes. Use it for personal or commercial projects under the MIT license.
+includes landing page, storefront, dashboard, portfolio, and blog templates with twelve Lumen theme
+families, including the dense Studio theme for pro tools and the gradient-led Aura theme, and
+light/dark modes. Use it for personal or
+commercial projects under the MIT license.
 
 [View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·
 [Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·
@@ -61,34 +63,51 @@ and light/dark modes. Use it for personal or commercial projects under the MIT l
 
 Choose your framework, install its adapter, and follow the setup guide for styles and runtime.
 
-| Framework | Setup guide |
-| --- | --- |
-| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |
-| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |
-| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |
-| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |
-| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |
-| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |
+| Framework                                       | Setup guide                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Astro**                                       | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro)                            |
+| **React**                                       | [React quick start](https://lumen.santi020k.com/docs/frameworks/react)                            |
+| **Web Components**                              | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements)                      |
+| **React Native**                                | [React Native guide](https://lumen.santi020k.com/docs/react-native)                               |
+| **SwiftUI**                                     | [Apple guide](https://lumen.santi020k.com/docs/apple)                                             |
+| **Jetpack Compose**                             | [Android guide](https://lumen.santi020k.com/docs/android)                                         |
+| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "6.0"`       |
+| **GPUI** (Rust native desktop themes & tokens)  | [GPUI guide](https://lumen.santi020k.com/docs/frameworks/gpui) · `lumen-gpui-theme = "6.0"`       |
+| **Tauri v2** (Rust desktop + web/Dioxus UI)     | [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri) · `tauri-ai-workbench` recipe |
 
-Astro requires Astro 5+; React requires React 19+. See each guide for supported toolchains
+Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 and Rust 1.88+. See each guide for supported toolchains
 and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
 for tokens, icons, integrations, and focused native packages.
 
-> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)
-> and [selective installation guide](docs/selective-installation.md). Package versions and store
-> builds follow their own release schedules; check availability before upgrading.
+> **Explore Lumen 6:** [New components, design, and workflows](https://lumen.santi020k.com/docs/whats-new).
+> Upgrading? Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
+> and [selective installation guide](docs/selective-installation.md). Every published package
+> shares the Lumen 6 major, while store builds follow their own release schedules; check
+> availability before upgrading.
 
 ## Explore the system
 
-| I want to… | Go to |
-| --- | --- |
-| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |
-| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |
-| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |
-| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |
-| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |
-| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |
-| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |
+| I want to…                           | Go to                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Configure a starter                  | [Create a project](https://lumen.santi020k.com/create)                                                                            |
+| Export paired web/native themes      | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs)                                                              |
+| Find a component and its API         | [Component catalog](https://lumen.santi020k.com/docs/components)                                                                  |
+| Try components, states, and themes   | [Web playground](https://lumen.santi020k.com/docs/web/playground)                                                                 |
+| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates)                                                              |
+| Customize colors and appearance      | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |
+| Choose fonts and customize type      | [Fonts and typography](https://lumen.santi020k.com/docs/fonts)                                                                    |
+| Use Tailwind alongside Lumen         | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind)                                                             |
+| Build a real screen step by step     | [Practical guides](https://lumen.santi020k.com/guides)                                                                            |
+| Understand the shared foundations    | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations)                                                     |
+
+## Typography included
+
+Lumen's web foundation self-hosts variable Inter, so the default needs no font service or extra
+setup. Theme fonts include Manrope, Bricolage Grotesque, Montserrat, and Geist; each ships with its open
+license and loads when used. Choose a family independently with a `fonts/<family>.css` import from
+`@santi020k/lumen` or `@santi020k/lumen-core`, then set `--ui-font` in your application CSS.
+
+[Compare live specimens and follow web or native setup](https://lumen.santi020k.com/docs/fonts).
 
 ## Try it on native
 
@@ -135,7 +154,7 @@ npx skills add santi020k/lumen --skill lumen-ui
 Design with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)
 and follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)
 for variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports
-Astro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.
+Astro, React and Web Components starters for Lumen 6.0.0 and the retained 5.0.0 and 4.4.0 contracts. Native starters target React Native 6.0.0, Compose 6.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. It recognizes every public component in the Lumen Figma library and can export a generated brand palette.
 
 ## Contribute and connect
 
@@ -153,5 +172,7 @@ Lumen's original code and artwork are available under the [MIT License](./LICENS
 interface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font
 Awesome Free's CC BY 4.0 terms. The native packages include the required attribution and license
 notices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).
+Bundled fonts retain the SIL Open Font License 1.1; see
+[`FONT_NOTICES.md`](./packages/lumen/FONT_NOTICES.md).
 
 Created and maintained by [Santiago Molina](https://santi020k.com).

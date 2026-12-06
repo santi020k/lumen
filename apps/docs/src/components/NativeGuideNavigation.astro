@@ -5,7 +5,10 @@ import type { NativePlatformId } from '../data/native-components'
 import { getNativeGuideTopics, type NativeGuideTopicId } from '../data/native-guide-topics'
 import { getPlatformGuide } from '../data/platforms'
 
-interface Props { platform: NativePlatformId, current?: NativeGuideTopicId }
+interface Props {
+  platform: NativePlatformId
+  current?: NativeGuideTopicId
+}
 
 const { platform, current } = Astro.props
 const guide = getPlatformGuide(platform)

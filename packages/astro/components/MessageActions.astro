@@ -1,0 +1,97 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/message-actions.css'
+
+import { type LumenMessageFeedback, normalizeLumenMessageFeedback, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+import Button from './Button.astro'
+import CopyButton from './CopyButton.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'role'> {
+  class?: string | null
+  className?: string
+  copiedLabel?: string
+  copyErrorLabel?: string
+  copyLabel?: string
+  /** Text the copy action writes to the clipboard. Omit it to leave copy out. */
+  copyValue?: string
+  /** Turns off retry and rating, for example while the answer streams. Copy stays available. */
+  disabled?: boolean
+  /** The current rating. Omit it when the person has not rated the message. */
+  feedback?: LumenMessageFeedback
+  /** Accessible name of the action group. */
+  label?: string
+  /** Identifies the message in `ui:message-retry` and `ui:message-feedback` events. */
+  messageId: string
+  negativeLabel?: string
+  positiveLabel?: string
+  /** Shows a retry action that requests a new response. */
+  retry?: boolean
+  retryLabel?: string
+  /** Shows the good and bad response pair. */
+  showFeedback?: boolean
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  copiedLabel = 'Copied',
+  copyErrorLabel = 'Could not copy',
+  copyLabel = 'Copy',
+  copyValue,
+  disabled = false,
+  feedback,
+  label = 'Message actions',
+  messageId,
+  negativeLabel = 'Bad response',
+  positiveLabel = 'Good response',
+  retry = false,
+  retryLabel = 'Retry',
+  showFeedback = true,
+  ...rest
+} = Astro.props
+const rating = normalizeLumenMessageFeedback(feedback)
+const inactive = disabled || !messageId
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-message-actions'], classProp, className)
+---
+
+<div
+  aria-label={label}
+  class:list={classList}
+  data-disabled={String(disabled)}
+  data-feedback={rating ?? ''}
+  data-message-id={messageId}
+  data-ui-message-actions
+  role="group"
+  {...passthrough}
+>
+  {
+    copyValue !== undefined && (
+      <CopyButton copiedLabel={copiedLabel} errorLabel={copyErrorLabel} label={copyLabel} size="icon" value={copyValue} variant="ghost">
+        {copyLabel}
+      </CopyButton>
+    )
+  }
+  {
+    retry && (
+      <Button data-ui-message-action="retry" disabled={inactive} size="icon" type="button" variant="ghost">
+        {retryLabel}
+      </Button>
+    )
+  }
+  {
+    showFeedback && (
+      <Fragment>
+        <Button aria-pressed={String(rating === 'positive')} data-ui-message-action="positive" disabled={inactive} size="icon" type="button" variant="ghost">
+          {positiveLabel}
+        </Button>
+        <Button aria-pressed={String(rating === 'negative')} data-ui-message-action="negative" disabled={inactive} size="icon" type="button" variant="ghost">
+          {negativeLabel}
+        </Button>
+      </Fragment>
+    )
+  }
+  <slot />
+</div>

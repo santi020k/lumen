@@ -17,22 +17,9 @@ import {
 
 import CountryFlag from './CountryFlag.astro'
 
-interface CountryOption {
-  disabled?: boolean
-  label: string
-  value: string
-}
-
-type Country = CountryOption | string
-
-interface NormalizedCountryOption extends CountryOption {
-  regionCode?: string
-}
-
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
-  countries?: Country[]
   countryOptions?: readonly LumenPhoneCountry[]
   countryLabel?: string
   countryName?: string
@@ -61,7 +48,6 @@ const {
   errorMessage,
   showValidationError = true,
   inputProps = {},
-  countries = [],
   countryOptions,
   countryLabel = 'Country code',
   countryName = 'country',
@@ -79,51 +65,54 @@ const isDisabled = disabled || Boolean(inputProps.disabled)
 const isReadOnly = readOnly || Boolean(inputProps.readonly)
 const phoneOptions = locale === undefined ? {} : { locale }
 const metadataCountries = countryOptions ?? getLumenPhoneCountries(phoneOptions)
-const usesMetadata = countries.length === 0
 
-const normalizedCountries: NormalizedCountryOption[] = usesMetadata ?
-  metadataCountries.map(country => ({
+const normalizedCountries = metadataCountries.map(country => ({
   label: `${country.displayName} (${country.callingCode})`,
   regionCode: country.regionCode,
   value: country.regionCode
-  })) :
-  countries.map(country => typeof country === 'string' ? { label: country, value: country } : country)
+}))
 
-const selectedCountry = metadataCountries.find(country => (
-  country.regionCode === countryValue || country.callingCode === countryValue
-)) ?? metadataCountries[0] ?? getLumenPhoneCountry('US', phoneOptions)
+const selectedCountry =
+  metadataCountries.find(country => country.regionCode === countryValue || country.callingCode === countryValue) ??
+  metadataCountries[0] ??
+  getLumenPhoneCountry('US', phoneOptions)
 
-const detectedPhoneValue = selectedCountry && value ?
-  resolveLumenPhoneNumber(selectedCountry, value, phoneOptions) :
-  null
+const detectedPhoneValue =
+  selectedCountry && value ? resolveLumenPhoneNumber(selectedCountry, value, phoneOptions) : null
 
 const normalizePhoneValue = (detectedValue: LumenPhoneNumber | null): LumenPhoneNumber | null => {
   if (!detectedValue || !selectedCountry) return detectedValue
 
-  const detectedCountryIsAllowed = metadataCountries.some(country => (
-    country.regionCode === detectedValue.country.regionCode
-  ))
+  const detectedCountryIsAllowed = metadataCountries.some(
+    country => country.regionCode === detectedValue.country.regionCode
+  )
 
   if (detectedCountryIsAllowed) return detectedValue
 
-  const allowedCountryValue = detectedValue.nationalNumber.startsWith('+') ?
-    detectedValue.nationalNumber.slice(1) :
-    detectedValue.nationalNumber
+  const allowedCountryValue = detectedValue.nationalNumber.startsWith('+')
+    ? detectedValue.nationalNumber.slice(1)
+    : detectedValue.nationalNumber
 
   return resolveLumenPhoneNumber(selectedCountry, allowedCountryValue, phoneOptions)
 }
 
 const phoneValue = normalizePhoneValue(detectedPhoneValue)
-const selectedCountryValue = usesMetadata ? phoneValue?.country.regionCode ?? selectedCountry?.regionCode : countryValue
-const renderedValue = usesMetadata ? phoneValue?.nationalNumber ?? value : value
+const selectedCountryValue = phoneValue?.country.regionCode ?? selectedCountry?.regionCode
+const renderedValue = phoneValue?.nationalNumber ?? value
 const inputId = id ?? inputProps.id ?? `phone-${crypto.randomUUID()}`
 const errorId = `phone-error-${crypto.randomUUID()}`
-const effectiveError = errorMessage || (showValidationError && phoneValue && phoneValue.nationalNumber.length > 0 && !phoneValue.isValid ? invalidNumberMessage : '')
+const effectiveError =
+  errorMessage ||
+  (showValidationError && phoneValue && phoneValue.nationalNumber.length > 0 && !phoneValue.isValid
+    ? invalidNumberMessage
+    : '')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-phone-input',
-  'ui-input-group'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-phone-input', 'ui-input-group'],
+  classProp,
+  className
+)
 ---
 
 <div
@@ -138,18 +127,16 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   data-invalid={effectiveError ? 'true' : undefined}
   data-e164={phoneValue?.e164}
   data-invalid-number-message={invalidNumberMessage}
-  data-ui-phone-input={usesMetadata ? '' : undefined}
+  data-ui-phone-input=""
   data-valid={phoneValue ? String(phoneValue.isValid) : undefined}
   {...passthrough}
 >
   <span class="ui-phone-input__picker" data-slot="phone-country">
-    {usesMetadata && (
-<span aria-hidden="true" class="ui-phone-input__selection">
+    <span aria-hidden="true" class="ui-phone-input__selection">
       <CountryFlag decorative regionCode={phoneValue?.country.regionCode ?? selectedCountry?.regionCode ?? countryValue} />
       <span data-ui-phone-code>{phoneValue?.country.callingCode ?? selectedCountry?.callingCode}</span>
       <span class="ui-phone-input__chevron" />
     </span>
-)}
   <select
     aria-label={countryLabel}
     class:list={[
@@ -164,7 +151,6 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   >
     {normalizedCountries.map(country => (
       <option
-        disabled={country.disabled}
         data-region={country.regionCode}
         selected={country.value === selectedCountryValue}
         value={country.value}

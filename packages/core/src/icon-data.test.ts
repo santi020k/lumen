@@ -1,10 +1,22 @@
 import { expect, test } from 'vitest'
 
-import { ArchiveArrowUp, ArchiveRestore, Bold, EighthNote, Heading, LetterB, LetterH, Music2 } from './icon-data.generated.js'
+import * as iconData from './icon-data.generated.js'
 
-test('legacy static icon imports retain their renamed definitions', () => {
-  expect(ArchiveRestore).toBe(ArchiveArrowUp)
-  expect(Bold).toBe(LetterB)
-  expect(Heading).toBe(LetterH)
-  expect(Music2).toBe(EighthNote)
+const removedLegacyNames = ['ArchiveRestore', 'Bold', 'CircleAlert', 'Heading', 'Music2', 'Trash2', 'TriangleAlert']
+const canonicalNames = [
+  'ArchiveArrowUp',
+  'LetterB',
+  'CircleExclamationPoint',
+  'LetterH',
+  'EighthNote',
+  'Trash',
+  'TriangleExclamationPoint'
+]
+
+test('static icon exports omit legacy renamed Lucide names', () => {
+  for (const name of removedLegacyNames) expect(iconData).not.toHaveProperty(name)
+})
+
+test('static icon exports provide the canonical Lucide names', () => {
+  for (const name of canonicalNames) expect(iconData).toHaveProperty(name)
 })

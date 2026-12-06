@@ -1,23 +1,29 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ComponentPropsWithRef, HTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, Ref   } from 'react'
-import { isValidElement } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type HTMLAttributes,
+  isValidElement,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type Ref
+} from 'react'
 
-import { glassClass, type LumenGlassProp } from './primitive-surface.js'
+import { composeRefs, glassClass, type LumenGlassProp } from './primitive-surface.js'
 
 export type { LumenGlassProp } from './primitive-surface.js'
 
 type ButtonSize = 'default' | 'icon' | 'lg' | 'sm'
 
-type ButtonVariant =
-  'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
   loading?: boolean
   size?: ButtonSize
+  tone?: 'danger' | 'success'
   variant?: ButtonVariant
 }
 
@@ -26,13 +32,16 @@ export interface ButtonChildProps extends HTMLAttributes<HTMLElement> {
   ref?: Ref<HTMLElement> | undefined
 }
 
-const blockSlottedClick = (event: ReactMouseEvent<HTMLElement>): void => {
+// Blocks activation in the capture phase, before any consumer handler runs. Canceling the click
+// also cancels a submit button's form submission, including implicit submission from a text field,
+// which the browser performs as a click on the form's default button.
+const blockActivation = (event: ReactMouseEvent<HTMLElement>): void => {
   event.preventDefault()
 
   event.stopPropagation()
 }
 
-const blockSlottedKey = (event: KeyboardEvent<HTMLElement>): void => {
+const blockActivationKey = (event: KeyboardEvent<HTMLElement>): void => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
 
@@ -40,12 +49,35 @@ const blockSlottedKey = (event: KeyboardEvent<HTMLElement>): void => {
   }
 }
 
-const slottedBehavior = (disabled: boolean, props: ButtonProps, child: ButtonChildProps) => {
-  if (disabled) return { onClickCapture: blockSlottedClick, onKeyDownCapture: blockSlottedKey, tabIndex: -1 }
+const composeOptionalHandlers = <Event,>(
+  first: ((event: Event) => void) | undefined,
+  second: ((event: Event) => void) | undefined
+): ((event: Event) => void) | undefined => {
+  if (!first) return second
+
+  if (!second) return first
+
+  return event => {
+    first(event)
+
+    second(event)
+  }
+}
+
+const slottedBehavior = (disabled: boolean, loading: boolean, props: ButtonProps, child: ButtonChildProps) => {
+  if (disabled) return { onClickCapture: blockActivation, onKeyDownCapture: blockActivationKey, tabIndex: -1 }
+
+  // A loading child keeps its place in the tab order so keyboard focus survives the request.
+  if (loading)
+    return {
+      onClickCapture: blockActivation,
+      onKeyDownCapture: blockActivationKey,
+      tabIndex: props.tabIndex ?? child.tabIndex
+    }
 
   return {
-    onClickCapture: props.onClickCapture ?? child.onClickCapture,
-    onKeyDownCapture: props.onKeyDownCapture ?? child.onKeyDownCapture,
+    onClickCapture: composeOptionalHandlers(child.onClickCapture, props.onClickCapture),
+    onKeyDownCapture: composeOptionalHandlers(child.onKeyDownCapture, props.onKeyDownCapture),
     tabIndex: props.tabIndex ?? child.tabIndex
   }
 }
@@ -70,12 +102,17 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
     <ChildComponent
       {...children.props}
       {...props}
-      {...slottedBehavior(disabled, props, children.props)}
-      aria-busy={loading ? true : undefined}
-      aria-disabled={disabled ? true : undefined}
+      {...slottedBehavior(disabled, loading, props, children.props)}
+      aria-busy={loading ? true : (props['aria-busy'] ?? children.props['aria-busy'])}
+      aria-disabled={disabled || loading ? true : (props['aria-disabled'] ?? children.props['aria-disabled'])}
       className={composeClassName(className, children.props.className)}
       data-slot="button"
-      ref={forwardedRef as Ref<HTMLElement>}
+      onBlur={composeOptionalHandlers(children.props.onBlur, props.onBlur)}
+      onClick={composeOptionalHandlers(children.props.onClick, props.onClick)}
+      onFocus={composeOptionalHandlers(children.props.onFocus, props.onFocus)}
+      onKeyDown={composeOptionalHandlers(children.props.onKeyDown, props.onKeyDown)}
+      onKeyUp={composeOptionalHandlers(children.props.onKeyUp, props.onKeyUp)}
+      ref={composeRefs(forwardedRef as Ref<HTMLElement>, children.props.ref)}
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children.props.children}</span>
@@ -84,10 +121,22 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
 }
 
 const buttonClassName = (
-  className: string | undefined, disabled: boolean, loading: boolean, size: ButtonSize, variant: ButtonVariant
-): string => composeClassName(
-  'ui-button', 'ui-button--' + variant, size === 'default' ? 'ui-button--default-size' : 'ui-button--' + size, disabled && 'ui-button--disabled', loading && 'ui-button--loading', className
-)
+  className: string | undefined,
+  disabledClass: boolean,
+  loading: boolean,
+  size: ButtonSize,
+  variant: ButtonVariant,
+  tone: ButtonProps['tone']
+): string =>
+  composeClassName(
+    'ui-button',
+    tone && `ui-button--tone-${tone}`,
+    `ui-button--${variant}`,
+    size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
+    disabledClass && 'ui-button--disabled',
+    loading && 'ui-button--loading',
+    className
+  )
 
 export const Button = ({
   asChild = false,
@@ -98,33 +147,36 @@ export const Button = ({
   ref,
   size = 'default',
   type = 'button',
+  tone,
   variant = 'default',
   ...props
 }: ButtonProps) => {
-  const isDisabled = disabled === true || loading
-  const classes = buttonClassName(className, isDisabled, loading, size, variant)
+  const isDisabled = disabled === true
+  // A native button styles through `:disabled`, which follows the attribute when a script toggles
+  // it. Only a slotted child, which may not support `disabled`, needs the class.
+  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
 
-  if (asChild) return (
-    <SlottedButton
-      className={classes}
-      disabled={isDisabled}
-      loading={loading}
-      forwardedRef={ref}
-      props={props}
-    >
-      {children}
-    </SlottedButton>
-  )
+  if (asChild)
+    return (
+      <SlottedButton className={classes} disabled={isDisabled} loading={loading} forwardedRef={ref} props={props}>
+        {children}
+      </SlottedButton>
+    )
 
+  // Loading uses aria-disabled rather than the native attribute: the browser drops focus from a
+  // disabled button, so a keyboard user would land on the page body mid-request. Activation is
+  // blocked here instead, and an explicit `disabled` stays native.
   return (
     <button
-      aria-busy={loading || undefined}
       className={classes}
       data-slot="button"
       disabled={isDisabled}
       ref={ref}
       type={type}
       {...props}
+      aria-busy={loading ? true : props['aria-busy']}
+      aria-disabled={loading ? true : props['aria-disabled']}
+      onClickCapture={loading ? blockActivation : props.onClickCapture}
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children}</span>
@@ -132,11 +184,14 @@ export const Button = ({
   )
 }
 
-export type CollapsibleProps = ComponentPropsWithoutRef<'details'>
+export interface CollapsibleProps extends ComponentPropsWithoutRef<'details'> {
+  /** Disclosure indicator. Omit it to inherit the parent Accordion icon, or the chevron. */
+  icon?: 'chevron' | 'none' | 'plus'
+}
 
-export const Collapsible = ({ className, ...props }: CollapsibleProps) => (
+export const Collapsible = ({ className, icon, ...props }: CollapsibleProps) => (
   <details
-    className={composeClassName('ui-collapsible', className)}
+    className={composeClassName('ui-collapsible', icon !== undefined && `ui-collapsible--icon-${icon}`, className)}
     data-ui-collapsible
     {...props}
   />
@@ -147,12 +202,7 @@ export interface EmptyProps extends ComponentPropsWithoutRef<'section'> {
   variant?: 'compact' | 'default'
 }
 
-export const Empty = ({
-  className,
-  glass = false,
-  variant = 'default',
-  ...props
-}: EmptyProps) => (
+export const Empty = ({ className, glass = false, variant = 'default', ...props }: EmptyProps) => (
   <section
     className={composeClassName(
       'ui-empty',
@@ -173,18 +223,8 @@ export const Kbd = ({ className, ...props }: KbdProps) => (
 
 export type SearchFieldProps = ComponentPropsWithRef<'input'>
 
-export const SearchField = ({
-  className,
-  ref,
-  type = 'search',
-  ...props
-}: SearchFieldProps) => (
-  <input
-    className={composeClassName('ui-input ui-search-field', className)}
-    ref={ref}
-    type={type}
-    {...props}
-  />
+export const SearchField = ({ className, ref, type = 'search', ...props }: SearchFieldProps) => (
+  <input className={composeClassName('ui-input ui-search-field', className)} ref={ref} type={type} {...props} />
 )
 
 export type LinkProps = ComponentPropsWithRef<'a'> & {
@@ -192,29 +232,13 @@ export type LinkProps = ComponentPropsWithRef<'a'> & {
   variant?: 'default' | 'inherit'
 }
 
-export const Link = ({
-  className,
-  newTab = false,
-  ref,
-  rel,
-  target,
-  variant = 'default',
-  ...props
-}: LinkProps) => (
+export const Link = ({ className, newTab = false, ref, rel, target, variant = 'default', ...props }: LinkProps) => (
   <a
-    className={composeClassName(
-      'ui-link', variant === 'inherit' && 'ui-link--inherit', className
-    )}
+    className={composeClassName('ui-link', variant === 'inherit' && 'ui-link--inherit', className)}
     data-slot="link"
     data-variant={variant}
     ref={ref}
-    rel={
-      newTab ?
-        [
-          ...new Set(`${rel ?? ''} noopener noreferrer`.trim().split(/\s+/))
-        ].join(' ') :
-        rel
-    }
+    rel={newTab ? [...new Set(`${rel ?? ''} noopener noreferrer`.trim().split(/\s+/))].join(' ') : rel}
     target={newTab ? '_blank' : target}
     {...props}
   />

@@ -3,12 +3,11 @@ import NativeComponentCatalog from '../../../../components/NativeComponentCatalo
 import type { NativePlatformId } from '../../../../data/native-components'
 import { getPlatformGuide } from '../../../../data/platforms'
 
-export const getStaticPaths = () => (
+export const getStaticPaths = () =>
   (['react-native', 'apple', 'android'] as const).map(platform => ({
     params: { platform },
     props: { platform }
   }))
-)
 
 interface Props {
   platform: NativePlatformId

@@ -7,6 +7,14 @@ set -euo pipefail
 sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
 adb="$sdk_root/platform-tools/adb"
 output_directory="${1:-build/screenshots}"
+capture_dark="${LUMEN_CAPTURE_DARK:-false}"
+capture_theme="${LUMEN_CAPTURE_THEME:-Lumen}"
+capture_settle="${LUMEN_CAPTURE_SETTLE_SECONDS:-1}"
+if [[ "$capture_dark" != true && "$capture_dark" != false ]]; then
+    echo "LUMEN_CAPTURE_DARK must be true or false." >&2
+    exit 1
+fi
+
 phone_activity="com.santi020k.lumen.playground.compose/.MainActivity"
 wear_activity="com.santi020k.lumen.playground.wear/.WearMainActivity"
 
@@ -54,22 +62,40 @@ for key in "${animation_keys[@]}"; do
 done
 
 if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
-    wear_components=("Theme" "Action button" "Progress ring" "Status" "Metric" "List row")
+    wear_components=("Theme" "Action button" "Progress ring" "Status" "Metric" "List row" "Action row" "Toggle" "Value stepper")
     $adb shell input keyevent 224
     $adb shell wm dismiss-keyguard
 
     for component in "${wear_components[@]}"; do
         filename="$(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-')"
         $adb shell am force-stop com.santi020k.lumen.playground.wear
-        $adb shell am start -W -n "$wear_activity" --es component "\"$component\"" >/dev/null
+        $adb shell am start -W -n "$wear_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
         $adb shell input keyevent 224
-        sleep 1
+        sleep "$capture_settle"
         $adb exec-out screencap -p > "$output_directory/wear/$filename.png"
     done
 
     echo "Captured Lumen Wear component screenshots in $output_directory/wear."
     exit 0
 fi
+
+# An overloaded emulator can leave a not-responding dialog over the phone catalog.
+# Read the complete visible-window dump; auxiliary text can refer to old dialogs.
+ensure_no_not_responding_dialog() {
+    local window_dump line
+    local window_header='^[[:space:]]*Window #[0-9]+ Window\{[^}]*\}:[[:space:]]*$'
+    if ! window_dump="$("$adb" shell dumpsys window visible)"; then
+        echo "Could not inspect Android windows before capturing $1; check the device connection and retry." >&2
+        return 1
+    fi
+    while IFS= read -r line; do
+        if [[ "$line" =~ $window_header && "$line" == *"Application Not Responding"* ]]; then
+            echo "A visible not-responding dialog covers $1. Choose Wait on the emulator, let it recover, then retry the capture." >&2
+            return 1
+        fi
+    done <<< "$window_dump"
+    return 0
+}
 
 script_directory="$(cd "$(dirname "$0")" && pwd)"
 components=()
@@ -84,27 +110,11 @@ fi
 for component in "${components[@]}"; do
     filename="$(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-')"
     scroll_count=0
+    # A capture launch shows only the named component, so most demos start near the top.
+    # Scroll only past the catalog header for demos taller than one screen.
     case "$component" in
-        "Floating action button") scroll_count=1 ;;
-        "Textarea"|"Field group") scroll_count=1 ;;
-        "Toggle"|"Settings row"|"Checkbox") scroll_count=2 ;;
-        "Radio group") scroll_count=3 ;;
-        "Segmented control") scroll_count=4 ;;
-        "Tabs") scroll_count=5 ;;
-        "Picker") scroll_count=6 ;;
-        "Slider") scroll_count=7 ;;
-        "Progress"|"Banner") scroll_count=1 ;;
-        "Toast"|"Status bar") scroll_count=2 ;;
-        "Disclosure") scroll_count=1 ;;
-        "Backdrop") scroll_count=1 ;;
-        "Illustration") scroll_count=2 ;;
-        "Image") scroll_count=2 ;;
-        "Heatmap"|"Lollipop chart"|"Dumbbell chart") scroll_count=4 ;;
-        "Bullet chart") scroll_count=5 ;;
-        "Sparkline"|"Line chart"|"Bar chart"|"Pie chart"|"Scatter chart"|"Waterfall chart"|"Histogram"|"Range chart"|"Combo chart") scroll_count=2 ;;
-        "Card"|"Avatar"|"List row") scroll_count=1 ;;
-        "Empty state") scroll_count=3 ;;
-        "Error state") scroll_count=4 ;;
+        "Data table") scroll_count=1 ;;
+        "Schedule"|"Kanban board"|"Kanban column") scroll_count=1 ;;
         "Adaptive navigation scaffold") scroll_count=2 ;;
     esac
 
@@ -115,12 +125,16 @@ for component in "${components[@]}"; do
     $adb shell wm dismiss-keyguard
     sleep 0.5
     $adb shell am force-stop com.santi020k.lumen.playground.compose
-    $adb shell am start -W -n "$phone_activity" --es component "\"$component\"" >/dev/null
+    # CLEAR_TASK | NEW_TASK prevents a previous capture's saved scroll position
+    # from being restored when the component activity restarts.
+    $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
+    sleep "$capture_settle"
     for ((index = 0; index < scroll_count; index += 1)); do
-        $adb shell input swipe 540 1500 540 650 250
+        $adb shell input swipe 100 1500 100 650 250
         sleep 0.3
     done
-    sleep 1
+    sleep "$capture_settle"
+    ensure_no_not_responding_dialog "$component"
     $adb exec-out screencap -p > "$output_directory/phone/$filename.png"
 done
 

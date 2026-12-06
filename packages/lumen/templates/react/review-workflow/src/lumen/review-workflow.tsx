@@ -1,8 +1,19 @@
-import type { ReactNode } from 'react'
-import { useLayoutEffect, useRef, useState } from 'react'
-
-import { type LumenChangeSummaryItem } from '@santi020k/lumen-core'
-import { Alert, Button, ChangeSummary, ErrorSummary, Form, type LumenFormIssue, type LumenFormWorkflowOptions, type LumenReviewResult, Stack, useLumenFormWorkflow, useLumenReviewWorkflow } from '@santi020k/lumen-react'
+import type { LumenChangeSummaryItem } from '@santi020k/lumen-core'
+import {
+  Alert,
+  Button,
+  ChangeSummary,
+  ErrorSummary,
+  Form,
+  type LumenFormIssue,
+  type LumenFormWorkflowOptions,
+  type LumenReviewResult,
+  Stack,
+  useLumenFormWorkflow,
+  useLumenReviewWorkflow,
+  VisuallyHidden
+} from '@santi020k/lumen-react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 export interface ReviewProposal<T> {
   value: T
@@ -13,11 +24,11 @@ export interface ReviewWorkflowRecipeProps<T> {
   label: string
   /** Also changes when an external/programmatic draft or server revision changes. */
   revision: string
-  children: (state: { pending: boolean, errors: readonly LumenFormIssue[] }) => ReactNode
+  children: (state: { pending: boolean; errors: readonly LumenFormIssue[] }) => ReactNode
   prepare: (values: FormData) => ReviewProposal<T> | undefined
   submit: (proposal: T) => Promise<LumenReviewResult>
   /** Check the command outcome at the server; never submit again from this callback. */
-  reconcile?: () => Promise<{ status: 'success' } | { status: 'failure', message: string }>
+  reconcile?: () => Promise<{ status: 'success' } | { status: 'failure'; message: string }>
   validation?: LumenFormWorkflowOptions
   labels: {
     errors: string
@@ -36,7 +47,11 @@ export interface ReviewWorkflowRecipeProps<T> {
 
 type ReviewController<T> = ReturnType<typeof useLumenReviewWorkflow<ReviewProposal<T>>>
 
-const ResultCheck = ({ reconcile, onResult, label }: {
+const ResultCheck = ({
+  reconcile,
+  onResult,
+  label
+}: {
   reconcile: NonNullable<ReviewWorkflowRecipeProps<unknown>['reconcile']>
   onResult: (result: Awaited<ReturnType<NonNullable<ReviewWorkflowRecipeProps<unknown>['reconcile']>>>) => void
   label: string
@@ -68,7 +83,7 @@ const ResultCheck = ({ reconcile, onResult, label }: {
       loading={checking}
       disabled={checking}
       onClick={() => {
-        void check()
+        check().catch(reportError)
       }}
     >
       {label}
@@ -76,7 +91,12 @@ const ResultCheck = ({ reconcile, onResult, label }: {
   )
 }
 
-const ReviewActions = <T,>({ workflow, labels, reconcile, edit }: {
+const ReviewActions = <T,>({
+  workflow,
+  labels,
+  reconcile,
+  edit
+}: {
   workflow: ReviewController<T>
   labels: ReviewWorkflowRecipeProps<T>['labels']
   reconcile: ReviewWorkflowRecipeProps<T>['reconcile']
@@ -86,9 +106,10 @@ const ReviewActions = <T,>({ workflow, labels, reconcile, edit }: {
 
   if (workflow.status === 'success') return null
 
-  if (workflow.status === 'uncertain') return reconcile ?
-    <ResultCheck reconcile={reconcile} onResult={workflow.reconcile} label={labels.checkResult} /> :
-    null
+  if (workflow.status === 'uncertain')
+    return reconcile ? (
+      <ResultCheck reconcile={reconcile} onResult={workflow.reconcile} label={labels.checkResult} />
+    ) : null
 
   return (
     <Stack direction="horizontal" wrap gap="related">
@@ -97,19 +118,28 @@ const ReviewActions = <T,>({ workflow, labels, reconcile, edit }: {
         loading={workflow.status === 'pending'}
         disabled={workflow.status === 'pending'}
         onClick={() => {
-          void workflow.confirm()
+          workflow.confirm().catch(reportError)
         }}
       >
         {labels.confirm}
       </Button>
-      <Button type="button" variant="outline" disabled={workflow.status === 'pending'} onClick={edit}>{labels.edit}</Button>
+      <Button type="button" variant="outline" disabled={workflow.status === 'pending'} onClick={edit}>
+        {labels.edit}
+      </Button>
     </Stack>
   )
 }
 
 /** Supply an explicit allowlist in prepare; never include credentials or uploaded documents in changes. */
 export const ReviewWorkflowRecipe = <T,>({
-  label, revision, children, prepare, submit, reconcile, validation, labels
+  label,
+  revision,
+  children,
+  prepare,
+  submit,
+  reconcile,
+  validation,
+  labels
 }: ReviewWorkflowRecipeProps<T>) => {
   const form = useLumenFormWorkflow(validation)
   const [editRevision, setEditRevision] = useState(0)
@@ -167,7 +197,9 @@ export const ReviewWorkflowRecipe = <T,>({
     >
       <ErrorSummary heading={labels.errors} errors={{ fields: [...form.errors], form: [] }} />
       <fieldset disabled={pending} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-        <legend className="sr-only">{label}</legend>
+        <legend>
+          <VisuallyHidden>{label}</VisuallyHidden>
+        </legend>
         {children({ pending, errors: form.errors })}
       </fieldset>
       {review && workflow.status !== 'success' && (
@@ -183,9 +215,16 @@ export const ReviewWorkflowRecipe = <T,>({
         />
       )}
       <div ref={feedbackRef} tabIndex={-1}>
-        {(workflow.status === 'failure' || workflow.status === 'uncertain') &&
-          <Alert role="alert" variant="warning">{workflow.message}</Alert>}
-        {workflow.status === 'success' && <Alert role="status" variant="success">{labels.success}</Alert>}
+        {(workflow.status === 'failure' || workflow.status === 'uncertain') && (
+          <Alert role="alert" variant="warning">
+            {workflow.message}
+          </Alert>
+        )}
+        {workflow.status === 'success' && (
+          <Alert role="status" variant="success">
+            {labels.success}
+          </Alert>
+        )}
       </div>
       <ReviewActions
         workflow={workflow}

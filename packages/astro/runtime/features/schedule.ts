@@ -44,18 +44,19 @@ const bindSchedules = (root: HTMLElement): void => {
       const draggedId = event.dataTransfer?.getData('text/plain')
       const dragged = activeEvent
 
-      if (!(dragged instanceof HTMLElement) ||
-        dragged.closest('[data-ui-schedule]') !== root) return
+      if (!(dragged instanceof HTMLElement) || dragged.closest('[data-ui-schedule]') !== root) return
 
       dropzone.append(dragged)
 
-      root.dispatchEvent(new CustomEvent('ui:schedule-change', {
-        bubbles: true,
-        detail: {
-          eventId: draggedId,
-          slot: dropzone.dataset.uiScheduleSlot
-        }
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:schedule-change', {
+          bubbles: true,
+          detail: {
+            eventId: draggedId,
+            slot: dropzone.dataset.uiScheduleSlot
+          }
+        })
+      )
     })
   }
 }

@@ -5,13 +5,20 @@ import { expect, type Page, test } from '@playwright/test'
 import type { PluginResult } from '../../apps/figma-plugin/src/model.js'
 
 const result: PluginResult = {
-  target: 'astro', lumenVersion: '5.0.0', selectionName: 'Onboarding form',
-  code: '<main>Workspace</main>', layout: '<html lang="en"><slot /></html>', handoff: 'Review every finding before implementing.',
+  target: 'astro',
+  lumenVersion: '6.0.0',
+  selectionName: 'Onboarding form',
+  code: '<main>Workspace</main>',
+  layout: '<html lang="en"><slot /></html>',
+  handoff: 'Review every finding before implementing.',
   findings: [
     { nodeId: 'button', name: 'Continue', status: 'verified', message: 'Matched Button.' },
     { nodeId: 'drawing', name: 'Drawing', status: 'unsupported', message: 'Implement the drawing manually.' },
     ...Array.from({ length: 20 }, (_, index) => ({
-      nodeId: `field-${index}`, name: `Field ${index}`, status: 'review' as const, message: 'Connect the input to validation and application state.'
+      nodeId: `field-${index}`,
+      name: `Field ${index}`,
+      status: 'review' as const,
+      message: 'Connect the input to validation and application state.'
     }))
   ]
 }
@@ -21,9 +28,13 @@ const openReview = async (page: Page, analysis = result) => {
   await page.setViewportSize({ width: 480, height: 720 })
   await page.setContent(ui)
   await expect(page.getByRole('heading', { name: 'Nothing selected' })).toBeVisible()
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'selection', name: 'Onboarding form' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'selection', name: 'Onboarding form' } }, '*')
+  })
   await page.getByRole('button', { name: 'Inspect selection' }).click()
-  await page.evaluate(value => { window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*'); }, analysis)
+  await page.evaluate(value => {
+    window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*')
+  }, analysis)
   await expect(page.getByRole('heading', { name: 'Design review' })).toBeFocused()
 }
 
@@ -44,7 +55,9 @@ test('review filters and reading position survive the round trip through handoff
   await page.getByRole('option', { name: 'Needs review (20)', exact: true }).click()
   await expect(findings.getByRole('listitem')).toHaveCount(20)
   await findings.press('End')
-  await expect.poll(() => findings.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true)
+  await expect
+    .poll(() => findings.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1))
+    .toBe(true)
   const scrollTop = await findings.evaluate(element => element.scrollTop)
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('heading', { name: 'Project handoff' })).toBeFocused()
@@ -65,10 +78,14 @@ test('review filters and reading position survive the round trip through handoff
   await expect(filter).toHaveText('Needs review (20)')
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('tab', { name: 'Layout' })).toHaveAttribute('aria-selected', 'true')
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'selection', name: 'Different frame' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'selection', name: 'Different frame' } }, '*')
+  })
   await expect(page.getByRole('heading', { name: 'Export settings' })).toBeFocused()
   await expect(page.getByRole('tablist', { name: 'Conversion output', includeHidden: true })).toHaveCount(0)
-  await page.evaluate(value => { window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*'); }, result)
+  await page.evaluate(value => {
+    window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*')
+  }, result)
   await expect(filter).toHaveText('All notes (21)')
 })
 
@@ -85,13 +102,17 @@ test('branded setup and all step actions fit a narrow panel', async ({ page }) =
   await page.setViewportSize({ width: 320, height: 720 })
   await page.setContent(ui)
   await expect(page.getByRole('heading', { name: 'Nothing selected' })).toBeVisible()
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'selection', name: 'Onboarding form' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'selection', name: 'Onboarding form' } }, '*')
+  })
   await page.getByRole('combobox', { name: 'Project appearance' }).click()
   await page.getByRole('option', { name: 'santi020k', exact: true }).click()
   await page.getByRole('radio', { name: 'Dark', exact: true }).check()
   await expect(page.getByRole('button', { name: 'Inspect selection' })).toBeInViewport({ ratio: 1 })
-  await page.evaluate(value => { window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*'); }, result)
-  await expect(page.getByText('Astro · 5.0.0 · santi020k Dark')).toBeVisible()
+  await page.evaluate(value => {
+    window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*')
+  }, result)
+  await expect(page.getByText('Astro · 6.0.0 · santi020k Dark')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Back to setup' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('button', { name: 'Save layout' })).toBeInViewport({ ratio: 1 })

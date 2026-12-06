@@ -4,14 +4,16 @@
 @layer lumen.components {
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
     @media (prefers-reduced-motion: no-preference) {
-      :is(.ui-accordion details, .ui-collapsible) {
+      :is(.ui-accordion details, .ui-collapsible),
+      .ui-collapsible:not(details) > details {
         interpolate-size: allow-keywords;
         transition:
           border-color var(--ui-duration-fast) var(--ui-ease),
           padding-block-end var(--ui-duration) var(--ui-ease-emphasized);
       }
 
-      :is(.ui-accordion details, .ui-collapsible)::details-content {
+      :is(.ui-accordion details, .ui-collapsible)::details-content,
+      .ui-collapsible:not(details) > details::details-content {
         block-size: 0;
         overflow: clip;
         opacity: 0;
@@ -21,7 +23,8 @@
           content-visibility var(--ui-duration) allow-discrete;
       }
 
-      :is(.ui-accordion details, .ui-collapsible)[open]::details-content {
+      :is(.ui-accordion details, .ui-collapsible)[open]::details-content,
+      .ui-collapsible:not(details) > details[open]::details-content {
         block-size: auto;
         opacity: 1;
       }
@@ -38,18 +41,23 @@
 [data-ui-motion="reduce"] *::before,
 [data-ui-motion="reduce"] *::after,
 [data-ui-motion="reduce"] ::backdrop {
+  /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+  /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
 }
 
 [data-ui-motion="reduce"].ui-collapsible::details-content,
-[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)::details-content {
+[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)::details-content,
+[data-ui-motion="reduce"] .ui-collapsible:not(details) > details::details-content {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
   transition: none !important;
 }
 
 [data-ui-motion="reduce"].ui-collapsible[open]::details-content,
-[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)[open]::details-content {
+[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)[open]::details-content,
+[data-ui-motion="reduce"] .ui-collapsible:not(details) > details[open]::details-content {
   block-size: auto;
   opacity: 1;
 }
@@ -57,7 +65,34 @@
 [data-ui-motion="reduce"].ui-scroll-reveal,
 [data-ui-motion="reduce"] .ui-scroll-reveal,
 [data-ui-motion="reduce"].ui-reveal-group > *,
-[data-ui-motion="reduce"] .ui-reveal-group > * {
+[data-ui-motion="reduce"] .ui-reveal-group > *,
+[data-ui-motion="reduce"].ui-scroll-reveal-curtain > :is(img, picture, video, svg),
+[data-ui-motion="reduce"] .ui-scroll-reveal-curtain > :is(img, picture, video, svg),
+[data-ui-motion="reduce"].ui-reveal-group-curtain > * > :is(img, picture, video, svg),
+[data-ui-motion="reduce"] .ui-reveal-group-curtain > * > :is(img, picture, video, svg) {
   opacity: 1;
   transform: none;
+}
+
+/* Only the masking reveal variants own mask; other consumer masks stay intact. */
+[data-ui-motion="reduce"]:is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
+[data-ui-motion="reduce"] :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
+[data-ui-motion="reduce"]:is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > *,
+[data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal mask rules */
+  mask: none !important;
+}
+
+/* Split text hides its glyphs only while bound; a local reduction shows them at rest. */
+[data-ui-motion="reduce"].ui-split-text .ui-split-text__item,
+[data-ui-motion="reduce"] .ui-split-text .ui-split-text__item {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  opacity: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  transform: none !important;
+}
+
+[data-ui-motion="reduce"] .ui-animated-number__reel {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound odometer reel rules */
+  translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
 }

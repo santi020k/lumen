@@ -24,6 +24,41 @@ afterEach(() => {
   cleanup = undefined
 })
 
+const Fixture = () => {
+  const {
+    control,
+    handleSubmit,
+    formState: { touchedFields }
+  } = useForm<{ date: string }>({
+    defaultValues: { date: '' },
+    mode: 'onBlur'
+  })
+
+  return (
+    <form
+      noValidate
+      onSubmit={event => {
+        // Rethrow so an unexpected rejection still fails the test as an unhandled rejection.
+        handleSubmit(() => undefined)(event).catch((error: unknown) => {
+          throw error
+        })
+      }}
+    >
+      <LumenDatePickerController
+        control={control}
+        name="date"
+        id="managed-date"
+        aria-label="Appointment"
+        rules={{ required: 'Choose a date' }}
+      />
+      <button type="button" data-focus-outside>
+        Outside
+      </button>
+      <output>{touchedFields.date ? 'Touched' : 'Untouched'}</output>
+    </form>
+  )
+}
+
 const mountManagedDate = async (ownerDocument = document) => {
   const container = ownerDocument.createElement('div')
   const root = createRoot(container)
@@ -36,21 +71,6 @@ const mountManagedDate = async (ownerDocument = document) => {
     })
 
     container.remove()
-  }
-
-  const Fixture = () => {
-    const { control, handleSubmit, formState: { touchedFields } } = useForm<{ date: string }>({
-      defaultValues: { date: '' },
-      mode: 'onBlur'
-    })
-
-    return (
-      <form noValidate onSubmit={handleSubmit(() => undefined)}>
-        <LumenDatePickerController control={control} name="date" id="managed-date" aria-label="Appointment" rules={{ required: 'Choose a date' }} />
-        <button type="button" data-focus-outside>Outside</button>
-        <output>{touchedFields.date ? 'Touched' : 'Untouched'}</output>
-      </form>
-    )
   }
 
   await act(async () => {

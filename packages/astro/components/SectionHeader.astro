@@ -1,0 +1,89 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/section-header.css'
+
+import {
+  type LumenHeadingLevel,
+  type LumenSectionHeaderSize,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel,
+  resolveLumenSectionHeaderSize
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
+  class?: string | null
+  className?: string
+  /** Neutral count after the title, read as "Title (count)" by assistive technology. */
+  count?: number | string
+  /** Compact card heading or default section hierarchy; does not change headingLevel. */
+  size?: LumenSectionHeaderSize
+  /** Supporting sentence under the title. The `description` slot replaces it. */
+  description?: string
+  /** Short context label above the title. The `eyebrow` slot replaces it. */
+  eyebrow?: string
+  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Section title. Required unless you fill the `title` slot. */
+  title?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  count,
+  description,
+  eyebrow,
+  headingLevel,
+  size,
+  title,
+  ...rest
+} = Astro.props
+
+const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
+const countText = count === undefined || count === null ? '' : String(count).trim()
+const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
+const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-section-header', resolveLumenSectionHeaderSize(size) === 'sm' && 'ui-section-header--sm'],
+  classProp,
+  className
+)
+---
+
+<header
+  class:list={classList}
+  data-slot="section-header"
+  {...passthrough}
+>
+  {Astro.slots.has('leading') && (
+    <div class="ui-section-header__leading" data-slot="section-header-leading"><slot name="leading" /></div>
+  )}
+  <div class="ui-section-header__content" data-slot="section-header-content">
+    {hasEyebrow && (
+      <p class="ui-eyebrow ui-section-header__eyebrow" data-slot="section-header-eyebrow"><slot name="eyebrow">{eyebrow}</slot></p>
+    )}
+    <Heading class="ui-section-header__title" data-slot="section-header-title">
+      <slot name="title">{title}</slot>
+      {countText && (
+        <span class="ui-section-header__count" data-slot="section-header-count">
+          <span class="ui-sr-only"> (</span>
+          {countText}
+          <span class="ui-sr-only">)</span>
+        </span>
+      )}
+    </Heading>
+    {hasDescription && (
+      <p class="ui-section-header__description" data-slot="section-header-description"><slot name="description">{description}</slot></p>
+    )}
+  </div>
+  {Astro.slots.has('actions') && (
+    <div class="ui-section-header__actions" data-slot="section-header-actions"><slot name="actions" /></div>
+  )}
+  {Astro.slots.has('default') && (
+    <div class="ui-section-header__body" data-slot="section-header-body"><slot /></div>
+  )}
+</header>

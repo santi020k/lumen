@@ -1,9 +1,6 @@
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 
-export type LumenCustomElementRegistry = Pick<
-  CustomElementRegistry,
-  'define' | 'get'
->
+export type LumenCustomElementRegistry = Pick<CustomElementRegistry, 'define' | 'get'>
 
 export interface LumenElementConfig {
   attributeClasses?: Record<string, Record<string, string>>
@@ -18,21 +15,23 @@ export type LumenElementConstructor = CustomElementConstructor & {
   config: LumenElementConfig
 }
 
-const appliedClassNames = new WeakMap<HTMLElement, string[]>()
+/** The classes each element last applied, and the node that received them, so a target change cleans up. */
+const appliedClassNames = new WeakMap<HTMLElement, { classNames: string[]; target: HTMLElement }>()
 
-const mergeClassNames = (
-  ...classNames: (boolean | string | null | undefined)[]
-) => composeClassName(...classNames)
-  .split(/\s+/)
-  .filter(Boolean)
+const mergeClassNames = (...classNames: (boolean | string | null | undefined)[]) =>
+  composeClassName(...classNames)
+    .split(/\s+/)
+    .filter(Boolean)
 
 export class LumenElement extends HTMLElement {
   static config: LumenElementConfig
 
-  static get observedAttributes() {
-    return this.config.observedAttributes ?? Object.keys(
-      this.config.attributeClasses ?? {}
-    )
+  static get observedAttributes(): string[] {
+    // biome-ignore lint/complexity/noThisInStatic: `this` resolves to the subclass, whose own config declares its attributes.
+    const { attributeClasses = {}, observedAttributes = [] } = this.config
+
+    // Attributes that select a class stay observed, so the class follows later changes.
+    return [...new Set([...observedAttributes, ...Object.keys(attributeClasses)])]
   }
 
   connectedCallback() {
@@ -45,16 +44,17 @@ export class LumenElement extends HTMLElement {
     /* Subclasses clean up behavior listeners when needed. */
   }
 
-  attributeChangedCallback(
-    _name?: string,
-    _previousValue?: string | null,
-    _value?: string | null
-  ) {
+  attributeChangedCallback(_name?: string, _previousValue?: string | null, _value?: string | null) {
     this.applyClassNames()
   }
 
   protected get config() {
     return (this.constructor as typeof LumenElement).config
+  }
+
+  /** The node that carries the component classes. An element that wraps a native surface returns it. */
+  protected get classNameTarget(): HTMLElement {
+    return this
   }
 
   private applyDefaults() {
@@ -70,20 +70,16 @@ export class LumenElement extends HTMLElement {
   }
 
   private applyClassNames() {
-    const previousClassNames = appliedClassNames.get(this) ?? []
+    const previous = appliedClassNames.get(this)
 
-    for (const className of previousClassNames) {
-      this.classList.remove(className)
-    }
+    if (previous) previous.target.classList.remove(...previous.classNames)
 
     const classNames = mergeClassNames(this.config.baseClassName)
 
-    for (const [attributeName, classMap] of Object.entries(
-      this.config.attributeClasses ?? {}
-    )) {
-      const attributeValue = this.hasAttribute(attributeName) ?
-        this.getAttribute(attributeName) || 'true' :
-        this.config.defaults?.[attributeName]
+    for (const [attributeName, classMap] of Object.entries(this.config.attributeClasses ?? {})) {
+      const attributeValue = this.hasAttribute(attributeName)
+        ? this.getAttribute(attributeName) || 'true'
+        : this.config.defaults?.[attributeName]
 
       const className = attributeValue ? classMap[attributeValue] : undefined
 
@@ -92,26 +88,25 @@ export class LumenElement extends HTMLElement {
       }
     }
 
-    this.classList.add(...classNames)
+    const target = this.classNameTarget
 
-    appliedClassNames.set(this, classNames)
+    target.classList.add(...classNames)
+
+    appliedClassNames.set(this, { classNames, target })
   }
 }
 
-export const createLumenElementClass = (
-  config: LumenElementConfig
-): LumenElementConstructor => class extends LumenElement {
-  static override config = config
-}
+export const createLumenElementClass = (config: LumenElementConfig): LumenElementConstructor =>
+  class extends LumenElement {
+    static override config = config
+  }
 
 export const defineLumenElement = (
   config: LumenElementConfig,
   element: CustomElementConstructor,
   registry?: LumenCustomElementRegistry
 ): void => {
-  const targetRegistry = registry ?? (
-    typeof customElements === 'undefined' ? undefined : customElements
-  )
+  const targetRegistry = registry ?? (typeof customElements === 'undefined' ? undefined : customElements)
 
   if (targetRegistry && !targetRegistry.get(config.tagName)) {
     targetRegistry.define(config.tagName, element)

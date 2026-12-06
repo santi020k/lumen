@@ -18,7 +18,18 @@ interface Props extends HTMLAttributes<'button'> {
   stateLabel?: string
 }
 
-const { class: classProp, className, disabled, label, mediaId, order, selected = false, state = 'ready', stateLabel, ...rest } = Astro.props
+const {
+  class: classProp,
+  className,
+  disabled,
+  label,
+  mediaId,
+  order,
+  selected = false,
+  state = 'ready',
+  stateLabel,
+  ...rest
+} = Astro.props
 const position = order !== undefined && Number.isSafeInteger(order) && order > 0 ? order : undefined
 const status = stateLabel ?? (state === 'loading' ? 'Loading' : 'Unavailable')
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-media-thumbnail'], classProp, className)

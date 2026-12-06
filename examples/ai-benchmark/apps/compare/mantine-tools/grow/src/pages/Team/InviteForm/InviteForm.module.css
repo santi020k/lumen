@@ -1,0 +1,6 @@
+.counter {
+  text-align: end;
+  padding-inline: var(--mantine-spacing-sm);
+  padding-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}

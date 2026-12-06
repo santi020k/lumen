@@ -13,6 +13,7 @@ import Testing
 @Test @MainActor func breadcrumbAcceptsLocalizedHostNavigationAndLongPaths() {
     let items = (0..<200).map { LumenBreadcrumbItem(id: "location-\($0)", label: "Location \($0)", isDisabled: $0 == 2) }
     #expect(lumenBreadcrumbHasValidIDs(items))
-    _ = LumenBreadcrumb("Ubicación", items: items, currentLabel: "Página actual", onNavigate: { _ in })
+    _ = LumenBreadcrumb("Ubicación", items: items, currentLabel: "Página actual",
+                        overflowLabel: "Mostrar ubicaciones ocultas", onNavigate: { _ in }).body
 }
 #endif

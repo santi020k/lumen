@@ -4,6 +4,7 @@ import process from 'node:process'
 
 const releaseManifestPath = new URL('../registry/release-manifest.json', import.meta.url)
 
+// apps/docs/src/data/platforms.ts reads the Swift tag from the release manifest itself.
 const documentationSections = [
   {
     end: 'After Xcode resolves',
@@ -24,11 +25,6 @@ const documentationSections = [
     end: '| Android / Compose',
     path: new URL('../docs/ai-usage.md', import.meta.url),
     start: '| Apple / SwiftUI'
-  },
-  {
-    end: '  },\n  {\n    codeExamples: [\n      {\n        code: `// app/build.gradle.kts',
-    path: new URL('../apps/docs/src/data/platforms.ts', import.meta.url),
-    start: '        code: `# Xcode → File → Add Package Dependencies…'
   }
 ]
 
@@ -93,7 +89,7 @@ const run = async () => {
     )
   }
 
-  console.log(`Swift installation documentation uses ${swiftTag}.`)
+  process.stdout.write(`Swift installation documentation uses ${swiftTag}.\n`)
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) await run()

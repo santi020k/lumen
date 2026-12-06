@@ -1,7 +1,122 @@
 version: "0.2"
 language: en
 words:
+  - Fieldnote
+  - antd
+  - mantine
+  - mantinedev
+  - shadcn
+  - numstat
+  - rollouts
+  - CLDR
+  - datefield
+  - LDML
+  - backgrounding
+  - retarget
+  - retargeted
+  - retargets
+  - rawfile
+  - Nayuki
+  - UIQR
+  - automirrored
+  - Björn
+  - Northwind
+  - Ottosson
+  - Adyen
+  - Braintree
+  - overdamped
+  - Ramer
+  - subpaths
+  - subview
+  - rowspan
+  - rowspans
+  - menuitemcheckbox
+  - menuitemradio
+  - Sankey
+  - lsaquo
+  - rsaquo
+  - gridline
+  - gridlines
   - biomejs
+  - HTMLOListElement
+  - HTMLUListElement
+  - nowrap
+  - prerendered
+  - sparklines
+  - suboptimum
+  - oklab
+  - oklch
+  - listitem
+  - overscroll
+  - clippy
+  - Dioxus
+  - gloo
+  - fieldset
+  - rowgroup
+  - columnheader
+  - figcaption
+  - srgb
+  - MSRV
+  - msrv
+  - RUSTDOCFLAGS
+  - mktemp
+  - onkeydown
+  - onblur
+  - onfocus
+  - onpointerdown
+  - onpointermove
+  - onpointerup
+  - onscroll
+  - onsubmit
+  - onmouseenter
+  - onmouseleave
+  - ondragstart
+  - ondragover
+  - ondrop
+  - onchange
+  - onclick
+  - oninput
+  - onresize
+  - rowspan
+  - onmounted
+  - progressbar
+  - rustup
+  - serde
+  - gpui
+  - accesskit
+  - GPUI
+  - Disableable
+  - xsmall
+  - tauri
+  - Tauri
+  - hsla
+  - HSLA
+  - Ollama
+  - ollama
+  - WebKitGTK
+  - rustfmt
+  - ThemeSet
+  - ThemeSets
+  - AssetSource
+  - HighlightThemeStyle
+  - gpuiTheme
+  - SFNT
+  - sfnt
+  - kinjar
+  - Bricolage
+  - workbenches
+  - Workbenches
+  - frontends
+  - codegen
+  - preproc
+  - titlebar
+  - Skia
+  - tablist
+  - valuemin
+  - Vello
+  - Valibot
+  - sitekey
+  - siteverify
   - formaction
   - formenctype
   - formmethod
@@ -60,6 +175,7 @@ words:
   - gsap
   - hyperframes
   - hanidec
+  - zerovec
   - tanstack
   - equirectangular
   - Peucker
@@ -222,6 +338,7 @@ words:
   - Grupo
   - Mediana
   - constexpr
+  - contentinfo
   - Layoutable
   - autocorrection
   - Comparación
@@ -481,6 +598,7 @@ words:
   - SAMEORIGIN
   - SLSA
   - RSASSA
+  - swiftpm
   - swiftui
   - aaronmgz
   - activedescendant
@@ -591,6 +709,10 @@ words:
   - esbuild
   - esac
   - Español
+  - Français
+  - Deutsch
+  - Italiano
+  - Português
   - eslintcache
   - enumelement
   - exclamationmark
@@ -705,6 +827,7 @@ words:
   - toolbar
   - Toolbar
   - toggleable
+  - togglebutton
   - Theo
   - Tour
   - transfer
@@ -725,6 +848,7 @@ words:
   - valuemax
   - valuenow
   - viewports
+  - viewbox
   - vite
   - vitejs
   - vitest
@@ -745,6 +869,7 @@ words:
   - watchos
   - watchsimulator
   - widgetkit
+  - wearos
   - xmark
   - xcrun
   - xcodegen
@@ -785,10 +910,74 @@ words:
   - hvigorfile
   - mediaquery
   - ohpmignore
+  - anysphere
+  - deeplink
+  - popovertarget
+  - popovertargetaction
+  - apos
+  - bento
+  - Halden
+  - Natarajan
+  - Northlight
+  - Okafor
+  - Priya
+  - Tessel
+  - themechange
+  - keyshortcuts
+  - pageswap
+  - pagereveal
+  - palettechange
+  # Localized native playground fixtures and exact native SDK terms.
+  - prueba
+  - ubicaciones
+  - ocultas
+  - Métricas
+  - filtros
+  - guardadas
+  - Portafolio
+  - Casos
+  - estudio
+  - Tienda
+  - Catálogo
+  - carrito
+  - pago
+  - Plantillas
+  - destacadas
+  - Plantilla
+  - autoupdating
+  - subheadline
+  - Diaz
+  - tratamiento
+  - paisaje
+  - ajustado
+  - ilustrativo
+  - Mueve
+  - encuadre
+  - Investigación
+  - Imagen
+  - desaturated
+  - checksummed
+  - IHDR
+  - IDAT
+  - IEND
+  - Días
+  - anteriores
+  - siguientes
+  - Nivel
+  - Subcompose
+  - placeables
+  - titlecase
+  - tnum
+  - ellipsized
+  - ellipsize
+  - marzo
+  - martes
+  - Recraft
+  - Lanczos
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
+  - c2patool
 ignorePaths:
-  - .eslint-config-snapshot.json
   - node_modules
   - dist
   - coverage
@@ -800,6 +989,21 @@ ignorePaths:
   - packages/swift/Sources/LumenUI/Icons.generated.swift
   - packages/swift/Sources/LumenUI/Resources/**
   - packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt
+  - packages/dioxus/src/icons/brand.rs
+  - packages/dioxus/src/icons/lucide.rs
+  - packages/gpui-theme/src/icons/lucide.rs
+  # Benchmark evidence kept verbatim as the agents and harness produced it; the README stays spell-checked.
+  - examples/ai-benchmark/apps/**
+  - examples/ai-benchmark/harness/**
+  # Generated Unicode locale data and Intl reference translations; generators remain spell-checked.
+  - packages/dioxus/src/content/unit_locales_data.rs
+  - packages/dioxus/src/content/localized_number_fixtures.rs
+  - packages/dioxus/assets/lumen.css
+  - packages/dioxus/target/**
+  - packages/dioxus/tests/fixtures/**
+  # Generated from packages/dioxus/docs/components, which is spell-checked.
+  - apps/docs/src/data/dioxus-examples.json
+  - packages/dioxus/tests/doc_examples.rs
   - packages/compose/src/main/res/drawable/lumen_icon_*.xml
   - packages/compose/api/**
   - packages/compose/wear/api/**
@@ -816,8 +1020,6 @@ ignorePaths:
   - apps/playground-apple/project.yml
   - apps/playground-harmony/harmony/**
 
-# Standard ARIA attribute suffixes used by virtualized collections.
-
 # Canonical icon identifiers and brand names remain checked against generated catalog vocabulary.
 dictionaryDefinitions:
   - name: lumen-native-icons
@@ -825,8 +1027,27 @@ dictionaryDefinitions:
     addWords: false
 overrides:
   - filename:
+      - cspell.config.yaml
+      - packages/dioxus/src/content/formatted.rs
+      - packages/dioxus/src/content/localized_number.rs
+      - scripts/lib/dioxus-chart-paints.mjs
+    words:
+      - arabext
+      - Canonicalizer
+      - colombianos
+      - decimalquantity
+      - kilómetros
+      - numsys
+      - plurrule
+      - rfind
+      - significand
+      - Strs
+      - usvg
+      - wxyz
+  - filename:
       - packages/react-native/src/static-icons/*.generated.tsx
       - packages/react-native/src/static-icon-exports.generated.ts
+      - packages/arkui/src/main/ets/icons/*.generated.ts
       - registry/native-api-baseline.json
       - icons/native-icon-words.generated.txt
     dictionaries:

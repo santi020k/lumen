@@ -2,9 +2,11 @@ import { expect, test } from '@playwright/test'
 
 test('adopted chart updates preserve action focus and retained viewport buttons remain usable', async ({ page }) => {
   await page.goto('/internal/elements-boundaries')
-  await page.evaluate(() => Promise.all(['lumen-bar-chart', 'lumen-media-viewport'].map(name => customElements.whenDefined(name))))
+  await page.evaluate(() =>
+    Promise.all(['lumen-bar-chart', 'lumen-media-viewport'].map(name => customElements.whenDefined(name)))
+  )
   const result = await page.evaluate(() => {
-    const required = <T,>(value: T | null, label: string): T => {
+    const required = <T>(value: T | null, label: string): T => {
       if (value === null) throw new Error(`Missing ${label}`)
 
       return value
@@ -29,8 +31,14 @@ test('adopted chart updates preserve action focus and retained viewport buttons 
 
     chart.setAttribute('datum-action-prefix', 'Details: ')
     const focused = destination.activeElement
-    const zoom = required(viewport.querySelector<HTMLButtonElement>('[data-ui-media-viewport-action="zoom-in"]'), 'zoom button')
-    const fit = required(viewport.querySelector<HTMLButtonElement>('[data-ui-media-viewport-action="fit"]'), 'fit button')
+    const zoom = required(
+      viewport.querySelector<HTMLButtonElement>('[data-ui-media-viewport-action="zoom-in"]'),
+      'zoom button'
+    )
+    const fit = required(
+      viewport.querySelector<HTMLButtonElement>('[data-ui-media-viewport-action="fit"]'),
+      'fit button'
+    )
 
     const retainedSourceWrapper = zoom instanceof Element
 
@@ -45,18 +53,33 @@ test('adopted chart updates preserve action focus and retained viewport buttons 
     fit.click()
 
     return {
-      initialFocusKey, focusKey: focused?.getAttribute('data-ui-chart-action-key'), key,
-      focusLabel: focused?.textContent, destinationCreated: !(focused instanceof Element),
-      retainedSourceWrapper, firstZoom, secondZoom, fitZoom: viewport.getAttribute('zoom')
+      initialFocusKey,
+      focusKey: focused?.getAttribute('data-ui-chart-action-key'),
+      key,
+      focusLabel: focused?.textContent,
+      destinationCreated: !(focused instanceof Element),
+      retainedSourceWrapper,
+      firstZoom,
+      secondZoom,
+      fitZoom: viewport.getAttribute('zoom')
     }
   })
 
   expect(result.initialFocusKey).toBe(result.key)
   expect(result.focusKey).toBe(result.key)
-  expect(result).toMatchObject({ focusLabel: expect.stringContaining('Details: '), destinationCreated: true, retainedSourceWrapper: true, firstZoom: '1.25', secondZoom: '1.5', fitZoom: '1' })
+  expect(result).toMatchObject({
+    focusLabel: expect.stringContaining('Details: '),
+    destinationCreated: true,
+    retainedSourceWrapper: true,
+    firstZoom: '1.25',
+    secondZoom: '1.5',
+    fitZoom: '1'
+  })
 })
 
-test('a real Elements upload reset clears native files and live feedback while cancellation preserves both', async ({ page }) => {
+test('a real Elements upload reset clears native files and live feedback while cancellation preserves both', async ({
+  page
+}) => {
   await page.goto('/internal/elements-boundaries')
   await page.evaluate(() => customElements.whenDefined('lumen-file-upload'))
   const input = page.getByLabel('Upload files')
@@ -68,18 +91,28 @@ test('a real Elements upload reset clears native files and live feedback while c
   await expect(summary).toHaveText('selected.txt')
   await expect(upload).toHaveAttribute('data-state', 'selected')
   await page.getByRole('button', { name: 'Reset upload' }).click()
-  await expect.poll(() => input.evaluate(element => element instanceof HTMLInputElement ? element.files?.length : undefined)).toBe(0)
+  await expect
+    .poll(() => input.evaluate(element => (element instanceof HTMLInputElement ? element.files?.length : undefined)))
+    .toBe(0)
   await expect(summary).toBeEmpty()
   await expect(upload).toHaveAttribute('data-state', 'idle')
 
   await input.setInputFiles(selected)
   await page.locator('#upload-form').evaluate(form => {
-    form.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
   })
   await page.getByRole('button', { name: 'Reset upload' }).click()
   await expect(summary).toHaveText('selected.txt')
   await expect(upload).toHaveAttribute('data-state', 'selected')
-  expect(await input.evaluate(element => element instanceof HTMLInputElement ? element.files?.length : undefined)).toBe(1)
+  expect(
+    await input.evaluate(element => (element instanceof HTMLInputElement ? element.files?.length : undefined))
+  ).toBe(1)
 })
 
 test('adopted Elements maps inspect and select destination-created SVG countries', async ({ page }) => {
@@ -122,6 +155,12 @@ test('adopted Elements maps inspect and select destination-created SVG countries
     }
   })
 
-  expect(result).toMatchObject({ destinationOwned: true, sourceRealmElement: false, hovered: 'Colombia', selected: 'CO', selections: [{ countryId: 'CO', label: 'Colombia' }] })
+  expect(result).toMatchObject({
+    destinationOwned: true,
+    sourceRealmElement: false,
+    hovered: 'Colombia',
+    selected: 'CO',
+    selections: [{ countryId: 'CO', label: 'Colombia' }]
+  })
   expect(errors).toEqual([])
 })

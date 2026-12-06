@@ -1,15 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { docsSearchIndex } from '../data/search'
+import { type DocsSearchItem, getMatchedSearchItems, normalizeSearchText } from './docs-search'
 
-import type { DocsSearchItem } from './docs-search'
-import { getMatchedSearchItems, normalizeSearchText } from './docs-search'
-
-const item = (
-  title: string,
-  type: DocsSearchItem['type'],
-  keywords = title
-): DocsSearchItem => ({
+const item = (title: string, type: DocsSearchItem['type'], keywords = title): DocsSearchItem => ({
   category: 'Forms',
   description: `${title} documentation`,
   href: `/docs/${title.toLowerCase()}`,
@@ -18,19 +12,26 @@ const item = (
   type
 })
 
+// Mirrors DocsSearch.astro, which trims and normalizes what the reader typed before ranking.
+const searchDocs = (query: string): DocsSearchItem[] =>
+  getMatchedSearchItems(docsSearchIndex, normalizeSearchText(query.trim()))
+
 describe('docs search ranking', () => {
-  test('matches short queries at word starts without matching inside unrelated words', () => {
-    const results = getMatchedSearchItems([
-      item('Card', 'Component', 'available react native container'),
-      item('Build with AI', 'Recipe', 'ai react guide')
-    ], 'ai react')
+  it('matches short queries at word starts without matching inside unrelated words', () => {
+    const results = getMatchedSearchItems(
+      [
+        item('Card', 'Component', 'available react native container'),
+        item('Build with AI', 'Recipe', 'ai react guide')
+      ],
+      'ai react'
+    )
 
     expect(results.map(result => result.title)).toEqual(['Build with AI'])
 
     expect(getMatchedSearchItems([item('Button', 'Component')], 'bu').map(result => result.title)).toEqual(['Button'])
   })
 
-  test('reflects searchable text changed on an item that was already searched', () => {
+  it('reflects searchable text changed on an item that was already searched', () => {
     const entry = item('Card', 'Component', 'container surface')
 
     expect(getMatchedSearchItems([entry], 'surface')).toEqual([entry])
@@ -44,58 +45,86 @@ describe('docs search ranking', () => {
     expect(getMatchedSearchItems([entry], 'layout')).toEqual([entry])
   })
 
-  test('preserves punctuation in exact guide titles', () => {
+  it('preserves punctuation in exact guide titles', () => {
     const guide = item('Data & formatting', 'Recipe')
 
     expect(getMatchedSearchItems([guide], 'data & formatting')).toEqual([guide])
   })
 
-  test.each([
+  it.each([
     ['tailwind utilities', '/docs/web/tailwind'],
+    ['watch wearables', '/docs/wearables'],
+    ['wear os setup', '/docs/wearables'],
+    ['apple watch simulator', '/docs/wearables'],
+    ['LumenWearTheme', '/docs/wearables'],
     ['ai react', '/guides/build-ui-with-ai'],
     ['ai token usage', '/guides/measure-ai-ui-token-usage']
   ])('finds the practical guide for %s', (query, href) => {
-    expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
+    expect(searchDocs(query).some(result => result.href === href)).toBe(true)
   })
 
-  test.each([
+  it.each([
     ['migration v1 v2', '/docs/migrations/v1-to-v2'],
     ['migration v2 v3', '/docs/migrations/v2-to-v3'],
     ['migration v3 v4', '/docs/migrations/v3-to-v4'],
-    ['migration v4 v5', '/docs/migrations/v4-to-v5']
+    ['migration v4 v5', '/docs/migrations/v4-to-v5'],
+    ['migration v5 v6', '/docs/migrations/v5-to-v6'],
+    ['lumen classic', '/docs/classic'],
+    ['whats new v6', '/docs/whats-new'],
+    ['fonts typography', '/docs/fonts']
   ])('finds the upgrade guide for %s', (query, href) => {
-    expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
+    expect(searchDocs(query).some(result => result.href === href)).toBe(true)
   })
 
-  test('puts components first for a broad task search in the docs index', () => {
-    const [firstResult] = getMatchedSearchItems(docsSearchIndex, 'filter')
+  it('puts components first for a broad task search in the docs index', () => {
+    const [firstResult] = searchDocs('filter')
 
     expect(firstResult?.type).toBe('Component')
   })
 
-  test('prioritizes components over supporting results with similar matches', () => {
-    const results = getMatchedSearchItems([
-      item('Filtering records', 'Recipe', 'filter records'),
-      item('DataTable', 'Component', 'data table filter records')
-    ], 'filter')
+  it('prioritizes components over supporting results with similar matches', () => {
+    const results = getMatchedSearchItems(
+      [
+        item('Filtering records', 'Recipe', 'filter records'),
+        item('DataTable', 'Component', 'data table filter records')
+      ],
+      'filter'
+    )
 
     expect(results.map(result => result.title)).toEqual(['DataTable', 'Filtering records'])
   })
 
-  test('keeps an exact non-component match ahead of a related component', () => {
-    const results = getMatchedSearchItems([
-      item('ThemeBuilder', 'Component', 'theme playground builder'),
-      item('Theme playground', 'Recipe')
-    ], normalizeSearchText('Theme playground'))
+  it('ranks a title naming every word of a multi-word query above category-only component matches', () => {
+    const component = (title: string): DocsSearchItem => ({
+      ...item(title, 'Component', 'ai react native'),
+      category: 'React Native: AI'
+    })
+    const results = getMatchedSearchItems(
+      [
+        ...['Message', 'Reasoning', 'Source citation'].map(component),
+        item('Build accessible UI with AI in React', 'Recipe', 'guide tutorial')
+      ],
+      'ai react',
+      2
+    )
+
+    expect(results.map(result => result.title)).toEqual(['Build accessible UI with AI in React', 'Message'])
+  })
+
+  it('keeps an exact non-component match ahead of a related component', () => {
+    const results = getMatchedSearchItems(
+      [item('ThemeBuilder', 'Component', 'theme playground builder'), item('Theme playground', 'Recipe')],
+      normalizeSearchText('Theme playground')
+    )
 
     expect(results.map(result => result.title)).toEqual(['Theme playground', 'ThemeBuilder'])
   })
 
-  test('allows a specific prop query to win when the component does not match every token', () => {
-    const results = getMatchedSearchItems([
-      item('Button', 'Component', 'button action control'),
-      item('Button: size', 'Prop', 'button size sm md lg')
-    ], 'button size')
+  it('allows a specific prop query to win when the component does not match every token', () => {
+    const results = getMatchedSearchItems(
+      [item('Button', 'Component', 'button action control'), item('Button: size', 'Prop', 'button size sm md lg')],
+      'button size'
+    )
 
     expect(results.map(result => result.title)).toEqual(['Button: size'])
   })

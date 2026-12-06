@@ -45,7 +45,13 @@ test('requires a complete products map for each module and rejects incomplete co
 
   assert.deepEqual(readSwiftApiProducts(manifest, 'LumenWidgetUI', widgetPlatforms), widgetProducts)
 
-  for (const invalid of [null, {}, { LumenUI: widgetProducts }, { LumenUI: { ...products, iOS: '' } }, { LumenUI: { ...products, iOS: 123 } }]) {
+  for (const invalid of [
+    null,
+    {},
+    { LumenUI: widgetProducts },
+    { LumenUI: { ...products, iOS: '' } },
+    { LumenUI: { ...products, iOS: 123 } }
+  ]) {
     assert.throws(() => readSwiftApiProducts(invalid, 'LumenUI', platforms))
   }
 
@@ -61,7 +67,9 @@ test('the API command rejects incomplete products and cannot update baselines fr
     writeFileSync(manifest, JSON.stringify({ LumenUI: { macOS: root } }))
 
     const incomplete = spawnSync(process.execPath, [command, '--products-manifest', manifest], { encoding: 'utf8' })
-    const update = spawnSync(process.execPath, [command, '--products-manifest', manifest, '--update'], { encoding: 'utf8' })
+    const update = spawnSync(process.execPath, [command, '--products-manifest', manifest, '--update'], {
+      encoding: 'utf8'
+    })
     const missing = spawnSync(process.execPath, [command, '--products-manifest'], { encoding: 'utf8' })
 
     assert.equal(incomplete.status, 1)

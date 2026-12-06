@@ -1,5 +1,9 @@
 ---
-import { Meter } from '@santi020k/lumen-astro'
+import { Meter, Stack } from '@santi020k/lumen-astro'
 ---
 
-<Meter aria-label="Storage used" value={64} min={0} max={100}>64%</Meter>
+<Stack gap="md">
+  <Meter aria-label="Storage used" value={64} min={0} max={100}>64%</Meter>
+  <Meter aria-label="Memory used" value={72} low={60} high={85} optimum={20}>72%</Meter>
+  <Meter aria-label="Seats used" value={3} max={5} segments={5} />
+</Stack>

@@ -19,8 +19,10 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
 
 <header class:list={['docs-page-hero', { 'docs-page-hero--compact': compact }]}>
   <div class="docs-page-hero__copy">
-    <Badge variant="outline">{eyebrow}</Badge>
-    <h1>{title}</h1>
+    <!-- The eyebrow names the topic, so it belongs to the page heading for readers and search. -->
+    <h1>
+      <Badge variant="outline">{eyebrow}</Badge><span class="ui-sr-only">: </span><span>{title}</span>
+    </h1>
     <p>{description}</p>
     <div class="docs-page-hero__actions">
       <slot name="actions" />
@@ -37,7 +39,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
         {stats.map(stat => (
           <div>
             <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
+            <dd class:list={{ 'docs-page-hero__stat-text': String(stat.value).length > 6 }}>{stat.value}</dd>
           </div>
         ))}
       </dl>
@@ -53,7 +55,8 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero.docs-page-hero--compact h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    max-width: 18ch;
+    font-size: clamp(2rem, 4.5cqi, 3rem);
   }
 
   .docs-page-hero.docs-page-hero--compact .docs-page-hero__copy > p {
@@ -83,6 +86,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   .docs-page-hero {
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
     display: grid;
     gap: 2rem;
     overflow: hidden;
@@ -114,13 +118,24 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero h1 {
+    display: grid;
     max-width: 13ch;
-    margin-top: 1rem;
+    margin: 0;
+    row-gap: 1rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    /* Size from the hero, not the viewport, so the sidebar and contents rail never squeeze the
+       headline into the aside column. */
+    font-size: clamp(2.25rem, 6.4cqi, 4.75rem);
     font-weight: 900;
     letter-spacing: -0.04em;
     line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  /* The eyebrow keeps its badge typography inside the heading. */
+  .docs-page-hero h1 > :global(.ui-badge) {
+    justify-self: start;
+    letter-spacing: normal;
   }
 
   .docs-page-hero__copy > p {
@@ -163,6 +178,11 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     margin: 0;
   }
 
+  /* Four stats read as a balanced pair of rows instead of three plus an orphan. */
+  .docs-page-hero__stats:has(> div:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .docs-page-hero__stats div {
     min-width: 0;
     padding: 0.85rem 0.65rem;
@@ -187,6 +207,14 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     font-size: 1.35rem;
     font-weight: 900;
     letter-spacing: -0.03em;
+  }
+
+  /* Word values such as "Native POST" need a smaller size than counts to fit a stat card. */
+  .docs-page-hero__stats .docs-page-hero__stat-text {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   @media (min-width: 64rem) {
@@ -235,7 +263,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
       white-space: normal;
     }
 
-    .docs-page-hero__copy > :global(.ui-badge) {
+    .docs-page-hero h1 > :global(.ui-badge) {
       max-inline-size: 100%;
       white-space: normal;
     }

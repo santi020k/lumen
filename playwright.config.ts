@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_VISUAL_PORT ?? '4322'
 const baseURL = `http://127.0.0.1:${port}`
@@ -11,6 +11,9 @@ const baseURL = `http://127.0.0.1:${port}`
  */
 export default defineConfig({
   expect: {
+    // A full-page capture of a long docs page can take more than the default five seconds on the
+    // macOS CI runner.
+    timeout: 15_000,
     toHaveScreenshot: {
       animations: 'disabled',
       maxDiffPixelRatio: 0.02

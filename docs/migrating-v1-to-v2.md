@@ -1,9 +1,8 @@
 # Migrating from Lumen 1 to Lumen 2
 
 Lumen 2 removes deprecated web aliases, separates React Native date controls from the root import,
-and expands public Swift enums. The [approved v2 contract](../registry/lumen-2-contract.json)
-records the breaking changes. This guide covers v1 → v2; continue with
-[v2 → v3](migrating-v2-to-v3.md) and then [v3 → v4](migrating-v3-to-v4.md) for later majors.
+and expands public Swift enums. The [approved v2 contract][v2-contract] records the breaking
+changes. This guide covers v1 → v2; continue with [v2 → v3](migrating-v2-to-v3.md) and then [v3 → v4](migrating-v3-to-v4.md) for later majors.
 
 ## 1. Record a baseline and choose the target release
 
@@ -38,16 +37,19 @@ Resolve the package in Xcode, keep the `LumenUI` product, and commit the applica
 implementation("com.santi020k:lumen-compose:2.0.0")
 ```
 
-Compile every native target. The source migrator below does not edit Swift or Kotlin sources,
+Compile every native target. The source migration below does not edit Swift or Kotlin sources,
 package manifests, lock files, or native dependency pins.
 
 ## 2. Preview and apply the source migration
 
-Use the Lumen CLI supplied by `@santi020k/lumen` with v2 migration support. From a consumer where
-that CLI is installed, preview the source directory:
+> **Note:** Lumen 6 removed the automated `lumen migrate v2` codemod from the `lumen` CLI. This
+> guide remains as a manual reference. To run the codemod, use the Lumen 5 CLI without installing
+> it in the project, then continue with the later guides.
+
+Preview the source directory with the Lumen 5 CLI:
 
 ```bash
-pnpm exec lumen migrate v2 --cwd ./src --dry-run
+npx @santi020k/lumen@5 migrate v2 --cwd ./src --dry-run
 ```
 
 Review both proposed changes and manual-review findings. Choose a directory containing all relevant
@@ -55,8 +57,10 @@ sources, or run separately for each application and shared library in a workspac
 that recoverable baseline, apply the reviewed changes:
 
 ```bash
-pnpm exec lumen migrate v2 --cwd ./src --apply
+npx @santi020k/lumen@5 migrate v2 --cwd ./src --apply
 ```
+
+Without the codemod, apply the web contract changes in the next section by hand.
 
 Previewing is the default; `--apply` writes files. The transform is idempotent and preserves local
 import aliases. It leaves dynamic or ambiguous usage for manual review, including conflicting size
@@ -66,13 +70,13 @@ all consumer contracts have been migrated.
 
 ## 3. Review the web contracts
 
-| V1 contract | V2 replacement |
-| --- | --- |
-| Named `UIPrimitives` from the Astro root | Default import from `@santi020k/lumen-astro/runtime` |
-| Visual `size="sm"`, `"default"`, or `"lg"` on Astro Input / NativeSelect | `visualSize` |
-| The same visual aliases on Elements | `visual-size` |
-| `Sonner` / `SonnerProps` in Astro or React | `ToastViewport` / `ToastViewportProps` |
-| `<lumen-sonner>` | `<lumen-toast-viewport>` |
+| V1 contract                                                              | V2 replacement                                       |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Named `UIPrimitives` from the Astro root                                 | Default import from `@santi020k/lumen-astro/runtime` |
+| Visual `size="sm"`, `"default"`, or `"lg"` on Astro Input / NativeSelect | `visualSize`                                         |
+| The same visual aliases on Elements                                      | `visual-size`                                        |
+| `Sonner` / `SonnerProps` in Astro or React                               | `ToastViewport` / `ToastViewportProps`               |
+| `<lumen-sonner>`                                                         | `<lumen-toast-viewport>`                             |
 
 Mount the Astro runtime once in the application layout when interactive components require it:
 
@@ -146,3 +150,5 @@ Keep unrelated data migrations out of this UI upgrade so that recovery remains s
 
 Once the v2 application passes, continue with [v2 → v3](migrating-v2-to-v3.md). For initial adoption
 rather than an existing Lumen upgrade, use [Migrating to Lumen](migrating-to-lumen.md).
+
+[v2-contract]: https://github.com/santi020k/lumen/blob/v2.0.0/registry/lumen-2-contract.json

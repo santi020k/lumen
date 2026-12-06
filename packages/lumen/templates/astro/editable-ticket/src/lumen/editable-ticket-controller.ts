@@ -1,18 +1,34 @@
-type Value = Readonly<{ name: string, venue: string }>
+import {
+  createLumenInlineEditController,
+  type LumenInlineEditController,
+  type LumenInlineEditState
+} from '@santi020k/lumen-core'
+
+type Value = Readonly<{ name: string; venue: string }>
 
 type Field = keyof Value
 
+type Editors = Readonly<Record<Field, LumenInlineEditController>>
+
+const fields = ['name', 'venue'] as const satisfies readonly Field[]
+
+const isField = (value: string | undefined): value is Field => value === 'name' || value === 'venue'
+
+/**
+ * Owns the ticket's two InlineEdit fields: it mirrors drafts into the listing, keeps one draft open at
+ * a time, and remembers the previous event for Undo. InlineEdit handles each field's keyboard,
+ * validation, focus, and saved announcement.
+ */
 export class LumenEditableTicket extends HTMLElement {
   private value: Value | undefined
   private previous: Value | undefined
-  private active: Field | undefined
-  private opener: HTMLButtonElement | undefined
+  private editors: Editors | undefined
   private controller: AbortController | undefined
 
-  private get<T extends Element>(selector: string, type: new() => T): T {
+  private get<T extends Element>(selector: string, type: new () => T): T {
     const result = this.querySelector<T>(selector)
 
-    if (!(result instanceof type)) throw new Error('Missing ticket element: ' + selector)
+    if (!(result instanceof type)) throw new Error(`Missing ticket element: ${selector}`)
 
     return result
   }
@@ -20,55 +36,48 @@ export class LumenEditableTicket extends HTMLElement {
   connectedCallback(): void {
     if (this.controller) return
 
-    this.value ??= { name: this.get('[data-name]', HTMLElement).textContent, venue: this.get('[data-venue]', HTMLElement).textContent }
-
     this.controller = new AbortController()
 
     const options = { signal: this.controller.signal }
 
-    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-edit]')) {
-      button.hidden = false
+    const create = (field: Field): LumenInlineEditController =>
+      createLumenInlineEditController(this.get(`[data-ui-inline-edit][data-field="${field}"]`, HTMLElement), {
+        onStateChange: state => {
+          this.stateChanged(field, state)
+        }
+      })
 
-      button.addEventListener('click', () => {
-        const field = button.dataset.edit
+    this.editors = { name: create('name'), venue: create('venue') }
 
-        if (field === 'name' || field === 'venue') this.open(field, button)
-      }, options)
-    }
+    // Each editor reads its committed value from the rendered field.
+    this.value ??= { name: this.editors.name.value, venue: this.editors.venue.value }
 
-    this.get('[data-undo]', HTMLElement).hidden = false
+    this.addEventListener(
+      'input',
+      event => {
+        const { target } = event
 
-    this.get('[data-undo]', HTMLElement).addEventListener('click', () => {
-      this.undo()
-    }, options)
+        if (!(target instanceof HTMLInputElement) || !this.value) return
 
-    this.get('[data-cancel]', HTMLElement).addEventListener('click', () => {
-      this.close(false)
-    }, options)
+        const field = target.closest<HTMLElement>('[data-field]')?.dataset.field
 
-    this.get('[data-editor]', HTMLElement).addEventListener('submit', event => {
-      event.preventDefault()
+        // Drafts preview in the listing; only a saved value changes the event.
+        if (isField(field)) this.render({ ...this.value, [field]: target.value })
+      },
+      options
+    )
 
-      this.close(true)
-    }, options)
+    const undo = this.get('[data-undo]', HTMLButtonElement)
 
-    this.addEventListener('keydown', event => {
-      if (this.active && event.key === 'Escape') {
-        event.preventDefault()
+    undo.hidden = false
 
-        this.close(false)
-      }
-
-      if (event.key === 'Enter' && event.isComposing) event.preventDefault()
-    }, options)
-
-    for (const input of this.querySelectorAll<HTMLInputElement>('input')) {
-      input.addEventListener('input', () => {
-        input.setCustomValidity('')
-
-        if (this.active && this.value) this.render({ ...this.value, [this.active]: input.value })
-      }, options)
-    }
+    undo.addEventListener(
+      'click',
+      () => {
+        this.undo()
+      },
+      options
+    )
 
     this.render()
   }
@@ -78,106 +87,71 @@ export class LumenEditableTicket extends HTMLElement {
 
     this.controller = undefined
 
-    this.active = undefined
+    // Destroying an editor drops its draft and restores the committed field.
+    this.editors?.name.destroy()
 
-    this.opener = undefined
+    this.editors?.venue.destroy()
 
-    this.get('[data-editor]', HTMLElement).hidden = true
+    this.editors = undefined
 
     this.render()
+  }
+
+  private editing(): boolean {
+    return this.editors?.name.state === 'editing' || this.editors?.venue.state === 'editing'
   }
 
   private render(value = this.value): void {
     if (!value) return
 
-    for (const field of ['name', 'venue'] as const) {
-      for (const node of this.querySelectorAll('[data-' + field + ']')) node.textContent = value[field]
+    const listing = this.get('.ticket-listing', HTMLElement)
+
+    for (const field of fields) {
+      for (const node of listing.querySelectorAll(`[data-${field}]`)) node.textContent = value[field]
     }
 
-    const undo = this.get('[data-undo]', HTMLButtonElement)
-
-    undo.disabled = !this.previous || Boolean(this.active)
-
-    undo.classList.toggle('ui-button--disabled', undo.disabled)
+    this.get('[data-undo]', HTMLButtonElement).disabled = !this.previous || this.editing()
   }
 
-  private open(field: Field, button: HTMLButtonElement): void {
-    if (!this.value) return
+  private stateChanged(field: Field, state: LumenInlineEditState): void {
+    if (!this.editors || !this.value) return
 
-    if (this.active) this.close(false)
+    if (state === 'editing') {
+      // One draft at a time: opening a field cancels the other draft.
+      for (const other of fields) {
+        if (other !== field) this.editors[other].cancel()
+      }
 
-    this.active = field
+      this.get('[data-status]', HTMLElement).textContent = ''
 
-    this.opener = button
+      this.render()
 
-    for (const key of ['name', 'venue'] as const) {
-      const input = this.get('input[name="' + key + '"]', HTMLInputElement)
-
-      input.value = this.value[key]
-
-      input.disabled = key !== field
-
-      input.setCustomValidity('')
-
-      this.get('[data-field="' + key + '"]', HTMLElement).hidden = key !== field
+      return
     }
 
-    this.get('[data-editor]', HTMLElement).hidden = false
+    // The editor closed. A new committed value means Save accepted a change; otherwise the draft was
+    // cancelled, or saved unchanged, and the listing returns to the committed event.
+    const next = this.editors[field].value
 
-    const input = this.get('input[name="' + field + '"]', HTMLInputElement)
-
-    input.focus()
-
-    input.select()
-
-    this.render()
-  }
-
-  private close(save: boolean): void {
-    if (!this.active || !this.value) return
-
-    const input = this.get('input[name="' + this.active + '"]', HTMLInputElement)
-    const text = input.value.trim()
-
-    if (save && !this.validate(input, text)) return
-
-    if (save && text !== this.value[this.active]) {
+    if (next !== this.value[field]) {
       this.previous = this.value
 
-      this.value = { ...this.value, [this.active]: text }
+      this.value = { ...this.value, [field]: next }
 
       this.changed('save')
     }
 
-    this.active = undefined
-
-    this.get('[data-editor]', HTMLElement).hidden = true
-
     this.render()
-
-    this.get('[data-status]', HTMLElement).textContent = save ? 'Event updated.' : 'Edit cancelled.'
-
-    this.opener?.focus()
-
-    this.opener = undefined
-  }
-
-  private validate(input: HTMLInputElement, text: string): boolean {
-    if (text && text.length <= 120) return true
-
-    input.setCustomValidity(text ? 'Use at most 120 characters.' : 'Enter a value.')
-
-    input.reportValidity()
-
-    return false
   }
 
   private undo(): void {
-    if (!this.previous || this.active) return
+    if (!this.previous || !this.editors || this.editing()) return
 
     this.value = this.previous
 
     this.previous = undefined
+
+    for (const field of fields) this.editors[field].setValue(this.value[field])
 
     this.render()
 
@@ -185,11 +159,13 @@ export class LumenEditableTicket extends HTMLElement {
 
     this.changed('undo')
 
-    this.get('[data-edit="name"]', HTMLButtonElement).focus()
+    this.get('[data-field="name"] [data-slot="inline-edit-trigger"]', HTMLButtonElement).focus()
   }
 
   private changed(reason: 'save' | 'undo'): void {
-    this.dispatchEvent(new CustomEvent('ui:event-change', { bubbles: true, detail: { value: { ...this.value }, reason } }))
+    this.dispatchEvent(
+      new CustomEvent('ui:event-change', { bubbles: true, detail: { value: { ...this.value }, reason } })
+    )
   }
 }
 

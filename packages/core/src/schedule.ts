@@ -41,7 +41,7 @@ export interface LumenScheduleKeyValueWriter {
 
 export interface LumenScheduleKeyValueStorage extends LumenScheduleKeyValueReader, LumenScheduleKeyValueWriter {}
 
-const getScheduleRange = (event: LumenScheduleEvent): { end: number, start: number } | undefined => {
+const getScheduleRange = (event: LumenScheduleEvent): { end: number; start: number } | undefined => {
   const start = new Date(event.start).getTime()
   const end = new Date(event.end).getTime()
 
@@ -56,7 +56,7 @@ const requireScheduleTime = (value: string, field: string): number => {
   return time
 }
 
-const requireScheduleRange = (event: LumenScheduleEvent): { end: number, start: number } => {
+const requireScheduleRange = (event: LumenScheduleEvent): { end: number; start: number } => {
   const range = getScheduleRange(event)
 
   if (!range) throw new TypeError('Schedule event must have valid date-times with start no later than end.')
@@ -71,12 +71,13 @@ export const createScheduleSlots = (
 ): LumenScheduleSlot[] => {
   const resourceList = resources.length ? resources : [undefined]
 
-  return dates.flatMap(date => resourceList.map(resource => ({
-    date,
-    events: events.filter(event => event.start.startsWith(date) &&
-      (!resource || event.resourceId === resource.id)),
-    ...(resource ? { resource } : {})
-  })))
+  return dates.flatMap(date =>
+    resourceList.map(resource => ({
+      date,
+      events: events.filter(event => event.start.startsWith(date) && (!resource || event.resourceId === resource.id)),
+      ...(resource ? { resource } : {})
+    }))
+  )
 }
 
 export const moveScheduleEvent = (
@@ -85,21 +86,25 @@ export const moveScheduleEvent = (
   nextStart: string,
   nextEnd: string,
   resourceId?: string
-): LumenScheduleEvent[] => events.map(event => event.id === eventId ?
-  {
-    ...event,
-    end: nextEnd,
-    ...(resourceId ? { resourceId } : {}),
-    start: nextStart
-  } :
-  event)
+): LumenScheduleEvent[] =>
+  events.map(event =>
+    event.id === eventId
+      ? {
+          ...event,
+          end: nextEnd,
+          ...(resourceId ? { resourceId } : {}),
+          start: nextStart
+        }
+      : event
+  )
 
 export const expandRecurringScheduleEvent = (
   event: LumenScheduleEvent,
   count: number,
   intervalDays = 7
 ): LumenScheduleEvent[] => {
-  if (!Number.isSafeInteger(count) || count < 0) throw new RangeError('Schedule recurrence count must be a non-negative safe integer.')
+  if (!Number.isSafeInteger(count) || count < 0)
+    throw new RangeError('Schedule recurrence count must be a non-negative safe integer.')
 
   if (!Number.isInteger(intervalDays)) throw new RangeError('Schedule recurrence interval must be a finite integer.')
 
@@ -128,10 +133,7 @@ export const expandRecurringScheduleEvent = (
   })
 }
 
-export const scheduleEventsOverlap = (
-  a: LumenScheduleEvent,
-  b: LumenScheduleEvent
-): boolean => {
+export const scheduleEventsOverlap = (a: LumenScheduleEvent, b: LumenScheduleEvent): boolean => {
   if (a.id === b.id || (a.resourceId && b.resourceId && a.resourceId !== b.resourceId)) return false
 
   const first = getScheduleRange(a)
@@ -141,9 +143,7 @@ export const scheduleEventsOverlap = (
   return !first || !second || (first.start < second.end && second.start < first.end)
 }
 
-export const getScheduleConflicts = (
-  events: readonly LumenScheduleEvent[]
-): LumenScheduleConflict[] => {
+export const getScheduleConflicts = (events: readonly LumenScheduleEvent[]): LumenScheduleConflict[] => {
   const conflicts: LumenScheduleConflict[] = []
 
   for (const [index, event] of events.entries()) {
@@ -157,21 +157,12 @@ export const getScheduleConflicts = (
   return conflicts
 }
 
-export const canPlaceScheduleEvent = (
-  events: readonly LumenScheduleEvent[],
-  event: LumenScheduleEvent
-): boolean => Boolean(getScheduleRange(event)) && !events.some(nextEvent => scheduleEventsOverlap(event, nextEvent))
+export const canPlaceScheduleEvent = (events: readonly LumenScheduleEvent[], event: LumenScheduleEvent): boolean =>
+  Boolean(getScheduleRange(event)) && !events.some(nextEvent => scheduleEventsOverlap(event, nextEvent))
 
-const clampTime = (
-  value: number,
-  min: number,
-  max: number
-): number => Math.min(max, Math.max(min, value))
+const clampTime = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value))
 
-const snapTime = (
-  value: number,
-  snapMinutes = 15
-): number => {
+const snapTime = (value: number, snapMinutes = 15): number => {
   if (!Number.isFinite(snapMinutes)) throw new RangeError('Schedule snap minutes must be finite.')
 
   const snapMs = Math.max(1, snapMinutes) * 60_000
@@ -193,8 +184,8 @@ export const resizeScheduleEvent = (
 ): LumenScheduleEvent => {
   const edge = options.edge ?? 'end'
   const { start, end } = requireScheduleRange(event)
-  const minBound = options.min !== undefined ? requireScheduleTime(options.min, 'minimum') : -Infinity
-  const maxBound = options.max !== undefined ? requireScheduleTime(options.max, 'maximum') : Infinity
+  const minBound = options.min === undefined ? Number.NEGATIVE_INFINITY : requireScheduleTime(options.min, 'minimum')
+  const maxBound = options.max === undefined ? Number.POSITIVE_INFINITY : requireScheduleTime(options.max, 'maximum')
 
   if (minBound > maxBound) throw new RangeError('Schedule minimum cannot exceed maximum.')
 
@@ -226,25 +217,24 @@ export const resizeScheduleEvents = (
   eventId: string,
   nextDateTime: string,
   options: LumenScheduleResizeOptions = {}
-): LumenScheduleEvent[] => events.map(event => event.id === eventId ?
-  resizeScheduleEvent(event, nextDateTime, options) :
-  event)
+): LumenScheduleEvent[] =>
+  events.map(event => (event.id === eventId ? resizeScheduleEvent(event, nextDateTime, options) : event))
 
 const isScheduleEvent = (value: unknown): value is LumenScheduleEvent => {
   if (!value || typeof value !== 'object') return false
 
   const event = value as Partial<LumenScheduleEvent>
 
-  return typeof event.end === 'string' &&
+  return (
+    typeof event.end === 'string' &&
     typeof event.id === 'string' &&
     typeof event.start === 'string' &&
     typeof event.title === 'string' &&
     (event.resourceId === undefined || typeof event.resourceId === 'string')
+  )
 }
 
-export const serializeScheduleEvents = (
-  events: readonly LumenScheduleEvent[]
-): string => JSON.stringify(events)
+export const serializeScheduleEvents = (events: readonly LumenScheduleEvent[]): string => JSON.stringify(events)
 
 export const parseScheduleEvents = (value: string): LumenScheduleEvent[] => {
   try {
@@ -256,7 +246,8 @@ export const parseScheduleEvents = (value: string): LumenScheduleEvent[] => {
   }
 }
 
-export const createScheduleStorageKey = (name: string): string => `lumen:schedule:${name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`
+export const createScheduleStorageKey = (name: string): string =>
+  `lumen:schedule:${name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`
 
 export const saveScheduleEvents = (
   storage: LumenScheduleKeyValueWriter,
@@ -266,10 +257,7 @@ export const saveScheduleEvents = (
   storage.setItem(key, serializeScheduleEvents(events))
 }
 
-export const loadScheduleEvents = (
-  storage: LumenScheduleKeyValueReader,
-  key: string
-): LumenScheduleEvent[] => {
+export const loadScheduleEvents = (storage: LumenScheduleKeyValueReader, key: string): LumenScheduleEvent[] => {
   const value = storage.getItem(key)
 
   return value ? parseScheduleEvents(value) : []

@@ -75,11 +75,7 @@ test('Tabs switches panels while skipping disabled tabs on arrow and End keys', 
   await expect(triggers.nth(count > 3 ? count - 2 : 0)).toBeFocused()
 })
 
-const behaviorTest = (
-  components: readonly LumenComponentName[],
-  title: string,
-  body: BehaviorTestBody
-) => {
+const behaviorTest = (components: readonly LumenComponentName[], title: string, body: BehaviorTestBody) => {
   for (const component of components) {
     if (registeredBehaviorComponents.has(component)) {
       throw new Error(`${component} has more than one primary behavior scenario.`)
@@ -121,55 +117,59 @@ behaviorTest(['Carousel'], 'Carousel controls move between pages of slides', asy
   await expect.poll(() => viewport.evaluate(element => element.scrollLeft)).toBe(0)
 })
 
-behaviorTest(['Cascader'], 'Cascader keeps parent-first columns, switches branches, and reopens after selection', async ({ page }) => {
-  await openPreview(page, 'cascader')
+behaviorTest(
+  ['Cascader'],
+  'Cascader keeps parent-first columns, switches branches, and reopens after selection',
+  async ({ page }) => {
+    await openPreview(page, 'cascader')
 
-  const preview = page.locator('.component-doc-preview')
-  const trigger = preview.locator('[data-ui-cascader] [data-ui-trigger]')
-  const panel = preview.locator('[data-ui-cascader] [data-ui-panel]')
-  const visibleColumns = panel.locator('.ui-cascader__column:visible')
+    const preview = page.locator('.component-doc-preview')
+    const trigger = preview.locator('[data-ui-cascader] [data-ui-trigger]')
+    const panel = preview.locator('[data-ui-cascader] [data-ui-panel]')
+    const visibleColumns = panel.locator('.ui-cascader__column:visible')
 
-  await expect(panel).toBeHidden()
-  await trigger.click()
-  await expect(panel).toBeVisible()
-  await expect(visibleColumns).toHaveCount(1)
-  await expect(visibleColumns.nth(0).getByRole('option')).toContainText(['Category A', 'Category B'])
+    await expect(panel).toBeHidden()
+    await trigger.click()
+    await expect(panel).toBeVisible()
+    await expect(visibleColumns).toHaveCount(1)
+    await expect(visibleColumns.nth(0).getByRole('option')).toContainText(['Category A', 'Category B'])
 
-  const categoryA = preview.getByRole('option', { name: 'Category A' })
-  const categoryB = preview.getByRole('option', { name: 'Category B' })
+    const categoryA = preview.getByRole('option', { name: 'Category A' })
+    const categoryB = preview.getByRole('option', { name: 'Category B' })
 
-  await categoryA.focus()
-  await categoryA.press('ArrowDown')
-  await expect(categoryB).toBeFocused()
-  await categoryB.press('Home')
-  await expect(categoryA).toBeFocused()
-  await categoryA.press('ArrowRight')
-  await expect(preview.getByRole('option', { name: 'Item A1' })).toBeFocused()
-  await page.keyboard.press('ArrowLeft')
-  await expect(categoryA).toBeFocused()
-  await expect(visibleColumns).toHaveCount(1)
+    await categoryA.focus()
+    await categoryA.press('ArrowDown')
+    await expect(categoryB).toBeFocused()
+    await categoryB.press('Home')
+    await expect(categoryA).toBeFocused()
+    await categoryA.press('ArrowRight')
+    await expect(preview.getByRole('option', { name: 'Item A1' })).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(categoryA).toBeFocused()
+    await expect(visibleColumns).toHaveCount(1)
 
-  await categoryA.click()
-  await expect(visibleColumns).toHaveCount(2)
-  await expect(visibleColumns.nth(0)).toContainText('Category A')
-  await expect(visibleColumns.nth(1).getByRole('option')).toHaveText(['Item A1', 'Item A2'])
+    await categoryA.click()
+    await expect(visibleColumns).toHaveCount(2)
+    await expect(visibleColumns.nth(0)).toContainText('Category A')
+    await expect(visibleColumns.nth(1).getByRole('option')).toHaveText(['Item A1', 'Item A2'])
 
-  await categoryB.click()
-  await expect(visibleColumns).toHaveCount(2)
-  await expect(visibleColumns.nth(1).getByRole('option')).toHaveText(['Item B1'])
+    await categoryB.click()
+    await expect(visibleColumns).toHaveCount(2)
+    await expect(visibleColumns.nth(1).getByRole('option')).toHaveText(['Item B1'])
 
-  await categoryA.click()
-  await preview.getByRole('option', { name: 'Item A1' }).click()
+    await categoryA.click()
+    await preview.getByRole('option', { name: 'Item A1' }).click()
 
-  await expect(trigger).toContainText('Item A1')
-  await expect(panel).toBeHidden()
+    await expect(trigger).toContainText('Item A1')
+    await expect(panel).toBeHidden()
 
-  await trigger.click()
-  await expect(panel).toBeVisible()
-  await expect(visibleColumns).toHaveCount(2)
-  await expect(visibleColumns.nth(0)).toContainText('Category A')
-  await expect(visibleColumns.nth(1)).toContainText('Item A1')
-})
+    await trigger.click()
+    await expect(panel).toBeVisible()
+    await expect(visibleColumns).toHaveCount(2)
+    await expect(visibleColumns.nth(0)).toContainText('Category A')
+    await expect(visibleColumns.nth(1)).toContainText('Item A1')
+  }
+)
 
 behaviorTest(['SpeedDial'], 'SpeedDial supports trigger, menu, and dismissal keyboard behavior', async ({ page }) => {
   await openPreview(page, 'speed-dial')
@@ -206,7 +206,9 @@ behaviorTest(['ContextMenu'], 'ContextMenu opens from the keyboard and closes wi
   await trigger.press('Shift+F10')
   await expect(menu).toBeVisible()
   await expect(menu).toHaveAttribute('data-state', 'open')
-  await menu.evaluate(element => { element.setAttribute('tabindex', '-1'); })
+  await menu.evaluate(element => {
+    element.setAttribute('tabindex', '-1')
+  })
   await menu.focus()
   await menu.press('ArrowUp')
   await expect(menu.getByRole('menuitem').last()).toBeFocused()
@@ -270,7 +272,8 @@ behaviorTest(['Field'], 'Field reports invalid and valid form states', async ({ 
   await expect(status).toHaveText('Form is ready to submit.')
 })
 
-const rovingNavigationScenario = (slug: string, role: 'link' | 'menuitem'): BehaviorTestBody =>
+const rovingNavigationScenario =
+  (slug: string, role: 'link' | 'menuitem'): BehaviorTestBody =>
   async ({ page }) => {
     await openPreview(page, slug)
 
@@ -290,21 +293,17 @@ behaviorTest(
   rovingNavigationScenario('menubar', 'menuitem')
 )
 
-behaviorTest(
-  ['NavigationMenu'],
-  'NavigationMenu preserves ordinary link Tab order',
-  async ({ page }) => {
-    await openPreview(page, 'navigation-menu')
+behaviorTest(['NavigationMenu'], 'NavigationMenu preserves ordinary link Tab order', async ({ page }) => {
+  await openPreview(page, 'navigation-menu')
 
-    const links = page.locator('.component-doc-preview a')
+  const links = page.locator('.component-doc-preview a')
 
-    await links.first().focus()
-    await page.keyboard.press('Tab')
-    await expect(links.nth(1)).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(links.first()).toBeFocused()
-  }
-)
+  await links.first().focus()
+  await page.keyboard.press('Tab')
+  await expect(links.nth(1)).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(links.first()).toBeFocused()
+})
 
 behaviorTest(['RadioGroup'], 'RadioGroup changes selection with arrow keys', async ({ page }) => {
   await openPreview(page, 'radio-group')
@@ -326,44 +325,60 @@ behaviorTest(['RichTextEditor'], 'RichTextEditor applies a toolbar command to se
   const editor = preview.locator('[contenteditable="true"]')
   const bold = preview.getByRole('button', { name: 'Bold' })
 
-  await editor.focus()
-  await page.keyboard.press('ControlOrMeta+A')
+  const draft = editor.locator('p').first()
+
+  // Select plain text: with Select All the selection starts in the already-bold heading, and macOS
+  // editing toggles bold from the start of the selection, so the command would remove bold instead.
+  await draft.selectText()
   await bold.click()
 
-  await expect(editor.locator('b, strong')).not.toHaveCount(0)
+  await expect(draft.locator('b, strong')).not.toHaveCount(0)
+  await expect(bold).toHaveAttribute('aria-pressed', 'true')
 })
 
 behaviorTest(['Schedule'], 'Schedule moves an event between slots', async ({ page }) => {
   await openPreview(page, 'schedule')
 
+  const schedule = page.locator('.component-doc-preview [data-ui-schedule]')
   const planning = page.locator('#schedule-planning')
   const friday = page.locator('[data-ui-schedule-slot="friday"]')
 
+  // The v6 week stacks its five slots in the preview column. Keep the source and the target on screen
+  // together: scrolling the page between press and release cancels a native drag before it starts.
+  await schedule.scrollIntoViewIfNeeded()
   await planning.dragTo(friday)
 
   await expect(friday.locator('#schedule-planning')).toHaveCount(1)
 })
 
-behaviorTest(['Toast', 'ToastViewport'], 'Toast creates a live notification in the toast viewport', async ({ page }) => {
-  await openPreview(page, 'toast')
+behaviorTest(
+  ['Toast', 'ToastViewport'],
+  'Toast creates a live notification in the toast viewport',
+  async ({ page }) => {
+    await openPreview(page, 'toast')
 
-  await page.locator('.component-doc-preview [data-ex-toast="success"]').click()
+    await page.locator('.component-doc-preview [data-ex-toast="success"]').click()
 
-  const toast = page.locator('[data-ui-toast][data-state="open"]')
+    const toast = page.locator('[data-ui-toast][data-state="open"]')
 
-  await expect(toast).toContainText('Published')
-  await expect(toast).toContainText('The latest version is now live.')
-})
+    await expect(toast).toContainText('Published')
+    await expect(toast).toContainText('The latest version is now live.')
+  }
+)
 
-const invokeLumenInitUiPrimitives = (page: Page): Promise<void> => page.evaluate(async () => {
-  const initialize = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+const invokeLumenInitUiPrimitives = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
-  if (!initialize) throw new Error('Expected runtime initializer')
+    if (!initialize) throw new Error('Expected runtime initializer')
 
-  await initialize()
-})
+    await initialize()
+  })
 
-test('Toast binds static markup added after the initial runtime pass without duplicating per-toast dismissal', async ({ page }) => {
+test('Toast binds static markup added after the initial runtime pass without duplicating per-toast dismissal', async ({
+  page
+}) => {
   await openPreview(page, 'toast')
 
   const preview = page.locator('.component-doc-preview')
@@ -394,7 +409,9 @@ test('Toast binds static markup added after the initial runtime pass without dup
     let removeCalls = 0
 
     Object.defineProperty(element, 'remove', {
-      value: () => { removeCalls += 1 }
+      value: () => {
+        removeCalls += 1
+      }
     })
 
     Object.defineProperty(element, 'removeCalls', {
@@ -411,11 +428,15 @@ test('Toast binds static markup added after the initial runtime pass without dup
   })
 
   await expect(lateToast).toHaveAttribute('data-state', 'closed')
-  await expect.poll(() => lateToast.evaluate(element => {
-    const calls: unknown = Reflect.get(element, 'removeCalls')
-    if (typeof calls !== 'number') throw new Error('Expected dismissal count')
-    return calls
-  })).toBe(1)
+  await expect
+    .poll(() =>
+      lateToast.evaluate(element => {
+        const calls: unknown = Reflect.get(element, 'removeCalls')
+        if (typeof calls !== 'number') throw new Error('Expected dismissal count')
+        return calls
+      })
+    )
+    .toBe(1)
 })
 
 test('Toast ignores canceled and composing Escape keydown events', async ({ page }) => {
@@ -426,18 +447,26 @@ test('Toast ignores canceled and composing Escape keydown events', async ({ page
   await expect(toast).toHaveAttribute('data-ui-bound', 'true')
 
   await toast.evaluate(element => {
-    element.dispatchEvent(new KeyboardEvent('keydown', {
-      bubbles: true,
-      cancelable: true,
-      isComposing: true,
-      key: 'Escape'
-    }))
+    element.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+        key: 'Escape'
+      })
+    )
   })
 
   await expect(toast).not.toHaveAttribute('data-state', 'closed')
 
   await page.evaluate(() => {
-    document.addEventListener('keydown', event => { event.preventDefault() }, { capture: true, once: true })
+    document.addEventListener(
+      'keydown',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true, once: true }
+    )
   })
 
   await toast.evaluate(element => {
@@ -488,14 +517,16 @@ behaviorTest(['Tabs'], 'Tabs switches panels with arrow keys', async ({ page }) 
 
   await expect(composeTab).toHaveAttribute('aria-selected', 'true')
   await expect.poll(() => tabList.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
-  await expect.poll(async () => {
-    const listBox = await tabList.boundingBox()
-    const tabBox = await composeTab.boundingBox()
+  await expect
+    .poll(async () => {
+      const listBox = await tabList.boundingBox()
+      const tabBox = await composeTab.boundingBox()
 
-    if (!listBox || !tabBox) return false
+      if (!listBox || !tabBox) return false
 
-    return tabBox.x >= listBox.x && tabBox.x + tabBox.width <= listBox.x + listBox.width + 1
-  }).toBe(true)
+      return tabBox.x >= listBox.x && tabBox.x + tabBox.width <= listBox.x + listBox.width + 1
+    })
+    .toBe(true)
 })
 
 behaviorTest(['CodeTabs'], 'CodeTabs switches examples and restores the persisted selection', async ({ page }) => {
@@ -511,15 +542,14 @@ behaviorTest(['CodeTabs'], 'CodeTabs switches examples and restores the persiste
   await expect(npmTab).toBeFocused()
   await expect(npmTab).toHaveAttribute('aria-selected', 'true')
   await expect(preview.getByRole('tabpanel', { name: 'npm', exact: true })).toBeVisible()
-  await expect.poll(() => page.evaluate(
-    () => window.localStorage.getItem('preferred-package-manager')
-  )).toBe('npm')
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferred-package-manager'))).toBe('npm')
 
   await page.reload()
 
-  await expect(
-    page.locator('.component-doc-preview').getByRole('tab', { name: 'npm', exact: true })
-  ).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('.component-doc-preview').getByRole('tab', { name: 'npm', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
 })
 
 behaviorTest(['TagGroup'], 'TagGroup removes a selected tag', async ({ page }) => {
@@ -559,29 +589,29 @@ behaviorTest(['VirtualList'], 'VirtualList updates its rendered window while scr
 
   await expect(list).not.toHaveAttribute('data-ui-range-start', initialStart ?? '0')
   await expect(list.locator(':scope > :not([data-ui-virtual-list-spacer]):not([hidden])')).not.toHaveCount(200)
-  await expect(list.locator(':scope > :not([data-ui-virtual-list-spacer]):not([hidden])').last()).toHaveText('Deployment #1')
+  await expect(list.locator(':scope > :not([data-ui-virtual-list-spacer]):not([hidden])').last()).toHaveText(
+    'Deployment #1'
+  )
 })
 
-const dialogScenario = (
-  slug: string,
-  openLabel: string,
-  closeLabel: string
-): BehaviorTestBody => async ({ page }) => {
-  await openPreview(page, slug)
+const dialogScenario =
+  (slug: string, openLabel: string, closeLabel: string): BehaviorTestBody =>
+  async ({ page }) => {
+    await openPreview(page, slug)
 
-  const preview = page.locator('.component-doc-preview')
-  const trigger = preview.getByRole('button', { name: openLabel })
-  const dialog = preview.locator('dialog')
+    const preview = page.locator('.component-doc-preview')
+    const trigger = preview.getByRole('button', { name: openLabel })
+    const dialog = preview.locator('dialog')
 
-  await expect(dialog).toBeHidden()
-  await trigger.click()
-  await expect(dialog).toBeVisible()
-  await expect(dialog).toHaveAttribute('aria-modal', 'true')
+    await expect(dialog).toBeHidden()
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAttribute('aria-modal', 'true')
 
-  await dialog.getByRole('button', { name: closeLabel }).click()
-  await expect(dialog).toBeHidden()
-  await expect(trigger).toBeFocused()
-}
+    await dialog.getByRole('button', { name: closeLabel }).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
 
 behaviorTest(
   ['AlertDialog'],
@@ -605,6 +635,165 @@ behaviorTest(
   ['Sheet'],
   'Sheet opens, closes, and restores trigger focus',
   dialogScenario('sheet', 'Open details', 'Close')
+)
+
+behaviorTest(
+  ['Sidebar', 'SidebarTrigger'],
+  'SidebarTrigger opens the collapsed Sidebar as a sheet until the viewport keeps it in flow',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 812, width: 375 })
+    await openPreview(page, 'sidebar-trigger')
+
+    const preview = page.locator('.component-doc-preview')
+    const sidebar = preview.locator('[data-ui-sidebar]')
+    const trigger = preview.getByRole('button', { name: 'Menu', exact: true })
+    const close = sidebar.getByRole('button', { name: 'Close menu', exact: true })
+    const isOpen = () => sidebar.evaluate(element => element.matches(':popover-open'))
+
+    await expect(trigger).toBeVisible()
+    await expect(sidebar).toBeHidden()
+
+    await trigger.click()
+    await expect.poll(isOpen).toBe(true)
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar).toHaveAttribute('data-state', 'open')
+
+    await close.focus()
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(sidebar).toBeHidden()
+    await expect(sidebar).toHaveAttribute('data-state', 'closed')
+    await expect(trigger).toBeFocused()
+
+    await trigger.press('Enter')
+    await expect.poll(isOpen).toBe(true)
+    await close.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await expect.poll(isOpen).toBe(true)
+    await page.setViewportSize({ height: 800, width: 1280 })
+    await expect.poll(isOpen).toBe(false)
+    await expect(trigger).toBeHidden()
+    await expect(close).toBeHidden()
+    await expect(sidebar).toBeVisible()
+    await expect.poll(() => sidebar.evaluate(element => getComputedStyle(element).position)).toBe('static')
+  }
+)
+
+behaviorTest(
+  ['SiteHeader'],
+  'SiteHeader collapses its navigation inline or as a sheet until the header widens',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 812, width: 375 })
+    await openPreview(page, 'site-header')
+
+    const preview = page.locator('.component-doc-preview')
+    const panelHeader = preview.locator('[data-ui-site-header]:not([data-collapse])')
+    const panelToggle = panelHeader.getByRole('button', { name: 'Menu', exact: true })
+    const panelNav = panelHeader.getByRole('navigation')
+
+    await expect(panelNav).toBeHidden()
+    await panelToggle.click()
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(panelNav).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(panelNav).toBeHidden()
+    await expect(panelToggle).toBeFocused()
+
+    const sheetHeader = preview.locator('[data-ui-site-header][data-collapse="sheet"]')
+    const sheet = sheetHeader.locator('[data-slot="site-header-panel"]')
+    const sheetToggle = sheetHeader.getByRole('button', { name: 'Menu', exact: true })
+    const close = sheet.getByRole('button', { name: 'Close menu', exact: true })
+    const isOpen = () => sheet.evaluate(element => element.matches(':popover-open'))
+
+    await expect(sheet).toBeHidden()
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(sheetHeader).toHaveAttribute('data-state', 'open')
+    await expect(close).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.press('Enter')
+    await expect.poll(isOpen).toBe(true)
+    await close.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    // The header collapses below 40rem of its own width. At 1280px the docs preview column still holds
+    // it under 40rem, so widen until the header itself is wide enough to show its links inline.
+    await page.setViewportSize({ height: 800, width: 1600 })
+    await expect
+      .poll(() => sheetHeader.evaluate(element => element.getBoundingClientRect().width))
+      .toBeGreaterThanOrEqual(640)
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeHidden()
+    await expect(close).toBeHidden()
+    await expect(sheetHeader.getByRole('link', { name: 'Pricing', exact: true })).toBeVisible()
+  }
+)
+
+behaviorTest(
+  ['SearchDialog', 'SearchDialogTrigger'],
+  'SearchDialogTrigger opens a SearchDialog that searches, moves through results, and returns focus',
+  async ({ page }) => {
+    await openPreview(page, 'search-dialog')
+
+    const preview = page.locator('.component-doc-preview')
+    const trigger = preview.getByRole('button', { name: 'Search components', exact: true })
+    const dialog = preview.locator('dialog[data-ui-search-dialog]')
+    const field = dialog.getByRole('searchbox', { name: 'Search query', exact: true })
+    const status = dialog.getByRole('status')
+    const results = dialog.getByRole('link')
+
+    await expect(trigger).toHaveAttribute('href', '/docs/components')
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    await expect(trigger).not.toHaveAttribute('aria-keyshortcuts')
+    await expect(dialog).toBeHidden()
+
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    await expect(field).toBeFocused()
+
+    await field.fill('dialog')
+    await expect(status).toHaveText('Results found: 2')
+    await expect(results).toHaveCount(2)
+    await expect(results.first()).toHaveAttribute('href', /\/docs\/components\/dialog$/)
+
+    await field.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    await trigger.press('Space')
+    await expect(dialog).toBeVisible()
+    await expect(status).toHaveText('Results found: 2')
+
+    await field.fill('missing')
+    await expect(status).toHaveText('No results found.')
+    await expect(results).toHaveCount(0)
+
+    await field.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
 )
 
 behaviorTest(['Popover'], 'Popover toggles and dismisses with Escape', async ({ page }) => {
@@ -653,7 +842,9 @@ behaviorTest(['HoverCard'], 'HoverCard opens for keyboard focus and closes on Es
   await expect(panel).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
-  await trigger.evaluate(element => { element.blur() })
+  await trigger.evaluate(element => {
+    element.blur()
+  })
   await trigger.focus()
   await expect(panel).toBeVisible()
   await panel.evaluate(element => {
@@ -666,10 +857,14 @@ behaviorTest(['HoverCard'], 'HoverCard opens for keyboard focus and closes on Es
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await expect(panel).toBeHidden()
-  await trigger.evaluate(element => { element.blur() })
+  await trigger.evaluate(element => {
+    element.blur()
+  })
   await trigger.focus()
   await expect(panel).toBeVisible()
-  await trigger.evaluate(element => { element.blur() })
+  await trigger.evaluate(element => {
+    element.blur()
+  })
   await expect(panel).toBeHidden()
 })
 
@@ -731,10 +926,12 @@ behaviorTest(['Code'], 'Code copies its block content and announces success', as
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: (value: string) => {
-        sessionStorage.setItem('test-copied-code', value)
-        return Promise.resolve()
-      } }
+      value: {
+        writeText: (value: string) => {
+          sessionStorage.setItem('test-copied-code', value)
+          return Promise.resolve()
+        }
+      }
     })
   })
   await openPreview(page, 'code')
@@ -762,9 +959,10 @@ behaviorTest(['Command'], 'Command filters actions from its search input', async
 
   await expect(items).toHaveCount(3)
   await input.fill('theme')
-  await expect(preview.getByText('Toggle theme', { exact: true })).toBeVisible()
-  await expect(preview.getByText('Open documentation', { exact: true })).toBeHidden()
-  await expect(preview.getByText('Create component', { exact: true })).toBeHidden()
+  // Each v6 item pairs its label with an icon and a shortcut hint, so match the label inside the item.
+  await expect(items.filter({ hasText: 'Toggle theme' })).toBeVisible()
+  await expect(items.filter({ hasText: 'Open documentation' })).toBeHidden()
+  await expect(items.filter({ hasText: 'Create component' })).toBeHidden()
 })
 
 behaviorTest(['Select'], 'Select commits a keyboard option to its native form control', async ({ page }) => {
@@ -825,7 +1023,9 @@ behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection',
   await expect(firstRow).toContainText('@santi020k/lumen-elements')
 
   await firstRow.locator('[data-ui-datatable-row-select]').check()
-  await expect(firstRow).toHaveAttribute('aria-selected', 'true')
+  // aria-selected is only valid on grid rows; a static table row carries selection in data-state.
+  await expect(firstRow).toHaveAttribute('data-state', 'selected')
+  await expect(firstRow).not.toHaveAttribute('aria-selected')
   await expect(preview.locator('[data-selected-count]')).toHaveText('1')
 })
 
@@ -918,7 +1118,8 @@ behaviorTest(['DateRangePicker'], 'DateRangePicker keeps start and end constrain
   await expect(end).toHaveAttribute('min', '2026-07-12')
 })
 
-const treeKeyboardScenario = (slug: 'tree' | 'tree-grid', itemRole: 'row' | 'treeitem'): BehaviorTestBody =>
+const treeKeyboardScenario =
+  (slug: 'tree' | 'tree-grid', itemRole: 'row' | 'treeitem'): BehaviorTestBody =>
   async ({ page }) => {
     await openPreview(page, slug)
 
@@ -936,11 +1137,7 @@ const treeKeyboardScenario = (slug: 'tree' | 'tree-grid', itemRole: 'row' | 'tre
     await expect(first).toHaveAttribute('aria-expanded', 'false')
   }
 
-behaviorTest(
-  ['Tree'],
-  'Tree supports roving focus and branch collapse',
-  treeKeyboardScenario('tree', 'treeitem')
-)
+behaviorTest(['Tree'], 'Tree supports roving focus and branch collapse', treeKeyboardScenario('tree', 'treeitem'))
 
 behaviorTest(
   ['TreeGrid'],
@@ -1003,7 +1200,13 @@ behaviorTest(['FileUpload'], 'FileUpload reports selected files and updates its 
     reset.type = 'reset'
     reset.textContent = 'Reset upload'
     form.append(reset)
-    form.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
   })
   const reset = page.getByRole('button', { name: 'Reset upload' })
 
@@ -1057,7 +1260,9 @@ behaviorTest(['Mentions'], 'Mentions filters suggestions and inserts the selecte
   await expect(input).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('Mentions keeps option buttons out of the tab sequence while keyboard and pointer selection still work', async ({ page }) => {
+test('Mentions keeps option buttons out of the tab sequence while keyboard and pointer selection still work', async ({
+  page
+}) => {
   await openPreview(page, 'mentions')
   await page.clock.install()
 
@@ -1123,23 +1328,86 @@ behaviorTest(['TreeSelect'], 'TreeSelect commits a node and closes its disclosur
 behaviorTest(['BackToTop'], 'BackToTop scrolls the document to the beginning', async ({ page }) => {
   await openPreview(page, 'back-to-top')
 
-  await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); })
+  await page.evaluate(() => {
+    window.scrollTo(0, document.body.scrollHeight)
+  })
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 
   await page.getByRole('button', { name: 'Back to top' }).click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+behaviorTest(
+  ['ShareLinks'],
+  'ShareLinks reveals native sharing only when supported and reports the result',
+  async ({ page }) => {
+    await page.addInitScript(() => {
+      const shared: ShareData[] = []
+
+      Object.defineProperty(window, '__lumenShared', { value: shared })
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: (data: ShareData) => {
+          shared.push(data)
+
+          return Promise.resolve()
+        }
+      })
+    })
+
+    await openPreview(page, 'share-links')
+
+    const shareLinks = page.locator('.component-doc-preview .ui-share-links').first()
+    const native = shareLinks.locator('[data-ui-share-native]')
+
+    await expect(native).toBeVisible()
+
+    const result = page.evaluate(
+      () =>
+        new Promise<string>(resolve => {
+          document.querySelector('.component-doc-preview .ui-share-links')?.addEventListener(
+            'ui:share-result',
+            event => {
+              const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+
+              resolve(typeof detail === 'object' && detail !== null && 'result' in detail ? String(detail.result) : '')
+            },
+            { once: true }
+          )
+        })
+    )
+
+    await native.click()
+
+    expect(await result).toBe('shared')
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const shared: unknown = Reflect.get(window, '__lumenShared')
+
+          return Array.isArray(shared) ? shared.length : 0
+        })
+      )
+      .toBe(1)
+    await expect(native).not.toHaveAttribute('aria-busy', 'true')
+  }
+)
+
 behaviorTest(['ScrollReveal'], 'ScrollReveal becomes visible when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'scroll-reveal')
 
-  const reveal = page.locator('.component-doc-preview [data-ui-scroll-reveal]')
+  const reveals = page.locator('.component-doc-preview [data-ui-scroll-reveal]')
 
-  await expect(reveal).not.toHaveAttribute('data-ui-scroll-reveal-bound')
-  await expect(reveal).toHaveClass(/is-revealed/)
-  await expect(reveal).toBeVisible()
-  await expect(reveal).toHaveCSS('opacity', '1')
+  // The v6 preview shows the slide-up, rule and curtain variants; every one must reveal at once.
+  await expect(reveals).not.toHaveCount(0)
+
+  for (const reveal of await reveals.all()) {
+    await expect(reveal).not.toHaveAttribute('data-ui-scroll-reveal-bound')
+    await expect(reveal).toHaveClass(/is-revealed/)
+    await expect(reveal).toBeVisible()
+    await expect(reveal).toHaveCSS('opacity', '1')
+  }
 })
 
 behaviorTest(['Toolbar'], 'Toolbar provides roving keyboard focus to its controls', async ({ page }) => {
@@ -1153,17 +1421,21 @@ behaviorTest(['Toolbar'], 'Toolbar provides roving keyboard focus to its control
   await expect(buttons.nth(1)).toBeFocused()
 })
 
-behaviorTest(['AnimatedNumber'], 'AnimatedNumber settles on its accessible value with reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openPreview(page, 'animated-number')
+behaviorTest(
+  ['AnimatedNumber'],
+  'AnimatedNumber settles on its accessible value with reduced motion',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openPreview(page, 'animated-number')
 
-  const number = page.locator('.component-doc-preview [data-ui-animated-number]').first()
-  const output = number.locator('[data-ui-animated-number-output]')
-  const accessibleValue = number.locator('.ui-sr-only')
+    const number = page.locator('.component-doc-preview [data-ui-animated-number]').first()
+    const output = number.locator('[data-ui-animated-number-output]')
+    const accessibleValue = number.locator('.ui-sr-only')
 
-  await expect(number).toHaveAttribute('data-ui-bound', 'true')
-  await expect(output).toHaveText(await accessibleValue.textContent() ?? '')
-})
+    await expect(number).toHaveAttribute('data-ui-bound', 'true')
+    await expect(output).toHaveText((await accessibleValue.textContent()) ?? '')
+  }
+)
 
 behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completion state', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -1171,11 +1443,18 @@ behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completio
 
   const button = page.locator('.component-doc-preview [data-ui-copy-button]').first()
 
-  const successEvent = page.evaluate(() => new Promise<string>(resolve => {
-    document.querySelector('[data-ui-copy-button]')?.addEventListener('ui:copy-success', event => {
-      resolve((event as CustomEvent<{ value: string }>).detail.value)
-    }, { once: true })
-  }))
+  const successEvent = page.evaluate(
+    () =>
+      new Promise<string>(resolve => {
+        document.querySelector('[data-ui-copy-button]')?.addEventListener(
+          'ui:copy-success',
+          event => {
+            resolve((event as CustomEvent<{ value: string }>).detail.value)
+          },
+          { once: true }
+        )
+      })
+  )
 
   await button.click()
 
@@ -1184,9 +1463,252 @@ behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completio
   await expect(button).toHaveAttribute('aria-label', 'Copied to clipboard')
   await expect(button.locator('[data-slot="copy-idle"]')).toBeHidden()
   await expect(button.locator('[data-slot="copy-copied"]')).toBeVisible()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toContain('Join the Lumen workspace')
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Join the Lumen workspace')
 })
+
+behaviorTest(
+  ['SecretValue'],
+  'SecretValue loads on reveal, offers copy, and removes the value when hidden',
+  async ({ page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await openPreview(page, 'secret-value')
+
+    const preview = page.locator('.component-doc-preview')
+    const root = preview.locator('[data-ui-secret-value]').first()
+    const toggle = root.getByRole('button', { name: 'Show Sandbox API key' })
+
+    await expect(root).toHaveAttribute('data-state', 'hidden')
+    await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await toggle.click()
+    await expect(root).toHaveAttribute('data-state', 'revealed')
+    await expect(root.locator('[data-slot="secret-value-text"]')).toHaveText('demo_sk_0000_not_a_real_key')
+
+    const hide = root.getByRole('button', { name: 'Hide Sandbox API key' })
+
+    await expect(hide).toHaveAttribute('aria-expanded', 'true')
+    await root.getByRole('button', { name: 'Copy Sandbox API key' }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('demo_sk_0000_not_a_real_key')
+
+    await hide.click()
+    await expect(root).toHaveAttribute('data-state', 'hidden')
+    await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+    await expect(root.getByRole('button', { name: /^Copy/u })).toHaveCount(0)
+  }
+)
+
+behaviorTest(
+  ['InlineEdit'],
+  'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save',
+  async ({ page }) => {
+    await openPreview(page, 'inline-edit')
+
+    const preview = page.locator('.component-doc-preview')
+    const root = preview.locator('[data-ui-inline-edit]').first()
+    const edit = root.getByRole('button', { name: 'Edit Project name', exact: true })
+    const field = root.getByRole('textbox', { name: 'Project name', exact: true })
+    const error = root.locator('[data-slot="inline-edit-error"]')
+    const status = root.getByRole('status')
+
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(field).toBeHidden()
+
+    // Edit opens the field with the saved value and moves focus into it.
+    await edit.click()
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Escape drops the draft and returns focus to Edit.
+    await field.fill('Draft name')
+    await page.keyboard.press('Escape')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+
+    // Enter on Edit opens the editor again with the saved value.
+    await page.keyboard.press('Enter')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Spaces are trimmed, so the required field is empty and the editor stays open with the error.
+    await field.fill('   ')
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toHaveValue('')
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toBeFocused()
+    await expect(error).toBeVisible()
+    await expect(error).toHaveText(/\S/u)
+
+    // Typing clears the error; Enter saves, shows the new value, and returns focus to Edit.
+    await field.fill('Atlas redesign')
+    await expect(field).not.toHaveAttribute('aria-invalid')
+    await expect(error).toBeHidden()
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas redesign', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+    await expect(status).toHaveText('Project name saved.')
+
+    // A multiline field keeps Enter for new lines and saves with Control or Command and Enter.
+    const description = preview.locator('[data-ui-inline-edit]').nth(1)
+    const descriptionField = description.getByRole('textbox', { name: 'Description', exact: true })
+
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toHaveAttribute('data-empty', '')
+    await description.getByRole('button', { name: 'Edit Description', exact: true }).click()
+    await expect(descriptionField).toBeFocused()
+    await page.keyboard.type('Shared design files')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Weekly review')
+    await expect(description).toHaveAttribute('data-state', 'editing')
+    await expect(descriptionField).toHaveValue('Shared design files\nWeekly review')
+    await page.keyboard.press('ControlOrMeta+Enter')
+    await expect(description).toHaveAttribute('data-state', 'reading')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).not.toHaveAttribute('data-empty')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toContainText('Weekly review')
+    await expect(description.getByRole('status')).toHaveText('Description saved.')
+  }
+)
+
+behaviorTest(
+  ['Reasoning'],
+  'Reasoning opens while streaming, closes once, and keeps a choice the reader made',
+  async ({ page }) => {
+    await openPreview(page, 'reasoning')
+
+    const preview = page.locator('.component-doc-preview')
+    const streaming = preview.locator('[data-ui-reasoning]').first()
+    const finished = preview.locator('[data-ui-reasoning]').nth(1)
+    const finishedContent = finished.locator('[data-ui-reasoning-content]')
+
+    await expect(streaming).toHaveJSProperty('open', true)
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-busy', 'true')
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-live', 'off')
+    await expect(finished).toHaveJSProperty('open', false)
+
+    await streaming.evaluate(element => {
+      element.setAttribute('data-status', 'complete')
+    })
+    await expect(streaming).toHaveJSProperty('open', false)
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-busy', 'false')
+
+    // Opening it by keyboard is the reader's choice, so a later status change leaves it open.
+    await finished.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    await expect(finished).toHaveJSProperty('open', true)
+
+    await finished.evaluate(element => {
+      element.setAttribute('data-status', 'streaming')
+    })
+    await expect(finishedContent).toHaveAttribute('aria-busy', 'true')
+    await finished.evaluate(element => {
+      element.setAttribute('data-status', 'complete')
+    })
+    await expect(finishedContent).toHaveAttribute('aria-busy', 'false')
+    await expect(finished).toHaveJSProperty('open', true)
+  }
+)
+
+behaviorTest(
+  ['MessageActions'],
+  'MessageActions toggles one rating, requests a retry, and stays inert while streaming',
+  async ({ page }) => {
+    await openPreview(page, 'message-actions')
+
+    const preview = page.locator('.component-doc-preview')
+    const actions = preview.locator('[data-ui-message-actions]').first()
+    const good = actions.getByRole('button', { name: 'Good response', exact: true })
+    const bad = actions.getByRole('button', { name: 'Bad response', exact: true })
+
+    await expect(actions).toHaveAttribute('role', 'group')
+    await expect(actions).toHaveAttribute('data-feedback', 'positive')
+    await expect(good).toHaveAttribute('aria-pressed', 'true')
+    await expect(bad).toHaveAttribute('aria-pressed', 'false')
+
+    // Record each event on the root so the assertions can wait for it.
+    await actions.evaluate(element => {
+      const record = (event: Event): void => {
+        if (event instanceof CustomEvent) element.dataset.lastEvent = `${event.type} ${JSON.stringify(event.detail)}`
+      }
+
+      element.addEventListener('ui:message-feedback', record)
+      element.addEventListener('ui:message-retry', record)
+    })
+
+    await bad.click()
+    await expect(actions).toHaveAttribute(
+      'data-last-event',
+      'ui:message-feedback {"messageId":"release-preview","value":"negative"}'
+    )
+    await expect(actions).toHaveAttribute('data-feedback', 'negative')
+    await expect(bad).toHaveAttribute('aria-pressed', 'true')
+    await expect(good).toHaveAttribute('aria-pressed', 'false')
+
+    // Pressing the selected rating again clears it.
+    await bad.press('Enter')
+    await expect(actions).toHaveAttribute(
+      'data-last-event',
+      'ui:message-feedback {"messageId":"release-preview","value":null}'
+    )
+    await expect(actions).toHaveAttribute('data-feedback', '')
+    await expect(bad).toHaveAttribute('aria-pressed', 'false')
+
+    await actions.getByRole('button', { name: 'Retry', exact: true }).click()
+    await expect(actions).toHaveAttribute('data-last-event', 'ui:message-retry {"messageId":"release-preview"}')
+
+    const streaming = preview.locator('[data-ui-message-actions]').nth(1)
+
+    await expect(streaming.getByRole('button', { name: 'Retry', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Good response', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Bad response', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled()
+  }
+)
+
+behaviorTest(
+  ['PromptSuggestions'],
+  'PromptSuggestions fills the target composer and leaves a canceled choice to the application',
+  async ({ page }) => {
+    await openPreview(page, 'prompt-suggestions')
+
+    const preview = page.locator('.component-doc-preview')
+    const suggestions = preview.getByRole('group', { name: 'Suggested prompts', exact: true })
+    const prompt = preview.getByRole('textbox', { name: 'Ask about your project', exact: true })
+    const send = preview.getByRole('button', { name: 'Send', exact: true })
+
+    await expect(prompt).toHaveValue('')
+    await expect(send).toBeDisabled()
+
+    await suggestions.getByRole('button', { name: 'Find breaking changes', exact: true }).click()
+    await expect(prompt).toHaveValue('List the breaking changes and how to migrate each one.')
+    await expect(prompt).toBeFocused()
+    await expect(send).toBeEnabled()
+
+    await suggestions.evaluate(element => {
+      element.addEventListener(
+        'ui:prompt-suggestion',
+        event => {
+          event.preventDefault()
+        },
+        { once: true }
+      )
+    })
+
+    const summarize = suggestions.getByRole('button', { name: 'Summarize the release', exact: true })
+
+    await summarize.focus()
+    await page.keyboard.press('Enter')
+    await expect(prompt).toHaveValue('List the breaking changes and how to migrate each one.')
+    await expect(summarize).toBeFocused()
+
+    await page.keyboard.press('Space')
+    await expect(prompt).toHaveValue('Summarize the changes in this release.')
+    await expect(prompt).toBeFocused()
+  }
+)
 
 behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {
   await openPreview(page, 'form')
@@ -1213,8 +1735,7 @@ behaviorTest(['KanbanBoard'], 'KanbanBoard requests keyboard movement between co
   await handle.focus()
   await handle.press('ArrowRight')
 
-  await expect(board.locator('[data-ui-kanban-live]'))
-    .toHaveText('Move requested to In progress.')
+  await expect(board.locator('[data-ui-kanban-live]')).toHaveText('Move requested to In progress.')
 })
 
 behaviorTest(['LanguageToggle'], 'LanguageToggle changes and persists the active locale', async ({ page }) => {
@@ -1253,13 +1774,22 @@ behaviorTest(['PasswordField'], 'PasswordField toggles visibility and restores i
   const preview = page.locator('.component-doc-preview')
   const input = preview.getByRole('textbox', { name: 'Password' })
   const toggle = preview.locator('[data-ui-password-toggle]')
+  const showIcon = toggle.locator('[data-ui-password-icon="show"]')
+  const hideIcon = toggle.locator('[data-ui-password-icon="hide"]')
 
   await expect(input).toHaveAttribute('type', 'password')
+  await expect(toggle).toHaveAttribute('aria-label', 'Show password')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(showIcon).toBeVisible()
+  await expect(hideIcon).toBeHidden()
   await toggle.click()
 
   await expect(input).toHaveAttribute('type', 'text')
   await expect(input).toBeFocused()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAttribute('aria-label', 'Hide password')
+  await expect(showIcon).toBeHidden()
+  await expect(hideIcon).toBeVisible()
 })
 
 behaviorTest(['Progress'], 'Progress synchronizes its visual and ARIA values from runtime events', async ({ page }) => {
@@ -1269,9 +1799,11 @@ behaviorTest(['Progress'], 'Progress synchronizes its visual and ARIA values fro
 
   await expect(progress).toHaveAttribute('data-ui-progress-bound', 'true')
   await progress.evaluate(element => {
-    element.dispatchEvent(new CustomEvent('ui:progress-change', {
-      detail: { max: 80, value: 40 }
-    }))
+    element.dispatchEvent(
+      new CustomEvent('ui:progress-change', {
+        detail: { max: 80, value: 40 }
+      })
+    )
   })
 
   await expect(progress).toHaveAttribute('aria-valuemax', '80')
@@ -1308,8 +1840,7 @@ behaviorTest(['ScrollProgress'], 'ScrollProgress tracks document reading positio
 })
 
 test('runtime behavior registry is completely represented', () => {
-  expect([...registeredBehaviorComponents].sort())
-    .toEqual([...runtimeBehaviorComponentNames].sort())
+  expect([...registeredBehaviorComponents].sort()).toEqual([...runtimeBehaviorComponentNames].sort())
 })
 
 test('Tabs switches regression fixture preserves localized and accessible SSR contracts', async ({ page }) => {
@@ -1317,11 +1848,17 @@ test('Tabs switches regression fixture preserves localized and accessible SSR co
   await expect(page.getByRole('heading', { name: 'Interaction regression fixture' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Alex Smith' })).toBeVisible()
   const toggle = page.getByRole('button', { name: 'Mostrar' })
-  await expect(toggle).toHaveText('Mostrar')
+  // The localized labels are the accessible name; the toggle itself shows only an eye icon.
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(toggle).toHaveText('')
   await toggle.click()
-  await expect(page.getByRole('button', { name: 'Ocultar' })).toHaveText('Ocultar')
+  await expect(page.getByRole('button', { name: 'Ocultar' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[role="treeitem"]').nth(1)).toHaveAttribute('aria-level', '2')
-  expect(await page.locator('[role="listbox"] > li').evaluateAll(items => items.every(item => item.getAttribute('role') === 'presentation'))).toBe(true)
+  expect(
+    await page
+      .locator('[role="listbox"] > li')
+      .evaluateAll(items => items.every(item => item.getAttribute('role') === 'presentation'))
+  ).toBe(true)
   const form = page.locator('#external-form')
   await expect(form).toHaveAttribute('data-ui-form-bound', 'true')
   await page.getByRole('button', { name: 'Submit external field' }).click()
@@ -1338,9 +1875,13 @@ test('Tabs switches regression fixture preserves localized and accessible SSR co
   await summaryLink.locator('svg').click()
   await expect(page.getByLabel('External field')).toBeFocused()
   await page.evaluate(() => {
-    document.querySelector('#external-form')?.addEventListener('ui:valid', () => {
-      document.querySelector('#external-form')?.setAttribute('data-regression-valid', 'true')
-    }, { once: true })
+    document.querySelector('#external-form')?.addEventListener(
+      'ui:valid',
+      () => {
+        document.querySelector('#external-form')?.setAttribute('data-regression-valid', 'true')
+      },
+      { once: true }
+    )
   })
   await page.getByLabel('External field').fill('Corrected value')
   await page.getByLabel('External field').press('Tab')
@@ -1369,7 +1910,9 @@ test('Tooltip opens when randomUUID is unavailable and generates distinct IDs', 
 behaviorTest(
   ['BarChart', 'LineChart', 'PieChart', 'ScatterChart', 'ComboChart', 'Heatmap', 'RangeChart'],
   'Chart datum actions preserve identity across pointer and keyboard activation',
-  async ({ page }) => { await verifyAstroChartActivation(page) }
+  async ({ page }) => {
+    await verifyAstroChartActivation(page)
+  }
 )
 
 behaviorTest(
@@ -1387,6 +1930,9 @@ behaviorTest(
       content: element.scrollHeight
     }))
     expect(dimensions.content).toBeGreaterThan(dimensions.visible)
+    // Let the open transition settle first. On a slow CI runner WebKit could focus the last field while
+    // the dialog was still moving into place and leave it scrolled out of view.
+    await dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
     await page.getByLabel('Record field 20', { exact: true }).focus()
     await expect(page.getByLabel('Record field 20', { exact: true })).toBeInViewport()
     await expect(dialog.getByRole('button', { name: 'Save changes' })).toBeInViewport()
@@ -1402,34 +1948,100 @@ behaviorTest(
   }
 )
 
-behaviorTest(['AttachmentPreview'], 'Attachment previews retain actions through image failure and replacement', async ({ page }) => {
-  await openPreview(page, 'attachment-preview')
-  const preview = page.locator('.component-doc-preview [data-ui-attachment-preview]').first()
-  const image = preview.locator('img')
-  await expect(preview).toHaveAttribute('data-state', 'ready')
-  await image.evaluate(element => {
-    element.setAttribute('src', '/missing-synthetic-attachment.png')
-  })
-  await expect(preview).toHaveAttribute('data-state', 'error')
-  await expect(preview.getByRole('status')).toHaveText('Could not load the preview.')
-  await expect(preview.getByRole('button', { name: 'Replace' })).toBeEnabled()
-  await preview.getByRole('button', { name: 'Replace' }).focus()
-  await expect(preview.getByRole('button', { name: 'Replace' })).toBeFocused()
-  await image.evaluate(element => {
-    element.setAttribute('src', '/logo.svg')
-  })
-  await expect(preview).toHaveAttribute('data-state', 'ready')
-  await expect(preview.getByRole('status')).toBeHidden()
-})
+behaviorTest(
+  ['DialogForm'],
+  'DialogForm validates, keeps the dialog open while pending, shows returned errors, and closes on success',
+  async ({ page }) => {
+    await openPreview(page, 'dialog-form')
+    const preview = page.locator('.component-doc-preview')
+    const opener = preview.getByRole('button', { name: 'Rename project' })
+    const dialog = preview.locator('dialog')
+    const name = dialog.getByLabel('Project name', { exact: true })
+    const summary = dialog.locator('[data-ui-error-summary]')
+    const submit = dialog.getByRole('button', { name: 'Rename', exact: true })
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await submit.click()
+    await expect(name).toBeFocused()
+    await expect(summary.locator('a[href="#ex-dialog-form-name"]')).toBeVisible()
+
+    await name.fill('taken')
+    await submit.click()
+    // Read every pending signal in one page task while the example's 800 ms request runs.
+    await page.waitForFunction(() => {
+      const surface = document.querySelector('.component-doc-preview dialog')
+      const form = surface?.querySelector('[data-ui-dialog-form]')
+      const cancel = surface?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
+
+      return (
+        surface?.hasAttribute('data-dismiss-locked') === true &&
+        form?.getAttribute('data-status') === 'submitting' &&
+        form.getAttribute('aria-busy') === 'true' &&
+        cancel?.disabled === true
+      )
+    })
+    await page.keyboard.press('Escape')
+    await expect(summary.getByRole('link', { name: 'That name is taken.' })).toBeVisible()
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveAttribute('data-dismiss-locked')
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('taken')
+
+    await name.fill('Lumen docs')
+    await submit.click()
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await expect(summary).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+  }
+)
+
+behaviorTest(
+  ['AttachmentPreview'],
+  'Attachment previews retain actions through image failure and replacement',
+  async ({ page }) => {
+    await openPreview(page, 'attachment-preview')
+    const preview = page.locator('.component-doc-preview [data-ui-attachment-preview]').first()
+    const image = preview.locator('img')
+    await expect(preview).toHaveAttribute('data-state', 'ready')
+    await image.evaluate(element => {
+      element.setAttribute('src', '/missing-synthetic-attachment.png')
+    })
+    await expect(preview).toHaveAttribute('data-state', 'error')
+    await expect(preview.getByRole('status')).toHaveText('Could not load the preview.')
+    await expect(preview.getByRole('button', { name: 'Replace' })).toBeEnabled()
+    await preview.getByRole('button', { name: 'Replace' }).focus()
+    await expect(preview.getByRole('button', { name: 'Replace' })).toBeFocused()
+    await image.evaluate(element => {
+      element.setAttribute('src', '/logo.svg')
+    })
+    await expect(preview).toHaveAttribute('data-state', 'ready')
+    await expect(preview.getByRole('status')).toBeHidden()
+  }
+)
 
 test('PhoneInput keeps external editable and readonly form submission and reset complete', async ({ page }) => {
   await page.goto('/internal/interaction-regressions')
+  // Binding formats the number in place; typing before that lands after the bound value.
+  await expect(page.locator('#external-phone').locator('..')).toHaveAttribute('data-ui-phone-bound', 'true')
+  await expect(page.locator('#readonly-external-phone').locator('..')).toHaveAttribute('data-ui-phone-bound', 'true')
   const country = page.locator('#external-phone').locator('..').locator('select')
   const readonlyCountry = page.locator('#readonly-external-phone').locator('..').locator('select')
   await expect(country).toHaveAttribute('form', 'phone-owner')
   await expect(readonlyCountry).toHaveAttribute('form', 'readonly-phone-owner')
+  await expect(country.locator('option')).toHaveText([/^United States \(\+1\)$/, /^Colombia \(\+57\)$/])
+  await expect(country).toHaveValue('US')
+  const initialPhone = await page.locator('#external-phone').inputValue()
+  const readonlyPhone = await page.locator('#readonly-external-phone').inputValue()
   await country.selectOption('CO')
   await page.locator('#external-phone').fill('999')
+  const editedPhone = await page.locator('#external-phone').inputValue()
   const submitted = await page.evaluate(() => {
     const owner = document.getElementById('phone-owner')
     const readonlyOwner = document.getElementById('readonly-phone-owner')
@@ -1440,13 +2052,15 @@ test('PhoneInput keeps external editable and readonly form submission and reset 
       readonly: Object.fromEntries(new FormData(readonlyOwner))
     }
   })
+  expect(editedPhone.replaceAll(/\D/gu, '')).toBe('999')
+  expect(readonlyPhone.replaceAll(/\D/gu, '')).toBe('5550123')
   expect(submitted).toEqual({
-    editable: { 'phone-country': 'CO', 'external-phone': '999' },
-    readonly: { 'readonly-country': 'US', 'readonly-phone': '5550123' }
+    editable: { 'phone-country': 'CO', 'external-phone': editedPhone },
+    readonly: { 'readonly-country': 'US', 'readonly-phone': readonlyPhone }
   })
   await page.getByRole('button', { name: 'Reset external phone' }).click()
   await expect(country).toHaveValue('US')
-  await expect(page.locator('#external-phone')).toHaveValue('5550123')
+  await expect(page.locator('#external-phone')).toHaveValue(initialPhone)
 })
 
 test('PhoneInput synchronizes enhanced metadata after a real reset-button click', async ({ page }) => {
@@ -1466,7 +2080,13 @@ test('PhoneInput synchronizes enhanced metadata after a real reset-button click'
     reset.type = 'reset'
     reset.textContent = 'Reset enhanced phone'
     form.append(reset)
-    form.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
   })
   await input.fill('+1 212 555 0123')
   await expect(country).toHaveValue('US')
@@ -1482,13 +2102,13 @@ test('PhoneInput synchronizes enhanced metadata after a real reset-button click'
   await expect(root).toHaveAttribute('data-e164', '')
 })
 
-
 test('enhanced forms retain validation when adopted and reinitialized in another document', async ({ page }) => {
   await page.goto('/internal/interaction-regressions')
   await expect(page.locator('#external-form')).toHaveAttribute('data-ui-form-bound', 'true')
   await page.getByRole('button', { name: 'Submit external field' }).click()
   const result = await page.evaluate(async () => {
-    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
     const form = document.querySelector<HTMLFormElement>('#external-form')
     const control = document.querySelector<HTMLInputElement>('#external-field')
     const field = control?.closest<HTMLElement>('[data-ui-field], .ui-field')
@@ -1496,8 +2116,12 @@ test('enhanced forms retain validation when adopted and reinitialized in another
     if (!init || !form || !control || !field || !error) throw new Error('Missing form adoption fixture')
     let valid = 0
     let invalid = 0
-    form.addEventListener('ui:valid', () => { valid += 1 })
-    form.addEventListener('ui:invalid', () => { invalid += 1 })
+    form.addEventListener('ui:valid', () => {
+      valid += 1
+    })
+    form.addEventListener('ui:invalid', () => {
+      invalid += 1
+    })
     const frame = document.createElement('iframe')
     document.body.append(frame)
     const destination = frame.contentDocument
@@ -1523,15 +2147,17 @@ test('enhanced forms retain validation when adopted and reinitialized in another
   expect(result).toEqual({ corrected: true, rejected: true, valid: 2, invalid: 1, returned: true })
 })
 
-
 test('iframe-origin enhanced forms validate after adoption into the host document', async ({ page }) => {
   await page.goto('/internal/interaction-regressions')
   await expect(page.locator('#external-form')).toHaveAttribute('data-ui-form-bound', 'true')
   const result = await page.evaluate(async () => {
-    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
     const createFixture = () => {
       const sourceForm = document.querySelector<HTMLFormElement>('#external-form')
-      const sourceField = document.querySelector<HTMLInputElement>('#external-field')?.closest<HTMLElement>('[data-ui-field], .ui-field')
+      const sourceField = document
+        .querySelector<HTMLInputElement>('#external-field')
+        ?.closest<HTMLElement>('[data-ui-field], .ui-field')
       if (!sourceForm || !sourceField) throw new Error('Missing reverse-adoption fixture')
       const frame = document.createElement('iframe')
       document.body.append(frame)
@@ -1556,14 +2182,24 @@ test('iframe-origin enhanced forms validate after adoption into the host documen
     await init(document)
     let invalid = 0
     let valid = 0
-    form.addEventListener('ui:invalid', () => { invalid += 1 })
-    form.addEventListener('ui:valid', () => { valid += 1 })
+    form.addEventListener('ui:invalid', () => {
+      invalid += 1
+    })
+    form.addEventListener('ui:valid', () => {
+      valid += 1
+    })
     form.requestSubmit()
     const rejected = control.getAttribute('aria-invalid') === 'true' && !error.hidden
     control.value = 'Corrected'
     control.focus()
     control.blur()
-    return { foreignPrototype: !(control instanceof HTMLInputElement), rejected, corrected: control.getAttribute('aria-invalid') === null && error.hidden, invalid, valid }
+    return {
+      foreignPrototype: !(control instanceof HTMLInputElement),
+      rejected,
+      corrected: control.getAttribute('aria-invalid') === null && error.hidden,
+      invalid,
+      valid
+    }
   })
   expect(result).toEqual({ foreignPrototype: true, rejected: true, corrected: true, invalid: 1, valid: 1 })
 })

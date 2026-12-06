@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 
 import { build } from 'esbuild'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test as it, test } from 'vitest'
 
 import manifest from '../manifest.json'
 
 import { componentKeys } from './contracts.js'
-import type { PluginMessage } from './model.js'
-import { isPluginMessage } from './model.js'
+import { isPluginMessage, type PluginMessage } from './model.js'
+import { presentationKeys } from './presentations.js'
 
 interface MockNode {
   id: string
@@ -23,11 +23,15 @@ interface MockNode {
   defaultVariant?: MockNode
   parent?: MockNode
   variantProperties?: Record<string, string>
-  componentPropertyDefinitions?: Record<string, { type: string, defaultValue: string | boolean }>
+  componentPropertyDefinitions?: Record<string, { type: string; defaultValue: string | boolean }>
   fills?: readonly Paint[]
   strokes?: readonly Paint[]
-  componentProperties: Record<string, { type: string, value: string | boolean }>
-  getMainComponentAsync: () => Promise<{ key: string, name: string, parent: null } | null>
+  componentProperties: Record<string, { type: string; value: string | boolean }>
+  getMainComponentAsync: () => Promise<{
+    key: string
+    name: string
+    parent: { type: 'COMPONENT_SET'; key: string; name: string } | null
+  } | null>
 }
 
 const node = (changes: Partial<MockNode> = {}): MockNode => ({
@@ -62,7 +66,7 @@ const host = (selection: MockNode[], pluginId?: string) => {
   const events = new Map<string, () => void>()
   const pageEvents = new Map<string, () => void>()
   const ui = {
-    onmessage: (_message: unknown): void => {},
+    onmessage: (_message: unknown): void => undefined,
     postMessage: (message: unknown) => {
       if (!isPluginMessage(message)) throw new Error('Invalid sandbox message.')
       messages.push(message)
@@ -86,11 +90,12 @@ const host = (selection: MockNode[], pluginId?: string) => {
       currentPage: page,
       root: {
         setRelaunchData: (data: Record<string, string>) => {
-          if (!pluginId || pluginId === 'local-extension') throw new Error('Cannot set relaunch data in a plugin without an ID.')
+          if (!pluginId || pluginId === 'local-extension')
+            throw new Error('Cannot set relaunch data in a plugin without an ID.')
           relaunchCommands.push(...Object.keys(data))
         }
       },
-      showUI: () => {},
+      showUI: () => undefined,
       on: (type: string, callback: () => void) => {
         events.set(type, callback)
       },
@@ -105,13 +110,13 @@ const host = (selection: MockNode[], pluginId?: string) => {
 }
 
 describe('Figma host lifecycle', () => {
-  test('only sets the relaunch shortcut for the registered plugin identity', () => {
+  it('only sets the relaunch shortcut for the registered plugin identity', () => {
     expect(host([]).relaunchCommands).toEqual([])
     expect(host([], 'local-extension').relaunchCommands).toEqual([])
     expect(host([], manifest.id).relaunchCommands).toEqual(['inspect'])
   })
 
-  test('waits for the UI handshake and rejects empty or multiple selections', async () => {
+  it('waits for the UI handshake and rejects empty or multiple selections', async () => {
     const app = host([])
     expect(app.messages).toEqual([])
     await app.send({ type: 'ready' })
@@ -123,8 +128,12 @@ describe('Figma host lifecycle', () => {
     expect(app.messages.at(-1)?.type).toBe('error')
   })
 
-  test('exports visible design data and ignores malformed commands', async () => {
-    const app = host([node({ children: [node({ type: 'TEXT', characters: 'Visible' }), node({ visible: false, characters: 'Hidden' })] })])
+  it('exports visible design data and ignores malformed commands', async () => {
+    const app = host([
+      node({
+        children: [node({ type: 'TEXT', characters: 'Visible' }), node({ visible: false, characters: 'Hidden' })]
+      })
+    ])
     await app.send(null)
     await app.send({ type: 'delete' })
     expect(app.messages).toEqual([])
@@ -136,9 +145,13 @@ describe('Figma host lifecycle', () => {
     expect(message.result.handoff).not.toContain('Hidden')
   })
 
-  test('rejects unsupported targets and exports the version requested by the panel', async () => {
+  it('rejects unsupported targets and exports the version requested by the panel', async () => {
     const app = host([node()])
-    for (const [version, appearance] of [['3.0.0', 'project'], ['4.4.0', 'paper'], ['5.0.0', '__proto__']]) {
+    for (const [version, appearance] of [
+      ['3.0.0', 'project'],
+      ['4.4.0', 'paper'],
+      ['5.0.0', '__proto__']
+    ]) {
       await app.send({ type: 'analyze', version, appearance })
       expect(app.messages.at(-1)?.type).toBe('error')
     }
@@ -151,33 +164,115 @@ describe('Figma host lifecycle', () => {
     expect(message.result.layout).toContain('styles.css')
   })
 
-  test('normalizes property suffixes and recognizes canonical instances', async () => {
+  it('validates the v6 starting mode before inspecting and preserves it in the export', async () => {
+    const app = host([node()])
+    for (const scheme of ['system', '__proto__', null]) {
+      await app.send({ type: 'analyze', platform: 'astro', version: '6.0.0', appearance: 'signal', scheme })
+      expect(app.messages.at(-1)?.type).toBe('error')
+    }
+    await app.send({ type: 'analyze', platform: 'astro', version: '5.0.0', appearance: 'paper', scheme: 'dark' })
+    expect(app.messages.at(-1)?.type).toBe('error')
+    await app.send({ type: 'analyze', platform: 'astro', version: '6.0.0', appearance: 'signal', scheme: 'dark' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a v6 dark Signal export.')
+    expect(message.result.layout).toContain('data-lumen-preset="signal" data-theme="dark"')
+    expect(message.result.handoff).toContain('"scheme": "dark"')
+  })
+
+  it('validates the v6 brand palette before inspecting and exports its CSS', async () => {
+    const app = host([node()])
+    for (const palette of ['studio', '#FFFFFF', 'url(evil)', null]) {
+      await app.send({ type: 'analyze', platform: 'react', version: '6.0.0', appearance: 'aura', palette })
+      expect(app.messages.at(-1)?.type).toBe('error')
+    }
+    await app.send({ type: 'analyze', platform: 'react', version: '5.0.0', appearance: 'paper', palette: 'field' })
+    expect(app.messages.at(-1)?.type).toBe('error')
+    await app.send({ type: 'analyze', platform: 'react', version: '6.0.0', appearance: 'aura', palette: '#be185d' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a v6 Aura export with a brand palette.')
+    expect(message.result.layout).toContain("setAttribute('data-lumen-palette', 'brand-be185d')")
+    expect(message.result.layout).toContain('[data-lumen-palette=\\"brand-be185d\\"]')
+    expect(message.result.handoff).toContain('"brand": "#be185d"')
+  })
+
+  it('normalizes property suffixes and recognizes canonical instances', async () => {
     const key = componentKeys.Button[0]
     if (!key) throw new Error('Missing Button key.')
-    const app = host([node({
-      type: 'INSTANCE',
-      name: 'Renamed action',
-      getMainComponentAsync: () => Promise.resolve({ key, name: 'Button', parent: null }),
-      componentProperties: {
-        'Label#12:4': { type: 'TEXT', value: 'Continue' },
-        Variant: { type: 'VARIANT', value: 'Outline' },
-        Size: { type: 'VARIANT', value: 'Sm' }
-      }
-    })])
+    const app = host([
+      node({
+        type: 'INSTANCE',
+        name: 'Renamed action',
+        getMainComponentAsync: () => Promise.resolve({ key, name: 'Button', parent: null }),
+        componentProperties: {
+          'Label#12:4': { type: 'TEXT', value: 'Continue' },
+          Variant: { type: 'VARIANT', value: 'Outline' },
+          Size: { type: 'VARIANT', value: 'Sm' }
+        }
+      })
+    ])
     await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
     const message = app.messages.at(-1)
     if (message?.type !== 'result') throw new Error('Expected conversion result.')
     expect(message.result.code).toContain('<Button variant="outline" size="sm">{"Continue"}</Button>')
   })
 
-  test('exports a selected component set through its default variant and actual variant values', async () => {
-    const set = node({ id: 'set',
+  it('collects the tone wrapper set identity and the exposed nested Button properties', async () => {
+    const key = componentKeys.Button[0]
+    if (!key) throw new Error('Missing Button key.')
+    const app = host([
+      node({
+        type: 'INSTANCE',
+        name: 'Renamed toned action',
+        getMainComponentAsync: () =>
+          Promise.resolve({
+            key: 'tone-variant',
+            name: 'Tone=Danger',
+            parent: { type: 'COMPONENT_SET', key: presentationKeys.Button, name: 'Button / Tone' }
+          }),
+        componentProperties: { Tone: { type: 'VARIANT', value: 'Danger' } },
+        children: [
+          node({
+            type: 'INSTANCE',
+            getMainComponentAsync: () => Promise.resolve({ key, name: 'Button', parent: null }),
+            componentProperties: {
+              'Label#12:4': { type: 'TEXT', value: 'Continue' },
+              Variant: { type: 'VARIANT', value: 'Outline' },
+              Size: { type: 'VARIANT', value: 'Sm' },
+              'Loading#12:5': { type: 'BOOLEAN', value: true },
+              'Disabled#12:6': { type: 'BOOLEAN', value: true },
+              'Icon#12:7': { type: 'INSTANCE_SWAP', value: 'source-icon' }
+            }
+          })
+        ]
+      })
+    ])
+    await app.send({ type: 'analyze', version: '6.0.0', appearance: 'project' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a Button tone export.')
+    expect(message.result.code).toContain(
+      '<Button variant="outline" tone="danger" size="sm" loading disabled>{"Continue"}</Button>'
+    )
+    expect(message.result.code.match(/<Button\b/gu)).toHaveLength(1)
+    expect(message.result.findings.some(finding => finding.message.includes('icon instance swap'))).toBe(true)
+  })
+
+  it('exports a selected component set through its default variant and actual variant values', async () => {
+    const set = node({
+      id: 'set',
       type: 'COMPONENT_SET',
       key: componentKeys.Button[0] ?? '',
       componentPropertyDefinitions: {
-        Variant: { type: 'VARIANT', defaultValue: 'Default' }, Size: { type: 'VARIANT', defaultValue: 'Default' }, 'Label#key': { type: 'TEXT', defaultValue: 'Send' }
-      } })
-    set.defaultVariant = node({ type: 'COMPONENT', parent: set, key: 'variant', variantProperties: { Variant: 'Outline', Size: 'Sm' } })
+        Variant: { type: 'VARIANT', defaultValue: 'Default' },
+        Size: { type: 'VARIANT', defaultValue: 'Default' },
+        'Label#key': { type: 'TEXT', defaultValue: 'Send' }
+      }
+    })
+    set.defaultVariant = node({
+      type: 'COMPONENT',
+      parent: set,
+      key: 'variant',
+      variantProperties: { Variant: 'Outline', Size: 'Sm' }
+    })
     const app = host([set])
     await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
     const message = app.messages.at(-1)
@@ -186,16 +281,21 @@ describe('Figma host lifecycle', () => {
     expect(message.result.findings.some(finding => finding.message.includes('default variant'))).toBe(true)
   })
 
-  test('rejects ambiguous properties without silently replacing their values', async () => {
-    const app = host([node({ type: 'INSTANCE',
-      componentProperties: {
-        'Label#1': { type: 'TEXT', value: 'First' }, 'Label#2': { type: 'TEXT', value: 'Second' }
-      } })])
+  it('rejects ambiguous properties without silently replacing their values', async () => {
+    const app = host([
+      node({
+        type: 'INSTANCE',
+        componentProperties: {
+          'Label#1': { type: 'TEXT', value: 'First' },
+          'Label#2': { type: 'TEXT', value: 'Second' }
+        }
+      })
+    ])
     await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
     expect(app.messages.at(-1)?.type).toBe('error')
   })
 
-  test('rejects selections beyond layer, nesting, and text limits', async () => {
+  it('rejects selections beyond layer, nesting, and text limits', async () => {
     let deep = node()
     for (let depth = 0; depth < 42; depth += 1) deep = node({ children: [deep] })
     for (const selection of [
@@ -210,7 +310,7 @@ describe('Figma host lifecycle', () => {
     }
   })
 
-  test('invalidates stale results during a selection change', async () => {
+  it('invalidates stale results during a selection change', async () => {
     const selected = node({ type: 'INSTANCE' })
     const app = host([selected])
     selected.getMainComponentAsync = () => {
@@ -222,7 +322,7 @@ describe('Figma host lifecycle', () => {
     expect(app.messages.some(message => message.type === 'result')).toBe(false)
   })
 
-  test('uses page-scoped changes compatible with dynamic-page access', async () => {
+  it('uses page-scoped changes compatible with dynamic-page access', async () => {
     const app = host([node()])
     expect(app.events.has('documentchange')).toBe(false)
     expect(app.pageEvents.has('nodechange')).toBe(true)
@@ -234,15 +334,24 @@ describe('Figma host lifecycle', () => {
 })
 
 test('audits only detached visible solid fills and strokes', async () => {
-  const app = host([node({
-    fills: [
-      { type: 'IMAGE', imageHash: 'fixture', scaleMode: 'FILL' },
-      { type: 'GRADIENT_LINEAR', gradientStops: [], gradientTransform: [[1, 0, 0], [0, 1, 0]] },
-      { type: 'SOLID', color: { r: 1, g: 0, b: 0 }, visible: false },
-      { type: 'SOLID', color: { r: 1, g: 0, b: 0 } }
-    ],
-    strokes: [{ type: 'SOLID', color: { r: 0, g: 0, b: 1 } }]
-  })])
+  const app = host([
+    node({
+      fills: [
+        { type: 'IMAGE', imageHash: 'fixture', scaleMode: 'FILL' },
+        {
+          type: 'GRADIENT_LINEAR',
+          gradientStops: [],
+          gradientTransform: [
+            [1, 0, 0],
+            [0, 1, 0]
+          ]
+        },
+        { type: 'SOLID', color: { r: 1, g: 0, b: 0 }, visible: false },
+        { type: 'SOLID', color: { r: 1, g: 0, b: 0 } }
+      ],
+      strokes: [{ type: 'SOLID', color: { r: 0, g: 0, b: 1 } }]
+    })
+  ])
   await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
   const message = app.messages.at(-1)
   if (message?.type !== 'result') throw new Error('Expected paint audit result.')

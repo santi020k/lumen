@@ -1,10 +1,11 @@
 ---
-import { Badge, ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
 
-import type { PlatformGuide } from '../data/platforms'
+import type { DocsPlatformId, PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 
 import CommunityFeedback from './CommunityFeedback.astro'
+import DocsPageHero from './DocsPageHero.astro'
 import FigmaCommunityCover from './FigmaCommunityCover.astro'
 import NativeLivePreview from './NativeLivePreview.astro'
 import PlatformShipping from './PlatformShipping.astro'
@@ -14,8 +15,38 @@ interface Props {
   guide: PlatformGuide
 }
 
+interface PlaygroundMetadata {
+  description: string
+  /** Document title before the site suffix. */
+  title: string
+}
+
+// Search metadata names each native toolkit and the ways this page offers to run its gallery.
+const playgroundMetadata: Partial<Record<DocsPlatformId, PlaygroundMetadata>> = {
+  android: {
+    description:
+      'Run the Lumen Playground from Android Studio, build a debug APK, or get it on Google Play to try Jetpack Compose components and read the open-source app.',
+    title: 'Android Playground: Jetpack Compose Gallery'
+  },
+  apple: {
+    description:
+      'Run the Lumen Playground on iOS from Xcode or on macOS with Swift Package Manager, or get it on the App Store, to try SwiftUI components and read the source.',
+    title: 'Apple Playground: SwiftUI Component Gallery'
+  },
+  'react-native': {
+    description:
+      'Try Lumen React Native components in a browser preview, then clone the repository to run the playground with Expo, a simulator, an emulator, or an Android APK.',
+    title: 'React Native Playground: Browser and Expo'
+  }
+}
+
 const { guide } = Astro.props
 const commands = guide.playgroundCommands ?? []
+
+const metadata = playgroundMetadata[guide.id] ?? {
+  description: `Try the ${guide.label} playground and use its source as a reference for your own Lumen app.`,
+  title: `${guide.shortLabel} Playground`
+}
 ---
 
 <DocsLayout
@@ -23,30 +54,25 @@ const commands = guide.playgroundCommands ?? []
     { href: guide.href, label: guide.shortLabel },
     { href: `${guide.href}/playground`, label: 'Playground' }
   ]}
-  description={`Try the ${guide.label} playground and use its source as a reference for your own Lumen app.`}
-  title={`${guide.shortLabel} playground - Lumen UI`}
+  description={metadata.description}
+  title={`${metadata.title} - Lumen UI`}
 >
-  <section class="docs-hero docs-intro-hero" aria-labelledby="playground-title">
-    <div class="docs-hero__content">
-      <Badge variant="outline">{guide.shortLabel} playground</Badge>
-      <h1 class="docs-intro-title" id="playground-title">Try every component on {guide.shortLabel}</h1>
-      <p class="max-w-2xl text-lg/8 text-ink-soft">
-        {guide.playgroundNote ?? `Open the ${guide.shortLabel} gallery and explore Lumen components in their native runtime.`}
-      </p>
-      <div class="flex flex-wrap gap-3">
-        {guide.id === 'react-native' && <ButtonLink href="#preview" showArrow>Try in browser</ButtonLink>}
-        <ButtonLink href="#run" showArrow variant={guide.id === 'react-native' ? 'secondary' : 'primary'}>Run the playground</ButtonLink>
-        <ButtonLink href={`${guide.href}/components`} variant="secondary">Browse components</ButtonLink>
-      </div>
-    </div>
-    <Card class="docs-hero__surface docs-hero__surface--summary" glass="strong">
+  <DocsPageHero
+    description={guide.playgroundNote ?? `Open the ${guide.shortLabel} gallery and explore Lumen components in their native runtime.`}
+    eyebrow={`${guide.shortLabel} playground`}
+    title={`Try every component on ${guide.shortLabel}`}
+  >
+    <Fragment slot="actions">
+      {guide.id === 'react-native' && <ButtonLink href="#preview" showArrow>Try in browser</ButtonLink>}
+      <ButtonLink href="#run" showArrow variant={guide.id === 'react-native' ? 'secondary' : 'primary'}>Run the playground</ButtonLink>
+      <ButtonLink href={`${guide.href}/components`} variant="secondary">Browse components</ButtonLink>
+    </Fragment>
+    <Card class="platform-playground-summary" glass="subtle" slot="visual" data-docs-toc-ignore>
       <Icon decorative name="play" size="lg" />
-      <h2>Real package, real runtime</h2>
-      <p class="text-ink-soft">
-        The gallery uses the local Lumen package, so component behavior and tokens match the code in this repository.
-      </p>
+      <strong>Real package, real runtime</strong>
+      <p>The gallery uses the local Lumen package, so component behavior and tokens match the code in this repository.</p>
     </Card>
-  </section>
+  </DocsPageHero>
 
   <FigmaCommunityCover file="playgrounds" />
 
@@ -105,3 +131,23 @@ const commands = guide.playgroundCommands ?? []
   </section>
   <CommunityFeedback documentationPath={`${guide.href}/playground`} subject={`${guide.label} playground`} />
 </DocsLayout>
+
+<style>
+  :global(.platform-playground-summary) {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    color: hsl(var(--ink));
+  }
+
+  :global(.platform-playground-summary) strong {
+    font-size: 1.05rem;
+    font-weight: 750;
+  }
+
+  :global(.platform-playground-summary) p {
+    color: hsl(var(--ink-soft));
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+</style>

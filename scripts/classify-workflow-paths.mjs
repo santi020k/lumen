@@ -3,8 +3,10 @@ import { execFileSync } from 'node:child_process'
 import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
-const sharedConfiguration = /^(package\.json|pnpm-workspace\.yaml|turbo\.json|scripts\/(?:classify-workflow-paths|release-scope)(?:\.test)?\.mjs|scripts\/(?:publish-packages|version-packages|workflow-scope\.test)\.mjs)$/u
-const dependencyFiles = /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
+const sharedConfiguration =
+  /^(package\.json|pnpm-workspace\.yaml|turbo\.json|scripts\/(?:classify-workflow-paths|release-scope)(?:\.test)?\.mjs|scripts\/(?:publish-packages|version-packages|workflow-scope\.test)\.mjs)$/u
+const dependencyFiles =
+  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
@@ -27,19 +29,40 @@ const webAppleChecks = ['visual', 'framework-visual']
 // Keep the first rollout conservative: shared tooling, dependency changes and
 // unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [
-  { pattern: /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|vitest\.config\.ts|\.changeset\/config\.json)$/u, checks: appleChecks },
+  {
+    pattern:
+      /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts|\.changeset\/config\.json)$/u,
+    checks: appleChecks
+  },
   { pattern: /^(?:\.github|scripts|registry|tokens|icons|flags|maps)\//u, checks: appleChecks },
   { pattern: /^packages\/(?:core|tokens)\//u, checks: appleChecks },
-  { pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u, checks: ['swift', 'captures'] },
+  {
+    pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u,
+    checks: ['swift', 'captures']
+  },
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
-  { pattern: /^(?:apps\/playground-harmony|packages\/arkui)\//u, checks: [] },
-  { pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u, checks: webAppleChecks },
-  { pattern: /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u, checks: ['captures', 'visual'] },
+  { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
+  {
+    pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    checks: webAppleChecks
+  },
+  {
+    pattern:
+      /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u,
+    checks: ['captures', 'visual']
+  },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
-  { pattern: /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u, checks: webAppleChecks },
+  {
+    pattern:
+      /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
+    checks: webAppleChecks
+  },
   { pattern: /^(?:packages\/compose\/|apps\/playground-android\/)/u, checks: ['visual'] },
-  { pattern: /^(?:packages\/mcp\/|skills\/|plugins\/|\.claude-plugin\/|\.changeset\/[^/]+\.md$|llms\.txt$|LICENSE$)/u, checks: [] }
+  {
+    pattern: /^(?:packages\/mcp\/|skills\/|plugins\/|\.claude-plugin\/|\.changeset\/[^/]+\.md$|llms\.txt$|LICENSE$)/u,
+    checks: []
+  }
 ]
 
 /** @param {readonly string[]} paths @param {{ full?: boolean }} options */
@@ -114,7 +137,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-legacy-consumer|sync-registry|validate-registry)\.mjs$/u,
-    /^eslint\.config\.js$/u,
+    /^(?:eslint\.config\.js|pawl\.config\.ts|biome\.json)$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
     sharedConfiguration,
@@ -125,13 +148,21 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^\.github\/workflows\/deploy-mcp\.yml$/u,
     /^scripts\/check-hosted-mcp(?:\.test)?\.mjs$/u,
     /^(skills|plugins|\.claude-plugin)\//u,
-    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents|generate-v[45]-migration)\.mjs$/u,
+    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents|generate-v5-migration)\.mjs$/u,
     /^scripts\/(?:lib\/plugin-contract\.mjs|schemas\/agent-[^/]+\.json)$/u,
-    /^docs\/(?:ai-usage|claude-code-plugin|lumen-4-ai)\.md$/u,
-    /^registry\/lumen-[45]-contract\.json$/u,
+    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
+    /^registry\/lumen-[56]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
-    /^tokens\//u,
-    /^registry\/lumen\.registry\.json$/u,
+    // The MCP snapshot bundles native adapter sources, brand icons, and lumen-dioxus contracts from the
+    // crate reference, README, manifest, sources, and stylesheet.
+    /^packages\/(?:arkui|compose|icons-brand|react-native|swift)\//u,
+    /^Package\.swift$/u,
+    /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md|src\/|assets\/)/u,
+    /^packages\/gpui-theme\/(?:Cargo\.toml|README\.md|themes\/|src\/)/u,
+    /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs|sync-gpui-version\.mjs)$/u,
+    /^(?:fonts|icons|tokens)\//u,
+    /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
+    /^apps\/docs\/src\/data\/site-themes\.ts$/u,
     /^llms\.txt$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
@@ -164,8 +195,9 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const nativeContracts = matchesAny(paths, [
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(arkui|compose|core|react-native|swift|swift-widget|tokens)\//u,
+    /^apps\/playground-arkui\//u,
     /^tokens\//u,
-    /^registry\/(compose-api-classification|lumen-[34]-contract|native-api-baseline|native-components|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
+    /^registry\/(compose-api-classification|lumen-6-contract|native-api-baseline|native-components|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
     /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-(native|swift)-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^Package\.swift$/u,
@@ -177,7 +209,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^apps\/playground-apple\//u,
     /^packages\/(swift|swift-widget|tokens)\//u,
     /^tokens\//u,
-    /^registry\/(lumen-[34]-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline)\.json$/u,
+    /^registry\/(lumen-6-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline)\.json$/u,
     /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
     /^scripts\/(check-(native|swift)-api-baseline|check-playground-apple-release(?:\.test)?|generate-platform-tokens)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
@@ -264,11 +296,11 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
     /^apps\/(docs|next-smoke|playground-react-native|templates)\//u,
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
-    /^registry\/(compose-api-classification|lumen-[2345]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-graduated-release-revision(?:\.test)?|check-lumen-[234]-contract(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-v2-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package|sync-coordinated-v2-versions(?:\.test)?)\.mjs$/u,
+    /^registry\/(compose-api-classification|lumen-[56]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^scripts\/generate-v5-migration\.mjs$/u,
-    /^\.github\/workflows\/(publish-compose|release|release-canary|verify-native-release)\.yml$/u,
+    /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
 
@@ -279,8 +311,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/docs\/src\/data\/platforms\.ts$/u,
     /^docs\/(ai-usage|native-components|playgrounds)\.md$/u,
     /^tokens\//u,
-    /^registry\/(lumen-[34]-contract|swift-api-baseline|swift-widget-api-baseline|release-manifest)\.json$/u,
-    /^scripts\/(check-lumen-[34]-contract(?:\.test)?|check-playground-apple-release(?:\.test)?|check-swift-api-baseline|check-swift-source-compatibility(?:\.test)?|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|smoke-swift-package-candidate|sync-coordinated-v2-versions(?:\.test)?|sync-swift-version(?:\.test)?)\.mjs$/u,
+    /^registry\/(lumen-6-contract|swift-api-baseline|swift-widget-api-baseline|release-manifest)\.json$/u,
+    /^scripts\/(check-release-contract(?:\.test)?|contract-approval|check-playground-apple-release(?:\.test)?|check-swift-api-baseline|check-swift-source-compatibility(?:\.test)?|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|smoke-swift-package-candidate|sync-swift-version(?:\.test)?)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
     /^\.github\/workflows\/(monitor-playground-(apple|macos)|release-canary|release-playground-(apple|macos)|verify-native-release)\.yml$/u,
     sharedConfiguration
@@ -291,7 +323,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/playground-android\//u,
     /^tokens\//u,
     /^registry\/(compose-api-classification|wear-api-classification|release-manifest)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-compose-api-classification|check-coordinated-release-revision(?:\.test)?|check-graduated-release-revision(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-wear-api-classification|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|sync-coordinated-v2-versions(?:\.test)?)\.mjs$/u,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-compose-api-classification|check-coordinated-release-revision(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-wear-api-classification|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package)\.mjs$/u,
     /^\.github\/workflows\/(release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
@@ -327,7 +359,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(compose|core|react-native|swift|swift-widget|tokens)\//u,
     /^tokens\//u,
-    /^registry\/(compose-api-classification|lumen-[34]-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
+    /^registry\/(compose-api-classification|lumen-6-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     sharedConfiguration
   ])
@@ -358,7 +390,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   }
 }
 
-const parseArguments = (arguments_) => {
+const parseArguments = arguments_ => {
   const [workflow, ...rest] = arguments_
   const values = new Map()
 
@@ -392,12 +424,14 @@ const runCli = async () => {
   let classification
 
   if (workflow === 'apple') {
-    classification = classifyApplePaths(paths, { full: requiresFullAppleChecks({
-      eventName: process.env.GITHUB_EVENT_NAME,
-      headRef: process.env.HEAD_REF,
-      headRepository: process.env.HEAD_REPOSITORY,
-      repository: process.env.GITHUB_REPOSITORY
-    }) })
+    classification = classifyApplePaths(paths, {
+      full: requiresFullAppleChecks({
+        eventName: process.env.GITHUB_EVENT_NAME,
+        headRef: process.env.HEAD_REF,
+        headRepository: process.env.HEAD_REPOSITORY,
+        repository: process.env.GITHUB_REPOSITORY
+      })
+    })
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {
@@ -409,7 +443,9 @@ const runCli = async () => {
 
   await appendFile(
     output,
-    `${Object.entries(classification).map(([name, value]) => `${name}=${value}`).join('\n')}\n`
+    `${Object.entries(classification)
+      .map(([name, value]) => `${name}=${value}`)
+      .join('\n')}\n`
   )
 }
 

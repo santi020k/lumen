@@ -1,13 +1,5 @@
+import { Command, DataTable, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-react'
 import type { CSSProperties } from 'react'
-
-import {
-  Command,
-  DataTable,
-  Pagination,
-  Tree,
-  TreeGrid,
-  VirtualList
-} from '@santi020k/lumen-react'
 
 const virtualListStyle = { '--ui-list-height': '12rem' } as CSSProperties
 
@@ -23,28 +15,39 @@ export const DataCollectionsRecipe = () => (
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Status</th>
+            <th className="ui-table__cell--title" scope="col">
+              Name
+            </th>
+            <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Docs</td>
+            <td className="ui-table__cell--title">Docs</td>
             <td>Ready</td>
           </tr>
         </tbody>
       </table>
     </DataTable>
     <Tree aria-label="Files">
-      <div role="treeitem" aria-expanded="true">
+      <div role="treeitem" aria-expanded="true" tabIndex={0}>
         src
       </div>
-      <div role="treeitem">index.ts</div>
+      <div role="treeitem" tabIndex={-1}>
+        index.ts
+      </div>
     </Tree>
     <TreeGrid aria-label="Project status">
-      <div role="row">
-        <span role="gridcell">Docs</span>
-        <span role="gridcell">Ready</span>
+      {/* biome-ignore lint/a11y/useSemanticElements: the treegrid host is not a table, so tr and td would be invalid HTML. */}
+      <div role="row" tabIndex={0}>
+        {/* biome-ignore lint/a11y/useSemanticElements: the treegrid host is not a table, so tr and td would be invalid HTML. */}
+        <span role="gridcell" tabIndex={-1}>
+          Docs
+        </span>
+        {/* biome-ignore lint/a11y/useSemanticElements: the treegrid host is not a table, so tr and td would be invalid HTML. */}
+        <span role="gridcell" tabIndex={-1}>
+          Ready
+        </span>
       </div>
     </TreeGrid>
     <VirtualList data-ui-item-size="44" style={virtualListStyle}>

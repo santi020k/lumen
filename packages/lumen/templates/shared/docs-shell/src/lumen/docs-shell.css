@@ -1,0 +1,217 @@
+/* Atlas Docs shell layout. Import this stylesheet once in the layout that renders the shell.
+ * Public Lumen components own their look, focus styles, and reduced-motion-aware transitions;
+ * these rules only place them in a one-, two-, or three-column documentation frame. The sidebar
+ * joins the grid from 48rem, the Sidebar's fixed breakpoint; below it the Sidebar is its own
+ * off-canvas sheet, so keep any sidebar placement inside the 48rem query. */
+.lumen-docs-shell {
+  --lumen-docs-shell-max-width: 80rem;
+  --lumen-docs-shell-sticky-offset: calc(4rem + var(--ui-space-lg));
+  --lumen-docs-shell-sticky-height: calc(100dvb - var(--lumen-docs-shell-sticky-offset) - var(--ui-space-lg));
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvb;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+}
+
+.lumen-docs-shell__body {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-areas: "content";
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ui-space-section);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--lumen-docs-shell-max-width);
+  margin-inline: auto;
+  padding-block: var(--ui-space-xl) var(--ui-space-3xl);
+  padding-inline: var(--ui-container-gutter);
+}
+
+/* Below 48rem the Sidebar places and animates its own sheet; these only set its size and spacing. */
+.lumen-docs-shell__sidebar {
+  --ui-sidebar-gap: var(--ui-space-lg);
+  --ui-sidebar-width: 22rem;
+}
+
+@media (width < 48rem) {
+  .lumen-docs-shell__sidebar {
+    --ui-sidebar-padding: var(--ui-space-lg);
+  }
+}
+
+.lumen-docs-shell__toc {
+  display: none;
+}
+
+.lumen-docs-shell__content {
+  display: flex;
+  flex-direction: column;
+  grid-area: content;
+  gap: var(--ui-space-xl);
+  min-inline-size: 0;
+}
+
+/* The Elements trigger host is `display: contents`, so these rules also reach the button it renders. */
+.lumen-docs-shell__browse,
+.lumen-docs-shell__browse > button {
+  align-self: flex-start;
+}
+
+.lumen-docs-shell__browse,
+.lumen-docs-shell__browse > button,
+.lumen-docs-shell__close,
+.lumen-docs-shell__close > button {
+  min-block-size: 2.75rem;
+}
+
+.lumen-docs-shell__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-xl);
+  min-inline-size: 0;
+  max-inline-size: 48rem;
+  overflow-wrap: anywhere;
+  scroll-margin-block-start: var(--lumen-docs-shell-sticky-offset);
+}
+
+.lumen-docs-shell__main:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 0.25rem;
+}
+
+.lumen-docs-shell__main :where([id]) {
+  scroll-margin-block-start: var(--lumen-docs-shell-sticky-offset);
+}
+
+/* Long commands and wide examples scroll inside their own block instead of widening the page. */
+.lumen-docs-shell__prose :where(pre) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.lumen-docs-shell__lead {
+  color: hsl(var(--ink-soft));
+  font-size: 1.125rem;
+}
+
+.lumen-docs-shell__breadcrumb a,
+.lumen-docs-shell__footer-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.lumen-docs-shell__navigation {
+  display: grid;
+  gap: var(--ui-space-xl);
+}
+
+.lumen-docs-shell__group {
+  display: grid;
+  gap: var(--ui-space-xs);
+}
+
+.lumen-docs-shell__group-title,
+.lumen-docs-shell__toc-title {
+  margin: 0;
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.lumen-docs-shell__group-title {
+  padding-inline: 0.7rem;
+}
+
+.lumen-docs-shell__group-list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lumen-docs-shell__toc-title {
+  margin-block-end: var(--ui-space-sm);
+  padding-inline: 0.75rem;
+}
+
+/* Anchor link styles are unlayered, so this selector outranks them by specificity, not by source order. */
+.lumen-docs-shell__toc .lumen-docs-shell__toc-nav a {
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.lumen-docs-shell__sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-md);
+}
+
+.lumen-docs-shell__sidebar-title {
+  margin: 0;
+  color: hsl(var(--ink));
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (width >= 48rem) {
+  .lumen-docs-shell__body {
+    grid-template-areas: "sidebar content";
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+  }
+
+  .lumen-docs-shell__sidebar {
+    position: sticky;
+    grid-area: sidebar;
+    box-sizing: border-box;
+    inset-block-start: var(--lumen-docs-shell-sticky-offset);
+    inline-size: 100%;
+    min-block-size: 0;
+    max-block-size: var(--lumen-docs-shell-sticky-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The title row belongs to the sheet. Hidden, the title still names the Sidebar through aria-labelledby. */
+  .lumen-docs-shell__sidebar-header {
+    display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .lumen-docs-shell__body {
+    grid-template-areas: "sidebar content toc";
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(11rem, 14rem);
+  }
+
+  .lumen-docs-shell__toc {
+    display: block;
+    position: sticky;
+    grid-area: toc;
+    inset-block-start: var(--lumen-docs-shell-sticky-offset);
+    max-block-size: var(--lumen-docs-shell-sticky-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media print {
+  .lumen-docs-shell__body {
+    display: block;
+  }
+
+  .lumen-docs-shell__sidebar,
+  .lumen-docs-shell__toc,
+  .lumen-docs-shell__browse {
+    display: none;
+  }
+}

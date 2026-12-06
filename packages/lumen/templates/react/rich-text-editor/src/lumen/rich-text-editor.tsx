@@ -3,6 +3,7 @@ import {
   ButtonGroup,
   RichTextEditor,
   Textarea,
+  Toggle,
   ToggleGroup,
   useRichTextEditor
 } from '@santi020k/lumen-react'
@@ -18,12 +19,10 @@ export const RichTextEditorRecipe = () => {
           <Button {...editor.getCommandProps('italic')}>Italic</Button>
         </ButtonGroup>
         <ToggleGroup>
-          <button
-            {...editor.getCommandProps('insertUnorderedList')}
-            type="button"
-          >
+          {/* The editor owns the pressed state of its command toggles. */}
+          <Toggle controlled {...editor.getCommandProps('insertUnorderedList')}>
             List
-          </button>
+          </Toggle>
         </ToggleGroup>
       </div>
       <div {...editor.getEditableProps()}>Draft release notes...</div>

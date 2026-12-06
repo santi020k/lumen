@@ -1,0 +1,179 @@
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+import { describe, expect, test as it } from 'vitest'
+
+import { buildPromptText, maxPromptArgumentLength, migratePromptText, reviewPromptText } from './prompts.js'
+import { createLumenServer } from './server.js'
+
+const withClient = async (callback: (client: Client) => Promise<void>) => {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  const client = new Client({ name: 'lumen-mcp-prompt-tests', version: '1.0.0' })
+  const server = createLumenServer()
+
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
+
+  try {
+    await callback(client)
+  } finally {
+    await client.close()
+
+    if (server.isConnected()) await server.close()
+  }
+}
+
+const promptText = (result: Awaited<ReturnType<Client['getPrompt']>>): string =>
+  result.messages.map(message => (message.content.type === 'text' ? message.content.text : '')).join('\n')
+
+describe('Lumen workflow prompts', () => {
+  it('lists the build, review, and migrate prompts with their arguments', async () => {
+    await withClient(async client => {
+      const { prompts } = await client.listPrompts()
+      const byName = new Map(prompts.map(prompt => [prompt.name, prompt]))
+
+      expect([...byName.keys()].sort()).toEqual(['lumen-build', 'lumen-migrate', 'lumen-review'])
+      expect(byName.get('lumen-build')?.arguments).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: 'request', required: true }),
+          expect.objectContaining({ name: 'target' })
+        ])
+      )
+
+      const target = byName.get('lumen-build')?.arguments?.find(argument => argument.name === 'target')
+
+      expect(target?.description).toContain('Omit to detect it from the project.')
+      expect(target?.required).toBe(false)
+      expect(byName.get('lumen-review')?.arguments).toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'scope', required: true })])
+      )
+      expect(
+        byName.get('lumen-migrate')?.arguments?.find(argument => argument.name === 'targetVersion')?.required
+      ).not.toBe(true)
+    })
+  })
+
+  it('returns a build workflow that quotes the request and names the catalog tools', async () => {
+    await withClient(async client => {
+      const result = await client.getPrompt({
+        arguments: { request: 'An accessible settings screen', target: 'react' },
+        name: 'lumen-build'
+      })
+      const text = promptText(result)
+
+      expect(result.messages).toHaveLength(1)
+      expect(result.messages[0]?.role).toBe('user')
+      expect(text).toContain('<<<\nAn accessible settings screen\n>>>')
+      expect(text).toContain('Target: react.')
+
+      for (const tool of [
+        'lumen_check_compatibility',
+        'lumen_get_setup',
+        'lumen_search',
+        'lumen_get_component',
+        'lumen_get_tokens',
+        'lumen_search_icons',
+        'lumen_validate'
+      ]) {
+        expect(text).toContain(tool)
+      }
+    })
+  })
+
+  it('asks icon searches for one target snippet and tokens without theme detail', () => {
+    const react = buildPromptText({ request: 'A toolbar', target: 'react' })
+    const detected = buildPromptText({ request: 'A toolbar' })
+
+    expect(react).toContain('lumen_search_icons with framework "react"')
+    expect(react).toContain('pass theme only when applying one')
+    expect(reviewPromptText({ scope: 'src/App.tsx', target: 'react' })).toContain(
+      'lumen_search_icons with framework "react"'
+    )
+    expect(buildPromptText({ request: 'A toolbar', target: 'gpui' })).not.toContain('lumen_search_icons with framework')
+    expect(detected).not.toContain('lumen_search_icons with framework')
+  })
+
+  it('routes native targets to native contracts and off the web validator', () => {
+    const text = buildPromptText({ request: 'A settings list', target: 'swiftui' })
+
+    expect(text).toContain('one lumen_get_native_components call')
+    expect(text).not.toContain('lumen_get_component at detail')
+    expect(text).toContain('lumen_validate checks Astro, React, and Elements only')
+    expect(reviewPromptText({ scope: 'Settings.swift', target: 'compose' })).toContain(
+      'lumen_validate checks web files only'
+    )
+  })
+
+  it('routes Dioxus to its component contracts, never the native tool', () => {
+    const build = buildPromptText({ request: 'A settings card', target: 'dioxus' })
+    const review = reviewPromptText({ scope: 'src/settings.rs', target: 'dioxus' })
+
+    expect(build).toContain('lumen_get_component, framework "dioxus"')
+    expect(review).toContain('lumen_get_component and framework "dioxus"')
+
+    for (const text of [build, review]) {
+      expect(text).not.toContain('lumen_get_native_component')
+    }
+  })
+
+  it('asks for project detection when no target is given', () => {
+    const prompts = [
+      buildPromptText({ request: 'A dashboard' }),
+      reviewPromptText({ scope: 'src/pages' }),
+      migratePromptText({ targetVersion: '6.0.0' })
+    ]
+
+    for (const prompt of prompts) {
+      expect(prompt).toContain('detect the framework or native platform')
+      expect(prompt).toContain('prompt again with the explicit target')
+      expect(prompt).not.toContain('lumen_get_component at detail')
+      expect(prompt).not.toContain('Run lumen_validate')
+      expect(prompt).not.toContain('lumen doctor --json')
+      expect(prompt).not.toContain('lumen migrate v5 --dry-run')
+    }
+  })
+
+  it('defaults migration to Lumen 6 and keeps the v5 codemod path', async () => {
+    await withClient(async client => {
+      const latest = promptText(await client.getPrompt({ arguments: { target: 'react' }, name: 'lumen-migrate' }))
+
+      expect(latest).toContain('targetVersion "6.0.0"')
+      expect(latest).toContain('lumen doctor --json')
+      expect(latest).toContain('lumen audit-consumer . --version 6.0.0 --json')
+      expect(latest).not.toContain('migrate v6')
+    })
+
+    expect(migratePromptText({ target: 'react', targetVersion: '5.0.0' })).toContain(
+      'lumen migrate v5 --dry-run --json'
+    )
+  })
+
+  it('completes target and version arguments from their allowed values', async () => {
+    await withClient(async client => {
+      const targets = await client.complete({
+        argument: { name: 'target', value: 'r' },
+        ref: { name: 'lumen-build', type: 'ref/prompt' }
+      })
+      const versions = await client.complete({
+        argument: { name: 'targetVersion', value: '6' },
+        ref: { name: 'lumen-migrate', type: 'ref/prompt' }
+      })
+
+      expect(targets.completion.values).toEqual(['react', 'react-native'])
+      expect(versions.completion.values).toEqual(['6.0.0'])
+    })
+  })
+
+  it('rejects unsupported targets, blank requests, and oversized arguments', async () => {
+    await withClient(async client => {
+      await expect(
+        client.getPrompt({ arguments: { request: 'A form', target: 'vue' }, name: 'lumen-build' })
+      ).rejects.toThrow()
+      await expect(client.getPrompt({ arguments: { request: '   ' }, name: 'lumen-build' })).rejects.toThrow()
+      await expect(
+        client.getPrompt({
+          arguments: { scope: 'x'.repeat(maxPromptArgumentLength + 1) },
+          name: 'lumen-review'
+        })
+      ).rejects.toThrow()
+      await expect(client.getPrompt({ arguments: { targetVersion: '4.0.0' }, name: 'lumen-migrate' })).rejects.toThrow()
+    })
+  })
+})

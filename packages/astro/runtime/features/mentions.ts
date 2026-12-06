@@ -15,7 +15,8 @@ const bindMentions = (root: HTMLElement): void => {
   const trigger = root.dataset.uiMentionsTrigger ?? '@'
   const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const options = [...list.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')]
-  const navigableOptions = (): HTMLButtonElement[] => options.filter(option => !option.matches(':disabled') && !option.closest('[hidden], [inert]'))
+  const navigableOptions = (): HTMLButtonElement[] =>
+    options.filter(option => !option.matches(':disabled') && !option.closest('[hidden], [inert]'))
   let activeOption: HTMLButtonElement | undefined
 
   for (const option of options) {
@@ -25,9 +26,7 @@ const bindMentions = (root: HTMLElement): void => {
   const setActive = (index: number): void => {
     const visibleOptions = navigableOptions()
 
-    const activeIndex = visibleOptions.length && index >= 0 ?
-      Math.min(index, visibleOptions.length - 1) :
-      -1
+    const activeIndex = visibleOptions.length && index >= 0 ? Math.min(index, visibleOptions.length - 1) : -1
 
     activeOption = visibleOptions[activeIndex]
 
@@ -114,7 +113,10 @@ const bindMentions = (root: HTMLElement): void => {
       event.preventDefault()
 
       const nextIndex = getLoopedIndex(
-        event.key, activeOption ? visibleOptions.indexOf(activeOption) : -1, visibleOptions.length, ['ArrowDown']
+        event.key,
+        activeOption ? visibleOptions.indexOf(activeOption) : -1,
+        visibleOptions.length,
+        ['ArrowDown']
       )
 
       setActive(nextIndex)
@@ -125,9 +127,11 @@ const bindMentions = (root: HTMLElement): void => {
     }
   })
 
-  input.addEventListener('blur', () => window.setTimeout(() => {
-    if (!root.contains(root.ownerDocument.activeElement)) close()
-  }, 120))
+  input.addEventListener('blur', () =>
+    window.setTimeout(() => {
+      if (!root.contains(root.ownerDocument.activeElement)) close()
+    }, 120)
+  )
 
   for (const option of options) {
     option.addEventListener('mousedown', event => {

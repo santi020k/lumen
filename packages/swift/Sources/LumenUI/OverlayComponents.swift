@@ -1,3 +1,4 @@
+// cspell:words subheadline
 import CoreTransferable
 import SwiftUI
 
@@ -51,32 +52,6 @@ public extension View {
         confirmRole: ButtonRole? = nil,
         confirmDisabled: Bool = false,
         confirmLoading: Bool = false,
-        onConfirm: @escaping () -> Void
-    ) -> some View {
-        lumenAlertDialog(
-            isPresented: isPresented,
-            title: title,
-            description: description,
-            confirmLabel: confirmLabel,
-            cancelLabel: cancelLabel,
-            confirmRole: confirmRole,
-            confirmDisabled: confirmDisabled,
-            confirmLoading: confirmLoading,
-            confirmLoadingAccessibilityValue: .localizedKey("Loading"),
-            onConfirm: onConfirm
-        )
-    }
-
-    /// Presents a controlled native confirmation alert with explicit cancel and confirm actions.
-    func lumenAlertDialog(
-        isPresented: Binding<Bool>,
-        title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        confirmLabel: LocalizedStringKey,
-        cancelLabel: LocalizedStringKey = "Cancel",
-        confirmRole: ButtonRole? = nil,
-        confirmDisabled: Bool = false,
-        confirmLoading: Bool = false,
         confirmLoadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         onConfirm: @escaping () -> Void
     ) -> some View {
@@ -100,9 +75,11 @@ public extension View {
 private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifier {
     @Binding var isPresented: Bool
     @Environment(\.lumenScopedScheme) var scopedScheme
+    @Environment(\.lumenTheme) var theme
 
     let actions: Actions
     let description: LumenTextContent?
+    let closeLabel: LumenTextContent?
     let dismissible: Bool
     let onDismiss: () -> Void
     let sheetContent: SheetContent
@@ -116,14 +93,123 @@ private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifi
                 description: description,
                 scrollable: scrollable,
                 sheetContent: sheetContent,
-                actions: actions
+                actions: actions,
+                closeLabel: dismissible ? closeLabel : nil,
+                onClose: { isPresented = false }
             )
             .background {
                 if let scopedScheme {
                     Color.clear.preferredColorScheme(scopedScheme)
                 }
             }
+            .modifier(LumenPresentationSurface(color: theme.colors.surface))
             .interactiveDismissDisabled(!dismissible)
+            .lumenOutsideToolbar()
+        }
+    }
+}
+
+/// Fills a presented sheet with the Lumen surface, as `.ui-sheet` does. iOS 16.4 and its peers
+/// recolor the system presentation itself; earlier releases paint the surface edge to edge behind
+/// the content. The dimming behind the sheet stays system-owned.
+private struct LumenPresentationSurface: ViewModifier {
+    let color: Color
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, macOS 13.3, tvOS 16.4, watchOS 9.4, *) {
+            content.presentationBackground(color)
+        } else {
+            content.background { color.ignoresSafeArea() }
+        }
+    }
+}
+
+/// Sheet type and frame from `.ui-dialog`: an 18-point semibold title, a 14-point description,
+/// and one 1.5rem frame whose facing region edges split into 0.75rem halves.
+enum LumenSheetMetrics {
+    static let titleSize: CGFloat = 18
+    static let descriptionSize: CGFloat = 14
+    /// `0.375rem` between the title and description.
+    static let headingSpacing: CGFloat = 6
+    static let framePadding: CGFloat = LumenSpacing.xl
+    static let regionGap: CGFloat = LumenSpacing.md
+}
+
+/// Whether a scrolling body hides content above or below its viewport. The web dialog draws its
+/// header hairline only once the body scrolls away from the top, and its footer hairline only while
+/// more content waits below.
+struct LumenScrollEdges: Equatable {
+    var contentAbove: Bool
+    var contentBelow: Bool
+
+    static let none = Self(contentAbove: false, contentBelow: false)
+
+    /// `offset` is how far the content has scrolled from its top. A half-point tolerance absorbs
+    /// layout rounding, and an unmeasured viewport reports no hidden content.
+    static func resolve(offset: CGFloat, contentHeight: CGFloat, viewportHeight: CGFloat) -> Self {
+        let tolerance: CGFloat = 0.5
+        guard offset.isFinite, contentHeight.isFinite, viewportHeight.isFinite, viewportHeight > 0,
+              contentHeight > viewportHeight + tolerance else { return .none }
+        return Self(contentAbove: offset > tolerance,
+                    contentBelow: contentHeight - offset - viewportHeight > tolerance)
+    }
+}
+
+private let lumenSheetScrollSpace = "LumenSheetScrollFrame"
+
+/// A heading, scrolling body and actions in one frame, with full-width header and footer hairlines
+/// that appear only while the body scrolls beneath them. The hairlines keep their space when hidden,
+/// so content never shifts as they appear.
+private struct LumenSheetScrollFrame<Header: View, Region: View, Footer: View>: View {
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.lumenTheme) private var theme
+    @State private var contentFrame: CGRect = .zero
+    @State private var viewportHeight: CGFloat = 0
+
+    let hasHeader: Bool
+    let hasFooter: Bool
+    let header: Header
+    let region: Region
+    let footer: Footer
+
+    var body: some View {
+        let edges = LumenScrollEdges.resolve(offset: -contentFrame.minY, contentHeight: contentFrame.height,
+                                             viewportHeight: viewportHeight)
+        let divider = theme.cardBorder(increasedContrast: contrast == .increased)
+        let frame = LumenSheetMetrics.framePadding
+        let gap = LumenSheetMetrics.regionGap
+        VStack(alignment: .leading, spacing: 0) {
+            if hasHeader {
+                header
+                    .padding([.horizontal, .top], frame)
+                    .padding(.bottom, gap)
+                LumenHairline(color: edges.contentAbove ? divider : .clear)
+            }
+            ScrollView {
+                region
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, frame)
+                    .padding(.top, hasHeader ? gap : frame)
+                    .padding(.bottom, hasFooter ? gap : frame)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .named(lumenSheetScrollSpace))
+                    } action: { frame in
+                        contentFrame = frame
+                    }
+            }
+            .coordinateSpace(name: lumenSheetScrollSpace)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                viewportHeight = height
+            }
+            if hasFooter {
+                LumenHairline(color: edges.contentBelow ? divider : .clear)
+                footer
+                    .padding(.top, gap)
+                    .padding([.horizontal, .bottom], frame)
+            }
         }
     }
 }
@@ -131,6 +217,7 @@ private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifi
 /// Keeps ordinary sheet actions outside the scrolling body and prioritizes readability at large text sizes.
 struct LumenSheetLayout<SheetContent: View, Actions: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.lumenTheme) private var theme
 #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 #endif
@@ -140,17 +227,34 @@ struct LumenSheetLayout<SheetContent: View, Actions: View>: View {
     let scrollable: Bool
     let sheetContent: SheetContent
     let actions: Actions
+    var closeLabel: LumenTextContent? = nil
+    var onClose: () -> Void = {}
+
+    private var hasHeading: Bool { title != nil || description != nil || closeLabel != nil }
+    private var hasActions: Bool { Actions.self != EmptyView.self }
 
     @ViewBuilder private var heading: some View {
-        if title != nil || description != nil {
-            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                if let title {
-                    title.text
-                        .font(.title2.weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                }
-                if let description {
-                    description.text.font(.callout).foregroundStyle(.secondary)
+        if hasHeading {
+            HStack(alignment: .top, spacing: LumenSpacing.md) {
+                VStack(alignment: .leading, spacing: LumenSheetMetrics.headingSpacing) {
+                    if let title {
+                        title.text
+                            .lumenFont(size: LumenSheetMetrics.titleSize, weight: .semibold, relativeTo: .title3)
+                            .foregroundStyle(theme.colors.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    if let description {
+                        description.text
+                            .lumenFont(size: LumenSheetMetrics.descriptionSize, relativeTo: .subheadline)
+                            .foregroundStyle(theme.colors.inkSoft)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if let closeLabel {
+                    Button(action: onClose) {
+                        LumenGlyph(.x, size: LumenQuietControlMetrics.ghostGlyphSize)
+                    }
+                    .buttonStyle(LumenGhostIconButtonStyle())
+                    .accessibilityLabel(closeLabel.text)
                 }
             }
         }
@@ -180,21 +284,20 @@ struct LumenSheetLayout<SheetContent: View, Actions: View>: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(LumenSheetMetrics.framePadding)
+            } else if scrollable {
+                LumenSheetScrollFrame(hasHeader: hasHeading, hasFooter: hasActions, header: heading,
+                                      region: sheetContent, footer: footer)
             } else {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     heading
-                    if scrollable {
-                        ScrollView {
-                            sheetContent.frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    } else {
-                        sheetContent
-                    }
+                    sheetContent
                     footer
                 }
+                .padding(LumenSheetMetrics.framePadding)
             }
         }
-        .padding(LumenSpacing.xl)
+        .foregroundStyle(theme.colors.ink)
     }
 }
 
@@ -206,6 +309,7 @@ public extension View {
         description: LocalizedStringKey? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LocalizedStringKey? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder actions: () -> Actions,
         @ViewBuilder content: () -> SheetContent
@@ -216,6 +320,7 @@ public extension View {
             description: description.map(LumenTextContent.localized),
             dismissible: dismissible,
             scrollable: scrollable,
+            closeLabel: closeLabel.map(LumenTextContent.localized),
             onDismiss: onDismiss,
             actions: actions,
             content: content
@@ -228,6 +333,7 @@ public extension View {
         description: LumenTextContent? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LumenTextContent? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder actions: () -> Actions,
         @ViewBuilder content: () -> SheetContent
@@ -237,6 +343,7 @@ public extension View {
                 isPresented: isPresented,
                 actions: actions(),
                 description: description,
+                closeLabel: closeLabel,
                 dismissible: dismissible,
                 onDismiss: onDismiss,
                 sheetContent: content(),
@@ -252,6 +359,7 @@ public extension View {
         description: LocalizedStringKey? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LocalizedStringKey? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder content: () -> SheetContent
     ) -> some View {
@@ -261,6 +369,7 @@ public extension View {
             description: description,
             dismissible: dismissible,
             scrollable: scrollable,
+            closeLabel: closeLabel,
             onDismiss: onDismiss,
             actions: { EmptyView() },
             content: content
@@ -272,7 +381,7 @@ public struct LumenMenuItem {
     fileprivate let action: () -> Void
     fileprivate let disabled: Bool
     fileprivate let role: ButtonRole?
-    fileprivate let systemName: String?
+    fileprivate let icon: LumenIconSource?
     fileprivate let title: LocalizedStringKey
 
     public init(
@@ -282,8 +391,29 @@ public struct LumenMenuItem {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
+        self.init(title, source: systemName.map(LumenIconSource.system), role: role, disabled: disabled, action: action)
+    }
+
+    /// A menu action with an icon from the shared Lumen catalog.
+    public init(
+        _ title: LocalizedStringKey,
+        icon: LumenIconName,
+        role: ButtonRole? = nil,
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(title, source: .catalog(icon), role: role, disabled: disabled, action: action)
+    }
+
+    private init(
+        _ title: LocalizedStringKey,
+        source: LumenIconSource?,
+        role: ButtonRole?,
+        disabled: Bool,
+        action: @escaping () -> Void
+    ) {
         self.title = title
-        self.systemName = systemName
+        icon = source
         self.role = role
         self.disabled = disabled
         self.action = action
@@ -309,9 +439,12 @@ public struct LumenMenu<MenuLabel: View>: View {
         Menu {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Button(role: item.role, action: item.action) {
-                    if let systemName = item.systemName {
+                    switch item.icon {
+                    case let .catalog(name)?:
+                        SwiftUI.Label { Text(item.title) } icon: { Image(lumenIcon: name) }
+                    case let .system(systemName)?:
                         SwiftUI.Label(item.title, systemImage: systemName)
-                    } else {
+                    case nil:
                         Text(item.title)
                     }
                 }

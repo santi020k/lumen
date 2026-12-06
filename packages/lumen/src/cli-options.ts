@@ -1,7 +1,14 @@
 import { resolveConsumerRolloutTargets } from './consumer-rollout.js'
+import type { LumenCreateConfig } from './create.js'
 
 const valueOptions = new Set([
+  '--accent-hue',
+  '--config',
   '--cwd',
+  '--hue',
+  '--scheme',
+  '--template',
+  '--theme',
   '--exclude',
   '--framework',
   '--manifest',
@@ -16,7 +23,7 @@ const readOptionValues = (
   args: readonly string[],
   flag: string,
   message: string
-): { present: boolean, values: string[] } => {
+): { present: boolean; values: string[] } => {
   const values: string[] = []
   let present = false
 
@@ -37,25 +44,7 @@ const readOptionValues = (
   return { present, values }
 }
 
-const getFirstPositional = (args: readonly string[]): string | undefined => {
-  for (let index = 1; index < args.length; index += 1) {
-    const value = args[index]
-
-    if (!value) continue
-
-    if (valueOptions.has(value)) {
-      index += 1
-
-      continue
-    }
-
-    if (!value.startsWith('--')) return value
-  }
-
-  return undefined
-}
-
-const getRolloutArguments = (args: readonly string[]): { repositories: string[], targetVersion?: string } => {
+const getPositionals = (args: readonly string[]): string[] => {
   const values: string[] = []
 
   for (let index = 1; index < args.length; index += 1) {
@@ -72,7 +61,7 @@ const getRolloutArguments = (args: readonly string[]): { repositories: string[],
     if (!value.startsWith('--')) values.push(value)
   }
 
-  return resolveConsumerRolloutTargets(values)
+  return values
 }
 
 export interface ParsedCliOptions {
@@ -80,6 +69,7 @@ export interface ParsedCliOptions {
   applyRollout: boolean
   command: string
   conflict: 'error' | 'merge' | 'skip'
+  create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
   dependencies: boolean
   dryRun: boolean
@@ -89,11 +79,13 @@ export interface ParsedCliOptions {
   json: boolean
   manifestPath?: string
   name?: string
+  /** Every positional argument after the command, such as the recipes passed to `lumen add`. */
+  names: string[]
   noVerify: boolean
   registrySource?: string
   registryToken?: string
   reportPath?: string
-  rollout: { repositories: string[], targetVersion?: string }
+  rollout: { repositories: string[]; targetVersion?: string }
   tailwind: boolean
   targetProvided: boolean
   targetValue?: string
@@ -114,9 +106,8 @@ const resolveConflictMode = (args: readonly string[]): 'error' | 'merge' | 'skip
   return 'skip'
 }
 
-const optionalEntry = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> => (
-  value ? { [key]: value } as Partial<Record<K, string>> : {}
-)
+const optionalEntry = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> =>
+  value ? ({ [key]: value } as Partial<Record<K, string>>) : {}
 
 export const parseCliOptions = (
   args: readonly string[],
@@ -142,7 +133,26 @@ export const parseCliOptions = (
     'audit-consumer --version requires an exact semantic version.'
   )
 
+  const createConfigOption = readOptionValues(args, '--config', 'Provide a path after --config.')
+
+  const createChoices: Partial<Record<keyof LumenCreateConfig, string>> = {
+    ...optionalEntry('framework', frameworkOption.values[0])
+  }
+
+  for (const [flag, key] of [
+    ['--theme', 'theme'],
+    ['--template', 'template'],
+    ['--scheme', 'scheme'],
+    ['--hue', 'hue'],
+    ['--accent-hue', 'accentHue']
+  ] as const) {
+    const value = readOptionValues(args, flag, `Missing value for ${flag}.`).values[0]
+
+    if (value !== undefined) createChoices[key] = value
+  }
+
   const excludeOption = readOptionValues(args, '--exclude', 'Provide a path after --exclude.')
+  const positionals = getPositionals(args)
   const registryToken = registryTokenOption.present ? registryTokenOption.values[0] : envToken
 
   return {
@@ -150,6 +160,7 @@ export const parseCliOptions = (
     applyRollout: args.includes('--apply'),
     command,
     conflict: resolveConflictMode(args),
+    create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
     dependencies: args.includes('--dependencies'),
     dryRun: args.includes('--dry-run'),
@@ -158,12 +169,13 @@ export const parseCliOptions = (
     ...optionalEntry('frameworkValue', frameworkOption.values[0]),
     json: args.includes('--json'),
     ...optionalEntry('manifestPath', manifestOption.values[0]),
-    ...optionalEntry('name', getFirstPositional(args)),
+    ...optionalEntry('name', positionals[0]),
+    names: positionals,
     noVerify: args.includes('--no-verify'),
     ...optionalEntry('registrySource', registryOption.values[0]),
     ...optionalEntry('registryToken', registryToken),
     ...optionalEntry('reportPath', reportOption.values[0]),
-    rollout: getRolloutArguments(args),
+    rollout: resolveConsumerRolloutTargets(positionals),
     tailwind: args.includes('--tailwind'),
     targetProvided: targetOption.present,
     ...optionalEntry('targetValue', targetOption.values[0]),

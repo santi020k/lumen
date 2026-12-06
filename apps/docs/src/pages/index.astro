@@ -1,37 +1,28 @@
 ---
-
-/* cspell:ignore aaronmgz Aarón commitprompt coolstead */
-
+import luStill from '@santi020k/lumen/lu/still.webp'
 import {
-  Alert,
   Badge,
-  Button,
-  ButtonGroup,
   ButtonLink,
   Card,
-  Checkbox,
   Code,
   CodeTabs,
   Eyebrow,
-  Field,
   Icon,
   Image,
-  Input,
-  Label,
   Link,
-  Marker,
   RevealGroup,
   ScrollReveal,
   Stack,
-  Stat,
-  Table } from '@santi020k/lumen-astro'
+  Stat
+} from '@santi020k/lumen-astro'
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
-import FigmaCommunityLink from '../components/FigmaCommunityLink.astro'
-import HomePlatformShowcase from '../components/HomePlatformShowcase.astro'
+import HomeBuildLedger from '../components/HomeBuildLedger.astro'
+import HomeParityShowcase from '../components/HomeParityShowcase.astro'
+import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
-import LuDemo from '../components/LuDemo.astro'
+import { figmaCommunityFiles } from '../data/community'
 import { frameworkSetups } from '../data/docs'
 import { getPlatformGuide } from '../data/platforms'
 import { showcaseProjects } from '../data/showcase'
@@ -48,83 +39,64 @@ const heroInstallers = frameworkSetups.map(setup => ({
   value: setup.id
 }))
 
-const playgrounds = [
-  {
-    description: 'Switch frameworks. Try the interactions. Find your starting point.',
-    icon: 'panels-top-left',
-    id: 'web',
-    label: 'In your browser',
-    platform: 'Astro · React · Elements'
-  },
-  {
-    description: 'Explore native controls and themes on the device you use every day.',
-    icon: 'apple',
+interface PlaygroundLink {
+  ariaLabel?: string
+  href: string
+  icon: string
+  label: string
+  newTab: boolean
+}
+
+interface StorePlayground {
+  icon: string
+  id: 'android' | 'apple'
+  platform: string
+  store: string
+  storePhrase: string
+}
+
+// Link straight to a public store listing when one is live, and to the playground guide otherwise.
+const storePlayground = ({ icon, id, platform, store, storePhrase }: StorePlayground): PlaygroundLink => {
+  const guide = getPlatformGuide(id)
+  const availability = guide.storeAvailability
+
+  return availability?.status === 'available' && availability.href
+    ? {
+        ariaLabel: `Lumen Playground for ${platform} on ${storePhrase} (opens in a new tab)`,
+        href: availability.href,
+        icon,
+        label: store,
+        newTab: true
+      }
+    : { href: `${guide.href}/playground`, icon, label: platform, newTab: false }
+}
+
+const playgroundLinks: readonly PlaygroundLink[] = [
+  storePlayground({
+    icon: 'brand:apple',
     id: 'apple',
-    label: 'iPhone, iPad & Mac',
-    platform: 'SwiftUI'
-  },
-  {
-    description: 'Tap through Compose components and feel how they work together.',
-    icon: 'bot',
+    platform: 'iPhone, iPad and Mac',
+    store: 'App Store',
+    storePhrase: 'the App Store'
+  }),
+  storePlayground({
+    icon: 'brand:google-play',
     id: 'android',
-    label: 'Android',
-    platform: 'Compose · Phones & tablets'
-  },
+    platform: 'Android',
+    store: 'Google Play',
+    storePhrase: 'Google Play'
+  }),
   {
-    description: 'Start in the browser. Take the Expo reference app into your own project.',
+    ariaLabel: 'React Native playground preview',
+    href: `${getPlatformGuide('react-native').href}/playground#preview`,
     icon: 'smartphone',
-    id: 'react-native',
-    label: 'React Native & Expo',
-    platform: 'Browser preview · Local app'
+    label: 'React Native',
+    newTab: false
   }
-] as const
-
-const principles = [
-  {
-    description: 'One semantic token and component contract keeps web and native products recognizably aligned.',
-    icon: 'layers-3',
-    metric: '4 platforms',
-    title: 'Change platforms, not your design language.'
-  },
-  {
-    description: 'Keyboard paths, focus management, labels, and meaningful markup are part of the primitive.',
-    icon: 'shield-check',
-    metric: 'A11y first',
-    title: 'The accessible path is the default path.'
-  },
-  {
-    description: 'Astro loads component styles and requests the controllers used by the page.',
-    icon: 'zap',
-    metric: 'Per route',
-    title: 'Load the components your page uses.'
-  }
-] as const
-
-const deliverySnapshot = 'b328b53f'
-const deliverySource = `https://github.com/santi020k/lumen/tree/${deliverySnapshot}/tests/fixtures/delivery`
-const deliveryEvidence = 'https://github.com/santi020k/lumen/blob/b3c9194b/docs/import-and-icon-performance.md#november-5-2026-astro-route-delivery'
-
-const deliveryRoutes = [
-  { label: 'Static Card and Button', fixture: 'static', icon: 'layout-template', description: 'Content without a controller', javascript: '0 B', css: '7,025 B' },
-  { label: 'Dialog', fixture: 'dialog', icon: 'panels-top-left', description: 'One interactive primitive', javascript: '5,448 B', css: '8,705 B' },
-  { label: 'Code tabs with scroll cues', fixture: 'code', icon: 'code', description: 'A composed interactive example', javascript: '9,638 B', css: '8,071 B' }
-] as const
-
-const categories = [
-  'Actions',
-  'Forms',
-  'Navigation',
-  'Overlays',
-  'Data display',
-  'Feedback',
-  'Layout',
-  'Brand'
-] as const
+]
 
 interface UseCase {
   category: string
-  description: string
-  featured?: boolean
   href: string
   desktop: {
     height: number
@@ -145,16 +117,16 @@ const featuredProjects = ['Astro Doctor', 'PostLens', 'Between Contractions']
 const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   const project = showcaseProjects.find(item => item.name === name)
 
-  return project ?
-[{
-    ...project,
-    desktop: { height: 1000, src: project.image, width: 1440 },
-    featured: name === 'Astro Doctor',
-    mobile: { height: 844, src: project.mobileImage, width: 390 }
-  }] :
-[]
+  return project
+    ? [
+        {
+          ...project,
+          desktop: { height: 1000, src: project.image, width: 1440 },
+          mobile: { height: 844, src: project.mobileImage, width: 390 }
+        }
+      ]
+    : []
 })
-
 ---
 
 <BaseLayout
@@ -165,17 +137,17 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     <section class="home-hero">
       <div class="home-hero__wash" aria-hidden="true"></div>
       <Stack class="home-hero__copy" gap="none" align="center">
-        <Eyebrow class="home-hero__eyebrow">
-          <Marker variant="success">Open source</Marker>
-          <span>{componentCount} primitives</span>
-        </Eyebrow>
+        <Link class="home-hero__announce" href="/docs/whats-new">
+          <Badge variant="secondary">New</Badge>
+          <span>Lumen 6 brings a sharper default design</span>
+          <Icon name="arrow-right" />
+        </Link>
         <h1>
           The UI library<br />
           built for <em>AI.</em>
         </h1>
         <p class="home-hero__lede">
-          Accessible components for web and native apps, with skills and precise API guidance
-          for your coding agent. Designed to reduce repetitive UI code and unnecessary AI context.
+          Accessible components for web and native apps, with guidance your coding agent can follow.
         </p>
         <div class="home-hero__actions">
           <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
@@ -196,11 +168,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </Stack>
 
       <ScrollReveal animation="scale" class="home-hero__product" delay={140}>
-        <div class="home-hero__product-label" aria-hidden="true">
-          <span>Actual primitives</span>
-          <i></i>
-          <span>Live canvas</span>
-        </div>
         <HomeWorkbench />
       </ScrollReveal>
     </section>
@@ -213,21 +180,35 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           <Stat label="product platforms" value="4" variant="bare" />
           <Stat label="runtime lock-in" value="0" variant="bare" />
         </div>
-        <div class="home-proof__categories" aria-label="Component categories">
-          {categories.map(category => <Badge variant="outline">{category}</Badge>)}
-        </div>
       </div>
     </section>
+
+    <section class="home-section home-container home-platforms" aria-labelledby="platforms-title">
+      <ScrollReveal animation="slide-up">
+        <div class="home-section__head home-section__head--split">
+          <div>
+            <Eyebrow>One contract, every platform</Eyebrow>
+            <h2 id="platforms-title">One screen.<br />Web, iOS, Android, and Rust.</h2>
+          </div>
+          <div class="home-section__aside">
+            <ButtonLink href="/docs/parity" showArrow variant="inline">Compare platform coverage</ButtonLink>
+          </div>
+        </div>
+      </ScrollReveal>
+
+      <HomeParityShowcase />
+    </section>
+
+    <HomeThemes />
 
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
       <ScrollReveal animation="slide-up">
         <div class="home-section__head home-ai__copy">
-          <Eyebrow>Built for AI-assisted development</Eyebrow>
-          <h2 id="ai-title">Give your agent the pieces.<br />Keep your focus on the product.</h2>
+          <Eyebrow>For coding agents</Eyebrow>
+          <h2 id="ai-title">Give your agent<br />the pieces.</h2>
           <p>
-            Compose existing components, retrieve only the API guidance you need, and follow a
-            shared design language. The portable skill and MCP catalog guide your agent from a
-            product request to implementation and verification.
+            The Lumen skill and MCP server point your coding agent to the right components, tokens,
+            and API details.
           </p>
           <div class="home-ai__actions">
             <ButtonLink href="/docs/ai-skill" showArrow variant="primary">
@@ -237,14 +218,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
               Add live MCP context
             </ButtonLink>
           </div>
-          <p>
-            AI token usage depends on your model and task.{' '}
-            <Link href="/guides/measure-ai-ui-token-usage">See how we measure efficiency</Link>.
-          </p>
         </div>
       </ScrollReveal>
       <ScrollReveal animation="scale" delay={100}>
         <Card class="home-ai__terminal">
+          <span class="home-ai__lu" aria-hidden="true">
+            <Image src={luStill} alt="" width={160} height={176} fit="contain" radius="none" />
+          </span>
           <Code
             code={aiSkillInstallCommand}
             copy
@@ -261,9 +241,9 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
             <span><Icon decorative name="palette" size="sm" /> Apply tokens</span>
             <span><Icon decorative name="shield-check" size="sm" /> Verify behavior</span>
           </div>
-
         </Card>
       </ScrollReveal>
+      <HomeBuildLedger />
     </section>
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
@@ -272,20 +252,41 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           <Eyebrow>The Lumen playgrounds</Eyebrow>
           <h2 id="playgrounds-title">Great UI.<br /><span>In your hands.</span></h2>
           <p class="home-playgrounds__lede">
-            Get a feel for your next app. Explore real components, switch themes, and discover
-            the patterns you’ll want to build with.
+            Try real components on the device you build for.
           </p>
           <div class="home-playgrounds__launch">
-            <ButtonLink href="/docs/web/playground" showArrow>
+            <ButtonLink class="home-button-lg" href="/docs/web/playground" showArrow>
               <Icon decorative name="play" size="sm" />
               Launch web playground
             </ButtonLink>
-            <ButtonLink href="#playground-apps" variant="inline">Get the native apps</ButtonLink>
-            <FigmaCommunityLink file="playgrounds" />
           </div>
+          <ul class="home-playgrounds__apps" id="playground-apps" aria-label="Native playgrounds">
+            {playgroundLinks.map(link => (
+              <li>
+                <ButtonLink
+                  {...(link.ariaLabel === undefined ? {} : { ariaLabel: link.ariaLabel })}
+                  href={link.href}
+                  newTab={link.newTab}
+                  variant="secondary"
+                >
+                  <Icon decorative name={link.icon} size="sm" />
+                  {link.label}
+                </ButtonLink>
+              </li>
+            ))}
+          </ul>
           <p class="home-playgrounds__assurance">
             <Icon decorative name="circle-check" size="sm" />
-            Free & open source. No account required.
+            <span>
+              Free, no account needed.{' '}
+              <Link
+                aria-label="Also in Figma (opens in a new tab)"
+                href={figmaCommunityFiles.playgrounds}
+                newTab
+              >
+                Also in Figma
+              </Link>
+            </span>
           </p>
         </ScrollReveal>
         <ScrollReveal animation="scale" class="home-playgrounds__showcase" delay={100}>
@@ -316,171 +317,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </Badge>
         </ScrollReveal>
       </div>
-      <div class="home-playgrounds__chooser" id="playground-apps">
-        <h3>Choose your playground</h3>
-        <p>Try it today. Keep the source for your next build.</p>
-      </div>
-      <RevealGroup class="home-playgrounds__grid" stagger={60}>
-        {playgrounds.map(playground => {
-          const guide = getPlatformGuide(playground.id)
-          const store = guide.storeAvailability
-          const availableStore = store?.status === 'available' && store.href && store.linkLabel ? store : undefined
-          const guideHref = `${guide.href}/playground`
-          const browserPreview = playground.id === 'web' || playground.id === 'react-native'
-
-          return (
-            <Card as="article" class="home-playground" aria-labelledby={`playground-${playground.id}-title`}>
-              <div class="home-playground__heading">
-                <Icon class="home-playground__icon" decorative name={playground.icon} size="sm" />
-                <h4 id={`playground-${playground.id}-title`}>{playground.label}</h4>
-              </div>
-              <p class="home-playground__platform">{playground.platform}</p>
-              <p class="home-playground__description">{playground.description}</p>
-              <div class="home-playground__actions">
-                <ButtonLink
-                  href={availableStore?.href ?? `${guideHref}${playground.id === 'react-native' ? '#preview' : ''}`}
-                  newTab={Boolean(availableStore)}
-                  showArrow
-                  variant={playground.id === 'web' ? 'primary' : 'secondary'}
-                >
-                  {availableStore?.linkLabel ?? (browserPreview ? 'Try in browser' : 'Open playground guide')}
-                </ButtonLink>
-                <ButtonLink
-                  ariaLabel={playground.id === 'web' ? 'Browse web component examples' : `${guide.shortLabel} playground guide and source`}
-                  href={playground.id === 'web' ? '/docs/components' : `${guideHref}#reference`}
-                  variant="inline"
-                >
-                  {playground.id === 'web' ? 'Browse examples' : 'Guide & source'}
-                </ButtonLink>
-              </div>
-            </Card>
-          )
-        })}
-      </RevealGroup>
-      <p class="home-playgrounds__note">
-        Store apps follow their own release schedule. For the latest workspace examples, use the local setup in each guide.
-      </p>
-    </section>
-
-    <section class="home-section home-container home-platforms" aria-labelledby="platforms-title">
-      <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
-          <div>
-            <Eyebrow>Built for every surface</Eyebrow>
-            <h2 id="platforms-title">One design language.<br />Web and three native platforms.</h2>
-          </div>
-          <div class="home-section__aside">
-            <p>
-              Share semantic color, type, spacing, motion, and component intent—then let each
-              platform render and behave the way its users expect.
-            </p>
-            <Marker variant="success">Shared foundations. Platform-native behavior.</Marker>
-            <ButtonLink href="/docs/foundations" showArrow variant="inline">
-              Explore shared foundations
-            </ButtonLink>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <HomePlatformShowcase />
-    </section>
-
-    <section class="home-section home-container" aria-labelledby="components-title">
-      <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
-          <div>
-            <Eyebrow>Designed as a system</Eyebrow>
-            <h2 id="components-title">The pieces already know<br />how to work together.</h2>
-          </div>
-          <div class="home-section__aside">
-            <p>
-              Production-ready controls with consistent states, spacing, motion,
-              and behavior—composed into real interface patterns.
-            </p>
-            <ButtonLink href="/docs/components" showArrow variant="inline">
-              Browse all {componentCount} components
-            </ButtonLink>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <RevealGroup class="home-specimens" stagger={60}>
-        <Card class="home-specimen home-specimen--actions">
-          <div class="home-specimen__label">
-            <span>Actions</span>
-            <Badge variant="secondary">7 variants</Badge>
-          </div>
-          <div class="home-specimen__center">
-            <ButtonGroup>
-              <Button>
-                <Icon name="plus" size="sm" />
-                Create
-              </Button>
-              <Button variant="secondary">Duplicate</Button>
-              <Button aria-label="More actions" size="icon" variant="outline">
-                <Icon name="ellipsis" size="sm" />
-              </Button>
-            </ButtonGroup>
-          </div>
-          <p>Buttons, links, groups, toggles, and toolbars share one visual rhythm.</p>
-        </Card>
-
-        <Card class="home-specimen home-specimen--form">
-          <div class="home-specimen__label">
-            <span>Forms</span>
-            <Marker variant="success">Valid</Marker>
-          </div>
-          <Stack class="home-specimen__form" gap="md">
-            <Field>
-              <Label for="home-email">Work email</Label>
-              <Input id="home-email" placeholder="you@company.com" type="email" />
-            </Field>
-            <Label class="home-specimen__preference">
-              <Checkbox checked />
-              <span>Send me product updates</span>
-            </Label>
-            <Button>Join the preview</Button>
-          </Stack>
-        </Card>
-
-        <Card class="home-specimen home-specimen--feedback">
-          <div class="home-specimen__label">
-            <span>Feedback</span>
-            <Badge variant="secondary">Live states</Badge>
-          </div>
-          <div class="home-specimen__alerts">
-            <Alert variant="success">
-              <Icon name="circle-check" size="sm" />
-              <div>
-                <strong>Changes published</strong>
-                <p>Your new theme is live everywhere.</p>
-              </div>
-            </Alert>
-            <Alert variant="warning">
-              <Icon name="triangle-alert" size="sm" />
-              <div>
-                <strong>Review contrast</strong>
-                <p>Accent text needs a darker surface.</p>
-              </div>
-            </Alert>
-          </div>
-        </Card>
-
-        <Card class="home-specimen home-specimen--tokens">
-          <div class="home-specimen__label">
-            <span>Semantic tokens</span>
-            <Badge variant="secondary">Shared roles</Badge>
-          </div>
-          <div class="home-specimen__swatches" aria-label="Token colors">
-            <span style="--swatch: hsl(var(--brand));">brand</span>
-            <span style="--swatch: hsl(var(--accent));">accent</span>
-            <span style="--swatch: hsl(var(--success));">success</span>
-            <span style="--swatch: hsl(var(--warning));">warning</span>
-            <span style="--swatch: hsl(var(--danger));">danger</span>
-          </div>
-          <p>Theme the meaning once. Every primitive follows.</p>
-        </Card>
-      </RevealGroup>
     </section>
 
     <section class="home-section home-container home-use-cases" aria-labelledby="use-cases-title">
@@ -488,26 +324,17 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
         <div class="home-section__head home-section__head--split">
           <div>
             <Eyebrow>Lumen in production</Eyebrow>
-            <h2 id="use-cases-title">One system.<br />Very different products.</h2>
+            <h2 id="use-cases-title">Our own products.<br />One system.</h2>
           </div>
           <div class="home-section__aside">
-            <p>
-              One shared foundation, three unmistakable identities. Explore real Lumen products
-              across desktop and mobile—not component demos, but finished experiences.
-            </p>
+            <ButtonLink href="/community" showArrow variant="inline">See the showcase</ButtonLink>
           </div>
         </div>
       </ScrollReveal>
 
       <RevealGroup class="home-use-cases__grid" stagger={45}>
         {useCases.map(useCase => (
-          <Card
-            as="article"
-            class:list={[
-              'home-use-case',
-              { 'home-use-case--featured': useCase.featured }
-            ]}
-          >
+          <Card as="article" class="home-use-case">
             <div class="home-use-case__stage">
               <div class="home-use-case__browser">
                 <div class="home-use-case__browser-bar" aria-hidden="true">
@@ -530,10 +357,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
                   width={useCase.mobile.width}
                 />
               </div>
-              <Badge class="home-use-case__viewport-badge" variant="secondary">
-                <Icon decorative name="panels-top-left" size="sm" />
-                Desktop + mobile
-              </Badge>
             </div>
             <div class="home-use-case__body">
               <div class="home-use-case__meta">
@@ -541,161 +364,31 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
                 <span>{useCase.stack}</span>
               </div>
               <h3>{useCase.name}</h3>
-              <p>{useCase.description}</p>
               <ButtonLink
-                ariaLabel={`Open ${useCase.name} in a new tab`}
+                ariaLabel={`Visit ${useCase.name} (opens in a new tab)`}
                 href={useCase.href}
                 newTab
                 showArrow
                 variant="inline"
               >
-                Experience the project
+                Visit
               </ButtonLink>
             </div>
           </Card>
         ))}
       </RevealGroup>
     </section>
-
-    <section class="home-section home-container home-delivery" aria-labelledby="delivery-title">
-      <div class="home-section__head home-section__head--split">
-        <div>
-          <Eyebrow>Measured Astro delivery</Eyebrow>
-          <h2 id="delivery-title">See what a page loads.</h2>
-        </div>
-        <div class="home-section__aside">
-          <p>Compare static content, a dialog, and code tabs using the same built fixture app.</p>
-          <ButtonLink href={deliveryEvidence} showArrow variant="inline">Read the measurement method</ButtonLink>
-        </div>
-      </div>
-      <Card class="home-delivery__panel">
-        <div class="home-delivery__snapshot">
-          <div class="home-delivery__snapshot-label">
-            <Badge variant="outline">V5 candidate</Badge>
-            <span>Route delivery snapshot</span>
-          </div>
-          <p><time datetime="2026-11-05">November 5, 2026</time><span aria-hidden="true"> / </span>gzip bytes</p>
-        </div>
-        <Table class="home-delivery__table" layout="records">
-          <table role="table" aria-describedby="delivery-context">
-            <caption class="home-delivery__caption">Astro route asset measurements, V5 candidate snapshot, November 5, 2026, in gzip bytes</caption>
-            <thead role="rowgroup">
-              <tr role="row">
-                <th scope="col" role="columnheader">Route fixture</th>
-                <th scope="col" role="columnheader">Initial JavaScript</th>
-                <th scope="col" role="columnheader">Initial CSS</th>
-                <th scope="col" role="columnheader">First interaction</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {deliveryRoutes.map(route => (
-                <tr role="row">
-                  <th scope="row" role="rowheader">
-                    <div class="home-delivery__fixture">
-                      <span class="home-delivery__icon"><Icon name={route.icon} /></span>
-                      <div>
-                        <Link href={`${deliverySource}/${route.fixture}.astro.template`}>{route.label}</Link>
-                        <span class="home-delivery__description">{route.description}</span>
-                      </div>
-                    </div>
-                  </th>
-                  <td role="cell">
-                    <span class="ui-table__label" aria-hidden="true">Initial JavaScript</span>
-                    <span class:list={['home-delivery__value', { 'home-delivery__value--zero': route.fixture === 'static' }]}>{route.javascript}</span>
-                  </td>
-                  <td role="cell">
-                    <span class="ui-table__label" aria-hidden="true">Initial CSS</span>
-                    <span class="home-delivery__value">{route.css}</span>
-                  </td>
-                  <td role="cell" class="home-delivery__interaction">
-                    <span class="ui-table__label" aria-hidden="true">Added on first interaction</span>
-                    {route.fixture === 'static' ?
-(
-<span class="home-delivery__na">No interaction</span>
-) :
-(
-<><span class="home-delivery__value">0 B</span><span class="
-  home-delivery__description
-"
-                                               >additional assets</span></>
-)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Table>
-        <div class="home-delivery__context" id="delivery-context">
-          <div>
-            <h3>How it’s measured</h3>
-            <p>Cold Chromium loads with selective CSS and CSS inlining disabled. Assets are individually compressed with gzip level 9.</p>
-          </div>
-          <div>
-            <h3>Read it in context</h3>
-            <p>The static fixture omits the root runtime. Shared chunks and app setup affect the result. These local fixture sizes describe this candidate snapshot at revision{' '}
-              <Link href={`https://github.com/santi020k/lumen/commit/${deliverySnapshot}`}>{deliverySnapshot}</Link>.</p>
-          </div>
-        </div>
-      </Card>
-    </section>
-
-    <section class="home-section home-container home-lu" aria-labelledby="lu-title">
-      <div class="home-section__head">
-        <Eyebrow>Meet Lu</Eyebrow>
-        <h2 id="lu-title">A little light.<br />A lot of character.</h2>
-        <p>
-          Lu is Lumen’s curious companion. Take a breath, think something through,
-          or celebrate a small win. Bring the same little light into your own project.
-        </p>
-        <ButtonLink href="/docs/lu" showArrow variant="inline">Bring Lu to your project</ButtonLink>
-      </div>
-      <LuDemo />
-    </section>
-
-    <section class="home-principles">
-      <div class="home-container">
-        <ScrollReveal animation="slide-up">
-          <div class="home-section__head">
-            <Eyebrow>Quietly rigorous</Eyebrow>
-            <h2>Craft you can see.<br />Details you don’t have to chase.</h2>
-          </div>
-        </ScrollReveal>
-        <RevealGroup class="home-principles__grid" stagger={90}>
-          {principles.map((principle, index) => (
-            <article class="home-principle">
-              <span class="home-principle__number">0{index + 1}</span>
-              <Icon name={principle.icon} />
-              <Badge variant="outline">{principle.metric}</Badge>
-              <h3>{principle.title}</h3>
-              <p>{principle.description}</p>
-            </article>
-          ))}
-        </RevealGroup>
-      </div>
-    </section>
-
   </main>
 </BaseLayout>
 
 <style>
-  .home-lu {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--home-content-gap);
-  }
-
-  @media (max-width: 47.999rem) {
-    .home-lu { grid-template-columns: minmax(0, 1fr); }
-  }
-
   .home {
     --home-section-space: clamp(4rem, 7vw, 7rem);
     --home-content-gap: clamp(1.5rem, 3vw, 2.5rem);
     overflow: clip;
   }
 
-  .home-container {
+  .home :global(.home-container) {
     width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
   }
@@ -729,11 +422,31 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     text-align: center;
   }
 
-  .home-hero__eyebrow {
+  .home-hero__announce {
     display: inline-flex;
+    max-width: 100%;
     align-items: center;
-    gap: .65rem;
-    margin-bottom: 1.5rem;
+    gap: .6rem;
+    margin-bottom: 1.75rem;
+    padding: .3rem .85rem .3rem .3rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    background: hsl(var(--surface));
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+    text-decoration: none;
+    transition: border-color var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .home-hero__announce:hover {
+    border-color: hsl(var(--ink-muted));
+    color: hsl(var(--ink));
+  }
+
+  .home-hero__announce :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
 
   .home-hero h1 {
@@ -769,7 +482,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-hero__lede {
-    max-width: 42rem;
+    max-width: 36rem;
     margin: 1.8rem 0 0;
     color: hsl(var(--ink-soft));
     font-size: clamp(1rem, 1.7vw, 1.22rem);
@@ -811,24 +524,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     filter: blur(55px);
   }
 
-  .home-hero__product-label {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-    margin: 0 0 .8rem .5rem;
-    color: hsl(var(--ink-muted));
-    font-size: .66rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .home-hero__product-label i {
-    width: 2.5rem;
-    height: 1px;
-    background: hsl(var(--line));
-  }
-
   .home-proof {
     border-top: 1px solid hsl(var(--line) / .7);
     border-bottom: 1px solid hsl(var(--line) / .7);
@@ -838,31 +533,30 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-proof__inner {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 2.25rem;
+    justify-content: space-between;
+    gap: 1.25rem 2.25rem;
   }
 
   .home-proof__inner > p {
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
     font-weight: 700;
   }
 
   .home-proof__stats {
     display: flex;
-    gap: 1.5rem;
-    border-right: 1px solid hsl(var(--line));
-    border-left: 1px solid hsl(var(--line));
-    padding-inline: 2rem;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 
   .home-proof__stats :global(.ui-stat-value) {
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: 1.4rem;
+    font-size: 1.6rem;
     font-weight: 700;
   }
 
@@ -871,36 +565,29 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     font-size: .75rem;
   }
 
-  .home-proof__categories {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: .4rem;
-  }
-
-  .home-section {
+  .home :global(.home-section) {
     padding-top: var(--home-section-space);
   }
 
   @media screen {
-    .home-section {
+    .home :global(.home-section) {
       content-visibility: auto;
       contain-intrinsic-block-size: auto 60rem;
     }
   }
 
-  .home-section__head {
+  .home :global(.home-section__head) {
     display: grid;
     gap: .75rem;
   }
 
-  .home-section__head--split {
+  .home :global(.home-section__head--split) {
     grid-template-columns: minmax(0, 1.35fr) minmax(17rem, .65fr);
     align-items: end;
     gap: 3rem;
   }
 
-  .home-section__head h2 {
+  .home :global(.home-section__head h2) {
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), "Montserrat", sans-serif;
@@ -911,138 +598,19 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     line-height: 1.15;
   }
 
-  .home-section__aside {
+  .home :global(.home-section__aside) {
     display: grid;
     justify-items: start;
     gap: 1rem;
   }
 
-  .home-section__aside p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .95rem;
-    line-height: 1.7;
-  }
-
-  .home-specimens {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: var(--home-content-gap);
-  }
-
-  .home-specimen {
-    display: flex;
-    min-height: 18rem;
-    flex-direction: column;
-    gap: 1rem;
-    overflow: hidden;
-    border-color: hsl(var(--line) / .86);
-    box-shadow: none;
-    padding: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .home-specimen--actions { grid-column: span 7; }
-  .home-specimen--form { grid-column: span 5; }
-  .home-specimen--feedback { grid-column: span 7; }
-  .home-specimen--tokens { grid-column: span 5; }
-
-  .home-specimen__label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    color: hsl(var(--ink));
-    font-size: .875rem;
-    font-weight: 700;
-  }
-
-  .home-specimen__center {
-    display: grid;
-    min-height: 10rem;
-    place-items: center;
-    border-radius: var(--ui-radius);
-    background:
-      linear-gradient(hsl(var(--line) / .35) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--line) / .35) 1px, transparent 1px),
-      hsl(var(--surface-muted) / .45);
-    background-size: 24px 24px;
-  }
-
-  .home-specimen > p {
-    margin: auto 0 0;
-    color: hsl(var(--ink-muted));
-    font-size: .875rem;
-    line-height: 1.6;
-  }
-
-  .home-specimen__form {
-    margin: auto 0;
-    border: 1px solid hsl(var(--line) / .75);
-    border-radius: var(--ui-radius);
-    background: hsl(var(--surface-muted) / .45);
-    padding: 1rem;
-  }
-
-  .home-specimen__preference {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    color: hsl(var(--ink-soft));
-    font-size: .875rem;
-  }
-
-  .home-specimen__form :global(.ui-input) {
-    width: 100%;
-  }
-
-  .home-specimen__alerts {
-    display: grid;
-    gap: .75rem;
-    margin: auto 0;
-  }
-
-  .home-specimen__alerts :global(.ui-alert) {
-    display: flex;
-    align-items: flex-start;
-    gap: .75rem;
-  }
-
-  .home-specimen__alerts strong {
-    font-size: .82rem;
-  }
-
-  .home-specimen__alerts p {
-    margin: .2rem 0 0;
-    font-size: .72rem;
-  }
-
-  .home-specimen__swatches {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: .55rem;
-    margin: auto 0;
-  }
-
-  .home-specimen__swatches span {
-    display: grid;
-    gap: .5rem;
-    color: hsl(var(--ink-muted));
-    font-size: .58rem;
-    text-align: center;
-  }
-
-  .home-specimen__swatches span::before {
-    height: 5.5rem;
-    border: 1px solid hsl(var(--line) / .5);
-    border-radius: var(--ui-radius-sm);
-    background: var(--swatch);
-    content: "";
+  .home-use-cases {
+    padding-bottom: var(--home-section-space);
   }
 
   .home-use-cases__grid {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-top: var(--home-content-gap);
   }
@@ -1050,7 +618,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home-use-case {
     display: flex;
     min-width: 0;
-    grid-column: span 6;
     flex-direction: column;
     overflow: hidden;
     border-color: hsl(var(--line) / .78);
@@ -1059,28 +626,15 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: 0;
   }
 
-  .home-use-case--featured {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, .75fr);
-  }
-
   .home-use-case__stage {
     position: relative;
-    min-height: 24rem;
+    min-height: 17rem;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--line) / .72);
     background:
       radial-gradient(circle at 78% 28%, hsl(var(--brand) / .2), transparent 34%),
       linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
-    padding: clamp(1.4rem, 3vw, 2.5rem) clamp(2.1rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem)
-      clamp(1.1rem, 2.5vw, 2rem);
-  }
-
-  .home-use-case--featured .home-use-case__stage {
-    min-height: 31rem;
-    border-right: 1px solid hsl(var(--line) / .72);
-    border-bottom: 0;
+    padding: 1.5rem 3.25rem 2.25rem 1.25rem;
   }
 
   .home-use-case__stage::before {
@@ -1177,64 +731,40 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     object-position: top center;
   }
 
-  .home-use-case__viewport-badge {
-    position: absolute;
-    z-index: 3;
-    bottom: 1rem;
-    left: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    box-shadow: 0 .8rem 2rem hsl(var(--ink) / .18);
-  }
-
   .home-use-case__body {
     display: flex;
-    min-height: 16rem;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    padding: clamp(1.25rem, 2.5vw, 1.8rem);
-  }
-
-  .home-use-case--featured .home-use-case__body {
-    min-height: 0;
-    padding: clamp(1.6rem, 3.5vw, 2.8rem);
+    gap: .9rem;
+    padding: 1.25rem 1.4rem 1.4rem;
   }
 
   .home-use-case__meta {
     display: flex;
     width: 100%;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
+    gap: .5rem .75rem;
   }
 
   .home-use-case__meta > span {
-    overflow: hidden;
     color: hsl(var(--ink-muted));
     font-size: .62rem;
     font-weight: 750;
     letter-spacing: .04em;
-    text-overflow: ellipsis;
     text-transform: uppercase;
-    white-space: nowrap;
   }
 
   .home-use-case h3 {
-    margin: 1.3rem 0 0;
+    margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
     font-weight: 750;
     letter-spacing: -.02em;
     line-height: 1.15;
-  }
-
-  .home-use-case__body > p {
-    margin: .7rem 0 1.25rem;
-    color: hsl(var(--ink-soft));
-    font-size: .82rem;
-    line-height: 1.65;
   }
 
   .home-use-case__body > :global(.ui-button-link) {
@@ -1254,239 +784,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     .home-use-case:hover .home-use-case__phone {
       transform: translateY(-.45rem) rotate(1.5deg);
     }
-  }
-
-  .home-delivery :global(.home-delivery__panel) {
-    margin-top: var(--home-content-gap);
-    padding: 0;
-    overflow: hidden;
-    box-shadow: none;
-    background: hsl(var(--surface));
-  }
-
-  .home-delivery__snapshot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem 1.5rem;
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid hsl(var(--line));
-  }
-
-  .home-delivery__snapshot-label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem;
-    color: hsl(var(--ink));
-    font-size: .875rem;
-    font-weight: 650;
-  }
-
-  .home-delivery__snapshot p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .75rem;
-  }
-
-  .home-delivery__snapshot p > span { padding-inline: .5rem; }
-
-  .home-delivery :global(.home-delivery__table) {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    --ui-table-cell-padding: 1.5rem;
-  }
-
-  .home-delivery__caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .home-delivery thead {
-    background: hsl(var(--surface-muted) / .5);
-  }
-
-  .home-delivery thead th {
-    padding-block: .875rem;
-    color: hsl(var(--ink-soft));
-    font-size: .75rem;
-    font-weight: 600;
-  }
-
-  .home-delivery th:not(:first-child),
-  .home-delivery td { text-align: end; }
-
-  .home-delivery tbody tr:last-child > * { border-bottom: 0; }
-
-  .home-delivery__fixture {
-    display: flex;
-    align-items: center;
-    gap: .875rem;
-    text-align: start;
-  }
-
-  .home-delivery__fixture :global(.ui-link) {
-    color: hsl(var(--ink));
-    font-weight: 650;
-  }
-
-  .home-delivery__fixture :global(.ui-link:hover) { color: hsl(var(--brand)); }
-
-  .home-delivery__icon {
-    display: grid;
-    flex: 0 0 auto;
-    width: 2.5rem;
-    height: 2.5rem;
-    place-items: center;
-    border: 1px solid hsl(var(--line));
-    border-radius: var(--ui-radius);
-    background: hsl(var(--surface-muted) / .5);
-    color: hsl(var(--brand));
-  }
-
-  .home-delivery__description {
-    display: block;
-    margin-top: .25rem;
-    color: hsl(var(--ink-soft));
-    font-size: .75rem;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-
-  .home-delivery__value {
-    color: hsl(var(--ink));
-    font-size: 1.125rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .home-delivery__value--zero { color: hsl(var(--brand)); }
-
-  .home-delivery__na {
-    color: hsl(var(--ink-soft));
-    font-size: .8125rem;
-  }
-
-  .home-delivery__context {
-    display: grid;
-    grid-template-columns: 1fr 1.35fr;
-    gap: 1.5rem 3rem;
-    border-top: 1px solid hsl(var(--line));
-    background: hsl(var(--surface-muted) / .35);
-    padding: 1.5rem;
-  }
-
-  .home-delivery__context h3 {
-    margin: 0 0 .5rem;
-    color: hsl(var(--ink));
-    font-size: .75rem;
-    font-weight: 650;
-  }
-
-  .home-delivery__context p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .75rem;
-    line-height: 1.75;
-  }
-
-  @media (max-width: 48rem) {
-    .home-delivery__snapshot,
-    .home-delivery__context { padding: 1.25rem; }
-
-    .home-delivery tbody th {
-      grid-column: 1 / -1;
-      border: 0;
-      padding: 0;
-    }
-
-    .home-delivery td { text-align: start; }
-
-    .home-delivery .home-delivery__interaction {
-      display: flex;
-      grid-column: 1 / -1;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: .5rem;
-      border-top: 1px solid hsl(var(--line) / .6);
-      padding-top: .75rem;
-    }
-
-    .home-delivery__interaction .home-delivery__description { display: none; }
-
-    .home-delivery__interaction .home-delivery__value { font-size: .875rem; }
-
-    .home-delivery__context { grid-template-columns: 1fr; }
-  }
-
-  .home-principles {
-    margin-top: var(--home-section-space);
-    border-top: 1px solid hsl(var(--line) / .7);
-    border-bottom: 1px solid hsl(var(--line) / .7);
-    background: hsl(var(--surface-muted) / .45);
-    padding: var(--home-section-space) 0;
-  }
-
-  .home-principles__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: var(--home-content-gap);
-    border-top: 1px solid hsl(var(--line));
-    border-bottom: 1px solid hsl(var(--line));
-  }
-
-  .home-principle {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 1rem;
-    min-height: 18rem;
-    padding: 2rem;
-  }
-
-  .home-principle + .home-principle {
-    border-left: 1px solid hsl(var(--line));
-  }
-
-  .home-principle__number {
-    color: hsl(var(--ink-muted));
-    font-family: var(--santi020k-font-mono, monospace);
-    font-size: .7rem;
-  }
-
-  .home-principle > :global(.ui-icon) {
-    width: 2rem;
-    height: 2rem;
-    margin-top: .5rem;
-    color: hsl(var(--brand));
-  }
-
-  .home-principle > :global(.ui-badge) {
-    justify-self: start;
-  }
-
-  .home-principle h3 {
-    max-width: 19rem;
-    margin: auto 0 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .home-principle p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .85rem;
-    line-height: 1.65;
   }
 
   .home-ai {
@@ -1519,13 +816,31 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-ai__terminal {
+    position: relative;
     display: grid;
     min-width: 0;
     gap: 1rem;
+    margin-top: 3.5rem;
     border-color: hsl(var(--line));
     background: hsl(var(--surface));
     box-shadow: none;
     padding: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  /* Lu stands on the card's top edge, keeping the agent company. Decorative only. */
+  .home-ai__lu {
+    position: absolute;
+    top: 0;
+    right: clamp(1.25rem, 4vw, 2.5rem);
+    width: 4.5rem;
+    translate: 0 -92%;
+    pointer-events: none;
+  }
+
+  .home-ai__lu :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .home-ai__agent-flow {
@@ -1682,102 +997,17 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: .65rem .9rem;
   }
 
-  .home-playgrounds__chooser {
+  .home-playgrounds__apps {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .5rem 1rem;
-    scroll-margin-top: 7rem;
-    border-top: 1px solid hsl(var(--line));
-    padding-top: 1.5rem;
+    gap: .5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .home-playgrounds__chooser h3 {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .home-playgrounds__chooser p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .8rem;
-    line-height: 1.6;
-  }
-
-  .home-playgrounds__grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
-
-  .home-playground {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding: 1.25rem;
-  }
-
-  .home-playground__heading {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-  }
-
-  .home-playground__icon {
-    flex: 0 0 auto;
-    color: hsl(var(--brand));
-  }
-
-  .home-playground__platform {
-    margin: .6rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: .75rem;
-    line-height: 1.5;
-  }
-
-  .home-playground h4 {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: 1rem;
-    font-weight: 750;
-    letter-spacing: -.02em;
-    line-height: 1.25;
-  }
-
-  .home-playground__description {
-    margin: 1rem 0 1.5rem;
-    color: hsl(var(--ink-soft));
-    font-size: .85rem;
-    line-height: 1.7;
-  }
-
-  .home-playground__actions {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .65rem;
-    margin-top: auto;
-  }
-
-  .home-playground__actions :global(.ui-button-link) {
-    max-width: 100%;
+  .home-playgrounds__apps :global(.ui-button-link) {
     min-height: 2.75rem;
-    white-space: normal;
-  }
-
-  .home-playgrounds__note {
-    margin: 1.25rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: .8rem;
-    line-height: 1.6;
   }
 
   .home-platforms {
@@ -1800,40 +1030,36 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       justify-self: center;
     }
 
-    .home-playgrounds__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .home-proof__inner {
-      grid-template-columns: 1fr auto;
-    }
-
-    .home-proof__categories {
-      grid-column: 1 / -1;
-      justify-content: flex-start;
-    }
-
-    .home-proof__stats {
-      border-right: 0;
-    }
-
-    .home-section__head--split {
+    .home :global(.home-section__head--split) {
       grid-template-columns: 1fr;
       align-items: start;
       gap: 1.5rem;
     }
 
-    .home-section__aside {
+    .home :global(.home-section__aside) {
       max-width: 34rem;
     }
 
-    .home-use-case {
-      grid-column: span 6;
+    .home-use-cases__grid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .home-use-case--featured {
-      grid-column: 1 / -1;
-      grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .75fr);
+    .home-use-case {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+
+    .home-use-case__stage {
+      border-right: 1px solid hsl(var(--line) / .72);
+      border-bottom: 0;
+    }
+
+    .home-use-case__body {
+      justify-content: center;
+    }
+
+    .home-use-case__body > :global(.ui-button-link) {
+      margin-top: 0;
     }
 
     .home-ai {
@@ -1843,7 +1069,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     .home-ai__copy > p {
       max-width: 42rem;
     }
-
   }
 
   @media (max-width: 720px) {
@@ -1870,11 +1095,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       padding: .5rem .7rem;
     }
 
-    .home-playgrounds__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .home-container,
+    .home :global(.home-container),
     .home-hero__copy,
     .home-hero__product {
       width: min(100% - 2rem, 74rem);
@@ -1892,67 +1113,17 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       font-size: .98rem;
     }
 
-    .home-proof__inner {
-      display: grid;
-      grid-template-columns: 1fr;
+    .home-use-case {
+      display: flex;
     }
 
-    .home-proof__stats {
-      border-left: 0;
-      padding-inline: 0;
-    }
-
-    .home-proof__categories {
-      grid-column: auto;
-    }
-
-    .home-specimens,
-    .home-principles__grid,
-    .home-use-cases__grid {
-      display: grid;
-      grid-template-columns: 1fr;
-    }
-
-    .home-specimen,
-    .home-use-case,
-    .home-use-case--featured {
-      grid-column: auto;
-    }
-
-    .home-use-case--featured {
-      grid-template-columns: 1fr;
-    }
-
-    .home-use-case--featured .home-use-case__stage {
-      min-height: 24rem;
+    .home-use-case__stage {
       border-right: 0;
       border-bottom: 1px solid hsl(var(--line) / .72);
     }
 
-    .home-specimen {
-      min-height: 17rem;
-    }
-
-    .home-use-case__body {
-      min-height: 0;
-    }
-
-    .home-principle {
-      min-height: 18rem;
-      padding-inline: 1rem;
-    }
-
-    .home-principle + .home-principle {
-      border-top: 1px solid hsl(var(--line));
-      border-left: 0;
-    }
-
     .home-ai__agent-flow {
       grid-template-columns: 1fr;
-    }
-
-    .home-specimen__swatches span::before {
-      height: 4rem;
     }
   }
 
@@ -1967,13 +1138,9 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     }
 
     .home-proof__stats {
+      width: 100%;
       justify-content: space-between;
       gap: .8rem;
-    }
-
-    .home-specimen__center :global(.ui-button-group) {
-      flex-wrap: wrap;
-      justify-content: center;
     }
   }
 </style>

@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/character-count.css'
+
+import {
+  getLumenCharacterCountSnapshot,
+  type LumenCharacterCountTemplate,
+  resolveLumenAstroProps,
+  resolveLumenCharacterCountConfig
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'p'> {
+  /** Remaining counts that announce politely while typing. Defaults to `[20, 10, 0]`. */
+  announceAt?: readonly number[]
+  class?: string | null
+  className?: string
+  /** ID of the paired input or textarea. Defaults to the control of the enclosing Field. */
+  controlId?: string
+  locale?: string
+  /** Maximum user-perceived characters. Input is never truncated; validate the limit in the form. */
+  max: number
+  /** `{count}` template, or one template per plural category. */
+  overLabel?: LumenCharacterCountTemplate
+  remainingLabel?: LumenCharacterCountTemplate
+  /** Server-rendered value, so the first paint matches a prefilled control. */
+  value?: string
+}
+
+const {
+  announceAt,
+  class: classProp = '',
+  className = '',
+  controlId,
+  locale,
+  max,
+  overLabel,
+  remainingLabel,
+  value = '',
+  ...rest
+} = Astro.props
+
+const config = resolveLumenCharacterCountConfig({ announceAt, locale, max, overLabel, remainingLabel })
+const snapshot = getLumenCharacterCountSnapshot(config, value)
+
+const serializeTemplate = (template: LumenCharacterCountTemplate | undefined): string | undefined => {
+  if (template === undefined || typeof template === 'string') return template
+
+  return JSON.stringify(template)
+}
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-character-count'], classProp, className)
+---
+
+<p
+  class:list={classList}
+  data-slot="character-count"
+  data-state={snapshot.state}
+  data-ui-character-count
+  data-ui-character-count-control={controlId}
+  data-ui-character-count-max={config.max}
+  data-ui-character-count-locale={config.locale}
+  data-ui-character-count-announce-at={config.announceAt.join(' ')}
+  data-ui-character-count-remaining-label={serializeTemplate(remainingLabel)}
+  data-ui-character-count-over-label={serializeTemplate(overLabel)}
+  {...passthrough}
+>
+  <span class="ui-character-count__value" data-slot="character-count-value">{snapshot.text}</span>
+  <span class="ui-sr-only" data-slot="character-count-announcer" aria-live="polite" aria-atomic="true"></span>
+</p>

@@ -1,0 +1,198 @@
+---
+import { Badge, Button, Card, Code, CodeTabs, Link, Stack, Typography } from '@santi020k/lumen-astro'
+
+import fontCatalog from '../../../../../fonts/lumen.fonts.json'
+import DocsActionLink from '../../components/DocsActionLink.astro'
+import DocsGuideContent from '../../components/DocsGuideContent.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import { customFontExamples, fontPreloadExample, fontScopeExample, fontSetupExamples } from '../../data/snippets/fonts'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+const themeUse = {
+  inter: 'Lumen default · Glass · Voltage · Studio · santi020k',
+  manrope: 'Luminous',
+  'bricolage-grotesque': 'Signal',
+  montserrat: 'Lumen Classic',
+  geist: 'Aura'
+} satisfies Record<keyof typeof fontCatalog.fonts, string>
+
+const fontIds = ['inter', 'manrope', 'bricolage-grotesque', 'montserrat', 'geist'] as const
+const families = fontIds.map(id => ({ id, ...fontCatalog.fonts[id], themes: themeUse[id] }))
+const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
+---
+
+<DocsLayout
+  breadcrumbs={[{ href: '/docs/foundations', label: 'Foundations' }]}
+  description="Use Lumen's self-hosted Inter, compare five variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts."
+  title="Fonts & Typography: Self-Hosted Variable Fonts - Lumen UI"
+>
+  <DocsGuideContent>
+    <DocsPageHero
+      compact
+      description="Start with bundled Inter. Choose another family when it suits your product, and carry that choice through every Lumen component with one token."
+      eyebrow="Fonts and typography"
+      stats={[{ label: 'Variable families', value: families.length }, { label: 'Web subsets', value: Object.keys(fontCatalog.subsets).length }, { label: 'Delivery', value: 'Local' }]}
+      title="A voice for your interface."
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#font-setup">Use the default</DocsActionLink>
+        <DocsActionLink href="#font-families" variant="outline">Compare families</DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <section aria-labelledby="font-setup">
+      <h2 id="font-setup">Ready with your components</h2>
+      <p>The web foundation registers and self-hosts Inter. Astro components import the foundation automatically; React and Web Components import it once at the application boundary. The full adapter stylesheet includes it too. No font service, account, or separate font package is required for the default.</p>
+      <p>Lumen components read <code>--ui-font</code>. Set your document's font family to that token so ordinary page text follows the same choice. Keep the framework's usual component styles and runtime setup.</p>
+      <CodeTabs ariaLabel="Default font setup by framework" items={fontSetupExamples} />
+      <p>See the <Link href="/docs/frameworks/astro">Astro</Link>, <Link href="/docs/frameworks/react">React</Link>, or <Link href="/docs/frameworks/elements">Web Components</Link> setup guide for the complete application wiring.</p>
+    </section>
+
+    <section aria-labelledby="font-families">
+      <h2 id="font-families">Five families, rendered here</h2>
+      <p>These are live text and components using the bundled faces. Each family supports a continuous weight range, with {subsetNames} WOFF2 files on the web. The theme names below describe existing defaults; choosing a font alone does not change colors or spacing.</p>
+      <div class="font-specimens" data-docs-toc-ignore>
+        {families.map(font => (
+          <Card class="font-specimen" style={`--ui-font: "Lumen ${font.family}", system-ui, sans-serif;`}>
+            <div class="font-specimen__heading">
+              <h3>{font.family}</h3>
+              <Badge variant="outline">{font.weights.join('–')}</Badge>
+            </div>
+            <p class="font-specimen__themes">{font.themes}</p>
+            <Typography class="font-specimen__type">
+              <p class="font-specimen__display">Make room<br />for good ideas.</p>
+              <p class="font-specimen__body">Clear words make every next step easier. Bogotá, café, mañana: a familiar voice across your product.</p>
+              <p class="font-specimen__numbers" aria-label="Number and punctuation sample">0123456789 · $128.50 · 24/7</p>
+            </Typography>
+            <Stack direction="horizontal" wrap gap="group" class="font-specimen__weights" aria-label={`${font.family} weight samples`}>
+              <span style="font-weight: 400;">Regular 400</span>
+              <span style="font-weight: 650;">Semibold 650</span>
+              <span style="font-weight: 800;">Bold 800</span>
+            </Stack>
+            <Button variant="secondary" class="font-specimen__button" type="button" disabled>Button specimen</Button>
+            <Code code={`@import '@santi020k/lumen/fonts/${font.id}.css';\n\n:root {\n  --ui-font: "Lumen ${font.family}", system-ui, sans-serif;\n}`} language="css" variant="block" copy codeLabel={`${font.family} font setup`} />
+            <p class="font-specimen__license"><Link href={font.source}>{font.family} source</Link> · {font.license}</p>
+          </Card>
+        ))}
+      </div>
+      <p>The <code>Lumen …</code> family names isolate these faces from fonts your application already loads. Paper keeps its system font stack, and the santi020k appearances retain their own font choices.</p>
+    </section>
+
+    <section aria-labelledby="font-customization">
+      <h2 id="font-customization">One token, your choice</h2>
+      <p>Import a family stylesheet from <code>@santi020k/lumen/fonts/</code> or <code>@santi020k/lumen-core/fonts/</code> when you want that font independently of its theme. These optional imports register faces only. Set <code>--ui-font</code> in your application CSS to select one; importing a font never changes the active theme.</p>
+      <CodeTabs ariaLabel="Choose interface and code fonts" items={customFontExamples} />
+      <p>A theme stylesheet already registers the font it uses. Keep that existing import when choosing Luminous, Voltage, Studio, Aura, Signal, or Classic; a separate family import is unnecessary. To customize only part of a page, put the token on that container.</p>
+      <Code code={fontScopeExample} language="css" variant="block" copy codeLabel="Scope typography to a product region" />
+      <p><Link href="/docs/components/typography">Typography</Link> adds heading and paragraph rhythm to semantic HTML. <Link href="/docs/components/prose">Prose</Link> adds a readable measure for articles and rendered content. Keep heading levels meaningful, use relative sizes, and preserve browser zoom. Code surfaces use <code>--ui-font-mono</code> independently; it defaults to a system monospace stack.</p>
+    </section>
+
+    <section aria-labelledby="font-loading">
+      <h2 id="font-loading">Load only what you use</h2>
+      <p>Every bundled web face uses <code>font-display: swap</code>. Text remains visible in a fallback while the font loads, and the browser requests a subset when rendered text needs its characters. This comparison page uses all five families; a normal page does not download every registered face.</p>
+      <p>Preload only a face used in the first screen when you have measured a benefit. Astro and Vite can resolve the exported asset URL below. Use the same URL as the stylesheet, keep <code>crossorigin</code>, and remove this preload if your page uses another font.</p>
+      <Code code={fontPreloadExample} language="astro" variant="block" copy codeLabel="Optional Astro font preload" />
+      <p>The adapter foundation styles resolve fonts from <code>@santi020k/lumen-core</code>. Add it as a direct dependency when importing its assets. If you use the umbrella <code>@santi020k/lumen/styles.css</code> or its font-only stylesheets, preload from <code>@santi020k/lumen/fonts/</code> instead. Match the package that owns your font declaration to avoid fetching duplicate URLs.</p>
+      <p>The shipped web faces are upright. Italic styling can be synthesized by the browser; supply a real italic face when editorial fidelity matters. For characters outside the declared subsets, keep an appropriate system or application fallback. The licenses and copyright notices ship in <code>FONT_NOTICES.md</code> with the packages.</p>
+    </section>
+
+    <section aria-labelledby="font-native">
+      <h2 id="font-native">The same catalog, native setup</h2>
+      <div class="docs-resource-grid">
+        <Card>
+          <h3>SwiftUI and Compose</h3>
+          <p>SwiftUI registers its bundled fonts on first use and preserves Dynamic Type. Compose applies bundled variable fonts when theme typography is inherited on Android 8.0 or later; explicit typography keeps its own families. Both retain platform fallbacks.</p>
+          <p><Link href="/docs/apple/theming">Apple typography</Link> · <Link href="/docs/android/theming">Android typography</Link></p>
+        </Card>
+        <Card>
+          <h3>React Native</h3>
+          <p>Register bundled assets from <code>@santi020k/lumen-react-native/fonts</code> with your app's font loader before rendering themed text on iOS. Handle both the loaded and error states. Android keeps system fonts unless you register suitable static weights and configure the documented family override.</p>
+          <p><Link href="/docs/react-native/theming">React Native font registration</Link></p>
+        </Card>
+      </div>
+    </section>
+
+    <section aria-labelledby="font-recovery">
+      <h2 id="font-recovery">If a font does not appear</h2>
+      <ul class="font-recovery">
+        <li>Inspect the rendered font and the computed <code>--ui-font</code>. A nested theme can deliberately select another family.</li>
+        <li>Confirm the foundation or selected family stylesheet is loaded. Use the exact <code>Lumen …</code> alias for bundled web faces.</li>
+        <li>Check font requests for a missing file, an incorrect deployment base, or a content security policy that blocks your font host. Package imports let your bundler rewrite asset URLs.</li>
+        <li>Keep fallback text visible after a loading error. In React Native, show a retry or continue with system typography instead of waiting on a font forever.</li>
+      </ul>
+    </section>
+  </DocsGuideContent>
+</DocsLayout>
+
+<style>
+  .font-specimens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    gap: 1rem;
+  }
+
+  .font-specimen {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .font-specimen__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .font-specimen__heading h3 {
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+
+  .font-specimen__themes,
+  .font-specimen__license {
+    font-size: 0.8125rem;
+  }
+
+  .font-specimen__type :global(.font-specimen__display) {
+    color: hsl(var(--ink));
+    font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+
+  .font-specimen__type :global(.font-specimen__body) {
+    max-width: 42ch;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .font-specimen__type :global(.font-specimen__numbers) {
+    color: hsl(var(--ink));
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-specimen__weights {
+    font-size: 0.8125rem;
+  }
+
+  .font-specimen__button {
+    align-self: start;
+  }
+
+  .font-specimen :global(.ui-code) {
+    margin-block-start: auto;
+  }
+
+  .font-recovery {
+    display: grid;
+    gap: 0.75rem;
+    padding-inline-start: 1.25rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.65;
+  }
+</style>

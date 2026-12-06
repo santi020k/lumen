@@ -4,34 +4,33 @@ import {
   renderLumenIconSvg,
   resolveLumenIconName
 } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  lumenBrandIconNames,
-  lumenBrandIcons,
-  registerLumenBrandIcons
-} from './index.js'
+import { lumenBrandIconNames, lumenBrandIcons, registerLumenBrandIcons } from './index.js'
 
 describe('Lumen brand icons', () => {
-  test('ships the complete free brand catalog and the X convenience alias', () => {
+  it('ships the complete free brand catalog without the retired X alias', () => {
     expect(lumenBrandIconNames.length).toBeGreaterThan(570)
-    expect(lumenBrandIconNames).toEqual(expect.arrayContaining([
-      'apple',
-      'discord',
-      'figma',
-      'github',
-      'linkedin',
-      'medium',
-      'whatsapp',
-      'x',
-      'x-twitter',
-      'youtube'
-    ]))
+    expect(lumenBrandIconNames).toEqual(
+      expect.arrayContaining([
+        'apple',
+        'discord',
+        'figma',
+        'github',
+        'linkedin',
+        'medium',
+        'whatsapp',
+        'x-twitter',
+        'youtube'
+      ])
+    )
     expect(lumenBrandIcons.github?.style).toBe('fill')
-    expect(lumenBrandIcons.x?.node).toEqual(lumenBrandIcons['x-twitter']?.node)
+    // Lumen 6 removed the brand:x alias; brand:x-twitter is the only X mark.
+    expect(Object.hasOwn(lumenBrandIcons, 'x')).toBe(false)
+    expect(lumenBrandIcons['x-twitter']?.style).toBe('fill')
   })
 
-  test('registers namespaced icons with the shared renderer', () => {
+  it('registers namespaced icons with the shared renderer', () => {
     expect(resolveLumenIconName('brand:github')).toBeUndefined()
 
     const registeredIcons = registerLumenBrandIcons()
@@ -43,15 +42,17 @@ describe('Lumen brand icons', () => {
     expect(getLumenIcon('brand:whatsapp')).toBe(lumenBrandIcons.whatsapp)
     expect(getLumenIcon('brand:youtube')).toBe(lumenBrandIcons.youtube)
 
-    const svg = renderLumenIconSvg('brand:x')
+    expect(lumenBrandIconNames).not.toContain('x')
 
-    expect(svg).toContain('class="ui-icon__svg brand-x"')
+    const svg = renderLumenIconSvg('brand:x-twitter')
+
+    expect(svg).toContain('class="ui-icon__svg brand-x-twitter"')
     expect(svg).toContain('fill="currentColor"')
     expect(svg).toContain('stroke="none"')
     expect(svg).toContain('viewBox="0 0 448 512"')
   })
 
-  test('is safe to register repeatedly', () => {
+  it('is safe to register repeatedly', () => {
     registerLumenBrandIcons()
     registerLumenBrandIcons()
 

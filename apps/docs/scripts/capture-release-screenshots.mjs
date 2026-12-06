@@ -40,9 +40,8 @@ try {
 
       const url = new URL(route, base).href
 
-      const response = page.url() === url ?
-        await page.reload({ waitUntil: 'load' }) :
-        await page.goto(url, { waitUntil: 'load' })
+      const response =
+        page.url() === url ? await page.reload({ waitUntil: 'load' }) : await page.goto(url, { waitUntil: 'load' })
 
       assert.equal(response?.status(), 200, route)
 
@@ -58,9 +57,9 @@ try {
 
       const filename = `${name}-${mode}.webp`
 
-      const png = selector ?
-        await target.screenshot({ animations: 'disabled' }) :
-        await page.screenshot({ animations: 'disabled' })
+      const png = selector
+        ? await target.screenshot({ animations: 'disabled' })
+        : await page.screenshot({ animations: 'disabled' })
 
       const result = await sharp(png).webp({ quality: 92 }).toFile(path.join(output, filename))
 
@@ -79,11 +78,24 @@ try {
       })
     }
 
-    await capture('web-workspace', '/', '.home-workbench', 'Lumen web workspace with navigation, metrics, activity chart, and task form.')
+    await capture(
+      'web-workspace',
+      '/',
+      '.home-workbench',
+      'Lumen web workspace with navigation, metrics, activity chart, and task form.'
+    )
 
-    await capture('web-mobile', '/', '.home-workbench', 'Lumen workspace arranged for a narrow mobile browser.', { width: 390, height: 844 })
+    await capture('web-mobile', '/', '.home-workbench', 'Lumen workspace arranged for a narrow mobile browser.', {
+      width: 390,
+      height: 844
+    })
 
-    await capture('web-frameworks', '/docs/web/playground', '.web-framework-playground__workbench', 'Live Astro playground with release readiness and behavior tabs.')
+    await capture(
+      'web-frameworks',
+      '/docs/web/playground',
+      '.web-framework-playground__workbench',
+      'Live Astro playground with release readiness and behavior tabs.'
+    )
 
     // Exercise the actual adapter switch before recording the React surface.
     await page.getByRole('button', { name: 'React', exact: true }).click()
@@ -98,10 +110,19 @@ try {
 
     const reactPng = await page.locator('.web-framework-playground__workbench').screenshot({ animations: 'disabled' })
 
-    const reactImage = await sharp(reactPng).webp({ quality: 92 })
+    const reactImage = await sharp(reactPng)
+      .webp({ quality: 92 })
       .toFile(path.join(output, `web-react-interaction-${mode}.webp`))
 
-    captures.push({ ...captures.at(-1), file: `screenshots/web-react-interaction-${mode}.webp`, width: reactImage.width, height: reactImage.height, capturedAt: new Date().toISOString(), renderer: 'React / Chromium', alt: 'React playground after advancing the interactive release example to 76 percent.' })
+    captures.push({
+      ...captures.at(-1),
+      file: `screenshots/web-react-interaction-${mode}.webp`,
+      width: reactImage.width,
+      height: reactImage.height,
+      capturedAt: new Date().toISOString(),
+      renderer: 'React / Chromium',
+      alt: 'React playground after advancing the interactive release example to 76 percent.'
+    })
 
     await page.getByRole('button', { name: 'Elements', exact: true }).click()
 
@@ -109,20 +130,47 @@ try {
 
     await page.locator('[data-elements-status]').filter({ hasText: '80% verified' }).waitFor()
 
-    const elementsPng = await page.locator('.web-framework-playground__workbench').screenshot({ animations: 'disabled' })
+    const elementsPng = await page
+      .locator('.web-framework-playground__workbench')
+      .screenshot({ animations: 'disabled' })
 
-    const elementsImage = await sharp(elementsPng).webp({ quality: 92 })
+    const elementsImage = await sharp(elementsPng)
+      .webp({ quality: 92 })
       .toFile(path.join(output, `web-elements-interaction-${mode}.webp`))
 
-    captures.push({ ...captures.at(-1), file: `screenshots/web-elements-interaction-${mode}.webp`, width: elementsImage.width, height: elementsImage.height, capturedAt: new Date().toISOString(), renderer: 'Web Components / Chromium', alt: 'Web Components playground after advancing the release example to 80 percent.' })
+    captures.push({
+      ...captures.at(-1),
+      file: `screenshots/web-elements-interaction-${mode}.webp`,
+      width: elementsImage.width,
+      height: elementsImage.height,
+      capturedAt: new Date().toISOString(),
+      renderer: 'Web Components / Chromium',
+      alt: 'Web Components playground after advancing the release example to 80 percent.'
+    })
 
-    await capture('theme-studio', '/docs/theme-playground', '#theme-workbench', 'Theme studio with color inputs, a live component preview, and token export controls.')
+    await capture(
+      'theme-studio',
+      '/docs/theme-playground',
+      '#theme-workbench',
+      'Theme studio with color inputs, a live component preview, and token export controls.'
+    )
 
     for (const [name, query, alt] of [
-      ['react-native-profile', 'destination=examples&pattern=profile', 'React Native contributor profile example rendered in an Expo browser preview.'],
-      ['react-native-settings', 'destination=settings&theme=paper', 'React Native settings with the Paper theme rendered in an Expo browser preview.']
+      [
+        'react-native-profile',
+        'destination=examples&pattern=profile',
+        'React Native contributor profile example rendered in an Expo browser preview.'
+      ],
+      [
+        'react-native-settings',
+        'destination=settings&theme=paper',
+        'React Native settings with the Paper theme rendered in an Expo browser preview.'
+      ]
     ]) {
-      await capture(name, `/native-previews/react-native-live/index.html?${query}&scheme=${mode}`, null, alt, { width: 390, height: 844 })
+      await capture(name, `/native-previews/react-native-live/index.html?${query}&scheme=${mode}`, null, alt, {
+        width: 390,
+        height: 844
+      })
     }
 
     assert.deepEqual(errors, [], `Browser exceptions in ${mode} captures`)
@@ -130,9 +178,12 @@ try {
     await context.close()
   }
 
-  await writeFile(path.join(output, '../web-captures.json'), `${JSON.stringify({ sourceRevision: revision, captures }, null, 2)}\n`)
+  await writeFile(
+    path.join(output, '../web-captures.json'),
+    `${JSON.stringify({ sourceRevision: revision, captures }, null, 2)}\n`
+  )
 
-  console.log(`Captured ${captures.length} release screenshots from ${revision}.`)
+  process.stdout.write(`Captured ${captures.length} release screenshots from ${revision}.\n`)
 } finally {
   await browser.close()
 }

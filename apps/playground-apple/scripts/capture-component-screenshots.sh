@@ -8,6 +8,14 @@ playground_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 output_dir="${1:-${playground_dir}/Screenshots}"
 derived_data="${playground_dir}/.build/screenshots"
 bundle_id="com.santi020k.lumen.playground.apple"
+appearance="${LUMEN_CAPTURE_APPEARANCE:-light}"
+theme="${LUMEN_CAPTURE_THEME:-lumen}"
+appearance_arguments=(--theme "$theme")
+case "$appearance" in
+  light) ;;
+  dark) appearance_arguments+=(--dark) ;;
+  *) echo "LUMEN_CAPTURE_APPEARANCE must be light or dark." >&2; exit 1 ;;
+esac
 
 components=()
 while IFS= read -r component; do
@@ -30,9 +38,21 @@ if [[ "${CI:-}" != "true" && "${CI:-}" != "TRUE" && -z "${CI_XCODE_CLOUD:-}" ]];
   open -a Simulator
 fi
 xcrun simctl bootstatus "${device_id}" -b
-xcrun simctl ui "${device_id}" appearance light
+original_appearance="$(xcrun simctl ui "${device_id}" appearance)"
+trap 'xcrun simctl ui "${device_id}" appearance "$original_appearance"' EXIT
+xcrun simctl ui "${device_id}" appearance "$appearance"
 
-if [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
+if [[ -n "${LUMEN_CAPTURE_APP:-}" && -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
+  echo "Choose LUMEN_CAPTURE_APP or LUMEN_CAPTURE_PRODUCTS, not both." >&2
+  exit 1
+fi
+if [[ -n "${LUMEN_CAPTURE_APP:-}" ]]; then
+  app_path="$LUMEN_CAPTURE_APP"
+  if [[ ! -d "$app_path" ]]; then
+    echo "LUMEN_CAPTURE_APP must point to an existing simulator app bundle." >&2
+    exit 1
+  fi
+elif [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
   node "${playground_dir}/../../.github/scripts/apple-capture-products.mjs" verify "$LUMEN_CAPTURE_PRODUCTS"
   app_path="$LUMEN_CAPTURE_PRODUCTS/Debug-iphonesimulator/LumenApplePlayground.app"
 else
@@ -47,33 +67,49 @@ else
   app_path="${derived_data}/Build/Products/Debug-iphonesimulator/LumenApplePlayground.app"
 fi
 xcrun simctl install "${device_id}" "${app_path}"
+data_container="$(xcrun simctl get_app_container "${device_id}" "${bundle_id}" data)"
+ready_file="${data_container}/tmp/lumen-component-capture-ready"
 
 for component in "${components[@]}"; do
   slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
   xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
-  xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}"
+  rm -f "$ready_file"
+  xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}" "${appearance_arguments[@]}" --capture-ready
+  ready=false
+  for (( attempt=0; attempt<60; attempt++ )); do
+    if [[ -s "$ready_file" ]]; then ready=true; break; fi
+    sleep 1
+  done
+  if [[ "$ready" != true ]]; then
+    echo "The component view did not become ready for capture: ${component}" >&2
+    exit 1
+  fi
   # Allow SwiftUI layout and the generated icon asset catalog to settle before capture.
   sleep "${LUMEN_CAPTURE_SETTLE_SECONDS:-6}"
   xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
 done
 
 for interaction in "Tour" "Kanban board" "Kanban column"; do
+  # XCTest variants reproduce the same interactive viewport in each appearance.
+  # Named themes retain their explicitly requested launch state.
+  if [[ "$theme" != lumen ]]; then continue; fi
   if [[ " ${components[*]} " != *" ${interaction} "* ]]; then continue; fi
   # These documentation baselines include the native XCTest scroll/interaction state.
   # Reproduce it instead of comparing the default launch viewport.
   if [[ "$interaction" == "Tour" ]]; then
-    test_method="testTourCaptureMatchesDocumentation"
-    attachment_prefix="tour-light-ready_"
+    test_component="Tour"
     interaction_slug="tour"
   elif [[ "$interaction" == "Kanban board" ]]; then
-    test_method="testKanbanBoardCaptureMatchesDocumentation"
-    attachment_prefix="kanban-board-light-ready_"
+    test_component="KanbanBoard"
     interaction_slug="kanban-board"
   else
-    test_method="testKanbanColumnCaptureMatchesDocumentation"
-    attachment_prefix="kanban-column-light-ready_"
+    test_component="KanbanColumn"
     interaction_slug="kanban-column"
   fi
+  appearance_infix=""
+  if [[ "$appearance" == dark ]]; then appearance_infix="Dark"; fi
+  test_method="test${test_component}${appearance_infix}CaptureMatchesDocumentation"
+  attachment_prefix="${interaction_slug}-${appearance}-ready_"
   interaction_dir="$(mktemp -d "${derived_data}/${interaction_slug}-capture.XXXXXX")"
   if [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
     test_run=("$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun)

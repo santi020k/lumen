@@ -14,7 +14,7 @@ export const resolveLumenNavigationAction = (
   itemValue: string,
   selectedValue: string,
   hasReselectHandler: boolean
-): LumenNavigationAction => itemValue === selectedValue && hasReselectHandler ? 'reselect' : 'select'
+): LumenNavigationAction => (itemValue === selectedValue && hasReselectHandler ? 'reselect' : 'select')
 
 export const resolveLumenNavigationBadge = (
   badge: LumenNavigationBadge | undefined
@@ -42,10 +42,24 @@ export const resolveLumenNavigationBadge = (
 }
 
 export interface LumenNavigationItemState {
-  color: string
+  iconColor: string
+  /** The pill behind the selected destination's icon, or its label when it has no icon. */
+  indicatorColor: string
+  labelColor: string
   opacity: number
   selected: boolean
 }
+
+/**
+ * Destination geometry: a 32pt full-radius pill 64pt wide around the 24pt icon, and a 12pt medium
+ * label on a 16pt line, so a destination fits the 64pt bar.
+ */
+export const lumenNavigationMetrics = {
+  indicatorHeight: 32,
+  indicatorPaddingHorizontal: 20,
+  labelIndicatorPaddingHorizontal: 12,
+  labelLineHeight: 16
+} as const
 
 export interface LumenNavigationVisibilityState {
   accumulatedDelta: number
@@ -53,9 +67,7 @@ export interface LumenNavigationVisibilityState {
   visible: boolean
 }
 
-export const createLumenNavigationVisibilityState = (
-  visible = true
-): LumenNavigationVisibilityState => ({
+export const createLumenNavigationVisibilityState = (visible = true): LumenNavigationVisibilityState => ({
   accumulatedDelta: 0,
   offset: 0,
   visible
@@ -67,10 +79,7 @@ const resolveScrollThreshold = (threshold: number): number => {
   return threshold
 }
 
-const accumulateScrollDelta = (
-  accumulatedDelta: number,
-  delta: number
-): number => {
+const accumulateScrollDelta = (accumulatedDelta: number, delta: number): number => {
   const continuingDirection = Math.sign(accumulatedDelta) === Math.sign(delta)
 
   return (continuingDirection ? accumulatedDelta : 0) + delta
@@ -109,6 +118,10 @@ export const resolveLumenNavigationVisibility = (
   return { accumulatedDelta, offset: safeOffset, visible: state.visible }
 }
 
+/**
+ * A selected destination sits on a brand-soft pill with a brand icon and an ink label; other
+ * destinations stay muted. Disabled and pressed destinations fade.
+ */
 export const resolveLumenNavigationItemState = (
   colors: LumenTheme['colors'],
   itemValue: string,
@@ -123,7 +136,9 @@ export const resolveLumenNavigationItemState = (
   else if (pressed) opacity = 0.72
 
   return {
-    color: selected ? colors.brand : colors.inkMuted,
+    iconColor: selected ? colors.brand : colors.inkMuted,
+    indicatorColor: selected ? colors.brandSoft : 'transparent',
+    labelColor: selected ? colors.ink : colors.inkMuted,
     opacity,
     selected
   }
@@ -135,10 +150,7 @@ export interface LumenRefreshColors {
   title: string
 }
 
-const resolveIndicatorColor = (
-  colors: LumenTheme['colors'],
-  tone: LumenRefreshIndicatorTone
-): string => {
+const resolveIndicatorColor = (colors: LumenTheme['colors'], tone: LumenRefreshIndicatorTone): string => {
   if (tone === 'accent') return colors.accent
 
   if (tone === 'neutral') return colors.inkSoft

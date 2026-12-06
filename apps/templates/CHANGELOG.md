@@ -1,5 +1,13 @@
 # @santi020k/lumen-template-showcase
 
+## Unreleased
+
+- Use the canonical v6 foundations with eleven named theme families, including Aura, and persistent
+  light/dark selection. Keep the preview toolbar and embedded theme buttons in sync, and preserve
+  legacy mode-only preferences.
+- Resolve the shared core source in the development preview so template rendering follows current
+  workspace exports.
+
 ## 0.0.1
 
 ### Patch Changes

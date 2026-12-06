@@ -15,10 +15,19 @@ const handler = vi.fn(() => false)
 const cancelEvent = (event: SyntheticEvent): void => {
   event.preventDefault()
 }
-const Editor = ({ external = false, cancel = false }: { external?: boolean, cancel?: boolean }) => {
+const Editor = ({ external = false, cancel = false }: { external?: boolean; cancel?: boolean }) => {
   const editor = useRichTextEditor({ ...(external ? { commandHandler: handler } : {}), onCommand: completion })
 
-  return createElement('section', { ...editor.rootProps }, createElement('button', { ...editor.getCommandProps('bold', cancel ? { onClick: cancelEvent } : {}) }, 'Bold'), createElement('div', { ...editor.getEditableProps(cancel ? { onKeyDown: cancelEvent } : {}) }, 'Draft'))
+  return createElement(
+    'section',
+    { ...editor.rootProps },
+    createElement(
+      'button',
+      { ...editor.getCommandProps('bold', cancel ? { onClick: cancelEvent } : {}), type: 'button' },
+      'Bold'
+    ),
+    createElement('div', { ...editor.getEditableProps(cancel ? { onKeyDown: cancelEvent } : {}) }, 'Draft')
+  )
 }
 
 beforeEach(() => {

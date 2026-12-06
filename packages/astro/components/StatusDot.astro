@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/status-dot.css'
+
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  class?: string | null
+  className?: string
+  /** Accessible name. Omit when nearby text already states the status. */
+  label?: string
+  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */
+  pulse?: boolean
+  /** Semantic color. `current` follows the surrounding text or Badge variant. */
+  tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
+}
+
+const { class: classProp = '', className = '', label, pulse = false, tone = 'current', ...rest } = Astro.props
+
+const resolvedLabel = resolveLumenOptionalText(label)
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-status-dot', tone !== 'current' && `ui-status-dot--${tone}`, pulse && 'ui-status-dot--pulse'],
+  classProp,
+  className
+)
+---
+
+<span
+  data-tone={tone}
+  class:list={classList}
+  role={resolvedLabel ? 'img' : undefined}
+  aria-label={resolvedLabel}
+  aria-hidden={resolvedLabel ? undefined : 'true'}
+  {...passthrough}
+></span>

@@ -26,7 +26,7 @@ Start with the [web theme authoring guide](docs/community-web-themes.md). A comm
 ## Local Setup
 
 For the full workspace, use Node.js 22.23.4+, 24.15.0+, or 26+ and the pnpm version pinned in
-`package.json` (currently 12.18.0). The installed Astro toolchain requires at least Node.js 22.23.4
+`package.json` (currently 12.25.1). The installed Astro toolchain requires at least Node.js 22.23.4
 for the docs app. This contributor requirement does not change the supported runtimes of published packages.
 
 ```bash
@@ -36,7 +36,9 @@ pnpm run dev
 ```
 
 Install [Quality CLI 2.0.0](https://github.com/santi020k/quality/releases/tag/v2.0.0) before running the hook installer.
-The docs app is the fastest way to inspect components while working.
+The docs app is the fastest way to inspect components while working. Use the
+[repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
+file before changing it.
 
 ## Change Workflow
 
@@ -52,7 +54,53 @@ Changesets skips private workspace packages. Do not mix a private package such a
 Run `pnpm exec changeset status` to confirm the pending release plan. The release-scope tests also
 check that the repository's pending changesets can be resolved.
 
+## Recipe or component
+
+A composition of existing public components starts as a recipe: a documented example, a
+[consumer UI recipe](docs/consumer-ui-recipes.md), or a `lumen add` starter. Consumers own the copy
+and can bend it to their product. Promote a composition to a component only when all four hold:
+
+1. **Repeated need.** At least three consumer projects build their own version. Record the count
+   and its source, such as a consumer survey, in the
+   [open backlog](docs/feature-roadmap.md#open-backlog) item.
+2. **Behavior across parts.** It coordinates something between its parts that every consumer would
+   otherwise wire by hand: shared state, focus handoff, a keyboard model, ARIA relationships, or a
+   change of form at a breakpoint. A composition that only arranges and styles its parts stays a
+   recipe.
+3. **A small API.** A few props plus slots or children describe it. If it needs configuration
+   objects, several render callbacks, or options that differ in every project, keep it a recipe.
+4. **One contract for every web adapter.** Astro, React and Elements can deliver it from a contract
+   in `packages/core`, and Dioxus can port it (`pnpm run check:dioxus-coverage` requires a port for
+   each registry component). Native adapters map it to their platform conventions, or the backlog
+   records the gap.
+
+When a composition qualifies:
+
+- Add a mode to the component that already owns the surface, plus small companion parts, instead of
+  wrapping several components in a new one. Keep every part public and usable on its own.
+- Put shared behavior in a core controller and let each adapter own its lifecycle.
+- Prefer platform features such as popover, dialog and details, so the component keeps its basic
+  behavior without JavaScript.
+- Migrate the recipes and starters that motivated it in the same release, so they don't drift from
+  the component, and remove the backlog item.
+
+Page layouts, flows that carry product rules (domain validation, review workbenches, imports), and
+compositions whose only shared logic is layout remain recipes.
+
+**Worked example: the responsive Sidebar.** The 2026-11-30 consumer survey found six projects
+building their own sidebar items and settings rows, and a sidebar that collapses on narrow screens
+came up with them. The `dashboard-shell` and `docs-shell` starters showed the cost: each rendered its
+navigation twice, in a Sidebar on wide screens and in a Sheet on phones, with hand-written open and
+close code. Lumen 6 added a mode and one part rather than a new component: `Sidebar collapse="sheet"`
+becomes a native popover below 48rem, and `SidebarTrigger` opens and closes it.
+`createLumenSidebarController` in core closes it after a link is chosen, when focus leaves it, and
+when the window widens. Both starters moved to it in the same release and now render their
+navigation once.
+
 ## Validation
+
+The [consumer regression fixtures](docs/consumer-regression-fixtures.md) describe which local
+applications cover each consumer architecture and how they are verified.
 
 Common commands:
 
@@ -66,8 +114,8 @@ pnpm run validate
 ```
 
 Use `pnpm run check:affected` for the normal development loop. It compares the current branch with
-`origin/main`, runs build, typecheck, lint, and tests only for changed packages and their downstream
-consumers, then checks changed repository-level files. The pre-push hook uses the same command.
+`origin/main`, runs build, typecheck, and tests only for changed packages and their downstream
+consumers, then lints and spell-checks the changed files. The pre-push hook uses the same command.
 
 Set `TURBO_SCM_BASE` and, when needed, `TURBO_SCM_HEAD` to compare another range. Use the individual
 `build:affected`, `typecheck:affected`, `test:affected`, and `lint:affected` commands when iterating
@@ -101,13 +149,11 @@ The CLI is not an Astro application, so its Astro application-discovery plugin i
 existing TypeScript/CSS analysis scope is unchanged. Installed Astro and React recipes are checked
 through their consumer fixtures, while the Elements recipe entry scripts use a development-only
 adapter dependency for analysis. Template dependencies remain consumer-owned at runtime.
-The three Elements recipe sources allow that declared consumer adapter in the unpublished-import
-rule. All other imports remain checked. Keep this exception aligned with registry dependency
-metadata and `pnpm run test:portable-editorial`; adding an adapter to the CLI's production graph
+The explicitly listed Elements recipe sources, including the adaptive overlay, allow that declared
+consumer adapter in the unpublished-import rule. All other imports remain checked. Keep this
+exception aligned with registry dependency metadata and the portable/adaptive consumer checks;
+adding an adapter to the CLI's production graph
 would incorrectly make every CLI installation install that adapter.
-
-The shared ESLint composer supplies the TypeScript parser for Astro files. Keep parser ownership
-in `@santi020k/eslint-config-astro` instead of duplicating the parser in the root configuration.
 
 The Next.js smoke app runs type checking after its own build so the two tasks do not overwrite
 the same generated route types during combined checks.
@@ -139,37 +185,54 @@ cannot stand in for full release evidence. The complete release validation and e
 provenance checks remain required. The path classifier remains deterministic; keep its ownership
 rules and regression tests aligned when adding inputs.
 
-### Pawl tooling pilot
+### Linting and formatting
 
-Pawl 0.4.0 uses Biome 2.6.8 for the deployment artifact verifier and its regression tests only:
-`.github/scripts/docs-deployment-artifact.mjs` and
-`.github/scripts/docs-deployment-artifact.test.mjs`. The Biome linter, formatter, and assist inputs
-are restricted to those files. Existing repository-wide ESLint, type checks, tests, security checks,
-and release gates remain required. This is not a repository-wide formatting migration.
+[Pawl](https://pawl.santi020k.com) 0.6 owns linting and formatting for the whole repository and
+runs once from the root. Packages have no `lint` scripts and Turbo has no `lint` task.
 
-Run `pnpm run check:pawl` for the pilot and `pnpm run test:pawl` for its reporting and scope tests.
-The check rejects baselines, missing pilot files, widened tool inputs, warnings, and setup failures.
-The committed `.pawl/rules` guard is generated by Pawl; no baseline is accepted or generated.
-After changing the policy, run `pnpm exec pawl sync`, review the generated config and guard, and
-verify that the three Biome input lists still match the two-file pilot before running the checks.
+- Biome 2.6.8 lints and formats JavaScript, TypeScript, JSON and CSS: two-space indent, single
+  quotes, no semicolons, no trailing commas, 120 columns, and arrow parentheses only when needed.
+- ESLint runs only the Pawl packs Biome can't cover: `typescript` (typed rules), `node`, `promise`,
+  `astro`, `tailwind`, `react-hooks`, `next`, `vitest`, `yaml`, `jsonc`, `markdown`, and `pnpm`.
+- The policy declares each test runner: `node:test` for `**/*.test.mjs`, Vitest for
+  `*.test.ts(x)`, and Playwright for `tests/**/*.spec.ts`.
 
-Quality runs the required `pawl` task alongside `repository-check`. The small adapter uses Pawl's
-public API and emits the ESLint JSON format supported by Quality 2.0 and 2.1, preserving diagnostic
-severity, location, and rule identifiers. Run `quality check --only pawl --require-checks` to
-exercise this integration. `pnpm run validate` runs the pilot check and the complete `validate:repo` gate, which includes
-the pilot regression tests; Quality calls that gate separately to avoid running the pilot check twice.
-CI runs the pilot in preflight before expensive builds.
+Change rules, ignores, and overrides in `pawl.config.ts`. `biome.json` and `.pawl/` are generated:
+run `pnpm exec pawl sync` after changing the policy and commit the result instead of editing them.
+`eslint.config.js` is a one-line `eslint({ root })` bridge.
 
-Pawl's optional Oxlint peer requires 1.94 or newer. The existing Oxlint and its ESLint bridge are
-aligned to 1.94.0, the newest compatible release outside the workspace's minimum-age window when
-adopting the pilot. Pawl itself has an exact-version age exception for the reviewed 0.4.0 release;
-other dependency-age restrictions remain active. The pilot uses Biome, not Oxlint.
+```bash
+pnpm run lint            # pawl check on the whole repository
+pnpm run lint:fix        # pawl fix
+pnpm run lint:affected   # Pawl and cspell on changed files
+pnpm run check:pawl      # repository-level gate
+```
+
+Run `pnpm run lint` after `pnpm run build`, because the typed rules read the built declarations of
+workspace packages. `pnpm run check:pawl` covers files outside `apps/` and `packages/`, so it runs
+before the full build. It first builds `@santi020k/lumen-core`, because the Astro starter's scripts
+import it; `test:pawl` fails if a repository file starts importing another workspace package.
+`ci:preflight` and `pnpm run validate` run it, and Quality runs it as the required
+`pawl` task; `quality check --only pawl --require-checks` exercises that integration.
+`pnpm run test:pawl` covers its reporting.
+It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't execute.
+The pre-commit hook runs `pawl fix`, `pawl check`, and cspell on staged files.
+
+Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
+a necessary suppression needs a one-line reason beside it.
+
+Generators pass their output through `scripts/format-generated.mjs`, so generated files match Biome
+and their `--check` modes compare formatted content.
+
+Biome ends Astro front matter at any line starting with `---`, even inside a template literal. Keep
+code samples like that in TypeScript modules under `apps/docs/src/data/snippets/`.
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v2 source revision
-`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. The separate **Quality impact plan** workflow installs
-the checksum-verified 2.0.0 release binary with that revision's installer. It records a shadow plan
+All shared Quality workflows and setup actions are pinned to the published v2.1.0 source revision
+`b456ccc07a80cac227cc314be16c8309557ea8e6`. The separate **Quality impact plan** workflow installs
+the checksum-verified 2.0.0 release binary with the v2.0.0 installer from
+`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. It records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
 Same-repository release branches and manual runs request the full configured graph. Invalid policy
 fails; unknown/shared paths or unavailable comparison history select every configured surface.
@@ -289,7 +352,6 @@ the normal 24-hour hold, then remove it once that hold expires. The
 `http-cache-semantics@4.3.0` exception was retired after 2026-10-05 02:56:06 UTC; its fixed
 version remains in the lockfile. Keep the age policy for other dependencies.
 
-
 ## Bundle size policy
 
 `pnpm run check:bundle-size` reports raw and level-9 gzip bytes after a build. The complete
@@ -330,6 +392,12 @@ When adding a guide:
    checks, and a clear next step.
 4. Add the guide to the documentation search index; the build includes its social image automatically.
 5. Run the docs typecheck, tests, lint, and build before opening a pull request.
+
+Astro 7 renders templates with JSX whitespace rules, so a line break between prose and an inline
+element such as `<Code>` or `<Link>` loses its space. End that line with `{' '}`.
+`pnpm run fix:inline-whitespace` adds it across the docs, the Astro starter, and both template trees,
+and their tests fail when one is missing. When a flex or grid gap already spaces the items, record
+the line in `scripts/check-inline-whitespace.mjs` instead.
 
 Component reference examples live in `apps/docs/src/examples/<Name>.astro`. Keep data declarations
 in the Astro data block so the shared snippet builder can include them in React usage. Use
@@ -404,14 +472,17 @@ without downloading the extended subset for Latin-only pages. Keep `OFL.txt` alo
 
 Prepare every non-initial release in `release/v<semver>` and open its pull request into `main`.
 
-For the initial v4 or v5 publication, approval identifies the exact reviewed draft revision. After
-recording approval, run the matching `generate:v4-migration` or `generate:v5-migration` command and
+Changesets formatting is disabled because the commit hooks run Pawl on changelogs.
+
+For the initial publication of a major release, approval in that major's contract
+(`registry/lumen-<major>-contract.json`) identifies the exact reviewed draft revision. After
+recording approval, run the major's `generate:v<major>-migration` command when it has one, and
 `pnpm --filter @santi020k/lumen-mcp run generate`.
-The revision gate permits only contract status/approval metadata and those two generated migration
+The revision gate permits only contract status/approval metadata and the generated migration
 mirrors to change. Both mirrors must match the approved contract; all migration rules and the rest
 of the MCP snapshot must remain identical to the reviewed revision. Commit the approval and mirrors
 together, then run `node scripts/check-approved-release-revision.mjs` from the clean committed tree.
-The integrity check reads each generated mirror with a bounded 16 MiB subprocess buffer, including
+The integrity check reads each generated mirror with a bounded 64 MiB subprocess buffer, including
 the full MCP snapshot; oversized or unreadable mirrors fail publication. The MCP catalog hash
 tracks catalog content and migration rules, excluding publication status and approval metadata.
 
@@ -420,7 +491,7 @@ tracks catalog content and migration rules, excluding publication status and app
    release branch. `pnpm run version-packages` also refreshes native playground catalogs when core
    changes and synchronizes the portable plugin's exact MCP pin and generated package when MCP
    changes. The plugin's own version and directory publication remain separate decisions.
-2. For a coordinated major release such as v4, fold stabilization notes into the prepared, unpublished
+2. For a coordinated major release, fold stabilization notes into the prepared, unpublished
    version. Consume its Changesets so publishing does not introduce another version bump.
 3. Run the canonical validation and release gates, complete the independent pre-push review, and
    resolve every finding. Include migration guidance and a recovery plan in the release pull request.
@@ -433,8 +504,8 @@ tracks catalog content and migration rules, excluding publication status and app
    A Compose version with a successful publication workflow and verified Maven Central artifacts
    keeps its existing immutable tag and artifacts; an npm-only release does not republish it. Incomplete
    Compose publications retain the source-revision check before recovery dispatch.
-   Dispatch Compose recovery from its existing tag on `main`. The initial v5 Compose tag must match
-   the approved `v5.0.0` release commit. Docs may deploy while npm publication is underway; verify
+   Dispatch Compose recovery from its existing tag on `main`. The initial Compose tag of a major
+   release must match that major's approved release commit. Docs may deploy while npm publication is underway; verify
    both the public docs and the published packages before announcing the release.
 
 The Changesets action can still create or update its version-preparation pull request when pending
@@ -442,9 +513,10 @@ Changesets reach `main`. Integrate that generated preparation into the selected 
 its automatic branch does not replace the reviewed release pull request. Never publish a subsequent
 release directly from a developer machine.
 
-Initial coordinated npm releases at 2.0.0, 3.0.0, and 4.0.0 verify the complete release-manifest
-family from the registry before creating the repository release. The mixed-version 5.0.0 release
-verifies its immutable `npmPublicationVersions` set from `registry/lumen-5-contract.json` against
+Every initial major npm release from 2.0.0 onward verifies from the registry that the complete
+release-manifest family was published at exactly `X.0.0` before creating the repository release.
+The mixed-version 5.0.0 release predates the shared-major policy and instead verifies its immutable
+`npmPublicationVersions` set from `registry/lumen-5-contract.json` against
 the release manifest and registry, including updated companions and excluding unchanged packages. Every publication attempt includes
 this audit, including recovery after partial publication and retries with no newly published packages.
 The audit installs every expected version and verifies its signed provenance against the merged
@@ -453,7 +525,7 @@ and incorrect source provenance stop release creation. Version-preparation pull 
 publication attempts; ordinary releases continue auditing their newly published packages. After an
 initial major release, prepare a new umbrella patch or minor version before publishing further companion
 updates. The initial publication set stays immutable; new release manifests and provenance must belong
-to the new release revision even when companion packages retain independent version numbers.
+to the new release revision even when companion packages keep their own minor or patch versions.
 
 Ordinary pull requests run affected builds, type checks, lint, and tests. Release pull requests run
 those four tasks for the full workspace. Both retain the platform and integration gates selected
@@ -466,3 +538,57 @@ from the actual Node and pnpm versions, platform, and architecture. This prevent
 a broad cache restore from reusing outputs after a runtime patch changes, even
 when the declared Node selector remains unchanged. Local runs without that
 variable use a separate task identity.
+
+### Shared major versions
+
+Every published Lumen package shares the major version of the umbrella package, `@santi020k/lumen`
+in `packages/lumen`. Minor and patch versions may differ between packages, but a major release
+publishes every member at exactly `X.0.0`. The family is:
+
+- every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
+- the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
+  `packages/compose/gradle.properties`;
+- the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
+- the `lumen-gpui-theme` crate, versioned in the `[package]` table of
+  `packages/gpui-theme/Cargo.toml`;
+- the `lumen-gpui` crate, versioned in the `[package]` table of `packages/gpui/Cargo.toml`;
+- the `lumen-gpui-ce` crate, versioned in the `[package]` table of `packages/gpui-ce/Cargo.toml`;
+- the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`.
+
+Private packages, such as the apps, `@santi020k/lumen-templates` and the ArkUI pilot, are outside
+the policy. A private pilot joins at the current major when it first publishes.
+
+Three checks enforce the policy:
+
+- `pnpm run check:package-majors` fails when a member's major differs from the umbrella's, or when
+  pending Changesets give only part of the npm family a `major` bump. Pull request CI (next to the
+  changeset requirement), `validate:repo`, the release canary and the release workflow run it.
+- The npm members share one `linked` group in `.changeset/config.json`, so packages released
+  together converge on the same version.
+- `scripts/check-published-package-family.mjs` verifies that every initial `X.0.0` release
+  published the whole npm family at exactly that version.
+
+For a major release:
+
+1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
+   major; its changelog entry says it is version-aligned with no API changes.
+2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the `version` of the
+   Dioxus, GPUI theme, `lumen-gpui`, and `lumen-gpui-ce` crates to `X.0.0` by hand. Bump them first, because
+   `version-packages` regenerates the release manifest from those files. Then run
+   `pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and
+   `node scripts/sync-gpui-version.mjs`.
+3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
+   follows the umbrella version, and runs `sync:swift-version`.
+
+### Growing theme types in minor releases
+
+Adding a named theme, or a new value for a theme field such as elevation, control shape, density or
+font, is a minor change. Every public type that lists those values must allow it:
+
+- Rust enums carry `#[non_exhaustive]`, and lists of presets or fonts are slices rather than
+  fixed-length arrays.
+- The Swift, Compose and React Native package READMEs tell consumers that these enums and unions can
+  grow, and how to keep their switches compiling.
+
+A new public enum or union of theme values follows the same rule. Removing or renaming a value is
+still a major change.

@@ -10,13 +10,32 @@
 @source "../../../../packages/react/src";
 @source "../../../../packages/elements/src";
 
+/* A card wrapped in a link reads as body text, not as one bold link label; titles and calls to
+   action inside it set their own weight. */
+.ui-link > .ui-card {
+  font-weight: 400;
+}
+
+/* Display headings otherwise inherit the 1.5 body line-height from the reset. The base layer
+   keeps Lumen component and page-level heading styles in charge. */
+@layer base {
+  :where(h1, h2, h3) {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
 :root {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --app-font-brand: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Chrome ignores the ui-monospace keyword, so name real system mono fonts before the generic. */
+  --docs-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --lumen-logo-mark: 222 47% 11%;
   --lumen-logo-on-mark: 210 40% 98%;
   --lumen-logo-dot: 38 92% 50%;
+  /* On a theme that sets no --glow, ThemeToggle falls back to its accent default. */
+  --ui-theme-toggle-glow-color: hsl(var(--glow));
 }
 
 :root[data-theme="santi020k-light"],
@@ -25,21 +44,34 @@
   --glow: var(--accent);
 }
 
+:root[data-theme="santi020k-mono-light"],
+:root[data-theme="santi020k-mono-dark"] {
+  --theme-bg: var(--canvas);
+  --glow: var(--ui-website-brand);
+}
+
 :root:not([data-theme]),
 :root[data-theme="light"],
 :root[data-theme="lumen-light"] {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--ui-font);
+  --app-font-display: var(--ui-font);
   --theme-bg: var(--canvas);
-  --glow: 38 92% 50%;
+  --glow: var(--accent);
 }
 
 :root[data-theme="dark"],
 :root[data-theme="lumen-dark"] {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--ui-font);
+  --app-font-display: var(--ui-font);
   --theme-bg: var(--canvas);
   --glow: var(--brand);
+}
+
+:root[data-theme="dark"],
+:root[data-theme="lumen-dark"],
+:root[data-theme="santi020k-dark"] {
+  /* Lift the mark off the dark canvas so the tile keeps its shape in the header. */
+  --lumen-logo-mark: 217 30% 20%;
 }
 
 :root[data-lumen-preset] {
@@ -53,6 +85,66 @@
   --font-display: var(--app-font-display);
   --font-brand: var(--app-font-brand);
   --animate-shimmer: shimmer 3s linear infinite;
+}
+
+@utility docs-code-tabs {
+  --docs-code-tabs: 1;
+}
+
+@utility docs-code-panel {
+  & pre {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    padding: 1.1rem 1.3rem;
+  }
+}
+
+@utility docs-preview {
+  display: flow-root;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 9rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 0.75rem;
+  background: hsl(var(--surface));
+  padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
+  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
+
+  /* Top-layer overlays (dialogs, popovers, menus) are positioned by Lumen; the stacking margin
+     would push them below the viewport top. */
+  & > * + *:where(:not(dialog, [popover], [role="menu"])) {
+    margin-top: 0.85rem;
+  }
+
+  /* Stack and Grid own their gaps; only unstructured sibling examples need margins. */
+  & > .ui-button + .ui-button,
+  & > .ui-badge + .ui-badge,
+  & > .ui-marker + .ui-marker,
+  & > .ui-avatar + .ui-avatar,
+  & > .ui-toggle + .ui-toggle,
+  & :where(p, span, div:not([class])) > .ui-button + .ui-button,
+  & :where(p, span, div:not([class])) > .ui-badge + .ui-badge,
+  & :where(p, span, div:not([class])) > .ui-marker + .ui-marker,
+  & :where(p, span, div:not([class])) > .ui-avatar + .ui-avatar,
+  & :where(p, span, div:not([class])) > .ui-toggle + .ui-toggle {
+    margin-top: 0;
+    margin-left: 0.6rem;
+  }
+
+  /* Toolbars and button groups own their control spacing; the loose-row margin would split them. */
+  &
+    :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group, .ui-message-actions, .ui-prompt-suggestions)
+    :is(.ui-button, .ui-toggle) {
+    margin-left: 0;
+  }
+}
+
+@utility docs-example-compact {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
 }
 
 html {
@@ -77,7 +169,7 @@ body {
 .lumen-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   min-width: 0;
   color: hsl(var(--ink));
 }
@@ -89,19 +181,8 @@ body {
 
 .lumen-logo__wordmark {
   flex: none;
-  height: 1.125rem;
+  height: 2rem;
   width: auto;
-}
-
-@property --border-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes border-spin {
-  from { --border-angle: 0deg; }
-  to { --border-angle: 360deg; }
 }
 
 .docs-site-header {
@@ -154,7 +235,7 @@ body {
 
 .docs-header-count {
   border-color: hsl(var(--line) / 0.7);
-  font-family: var(--santi020k-font-mono, ui-monospace, monospace);
+  font-family: var(--docs-font-mono);
   font-size: 0.64rem;
 }
 
@@ -180,6 +261,10 @@ body {
   background: transparent;
   box-shadow: none;
   padding: 0;
+}
+
+.docs-nav-link:hover {
+  color: hsl(var(--ink));
 }
 
 .docs-nav-track .docs-nav-link:hover,
@@ -223,12 +308,7 @@ body {
   transition: color 200ms ease;
 }
 
-.docs-nav-link:hover {
-  color: hsl(var(--ink));
-}
-
-.docs-nav-link:focus-visible,
-.docs-context-navigation__link:focus-visible {
+.docs-nav-link:focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
 }
@@ -258,18 +338,25 @@ body {
 }
 
 .docs-global-search-dialog {
+  container-type: inline-size;
   width: min(calc(100% - 2rem), 44rem);
   max-width: 44rem;
-  overflow: hidden;
+  overflow: auto;
   padding: 1.1rem;
 }
 
+.docs-global-search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .docs-global-search-dialog__header {
-  padding-right: 3rem;
+  flex: none;
 }
 
 .docs-global-search-dialog__header h2 {
   margin: 0;
+  padding-right: 3rem;
   color: hsl(var(--ink));
   font-family: var(--app-font-display), "Montserrat", sans-serif;
   font-size: 1.05rem;
@@ -296,157 +383,10 @@ body {
   min-height: 3rem;
 }
 
-.docs-global-search-dialog__search .docs-search__results {
-  position: static;
-  max-height: min(25rem, calc(100dvh - 12rem));
-  box-shadow: none;
-}
-
-.docs-context-navigation {
-  margin-inline: -1rem;
-  border-top: 1px solid hsl(var(--line) / 0.58);
-  background: hsl(var(--surface) / 0.54);
-}
-
-.docs-context-navigation__shell {
-  --ui-context-navigation-gap: 0.75rem;
-
+.docs-global-search-dialog__search {
   display: flex;
-  width: 100%;
-  max-width: 78rem;
-  min-height: 3.25rem;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 auto;
-  padding-inline: 0.75rem;
-}
-
-.docs-context-navigation__platform {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.docs-context-navigation__platform > .ui-icon {
-  color: hsl(var(--brand));
-}
-
-.docs-context-navigation__platform > div {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.docs-context-navigation__platform label {
-  color: hsl(var(--ink-muted));
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.docs-context-navigation__platform .ui-select-field {
-  width: 11.5rem;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.docs-context-navigation__platform .ui-select__control {
-  min-width: 0;
-}
-
-.docs-context-navigation__platform .ui-select {
-  width: 100%;
-  min-height: 2.75rem;
-  border-color: hsl(var(--line) / 0.8);
-  border-radius: 0.65rem;
-  background-color: hsl(var(--surface));
-  box-shadow: none;
-  color: hsl(var(--ink));
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.docs-context-navigation__platform .ui-select:hover,
-.docs-context-navigation__platform .ui-select__trigger[aria-expanded="true"] {
-  border-color: hsl(var(--brand) / 0.45);
-  background-color: hsl(var(--surface-muted));
-}
-
-.docs-context-navigation__platform .ui-select:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.docs-context-navigation__platform .ui-select__list {
-  width: max(100%, 14rem);
-  max-width: calc(100vw - 1.5rem);
-  max-height: min(22rem, calc(100dvh - 12rem));
-  padding: 0.375rem;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.docs-context-navigation__platform .ui-select__list [role="option"] {
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.45rem;
-}
-
-.docs-context-navigation__links.ui-navigation-menu {
-  --docs-nav-fade-start: 0px;
-  --docs-nav-fade-end: 0px;
-
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  gap: 0.2rem;
-  overflow-x: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 0.35rem 0.75rem;
-  scroll-padding-inline: 0.75rem;
-  scroll-snap-type: x proximity;
-  mask-image: linear-gradient(to right, transparent, black var(--docs-nav-fade-start), black calc(100% - var(--docs-nav-fade-end)), transparent);
-  scrollbar-width: none;
-}
-
-.docs-context-navigation__links[data-overflow-start="true"] {
-  --docs-nav-fade-start: 0.75rem;
-}
-
-.docs-context-navigation__links[data-overflow-end="true"] {
-  --docs-nav-fade-end: 0.75rem;
-}
-
-.docs-context-navigation__links::-webkit-scrollbar {
-  display: none;
-}
-
-.docs-context-navigation__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  border-radius: 0.45rem;
-  color: hsl(var(--ink-soft));
-  font-size: 0.76rem;
-  font-weight: 650;
-  padding: 0.45rem 0.7rem;
-  white-space: nowrap;
-}
-
-.docs-context-navigation__link:hover,
-.docs-context-navigation__link:is([aria-current="page"], [aria-current="location"]) {
-  background: hsl(var(--brand-soft) / 0.72);
-  color: hsl(var(--brand));
+  min-height: 0;
+  flex-direction: column;
 }
 
 .docs-header-github {
@@ -467,46 +407,60 @@ body {
   color: hsl(var(--ink));
 }
 
-@media (max-width: 940px) {
+/* Between the wide layout and the wrapped mobile header, let the primary navigation take the
+   remaining space so it never slides under the actions. */
+@media (max-width: 1200px) {
   .docs-header-shell {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
+  .docs-nav-track {
+    justify-self: center;
+    max-width: 100%;
+  }
+
+  .docs-nav-link {
+    padding-inline: 0.75rem;
+  }
+
+  .docs-header-github__label {
+    display: none;
+  }
+
+  .docs-header-github {
+    padding-right: 0.6rem;
+  }
+}
+
+@media (max-width: 940px) {
   .docs-header-count {
     display: none;
-  }
-
-  .docs-header-github span {
-    display: none;
-  }
-
-  .docs-context-navigation__shell {
-    padding-inline: 1rem;
   }
 }
 
 @media (max-width: 840px) {
   .docs-site-header {
     padding-inline: 0.75rem;
-  }
-
-  .docs-context-navigation {
-    margin-inline: -0.75rem;
+    transition:
+      background-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .docs-header-shell {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    row-gap: 0.7rem;
-    padding: 0.7rem 0 0;
+    row-gap: 0.35rem;
+    padding: 0.55rem 0 0;
   }
 
   .docs-nav-track {
     order: 3;
     width: 100%;
+    min-height: 2.25rem;
     border-top: 1px solid hsl(var(--line) / 0.55);
-    padding: 0.35rem 0;
+    padding: 0.2rem 0;
   }
 
   .docs-nav-indicator {
@@ -517,43 +471,30 @@ body {
     margin-right: auto;
   }
 
-  .docs-context-navigation__shell {
-    --ui-context-navigation-gap: 0.75rem;
-
-    gap: 0.75rem;
-    padding-inline: 0.75rem;
+  /* Reading on a phone: slide the site header away while scrolling down and bring it back on the
+     way up. The page bar below then sticks to the top of the viewport. */
+  :root[data-docs-header-hidden="true"] .docs-site-header {
+    box-shadow: none;
+    transform: translateY(-100%);
   }
 
-  .docs-context-navigation__platform {
-    gap: 0.35rem;
+  :root[data-docs-header-hidden="true"] .docs-shell {
+    --docs-sticky-top: 0px;
   }
 
-  .docs-context-navigation__platform label,
-  .docs-context-navigation__platform > .ui-icon {
-    display: none;
+  .docs-mobile-navigation-bar {
+    transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+}
 
-  .docs-context-navigation__platform .ui-select-field {
-    width: 11.75rem;
+@media (max-width: 840px) and (prefers-reduced-motion: reduce) {
+  .docs-site-header,
+  .docs-mobile-navigation-bar {
+    transition: none;
   }
 }
 
 @media (max-width: 430px) {
-  .docs-context-navigation__shell {
-    --ui-context-navigation-gap: 0.5rem;
-
-    gap: 0.5rem;
-  }
-
-  .docs-context-navigation__platform .ui-select-field {
-    width: 9rem;
-  }
-
-  .docs-context-navigation__platform [data-ui-select-value] {
-    white-space: normal;
-    line-height: 1.2;
-  }
-
   .docs-header-github {
     display: none;
   }
@@ -715,12 +656,6 @@ body {
   color: hsl(var(--brand));
 }
 
-.docs-site-footer__nav a .ui-icon,
-.docs-site-footer__meta a .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
 .docs-site-footer__meta {
   display: flex;
   flex-wrap: wrap;
@@ -757,11 +692,9 @@ code:where(:not(.ui-code):not(.ui-code code)) {
   padding: 0.08rem 0.28rem;
 }
 
-.ui-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-}
-
-pre:where(:not(.ui-code pre)) {
+/* Docs code samples only: live previews and Lumen-owned pre elements (Terminal) keep their
+   component styling, which this unlayered rule would otherwise override. */
+pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) {
   margin: 0;
   overflow-x: auto;
   border: 1px solid hsl(var(--line));
@@ -771,7 +704,7 @@ pre:where(:not(.ui-code pre)) {
   padding: 1rem;
 }
 
-pre:where(:not(.ui-code pre)) code {
+pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   display: block;
   min-width: max-content;
   background: transparent;
@@ -794,11 +727,20 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 .docs-shell [id] {
-  scroll-margin-top: calc(var(--docs-sticky-top) + var(--docs-sticky-navigation-height, var(--docs-anchor-navigation-fallback)) + 1rem);
+  scroll-margin-top: calc(
+    var(--docs-sticky-top) +
+    var(--docs-sticky-navigation-height, var(--docs-anchor-navigation-fallback)) +
+    1rem
+  );
 }
 
 .docs-site-content:has(.docs-shell, .home) + .docs-site-footer {
   margin-top: 0;
+}
+
+/* Template pages end with their resource links, so the footer only needs a short gap. */
+.docs-site-content:has(.docs-template-resources) + .docs-site-footer {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
 }
 
 .docs-shell__wash {
@@ -824,52 +766,80 @@ pre:where(:not(.ui-code pre)) code {
   z-index: 2;
   display: grid;
   gap: 1rem;
-  padding: 1rem;
+  padding: 0.85rem 0.85rem 0.9rem;
   border-bottom: 1px solid hsl(var(--line) / 0.7);
   background: hsl(var(--surface) / 0.88);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
-.docs-sidebar__label {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.docs-sidebar__label > span {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid hsl(var(--brand) / 0.22);
-  border-radius: 0.75rem;
-  background: hsl(var(--brand-soft) / 0.7);
-  color: hsl(var(--brand));
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.18);
-}
-
-.docs-sidebar__label > div {
+.docs-platform-select {
   display: grid;
   min-width: 0;
-  gap: 0.15rem;
+  gap: 0.4rem;
 }
 
-.docs-sidebar__label strong {
-  color: hsl(var(--ink));
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.docs-sidebar__label small {
-  overflow: hidden;
+.docs-platform-select label {
   color: hsl(var(--ink-muted));
-  font-size: 0.68rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.docs-platform-select .ui-select-field {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs-platform-select .ui-select__control {
+  min-width: 0;
+}
+
+.docs-platform-select .ui-select {
+  width: 100%;
+  min-height: 2.75rem;
+  border-color: hsl(var(--line) / 0.8);
+  border-radius: 0.65rem;
+  background-color: hsl(var(--surface));
+  box-shadow: none;
+  color: hsl(var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.docs-platform-select .ui-select:hover,
+.docs-platform-select .ui-select__trigger[aria-expanded="true"] {
+  border-color: hsl(var(--brand) / 0.45);
+  background-color: hsl(var(--surface-muted));
+}
+
+.docs-platform-select .ui-select:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.docs-platform-select .ui-select__list {
+  width: 100%;
+  max-height: min(22rem, calc(100dvh - 12rem));
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.docs-search__results > [role="option"] {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.docs-platform-select .ui-select__list [role="option"] {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.45rem;
 }
 
 .docs-search__control {
@@ -967,10 +937,46 @@ pre:where(:not(.ui-code pre)) code {
   box-shadow: 0 1.25rem 3rem hsl(var(--ink) / 0.15);
 }
 
-.docs-search__results > [role="option"] {
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
+.docs-search__empty {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.docs-search__empty > p {
+  margin: 0;
+}
+
+.docs-search__empty-lu {
+  flex: none;
+  width: 2.5rem;
+  height: auto;
+}
+
+.docs-global-search-dialog__search .docs-search__control {
+  flex: none;
+}
+
+.docs-global-search-dialog__search .docs-search__results {
+  position: static;
+  flex: 0 1 auto;
+  min-height: 3rem;
+  max-height: 25rem;
+  box-shadow: none;
+}
+
+@container (max-width: 20rem) {
+  .docs-global-search-dialog__search .docs-search__icon {
+    display: none;
+  }
+
+  .docs-global-search-dialog__search .docs-search__control .ui-search-field {
+    padding-left: 0.8rem;
+  }
 }
 
 .docs-search__results > [role="option"][data-active="true"] {
@@ -1001,7 +1007,7 @@ pre:where(:not(.ui-code pre)) code {
   border-radius: 0.35rem;
   background: hsl(var(--surface-muted));
   color: hsl(var(--brand));
-  font-family: var(--santi020k-font-mono, ui-monospace, monospace);
+  font-family: var(--docs-font-mono);
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -1108,15 +1114,6 @@ pre:where(:not(.ui-code pre)) code {
   letter-spacing: 0;
 }
 
-.docs-sidebar__group--collapsible summary .ui-icon {
-  color: hsl(var(--ink-muted));
-  transition: transform 150ms ease;
-}
-
-.docs-sidebar__group--collapsible[open] summary .ui-icon {
-  transform: rotate(90deg);
-}
-
 .docs-sidebar__group--collapsible > div {
   display: grid;
   gap: 0.2rem;
@@ -1171,8 +1168,7 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 .docs-sidebar__link.is-current {
-  background:
-    linear-gradient(90deg, hsl(var(--brand-soft) / 0.9), hsl(var(--brand-soft) / 0.42));
+  background: linear-gradient(90deg, hsl(var(--brand-soft) / 0.9), hsl(var(--brand-soft) / 0.42));
   color: hsl(var(--ink));
   font-weight: 800;
 }
@@ -1204,8 +1200,9 @@ pre:where(:not(.ui-code pre)) code {
   min-width: 0;
 }
 
-.docs-content > :where(.docs-section, .ui-card, .ui-code-tabs, .docs-code-block) +
-  :where(.ui-card, .ui-code-tabs, .docs-code-block) {
+.docs-content
+  > :where(.docs-section, .ui-card, .ui-code-tabs, .docs-code-block)
+  + :where(.ui-card, .ui-code-tabs, .docs-code-block) {
   margin-top: 1rem;
 }
 
@@ -1264,21 +1261,6 @@ pre:where(:not(.ui-code pre)) code {
     --docs-sticky-top: 0px;
     --docs-sticky-navigation-height: 0px;
   }
-
-  .docs-context-navigation__shell {
-    flex-wrap: wrap;
-  }
-
-  .docs-context-navigation__platform,
-  .docs-context-navigation__links.ui-navigation-menu {
-    flex-basis: 100%;
-  }
-
-  .docs-context-navigation__platform,
-  .docs-context-navigation__platform > div {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
 }
 
 .docs-mobile-drawer {
@@ -1323,6 +1305,16 @@ pre:where(:not(.ui-code pre)) code {
   font-size: 0.68rem;
 }
 
+.docs-mobile-drawer__body {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.docs-mobile-drawer__body > .docs-platform-select {
+  padding: 1rem 1rem 0.25rem;
+}
+
 .docs-mobile-drawer .docs-sidebar__nav {
   align-content: start;
   overscroll-behavior: contain;
@@ -1346,8 +1338,7 @@ pre:where(:not(.ui-code pre)) code {
     max-height: calc(100dvh - var(--docs-sticky-header-height, 7.75rem) - 2rem);
     border: 1px solid hsl(var(--line) / 0.72);
     border-radius: 1.15rem;
-    background:
-      linear-gradient(180deg, hsl(var(--surface) / 0.8), hsl(var(--surface-muted) / 0.62));
+    background: linear-gradient(180deg, hsl(var(--surface) / 0.8), hsl(var(--surface-muted) / 0.62));
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.12) inset,
       0 20px 50px hsl(var(--ink) / 0.045);
@@ -1369,6 +1360,14 @@ pre:where(:not(.ui-code pre)) code {
 
   .docs-mobile-drawer[open] {
     display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .docs-shell[data-page-rail="reserved"] {
+    width: min(100%, 100rem);
+    grid-template-columns: 16.25rem minmax(0, 1fr) 12.5rem;
+    column-gap: clamp(2rem, 3vw, 3rem);
   }
 }
 
@@ -1394,45 +1393,26 @@ pre:where(:not(.ui-code pre)) code {
   margin-bottom: 0.5rem;
 }
 
-.framework-page .docs-section {
-  position: relative;
-  padding-top: 2rem;
-  border-top: 1px solid hsl(var(--line) / 0.72);
-}
-
-.framework-page .docs-section-heading h2 {
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  letter-spacing: -0.025em;
-}
-
-.framework-page .docs-section > .grid > .ui-card {
-  border-color: hsl(var(--line) / 0.72);
-  border-radius: 1rem;
-  background:
-    linear-gradient(150deg, hsl(var(--surface) / 0.96), hsl(var(--surface-muted) / 0.72));
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.12),
-    0 12px 28px hsl(var(--ink) / 0.035);
-}
-
-.framework-page table,
-.component-doc-page table {
+/* Reference-table chrome is for the docs' own tables. Live previews are excluded so each
+   component (Table, DataTable, Calendar grids) renders exactly as consumers will see it. */
+.framework-page table:where(:not(.docs-preview table)),
+.component-doc-page table:where(:not(.docs-preview table)) {
   background: hsl(var(--surface) / 0.76);
 }
 
-.framework-page thead,
-.component-doc-page thead {
-  background:
-    linear-gradient(90deg, hsl(var(--brand-soft) / 0.66), hsl(var(--surface-muted) / 0.85));
+/* Flat, so the sticky first header cell matches the rest of the row. */
+.framework-page :where(table:not(.docs-preview table)) thead,
+.component-doc-page :where(table:not(.docs-preview table)) thead {
+  background: hsl(var(--surface-muted));
 }
 
-.framework-page tbody tr,
-.component-doc-page tbody tr {
+.framework-page :where(table:not(.docs-preview table)) tbody tr,
+.component-doc-page :where(table:not(.docs-preview table)) tbody tr {
   transition: background-color 140ms ease;
 }
 
-.framework-page tbody tr:hover,
-.component-doc-page tbody tr:hover {
+.framework-page :where(table:not(.docs-preview table)) tbody tr:hover,
+.component-doc-page :where(table:not(.docs-preview table)) tbody tr:hover {
   background: hsl(var(--brand-soft) / 0.22);
 }
 
@@ -1440,10 +1420,10 @@ pre:where(:not(.ui-code pre)) code {
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
   overflow: hidden;
-  min-height: 25rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1.5rem;
   background:
@@ -1451,7 +1431,11 @@ pre:where(:not(.ui-code pre)) code {
     linear-gradient(90deg, hsl(var(--line) / 0.16) 1px, transparent 1px),
     radial-gradient(circle at 92% 4%, hsl(var(--brand) / 0.2), transparent 34%),
     linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  background-size: 2rem 2rem, 2rem 2rem, auto, auto;
+  background-size:
+    2rem 2rem,
+    2rem 2rem,
+    auto,
+    auto;
   box-shadow:
     inset 0 1px 0 hsl(0 0% 100% / 0.15),
     0 28px 60px hsl(var(--ink) / 0.055);
@@ -1483,111 +1467,88 @@ pre:where(:not(.ui-code pre)) code {
 
 .component-doc-hero h1 {
   max-width: 12ch;
-  margin: 1rem 0 0;
+  margin: 0.85rem 0 0;
   color: hsl(var(--ink));
   font-family: var(--app-font-display);
-  font-size: clamp(3rem, 7vw, 5.7rem);
+  font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 900;
   letter-spacing: -0.045em;
   line-height: 0.98;
 }
 
 .component-doc-hero h1[data-long-title] {
-  font-size: clamp(2.5rem, 12cqi, 5.7rem);
+  font-size: clamp(2.25rem, 9cqi, 4rem);
 }
 
 .component-doc-hero__copy > p {
   max-width: 38rem;
-  margin: 1.25rem 0 0;
+  margin: 0.75rem 0 0;
   color: hsl(var(--ink-soft));
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .component-doc-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.component-doc-hero__meta {
-  display: grid;
   align-self: end;
-  overflow: hidden;
-  border: 1px solid hsl(var(--line) / 0.78);
-  border-radius: 1.05rem;
-  background: hsl(var(--canvas) / 0.68);
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.14),
-    0 18px 40px hsl(var(--ink) / 0.05);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  gap: 0.75rem;
 }
 
-.component-doc-hero__meta > div {
+@media (max-width: 30rem) {
+  /* Phones reach the API section from the page bar, so keep one action and save a row. */
+  .component-doc-hero__actions > :first-child {
+    display: none;
+  }
+}
+
+.component-doc-hero__facts {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+}
+
+.component-doc-hero__facts > div {
+  display: inline-flex;
   min-width: 0;
+  max-width: 100%;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.85rem 1rem;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
+  border: 1px solid hsl(var(--line) / 0.78);
+  border-radius: 999px;
+  background: hsl(var(--canvas) / 0.7);
+  font-size: 0.75rem;
 }
 
-.component-doc-hero__meta > div + div {
-  border-top: 1px solid hsl(var(--line) / 0.68);
-}
-
-.component-doc-hero__meta > div > span {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 0.65rem;
-  background: hsl(var(--brand-soft) / 0.76);
-  color: hsl(var(--brand));
-}
-
-.component-doc-hero__meta p {
-  display: grid;
-  min-width: 0;
-  gap: 0.14rem;
-  margin: 0;
-}
-
-.component-doc-hero__meta small {
+.component-doc-hero__facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   color: hsl(var(--ink-muted));
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
-.component-doc-hero__meta strong,
-.component-doc-hero__meta code,
-.component-doc-hero__meta a {
+.component-doc-hero__facts dd {
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
   color: hsl(var(--ink));
-  font-size: 0.78rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.component-doc-hero__meta a {
-  text-decoration-color: hsl(var(--brand) / 0.45);
-  text-underline-offset: 0.2rem;
-}
-
-.component-doc-hero__meta a:hover {
-  color: hsl(var(--brand));
+.component-doc-hero__facts code {
+  font-size: 0.72rem;
 }
 
 .component-doc-guidance {
   display: grid;
   gap: 1px;
   overflow: hidden;
-  margin-top: 1rem;
+  margin-top: 1.5rem;
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1rem;
   background: hsl(var(--line) / 0.78);
@@ -1633,18 +1594,26 @@ pre:where(:not(.ui-code pre)) code {
 .component-doc-related {
   display: grid;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 2.5rem;
   padding: 1rem;
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1rem;
-  background:
-    linear-gradient(135deg, hsl(var(--brand-soft) / 0.34), hsl(var(--surface) / 0.86));
+  background: linear-gradient(135deg, hsl(var(--brand-soft) / 0.34), hsl(var(--surface) / 0.86));
 }
 
 .component-doc-related > div {
   display: grid;
   align-content: start;
   gap: 0.3rem;
+}
+
+.component-doc-pagination__copy small {
+  color: hsl(var(--ink-muted));
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .component-doc-related > div > small {
@@ -1660,44 +1629,6 @@ pre:where(:not(.ui-code pre)) code {
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: -0.025em;
-}
-
-.component-doc-related > div > p {
-  color: hsl(var(--ink-soft));
-  font-size: 0.8rem;
-  line-height: 1.55;
-}
-
-.component-doc-related nav {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.5rem;
-}
-
-.component-doc-related nav a {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.7rem 0.75rem;
-  border: 1px solid hsl(var(--line) / 0.8);
-  border-radius: 0.7rem;
-  background: hsl(var(--surface) / 0.78);
-  color: hsl(var(--ink));
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    transform 150ms ease;
-}
-
-.component-doc-related nav a:hover {
-  border-color: hsl(var(--brand) / 0.5);
-  background: hsl(var(--brand-soft) / 0.48);
-  transform: translateY(-1px);
-}
-
-.component-doc-related nav a > span {
-  font-size: 0.78rem;
-  font-weight: 800;
 }
 
 .component-doc-related nav a > small {
@@ -1726,8 +1657,7 @@ pre:where(:not(.ui-code pre)) code {
   padding: 0.9rem;
   border-color: hsl(var(--line) / 0.72);
   border-radius: 0.9rem;
-  background:
-    linear-gradient(135deg, hsl(var(--surface) / 0.92), hsl(var(--surface-muted) / 0.58));
+  background: linear-gradient(135deg, hsl(var(--surface) / 0.92), hsl(var(--surface-muted) / 0.58));
   box-shadow:
     0 1px 0 hsl(var(--surface) / 0.9) inset,
     0 8px 24px hsl(var(--ink) / 0.04);
@@ -1776,15 +1706,6 @@ pre:where(:not(.ui-code pre)) code {
   display: grid;
   min-width: 0;
   gap: 0.22rem;
-}
-
-.component-doc-pagination__copy small {
-  color: hsl(var(--ink-muted));
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .component-doc-pagination__copy strong {
@@ -1861,7 +1782,9 @@ pre:where(:not(.ui-code pre)) code {
   line-height: 1.15;
 }
 
-.component-doc-preview {
+/* Variant previews look the same but keep their own class, so tests that find the main preview still match one. */
+.component-doc-preview,
+.component-doc-variant-preview {
   position: relative;
   min-height: 15rem;
   border-radius: 1.15rem;
@@ -1942,8 +1865,7 @@ pre:where(:not(.ui-code pre)) code {
   gap: 0.65rem;
   padding: 1.35rem 1.1rem;
   background:
-    radial-gradient(circle at 0% 0%, hsl(var(--brand) / 0.08), transparent 45%),
-    hsl(var(--surface-muted) / 0.55);
+    radial-gradient(circle at 0% 0%, hsl(var(--brand) / 0.08), transparent 45%), hsl(var(--surface-muted) / 0.55);
 }
 
 [data-icon-preview-toolbar] .ui-input-group {
@@ -1990,9 +1912,23 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 @media (min-width: 64rem) {
+  /* Actions sit in the top-right corner beside the category badge, leaving the copy, facts, and
+     summary the full width of the hero. */
   .component-doc-hero {
-    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .component-doc-hero__copy {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .component-doc-hero__actions {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
   }
 
   .component-doc-guidance {
@@ -2234,6 +2170,12 @@ pre:where(:not(.ui-code pre)) code {
   scroll-margin-top: 10rem;
 }
 
+.framework-page .docs-section {
+  position: relative;
+  padding-top: 2rem;
+  border-top: 1px solid hsl(var(--line) / 0.72);
+}
+
 .docs-section-heading {
   display: grid;
   min-width: 0;
@@ -2288,6 +2230,44 @@ pre:where(:not(.ui-code pre)) code {
   margin: 0;
 }
 
+.component-doc-related > div > p {
+  color: hsl(var(--ink-soft));
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.component-doc-related nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+
+.component-doc-related nav a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid hsl(var(--line) / 0.8);
+  border-radius: 0.7rem;
+  background: hsl(var(--surface) / 0.78);
+  color: hsl(var(--ink));
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.component-doc-related nav a:hover {
+  border-color: hsl(var(--brand) / 0.5);
+  background: hsl(var(--brand-soft) / 0.48);
+  transform: translateY(-1px);
+}
+
+.component-doc-related nav a > span {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .docs-example-card,
 .docs-package-card,
 .docs-runtime-card {
@@ -2302,6 +2282,10 @@ pre:where(:not(.ui-code pre)) code {
   min-height: 100%;
 }
 
+.docs-code-compact {
+  min-width: 0;
+}
+
 .docs-example-card .docs-code-compact {
   margin-top: auto;
 }
@@ -2313,10 +2297,6 @@ pre:where(:not(.ui-code pre)) code {
 
 .docs-section > .grid > .docs-example-card .docs-code-compact {
   margin-top: 0;
-}
-
-.docs-code-compact {
-  min-width: 0;
 }
 
 .docs-code-compact pre {
@@ -2467,9 +2447,13 @@ pre:where(:not(.ui-code pre)) code {
   }
 }
 
-:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 4px;
+/* The site-wide outline sits in the base layer so Lumen components keep their own focus
+   treatment, such as the ring attached to fields, instead of gaining a second outline. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
 }
 
 .docs-theme-controls {
@@ -2494,6 +2478,25 @@ pre:where(:not(.ui-code pre)) code {
   height: 1rem;
   pointer-events: none;
   transform: translateY(-50%);
+}
+
+.component-doc-hero__facts dt .ui-icon {
+  color: hsl(var(--brand));
+}
+
+.docs-sidebar__group--collapsible summary .ui-icon {
+  color: hsl(var(--ink-muted));
+  transition: transform 150ms ease;
+}
+
+.docs-site-footer__nav a .ui-icon,
+.docs-site-footer__meta a .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.docs-sidebar__group--collapsible[open] summary .ui-icon {
+  transform: rotate(90deg);
 }
 
 .docs-theme-select.ui-select-field {
@@ -2548,6 +2551,11 @@ pre:where(:not(.ui-code pre)) code {
   box-shadow: var(--ui-shadow-lg);
 }
 
+/* The drawer places the picker lower on screen, so leave room for its list in short windows. */
+.docs-mobile-drawer .docs-platform-select .ui-select__list {
+  max-height: min(22rem, calc(100dvh - 15rem));
+}
+
 .docs-theme-select [data-ui-select-option] {
   min-height: 2.75rem;
   font-size: 0.875rem;
@@ -2588,50 +2596,6 @@ pre:where(:not(.ui-code pre)) code {
   }
 }
 
-@utility docs-code-tabs {
-  --docs-code-tabs: 1;
-}
-
-@utility docs-code-panel {
-  & pre {
-    font-size: 0.85rem;
-    line-height: 1.65;
-    padding: 1.1rem 1.3rem;
-  }
-}
-
-@utility docs-preview {
-  display: flow-root;
-  align-content: center;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 9rem;
-  border: 1px solid hsl(var(--line));
-  border-radius: 0.75rem;
-  background: hsl(var(--surface));
-  padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
-  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
-
-  & > * + * {
-    margin-top: 0.85rem;
-  }
-
-  & .ui-button + .ui-button,
-  & .ui-badge + .ui-badge,
-  & .ui-marker + .ui-marker,
-  & .ui-avatar + .ui-avatar,
-  & .ui-toggle + .ui-toggle {
-    margin-top: 0;
-    margin-left: 0.6rem;
-  }
-}
-
-@utility docs-example-compact {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-}
 .migration-guide :where(h1, h2, h3) {
   font-weight: 700;
   scroll-margin-top: 10rem;
@@ -2646,6 +2610,20 @@ pre:where(:not(.ui-code pre)) code {
   font-size: 1.5rem;
 }
 
+.framework-page .docs-section-heading h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  letter-spacing: -0.025em;
+}
+
+.framework-page .docs-section > .grid > .ui-card {
+  border-color: hsl(var(--line) / 0.72);
+  border-radius: 1rem;
+  background: linear-gradient(150deg, hsl(var(--surface) / 0.96), hsl(var(--surface-muted) / 0.72));
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.12),
+    0 12px 28px hsl(var(--ink) / 0.035);
+}
+
 .migration-guide h3 {
   font-size: 1.125rem;
 }
@@ -2655,6 +2633,11 @@ pre:where(:not(.ui-code pre)) code {
   overflow-x: auto;
   padding: 1rem;
   border-radius: var(--ui-radius);
+}
+
+/* Give the paragraph after a code sample or table the same breathing room as other blocks. */
+.migration-guide :is(pre, table) {
+  margin-block-end: 1.25rem;
 }
 
 @media (max-width: 840px) {
@@ -2690,4 +2673,88 @@ pre:where(:not(.ui-code pre)) code {
   .docs-theme-select :is(.ui-select__trigger, .ui-select__native:not([aria-hidden="true"])) {
     padding-inline: 0.75rem;
   }
+}
+
+/* Preview routes keep product navigation separate from the compact library controls. */
+.docs-template-preview {
+  --template-sticky-offset: 4rem;
+}
+.docs-preview-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid hsl(var(--line));
+  background: hsl(var(--canvas));
+}
+.docs-preview-toolbar__back,
+.docs-preview-toolbar__docs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.docs-preview-toolbar__title {
+  margin-inline-end: auto;
+  color: hsl(var(--ink-muted));
+  font-size: 0.875rem;
+}
+.docs-preview-toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: min(10rem, 100%);
+  max-width: 100%;
+}
+.docs-preview-toolbar__theme {
+  width: 10rem;
+  min-width: 0;
+  flex: 1;
+}
+.docs-preview-toolbar__theme .ui-select {
+  min-height: 2.75rem;
+}
+.docs-preview-toolbar__controls > .ui-theme-toggle {
+  flex-shrink: 0;
+}
+.docs-preview-footer {
+  padding: 1.25rem;
+  border-top: 1px solid hsl(var(--line));
+  font-size: 0.875rem;
+}
+.docs-template-preview .template-shell__topbar-actions .ui-theme-toggle,
+.docs-template-preview .editorial-showcase__navigation .ui-theme-toggle {
+  display: none;
+}
+.docs-template-preview :where(main, section)[id] {
+  scroll-margin-block-start: calc(var(--template-sticky-offset, 4rem) + 5rem);
+}
+@media (max-width: 600px) {
+  .docs-preview-toolbar {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  .docs-preview-toolbar__title,
+  .docs-preview-toolbar__label {
+    display: none;
+  }
+  .docs-preview-toolbar__controls {
+    flex: 1;
+  }
+  .docs-preview-toolbar__theme {
+    width: auto;
+  }
+}
+.docs-template-resources .ui-button-link {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

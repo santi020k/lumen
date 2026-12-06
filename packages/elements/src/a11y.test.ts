@@ -4,7 +4,7 @@
  * rendering engine (covered by the Playwright visual suite instead).
  */
 import axe from 'axe-core'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenElements } from './define.js'
 
@@ -26,7 +26,7 @@ beforeAll(() => {
 })
 
 describe('lumen elements accessibility', () => {
-  test('chart legends, inspection panels, and source tables have no axe violations', async () => {
+  it('chart legends, inspection panels, and source tables have no axe violations', async () => {
     const violations = await runAxe(`
       <lumen-line-chart aria-label="Activity" interactive
         series='[{"id":"a","label":"Activity","data":[{"x":0,"y":2},{"x":1,"y":null}]}]'></lumen-line-chart>
@@ -38,7 +38,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   }, 15_000)
 
-  test('button markup has no axe violations', async () => {
+  it('button markup has no axe violations', async () => {
     const violations = await runAxe(`
       <lumen-button role="button" tabindex="0">Save changes</lumen-button>
       <lumen-button role="button" tabindex="0" loading="true" aria-busy="true">Saving</lumen-button>
@@ -47,7 +47,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('form field markup has no axe violations', async () => {
+  it('form field markup has no axe violations', async () => {
     const violations = await runAxe(`
       <lumen-field>
         <label class="ui-label" for="a11y-email">Email</label>
@@ -59,7 +59,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('tabs markup has no axe violations', async () => {
+  it('tabs markup has no axe violations', async () => {
     const violations = await runAxe(`
       <lumen-tabs data-ui-tabs>
         <div role="tablist" aria-label="Sections">
@@ -75,7 +75,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('menu markup has no axe violations', async () => {
+  it('menu markup has no axe violations', async () => {
     const violations = await runAxe(`
       <lumen-dropdown-menu>
         <button aria-haspopup="menu" aria-expanded="false" data-ui-trigger>Actions</button>
@@ -89,7 +89,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('glass toast markup keeps status semantics', async () => {
+  it('glass toast markup keeps status semantics', async () => {
     const violations = await runAxe(`
       <lumen-toast role="status" glass="strong">
         <strong>Build complete</strong>
@@ -100,7 +100,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('alert markup keeps live-region semantics', async () => {
+  it('alert markup keeps live-region semantics', async () => {
     const violations = await runAxe(`
       <lumen-alert role="status" variant="success">
         <strong>Saved</strong>
@@ -111,7 +111,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('breadcrumb markup uses an accessible navigation list', async () => {
+  it('breadcrumb markup uses an accessible navigation list', async () => {
     const violations = await runAxe(`
       <lumen-breadcrumb role="navigation" aria-label="Breadcrumb">
         <ol>
@@ -125,7 +125,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('progress markup exposes valuenow bounds', async () => {
+  it('progress markup exposes valuenow bounds', async () => {
     const violations = await runAxe(`
       <lumen-progress role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
         <span class="ui-progress__bar" style="width: 40%"></span>
@@ -135,7 +135,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('switch markup pairs the control with a label', async () => {
+  it('switch markup pairs the control with a label', async () => {
     const violations = await runAxe(`
       <lumen-field>
         <label class="ui-label" for="a11y-switch">Notifications</label>
@@ -146,7 +146,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('dialog markup exposes an accessible name', async () => {
+  it('dialog markup exposes an accessible name', async () => {
     const violations = await runAxe(`
       <lumen-dialog role="dialog" aria-modal="true" aria-labelledby="a11y-dialog-title">
         <h2 id="a11y-dialog-title">Delete project</h2>
@@ -158,7 +158,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('collapsible markup uses native disclosure semantics', async () => {
+  it('collapsible markup uses native disclosure semantics', async () => {
     const violations = await runAxe(`
       <lumen-collapsible>
         <details>
@@ -171,7 +171,7 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('data table markup keeps caption and header associations', async () => {
+  it('data table markup keeps caption and header associations', async () => {
     const violations = await runAxe(`
       <lumen-table>
         <table>
@@ -189,7 +189,43 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
-  test('avatar image markup carries alternative text', async () => {
+  it('scroll-cue tables expose one named, focusable scroll region', async () => {
+    const violations = await runAxe(`
+      <lumen-table scroll-cue aria-label="Plans" layout="condensed" sticky-header>
+        <table>
+          <thead><tr><th scope="col">Plan</th><th scope="col" data-numeric="true">Price</th></tr></thead>
+          <tbody><tr><td class="ui-table__cell--title">Starter</td><td data-numeric="true">$0</td></tr></tbody>
+        </table>
+      </lumen-table>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
+  it('data-driven empty and loading tables keep their table semantics', async () => {
+    const violations = await runAxe(`
+      <lumen-data-table selectable empty-label="No teammates yet"
+        columns='[{"key":"name","header":"Name"},{"key":"team","header":"Team","secondary":true}]'
+        rows='[]'></lumen-data-table>
+      <lumen-data-table loading layout="records"
+        columns='[{"key":"name","header":"Name"},{"key":"email","header":"Email","secondary":true}]'
+        rows='[{"id":"a","name":"Ada","email":"ada@example.com"}]'></lumen-data-table>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
+  it('progress values and badge dots stay decorative', async () => {
+    const violations = await runAxe(`
+      <lumen-progress aria-label="Files uploaded" value="3" max="5" show-value value-label="3 of 5"></lumen-progress>
+      <lumen-badge variant="info" dot>Invited</lumen-badge>
+      <lumen-avatar size="sm" role="img" aria-label="Ada Lovelace"><span aria-hidden="true">AL</span></lumen-avatar>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
+  it('avatar image markup carries alternative text', async () => {
     const violations = await runAxe(`
       <lumen-avatar>
         <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Ada Lovelace" />

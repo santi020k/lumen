@@ -65,7 +65,7 @@ jobs:
           echo "value=$is_release_pr" >> "$GITHUB_OUTPUT"
           echo "skip-changelog=$skip_changelog" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Path classification reads commit history and this script only: skip file
@@ -88,7 +88,7 @@ jobs:
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
     with:
       node-version: 22.x
       timeout-minutes: 10
@@ -104,8 +104,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Java
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: 21
           cache: gradle
@@ -115,7 +116,7 @@ jobs:
             apps/playground-android/**/*.gradle*
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
 
@@ -153,8 +154,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Java
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: 21
           cache: gradle
@@ -164,7 +166,7 @@ jobs:
             apps/playground-android/**/*.gradle*
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
 
@@ -192,6 +194,14 @@ jobs:
             --name lumen-ci \
             --path "$ANDROID_AVD_HOME/lumen-ci.avd" \
             --package "system-images;android-35;google_apis;x86_64"
+          # The docs captures come from a 448 x 997 dp phone. The same layout at 160 dpi keeps the capture
+          # comparison about the components rather than the screen shape, and software rendering cheap.
+          avd_config="$ANDROID_AVD_HOME/lumen-ci.avd/config.ini"
+          sed -i -E '/^hw\.lcd\.(width|height|density) *=/d' "$avd_config"
+          printf '\nhw.lcd.width=448\nhw.lcd.height=997\nhw.lcd.density=160\n' >> "$avd_config"
+          grep -Fx 'hw.lcd.width=448' "$avd_config"
+          grep -Fx 'hw.lcd.height=997' "$avd_config"
+          grep -Fx 'hw.lcd.density=160' "$avd_config"
 
           "$emulator" -list-avds | grep -Fx lumen-ci # cspell:ignore avds
 
@@ -282,10 +292,10 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
 
@@ -337,8 +347,8 @@ jobs:
           path: |
             test-results/
             playwright-report/
-            packages/motion/test-results/
-            packages/motion/playwright-report/
+            apps/motion/test-results/
+            apps/motion/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -352,10 +362,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
 
@@ -390,9 +400,13 @@ jobs:
           }
           LUMEN_REQUIRE_PACKED=1 pnpm run playground:react-native:test:a11y
           pnpm run playground:react-native:capture
+          # The committed captures come from macOS, where text renders slightly narrower than on this
+          # Linux runner. A line that fills its width on macOS wraps here: Stepper's does, and the rest
+          # of its capture moves down a line, a 0.05 difference. Missing styles or broken layouts differ
+          # far more; Apple and Android allow 0.12.
           pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
             scripts/sync-native-component-captures.mjs \
-            --compare --platform=react-native --source=default --tolerance=0.04
+            --compare --platform=react-native --source=default --tolerance=0.06
 
       - name: Upload React Native captures on failure
         if: failure()
@@ -411,10 +425,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 20.20.x
 
@@ -426,7 +440,8 @@ jobs:
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
+    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 20 }}
     strategy:
       matrix:
         node-version: '${{ fromJSON(needs.classify.outputs.compatibility != ''true'' && ''["22.x"]'' || ''["22.x","24.x"]'') }}'
@@ -449,14 +464,14 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: ${{ matrix.node-version }}
           task-cache-path: .turbo/cache
@@ -479,7 +494,7 @@ jobs:
             matrix.node-version == '22.x' &&
             needs.classify.outputs.skip-changelog != 'true'
           }}
-        run: pnpm changeset status --since=origin/main
+        run: pnpm changeset status --since=origin/main && pnpm run check:package-majors
 
       - name: Install Chromium for affected package tests
         # Affected workspace tests include the motion app's browser suite.
@@ -500,22 +515,30 @@ jobs:
           fi
           # Type checking and linting do not depend on the runtime: the primary Node line
           # runs the full set and the compatibility line proves the build and tests.
-          tasks=(build typecheck lint test)
+          tasks=(build typecheck test)
           if [[ "$NODE_LINE" != "22.x" ]]; then
             tasks=(build test)
           fi
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
+          # Release pull requests lint the whole repository once the packages are built, because the typed
+          # ESLint rules read the workspace packages' declarations. Other pull requests lint affected files in
+          # the Repository checks step.
+          if [[ "$NODE_LINE" == "22.x" && "$IS_RELEASE_PR" == "true" ]]; then
+            pnpm run lint
+          fi
 
       - name: Validate portable AI plugin and migration artifacts
-        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v4-migration
+        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration
+      # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
+      # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
+      # in memory and compares, in a few seconds, so it runs on every pull request.
       - name: Assert the generated MCP snapshot is committed
         if: >-
           ${{
             needs.classify.outputs.release-pr != 'true' &&
-            needs.classify.outputs.mcp == 'true' &&
             matrix.node-version == '22.x'
           }}
-        run: git diff --exit-code -- packages/mcp/data/lumen-data.json
+        run: pnpm run check:mcp-snapshot
 
       - name: Run MCP quality evaluations
         if: >-
@@ -570,9 +593,11 @@ jobs:
           fi
 
           if [[ "${{ needs.classify.outputs.native-contracts }}" == "true" ]]; then
+            pnpm run test:arkui-harness
             pnpm run check:native-contracts
             pnpm run check:native-captures
             pnpm run check:platform-tokens
+            pnpm run check:platform-fonts
           fi
 
           if [[ "${{ needs.classify.outputs.dependencies }}" == "true" ]]; then

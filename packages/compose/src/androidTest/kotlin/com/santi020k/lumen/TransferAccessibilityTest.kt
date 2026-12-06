@@ -31,13 +31,13 @@ class TransferAccessibilityTest {
         rule.onNodeWithContentDescription("Beta").assertIsNotEnabled().assertIsOn()
         rule.onNodeWithContentDescription("Alpha").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(listOf("missing", "b"), value.value.selectedIds); assertEquals(listOf("unknown-check", "b", "a"), value.value.checkedIds) }
-        rule.onNodeWithText("Move to selected").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Move to selected").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(listOf("missing", "b", "a"), value.value.selectedIds); assertEquals(listOf("unknown-check", "b"), value.value.checkedIds) }
         rule.onNodeWithContentDescription("Alpha").performScrollTo().performClick()
-        rule.onNodeWithText("Move to available").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Move to available").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(listOf("missing", "b"), value.value.selectedIds); readOnly.value = true }
         rule.onNodeWithContentDescription("Alpha").assertIsNotEnabled()
-        rule.onNodeWithText("Move to selected").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Move to selected").assertIsNotEnabled()
     }
     @Test fun statusAndInvalidDataHideControlsWithoutResettingHostState() {
         val loading = mutableStateOf(false)
@@ -47,13 +47,13 @@ class TransferAccessibilityTest {
         rule.setContent { LumenTheme {
             LumenTransfer("Projects", items.value, value.value, { value.value = it }, loading = loading.value, loadingLabel = "Waiting")
         } }
-        rule.onNodeWithText("Move to selected").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Move to selected").assertIsNotEnabled()
         rule.runOnIdle { loading.value = true }
         rule.onNodeWithText("Waiting").assertExists()
         rule.onNodeWithContentDescription("Alpha").assertDoesNotExist()
         rule.runOnIdle { loading.value = false; items.value = listOf(item, item) }
         rule.onNodeWithText("Invalid transfer").assertExists()
-        rule.onNodeWithText("Move to selected").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move to selected").assertDoesNotExist()
         rule.runOnIdle { assertEquals(listOf("missing"), value.value.selectedIds); assertEquals(listOf("unknown-check"), value.value.checkedIds) }
     }
 }

@@ -4,7 +4,7 @@ name: Apple native checks
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -63,8 +63,8 @@ jobs:
         check: [swift, react-native, visual, framework-visual]
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
-      LUMEN_NATIVE_SETUP_READY: '1'
-      LUMEN_PLAYWRIGHT_READY: '1'
+      LUMEN_NATIVE_SETUP_READY: "1"
+      LUMEN_PLAYWRIGHT_READY: "1"
     steps:
       - name: Require a valid Apple scope
         env:
@@ -85,7 +85,7 @@ jobs:
       - name: Verify stable Apple toolchain
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           node-version: 22.x
@@ -96,20 +96,31 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
           restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-26.5-
       - name: Restore playground Swift build cache
         if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved', 'apps/playground-apple/Package.swift', 'apps/playground-apple/Package.resolved') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
           restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-
       - name: Set up cached browsers
         if: needs.classify.outputs[matrix.check] == 'true' && (matrix.check == 'visual' || matrix.check == 'framework-visual')
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+      - name: Ensure watchOS simulator support
+        if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
+        # CoreSimulator can still be starting on a fresh runner, which fails the download with
+        # "Unable to connect to simulator".
+        run: |
+          for attempt in 1 2 3; do
+            xcodebuild -downloadPlatform watchOS && exit 0
+            echo "::warning::The watchOS platform download failed on attempt ${attempt}."
+            sleep 30
+          done
+          exit 1
       - name: Run equivalent Apple gate
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
@@ -122,6 +133,7 @@ jobs:
             test-results
             apps/docs/test-results
             apps/playground-apple/Screenshots
+            apps/playground-apple/.build/watch-tests/Logs/Test
           retention-days: 3
 
   capture-build:
@@ -254,7 +266,7 @@ jobs:
         if: needs.classify.outputs.captures == 'true'
         with:
           fetch-depth: 1
-      - uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         if: needs.classify.outputs.captures == 'true'
         with:
           node-version: 22.x

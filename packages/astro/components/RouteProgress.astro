@@ -1,0 +1,42 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/route-progress.css'
+
+import {
+  lumenRouteProgressDefaults,
+  resolveLumenAstroProps,
+  resolveLumenOptionalText,
+  resolveLumenRouteProgressDelay
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'role'> {
+  /** Start on `astro:before-preparation` and finish on `astro:page-load`. Defaults to true. */
+  astroTransitions?: boolean
+  class?: string | null
+  className?: string
+  /** Milliseconds before the bar shows, so fast page loads never flash it. Defaults to 150. */
+  delay?: number
+  /** Accessible name while the bar is visible. Defaults to "Loading page". */
+  label?: string
+}
+
+const { astroTransitions = true, class: classProp = '', className = '', delay, label, ...rest } = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-route-progress'], classProp, className)
+---
+
+<div
+  aria-hidden="true"
+  class:list={classList}
+  data-astro-transitions={astroTransitions ? '' : undefined}
+  data-delay={String(resolveLumenRouteProgressDelay(delay))}
+  data-label={resolveLumenOptionalText(label) ?? lumenRouteProgressDefaults.label}
+  data-slot="route-progress"
+  data-state="idle"
+  data-ui-route-progress
+  {...passthrough}
+>
+  <div class="ui-route-progress__bar" data-slot="route-progress-bar"></div>
+</div>

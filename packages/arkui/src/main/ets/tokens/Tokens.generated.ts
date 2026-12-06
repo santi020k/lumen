@@ -27,41 +27,41 @@ export interface LumenColorSchemes {
 
 export const LumenColors: LumenColorSchemes = {
   light: {
-    canvas: "#F5F4EF",
-    surface: "#FDFDFB",
-    surfaceMuted: "#ECEAE4",
-    surfaceStrong: "#DEDAD4",
-    line: "#C9C4BB",
-    ink: "#182325",
-    inkSoft: "#424F52",
-    inkMuted: "#546163",
-    brand: "#0E6077",
-    brandSolid: "#115869",
-    brandSoft: "#D8E9E9",
+    canvas: "#F9F9FB",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F0F0F4",
+    surfaceStrong: "#E3E3E8",
+    line: "#CDCDD5",
+    ink: "#1A1A23",
+    inkSoft: "#4B4B58",
+    inkMuted: "#636370",
+    brand: "#4A2CDD",
+    brandSolid: "#1A1A23",
+    brandSoft: "#EFEDFD",
     onBrand: "#FFFFFF",
-    accent: "#22624D",
-    success: "#16A249",
-    warning: "#F59F0A",
-    danger: "#EF4343",
-    onDanger: "#000000"
+    accent: "#6D2BCA",
+    success: "#1A704B",
+    warning: "#AD640B",
+    danger: "#BF2A22",
+    onDanger: "#FFFFFF"
   },
   dark: {
-    canvas: "#121617",
-    surface: "#1B2122",
-    surfaceMuted: "#252C2C",
-    surfaceStrong: "#343C3D",
-    line: "#4C5757",
-    ink: "#F2F1ED",
-    inkSoft: "#C5CECB",
-    inkMuted: "#A8B3B0",
-    brand: "#90D9E0",
-    brandSolid: "#1A707F",
-    brandSoft: "#1E3638",
-    onBrand: "#FFFFFF",
-    accent: "#89D1B1",
-    success: "#24C25E",
-    warning: "#F6A823",
-    danger: "#F15B5B",
+    canvas: "#101014",
+    surface: "#19191F",
+    surfaceMuted: "#232329",
+    surfaceStrong: "#323239",
+    line: "#484851",
+    ink: "#F4F4F6",
+    inkSoft: "#C8C8D0",
+    inkMuted: "#A3A3AE",
+    brand: "#AA99FF",
+    brandSolid: "#F4F4F6",
+    brandSoft: "#292442",
+    onBrand: "#1A1A23",
+    accent: "#CCA1F7",
+    success: "#59C592",
+    warning: "#F0B042",
+    danger: "#F0736A",
     onDanger: "#121617"
   }
 }
@@ -96,48 +96,48 @@ export interface LumenChartColorSchemes {
 
 export const LumenChartColors: LumenChartColorSchemes = {
   light: {
-    axis: "#546163",
-    grid: "#C9C4BB",
-    reference: "#424F52",
-    selection: "#0E6077",
-    tooltipBackground: "#182325",
-    tooltipForeground: "#FDFDFB",
-    sequentialLow: "#D8E9E9",
-    sequentialMid: "#57AABC",
-    sequentialHigh: "#0E4453",
-    divergingNegative: "#EF4343",
-    divergingMid: "#DEDAD4",
-    divergingPositive: "#0E6077",
-    series1: "#0E6077",
+    axis: "#636370",
+    grid: "#CDCDD5",
+    reference: "#4B4B58",
+    selection: "#4A2CDD",
+    tooltipBackground: "#1A1A23",
+    tooltipForeground: "#FFFFFF",
+    sequentialLow: "#EFEDFD",
+    sequentialMid: "#998AE5",
+    sequentialHigh: "#4A2CDD",
+    divergingNegative: "#BF2A22",
+    divergingMid: "#E3E3E8",
+    divergingPositive: "#4A2CDD",
+    series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#A43FDF",
-    series4: "#FA6A14",
-    series5: "#E73270",
-    series6: "#13A3C3",
-    series7: "#DCBD09",
-    series8: "#657187"
+    series3: "#AE8513",
+    series4: "#257D9D",
+    series5: "#B93163",
+    series6: "#8943B1",
+    series7: "#D1631A",
+    series8: "#657386"
   },
   dark: {
-    axis: "#A8B3B0",
-    grid: "#4C5757",
-    reference: "#C5CECB",
-    selection: "#90D9E0",
-    tooltipBackground: "#F2F1ED",
-    tooltipForeground: "#121617",
-    sequentialLow: "#1E3638",
-    sequentialMid: "#448E97",
-    sequentialHigh: "#B6EAEC",
-    divergingNegative: "#F15B5B",
-    divergingMid: "#343C3D",
-    divergingPositive: "#90D9E0",
-    series1: "#90D9E0",
+    axis: "#A3A3AE",
+    grid: "#484851",
+    reference: "#C8C8D0",
+    selection: "#AA99FF",
+    tooltipBackground: "#F4F4F6",
+    tooltipForeground: "#101014",
+    sequentialLow: "#292442",
+    sequentialMid: "#624DCB",
+    sequentialHigh: "#AA99FF",
+    divergingNegative: "#F0736A",
+    divergingMid: "#323239",
+    divergingPositive: "#AA99FF",
+    series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CE81ED",
-    series4: "#FD9A3F",
-    series5: "#F26A94",
-    series6: "#2DC9E7",
-    series7: "#F7D832",
-    series8: "#A2AABD"
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
+    series5: "#EA86A7",
+    series6: "#CA95E4",
+    series7: "#F19E55",
+    series8: "#A0ABBA"
   }
 }
 
@@ -236,20 +236,42 @@ export interface LumenCubicBezier {
   readonly y2: number
 }
 
+export interface LumenSpring {
+  readonly stiffness: number
+  readonly dampingRatio: number
+  readonly damping: number
+}
+
 export interface LumenMotionTokens {
   readonly fastDurationMillis: number
   readonly standardDurationMillis: number
   readonly slowDurationMillis: number
+  readonly entranceDurationMillis: number
+  readonly sceneDurationMillis: number
   readonly standardEasing: LumenCubicBezier
   readonly emphasizedEasing: LumenCubicBezier
+  readonly inOutEasing: LumenCubicBezier
+  readonly accelerateEasing: LumenCubicBezier
+  readonly fastSpring: LumenSpring
+  readonly standardSpring: LumenSpring
+  readonly slowSpring: LumenSpring
+  readonly bouncySpring: LumenSpring
 }
 
 export const LumenMotion: LumenMotionTokens = {
   fastDurationMillis: 120,
   standardDurationMillis: 160,
   slowDurationMillis: 300,
+  entranceDurationMillis: 700,
+  sceneDurationMillis: 1000,
   standardEasing: { x1: 0.32, y1: 0.72, x2: 0, y2: 1 },
-  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 }
+  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 },
+  inOutEasing: { x1: 0.76, y1: 0, x2: 0.24, y2: 1 },
+  accelerateEasing: { x1: 0.4, y1: 0, x2: 1, y2: 1 },
+  fastSpring: { stiffness: 1400, dampingRatio: 0.9, damping: 67.3498 },
+  standardSpring: { stiffness: 700, dampingRatio: 0.9, damping: 47.6235 },
+  slowSpring: { stiffness: 300, dampingRatio: 0.9, damping: 31.1769 },
+  bouncySpring: { stiffness: 800, dampingRatio: 0.6, damping: 33.9411 }
 }
 
 export interface LumenElevationTokens {
@@ -262,6 +284,81 @@ export const LumenElevation: LumenElevationTokens = {
   resting: 1,
   raised: 3,
   overlay: 6
+}
+
+export interface LumenShadowToken {
+  readonly color: string
+  readonly opacity: number
+  readonly offsetX: number
+  readonly offsetY: number
+  readonly blur: number
+  readonly spread: number
+}
+
+export interface LumenShadowScale {
+  readonly sm: LumenShadowToken
+  readonly md: LumenShadowToken
+  readonly lg: LumenShadowToken
+}
+
+export interface LumenShadowSchemes {
+  readonly light: LumenShadowScale
+  readonly dark: LumenShadowScale
+}
+
+export const LumenShadows: LumenShadowSchemes = {
+  light: {
+    sm: { color: "#1A1A23", opacity: 0.05, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#1A1A23", opacity: 0.14, offsetX: 0, offsetY: 4, blur: 12, spread: -3 },
+    lg: { color: "#1A1A23", opacity: 0.2, offsetX: 0, offsetY: 16, blur: 40, spread: -10 }
+  },
+  dark: {
+    sm: { color: "#000000", opacity: 0.24, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#000000", opacity: 0.36, offsetX: 0, offsetY: 4, blur: 14, spread: -3 },
+    lg: { color: "#000000", opacity: 0.48, offsetX: 0, offsetY: 18, blur: 44, spread: -10 }
+  }
+}
+
+export interface LumenControlMetricsTokens {
+  readonly smHeight: number
+  readonly mdHeight: number
+  readonly lgHeight: number
+  readonly focusRingWidth: number
+  readonly focusHaloWidth: number
+  readonly focusHaloOpacity: number
+  readonly disabledOpacity: number
+}
+
+export const LumenControlMetrics: LumenControlMetricsTokens = {
+  smHeight: 36,
+  mdHeight: 44,
+  lgHeight: 48,
+  focusRingWidth: 2,
+  focusHaloWidth: 3,
+  focusHaloOpacity: 0.18,
+  disabledOpacity: 0.55
+}
+
+export interface LumenColorMixTokens {
+  readonly cardBorder: number
+  readonly invalidBorder: number
+  readonly dangerToneSurface: number
+  readonly successToneSurface: number
+  readonly warningToneSurface: number
+  readonly dangerToneBorder: number
+  readonly successToneBorder: number
+  readonly warningToneBorder: number
+}
+
+export const LumenColorMix: LumenColorMixTokens = {
+  cardBorder: 0.55,
+  invalidBorder: 0.7,
+  dangerToneSurface: 0.06,
+  successToneSurface: 0.06,
+  warningToneSurface: 0.08,
+  dangerToneBorder: 0.24,
+  successToneBorder: 0.24,
+  warningToneBorder: 0.3
 }
 
 export interface LumenGraphicsTokens {

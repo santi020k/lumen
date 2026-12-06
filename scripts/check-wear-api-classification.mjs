@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { readdir, readFile } from 'node:fs/promises'
+import { basename, resolve } from 'node:path'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
-const sourcePath = resolve(
+const sourceDirectory = resolve(
   repositoryRoot,
   'packages',
   'compose',
@@ -15,14 +15,16 @@ const sourcePath = resolve(
   'com',
   'santi020k',
   'lumen',
-  'wear',
-  'WearComponents.kt'
+  'wear'
 )
+
+const sourceFiles = (await readdir(sourceDirectory)).filter(file => file.endsWith('.kt')).sort()
+const sourceFacades = new Set(sourceFiles.map(file => `${basename(file, '.kt')}Kt`))
 
 const [classification, api, source] = await Promise.all([
   readFile(resolve(repositoryRoot, 'registry', 'wear-api-classification.json'), 'utf8').then(JSON.parse),
   readFile(resolve(repositoryRoot, 'packages', 'compose', 'wear', 'api', 'wear.api'), 'utf8'),
-  readFile(sourcePath, 'utf8')
+  Promise.all(sourceFiles.map(file => readFile(resolve(sourceDirectory, file), 'utf8'))).then(files => files.join('\n'))
 ])
 
 assert.equal(classification.schemaVersion, 1, 'Unsupported Wear API classification schema')
@@ -52,16 +54,19 @@ for (const category of categories) {
 
 const publicClasses = [...api.matchAll(/^public .* class com\/santi020k\/lumen\/([^\s{$]+).*$/gm)]
   .map(match => match[1])
-  .filter(identifier => identifier !== 'WearComponentsKt' && !identifier.endsWith('$Companion'))
+  .filter(identifier => !sourceFacades.has(identifier) && !identifier.endsWith('$Companion'))
 
-const publicFunctions = [...api.matchAll(/^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gm)]
-  .map(match => match[1])
+const publicFunctions = [...api.matchAll(/^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gm)].map(
+  match => match[1]
+)
 
-const publicIdentifiers = [...new Set([...publicClasses, ...publicFunctions])]
-  .sort((left, right) => left.localeCompare(right))
+const publicIdentifiers = [...new Set([...publicClasses, ...publicFunctions])].sort((left, right) =>
+  left.localeCompare(right)
+)
 
-const expectedPublicIdentifiers = [...classification.experimental, ...classification.supported]
-  .sort((left, right) => left.localeCompare(right))
+const expectedPublicIdentifiers = [...classification.experimental, ...classification.supported].sort((left, right) =>
+  left.localeCompare(right)
+)
 
 assert.deepEqual(
   publicIdentifiers,
@@ -104,7 +109,7 @@ for (const identifier of classification.internal) {
 }
 
 process.stdout.write(
-  `Validated ${classification.supported.length} Supported, `
-    + `${classification.experimental.length} Experimental, and `
-    + `${classification.internal.length} internal Wear API declarations.\n`
+  `Validated ${classification.supported.length} Supported, ` +
+    `${classification.experimental.length} Experimental, and ` +
+    `${classification.internal.length} internal Wear API declarations.\n`
 )

@@ -1,8 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
-
 import { Badge, Button, Card, Progress, Typography } from '@santi020k/lumen-react'
+import { useRef, useState } from 'react'
 
 export type TaskStatus = 'queued' | 'running' | 'complete' | 'failed' | 'canceled'
 export interface TaskSnapshot {
@@ -13,7 +12,13 @@ export interface TaskSnapshot {
 }
 export type TaskAction = 'cancel' | 'retry'
 
-const taskStatusLabels: Record<TaskStatus, string> = { queued: 'Queued', running: 'In progress', complete: 'Complete', failed: 'Failed', canceled: 'Canceled' }
+const taskStatusLabels: Record<TaskStatus, string> = {
+  queued: 'Queued',
+  running: 'In progress',
+  complete: 'Complete',
+  failed: 'Failed',
+  canceled: 'Canceled'
+}
 
 export interface TaskProgressRecipeProps {
   title: string
@@ -28,12 +33,24 @@ export interface TaskProgressRecipeProps {
 
 /** The application supplies every state. Requesting cancellation never marks a task canceled. */
 
-const variants = { queued: 'outline', running: 'outline', complete: 'success', failed: 'destructive', canceled: 'outline' } as const
+const variants = {
+  queued: 'outline',
+  running: 'outline',
+  complete: 'success',
+  failed: 'destructive',
+  canceled: 'outline'
+} as const
 
-const TaskActions = ({ snapshot, onAction, retryLabel = 'Retry', cancelLabel = 'Cancel task', actionErrorLabel = 'The action could not be completed. Try again.' }: TaskProgressRecipeProps) => {
+const TaskActions = ({
+  snapshot,
+  onAction,
+  retryLabel = 'Retry',
+  cancelLabel = 'Cancel task',
+  actionErrorLabel = 'The action could not be completed. Try again.'
+}: TaskProgressRecipeProps) => {
   const pendingRef = useRef(false)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState<{ snapshot: TaskSnapshot, message: string }>()
+  const [error, setError] = useState<{ snapshot: TaskSnapshot; message: string }>()
 
   const request = async (action: TaskAction): Promise<void> => {
     if (pendingRef.current || !onAction) return
@@ -66,7 +83,7 @@ const TaskActions = ({ snapshot, onAction, retryLabel = 'Retry', cancelLabel = '
           variant="outline"
           disabled={pending}
           onClick={() => {
-            void request(retry ? 'retry' : 'cancel')
+            request(retry ? 'retry' : 'cancel').catch(reportError)
           }}
         >
           {retry ? retryLabel : cancelLabel}
@@ -85,17 +102,17 @@ export const TaskProgressRecipe = (props: TaskProgressRecipeProps) => {
   return (
     <Card className="lumen-task-progress" data-task-status={snapshot.status}>
       <div className="lumen-task-progress__heading">
-        <Typography><h3>{title}</h3></Typography>
+        <Typography>
+          <h3>{title}</h3>
+        </Typography>
         <Badge variant={variants[snapshot.status]}>{labels[snapshot.status]}</Badge>
       </div>
-      <p className="lumen-task-progress__detail" role="status">{snapshot.detail}</p>
+      <p className="lumen-task-progress__detail" role="status">
+        {snapshot.detail}
+      </p>
       <Progress value={completed} max={total} aria-label={progressLabel} />
       <span className="lumen-task-progress__count">
-        {completed}
-        {' '}
-        /
-        {' '}
-        {total}
+        {completed} / {total}
       </span>
       <TaskActions {...props} />
     </Card>

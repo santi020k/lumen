@@ -11,7 +11,16 @@ import { chromium } from '@playwright/test'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = path.join(root, 'apps/docs/cloudflare/dist')
 const reports = path.join(root, 'apps/docs/.astro/lighthouse')
-const mime = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' }
+const mime = {
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2'
+}
 
 await stat(path.join(directory, 'index.html'))
 
@@ -21,9 +30,8 @@ await mkdir(reports, { recursive: true })
  * @param {import('node:http').IncomingMessage} request
  * @param {string} extension
  */
-const supportsCompression = (request, extension) => (
+const supportsCompression = (request, extension) =>
   ['.html', '.css', '.js', '.json', '.svg'].includes(extension) && request.headers['accept-encoding']?.includes('gzip')
-)
 
 const server = createServer(async (request, response) => {
   try {
@@ -54,7 +62,9 @@ const server = createServer(async (request, response) => {
   }
 })
 
-await new Promise(resolve => { server.listen(0, '127.0.0.1', resolve) })
+await new Promise(resolve => {
+  server.listen(0, '127.0.0.1', resolve)
+})
 
 const address = server.address()
 
@@ -80,7 +90,8 @@ const readMetric = (value, keys) => {
     current = next
   }
 
-  if (typeof current !== 'number' || !Number.isFinite(current)) throw new Error(`Invalid Lighthouse metric: ${keys.join('.')}`)
+  if (typeof current !== 'number' || !Number.isFinite(current))
+    throw new Error(`Invalid Lighthouse metric: ${keys.join('.')}`)
 
   return current
 }
@@ -89,9 +100,20 @@ try {
   for (const route of routes) {
     const reportPath = path.join(reports, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')}.json`)
 
-    const args = ['--filter', '@santi020k/lumen-docs', 'run', 'audit:lighthouse', `http://127.0.0.1:${address.port}${route}`,
-      `--chrome-path=${process.env.CHROME_PATH ?? chromium.executablePath()}`, '--chrome-flags=--headless --no-sandbox',
-      '--only-categories=performance,accessibility,best-practices,seo', '--output=json', `--output-path=${reportPath}`, '--save-assets', '--quiet']
+    const args = [
+      '--filter',
+      '@santi020k/lumen-docs',
+      'run',
+      'audit:lighthouse',
+      `http://127.0.0.1:${address.port}${route}`,
+      `--chrome-path=${process.env.CHROME_PATH ?? chromium.executablePath()}`,
+      '--chrome-flags=--headless --no-sandbox',
+      '--only-categories=performance,accessibility,best-practices,seo',
+      '--output=json',
+      `--output-path=${reportPath}`,
+      '--save-assets',
+      '--quiet'
+    ]
 
     const exitCode = await new Promise((resolve, reject) => {
       const child = spawn('pnpm', args, { cwd: root, stdio: 'inherit' })
@@ -116,15 +138,22 @@ try {
     }
 
     // CI ceilings allow lab variance; they are not a claim about field Core Web Vitals.
-    const healthy = metrics.performance >= 0.9 && metrics.accessibility === 1 && metrics.seo === 1 &&
-      metrics.lcp <= 3500 && metrics.tbt <= 200 && metrics.cls <= 0.1
+    const healthy =
+      metrics.performance >= 0.9 &&
+      metrics.accessibility === 1 &&
+      metrics.seo === 1 &&
+      metrics.lcp <= 3500 &&
+      metrics.tbt <= 200 &&
+      metrics.cls <= 0.1
 
-    console.log(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify(metrics)}`)
+    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify(metrics)}\n`)
 
     if (!healthy) failed = true
   }
 } finally {
-  await new Promise((resolve, reject) => { server.close(error => error ? reject(error) : resolve()) })
+  await new Promise((resolve, reject) => {
+    server.close(error => (error ? reject(error) : resolve()))
+  })
 }
 
 if (failed) throw new Error(`Docs performance budgets failed. Inspect reports in ${reports}.`)

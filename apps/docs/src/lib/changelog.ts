@@ -1,5 +1,12 @@
+interface ChangelogListItem {
+  html: string
+  items: ChangelogListItem[]
+}
+
+type ChangelogBlock = { html: string; kind: 'paragraph' } | { items: ChangelogListItem[]; kind: 'list' }
+
 interface ChangelogEntry {
-  paragraphs: string[]
+  blocks: ChangelogBlock[]
 }
 
 interface ChangelogSection {
@@ -12,14 +19,48 @@ export interface ChangelogRelease {
   version: string
 }
 
-const escapeHtml = (value: string): string => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('\'', '&#039;')
+const escapeHtml = (value: string): string =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;')
 
-const renderCode = (value: string): string => escapeHtml(value).replaceAll(/`([^`]+)`/g, '<code>$1</code>')
+// A private-use character marks where a code span sits while bold text is resolved around it.
+const codeMarker = ''
+
+/**
+ * Renders inline code spans and bold text. Bold may wrap a code span, asterisks inside code stay
+ * literal, and an unpaired backtick or bold marker stays literal.
+ */
+const renderCode = (value: string): string => {
+  const parts = value.replaceAll(codeMarker, '').split('`')
+
+  if (parts.length % 2 === 0) {
+    const unpaired = parts.pop() ?? ''
+
+    parts[parts.length - 1] = `${parts.at(-1) ?? ''}\`${unpaired}`
+  }
+
+  const codeSpans: string[] = []
+
+  const text = parts
+    .map((part, index) => {
+      if (index % 2 === 0) return part
+
+      if (!part) return '``'
+
+      codeSpans.push(part)
+
+      return `${codeMarker}${codeSpans.length - 1}${codeMarker}`
+    })
+    .join('')
+
+  return escapeHtml(text)
+    .replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replaceAll(/(\d+)/g, (_match, index: string) => `<code>${escapeHtml(codeSpans[Number(index)] ?? '')}</code>`)
+}
 
 export const renderChangelogInline = (value: string): string => {
   const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g
@@ -39,6 +80,99 @@ export const renderChangelogInline = (value: string): string => {
   return html + renderCode(value.slice(cursor))
 }
 
+interface DraftListItem {
+  items: DraftListItem[]
+  text: string[]
+}
+
+interface ListLevel {
+  indent: number
+  items: DraftListItem[]
+}
+
+const finishItems = (items: DraftListItem[]): ChangelogListItem[] =>
+  items.map(item => ({ html: renderChangelogInline(item.text.join(' ')), items: finishItems(item.items) }))
+
+/** Splits one entry into paragraphs and nested lists, using indentation for list depth. */
+const parseEntryBlocks = (lines: string[]): ChangelogBlock[] => {
+  const blocks: ({ html: string; kind: 'paragraph' } | { items: DraftListItem[]; kind: 'list' })[] = []
+  let paragraph: string[] = []
+  let levels: ListLevel[] = []
+  let current: DraftListItem | undefined
+  let afterBlank = false
+
+  const flushParagraph = () => {
+    if (paragraph.length === 0) return
+
+    blocks.push({ html: renderChangelogInline(paragraph.join(' ')), kind: 'paragraph' })
+
+    paragraph = []
+  }
+
+  for (const line of lines) {
+    const text = line.trim()
+
+    if (!text) {
+      flushParagraph()
+
+      afterBlank = true
+
+      continue
+    }
+
+    const indent = line.length - line.trimStart().length
+
+    if (text.startsWith('- ')) {
+      flushParagraph()
+
+      const item: DraftListItem = { items: [], text: [text.slice(2)] }
+
+      while (levels.length > 0 && (levels.at(-1)?.indent ?? 0) > indent) levels.pop()
+
+      const top = levels.at(-1)
+      const parent = top?.items.at(-1)
+
+      if (!top) {
+        const list: DraftListItem[] = []
+
+        blocks.push({ items: list, kind: 'list' })
+
+        levels = [{ indent, items: list }]
+      } else if (top.indent < indent && parent) {
+        levels.push({ indent, items: parent.items })
+      }
+
+      levels.at(-1)?.items.push(item)
+
+      current = item
+    } else if (current && (!afterBlank || indent > (levels.at(-1)?.indent ?? 0))) {
+      current.text.push(text)
+    } else {
+      levels = []
+      current = undefined
+
+      paragraph.push(text)
+    }
+
+    afterBlank = false
+  }
+
+  flushParagraph()
+
+  return blocks.map(block =>
+    block.kind === 'paragraph' ? block : { items: finishItems(block.items), kind: 'list' as const }
+  )
+}
+
+const renderListItems = (items: ChangelogListItem[]): string =>
+  `<ul>${items.map(item => `<li>${item.html}${item.items.length > 0 ? renderListItems(item.items) : ''}</li>`).join('')}</ul>`
+
+/** Serializes a parsed entry to HTML. Every text fragment was escaped while parsing. */
+export const renderChangelogEntry = (entry: ChangelogEntry): string =>
+  entry.blocks
+    .map(block => (block.kind === 'paragraph' ? `<p>${block.html}</p>` : renderListItems(block.items)))
+    .join('')
+
 export const parseChangelog = (source: string): ChangelogRelease[] => {
   const releases: ChangelogRelease[] = []
   let release: ChangelogRelease | undefined
@@ -48,22 +182,13 @@ export const parseChangelog = (source: string): ChangelogRelease[] => {
   const flushEntry = () => {
     if (!section || entryLines.length === 0) return
 
-    const content = entryLines
-      .map(line => line.trim())
-      .join('\n')
-      .trim()
+    const lines = entryLines
 
     entryLines = []
 
-    if (!content || content.startsWith('Updated dependencies')) return
+    if (lines.every(line => !line.trim()) || (lines[0] ?? '').trim().startsWith('Updated dependencies')) return
 
-    const paragraphs = content
-      .split(/\n\s*\n/)
-      .map(paragraph => paragraph.replaceAll(/\s*\n\s*/g, ' ').trim())
-      .filter(Boolean)
-      .map(renderChangelogInline)
-
-    section.entries.push({ paragraphs })
+    section.entries.push({ blocks: parseEntryBlocks(lines) })
   }
 
   for (const line of source.split(/\r?\n/)) {

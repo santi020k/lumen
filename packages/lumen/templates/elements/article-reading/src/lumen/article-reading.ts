@@ -40,8 +40,15 @@ class LumenRecipeArticleReading extends HTMLElement {
     super()
 
     this.addEventListener('click', event => {
-      if (!(event.target instanceof Element) || event.button !== 0 ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (
+        !(event.target instanceof Element) ||
+        event.button !== 0 ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return
 
       const link = event.target.closest<HTMLAnchorElement>('.chapter-disclosure a[href^="#"]')
 
@@ -67,9 +74,13 @@ class LumenRecipeArticleReading extends HTMLElement {
         if (!heading.hasAttribute('tabindex')) {
           heading.setAttribute('tabindex', '-1')
 
-          heading.addEventListener('blur', () => {
-            heading.removeAttribute('tabindex')
-          }, { once: true })
+          heading.addEventListener(
+            'blur',
+            () => {
+              heading.removeAttribute('tabindex')
+            },
+            { once: true }
+          )
         }
 
         heading.focus({ preventScroll: true })

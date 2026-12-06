@@ -12,7 +12,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -54,7 +53,7 @@ internal fun lumenWaterfallModel(data: List<LumenWaterfallDatum>): LumenInterval
         }
         val tone = datum.tone ?: when {
             datum.kind == LumenWaterfallKind.Total -> LumenChartTone.Series1
-            datum.value < 0 -> LumenChartTone.Series3
+            datum.value < 0 -> LumenChartTone.Series5
             else -> LumenChartTone.Series2
         }
         marks += LumenIntervalMark(datum.id, datum.label, start, end, datum.value, tone)
@@ -116,15 +115,13 @@ private fun LumenIntervalChart(
         "values", valueLabel, model.marks.map { LumenChartDatum(it.id, LumenChartX.Category(it.label), it.value) }
     )))) else labels.invalidData
     val textMeasurer = rememberTextMeasurer()
-    val textStyle = MaterialTheme.typography.labelSmall.copy(color = theme.colors.inkSoft)
+    val axisStyle = lumenChartAxisTextStyle()
     val values = model.marks.flatMap { if (histogram) listOf(0.0, it.value) else listOf(it.start, it.end, 0.0) }
-    val minimum = min(0.0, values.minOrNull() ?: 0.0)
-    val maximum = max(0.0, values.maxOrNull() ?: 1.0).let { if (it == minimum) it + 1 else it }
-    val ticks = (0..4).map { index -> minimum * (1 - index / 4.0) + maximum * (index / 4.0) }
-    val tickLabels = ticks.map { textMeasurer.measure(labels.formatValue(it), textStyle) }
+    val axis = lumenChartValueAxis(lumenChartAxisDomain(values, includeZero = true), labels)
     val categoryValues = if (histogram) model.marks.flatMap { listOf(it.start, it.end) }.distinct().sorted() else emptyList()
-    val categoryLabels = if (histogram) categoryValues.map { textMeasurer.measure(formatBoundary(it), textStyle) }
-        else model.marks.map { textMeasurer.measure(it.label, textStyle) }
+    // Numeric bin boundaries share the value-axis label rule unless the application formats them.
+    val boundaryFormat = if (formatBoundary === lumenDefaultChartValueFormat) lumenChartTickFormatter(categoryValues) else formatBoundary
+    val categoryLabels = if (histogram) categoryValues.map(boundaryFormat) else model.marks.map { it.label }
 
     LumenChartFrame(label, summary, modifier, heading, description) {
         if (model.marks.isEmpty()) {
@@ -132,47 +129,29 @@ private fun LumenIntervalChart(
         } else {
             Text(valueLabel, color = theme.colors.inkSoft, style = MaterialTheme.typography.labelMedium)
             Canvas(Modifier.fillMaxWidth().height(260.dp).clearAndSetSemantics {}) {
-                val left = max(48.dp.toPx(), (tickLabels.maxOfOrNull { it.size.width } ?: 0) + 12.dp.toPx())
-                val right = size.width - 16.dp.toPx()
-                val top = 12.dp.toPx()
-                val bottom = size.height - 44.dp.toPx()
-                // Halving first avoids overflowing a valid domain spanning opposite extremes.
-                fun y(value: Double): Float = bottom - ((value / 2 - minimum / 2) / (maximum / 2 - minimum / 2)).toFloat() * (bottom - top)
+                val tickLabels = axis.labels.map { textMeasurer.measure(it, axisStyle) }
+                val plot = lumenChartPlot(tickLabels, lumenChartLabelHeight(textMeasurer, axisStyle))
+                fun y(value: Double): Float = lumenChartScale(value, axis.domain, plot.bottom, plot.top)
                 val xMin = model.marks.first().start
                 val xMax = model.marks.last().end
-                fun x(value: Double): Float = left + ((value / 2 - xMin / 2) / (xMax / 2 - xMin / 2)).toFloat() * (right - left)
-                ticks.forEachIndexed { index, value ->
-                    drawLine(theme.chartColors.grid, Offset(left, y(value)), Offset(right, y(value)), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx())))
-                    drawText(tickLabels[index], topLeft = Offset(left - tickLabels[index].size.width - 8.dp.toPx(), y(value) - tickLabels[index].size.height / 2))
-                }
-                val band = (right - left) / model.marks.size
+                // Halving first avoids overflowing a valid domain spanning opposite extremes.
+                fun x(value: Double): Float = plot.left + ((value / 2 - xMin / 2) / (xMax / 2 - xMin / 2)).toFloat() * plot.width
+                drawLumenValueAxis(axis, tickLabels, plot, theme.colors.line)
+                val band = plot.width / model.marks.size
                 model.marks.forEachIndexed { index, mark ->
-                    val markLeft = if (histogram) x(mark.start) else left + band * (index + 0.15f)
-                    val markRight = if (histogram) x(mark.end) else left + band * (index + 0.85f)
+                    val markLeft = if (histogram) x(mark.start) else plot.left + band * (index + 0.15f)
+                    val markRight = if (histogram) x(mark.end) else plot.left + band * (index + 0.85f)
                     val from = y(if (histogram) 0.0 else mark.start)
                     val to = y(if (histogram) mark.value else mark.end)
                     drawRect(theme.chartColor(mark.tone), Offset(markLeft, min(from, to)), Size(max(0f, markRight - markLeft - if (histogram) 1.dp.toPx() else 0f), abs(to - from)))
                     if (!histogram && index < model.marks.lastIndex) {
-                        drawLine(theme.colors.inkSoft, Offset(markRight, to), Offset(left + band * (index + 1.15f), to), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
+                        drawLine(theme.colors.inkSoft, Offset(markRight, to), Offset(plot.left + band * (index + 1.15f), to), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
                     }
                 }
                 val positions = categoryLabels.indices.map { index ->
-                    if (histogram) x(categoryValues[index]) else left + band * (index + 0.5f)
+                    if (histogram) x(categoryValues[index]) else plot.left + band * (index + 0.5f)
                 }
-                val labelLefts = positions.mapIndexed { index, center ->
-                    (center - categoryLabels[index].size.width / 2).coerceIn(0f, max(0f, size.width - categoryLabels[index].size.width))
-                }
-                var previousRight = Float.NEGATIVE_INFINITY
-                categoryLabels.forEachIndexed { index, text ->
-                    val labelLeft = labelLefts[index]
-                    val labelRight = labelLeft + text.size.width
-                    val lastLeft = labelLefts.last()
-                    val last = index == categoryLabels.lastIndex
-                    if (labelLeft >= previousRight + 8.dp.toPx() && (last || labelRight + 8.dp.toPx() < lastLeft)) {
-                        drawText(text, topLeft = Offset(labelLeft, bottom + 8.dp.toPx()))
-                        previousRight = labelRight
-                    }
-                }
+                drawLumenCategoryAxis(textMeasurer, axisStyle, categoryLabels, positions, plot.bottom + LumenChartAxisGap.toPx())
             }
             if (showData) {
                 LumenStructuredChartDataList(model.marks.map { mark ->

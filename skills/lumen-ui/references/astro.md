@@ -1,6 +1,6 @@
 # Astro Setup
 
-This example targets Lumen 5. Components import their own CSS and shared foundation automatically.
+This example targets Lumen 5 and 6. Components import their own CSS and shared foundation automatically.
 For v4, retain the full stylesheet at the app boundary until upgrading. Install the runtime adapter:
 
 ```bash
@@ -25,9 +25,12 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 ```
 
 Mount `UIPrimitives` once in the root layout when the app uses enhanced interactions. Do not place
-it beside every primitive. Use public `data-ui-*` attributes documented by the selected component
-for triggers and relationships. `CodeTabs` receives its persistence and synchronized keyboard
-behavior from this single runtime instance.
+it beside every primitive. Name icons with canonical Lucide names, such as
+`<Icon name="search" label="Search" />`. Root imports remain supported; verified `components/*`
+entries are available, but measure built assets before claiming a route loads only its components.
+Use public `data-ui-*` attributes documented by the selected component for triggers and
+relationships. `CodeTabs` receives its persistence and synchronized keyboard behavior from this
+single runtime instance.
 
 V5 enhancement is asynchronous. Await `window.LumenInitUiPrimitives(scope)` before relying on
 newly inserted markup; `ui:ready` signals completion and `ui:runtime-error` reports failed automatic

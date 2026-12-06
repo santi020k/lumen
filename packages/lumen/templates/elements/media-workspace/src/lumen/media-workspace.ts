@@ -39,9 +39,13 @@ const updateAdjustment = (field: HTMLElement, slider: HTMLInputElement, announce
 
   reset.toggleAttribute('disabled', slider.disabled || badge.hidden)
 
-  if (announce) field.dispatchEvent(new CustomEvent('ui:adjustment-change', {
-    bubbles: true, detail: { id: field.dataset.mediaAdjustment, value }
-  }))
+  if (announce)
+    field.dispatchEvent(
+      new CustomEvent('ui:adjustment-change', {
+        bubbles: true,
+        detail: { id: field.dataset.mediaAdjustment, value }
+      })
+    )
 }
 
 for (const workspace of document.querySelectorAll<HTMLElement>('[data-media-workspace]')) {
@@ -56,15 +60,23 @@ for (const workspace of document.querySelectorAll<HTMLElement>('[data-media-work
 
     const direction = control.dataset.mediaMove
 
-    if (direction) workspace.dispatchEvent(new CustomEvent('ui:media-move-request', {
-      bubbles: true, detail: { id: control.dataset.mediaId, direction }
-    }))
+    if (direction)
+      workspace.dispatchEvent(
+        new CustomEvent('ui:media-move-request', {
+          bubbles: true,
+          detail: { id: control.dataset.mediaId, direction }
+        })
+      )
 
     const action = control.dataset.mediaProcessingAction
 
-    if (action) workspace.dispatchEvent(new CustomEvent('ui:media-processing-request', {
-      bubbles: true, detail: { action }
-    }))
+    if (action)
+      workspace.dispatchEvent(
+        new CustomEvent('ui:media-processing-request', {
+          bubbles: true,
+          detail: { action }
+        })
+      )
   })
 
   for (const field of workspace.querySelectorAll<HTMLElement>('[data-media-adjustment]')) {
@@ -93,9 +105,9 @@ for (const workspace of document.querySelectorAll<HTMLElement>('[data-media-work
 // through textContent. Keep cancellation pending until acknowledged and ignore stale completions.
 
 export type MediaProcessingState =
-  | { phase: 'idle' | 'cancelled' | 'success', message: string } |
-  { phase: 'pending', message: string, progress: number | null } |
-  { phase: 'error', message: string, recovery: string }
+  | { phase: 'idle' | 'cancelled' | 'success'; message: string }
+  | { phase: 'pending'; message: string; progress: number | null }
+  | { phase: 'error'; message: string; recovery: string }
 
 const renderProcessingError = (panel: HTMLElement, state: MediaProcessingState): void => {
   const error = panel.querySelector<HTMLElement>('[data-processing-error]')

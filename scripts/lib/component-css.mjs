@@ -2,7 +2,11 @@ import { findCssGroupEnd, readCssNodes, skipCssLiteral, splitCssSelectors } from
 
 const cssFamily = name => name.split('__')[0].split('--')[0]
 
-// Structural siblings that intentionally share classes on the same rendered element.
+const motionVariantAliases = (family, variants) =>
+  Object.fromEntries(variants.map(variant => [`${family}-${variant}`, family]))
+
+// Structural siblings that intentionally share classes on the same rendered element. Motion
+// modifiers are single-hyphen classes, so they would otherwise become parts no component loads.
 export const cssFamilyAliases = {
   'button-link': 'button',
   'code-tabs': 'tabs',
@@ -10,13 +14,17 @@ export const cssFamilyAliases = {
   'dialog-footer': 'dialog',
   'input-otp-field': 'input-otp',
   'select-field': 'select',
-  'table-wrap': 'table'
+  'table-scroll': 'table',
+  'table-wrap': 'table',
+  ...motionVariantAliases('motion-duration', ['fast', 'standard', 'slow', 'entrance', 'scene']),
+  ...Object.fromEntries(['sm', 'md', 'lg'].map(size => [`reveal-distance-${size}`, 'reveal-motion'])),
+  ...motionVariantAliases('reveal-group', ['fade', 'slide-up', 'scale', 'curtain', 'rule']),
+  ...motionVariantAliases('scroll-reveal', ['fade', 'slide-up', 'scale', 'curtain', 'rule'])
 }
 
 export const normalizeCssFamily = name => cssFamilyAliases[cssFamily(name)] ?? cssFamily(name)
 
-const familyNames = selector => [...selector.matchAll(/\.ui-([a-z][\w-]*)/g)]
-  .map(match => normalizeCssFamily(match[1]))
+const familyNames = selector => [...selector.matchAll(/\.ui-([a-z][\w-]*)/g)].map(match => normalizeCssFamily(match[1]))
 
 /** Attribute-only selectors are public behavior hooks with corresponding style owners. */
 const attributeFamily = selector => {
@@ -37,9 +45,11 @@ const outerSelector = selector => {
   for (let index = 0; index < selector.length; index += 1) {
     const literalEnd = skipCssLiteral(selector, index)
 
-    if (literalEnd !== index) { index = literalEnd;
+    if (literalEnd !== index) {
+      index = literalEnd
 
- continue }
+      continue
+    }
 
     if (selector[index] === '(' || selector[index] === '[') {
       index = findCssGroupEnd(selector, index)
@@ -77,20 +87,17 @@ const wrapRule = (text, ancestors) => ancestors.reduceRight((body, header) => `$
 
 // Only appearance selectors belong to opt-ins. DeviceFrame's __glass is physical hardware.
 const appearanceEntry = selector => {
-  if (selector.includes('[data-lumen-preset="studio"]')) return 'themes/studio'
-
   if (selector.includes('[data-lumen-preset="glass"]') || /\.ui-[\w-]+--glass\b/u.test(selector)) return 'effects/glass'
 
-  if (selector.includes('[data-theme="santi020k-') || selector.includes('[data-code-theme="santi020k"]')) return 'themes/santi020k'
-
-  return undefined
+  if (selector.includes('[data-theme="santi020k-') || selector.includes('[data-code-theme="santi020k"]'))
+    return 'themes/santi020k'
 }
 
 // A scoped appearance owns the whole block; its lower boundary may name a different theme.
 const appearanceBlockEntry = header => {
   if (header === '@layer lumen.glass') return 'effects/glass'
 
-  if (!header.startsWith('@scope (')) return undefined
+  if (!header.startsWith('@scope (')) return
 
   const start = header.indexOf('(')
 
@@ -102,21 +109,51 @@ const presetAppearanceEntry = rule => {
 
   if (entry) return entry
 
-  if (rule.body.includes('--_ls-')) return 'themes/studio'
-
   if (rule.body.includes('--_lg-')) return 'effects/glass'
-
-  return undefined
 }
 
 const keyframeFamily = header => {
   if (/^@keyframes ui-map-(?:enter|pulse)$/u.test(header)) return 'world-map'
 
-  if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header)) return 'animated-portrait'
+  if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header))
+    return 'animated-portrait'
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
 
-  return undefined
+  if (header === '@keyframes ui-split-text-rise') return 'split-text'
+
+  if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
+
+  // ScrollReveal and RevealGroup share the distance classes and clipping keyframes.
+  if (/^@keyframes ui-reveal-(?:curtain|rule|rule-rtl)$/u.test(header)) return 'reveal-motion'
+
+  if (header === '@keyframes ui-parallax') return 'parallax'
+
+  // The registration travels with the only component that animates the property.
+  if (header === '@keyframes ui-view-progress' || header === '@property --ui-view-progress') return 'view-progress'
+
+  if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
+    return 'theme-toggle'
+
+  if (/^@keyframes ui-(?:aurora|path-draw|effect-depth)$/u.test(header)) return 'visual-effect'
+
+  if (header === '@keyframes ui-date-picker-enter') return 'date-picker'
+
+  if (header === '@keyframes ui-chart-state') return 'chart'
+
+  if (header === '@keyframes ui-odometer-roll') return 'animated-number'
+
+  // The header draws the top scroll edge and the footer, which shares the Dialog part, the bottom one.
+  if (header === '@keyframes ui-dialog-edge-start') return 'dialog-header'
+
+  if (header === '@keyframes ui-dialog-edge-end') return 'dialog'
+
+  if (header === '@keyframes ui-table-pinned-edge') return 'table'
+
+  // Scroll-driven fades register their lengths next to the only component that animates them.
+  if (/^@(?:keyframes ui-|property --_ui-)install-command-fade-(?:start|end)$/u.test(header)) return 'install-command'
+
+  if (/^@(?:keyframes ui-|property --_ui-)message-scroller-fade-(?:start|end)$/u.test(header)) return 'message-scroller'
 }
 
 const partitionTokens = (source, foundation, appearances, ancestors) => {
@@ -134,10 +171,13 @@ const partitionTokens = (source, foundation, appearances, ancestors) => {
     // Base and scoped default resets use the same selectors for their glass variables.
     const layer = entry ? '@layer lumen.tokens' : '@layer lumen.tokens.foundation'
     const palette = entry ? appearances[entry] : foundation
-    const declarations = readCssNodes(rule.body.trimEnd() + ';').filter(node => node.header)
+    const declarations = readCssNodes(`${rule.body.trimEnd()};`).filter(node => node.header)
 
     const groups = Map.groupBy(declarations, node =>
-      !entry && (node.header.startsWith('--glass-') || node.header.startsWith('--_ld-glass-')) ? appearances['effects/glass'] : palette)
+      !entry && (node.header.startsWith('--glass-') || node.header.startsWith('--_ld-glass-'))
+        ? appearances['effects/glass']
+        : palette
+    )
 
     for (const [target, values] of groups) {
       target.push(wrapRule(values.map(node => node.text).join('\n'), [...ancestors, layer, rule.header]))
@@ -148,7 +188,7 @@ const partitionTokens = (source, foundation, appearances, ancestors) => {
 /** Partition the full stylesheet into the shared foundation, appearances and component parts. */
 export const partitionComponentCss = sources => {
   const foundation = []
-  const appearances = { 'themes/studio': [], 'themes/santi020k': [], 'effects/glass': [] }
+  const appearances = { 'themes/santi020k': [], 'effects/glass': [] }
   const rules = []
   const parents = new Map()
 

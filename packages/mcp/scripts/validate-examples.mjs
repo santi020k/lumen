@@ -21,6 +21,8 @@ const recordCompilerDiagnostics = (label, diagnostics = []) => {
 }
 
 try {
+  // Only web examples are checked here. Dioxus examples (`component.dioxus`) are Rust; the crate compiles and
+  // renders every one in packages/dioxus/tests/doc_examples.rs.
   for (const component of data.components) {
     if (component.frameworks.astro) {
       const framework = component.frameworkDetails.astro
@@ -47,11 +49,11 @@ try {
 
     if (component.frameworks.react) {
       const framework = component.frameworkDetails.react
-      const hasPackageImport = framework.example.includes('from \'@santi020k/lumen-react\'')
+      const hasPackageImport = framework.example.includes("from '@santi020k/lumen-react'")
 
-      const source = hasPackageImport ?
-        framework.example :
-        `${framework.importStatement}\n\nexport const Example = () => <>\n${framework.example}\n</>`
+      const source = hasPackageImport
+        ? framework.example
+        : `${framework.importStatement}\n\nexport const Example = () => <>\n${framework.example}\n</>`
 
       const path = join(temporaryRoot, `${component.kebab}.tsx`)
 
@@ -98,9 +100,7 @@ try {
 
   assert.deepEqual(failures, [], `Generated example validation failed:\n${failures.join('\n')}`)
 
-  process.stdout.write(
-    `lumen-mcp: validated ${data.components.length} Astro, React, and Elements component examples\n`
-  )
+  process.stdout.write(`lumen-mcp: validated ${data.components.length} Astro, React, and Elements component examples\n`)
 } finally {
   await rm(temporaryRoot, { force: true, recursive: true })
 }

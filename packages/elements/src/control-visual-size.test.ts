@@ -42,7 +42,8 @@ test('segmented visual-size switches its semantic control density', () => {
 })
 
 test('enhanced select adopts a supplied native child with the same hidden fallback and density', () => {
-  document.body.innerHTML = '<lumen-select visual-size="lg"><select size="4" aria-label="State"><option>One</option></select></lumen-select>'
+  document.body.innerHTML =
+    '<lumen-select visual-size="lg"><select size="4" aria-label="State"><option>One</option></select></lumen-select>'
   const select = document.querySelector('select')
 
   expect(select?.size).toBe(4)

@@ -40,29 +40,55 @@ public struct LumenMentions: View {
     private var enabled: [LumenMentionOption] { matches.filter { !$0.disabled } }
     private var active: LumenMentionOption? { enabled.first { $0.id == activeID } ?? enabled.first }
     public var body: some View {
+        let invalid = !LumenMentionEngine.isSelectionValid(value)
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused && editable, invalid: invalid,
+                                              readOnly: readOnly, disabled: !isEnabled || disabled)
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(label)
+            Text(verbatim: label).lumenFieldLabel()
+            // The editor takes the bordered textarea look: field radius, field border and focus ring.
             NativeMentions(value: $value, composing: $composing, focused: Binding(get: { focused }, set: { isFocused in
                 if isFocused && !focused { dismissed = nil }
                 focused = isFocused
             }),
                 editable: editable, enabled: isEnabled && !disabled, bridge: bridge,
                 label: readOnly ? "\(label), \(labels.readOnly)" : label,
-                color: UIColor(theme.colors.ink), tint: UIColor(theme.colors.brandSolid),
+                color: UIColor(chrome.foreground), tint: UIColor(theme.colors.brandSolid),
                 keyboard: handleKey, commit: insert)
-                .frame(minHeight: 120).background(theme.colors.surface)
-            if !LumenMentionEngine.isSelectionValid(value) { Text(labels.invalid).foregroundStyle(theme.statusText(theme.colors.danger)) }
-            if status == .loading { Text(labels.loading) }
-            if status == .error { Text(labels.error) }
-            if query != nil && matches.isEmpty { Text(labels.empty) }
-            if !matches.isEmpty {
-                Text(labels.suggestions)
-                ForEach(matches) { option in
-                    LumenButton(disabled: option.disabled, action: { insert(option.id) }) { Text(option.label) }
-                        .accessibilityAddTraits(active?.id == option.id ? .isSelected : [])
+                .frame(minHeight: 120)
+                .padding(LumenSpacing.sm)
+                .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
+                .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            if invalid {
+                Text(labels.invalid)
+                    .font(theme.font(.caption, weight: .regular))
+                    .foregroundStyle(theme.statusText(theme.colors.danger))
+            }
+            suggestions
+        }.opacity(disabled ? LumenControlMetrics.disabledOpacity : 1)
+    }
+    /// Status rows and suggestions share the option list surface. The keyboard-active suggestion
+    /// keeps the neutral highlight that pressed rows use.
+    @ViewBuilder private var suggestions: some View {
+        let showsEmpty = query != nil && matches.isEmpty
+        if status != .ready || showsEmpty || !matches.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                if status == .loading { LumenOptionStatusRow(text: labels.loading, loading: true) }
+                if status == .error { LumenOptionStatusRow(text: labels.error) }
+                if showsEmpty { LumenOptionStatusRow(text: labels.empty) }
+                if !matches.isEmpty {
+                    LumenOptionSectionHeader(title: labels.suggestions)
+                    LumenOptionStack(count: matches.count) {
+                        ForEach(matches) { option in
+                            Button { insert(option.id) } label: { Text(verbatim: option.label) }
+                                .buttonStyle(LumenOptionButtonStyle(highlighted: active?.id == option.id))
+                                .disabled(option.disabled)
+                                .accessibilityAddTraits(active?.id == option.id ? .isSelected : [])
+                        }
+                    }
                 }
             }
-        }.opacity(disabled ? 0.52 : 1)
+            .modifier(LumenOptionListSurface())
+        }
     }
     private func insert(_ id: String) {
         guard editable, !composing, bridge.matches(value), status == .ready, let option = matches.first(where: { $0.id == id }),
@@ -121,7 +147,7 @@ private struct NativeMentions: UIViewRepresentable {
         bridge.view = view
         view.delegate = context.coordinator
         view.adjustsFontForContentSizeCategory = true
-        view.font = .preferredFont(forTextStyle: .body)
+        view.font = .preferredFont(forTextStyle: .callout)
         view.backgroundColor = .clear
         view.autocorrectionType = .no
         return view

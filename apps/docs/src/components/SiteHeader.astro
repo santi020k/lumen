@@ -1,35 +1,22 @@
 ---
-import {
-  Badge,
-  Icon,
-  Label,
-  Link,
-  NavigationMenu,
-  Select,
-  ThemeToggle
-} from '@santi020k/lumen-astro'
+import { Badge, Icon, Link, NavigationMenu, ThemeToggle } from '@santi020k/lumen-astro'
 
 import { documentedComponentCount } from '../data/site-metadata'
-import {
-  getActiveSiteNavigationIndex,
-  siteNavigationItems
-} from '../data/site-navigation'
-import { defaultThemeFamily, siteThemeFamilies } from '../data/site-themes'
+import { getActiveSiteNavigationIndex, siteNavigationItems } from '../data/site-navigation'
 
-import DocsContextNavigation from './DocsContextNavigation.astro'
-import GitHubIcon from './GitHubIcon.astro'
 import GlobalDocsSearch from './GlobalDocsSearch.astro'
 import LumenLogo from './LumenLogo.astro'
+import ThemePicker from './ThemePicker.astro'
 
 const currentPath = Astro.url.pathname
-const hasDocsContext = currentPath.startsWith('/docs') || currentPath === '/changelog'
 const activeIndex = getActiveSiteNavigationIndex(currentPath)
 const componentCount = documentedComponentCount
 ---
 
 <div class="docs-site-header">
   <header class="docs-header-shell" data-site-header>
-    <Link class="docs-header-brand no-underline" href="/" aria-label="Lumen UI home">
+    {/* The name includes the visible count, so voice users can say what they see (WCAG 2.5.3). */}
+    <Link class="docs-header-brand no-underline" href="/" aria-label={`Lumen UI home, ${componentCount} components`}>
       <LumenLogo markClass="size-7" />
       <Badge class="docs-header-count" variant="outline">{componentCount}</Badge>
     </Link>
@@ -58,23 +45,13 @@ const componentCount = documentedComponentCount
         href="https://github.com/santi020k/lumen"
         aria-label="Lumen on GitHub"
       >
-        <GitHubIcon />
-        <span>GitHub</span>
+        <Icon decorative name="brand:github" size="sm" />
+        <span class="docs-header-github__label">GitHub</span>
       </Link>
 
       <div class="docs-theme-controls" aria-label="Theme controls">
         <div class="docs-theme-picker">
-          <Icon aria-hidden="true" name="palette" size="sm" />
-          <Label class="sr-only" for="site-color-theme">Theme family</Label>
-          <Select
-            id="site-color-theme"
-            class="docs-theme-select"
-            data-theme-select
-            aria-label="Theme family"
-            visualSize="sm"
-            value={defaultThemeFamily.value}
-            options={[...siteThemeFamilies]}
-          />
+          <ThemePicker id="site-color-theme" />
         </div>
         <ThemeToggle
           class="docs-theme-toggle"
@@ -86,7 +63,6 @@ const componentCount = documentedComponentCount
       </div>
     </div>
   </header>
-  {hasDocsContext && <DocsContextNavigation currentPath={currentPath} />}
 </div>
 
 <script>

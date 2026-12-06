@@ -1,5 +1,11 @@
 # Chart implementation learnings from Observatory
 
+Historical research from Lumen 0.4.0. The proposals below are implemented in the current chart
+contracts: stable `x` with `xLabel`, category/value formatters, `categoryWidth`, bare presentation,
+automatic/numeric marker density, and custom empty labels. They are retained here as rationale,
+not an open feature list. Use the [current visualization guide](../data-visualization.md) and
+[open backlog](../feature-roadmap.md#open-backlog) for supported APIs and remaining work.
+
 Observatory adopted the data-visualization components introduced for Lumen 0.4.0 across a real
 Astro SSR analytics dashboard. It replaced custom progress bars and div-based time-series plots
 with `BarChart` and `LineChart` for package downloads, portfolio history, project history, and
@@ -32,10 +38,10 @@ Consider adding an optional category formatter or a separate display label:
 
 ```ts
 interface LumenChartDatum {
-  x: number | string;
-  xLabel?: string;
-  y: number | null;
-  label?: string;
+  x: number | string
+  xLabel?: string
+  y: number | null
+  label?: string
 }
 ```
 

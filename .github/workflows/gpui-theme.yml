@@ -1,0 +1,264 @@
+name: GPUI Theme
+
+on:
+  pull_request:
+    branches: [main, "release/**"]
+    paths:
+      - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
+      - .github/workflows/publish-gpui-theme.yml
+      - .github/workflows/publish-gpui.yml
+      - packages/gpui-theme/**
+      - packages/gpui/**
+      - packages/gpui-ce/**
+      - tokens/**
+      - fonts/**
+      - icons/**
+      - scripts/generate-gpui-theme.mjs
+      - scripts/generate-gpui-theme.test.mjs
+      - scripts/generate-gpui-icons.mjs
+      - scripts/generate-platform-fonts.mjs
+      - scripts/sync-gpui-version.mjs
+      - scripts/sync-gpui-version.test.mjs
+      - scripts/format-generated.mjs
+      - biome.json
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
+      - .github/workflows/publish-gpui-theme.yml
+      - .github/workflows/publish-gpui.yml
+      - packages/gpui-theme/**
+      - packages/gpui/**
+      - packages/gpui-ce/**
+      - tokens/**
+      - fonts/**
+      - icons/**
+      - scripts/generate-gpui-theme.mjs
+      - scripts/generate-gpui-theme.test.mjs
+      - scripts/generate-gpui-icons.mjs
+      - scripts/generate-platform-fonts.mjs
+      - scripts/sync-gpui-version.mjs
+      - scripts/sync-gpui-version.test.mjs
+      - scripts/format-generated.mjs
+      - biome.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  crate:
+    name: lumen-gpui-theme crate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/gpui-theme
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      # The generators format their output with the workspace's pinned Biome.
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        with:
+          node-version: 24
+
+      - name: Check generated sources and documented version
+        working-directory: .
+        run: |
+          node scripts/generate-platform-fonts.mjs --check
+          node scripts/generate-gpui-theme.mjs --check
+          node scripts/generate-gpui-icons.mjs --check
+          node --test scripts/generate-gpui-theme.test.mjs scripts/sync-gpui-version.test.mjs
+          node scripts/sync-gpui-version.mjs --check
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --all-targets --features fonts --locked -- -D warnings
+          cargo clippy --all-targets --features icons --locked -- -D warnings
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      - name: Test
+        run: |
+          cargo test --locked
+          cargo test --all-features --locked
+
+      - name: Build the API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked --all-features
+
+      - name: Verify the packaged crate
+        run: cargo package --locked
+
+  msrv:
+    name: MSRV compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/gpui-theme
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the minimum supported Rust toolchain
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustup toolchain install "$msrv" --profile minimal
+          echo "LUMEN_GPUI_MSRV=$msrv" >> "$GITHUB_ENV"
+
+      - name: Check the minimum supported Rust version
+        run: cargo "+${LUMEN_GPUI_MSRV}" check --locked --lib --all-features
+
+  examples:
+    name: GPUI example (${{ matrix.example }})
+    # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
+    # gpui-component (gpui-kit on gpui-pre), and the gpui-ce example runs a headless gpui-ce app.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [showcase, gpui-ce]
+    defaults:
+      run:
+        working-directory: packages/gpui-theme/examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/gpui-theme/examples/${{ matrix.example }}/target
+          key: gpui-example-${{ matrix.example }}-${{ runner.os }}-${{ hashFiles(format('packages/gpui-theme/examples/{0}/Cargo.lock', matrix.example)) }}
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+  gpui:
+    name: lumen-gpui crate
+    # lumen-gpui builds on gpui-kit (gpui-component on gpui-pre), which compiles a real GPUI backend.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: packages/gpui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/gpui/target
+          key: lumen-gpui-${{ runner.os }}-${{ hashFiles('packages/gpui/Cargo.lock') }}
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --lib --no-default-features --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build the API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked
+
+  gpui-ce:
+    name: lumen-gpui-ce crate
+    # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: packages/gpui-ce
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/gpui-ce/target
+          key: lumen-gpui-ce-${{ runner.os }}-${{ hashFiles('packages/gpui-ce/Cargo.lock') }}
+
+      # The AI widget state is framework-independent and shared with lumen-gpui word for word.
+      - name: Check the shared widget state matches lumen-gpui
+        working-directory: .
+        run: cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: |
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo clippy --lib --no-default-features --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --all-features --locked
+
+      - name: Build the API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked --all-features

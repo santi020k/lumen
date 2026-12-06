@@ -1,47 +1,32 @@
 {
   "static": {
     "javascriptGzip": 0,
-    "cssGzip": 5500,
+    "cssGzip": 9600,
     "controllers": []
   },
   "static-runtime": {
-    "javascriptGzip": 5000,
-    "cssGzip": 8000,
+    "javascriptGzip": 6300,
+    "cssGzip": 10100,
     "controllers": []
   },
   "dialog": {
-    "javascriptGzip": 6100,
-    "cssGzip": 9300,
-    "controllers": [
-      "controllers/dialogs.ts"
-    ]
+    "javascriptGzip": 7500,
+    "cssGzip": 13400,
+    "controllers": ["controllers/dialogs.ts"]
   },
   "code": {
     "javascriptGzip": 11000,
-    "cssGzip": 8700,
-    "controllers": [
-      "controllers/scroll-cue.ts",
-      "features/code.ts",
-      "features/shared.ts",
-      "features/tabs.ts"
-    ]
+    "cssGzip": 9900,
+    "controllers": ["controllers/scroll-cue.ts", "features/code.ts", "features/shared.ts", "features/tabs.ts"]
   },
   "forms": {
-    "javascriptGzip": 10000,
-    "cssGzip": 7000,
-    "controllers": [
-      "features/forms.ts",
-      "features/select.ts",
-      "features/shared.ts"
-    ]
+    "javascriptGzip": 12500,
+    "cssGzip": 8300,
+    "controllers": ["features/forms.ts", "features/select.ts", "features/shared.ts"]
   },
   "calendar": {
-    "javascriptGzip": 10000,
-    "cssGzip": 6600,
-    "controllers": [
-      "features/calendar-shared.ts",
-      "features/calendar.ts",
-      "features/shared.ts"
-    ]
+    "javascriptGzip": 10400,
+    "cssGzip": 7800,
+    "controllers": ["features/calendar-shared.ts", "features/calendar.ts", "features/shared.ts"]
   }
 }

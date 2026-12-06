@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 import {
   Alert,
   Badge,
@@ -15,6 +13,7 @@ import {
   TabsPanel,
   TabsTrigger
 } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
 export const ReactWebFrameworkPreview = () => {
   const [progress, setProgress] = useState(68)
@@ -29,7 +28,7 @@ export const ReactWebFrameworkPreview = () => {
         </div>
         <Button
           onClick={() => {
-            setProgress(value => value >= 96 ? 32 : value + 8)
+            setProgress(value => (value >= 96 ? 32 : value + 8))
           }}
         >
           Advance
@@ -52,12 +51,8 @@ export const ReactWebFrameworkPreview = () => {
           <TabsTrigger value="behavior">Behavior</TabsTrigger>
           <TabsTrigger value="delivery">Delivery</TabsTrigger>
         </TabsList>
-        <TabsPanel value="behavior">
-          Keyboard navigation, focus, and state run through React components.
-        </TabsPanel>
-        <TabsPanel value="delivery">
-          Import only the primitives needed by the application.
-        </TabsPanel>
+        <TabsPanel value="behavior">Keyboard navigation, focus, and state run through React components.</TabsPanel>
+        <TabsPanel value="delivery">Import only the primitives needed by the application.</TabsPanel>
       </Tabs>
     </div>
   )

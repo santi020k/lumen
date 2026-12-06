@@ -1,0 +1,34 @@
+[
+  {
+    "id": "toggle-button",
+    "imports": ["LumenToggleButton", "LumenIconName", "LumenText"],
+    "state": ["@State pressed:boolean=false"],
+    "body": "LumenToggleButton({label:'Favorite',iconName:LumenIconName.Star,pressed:this.pressed,onPressedChange:(pressed:boolean)=>{this.pressed=pressed}})\nLumenText({text:this.pressed?'Added to favorites':'Not in favorites'})"
+  },
+  {
+    "id": "toggle-group",
+    "imports": ["LumenToggleGroup", "LumenIconName", "LumenText"],
+    "state": ["@State selected:string[]=[]"],
+    "body": "LumenToggleGroup({label:'Text formatting',items:[{value:'bold',label:'Bold'},{value:'italic',label:'Italic',iconName:LumenIconName.Italic},{value:'underline',label:'Underline',iconName:LumenIconName.Underline}],value:this.selected,onValueChange:(value:string[])=>{this.selected=value}})\nLumenText({text:this.selected.length>0?`Applied: ${this.selected.join(', ')}`:'No formatting applied'})"
+  },
+  {
+    "id": "tag-group",
+    "imports": ["LumenTagGroup", "LumenTagItem", "LumenText"],
+    "state": [
+      "@State tags:LumenTagItem[]=[{value:'design',label:'Design'},{value:'native',label:'Native'},{value:'accessibility',label:'Accessibility'}]"
+    ],
+    "body": "LumenTagGroup({label:'Selected topics',tags:this.tags,removeLabel:(label:string)=>`Remove topic ${label}`,onRemove:(value:string)=>{this.tags=this.tags.filter(tag=>tag.value!==value)}})\nLumenText({text:this.tags.length>0?`${this.tags.length} topics selected`:'All topics removed'})"
+  },
+  {
+    "id": "descriptions",
+    "imports": ["LumenDescriptions"],
+    "state": [],
+    "body": "LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})"
+  },
+  {
+    "id": "status-dot",
+    "imports": ["LumenStatusDot", "LumenStatusDotTone", "LumenToggleButton", "LumenText"],
+    "state": ["@State reducedMotion:boolean=true"],
+    "body": "Row({space:12}) {\n  LumenStatusDot({tone:LumenStatusDotTone.Success,label:'Connected',pulse:true,reducedMotion:this.reducedMotion})\n  LumenText({text:'Connected to the workspace'})\n}\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\nLumenText({text:'This example starts with reduced motion. Turn it off to inspect the pulse.'})"
+  }
+]

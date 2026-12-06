@@ -20,27 +20,14 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/tsconfig*.json",
-        "$TURBO_ROOT$/vitest.config.ts"
-      ],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH", "LUMEN_VITEST_MAX_WORKERS"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig*.json", "$TURBO_ROOT$/vitest.config.ts"],
       "outputs": [],
       "outputLogs": "errors-only"
     },
     "test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "outputLogs": "errors-only"
-    },
-    "lint": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.js"],
-      "outputLogs": "errors-only"
-    },
-    "lint:fix": {
-      "dependsOn": ["^build"],
       "outputLogs": "errors-only"
     },
     "check": {
@@ -50,9 +37,6 @@
     "preview": {
       "cache": false,
       "persistent": true
-    },
-    "//#lint:repo": {
-      "outputLogs": "errors-only"
     },
     "//#lint:spell": {
       "outputLogs": "errors-only"

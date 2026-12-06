@@ -47,6 +47,6 @@ class IntervalChartAccessibilityTest {
             ))
         } }
         rule.onNodeWithContentDescription("View chart data").performClick()
-        rule.onNodeWithText("10.0–30.0, Start: 10.0, End: 30.0, Density: 0.5, Count: 10.0").assertIsDisplayed()
+        rule.onNodeWithText("10–30, Start: 10, End: 30, Density: 0.5, Count: 10").assertIsDisplayed()
     }
 }

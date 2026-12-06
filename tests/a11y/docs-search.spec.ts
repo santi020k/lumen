@@ -83,6 +83,21 @@ test('keyboard handling prevents the native key action before a pending index re
   await expect(page.locator('#global-docs-search-results').getByRole('option').first()).toBeVisible()
 })
 
+test('an empty search pairs its message with a decorative Lu', async ({ page }) => {
+  await page.goto('/docs')
+
+  const { input } = await openGlobalSearch(page)
+  const results = page.locator('#global-docs-search-results')
+  const empty = results.locator('.docs-search__empty')
+
+  await input.fill('kumquat')
+  await expect(empty).toContainText('No results for “kumquat”. Try a component, prop, or task.')
+  await expect(empty.locator('img')).toHaveAttribute('alt', '')
+  await expect(empty.locator('img')).toBeVisible()
+  await expect(results.getByRole('option')).toHaveCount(0)
+  await expect(page.locator('#global-docs-search-input-status')).toHaveText('No search results found.')
+})
+
 test('Enter cannot activate stale quick commands while a search is loading', async ({ page }) => {
   const requested = createSignal()
   const releaseResponse = createSignal()
@@ -127,7 +142,8 @@ test('the global search hotkey toggles once after each completed client navigati
     await controllerRequested.promise
 
     for (const label of ['Guides', 'Templates', 'Community', 'Docs']) {
-      const destination = page.getByRole('navigation', { name: 'Primary', exact: true })
+      const destination = page
+        .getByRole('navigation', { name: 'Primary', exact: true })
         .getByRole('link', { name: label, exact: true })
 
       await destination.click()
@@ -135,8 +151,10 @@ test('the global search hotkey toggles once after each completed client navigati
 
       releaseController.release()
 
-      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true }))
-        .toHaveAttribute('data-ui-bound', 'true')
+      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true })).toHaveAttribute(
+        'data-ui-bound',
+        'true'
+      )
       await page.keyboard.press('Control+k')
       await expect(page.getByRole('dialog', { name: 'Search Lumen', exact: true })).toBeVisible()
       await page.keyboard.press('Control+k')
@@ -182,9 +200,16 @@ for (const dismissal of ['outside click', 'Escape', 'hotkey', 'clear'] as const)
     releaseResponse.release()
 
     await (await response).finished()
-    await page.evaluate(() => new Promise<void>(resolve => {
-      requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); }))
-    }))
+    await page.evaluate(
+      () =>
+        new Promise<void>(resolve => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        })
+    )
 
     if (dismissal === 'clear') {
       await expect(results).toContainText('Browse components')

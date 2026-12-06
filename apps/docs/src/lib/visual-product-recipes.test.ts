@@ -25,36 +25,48 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each(['dialog', 'sheet'] as const)('card details restore trigger focus after closing the %s', async presentation => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  const container = document.createElement('div')
-  document.body.append(container)
-  const root = createRoot(container)
-  try {
-    await interact(() => {
-      root.render(createElement(CardDetailRecipe, { title: 'Release scope', summary: 'Inspect the release.', presentation }, 'The application supplies these details.'))
-    })
-    const trigger = required(container.querySelector<HTMLButtonElement>('button'))
-    await interact(() => {
-      trigger.focus()
-      trigger.click()
-    })
-    const dialog = required(container.querySelector('dialog'))
-    expect(dialog.open).toBe(true)
-    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy()
-    const close = required(dialog.querySelector<HTMLButtonElement>('button'))
-    await interact(() => {
-      close.focus()
-      close.click()
-    })
-    expect(dialog.open).toBe(false)
-    expect(document.activeElement).toBe(trigger)
-  } finally {
-    await interact(() => {
-      root.unmount()
-    })
+test.each(['dialog', 'sheet'] as const)(
+  'card details restore trigger focus after closing the %s',
+  async presentation => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    try {
+      await interact(() => {
+        root.render(
+          createElement(
+            CardDetailRecipe,
+            { title: 'Release scope', summary: 'Inspect the release.', presentation },
+            'The application supplies these details.'
+          )
+        )
+      })
+      const trigger = required(container.querySelector<HTMLButtonElement>('button'))
+      await interact(() => {
+        trigger.focus()
+        trigger.click()
+      })
+      const dialog = required(container.querySelector('dialog'))
+      expect(dialog.open).toBe(true)
+      expect(dialog.getAttribute('aria-labelledby')).toBeTruthy()
+      // The dialog becomes a bottom drawer on phones; the sheet keeps its own inline-edge placement.
+      expect(dialog.getAttribute('data-layout')).toBe(presentation === 'dialog' ? 'responsive' : null)
+      expect(dialog.classList.contains('ui-dialog--responsive')).toBe(presentation === 'dialog')
+      const close = required(dialog.querySelector<HTMLButtonElement>('button'))
+      await interact(() => {
+        close.focus()
+        close.click()
+      })
+      expect(dialog.open).toBe(false)
+      expect(document.activeElement).toBe(trigger)
+    } finally {
+      await interact(() => {
+        root.unmount()
+      })
+    }
   }
-})
+)
 
 test('metric states keep the last known value visible when stale, and recover through a host callback', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -69,14 +81,34 @@ test('metric states keep the last known value visible when stale, and recover th
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull()
     expect(container.textContent).toContain('Loading metric')
     await interact(() => {
-      root.render(createElement(MetricCardRecipe, { label: 'Revenue', prefix: '$', snapshot: { state: 'stale', value: 420, values: [120, 240, 420], change: '+12%', comparison: 'versus last month', trend: 'positive', updatedAt: 'Updated 12 minutes ago' } }))
+      root.render(
+        createElement(MetricCardRecipe, {
+          label: 'Revenue',
+          prefix: '$',
+          snapshot: {
+            state: 'stale',
+            value: 420,
+            values: [120, 240, 420],
+            change: '+12%',
+            comparison: 'versus last month',
+            trend: 'positive',
+            updatedAt: 'Updated 12 minutes ago'
+          }
+        })
+      )
     })
     expect(container.textContent).toContain('$420')
     expect(container.textContent).toContain('Out of date')
     expect(container.querySelector('[aria-busy="true"]')).toBeNull()
     expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Revenue trend')
     await interact(() => {
-      root.render(createElement(MetricCardRecipe, { label: 'Revenue', snapshot: { state: 'error', message: 'Revenue could not be refreshed.' }, onRetry: retry }))
+      root.render(
+        createElement(MetricCardRecipe, {
+          label: 'Revenue',
+          snapshot: { state: 'error', message: 'Revenue could not be refreshed.' },
+          onRetry: retry
+        })
+      )
     })
     expect(container.textContent).not.toContain('$420')
     required(container.querySelector<HTMLButtonElement>('button')).click()
@@ -93,12 +125,21 @@ test('task actions wait for the application, reject duplicate requests and prese
   const container = document.createElement('div')
   const root = createRoot(container)
   let finishRequest: (() => void) | undefined
-  const onAction = vi.fn(() => new Promise<void>(resolve => {
-    finishRequest = resolve
-  }))
+  const onAction = vi.fn(
+    () =>
+      new Promise<void>(resolve => {
+        finishRequest = resolve
+      })
+  )
   try {
     await interact(() => {
-      root.render(createElement(TaskProgressRecipe, { title: 'Export', snapshot: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' }, onAction }))
+      root.render(
+        createElement(TaskProgressRecipe, {
+          title: 'Export',
+          snapshot: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' },
+          onAction
+        })
+      )
     })
     const cancel = required(container.querySelector<HTMLButtonElement>('button'))
     await interact(() => {
@@ -115,7 +156,13 @@ test('task actions wait for the application, reject duplicate requests and prese
     })
     const rejected = vi.fn(() => Promise.reject(new Error('Private infrastructure detail')))
     await interact(() => {
-      root.render(createElement(TaskProgressRecipe, { title: 'Export', snapshot: { status: 'failed', completed: 1, total: 3, detail: 'One file could not be rendered.' }, onAction: rejected }))
+      root.render(
+        createElement(TaskProgressRecipe, {
+          title: 'Export',
+          snapshot: { status: 'failed', completed: 1, total: 3, detail: 'One file could not be rendered.' },
+          onAction: rejected
+        })
+      )
     })
     await act(async () => {
       required(container.querySelector<HTMLButtonElement>('button')).click()
@@ -126,7 +173,12 @@ test('task actions wait for the application, reject duplicate requests and prese
     expect(container.textContent).not.toContain('Private infrastructure detail')
     expect(container.querySelector('[data-task-status="failed"]')).not.toBeNull()
     await interact(() => {
-      root.render(createElement(TaskProgressRecipe, { title: 'Export', snapshot: { status: 'complete', completed: 3, total: 3, detail: 'All files are ready.' } }))
+      root.render(
+        createElement(TaskProgressRecipe, {
+          title: 'Export',
+          snapshot: { status: 'complete', completed: 3, total: 3, detail: 'All files are ready.' }
+        })
+      )
     })
     expect(container.querySelector('button')).toBeNull()
   } finally {

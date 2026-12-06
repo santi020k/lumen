@@ -1,0 +1,309 @@
+---
+import '@santi020k/lumen-astro/styles/foundation.css'
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+import '@santi020k/lumen-astro/styles/themes/santi020k.css'
+import '@santi020k/lumen-astro/styles/themes/paper.css'
+import '@santi020k/lumen-astro/styles/themes/luminous.css'
+import '@santi020k/lumen-astro/styles/themes/voltage.css'
+import '@santi020k/lumen-astro/styles/themes/studio.css'
+import '@santi020k/lumen-astro/styles/themes/aura.css'
+import '@santi020k/lumen-astro/styles/themes/signal.css'
+import '@santi020k/lumen-astro/styles/effects/glass.css'
+import '../styles/harbor.css'
+import '../styles/starter.css'
+
+import {
+  Button,
+  ButtonLink,
+  Icon,
+  Kbd,
+  Label,
+  Select,
+  SiteFooter,
+  SiteHeader,
+  SkipLink,
+  ThemeToggle,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+
+import lumenIcon from '../assets/lumen-icon.svg?url'
+import CommandMenu from '../components/CommandMenu.astro'
+import { defaultStarterTheme, starterThemes } from '../scripts/themes'
+import { type StarterPageId, site, starterHref, starterPages } from '../site'
+
+interface Article {
+  author: string
+  modifiedTime?: Date | undefined
+  publishedTime: Date
+  tags: readonly string[]
+}
+
+interface Props {
+  /** Highlights the matching navigation link. Posts highlight the blog. */
+  page: StarterPageId | 'not-found' | 'post'
+  /** Root-relative prefix of every starter link, without a trailing slash. */
+  basePath: string
+  /** Page title without the site name. */
+  title: string
+  description: string
+  /** Marks the page as a blog post in its metadata. */
+  article?: Article | undefined
+  /** Keeps the page out of search results, as on the 404 page. */
+  noindex?: boolean
+  /** Adds the download button and source link used by the hosted Lumen demo. */
+  showStarterLinks?: boolean
+  /** Absolute URL of the social preview image. */
+  socialImage?: string | undefined
+  socialImageWidth?: number
+  socialImageHeight?: number
+}
+
+const {
+  page,
+  basePath,
+  title: pageTitle,
+  description,
+  article,
+  noindex = false,
+  showStarterLinks = false,
+  socialImage,
+  socialImageWidth = 1200,
+  socialImageHeight = 630
+} = Astro.props
+
+const title = `${pageTitle} · ${site.name}`
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
+const feedHref = starterHref(basePath, 'rss.xml')
+const imageAlt = `${title} social preview`
+const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
+const currentNav = page === 'post' ? 'blog' : page
+
+const structuredData = JSON.stringify(
+  article
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: pageTitle,
+        description,
+        datePublished: article.publishedTime.toISOString(),
+        dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
+        author: { '@type': 'Person', name: article.author },
+        image: socialImage,
+        keywords: article.tags.join(', ') || undefined,
+        url: canonical,
+        inLanguage: site.locale
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: canonical,
+        inLanguage: site.locale
+      }
+).replaceAll('<', '\\u003c')
+---
+
+<!doctype html>
+<html lang={site.locale} data-theme="lumen-light" data-starter-family={defaultStarterTheme.value}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={lumenIcon} type="image/svg+xml" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={feedHref} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+    {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />}
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    {canonical && <meta name="twitter:url" content={canonical} />}
+    {socialImage && (
+      <>
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta property="og:image:width" content={String(socialImageWidth)} />
+        <meta property="og:image:height" content={String(socialImageHeight)} />
+        <meta name="twitter:image" content={socialImage} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+      </>
+    )}
+    {canonical && !noindex && <script is:inline type="application/ld+json" set:html={structuredData} />}
+    <!-- Applies the saved theme before the page paints. `src/scripts/themes.ts` lists the families. -->
+    <script is:inline define:vars={{ themes: starterThemes }}>
+      const root = document.documentElement
+      let theme = themes[0]
+      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+
+      try {
+        const savedFamily = localStorage.getItem('lumen-starter-family')
+        const savedMode = localStorage.getItem('lumen-starter-mode')
+
+        theme = themes.find(item => item.value === savedFamily) ?? theme
+
+        if (savedMode === 'light' || savedMode === 'dark') mode = savedMode
+      } catch {
+        /* The starter also works when browser storage is unavailable. */
+      }
+
+      root.dataset.theme = `${theme.root}-${mode}`
+      root.dataset.starterFamily = theme.value
+      root.dataset.lumenScheme = mode
+
+      if (theme.preset) root.dataset.lumenPreset = theme.preset
+
+      root.classList.toggle('dark', mode === 'dark')
+
+      // A saved brand palette, as `src/scripts/theme.ts` describes it: { css, brand, accent? }.
+      try {
+        const palette = JSON.parse(localStorage.getItem('lumen-starter-palette') ?? 'null')
+        const isPalette =
+          typeof palette === 'object' &&
+          palette !== null &&
+          typeof palette.css === 'string' &&
+          palette.css.trim() !== '' &&
+          typeof palette.brand === 'string' &&
+          (palette.accent === undefined || typeof palette.accent === 'string')
+
+        if (isPalette) {
+          const style = document.createElement('style')
+
+          style.id = 'starter-palette-style'
+          style.textContent = palette.css
+          document.head.append(style)
+          root.dataset.lumenPalette = 'starter'
+        }
+      } catch {
+        /* A missing or malformed palette leaves the family's own colors in place. */
+      }
+    </script>
+    <!-- Applies the move `src/scripts/route-motion.ts` handed over from the previous page, before the first frame. -->
+    <script is:inline>
+      try {
+        const move = JSON.parse(sessionStorage.getItem('lumen-starter-route-motion') ?? 'null')
+
+        sessionStorage.removeItem('lumen-starter-route-motion')
+
+        if (move?.url === location.href && typeof move.motion === 'string') {
+          document.documentElement.dataset.uiRouteMotion = move.motion
+
+          if (typeof move.css === 'string' && move.css !== '') {
+            const style = document.createElement('style')
+
+            style.id = 'starter-route-motion'
+            style.textContent = move.css
+            document.head.append(style)
+          }
+        }
+      } catch {
+        /* Without session storage, the page change cross-fades. */
+      }
+    </script>
+    <!-- Holds the first frame until the main content is parsed, so shared elements can morph on arrival. -->
+    <link rel="expect" href="#main" blocking="render" media="(prefers-reduced-motion: no-preference)" />
+  </head>
+  <body class="starter-body">
+    <SkipLink href="#main">Skip to content</SkipLink>
+    <SiteHeader class="starter-header" menuLabel="Pages and themes" navLabel="Template previews">
+      <a slot="brand" class="starter-brand" href={starterHref(basePath)}>
+        <img src={lumenIcon} alt="" width="28" height="28" />
+        <span>{site.shortName}</span>
+      </a>
+      {starterPages.map(item => (
+        <a aria-current={currentNav === item.id ? 'page' : undefined} href={starterHref(basePath, item.path)}>
+          {item.label}
+        </a>
+      ))}
+      <div slot="actions" class="starter-appearance">
+        <Button
+          id="starter-command-trigger"
+          class="starter-command-trigger"
+          variant="outline"
+          size="sm"
+          aria-label="Search"
+          aria-haspopup="dialog"
+          aria-controls="starter-command"
+          hidden
+        >
+          <Icon name="search" decorative />
+          <span class="starter-command-trigger-label">Search</span>
+          <Kbd class="starter-command-trigger-kbd" data-starter-command-shortcut>⌘K</Kbd>
+        </Button>
+        <VisuallyHidden>
+          <Label for="starter-theme">Theme family</Label>
+        </VisuallyHidden>
+        <Select id="starter-theme" options={themeOptions} value={defaultStarterTheme.value} visualSize="sm" />
+        <ThemeToggle controlled data-starter-mode aria-label="Switch to dark mode" />
+      </div>
+    </SiteHeader>
+    <CommandMenu basePath={basePath} />
+    <main id="main" tabindex="-1" class="starter-main">
+      <slot />
+    </main>
+    <SiteFooter class="starter-footer" navLabel="Starter links">
+      <strong slot="brand">Make it yours.</strong>
+      <p slot="brand">
+        {starterPages.length} templates, {starterThemes.length} themes, light and dark. Free for personal and commercial
+        projects.
+      </p>
+      {showStarterLinks && (
+        <ButtonLink
+          slot="brand"
+          class="starter-footer-action"
+          href="/downloads/lumen-astro-starter.zip"
+          variant="secondary"
+          download
+        >
+          Download starter
+        </ButtonLink>
+      )}
+      <div data-slot="site-footer-group">
+        <h2>Templates</h2>
+        <ul>
+          {starterPages.map(item => (
+            <li>
+              <a href={starterHref(basePath, item.path)}>{item.label}</a>
+            </li>
+          ))}
+          <li>
+            <a href={feedHref}>RSS feed</a>
+          </li>
+        </ul>
+      </div>
+      <div data-slot="site-footer-group">
+        <h2>Lumen UI</h2>
+        <ul>
+          {site.footerLinks.map(link => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+          {showStarterLinks && (
+            <li>
+              <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
+                View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+      <p slot="legal">MIT license · Built with Astro and Lumen UI</p>
+      <p slot="legal">Made by <a href={site.author.url}>santi020k</a></p>
+    </SiteFooter>
+    <UIPrimitives />
+    <script>
+      import '../scripts/theme'
+      import '../scripts/route-motion'
+    </script>
+  </body>
+</html>

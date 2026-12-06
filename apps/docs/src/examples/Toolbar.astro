@@ -1,9 +1,27 @@
 ---
-import { Button, Toolbar } from '@santi020k/lumen-astro'
+import { Button, Icon, Separator, Toggle, Toolbar } from '@santi020k/lumen-astro'
 ---
 
-<Toolbar>
-  <Button size="sm">Bold</Button>
-  <Button size="sm">Italic</Button>
-  <Button size="sm">Underline</Button>
+<Toolbar aria-label="Text formatting">
+  <Toggle aria-label="Bold" pressed>
+    <Icon name="letter-b" decorative />
+  </Toggle>
+  <Toggle aria-label="Italic">
+    <Icon name="italic" decorative />
+  </Toggle>
+  <Toggle aria-label="Underline">
+    <Icon name="underline" decorative />
+  </Toggle>
+  <Toggle aria-label="Inline code">
+    <Icon name="code" decorative />
+  </Toggle>
+  <Separator orientation="vertical" />
+  <Button variant="ghost" size="icon" aria-label="Insert link">
+    <Icon name="link" decorative />
+  </Button>
+  <Separator orientation="vertical" />
+  <Button variant="ghost" size="sm">
+    <Icon name="message-square-plus" decorative />
+    Comment
+  </Button>
 </Toolbar>

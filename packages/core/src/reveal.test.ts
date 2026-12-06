@@ -5,7 +5,7 @@ import { createLumenRevealController, normalizeLumenRevealThreshold } from './re
 
 interface ObserverRecord {
   callback: IntersectionObserverCallback
-  observer: IntersectionObserver
+  observer: Observer
   options?: IntersectionObserverInit
 }
 
@@ -40,13 +40,20 @@ const deliver = (root: HTMLElement, ratio: number): void => {
   const record = records.at(-1)
 
   if (!record) throw new Error('Expected active reveal observer')
-  record.callback([{ target: root,
-    isIntersecting: ratio > 0,
-    intersectionRatio: ratio,
-    boundingClientRect: root.getBoundingClientRect(),
-    intersectionRect: root.getBoundingClientRect(),
-    rootBounds: null,
-    time: 0 }], record.observer)
+  record.callback(
+    [
+      {
+        target: root,
+        isIntersecting: ratio > 0,
+        intersectionRatio: ratio,
+        boundingClientRect: root.getBoundingClientRect(),
+        intersectionRect: root.getBoundingClientRect(),
+        rootBounds: null,
+        time: 0
+      }
+    ],
+    record.observer
+  )
 }
 
 beforeEach(() => {
@@ -67,14 +74,15 @@ test('preserves explicit thresholds, including zero, and normalizes nonfinite in
   expect(normalizeLumenRevealThreshold(0.8)).toBe(0.8)
   expect(normalizeLumenRevealThreshold(2)).toBe(1)
   expect(normalizeLumenRevealThreshold(-1)).toBe(0)
-  for (const value of [undefined, NaN, Infinity]) expect(normalizeLumenRevealThreshold(value)).toBe(0.15)
+  for (const value of [undefined, Number.NaN, Number.POSITIVE_INFINITY])
+    expect(normalizeLumenRevealThreshold(value)).toBe(0.15)
 })
 
 test('an intersecting entry below the requested ratio does not prematurely reveal', () => {
   const root = fixture()
 
   cleanup.push(createLumenRevealController(root, { once: false, threshold: 0.8 }).destroy)
-  expect(records[0]?.options?.threshold).toBe(0.8)
+  expect(records[0]?.options?.threshold).toContain(0.8)
   deliver(root, 0.5)
   expect(root.classList.contains('is-revealed')).toBe(false)
   deliver(root, 0.8)
@@ -83,9 +91,142 @@ test('an intersecting entry below the requested ratio does not prematurely revea
   expect(root.classList.contains('is-revealed')).toBe(false)
 })
 
+test('a tall element reveals once its visible part fills the threshold share of the viewport', () => {
+  const root = fixture(4000)
+  const entry = (visibleHeight: number): IntersectionObserverEntry => ({
+    target: root,
+    isIntersecting: true,
+    intersectionRatio: visibleHeight / 4000,
+    boundingClientRect: new DOMRect(0, 0, 100, 4000),
+    intersectionRect: new DOMRect(0, 0, 100, visibleHeight),
+    rootBounds: new DOMRect(0, 0, 100, 800),
+    time: 0
+  })
+
+  cleanup.push(createLumenRevealController(root, { threshold: 0.15 }).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  expect(record.options?.threshold).toEqual(expect.arrayContaining([0, 0.01, 0.14, 0.15]))
+
+  record.callback([entry(100)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  record.callback([entry(120)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+const tallEntry = (root: HTMLElement, height: number, visibleHeight: number): IntersectionObserverEntry => ({
+  target: root,
+  isIntersecting: true,
+  intersectionRatio: visibleHeight / height,
+  boundingClientRect: new DOMRect(0, 0, 100, height),
+  intersectionRect: new DOMRect(0, 0, 100, visibleHeight),
+  rootBounds: new DOMRect(0, 0, 100, window.innerHeight),
+  time: 0
+})
+
+const viewportShareStep = (record: ObserverRecord | undefined, height: number): number | undefined => {
+  const ratios = record?.options?.threshold
+
+  return (Array.isArray(ratios) ? ratios : [])
+    .map(ratio => ratio * height)
+    .find(visibleHeight => visibleHeight >= window.innerHeight * 0.8 && visibleHeight <= window.innerHeight)
+}
+
+test('a reveal too tall for its hundredth steps still reports where it fills the viewport share', () => {
+  // Each hundredth of 51,200px is 512px, so none lands between 80% and 100% of the 768px viewport.
+  const height = 51_200
+  const root = fixture(height)
+
+  cleanup.push(createLumenRevealController(root, { once: false, threshold: 0.8 }).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  const step = viewportShareStep(record, height)
+
+  expect(step).toBeDefined()
+
+  record.callback([tallEntry(root, height, 512)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  record.callback([tallEntry(root, height, step ?? 0)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
+test('a resize that moves the viewport share replaces the observer and ignores the old one', () => {
+  const root = fixture(51_200)
+
+  cleanup.push(createLumenRevealController(root, { threshold: 0.8 }).destroy)
+
+  const first = records.at(-1)
+
+  if (!first) throw new Error('Expected active reveal observer')
+
+  // Same geometry: the observer already reports the right share.
+  window.dispatchEvent(new Event('resize'))
+
+  expect(records.at(-1)).toBe(first)
+
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 76_800))
+  window.dispatchEvent(new Event('resize'))
+
+  const second = records.at(-1)
+
+  if (!second || second === first) throw new Error('Expected a replacement observer')
+
+  expect(first.observer.disconnect).toHaveBeenCalled()
+  expect(second.observer.observe).toHaveBeenCalledWith(root)
+  expect(viewportShareStep(second, 76_800)).toBeDefined()
+
+  first.callback([tallEntry(root, 76_800, window.innerHeight)], first.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  second.callback([tallEntry(root, 76_800, window.innerHeight)], second.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+test('reads geometry once per layout rather than on every observer step', () => {
+  const root = fixture(4000)
+  const styles = vi.spyOn(window, 'getComputedStyle')
+
+  cleanup.push(createLumenRevealController(root, { threshold: 0.15 }).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  const reads = styles.mock.calls.length
+
+  for (const ratio of [0.01, 0.02, 0.03]) deliver(root, ratio)
+
+  expect(styles.mock.calls).toHaveLength(reads)
+
+  window.dispatchEvent(new Event('resize'))
+
+  expect(styles.mock.calls.length).toBeGreaterThan(reads)
+})
+
 test('unreachable tall groups stay visible without lowering the requested threshold', () => {
+  const parent = document.createElement('div')
   const root = fixture(10_000)
 
+  // A clipping container keeps the group from either the ratio or the viewport share.
+  document.body.append(parent)
+  parent.append(root)
+  parent.style.overflowY = 'hidden'
+  vi.spyOn(parent, 'clientHeight', 'get').mockReturnValue(100)
   root.dataset.uiRevealThreshold = '0.8'
   cleanup.push(createLumenRevealController(root, { threshold: 0.8 }).destroy)
   expect(records).toHaveLength(0)
@@ -95,7 +236,13 @@ test('unreachable tall groups stay visible without lowering the requested thresh
 })
 
 test('defers bounds reads inside skipped content and checks the threshold when it renders', () => {
+  const parent = document.createElement('div')
   const root = fixture(4000)
+
+  document.body.append(parent)
+  parent.append(root)
+  parent.style.overflowY = 'hidden'
+  vi.spyOn(parent, 'clientHeight', 'get').mockReturnValue(100)
   const checkVisibility = vi.fn(() => false)
   const readBounds = vi.spyOn(root, 'getBoundingClientRect')
 
@@ -143,6 +290,41 @@ test('keyboard focus and reduced motion immediately bypass decorative hiding', (
   media.dispatchEvent(new Event('change'))
   expect(reduced.classList.contains('is-revealed')).toBe(true)
   expect(reduced.dataset.uiScrollRevealBound).toBeUndefined()
+})
+
+test('does not move already visible group controls when enhancement binds after first paint', () => {
+  const root = fixture()
+
+  root.dataset.uiRevealGroup = ''
+  root.innerHTML = '<button>Save</button>'
+
+  const activate = vi.fn<(event: Event) => void>()
+  const button = root.querySelector('button')
+
+  button?.addEventListener('click', activate)
+  cleanup.push(createLumenRevealController(root).destroy)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBeUndefined()
+  expect(records).toHaveLength(0)
+
+  button?.click()
+  expect(activate).toHaveBeenCalledOnce()
+})
+
+test('still reveals a group that starts below the viewport', () => {
+  const root = fixture()
+
+  root.dataset.uiRevealGroup = ''
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 2000, 100, 100))
+  cleanup.push(createLumenRevealController(root).destroy)
+
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  deliver(root, 1)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
 })
 
 test('destroy removes hiding and ignores queued observer entries', () => {

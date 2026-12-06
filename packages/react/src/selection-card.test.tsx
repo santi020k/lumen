@@ -38,7 +38,20 @@ const control = (name: string): HTMLInputElement => {
 
 test('associates visible labels and descriptions without losing external errors or input refs', () => {
   const ref = createRef<HTMLInputElement>()
-  render(<CheckboxCard aria-describedby="external-error" description="Monthly release notes" icon={<span>Decorative icon</span>} invalid label="Product updates" name="updates" ref={ref} value="product">Monthly</CheckboxCard>)
+  render(
+    <CheckboxCard
+      aria-describedby="external-error"
+      description="Monthly release notes"
+      icon={<span>Decorative icon</span>}
+      invalid
+      label="Product updates"
+      name="updates"
+      ref={ref}
+      value="product"
+    >
+      Monthly
+    </CheckboxCard>
+  )
   const input = control('product')
   const nameId = input.getAttribute('aria-labelledby') ?? ''
   const descriptionIds = input.getAttribute('aria-describedby')?.split(' ') ?? []
@@ -55,7 +68,11 @@ test('associates visible labels and descriptions without losing external errors 
 })
 
 test('preserves native checkbox activation, form values, required validation and reset', () => {
-  render(<form><CheckboxCard label="Terms" name="terms" required value="accepted" /></form>)
+  render(
+    <form>
+      <CheckboxCard label="Terms" name="terms" required value="accepted" />
+    </form>
+  )
   const input = control('accepted')
   const form = container.querySelector('form')
   const label = input.labels?.[0]

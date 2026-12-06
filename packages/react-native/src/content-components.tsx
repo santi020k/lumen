@@ -1,6 +1,9 @@
-import { type ReactElement, type ReactNode } from 'react'
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
 import {
+  Animated,
   type DimensionValue,
+  Easing,
+  Platform,
   Pressable,
   Text,
   type TextStyle,
@@ -13,17 +16,23 @@ import {
   type LumenBackdropIntensity,
   type LumenGraphicSize,
   type LumenIllustrationSize,
+  lumenDisclosureMetrics,
+  lumenSkeletonPulse,
   resolveLumenBackdropOpacity,
+  resolveLumenDisclosureIndicatorRotation,
   resolveLumenDisclosureState,
   resolveLumenGraphicSize,
   resolveLumenIllustrationSize,
-  resolveLumenSkeletonHeight } from './content-recipes.js'
-import {
-  type LumenIllustrationElement,
-  lumenIllustrations
-} from './illustrations.generated.js'
+  resolveLumenSkeletonHeight,
+  resolveLumenSkeletonMotion
+} from './content-recipes.js'
+import { LumenControlContentContext } from './control-content-context.js'
+import { type LumenIllustrationElement, lumenIllustrations } from './illustrations.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonOpacity } from './recipes.js'
+import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
+import { LumenRotatingGlyph } from './rotating-glyph.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenGraphicOpacities, lumenGraphicStrokeWidths } from './tokens.generated.js'
 
@@ -47,16 +56,46 @@ export const LumenSkeleton = ({
   ...props
 }: LumenSkeletonProps): ReactElement => {
   const theme = useLumenTheme()
+  const reducedMotion = useLumenReducedMotion()
+  const [opacity] = useState(() => new Animated.Value(lumenSkeletonPulse.restOpacity))
   const safeHeight = resolveLumenSkeletonHeight(height)
   const resolvedWidth = width ?? (shape === 'circle' ? safeHeight : '100%')
-  let borderRadius: number = theme.radii.md
+  // Web placeholders share the small radius; circles round fully.
+  const borderRadius = shape === 'circle' ? safeHeight / 2 : theme.radii.sm
 
-  if (shape === 'circle') borderRadius = safeHeight / 2
+  useEffect(() => {
+    const motion = resolveLumenSkeletonMotion(reducedMotion)
 
-  if (shape === 'text') borderRadius = theme.radii.sm
+    if (!motion.animated) {
+      opacity.setValue(lumenSkeletonPulse.restOpacity)
+
+      return
+    }
+
+    const easing = Easing.bezier(...lumenSkeletonPulse.easing)
+
+    const legs = motion.opacities.slice(1).map(toValue =>
+      Animated.timing(opacity, {
+        duration: motion.legDuration,
+        easing,
+        toValue,
+        useNativeDriver: Platform.OS !== 'web'
+      })
+    )
+
+    const animation = Animated.loop(Animated.sequence(legs))
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+
+      opacity.setValue(lumenSkeletonPulse.restOpacity)
+    }
+  }, [opacity, reducedMotion])
 
   return (
-    <View
+    <Animated.View
       ref={ref}
       {...props}
       accessibilityElementsHidden={!label}
@@ -69,7 +108,7 @@ export const LumenSkeleton = ({
           backgroundColor: theme.colors.surfaceStrong,
           borderRadius,
           height: safeHeight,
-          opacity: 0.72,
+          opacity,
           width: resolvedWidth
         },
         style
@@ -133,52 +172,62 @@ export const LumenGraphic = ({
         style
       ]}
     >
-      {variant === 'glow' ?
-        <View style={{ backgroundColor: color, borderRadius: dimension / 2, height: '72%', opacity: 0.18, width: '72%' }} /> :
-        null}
-      {variant === 'grid' ?
-        (
-          <View style={{ height: '76%', opacity: 0.18, position: 'absolute', width: '76%' }}>
-            {graphicLines.map(index => (
-              <View
-                key={`horizontal-${index}`}
-                style={{ backgroundColor: color, height: 1, left: 0, position: 'absolute', right: 0, top: `${index * 16.66}%` }}
-              />
-            ))}
-            {graphicLines.map(index => (
-              <View
-                key={`vertical-${index}`}
-                style={{ backgroundColor: color, bottom: 0, left: `${index * 16.66}%`, position: 'absolute', top: 0, width: 1 }}
-              />
-            ))}
-          </View>
-        ) :
-        null}
-      {variant === 'orbit' ?
-        (
-          <>
-            {[0.9, 0.62, 0.34].map(ratio => (
-              <View
-                key={ratio}
-                style={{
-                  borderColor: color,
-                  borderRadius: dimension,
-                  borderWidth: 1,
-                  height: dimension * ratio,
-                  opacity: 0.24,
-                  position: 'absolute',
-                  width: dimension * ratio
-                }}
-              />
-            ))}
-            <View style={{ backgroundColor: color, height: 1, opacity: 0.18, position: 'absolute', width: '72%' }} />
-            <View style={{ backgroundColor: color, height: '72%', opacity: 0.18, position: 'absolute', width: 1 }} />
-          </>
-        ) :
-        null}
-      <View style={{ alignItems: 'center', justifyContent: 'center', position: 'absolute' }}>
-        {children}
-      </View>
+      {variant === 'glow' ? (
+        <View
+          style={{ backgroundColor: color, borderRadius: dimension / 2, height: '72%', opacity: 0.18, width: '72%' }}
+        />
+      ) : null}
+      {variant === 'grid' ? (
+        <View style={{ height: '76%', opacity: 0.18, position: 'absolute', width: '76%' }}>
+          {graphicLines.map(index => (
+            <View
+              key={`horizontal-${index}`}
+              style={{
+                backgroundColor: color,
+                height: 1,
+                left: 0,
+                position: 'absolute',
+                right: 0,
+                top: `${index * 16.66}%`
+              }}
+            />
+          ))}
+          {graphicLines.map(index => (
+            <View
+              key={`vertical-${index}`}
+              style={{
+                backgroundColor: color,
+                bottom: 0,
+                left: `${index * 16.66}%`,
+                position: 'absolute',
+                top: 0,
+                width: 1
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
+      {variant === 'orbit' ? (
+        <>
+          {[0.9, 0.62, 0.34].map(ratio => (
+            <View
+              key={ratio}
+              style={{
+                borderColor: color,
+                borderRadius: dimension,
+                borderWidth: 1,
+                height: dimension * ratio,
+                opacity: 0.24,
+                position: 'absolute',
+                width: dimension * ratio
+              }}
+            />
+          ))}
+          <View style={{ backgroundColor: color, height: 1, opacity: 0.18, position: 'absolute', width: '72%' }} />
+          <View style={{ backgroundColor: color, height: '72%', opacity: 0.18, position: 'absolute', width: 1 }} />
+        </>
+      ) : null}
+      <View style={{ alignItems: 'center', justifyContent: 'center', position: 'absolute' }}>{children}</View>
     </View>
   )
 }
@@ -215,60 +264,100 @@ export const LumenBackdrop = ({
         importantForAccessibility="no-hide-descendants"
         style={{ bottom: 0, left: 0, opacity, pointerEvents: 'none', position: 'absolute', right: 0, top: 0 }}
       >
-        {variant === 'aurora' ?
-          (
-            <>
-              <View style={{ backgroundColor: color, borderRadius: 140, height: 280, left: -70, opacity: 0.22, position: 'absolute', top: -100, width: 280 }} />
-              <View style={{ backgroundColor: secondaryColor, borderRadius: 120, bottom: -110, height: 240, opacity: 0.18, position: 'absolute', right: -50, width: 240 }} />
-            </>
-          ) :
-          null}
-        {variant === 'grid' ?
-          (
-            <>
-              {graphicLines.map(index => (
-                <View key={`backdrop-horizontal-${index}`} style={{ backgroundColor: color, height: 1, left: 0, opacity: 0.18, position: 'absolute', right: 0, top: `${index * 16.66}%` }} />
-              ))}
-              {graphicLines.map(index => (
-                <View key={`backdrop-vertical-${index}`} style={{ backgroundColor: color, bottom: 0, left: `${index * 16.66}%`, opacity: 0.18, position: 'absolute', top: 0, width: 1 }} />
-              ))}
-            </>
-          ) :
-          null}
-        {variant === 'dots' ?
-          backdropDots.map(index => (
+        {variant === 'aurora' ? (
+          <>
             <View
-              key={`backdrop-dot-${index}`}
               style={{
                 backgroundColor: color,
-                borderRadius: 2,
-                height: 3,
-                left: `${(index % 8) * 14 + 1}%`,
-                opacity: 0.28,
+                borderRadius: 140,
+                height: 280,
+                left: -70,
+                opacity: 0.22,
                 position: 'absolute',
-                top: `${Math.floor(index / 8) * 19 + 2}%`,
-                width: 3
+                top: -100,
+                width: 280
               }}
             />
-          )) :
-          null}
-        {variant === 'rays' ?
-          graphicLines.map(index => (
             <View
-              key={`backdrop-ray-${index}`}
               style={{
-                backgroundColor: color,
-                height: 1,
-                left: '50%',
-                opacity: 0.2,
+                backgroundColor: secondaryColor,
+                borderRadius: 120,
+                bottom: -110,
+                height: 240,
+                opacity: 0.18,
                 position: 'absolute',
-                top: '50%',
-                transform: [{ rotate: `${index * 24 - 72}deg` }, { translateX: -240 }],
-                width: 480
+                right: -50,
+                width: 240
               }}
             />
-          )) :
-          null}
+          </>
+        ) : null}
+        {variant === 'grid' ? (
+          <>
+            {graphicLines.map(index => (
+              <View
+                key={`backdrop-horizontal-${index}`}
+                style={{
+                  backgroundColor: color,
+                  height: 1,
+                  left: 0,
+                  opacity: 0.18,
+                  position: 'absolute',
+                  right: 0,
+                  top: `${index * 16.66}%`
+                }}
+              />
+            ))}
+            {graphicLines.map(index => (
+              <View
+                key={`backdrop-vertical-${index}`}
+                style={{
+                  backgroundColor: color,
+                  bottom: 0,
+                  left: `${index * 16.66}%`,
+                  opacity: 0.18,
+                  position: 'absolute',
+                  top: 0,
+                  width: 1
+                }}
+              />
+            ))}
+          </>
+        ) : null}
+        {variant === 'dots'
+          ? backdropDots.map(index => (
+              <View
+                key={`backdrop-dot-${index}`}
+                style={{
+                  backgroundColor: color,
+                  borderRadius: 2,
+                  height: 3,
+                  left: `${(index % 8) * 14 + 1}%`,
+                  opacity: 0.28,
+                  position: 'absolute',
+                  top: `${Math.floor(index / 8) * 19 + 2}%`,
+                  width: 3
+                }}
+              />
+            ))
+          : null}
+        {variant === 'rays'
+          ? graphicLines.map(index => (
+              <View
+                key={`backdrop-ray-${index}`}
+                style={{
+                  backgroundColor: color,
+                  height: 1,
+                  left: '50%',
+                  opacity: 0.2,
+                  position: 'absolute',
+                  top: '50%',
+                  transform: [{ rotate: `${index * 24 - 72}deg` }, { translateX: -240 }],
+                  width: 480
+                }}
+              />
+            ))
+          : null}
       </View>
       <View style={{ zIndex: 1 }}>{children}</View>
     </View>
@@ -342,9 +431,11 @@ const renderIllustrationElement = (
     )
   }
 
-  return element.kind === 'polygon' ?
-    <Polygon key={index} {...shared} points={points} /> :
+  return element.kind === 'polygon' ? (
+    <Polygon key={index} {...shared} points={points} />
+  ) : (
     <Polyline key={index} {...shared} points={points} />
+  )
 }
 
 export const LumenIllustration = ({
@@ -366,13 +457,14 @@ export const LumenIllustration = ({
     success: theme.colors.success
   }[variant]
 
-  const color = tone === 'auto' ?
-    semanticColor :
-    {
-      accent: theme.colors.accent,
-      brand: theme.colors.brand,
-      neutral: theme.colors.inkMuted
-    }[tone]
+  const color =
+    tone === 'auto'
+      ? semanticColor
+      : {
+          accent: theme.colors.accent,
+          brand: theme.colors.brand,
+          neutral: theme.colors.inkMuted
+        }[tone]
 
   const strokeWidth = lumenGraphicStrokeWidths.standard
   const artwork = lumenIllustrations[variant]
@@ -386,16 +478,13 @@ export const LumenIllustration = ({
       accessibilityLabel={label}
       accessibilityRole={label ? 'image' : undefined}
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
-      style={[{ alignItems: 'center', height: dimension, justifyContent: 'center', position: 'relative', width: dimension }, style]}
+      style={[
+        { alignItems: 'center', height: dimension, justifyContent: 'center', position: 'relative', width: dimension },
+        style
+      ]}
     >
       <Svg height={dimension} viewBox="0 0 120 120" width={dimension}>
-        <Circle
-          cx="60"
-          cy="60"
-          fill={color}
-          fillOpacity={lumenGraphicOpacities.wash}
-          r="48"
-        />
+        <Circle cx="60" cy="60" fill={color} fillOpacity={lumenGraphicOpacities.wash} r="48" />
         {artwork.elements.map((element, index) => renderIllustrationElement(element, color, index, strokeWidth))}
       </Svg>
     </View>
@@ -413,6 +502,33 @@ export interface LumenDisclosureProps extends Omit<ViewProps, 'children'> {
   title: string
 }
 
+const LumenDisclosureIndicator = ({ expanded }: { expanded: boolean }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceMuted,
+        borderRadius: theme.radii.full,
+        height: lumenDisclosureMetrics.indicatorSize,
+        justifyContent: 'center',
+        width: lumenDisclosureMetrics.indicatorSize
+      }}
+    >
+      <LumenRotatingGlyph
+        color={theme.colors.inkSoft}
+        degrees={resolveLumenDisclosureIndicatorRotation(expanded)}
+        icon={LumenChevronDownIconGraphic}
+        size={lumenDisclosureMetrics.indicatorIconSize}
+      />
+    </View>
+  )
+}
+
 export const LumenDisclosure = ({
   children,
   description,
@@ -427,6 +543,7 @@ export const LumenDisclosure = ({
 }: LumenDisclosureProps): ReactElement => {
   const theme = useLumenTheme()
   const state = resolveLumenDisclosureState(expanded, disabled)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View
@@ -435,9 +552,9 @@ export const LumenDisclosure = ({
       style={[
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.line,
-          borderRadius: theme.radii.md,
-          borderWidth: 1,
+          borderColor: resolveLumenCardBorderColor(theme),
+          borderRadius: theme.radii.lg,
+          borderWidth: resolveLumenBorderWidth(theme),
           overflow: 'hidden'
         },
         style
@@ -454,50 +571,47 @@ export const LumenDisclosure = ({
         }}
         style={({ pressed }) => ({
           alignItems: 'center',
+          backgroundColor: pressed && !disabled ? theme.colors.surfaceMuted : 'transparent',
           flexDirection: 'row',
           gap: theme.spacing.md,
-          minHeight: 48,
-          opacity: state.opacity * resolveLumenButtonOpacity(disabled, pressed),
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md
+          minHeight: lumenDisclosureMetrics.headerMinHeight,
+          opacity: state.opacity,
+          padding: lumenDisclosureMetrics.inset
         })}
       >
         {graphic ? <View>{graphic}</View> : null}
         <View style={{ flex: 1, gap: theme.spacing.xs }}>
           <Text
-            style={{
-              color: theme.colors.ink,
-              fontSize: theme.fontSizes.sm,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-            }}
+            style={[
+              {
+                color: theme.colors.ink,
+                fontSize: theme.fontSizes.md,
+                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+                lineHeight: theme.fontSizes.md * 1.5
+              },
+              fontFamily
+            ]}
           >
             {title}
           </Text>
-          {description ?
-            <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text> :
-            null}
+          {description ? (
+            <Text style={[{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }, fontFamily]}>
+              {description}
+            </Text>
+          ) : null}
         </View>
-        <Text
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.lg }}
-        >
-          {expanded ? '−' : '+'}
-        </Text>
+        <LumenDisclosureIndicator expanded={expanded} />
       </Pressable>
-      {state.contentVisible ?
-        (
-          <View
-            style={{
-              borderTopColor: theme.colors.line,
-              borderTopWidth: 1,
-              padding: theme.spacing.lg
-            }}
-          >
-            {children}
-          </View>
-        ) :
-        null}
+      {state.contentVisible ? (
+        <View
+          style={{
+            paddingBottom: lumenDisclosureMetrics.inset,
+            paddingHorizontal: lumenDisclosureMetrics.inset
+          }}
+        >
+          <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>
+        </View>
+      ) : null}
     </View>
   )
 }

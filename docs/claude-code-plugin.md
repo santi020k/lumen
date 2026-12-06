@@ -59,6 +59,20 @@ Use `/lumen-ui:lumen-review` for audits and `/lumen-ui:lumen-migrate` for an exp
 upgrade. The optional `lumen-ui:lumen-reviewer` agent has only Read, Glob, Grep, and Lumen MCP tools.
 It cannot edit files or run shell commands. There are no hooks.
 
+## Platform coverage
+
+The Claude and Codex packages share the same skills and catalog contract. Their local v6 guidance
+covers Astro, React, Web Components, Dioxus, React Native, SwiftUI, Compose, WidgetKit, Wear OS,
+and the HarmonyOS ArkUI pilot. SwiftUI contracts identify supported Apple OS targets; widgets and
+Wear use their separate products. React Native on HarmonyOS remains a preview and uses React Native
+contracts, while `harmonyos` selects the unpublished ArkUI pilot.
+
+See the [plugin platform table](../plugins/lumen-ui/README.md#platform-guidance) for setup targets
+and lookup boundaries. Recipe starters and `lumen_validate` cover Astro, React, and Elements only;
+other workflows use target compiler and renderer checks. Source coverage does not prove that a
+directory or hosted version has been updated, nor that an authenticated agent has passed native
+benchmarks. Confirm the connected catalog metadata before relying on new contracts.
+
 ## Validate before publishing
 
 Run the repository package check and Claude Code's strict validators:

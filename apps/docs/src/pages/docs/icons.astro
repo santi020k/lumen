@@ -1,13 +1,12 @@
 ---
 import { CodeTabs, Link } from '@santi020k/lumen-astro'
-import { renderLumenIconSvg } from '@santi020k/lumen-core'
 
-import CodeBlock from '../../components/CodeBlock.astro'
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import IconCatalog from '../../components/IconCatalog.astro'
 import IconHeroGrid from '../../components/IconHeroGrid.astro'
 import { iconEntries, interfaceCatalog } from '../../data/icon-catalogs'
+import { astroUsage } from '../../data/snippets/icons'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const iconCount = iconEntries.length
@@ -22,15 +21,7 @@ const featuredIcons = [
   'bell',
   'circle-check',
   'settings'
-].map(name => renderLumenIconSvg(name))
-
-const astroUsage = `---
-import { Icon } from '@santi020k/lumen-astro'
----
-
-<Icon name="search" label="Search" />
-<Icon name="wand-sparkles" decorative />
-<Icon name="circle-check" label="Synced" size="lg" />`
+]
 
 const reactUsage = `import { Icon } from '@santi020k/lumen-react'
 
@@ -81,13 +72,13 @@ LumenIcon(
 ]
 
 const pageDescription =
-  `Browse the ${iconCount} Lucide icons available through the Lumen Icon component ` +
-  'across web, React Native, SwiftUI, and Compose.'
+  `Search ${iconCount} Lucide icons in one accessible Icon component for Astro, React, Web Components, ` +
+  'React Native, SwiftUI, and Compose, and copy any icon name.'
 ---
 
 <DocsLayout
   description={pageDescription}
-  title="Lucide icon library for web and native - Lumen UI"
+  title="Lucide Icon Library for Web and Native - Lumen UI"
 >
   <div class="icons-page">
     <DocsPageHero
@@ -135,11 +126,15 @@ const pageDescription =
         </p>
       </div>
 
-      <div class="icons-usage-grid">
-        <CodeBlock code={astroUsage} lang="astro" title="Astro" />
-        <CodeBlock code={reactUsage} lang="tsx" title="React" />
-        <CodeBlock code={elementsUsage} lang="html" title="Elements" />
-      </div>
+      <CodeTabs
+        ariaLabel="Interface icon examples by framework"
+        items={[
+          { code: astroUsage, label: 'Astro', language: 'astro', value: 'astro' },
+          { code: reactUsage, label: 'React', language: 'tsx', value: 'react' },
+          { code: elementsUsage, label: 'Elements', language: 'html', value: 'elements' }
+        ]}
+        storageKey="lumen-interface-icons-web"
+      />
     </section>
 
     <section class="icons-section" aria-labelledby="native-usage-title">
@@ -234,11 +229,6 @@ const pageDescription =
     line-height: 1.65;
   }
 
-  .icons-usage-grid {
-    display: grid;
-    gap: 0.85rem;
-  }
-
   .icons-platform-links {
     display: flex;
     flex-wrap: wrap;
@@ -267,12 +257,6 @@ const pageDescription =
   @media (max-width: 36rem) {
     .icons-attribution {
       text-align: left;
-    }
-  }
-
-  @media (min-width: 75rem) {
-    .icons-usage-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

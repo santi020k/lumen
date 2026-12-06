@@ -1,6 +1,10 @@
 package com.santi020k.lumen.playground.compose
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import com.santi020k.lumen.*
 
@@ -16,17 +20,23 @@ fun CommandParityExample() {
     var preview by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Choose a command") }
     val groups = listOf(LumenCommandGroup("navigation", "Navigation", listOf(
-        LumenCommandItem("note", "Show documentation note", "Read local guidance", listOf("guide", "manual"), "⌘D")
+        LumenCommandItem("note", "Show documentation note", "Read local guidance", listOf("guide", "manual"), "Ctrl+D")
     )), LumenCommandGroup("actions", "Actions", listOf(
         LumenCommandItem("preview", "Toggle preview"), LumenCommandItem("reset", "Reset example"), LumenCommandItem("unavailable", "Unavailable command", disabled = true)
     )))
-    Column {
-        LumenCheckbox("Read only", readOnly, { readOnly = it })
-        LumenCheckbox("Loading", loading, { loading = it })
-        LumenCheckbox("Error", error, { error = it })
-        LumenCheckbox("Empty", empty, { empty = it })
-        LumenButton(onClick = { open = true }) { LumenText("Open commands") }
-        LumenText(message); LumenText(if (preview) "Preview enabled" else "Preview disabled")
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenButton(onClick = { open = true }, intent = LumenButtonIntent.Outline) {
+            LumenIcon(LumenIconName.Search, contentDescription = null, size = LumenIconSize.Sm)
+            Spacer(Modifier.width(LumenSpacing.Sm))
+            LumenText("Open commands")
+        }
+        LumenText("$message · ${if (preview) "Preview enabled" else "Preview disabled"}", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        PlaygroundTestControls {
+            LumenCheckbox("Read only", readOnly, { readOnly = it })
+            LumenCheckbox("Loading", loading, { loading = it })
+            LumenCheckbox("Error", error, { error = it })
+            LumenCheckbox("Empty", empty, { empty = it })
+        }
     }
     LumenSheet(open, { open = false }) {
         LumenCommand("Project commands", if (empty) emptyList() else groups, open, { open = it }, query, { query = it; activeId = null }, activeId, { activeId = it }, onSelect = { item ->

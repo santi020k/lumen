@@ -1,5 +1,6 @@
 import {
   type ComponentRef,
+  Fragment,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -12,27 +13,86 @@ import {
   AccessibilityInfo,
   type HostInstance,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
   Share,
   type ShareContent,
   type ShareOptions,
+  StyleSheet,
   Text,
   type TextStyle,
   useWindowDimensions,
   View,
   type ViewStyle
 } from 'react-native'
-
+import { lumenGhostIconButtonMetrics, resolveLumenGhostIconButtonAppearance } from './ghost-icon-button-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
+import { LumenStaticIcon } from './icon-primitives.js'
+import { LumenOverlayModal } from './overlay-modal.js'
 import {
   type LumenMenuPosition,
-  resolveLumenMenuPosition
+  type LumenOverlayDividers,
+  type LumenOverlayScrollMetrics,
+  lumenMenuMetrics,
+  lumenOverlayHeadingMetrics,
+  resolveLumenFocusRingStyle,
+  resolveLumenMenuItemAppearance,
+  resolveLumenMenuPosition,
+  resolveLumenOverlayDividers,
+  resolveLumenScrimColor
 } from './overlay-recipes.js'
+import { isLumenFocusVisible } from './pressable-interaction.js'
 import { LumenButton } from './primitives.js'
-import { resolveStatusText } from './theme.js'
+import {
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenFontFamilyStyle,
+  resolveLumenOverlayShadowStyle
+} from './recipes.js'
+import { LumenShareIconGraphic } from './static-icons/share.generated.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+
+interface OverlayCloseButtonProps {
+  accessibilityLabel: string
+  disabled: boolean
+  onPress: () => void
+}
+
+/**
+ * The quiet close action in dialog and sheet headings: a 44pt ghost control that draws the Lumen focus
+ * ring instead of the platform's default outline when it receives focus, including the initial focus a
+ * modal moves to its first control.
+ */
+const OverlayCloseButton = ({ accessibilityLabel, disabled, onPress }: OverlayCloseButtonProps): ReactElement => {
+  const theme = useLumenTheme()
+  const [focusVisible, setFocusVisible] = useState(false)
+  const { iconColor } = resolveLumenGhostIconButtonAppearance(theme, { disabled, pressed: false })
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onBlur={() => {
+        setFocusVisible(false)
+      }}
+      onFocus={() => {
+        setFocusVisible(isLumenFocusVisible())
+      }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        resolveLumenGhostIconButtonAppearance(theme, { disabled, pressed }).container,
+        resolveLumenFocusRingStyle(theme, focusVisible)
+      ]}
+    >
+      <LumenGlyphIcon color={iconColor} icon={LumenXIconGraphic} size={lumenGhostIconButtonMetrics.iconSize} />
+    </Pressable>
+  )
+}
 
 export interface LumenSafeAreaInsets {
   bottom?: number
@@ -41,7 +101,7 @@ export interface LumenSafeAreaInsets {
   top?: number
 }
 
-const safeInset = (value: number | undefined): number => Number.isFinite(value) ? Math.max(0, value ?? 0) : 0
+const safeInset = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value ?? 0) : 0)
 const emptySafeAreaInsets: LumenSafeAreaInsets = Object.freeze({})
 
 const useOverlayReducedMotion = (visible: boolean): boolean => {
@@ -59,11 +119,15 @@ const useOverlayReducedMotion = (visible: boolean): boolean => {
       setReduced(value)
     })
 
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => {
-      if (active && !changed) setReduced(value)
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {
+        if (active && !changed) setReduced(value)
 
-      return undefined
-    }).catch(() => { /* Keep the conservative no-animation fallback. */ })
+        return value
+      })
+      .catch(() => {
+        /* Keep the conservative no-animation fallback. */
+      })
 
     return () => {
       active = false
@@ -75,7 +139,24 @@ const useOverlayReducedMotion = (visible: boolean): boolean => {
   return reduced
 }
 
+const overlayTitleStyle = (theme: LumenTheme): TextStyle => ({
+  color: theme.colors.ink,
+  fontSize: theme.fontSizes.lg,
+  fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+  lineHeight: lumenOverlayHeadingMetrics.titleLineHeight,
+  ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+})
+
+const overlayDescriptionStyle = (theme: LumenTheme): TextStyle => ({
+  color: theme.colors.inkSoft,
+  fontSize: theme.fontSizes.sm,
+  lineHeight: lumenOverlayHeadingMetrics.descriptionLineHeight,
+  ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+})
+
 export interface LumenAlertDialogProps {
+  /** Adds a close button named with this localized label. */
+  closeLabel?: string
   cancelLabel?: string
   confirmDisabled?: boolean
   confirmLabel: string
@@ -93,6 +174,7 @@ export interface LumenAlertDialogProps {
 /** A controlled native confirmation dialog with explicit cancel and confirm actions. */
 export const LumenAlertDialog = ({
   cancelLabel = 'Cancel',
+  closeLabel,
   confirmDisabled = false,
   confirmLabel,
   confirmLoading = false,
@@ -108,7 +190,7 @@ export const LumenAlertDialog = ({
   const reducedMotion = useOverlayReducedMotion(visible)
 
   return (
-    <Modal
+    <LumenOverlayModal
       animationType={reducedMotion ? 'none' : 'fade'}
       onRequestClose={onDismiss}
       transparent
@@ -118,7 +200,7 @@ export const LumenAlertDialog = ({
         accessibilityViewIsModal
         style={{
           alignItems: 'center',
-          backgroundColor: '#00000080',
+          backgroundColor: resolveLumenScrimColor(theme.scheme),
           flex: 1,
           justifyContent: 'center',
           paddingBottom: theme.spacing.xl + safeInset(safeAreaInsets.bottom),
@@ -127,68 +209,68 @@ export const LumenAlertDialog = ({
           paddingTop: theme.spacing.xl + safeInset(safeAreaInsets.top)
         }}
       >
-        <ScrollView
-          accessibilityRole="alert"
-          contentContainerStyle={{
-            gap: theme.spacing.lg,
-            padding: theme.spacing.xl
-          }}
-          keyboardShouldPersistTaps="handled"
+        {/* Scroll views clip their own bounds, so the dialog frame carries the overlay shadow. */}
+        <View
           style={{
             backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.line,
+            borderColor: resolveLumenCardBorderColor(theme),
             borderRadius: theme.radii.lg,
-            borderWidth: 1,
+            borderWidth: resolveLumenBorderWidth(theme),
             maxHeight: '100%',
             maxWidth: 440,
-            width: '100%'
+            width: '100%',
+            ...resolveLumenOverlayShadowStyle(theme)
           }}
         >
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text
+          {/* Web dialogs keep their actions 24pt below the copy they confirm. */}
+          <ScrollView
+            accessibilityRole="alert"
+            contentContainerStyle={{
+              gap: theme.spacing.xl,
+              padding: theme.spacing.xl
+            }}
+            keyboardShouldPersistTaps="handled"
+            style={{ borderRadius: theme.radii.lg, maxHeight: '100%' }}
+          >
+            <View style={{ gap: lumenOverlayHeadingMetrics.gap }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+                <Text style={[overlayTitleStyle(theme), { flex: 1 }]}>{title}</Text>
+                {closeLabel ? (
+                  <OverlayCloseButton accessibilityLabel={closeLabel} disabled={false} onPress={onDismiss} />
+                ) : null}
+              </View>
+              {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
+            </View>
+            <View
               style={{
-                color: theme.colors.ink,
-                fontSize: theme.fontSizes.lg,
-                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: theme.spacing.sm,
+                justifyContent: 'flex-end'
               }}
             >
-              {title}
-            </Text>
-            {description ?
-              (
-                <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm }}>
-                  {description}
-                </Text>
-              ) :
-              null}
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-              justifyContent: 'flex-end'
-            }}
-          >
-            <LumenButton intent="quiet" onPress={onDismiss}>
-              {cancelLabel}
-            </LumenButton>
-            <LumenButton
-              disabled={confirmDisabled}
-              intent={destructive ? 'danger' : 'primary'}
-              loading={confirmLoading}
-              onPress={onConfirm}
-            >
-              {confirmLabel}
-            </LumenButton>
-          </View>
-        </ScrollView>
+              <LumenButton intent="quiet" onPress={onDismiss}>
+                {cancelLabel}
+              </LumenButton>
+              <LumenButton
+                disabled={confirmDisabled}
+                intent={destructive ? 'danger' : 'primary'}
+                loading={confirmLoading}
+                onPress={onConfirm}
+              >
+                {confirmLabel}
+              </LumenButton>
+            </View>
+          </ScrollView>
+        </View>
       </View>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 
 export interface LumenSheetProps {
+  /** Adds a close button named with this localized label. Respects dismissible. */
+  closeLabel?: string
   /** Names sheets without a title; defaults to the visible title. */
   accessibilityLabel?: string
   actions?: ReactNode
@@ -214,7 +296,11 @@ export interface LumenSheetProps {
   visible: boolean
 }
 
-const getSheetContainerStyle = (centered: boolean, spacing: number, insets: LumenSheetProps['safeAreaInsets'] = {}): ViewStyle => {
+const getSheetContainerStyle = (
+  centered: boolean,
+  spacing: number,
+  insets: LumenSheetProps['safeAreaInsets'] = {}
+): ViewStyle => {
   const margin = centered ? spacing : 0
 
   return {
@@ -228,53 +314,143 @@ const getSheetContainerStyle = (centered: boolean, spacing: number, insets: Lume
   }
 }
 
-const SheetHeading = ({ title, description }: Pick<LumenSheetProps, 'title' | 'description'>) => {
+interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description' | 'closeLabel'> {
+  onClose?: (() => void) | undefined
+  closeDisabled?: boolean
+  titleRef?: RefObject<HostInstance | null> | undefined
+}
+
+const SheetHeading = ({
+  title,
+  description,
+  titleRef,
+  closeLabel,
+  closeDisabled = false,
+  onClose
+}: SheetHeadingProps) => {
   const theme = useLumenTheme()
 
-  if (!title && !description) return null
+  if (!title && !description && !closeLabel) return null
 
   return (
-    <View style={{ gap: theme.spacing.sm, flexShrink: 0 }}>
-      {title ?
-        (
-          <Text accessibilityRole="header" style={{ color: theme.colors.ink, fontSize: theme.fontSizes.lg, fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'] }}>
-            {title}
-          </Text>
-        ) :
-        null}
-      {description ? <Text style={{ color: theme.colors.inkSoft }}>{description}</Text> : null}
+    <View style={{ gap: lumenOverlayHeadingMetrics.gap, flexShrink: 0 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+        <View style={{ flex: 1, gap: lumenOverlayHeadingMetrics.gap }}>
+          {title ? (
+            <Text ref={titleRef} accessibilityRole="header" accessible style={overlayTitleStyle(theme)}>
+              {title}
+            </Text>
+          ) : null}
+          {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
+        </View>
+        {closeLabel ? (
+          <OverlayCloseButton
+            accessibilityLabel={closeLabel}
+            disabled={closeDisabled}
+            onPress={() => {
+              if (!closeDisabled) onClose?.()
+            }}
+          />
+        ) : null}
+      </View>
     </View>
   )
 }
 
-const SheetBody = ({ children, scrollable }: Pick<LumenSheetProps, 'children' | 'scrollable'>) => scrollable ?
-  (
+interface SheetBodyProps extends Pick<LumenSheetProps, 'children' | 'scrollable'> {
+  /** The edges that border a heading or actions, where a divider can appear while the body scrolls. */
+  edges: LumenOverlayDividers
+}
+
+const hiddenDividers: LumenOverlayDividers = Object.freeze({ bottom: false, top: false })
+
+/**
+ * The scrolling body bleeds to the panel edges so its dividers span the sheet, and draws each
+ * divider only while content scrolls beneath it. The borders stay in place, transparent at rest, so
+ * the layout never shifts.
+ */
+const SheetBody = ({ children, edges, scrollable }: SheetBodyProps) => {
+  const theme = useLumenTheme()
+  const metrics = useRef<LumenOverlayScrollMetrics>({ contentHeight: 0, offset: 0, viewportHeight: 0 })
+  const [dividers, setDividers] = useState<LumenOverlayDividers>(hiddenDividers)
+
+  if (!scrollable) return children
+
+  const measure = (next: Partial<LumenOverlayScrollMetrics>): void => {
+    metrics.current = { ...metrics.current, ...next }
+
+    const resolved = resolveLumenOverlayDividers(metrics.current)
+
+    setDividers(current => (current.bottom === resolved.bottom && current.top === resolved.top ? current : resolved))
+  }
+
+  const inset = theme.spacing.xl
+  const bleed = theme.spacing.sm
+  const borderWidth = resolveLumenBorderWidth(theme)
+  const lineColor = resolveLumenCardBorderColor(theme)
+
+  return (
     <ScrollView
+      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: bleed }}
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       keyboardShouldPersistTaps="handled"
-      style={{ flexShrink: 1, minHeight: 0 }}
+      onContentSizeChange={(_width, contentHeight) => {
+        measure({ contentHeight })
+      }}
+      onLayout={event => {
+        measure({ viewportHeight: event.nativeEvent.layout.height })
+      }}
+      onScroll={event => {
+        measure({ offset: event.nativeEvent.contentOffset.y })
+      }}
+      scrollEventThrottle={16}
+      style={{
+        borderBottomColor: edges.bottom && dividers.bottom ? lineColor : 'transparent',
+        borderBottomWidth: edges.bottom ? borderWidth : 0,
+        borderTopColor: edges.top && dividers.top ? lineColor : 'transparent',
+        borderTopWidth: edges.top ? borderWidth : 0,
+        flexShrink: 1,
+        marginHorizontal: -inset,
+        marginVertical: -bleed,
+        minHeight: 0
+      }}
     >
       {children}
     </ScrollView>
-  ) :
-  children
+  )
+}
 
-const SheetPanel = ({ actions, children, centered, safeAreaInsets, scrollAll, ...heading }: Pick<LumenSheetProps, 'actions' | 'children' | 'title' | 'description'> & { centered: boolean, safeAreaInsets: LumenSheetProps['safeAreaInsets'], scrollAll: boolean }) => {
+const SheetPanel = ({
+  actions,
+  children,
+  centered,
+  safeAreaInsets,
+  scrollAll,
+  ...heading
+}: Pick<LumenSheetProps, 'actions' | 'children'> &
+  SheetHeadingProps & { centered: boolean; safeAreaInsets: LumenSheetProps['safeAreaInsets']; scrollAll: boolean }) => {
   const theme = useLumenTheme()
   const bottomRadius = centered ? theme.radii.lg : 0
+  const borderWidth = resolveLumenBorderWidth(theme)
+  // A docked sheet draws only its top edge, like the web bottom drawer; a centered dialog keeps its frame.
+  const sideBorderWidth = centered ? borderWidth : 0
 
   const panelStyle: ViewStyle = {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.line,
+    borderColor: resolveLumenCardBorderColor(theme),
     borderTopLeftRadius: theme.radii.lg,
     borderTopRightRadius: theme.radii.lg,
     borderBottomLeftRadius: bottomRadius,
     borderBottomRightRadius: bottomRadius,
-    borderWidth: 1,
+    borderBottomWidth: sideBorderWidth,
+    borderLeftWidth: sideBorderWidth,
+    borderRightWidth: sideBorderWidth,
+    borderTopWidth: borderWidth,
     maxHeight: '90%',
     maxWidth: centered ? 560 : undefined,
     minHeight: 0,
-    width: '100%'
+    width: '100%',
+    ...resolveLumenOverlayShadowStyle(theme)
   }
 
   const contentStyle: ViewStyle = {
@@ -287,20 +463,28 @@ const SheetPanel = ({ actions, children, centered, safeAreaInsets, scrollAll, ..
     <>
       <SheetHeading {...heading} />
       {children}
-      {actions ? <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>{actions}</View> : null}
+      {/* Web dialog footers sit 24pt below the content they confirm. */}
+      {actions ? (
+        <View style={{ alignItems: 'flex-end', flexShrink: 0, marginTop: theme.spacing.xl - theme.spacing.lg }}>
+          {actions}
+        </View>
+      ) : null}
     </>
   )
 
   if (scrollAll) {
+    // Scroll views clip their own bounds, so the panel frame carries the overlay shadow.
     return (
-      <ScrollView
-        contentContainerStyle={contentStyle}
-        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        keyboardShouldPersistTaps="handled"
-        style={panelStyle}
-      >
-        {content}
-      </ScrollView>
+      <View style={panelStyle}>
+        <ScrollView
+          contentContainerStyle={contentStyle}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardShouldPersistTaps="handled"
+          style={{ minHeight: 0 }}
+        >
+          {content}
+        </ScrollView>
+      </View>
     )
   }
 
@@ -358,14 +542,24 @@ const resolveSheetLayout = (
   scrollAll: scrollable && (fontScale >= 2 || height < 480)
 })
 
-/** A controlled sheet with optional keyboard avoidance and an independently scrolling body. */
-export const LumenSheet = (props: LumenSheetProps): ReactElement => {
+interface SheetModalProps extends LumenSheetProps {
+  titleRef?: RefObject<HostInstance | null>
+}
+
+const SheetModal = (props: SheetModalProps): ReactElement => {
   const theme = useLumenTheme()
   const window = useWindowDimensions()
   const reducedMotion = useOverlayReducedMotion(props.visible)
   const { actions, children, initialFocusRef, onDismiss, returnFocusRef, safeAreaInsets, visible, ...options } = props
   const onShow = useOverlayFocus(visible, initialFocusRef, returnFocusRef)
-  const { avoidKeyboard = false, dismissible = true, keyboardVerticalOffset = 0, presentation = 'sheet', scrollable = true, ...heading } = options
+  const {
+    avoidKeyboard = false,
+    dismissible = true,
+    keyboardVerticalOffset = 0,
+    presentation = 'sheet',
+    scrollable = true,
+    ...heading
+  } = options
   const { centered, scrollAll } = resolveSheetLayout(window, presentation, scrollable)
 
   const dismiss = () => {
@@ -373,7 +567,7 @@ export const LumenSheet = (props: LumenSheetProps): ReactElement => {
   }
 
   return (
-    <Modal
+    <LumenOverlayModal
       accessibilityLabel={props.accessibilityLabel ?? props.title}
       animationType={getSheetAnimation(centered, reducedMotion)}
       onRequestClose={dismiss}
@@ -396,23 +590,147 @@ export const LumenSheet = (props: LumenSheetProps): ReactElement => {
           disabled={!dismissible}
           importantForAccessibility="no-hide-descendants"
           onPress={dismiss}
-          style={{ backgroundColor: '#00000066', position: 'absolute', inset: 0 }}
+          style={{ backgroundColor: resolveLumenScrimColor(theme.scheme), position: 'absolute', inset: 0 }}
         />
         <SheetPanel
           {...heading}
+          closeDisabled={!dismissible}
+          onClose={dismiss}
           actions={actions}
           centered={centered}
           safeAreaInsets={safeAreaInsets}
           scrollAll={scrollAll}
         >
-          <SheetBody scrollable={scrollable && !scrollAll}>{children}</SheetBody>
+          <SheetBody
+            edges={{
+              bottom: Boolean(actions),
+              top: Boolean(heading.title) || Boolean(heading.description) || Boolean(heading.closeLabel)
+            }}
+            scrollable={scrollable && !scrollAll}
+          >
+            {children}
+          </SheetBody>
         </SheetPanel>
       </KeyboardAvoidingView>
-    </Modal>
+    </LumenOverlayModal>
+  )
+}
+
+/** A controlled sheet with optional keyboard avoidance and an independently scrolling body. */
+export const LumenSheet = (props: LumenSheetProps): ReactElement => <SheetModal {...props} />
+
+export interface LumenAdaptiveModalProps
+  extends Omit<
+    LumenSheetProps,
+    'accessibilityLabel' | 'actions' | 'avoidKeyboard' | 'dismissible' | 'presentation' | 'title'
+  > {
+  /** Defaults to true so editable content stays above the software keyboard. */
+  avoidKeyboard?: boolean
+  cancelLabel?: string
+  confirmDisabled?: boolean
+  confirmLabel?: string
+  /** Shows progress on the confirm action and blocks dismissal until the work settles. */
+  confirmLoading?: boolean
+  destructive?: boolean
+  /** Controls backdrop taps, the cancel action, and the platform back or Escape action. */
+  dismissible?: boolean
+  onConfirm?: () => void
+  /** The visible heading also names the modal and receives focus when it opens. */
+  title: string
+}
+
+const AdaptiveModalActions = ({
+  cancelLabel,
+  confirmDisabled,
+  confirmLabel,
+  confirmLoading,
+  destructive,
+  dismissible,
+  onConfirm,
+  onDismiss
+}: Required<
+  Pick<
+    LumenAdaptiveModalProps,
+    'cancelLabel' | 'confirmDisabled' | 'confirmLoading' | 'destructive' | 'dismissible' | 'onDismiss'
+  >
+> & {
+  confirmLabel: string | undefined
+  onConfirm: (() => void) | undefined
+}): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, justifyContent: 'flex-end' }}>
+      <LumenButton disabled={!dismissible} intent="quiet" onPress={onDismiss}>
+        {cancelLabel}
+      </LumenButton>
+      {confirmLabel && onConfirm ? (
+        <LumenButton
+          disabled={confirmDisabled}
+          intent={destructive ? 'danger' : 'primary'}
+          loading={confirmLoading}
+          onPress={onConfirm}
+        >
+          {confirmLabel}
+        </LumenButton>
+      ) : null}
+    </View>
+  )
+}
+
+/**
+ * A controlled modal that presents a bottom sheet on compact windows and a centered dialog on
+ * windows at least 768 points wide, with alert-dialog style cancel and confirm actions.
+ */
+export const LumenAdaptiveModal = ({
+  avoidKeyboard = true,
+  cancelLabel = 'Cancel',
+  confirmDisabled = false,
+  confirmLabel,
+  confirmLoading = false,
+  destructive = false,
+  dismissible = true,
+  initialFocusRef,
+  onConfirm,
+  onDismiss,
+  ...props
+}: LumenAdaptiveModalProps): ReactElement => {
+  const titleRef = useRef<HostInstance>(null)
+  const canDismiss = dismissible && !confirmLoading
+
+  const dismiss = () => {
+    if (canDismiss) onDismiss()
+  }
+
+  return (
+    <SheetModal
+      {...props}
+      accessibilityLabel={props.title}
+      actions={
+        <AdaptiveModalActions
+          cancelLabel={cancelLabel}
+          confirmDisabled={confirmDisabled}
+          confirmLabel={confirmLabel}
+          confirmLoading={confirmLoading}
+          destructive={destructive}
+          dismissible={canDismiss}
+          onConfirm={onConfirm}
+          onDismiss={dismiss}
+        />
+      }
+      avoidKeyboard={avoidKeyboard}
+      dismissible={canDismiss}
+      initialFocusRef={initialFocusRef ?? titleRef}
+      onDismiss={onDismiss}
+      presentation="adaptive"
+      titleRef={titleRef}
+    />
   )
 }
 
 export interface LumenMenuItem {
+  /** Draw a decorative separator before this action (ignored on the first action). */
+  separatorBefore?: boolean
   destructive?: boolean
   disabled?: boolean
   label: string
@@ -428,6 +746,12 @@ export interface LumenMenuProps {
 }
 
 const menuWidth = 240
+
+const menuItemState = (item: LumenMenuItem, pressed: boolean) => ({
+  destructive: item.destructive === true,
+  disabled: item.disabled === true,
+  pressed
+})
 
 /** An anchored action menu with native modal focus containment and labeled item states. */
 export const LumenMenu = ({
@@ -450,21 +774,31 @@ export const LumenMenu = ({
 
   const open = (): void => {
     triggerRef.current?.measureInWindow((x, y, width, height) => {
-      setPosition(resolveLumenMenuPosition({
-        anchorHeight: height,
-        anchorWidth: width,
-        anchorX: x,
-        anchorY: y,
-        bottomInset: safeInset(safeAreaInsets.bottom),
-        itemCount: items.length,
-        leftInset: safeInset(safeAreaInsets.left),
-        margin: theme.spacing.lg,
-        menuWidth,
-        rightInset: safeInset(safeAreaInsets.right),
-        topInset: safeInset(safeAreaInsets.top),
-        windowHeight,
-        windowWidth
-      }))
+      setPosition(
+        resolveLumenMenuPosition({
+          anchorHeight: height,
+          anchorWidth: width,
+          anchorX: x,
+          anchorY: y,
+          bottomInset: safeInset(safeAreaInsets.bottom),
+          itemCount:
+            items.length +
+            items
+              .slice(1)
+              .reduce(
+                (extra, item) =>
+                  item.separatorBefore ? extra + (theme.spacing.xs * 2 + StyleSheet.hairlineWidth) / 48 : extra,
+                0
+              ),
+          leftInset: safeInset(safeAreaInsets.left),
+          margin: theme.spacing.lg,
+          menuWidth,
+          rightInset: safeInset(safeAreaInsets.right),
+          topInset: safeInset(safeAreaInsets.top),
+          windowHeight,
+          windowWidth
+        })
+      )
 
       setVisible(true)
     })
@@ -478,10 +812,17 @@ export const LumenMenu = ({
         accessibilityRole="button"
         accessibilityState={{ expanded: visible }}
         onPress={open}
+        // Icon-only triggers such as an ellipsis still get a 44pt target; larger content keeps its size.
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: lumenMenuMetrics.triggerMinSize,
+          minWidth: lumenMenuMetrics.triggerMinSize
+        }}
       >
         {trigger}
       </Pressable>
-      <Modal
+      <LumenOverlayModal
         animationType={reducedMotion ? 'none' : 'fade'}
         onRequestClose={() => {
           setVisible(false)
@@ -501,49 +842,69 @@ export const LumenMenu = ({
             accessibilityRole="menu"
             style={{
               backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.line,
+              borderColor: resolveLumenCardBorderColor(theme),
               borderRadius: theme.radii.md,
-              borderWidth: 1,
+              borderWidth: resolveLumenBorderWidth(theme),
               left: position.left,
-              padding: theme.spacing.sm,
+              padding: lumenMenuMetrics.padding,
               position: 'absolute',
               top: position.top,
-              width: menuWidth
+              width: menuWidth,
+              ...resolveLumenOverlayShadowStyle(theme)
             }}
           >
-            {items.map(item => (
-              <Pressable
-                key={item.label}
-                accessibilityRole="menuitem"
-                accessibilityState={{ disabled: item.disabled }}
-                disabled={item.disabled}
-                onPress={() => {
-                  setVisible(false)
+            {items.map((item, index) => (
+              <Fragment key={item.label}>
+                {index > 0 && item.separatorBefore ? (
+                  <View
+                    accessible={false}
+                    style={{
+                      height: StyleSheet.hairlineWidth,
+                      backgroundColor: resolveLumenCardBorderColor(theme),
+                      marginHorizontal: -lumenMenuMetrics.padding,
+                      marginVertical: theme.spacing.xs
+                    }}
+                  />
+                ) : null}
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ disabled: item.disabled }}
+                  disabled={item.disabled}
+                  onPress={() => {
+                    setVisible(false)
 
-                  item.onPress()
-                }}
-                style={({ pressed }): ViewStyle => ({
-                  backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
-                  borderRadius: theme.radii.sm,
-                  minHeight: 44,
-                  opacity: item.disabled ? 0.52 : 1,
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.md
-                })}
-              >
-                <Text
-                  style={{
-                    color: item.destructive ? resolveStatusText(theme, 'danger') : theme.colors.ink,
-                    fontSize: theme.fontSizes.sm
+                    item.onPress()
+                  }}
+                  style={({ pressed }): ViewStyle => {
+                    const appearance = resolveLumenMenuItemAppearance(theme, menuItemState(item, pressed))
+
+                    return {
+                      backgroundColor: appearance.backgroundColor,
+                      borderRadius: theme.radii.sm,
+                      justifyContent: 'center',
+                      minHeight: lumenMenuMetrics.itemMinHeight,
+                      opacity: appearance.opacity,
+                      paddingHorizontal: lumenMenuMetrics.itemPaddingHorizontal,
+                      paddingVertical: lumenMenuMetrics.itemPaddingVertical
+                    }
                   }}
                 >
-                  {item.label}
-                </Text>
-              </Pressable>
+                  <Text
+                    style={{
+                      color: resolveLumenMenuItemAppearance(theme, menuItemState(item, false)).color,
+                      fontSize: theme.fontSizes.sm,
+                      lineHeight: lumenMenuMetrics.itemLineHeight,
+                      ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              </Fragment>
             ))}
           </View>
         </Pressable>
-      </Modal>
+      </LumenOverlayModal>
     </>
   )
 }
@@ -557,7 +918,7 @@ export interface LumenShareButtonProps {
   options?: ShareOptions
 }
 
-/** A Lumen button that opens the operating system's share sheet. */
+/** A Lumen outline button, led by the share icon, that opens the operating system's share sheet. */
 export const LumenShareButton = ({
   content,
   disabled = false,
@@ -566,24 +927,27 @@ export const LumenShareButton = ({
   onShared,
   options
 }: LumenShareButtonProps): ReactElement => {
+  const theme = useLumenTheme()
+  // Calling share() runs Share.share synchronously within the press, which keeps the browser's transient user
+  // activation for navigator.share on react-native-web. Synchronous validation errors become rejections.
   const share = async (): Promise<void> => {
-    try {
-      const result = await Share.share(content, options)
+    const result = await Share.share(content, options)
 
-      if (result.action === Share.sharedAction) onShared?.()
-    } catch (error) {
-      onError?.(error)
-    }
+    if (result.action === Share.sharedAction) onShared?.()
   }
 
+  // Web share actions are outline buttons led by the share icon; the icon follows the label color.
   return (
     <LumenButton
       disabled={disabled}
-      intent="secondary"
+      intent="outline"
       onPress={() => {
-        void share()
+        share().catch((error: unknown) => {
+          onError?.(error)
+        })
       }}
     >
+      <LumenStaticIcon decorative icon={LumenShareIconGraphic} size="sm" style={{ marginEnd: theme.spacing.sm }} />
       {label}
     </LumenButton>
   )

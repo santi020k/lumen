@@ -1,7 +1,9 @@
 import { type ReactElement, type ReactNode, useEffect } from 'react'
-import { BackHandler, View, type ViewProps } from 'react-native'
+import { BackHandler, type TextStyle, View, type ViewProps } from 'react-native'
 
+import { lumenTooltipMetrics } from './overlay-recipes.js'
 import { LumenButton, LumenText } from './primitives.js'
+import { resolveLumenShadowStyle } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenTooltipProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID'> {
@@ -73,26 +75,38 @@ export const LumenTooltip = (props: LumenTooltipProps): ReactElement => {
           if (visible) dismiss()
           else show()
         }}
+        // The trigger keeps its label width, like web's inline tooltip trigger, instead of stretching.
+        style={{ alignSelf: 'flex-start' }}
       >
         {props.children ?? props.label}
       </LumenButton>
-      {visible ?
-        (
-          <View
-            pointerEvents="none"
+      {/* Web tooltips are compact and inverted: ink fill, canvas copy and the medium token shadow. */}
+      {visible ? (
+        <View
+          pointerEvents="none"
+          style={{
+            alignSelf: 'flex-start',
+            backgroundColor: theme.colors.ink,
+            borderRadius: theme.radii.sm,
+            maxWidth: lumenTooltipMetrics.maxWidth,
+            paddingHorizontal: lumenTooltipMetrics.paddingHorizontal,
+            paddingVertical: lumenTooltipMetrics.paddingVertical,
+            ...resolveLumenShadowStyle(theme, 'md')
+          }}
+        >
+          <LumenText
+            accessibilityLiveRegion="polite"
             style={{
-              backgroundColor: theme.colors.ink,
-              borderRadius: theme.radii.sm,
-              padding: theme.spacing.sm,
-              maxWidth: '100%'
+              color: theme.colors.canvas,
+              fontSize: theme.fontSizes.xs,
+              fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
+              lineHeight: lumenTooltipMetrics.lineHeight
             }}
           >
-            <LumenText accessibilityLiveRegion="polite" style={{ color: theme.colors.canvas }}>
-              {props.text}
-            </LumenText>
-          </View>
-        ) :
-        null}
+            {props.text}
+          </LumenText>
+        </View>
+      ) : null}
     </View>
   )
 }

@@ -1,6 +1,5 @@
-import type { ComponentPropsWithRef } from 'react'
-
 import { composeClassName, type LumenChangeSummaryItem } from '@santi020k/lumen-core'
+import type { ComponentPropsWithRef } from 'react'
 
 export interface ChangeSummaryProps extends ComponentPropsWithRef<'section'> {
   items?: readonly LumenChangeSummaryItem[]
@@ -16,8 +15,16 @@ export interface ChangeSummaryProps extends ComponentPropsWithRef<'section'> {
 const noChanges: readonly LumenChangeSummaryItem[] = []
 
 export const ChangeSummary = ({
-  items = noChanges, label = 'Changes', beforeLabel = 'Before', afterLabel = 'After', changedLabel = 'Changed',
-  unchangedLabel = 'Unchanged', summary, className, children, ...props
+  items = noChanges,
+  label = 'Changes',
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  changedLabel = 'Changed',
+  unchangedLabel = 'Unchanged',
+  summary,
+  className,
+  children,
+  ...props
 }: ChangeSummaryProps) => (
   <section className={composeClassName('ui-change-summary', className)} aria-label={label} {...props}>
     <h3 className="ui-change-summary__heading">{label}</h3>

@@ -50,6 +50,11 @@ public struct LumenTextStyles: Sendable {
 
 public struct LumenTheme: Sendable {
     private(set) var named: LumenNamedTheme? = nil
+    /// The named theme's bundled family, resolved once when the theme is built; nil uses system fonts.
+    private(set) var fontFamily: String? = nil
+    /// Set by the theme environment when the system asks for increased contrast. Brand fills then
+    /// stay solid.
+    private(set) var increasedContrast = false
     public let colors: LumenColorPalette
     public let scheme: LumenColorScheme
     public let appearance: LumenAppearance
@@ -71,17 +76,36 @@ public struct LumenTheme: Sendable {
         appearance: LumenAppearance? = nil,
         textStyles: LumenTextStyles = LumenTextStyles()
     ) {
+        // Every foundation preset, Glass included, uses Inter as on the web.
+        let typography = LumenThemeTypography(family: "Inter", resource: "Inter")
+        let available = LumenFontRegistry.register(typography)
+        let defaults = LumenTextStyles()
+        let usesDefaultStyles = textStyles.body == defaults.body && textStyles.caption == defaults.caption
+            && textStyles.label == defaults.label && textStyles.title == defaults.title
         self.init(colors: preset.colors(for: scheme), scheme: scheme,
-                  appearance: appearance ?? preset.appearance, textStyles: textStyles)
+                  appearance: appearance ?? preset.appearance,
+                  textStyles: available && usesDefaultStyles ? .resolve(typography, familyAvailable: true) : textStyles)
+        self.fontFamily = available ? typography.family : nil
     }
 
     /// Resolve both the semantic palette and the named theme's component appearance.
     public init(_ definition: LumenNamedTheme, scheme: LumenColorScheme, textStyles: LumenTextStyles? = nil) {
-        let title: Font = definition.serifHeadings
-            ? .system(.title2, design: .serif, weight: .bold) : .title2.weight(.bold)
+        let themeStyles: LumenTextStyles
+        let fontFamily: String?
+        if let typography = definition.typography {
+            let available = LumenFontRegistry.register(typography)
+            fontFamily = available ? typography.family : nil
+            themeStyles = .resolve(typography, familyAvailable: available)
+        } else {
+            fontFamily = nil
+            themeStyles = LumenTextStyles(title: definition.serifHeadings
+                ? .system(.title2, design: .serif, weight: .bold) : .title2.weight(.bold))
+        }
         self.init(colors: scheme == .dark ? definition.dark : definition.light, scheme: scheme,
-                  textStyles: textStyles ?? LumenTextStyles(title: title))
+                  appearance: LumenAppearance(borderWidth: definition.borderWidth ?? 1),
+                  textStyles: textStyles ?? themeStyles)
         self.named = definition
+        self.fontFamily = fontFamily
     }
 
     func increasingContrast() -> LumenTheme {
@@ -89,14 +113,17 @@ public struct LumenTheme: Sendable {
         var theme = LumenTheme(colors: colors.overriding(line: colors.inkSoft, inkMuted: colors.ink),
                                scheme: scheme, appearance: appearance, textStyles: textStyles)
         theme.named = named
+        theme.fontFamily = fontFamily
+        theme.increasedContrast = true
         return theme
     }
 
-    var linkForeground: Color { named == nil ? colors.brandSolid : colors.brand }
+    var linkForeground: Color { colors.brand }
     var actionFill: Color { named?.inkActions == true ? colors.ink : colors.brandSolid }
     var actionForeground: Color { named?.inkActions == true ? colors.surface : colors.onBrand }
     var successForeground: Color {
-        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess) ?? colors.onBrand
+        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess)
+            ?? lumenReadableButtonForeground(background: colors.success, preferred: colors.onBrand)
     }
     func statusText(_ status: Color) -> Color {
         (scheme == .dark ? named?.darkStatusText : named?.lightStatusText) ?? status
@@ -115,8 +142,8 @@ public struct LumenTheme: Sendable {
         return radius.value * appearance.radiusScale
     }
 
-    public static let light = LumenTheme(colors: LumenColors.light, scheme: .light)
-    public static let dark = LumenTheme(colors: LumenColors.dark, scheme: .dark)
+    public static let light = LumenTheme(preset: .default, scheme: .light)
+    public static let dark = LumenTheme(preset: .default, scheme: .dark)
 }
 
 public extension LumenColorPalette {
@@ -190,18 +217,11 @@ private struct LumenThemeEnvironment: ViewModifier {
 }
 
 public extension View {
-    func lumenTheme(
-        _ theme: LumenTheme,
-        enforceColorScheme: Bool = true
-    ) -> some View {
-        lumenTheme(theme, enforceColorScheme: enforceColorScheme, applyTint: true)
-    }
-
     @ViewBuilder
     func lumenTheme(
         _ theme: LumenTheme,
         enforceColorScheme: Bool = true,
-        applyTint: Bool
+        applyTint: Bool = true
     ) -> some View {
         let preferredScheme = theme.resolvedPreferredColorScheme(enforceColorScheme: enforceColorScheme)
         // Emit the optional window preference from a background child so changing enforcement
@@ -240,14 +260,32 @@ public struct LumenNamedTheme: Sendable {
     let lightChartBrand, darkChartBrand: Color?
     let lightOnSuccess, darkOnSuccess: Color?
     let lightStatusText, darkStatusText: Color?
+    let typography: LumenThemeTypography?
+    let controlShape: LumenControlShape
+    let elevation: LumenThemeElevation?
+    let borderWidth: CGFloat?
+    let density: LumenThemeDensity
+    let flatCards: Bool
+    let brandGradient: LumenBrandGradient?
 
+    /// `typography`, `controlShape`, `elevation`, `borderWidth` and `density` are optional treatments;
+    /// their defaults keep Lumen's foundation fonts, rounded controls, v6 depth, borders and spacing.
+    /// `flatCards` preserves full card borders and omits card shadows without flattening overlays.
+    /// `borderWidth` is 1 to 3 points. `brandGradient` paints large filled brand surfaces, such as
+    /// primary actions, over `brandSolid`; ink actions can't also take a gradient.
     public init(
         light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil,
         serifHeadings: Bool = false, inkActions: Bool = false,
         lightChartBrand: Color? = nil, darkChartBrand: Color? = nil,
         lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil,
-        lightStatusText: Color? = nil, darkStatusText: Color? = nil
+        lightStatusText: Color? = nil, darkStatusText: Color? = nil,
+        typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded,
+        elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil,
+        density: LumenThemeDensity = .comfortable, flatCards: Bool = false,
+        brandGradient: LumenBrandGradient? = nil
     ) {
+        if let borderWidth { precondition((1...3).contains(borderWidth), "Named theme borders are 1 to 3 points") }
+        precondition(brandGradient == nil || !inkActions, "Ink actions can't also take a brand gradient")
         self.light = light
         self.dark = dark
         self.radii = radii
@@ -259,15 +297,39 @@ public struct LumenNamedTheme: Sendable {
         self.darkOnSuccess = darkOnSuccess
         self.lightStatusText = lightStatusText
         self.darkStatusText = darkStatusText
+        self.typography = typography
+        self.controlShape = controlShape
+        self.elevation = elevation
+        self.borderWidth = borderWidth
+        self.density = density
+        self.flatCards = flatCards
+        self.brandGradient = brandGradient
     }
 
-    /// Derive an app theme from a named appearance while retaining its shape, title and action treatments.
+    /// Derive an app theme from a named appearance while retaining its shape, type, elevation and action treatments.
+    ///
+    /// The brand gradient stays while both schemes keep their `brandSolid`. A new solid brand drops
+    /// it, so filled actions follow the new brand; set a matching one with `overridingBrandGradient(_:)`.
     public func overridingColors(_ transform: (LumenColorPalette, LumenColorScheme) -> LumenColorPalette) -> Self {
-        Self(light: transform(light, .light), dark: transform(dark, .dark), radii: radii,
+        let derivedLight = transform(light, .light)
+        let derivedDark = transform(dark, .dark)
+        let keepsBrand = derivedLight.brandSolid == light.brandSolid && derivedDark.brandSolid == dark.brandSolid
+        return rebuilt(light: derivedLight, dark: derivedDark, brandGradient: keepsBrand ? brandGradient : nil)
+    }
+
+    /// Set or remove the brand gradient while keeping the colors and every other treatment.
+    public func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> Self {
+        rebuilt(light: light, dark: dark, brandGradient: brandGradient)
+    }
+
+    private func rebuilt(light: LumenColorPalette, dark: LumenColorPalette, brandGradient: LumenBrandGradient?) -> Self {
+        Self(light: light, dark: dark, radii: radii,
              serifHeadings: serifHeadings, inkActions: inkActions,
              lightChartBrand: lightChartBrand, darkChartBrand: darkChartBrand,
              lightOnSuccess: lightOnSuccess, darkOnSuccess: darkOnSuccess,
-             lightStatusText: lightStatusText, darkStatusText: darkStatusText)
+             lightStatusText: lightStatusText, darkStatusText: darkStatusText,
+             typography: typography, controlShape: controlShape, elevation: elevation,
+             borderWidth: borderWidth, density: density, flatCards: flatCards, brandGradient: brandGradient)
     }
 }
 

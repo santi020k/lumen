@@ -1,0 +1,775 @@
+/*
+ * Portfolio layout and original project artwork. Lumen components style themselves; these rules place
+ * them and paint the SVG art. Every color is a semantic Lumen token, so all themes and modes apply.
+ */
+
+/* Intro */
+.starter-folio-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-start: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.starter-folio-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.starter-folio-person > span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.starter-folio-person small {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+.starter-folio-hero {
+  padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem);
+}
+
+.starter-folio-hero .ui-hero__title {
+  max-width: 11ch;
+  font-size: clamp(3.25rem, 1.25rem + 8.5cqi, 7.5rem);
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+
+.starter-folio-hero .ui-hero__description {
+  max-width: 52ch;
+}
+
+/* The current-project card stacks under the copy until there is room beside the display title. */
+.starter-folio-hero > .ui-hero__content,
+.starter-folio-hero > .ui-hero__aside {
+  flex: 1 1 100%;
+}
+
+.starter-folio-hero .ui-hero__aside {
+  position: relative;
+}
+
+.starter-folio-now {
+  position: relative;
+  display: grid;
+  max-width: 22rem;
+}
+
+.starter-folio-now-graphic {
+  display: none;
+}
+
+.starter-folio-now-card {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.starter-folio-kicker {
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.starter-folio-now-card .starter-folio-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.starter-folio-now-title {
+  color: hsl(var(--ink));
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* On wide screens the current-project card sits beside the display title. */
+@media (min-width: 72rem) {
+  .starter-folio-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: end;
+  }
+
+  .starter-folio-now-graphic {
+    --ui-graphic-size: 26rem;
+
+    position: absolute;
+    display: grid;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+  }
+}
+
+.starter-folio-highlights {
+  --ui-stat-group-gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+  --ui-stat-group-min-width: 13rem;
+
+  margin-block-end: clamp(2.5rem, 5vw, 4rem);
+}
+
+.starter-folio-highlight {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid hsl(var(--line));
+}
+
+.starter-folio-highlights .ui-stat-value {
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.starter-folio-highlights .ui-stat-label {
+  max-width: 24ch;
+  font-size: 0.875rem;
+}
+
+/* Narrow screens set each number beside its label to keep the strip short. */
+@media (max-width: 39.99rem) {
+  .starter-folio-highlights {
+    --ui-stat-group-gap: 0;
+  }
+
+  .starter-folio-highlight {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    padding-block: 0.875rem;
+  }
+
+  .starter-folio-highlight > * {
+    grid-column: auto;
+  }
+
+  .starter-folio-highlights .ui-stat-value {
+    margin: 0;
+    font-size: 2.25rem;
+  }
+}
+
+/* Collaborators */
+.starter-folio-clients {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-block: 1.25rem 0.75rem;
+  border-block: 1px solid hsl(var(--line));
+}
+
+.starter-folio-marquee {
+  --ui-marquee-font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --ui-marquee-gap: clamp(1.25rem, 2.5vw, 2rem);
+
+  min-width: 0;
+  padding-block: 0.25rem 0;
+  border-block: 0;
+  color: hsl(var(--ink-soft));
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 56rem) {
+  .starter-folio-clients {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .starter-folio-clients > .starter-folio-kicker {
+    padding-block-start: 0.75rem;
+  }
+}
+
+/* Selected work: an editorial 7/5 rhythm on wide screens, even columns while filtered. */
+.starter-folio-filter {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.starter-folio-filter .ui-segmented {
+  width: max-content;
+}
+
+.starter-folio-work {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.starter-folio-project {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+@media (min-width: 56rem) {
+  .starter-folio-work {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .starter-folio-project {
+    grid-column: span 5;
+  }
+
+  .starter-folio-project[data-wide] {
+    grid-column: span 7;
+  }
+
+  .starter-folio-work[data-filtered] > .starter-folio-project {
+    grid-column: span 6;
+  }
+}
+
+.starter-folio-project-copy {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.starter-folio-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.starter-folio-project-number {
+  margin-inline-end: 0.375rem;
+  color: hsl(var(--brand));
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.starter-folio-project-copy h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.starter-folio-project-description {
+  color: hsl(var(--ink-soft));
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+.starter-folio-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-start: 0.25rem;
+}
+
+/* Project art. The stage keeps a 4:3 composition centered in any frame size. */
+.starter-folio-art {
+  container-type: size;
+  aspect-ratio: 16 / 11;
+  padding: 0;
+  border: 1px solid hsl(var(--line));
+  background: hsl(var(--surface-muted));
+}
+
+@media (min-width: 56rem) {
+  .starter-folio-art {
+    aspect-ratio: auto;
+    block-size: clamp(20rem, 28vw, 26rem);
+  }
+}
+
+.starter-folio-art-stage {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: min(86cqw, 112cqh, 32rem);
+  aspect-ratio: 4 / 3;
+  translate: -50% -50%;
+}
+
+.starter-folio-art-panel {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface));
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.starter-folio-art-panel > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.starter-folio-art-float {
+  position: absolute;
+  z-index: 1;
+}
+
+.starter-folio-art-float > .starter-folio-art-panel {
+  position: relative;
+}
+
+.starter-folio-art[data-art="storefront"] [data-panel="back"] {
+  inset-block-start: 3%;
+  inset-inline-start: 0;
+  inline-size: 80%;
+}
+
+.starter-folio-art[data-art="storefront"] [data-panel="front"] {
+  inset-block-end: 2%;
+  inset-inline-end: 0;
+  inline-size: 48%;
+}
+
+.starter-folio-art[data-art="editorial"] [data-panel="back"] {
+  inset-block-start: 4%;
+  inset-inline-start: 8%;
+  inline-size: 52%;
+}
+
+.starter-folio-art[data-art="editorial"] [data-panel="front"] {
+  inset-block-start: 36%;
+  inset-inline-end: 2%;
+  inline-size: 48%;
+}
+
+.starter-folio-art[data-art="analytics"] [data-panel="back"] {
+  inset-block-start: 6%;
+  inset-inline-start: 0;
+  inline-size: 82%;
+}
+
+.starter-folio-art[data-art="analytics"] [data-panel="front"] {
+  inset-block-end: 2%;
+  inset-inline-end: 0;
+  inline-size: 44%;
+}
+
+.starter-folio-art[data-art="identity"] [data-panel="back"] {
+  inset-block-start: 3%;
+  inset-inline-start: 2%;
+  inline-size: 76%;
+}
+
+.starter-folio-art[data-art="identity"] [data-panel="front"] {
+  inset-block-end: 2%;
+  inset-inline-end: 0;
+  inline-size: 42%;
+}
+
+/* SVG paints */
+.starter-folio-art-surface {
+  fill: hsl(var(--surface));
+}
+
+.starter-folio-art-canvas {
+  fill: hsl(var(--canvas));
+}
+
+.starter-folio-art-muted {
+  fill: hsl(var(--surface-muted));
+}
+
+.starter-folio-art-strong {
+  fill: hsl(var(--surface-strong));
+}
+
+.starter-folio-art-ink {
+  fill: hsl(var(--ink));
+}
+
+.starter-folio-art-text {
+  fill: hsl(var(--ink) / 0.78);
+}
+
+.starter-folio-art-faint {
+  fill: hsl(var(--ink-muted) / 0.38);
+}
+
+.starter-folio-art-ink-muted {
+  fill: hsl(var(--ink-muted));
+}
+
+.starter-folio-art-brand {
+  fill: hsl(var(--brand));
+}
+
+.starter-folio-art-brand-soft {
+  fill: hsl(var(--brand-soft));
+}
+
+.starter-folio-art-accent {
+  fill: hsl(var(--accent));
+}
+
+.starter-folio-art-success {
+  fill: hsl(var(--success));
+}
+
+.starter-folio-art-warning {
+  fill: hsl(var(--warning));
+}
+
+.starter-folio-art-soft {
+  opacity: 0.45;
+}
+
+.starter-folio-art-tint {
+  opacity: 0.16;
+}
+
+.starter-folio-art-edge {
+  stroke: hsl(var(--line));
+  stroke-width: 1.5;
+}
+
+.starter-folio-art-outline {
+  fill: none;
+  stroke: hsl(var(--ink-muted));
+  stroke-width: 1.5;
+}
+
+.starter-folio-art-check {
+  fill: none;
+  stroke: hsl(var(--surface));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.starter-folio-art-grid {
+  fill: none;
+  stroke: hsl(var(--line));
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+.starter-folio-art-line {
+  fill: none;
+  stroke: hsl(var(--brand));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.starter-folio-art-line-accent {
+  stroke: hsl(var(--accent));
+  stroke-dasharray: 2 6;
+  stroke-width: 2.5;
+}
+
+.starter-folio-art-ring {
+  stroke: hsl(var(--brand));
+  stroke-width: 3;
+}
+
+.starter-folio-art-stop {
+  stop-color: hsl(var(--brand));
+  stop-opacity: 0.28;
+}
+
+.starter-folio-art-stop-end {
+  stop-color: hsl(var(--brand));
+  stop-opacity: 0;
+}
+
+.starter-folio-art-mark {
+  fill: none;
+  stroke: hsl(var(--ink));
+  stroke-width: 7;
+}
+
+.starter-folio-art-mark-sm {
+  stroke-width: 3.5;
+}
+
+.starter-folio-art-mark-on-brand {
+  stroke: hsl(var(--on-brand));
+}
+
+.starter-folio-art-mark-on-ink {
+  stroke: hsl(var(--canvas));
+}
+
+.starter-folio-art-mark-brand {
+  stroke: hsl(var(--brand));
+}
+
+.starter-folio-art-type {
+  fill: hsl(var(--ink));
+  font-family: var(--ui-font), system-ui, sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+/* Services */
+.starter-folio-services .ui-feature-grid__title {
+  font-size: 1.0625rem;
+}
+
+/* About */
+.starter-folio-about {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+
+.starter-folio-about-copy {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.starter-folio-about-copy > p {
+  max-width: 58ch;
+  color: hsl(var(--ink-soft));
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+.starter-folio-about-copy > .starter-section-header {
+  margin-block-end: 0.75rem;
+}
+
+.starter-folio-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.starter-folio-experience {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.starter-folio-timeline .ui-timeline-item {
+  padding-block-end: 1.75rem;
+}
+
+.starter-folio-timeline .ui-timeline-item__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.starter-folio-timeline-place {
+  grid-column: 1;
+}
+
+.starter-folio-timeline-period {
+  grid-column: 2;
+  grid-row: 1;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 56rem) {
+  .starter-folio-about {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 7vw, 6rem);
+  }
+
+  .starter-folio-experience {
+    padding-block-start: 0.5rem;
+  }
+}
+
+/* Testimonials: the featured quote matches the height of the column beside it. */
+.starter-folio-testimonials > .ui-testimonial:first-child {
+  align-self: stretch;
+}
+
+/* Latest writing */
+.starter-folio-writing {
+  margin: 0;
+  padding: 0;
+  border-block-end: 1px solid hsl(var(--line));
+  list-style: none;
+}
+
+.starter-folio-writing-item {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
+  border-block-start: 1px solid hsl(var(--line));
+}
+
+.starter-folio-writing-date,
+.starter-folio-writing-meta {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.starter-folio-writing-copy {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.starter-folio-writing-copy h3 {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.starter-folio-writing-copy p {
+  max-width: 60ch;
+  color: hsl(var(--ink-soft));
+  font-size: 0.9375rem;
+}
+
+/* The title link covers the whole row, so the row is one target with one accessible name. */
+.starter-folio-writing-link {
+  text-decoration: none;
+}
+
+.starter-folio-writing-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.starter-folio-writing-item:hover .starter-folio-writing-link {
+  text-decoration: underline;
+}
+
+.starter-folio-writing-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+@media (min-width: 48rem) {
+  .starter-folio-writing-item {
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2rem;
+  }
+}
+
+/* Contact: a closing panel on a soft mesh */
+.starter-folio-contact {
+  padding-block-start: clamp(1.5rem, 3vw, 2rem);
+}
+
+.starter-folio-contact-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(1.25rem, 5vw, 4rem);
+  border: 1px solid hsl(var(--line));
+  border-radius: calc(var(--ui-radius-lg) * 1.5);
+}
+
+.starter-folio-contact-copy {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+}
+
+.starter-section-header.starter-folio-contact-header .ui-section-header__title {
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.starter-folio-contact-header .ui-section-header__description {
+  margin-block-start: 0.5rem;
+}
+
+.starter-folio-contact-details {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.starter-folio-contact-details > div {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.starter-folio-contact-details dt {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+.starter-folio-contact-details dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.starter-folio-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/*
+ * Each field keeps a line for its error, so a message that appears when a field loses focus does not
+ * move the submit button out from under the pointer.
+ */
+.starter-folio-form .ui-field {
+  grid-template-rows: auto auto minmax(1.25rem, auto);
+  align-content: start;
+}
+
+.starter-folio-form .ui-field:has(> [data-ui-field-hint]) {
+  grid-template-rows: auto auto auto minmax(1.25rem, auto);
+}
+
+.starter-folio-form-title {
+  margin-block-end: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.starter-folio-form-fields {
+  display: grid;
+  gap: 0.75rem 1.25rem;
+}
+
+.starter-folio-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+@media (min-width: 40rem) {
+  .starter-folio-form-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .starter-folio-contact-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+}

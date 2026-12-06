@@ -1,14 +1,16 @@
 ---
 import { Badge, ButtonLink, Card, CodeTabs, Icon, Link } from '@santi020k/lumen-astro'
 
-import { nativeAiPrompts, type NativeGuideTopic } from '../data/native-guide-topics'
+import { type NativeGuideTopic, nativeAiPrompts } from '../data/native-guide-topics'
 import { getPlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 
 import CodeBlock from './CodeBlock.astro'
 import NativeGuideNavigation from './NativeGuideNavigation.astro'
 
-interface Props { topic: NativeGuideTopic }
+interface Props {
+  topic: NativeGuideTopic
+}
 
 const { topic } = Astro.props
 const guide = getPlatformGuide(topic.platform)
@@ -24,9 +26,9 @@ const sectionLabels = {
 
 <DocsLayout
   breadcrumbs={[{ href: guide.href, label: guide.shortLabel }, { href: topic.href, label: topicLabels[topic.id] }]}
-  description={topic.description}
+  description={topic.metaDescription}
   pageNavigation={sectionLabels[topic.id]}
-  title={`${topic.title} - Lumen UI`}
+  title={`${topic.metaTitle} - Lumen UI`}
 >
   <header class="native-guide-header">
     <Badge class="native-guide-package" variant="outline">{guide.packageName}</Badge>

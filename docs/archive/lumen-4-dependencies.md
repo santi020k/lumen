@@ -65,11 +65,11 @@ version-locked patches and a guarded audit treatment while retaining the 24-hour
 Registry metadata and installed imports were checked again on October 3 (October 4 UTC).
 All three findings are transitive; none can simply be deleted from Lumen's manifests:
 
-| Dependency | Installed / latest stable | Required consumer | Finding and safe next step |
-| --- | --- | --- | --- |
-| `node-forge` | 1.4.0 / 1.4.0 | Expo CLI certificate parsing and Expo update certificate/signature operations | No fixed stable release. An approved version-locked local patch backports the nested ASN.1 element-count check from upstream PR 1152. |
-| `braces` | 3.0.3 / 3.0.3 | `micromatch`, used by Metro file watching and development glob tooling | No fixed stable release. An approved version-locked local patch backports bounded brace/parenthesis and AST depth checks from upstream PR 72. |
-| `http-cache-semantics` | 4.2.0 / 4.3.0 | Astro remote-image build caching | Audit metadata lists 4.3.0 outside the affected range, but this is not evidence that the reported stale-cache behavior was fixed. See the maintainer dispute and release-age restriction below. |
+| Dependency             | Installed / latest stable | Required consumer                                                             | Finding and safe next step                                                                                                                                                                      |
+| ---------------------- | ------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node-forge`           | 1.4.0 / 1.4.0             | Expo CLI certificate parsing and Expo update certificate/signature operations | No fixed stable release. An approved version-locked local patch backports the nested ASN.1 element-count check from upstream PR 1152.                                                           |
+| `braces`               | 3.0.3 / 3.0.3             | `micromatch`, used by Metro file watching and development glob tooling        | No fixed stable release. An approved version-locked local patch backports bounded brace/parenthesis and AST depth checks from upstream PR 72.                                                   |
+| `http-cache-semantics` | 4.2.0 / 4.3.0             | Astro remote-image build caching                                              | Audit metadata lists 4.3.0 outside the affected range, but this is not evidence that the reported stale-cache behavior was fixed. See the maintainer dispute and release-age restriction below. |
 
 Latest stable Astro 7.3.5 and Expo 57.0.26 are already installed. Latest `micromatch` 4.0.8
 still requires `braces`. Updating `@expo/code-signing-certificates` from 0.0.6 to 0.0.7 would
@@ -107,7 +107,7 @@ hold, strict mode, audit enforcement and other exclusions remain unchanged. A ta
 changes only this package's resolution and integrity in the lockfile. Remove this temporary entry
 after the normal hold expires. This is an approved age-policy exception, not an advisory suppression
 or a claim that the reported cache behavior changed. Final validation is recorded in
-[release readiness](../lumen-4-readiness.md).
+[release readiness](lumen-4-readiness.md).
 
 ### Applied patches and audit verification
 
@@ -159,29 +159,29 @@ the applied patches is recorded in the current readiness section. The release br
 
 ## Updated
 
-| Dependency/tool | Before | Installed/prepared |
-| --- | --- | --- |
-| pnpm | 12.6.0 | 12.8.1 |
-| @lucide/icons | 1.48.0 | 1.50.0 |
-| MCP SDK | monolithic @modelcontextprotocol/sdk 1.30.1 | server/client 2.2.0, Express adapter 2.0.1, Express 5.2.1 |
-| @types/node | 26.6.2 | 26.6.4 |
-| Vitest and coverage-v8 | 5.0.1 | 5.0.3 |
-| cspell | 10.3.3 | 10.3.6 |
-| knip | 6.38.0 | 6.39.0 |
-| lint-staged | 17.5.1 | 17.6.0 |
-| Next | 16.3.6 | 16.3.8 |
-| oxlint | 1.85.0 | 1.86.0 |
-| react-hook-form | 7.88.0 | 7.89.0 |
-| react-native-web | 0.21.2 | 0.21.3 |
-| sharp | 0.35.4 | 0.35.5 |
-| turbo | 2.11.3 | 2.11.7 |
-| Vite | 8.3.1 | 8.3.2 |
-| Wrangler | 4.138.0 | 4.147.0 |
-| EAS CLI command pins | 22.4.0 | 24.8.0 |
-| Compose BOM (all five consumers) | 2026.08.00 | 2026.09.00 |
-| TSDoc TypeScript utility override | 8.68.0 | 8.71.0 |
-| brace-expansion security floors | 1.1.18 / 2.1.4 | 1.1.21 / 2.1.7 |
-| fflate security floor (Satori/OG tooling) | 0.7.3 | 0.7.5 |
+| Dependency/tool                           | Before                                      | Installed/prepared                                        |
+| ----------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| pnpm                                      | 12.6.0                                      | 12.8.1                                                    |
+| @lucide/icons                             | 1.48.0                                      | 1.50.0                                                    |
+| MCP SDK                                   | monolithic @modelcontextprotocol/sdk 1.30.1 | server/client 2.2.0, Express adapter 2.0.1, Express 5.2.1 |
+| @types/node                               | 26.6.2                                      | 26.6.4                                                    |
+| Vitest and coverage-v8                    | 5.0.1                                       | 5.0.3                                                     |
+| cspell                                    | 10.3.3                                      | 10.3.6                                                    |
+| knip                                      | 6.38.0                                      | 6.39.0                                                    |
+| lint-staged                               | 17.5.1                                      | 17.6.0                                                    |
+| Next                                      | 16.3.6                                      | 16.3.8                                                    |
+| oxlint                                    | 1.85.0                                      | 1.86.0                                                    |
+| react-hook-form                           | 7.88.0                                      | 7.89.0                                                    |
+| react-native-web                          | 0.21.2                                      | 0.21.3                                                    |
+| sharp                                     | 0.35.4                                      | 0.35.5                                                    |
+| turbo                                     | 2.11.3                                      | 2.11.7                                                    |
+| Vite                                      | 8.3.1                                       | 8.3.2                                                     |
+| Wrangler                                  | 4.138.0                                     | 4.147.0                                                   |
+| EAS CLI command pins                      | 22.4.0                                      | 24.8.0                                                    |
+| Compose BOM (all five consumers)          | 2026.08.00                                  | 2026.09.00                                                |
+| TSDoc TypeScript utility override         | 8.68.0                                      | 8.71.0                                                    |
+| brace-expansion security floors           | 1.1.18 / 2.1.4                              | 1.1.21 / 2.1.7                                            |
+| fflate security floor (Satori/OG tooling) | 0.7.3                                       | 0.7.5                                                     |
 
 The React type catalog minimums now match their already installed compatible 19.2.18 / 19.2.7 versions. Other transitive versions within supported ranges were refreshed with `pnpm update --recursive`.
 
@@ -230,7 +230,7 @@ Regenerated with `pnpm run generate:platform-icons`: 1864 interface (+4), 573 br
 - Full `pnpm audit --json`: reduced from 10 findings (7 high, 3 moderate) to exactly 3 high, 0 moderate. Fixed seven development findings through compatible patched versions. Remaining three are unchanged production-transitive advisories with `patched_versions: null`: node-forge, http-cache-semantics, braces. No exclusions/suppressions. Canonical security gate remains blocked.
 - MCP migration agent separately reports: strict typecheck/lint, 75 tests, 686 component contracts + 162 examples, packed stdio/HTTP consumer smoke, Cloudflare dry-run and real local workerd handshake/tools/schema error smoke all PASS.
 
-Final integrated verification and release blockers are recorded in [the v4 readiness record](../lumen-4-readiness.md).
+Final integrated verification and release blockers are recorded in [the v4 readiness record](lumen-4-readiness.md).
 
 ## Official evidence
 

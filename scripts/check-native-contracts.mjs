@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdir,readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { extname, join, resolve } from 'node:path'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
@@ -52,15 +52,17 @@ const hasPublicSwiftSymbol = (source, symbol) => {
 const readSourceDirectory = async directory => {
   const entries = await readdir(directory, { withFileTypes: true })
 
-  const contents = await Promise.all(entries.map(async entry => {
-    const path = join(directory, entry.name)
+  const contents = await Promise.all(
+    entries.map(async entry => {
+      const path = join(directory, entry.name)
 
-    if (entry.isDirectory()) return readSourceDirectory(path)
+      if (entry.isDirectory()) return readSourceDirectory(path)
 
-    if (!supportedExtensions.has(extname(entry.name))) return ''
+      if (!supportedExtensions.has(extname(entry.name))) return ''
 
-    return readFile(path, 'utf8')
-  }))
+      return readFile(path, 'utf8')
+    })
+  )
 
   return contents.flat().join('\n')
 }
@@ -81,28 +83,35 @@ assert.ok(Array.isArray(registry.components) && registry.components.length > 0)
 
 assert.ok(Array.isArray(registry.platformComponents) && registry.platformComponents.length > 0)
 
-const sourceByAdapter = Object.fromEntries(await Promise.all(allAdapterNames.map(async adapterName => {
-  const adapter = registry.adapters[adapterName]
+const sourceByAdapter = Object.fromEntries(
+  await Promise.all(
+    allAdapterNames.map(async adapterName => {
+      const adapter = registry.adapters[adapterName]
 
-  assert.equal(typeof adapter.package, 'string')
+      assert.equal(typeof adapter.package, 'string')
 
-  assert.equal(typeof adapter.sourceDirectory, 'string')
+      assert.equal(typeof adapter.sourceDirectory, 'string')
 
-  return [
-    adapterName,
-    (
-      await Promise.all(
-        [adapter.sourceDirectory, ...(adapter.additionalSourceDirectories ?? [])]
-          .map(directory => readSourceDirectory(join(repositoryRoot, directory)))
-      )
-    ).join('\n')
-  ]
-})))
+      return [
+        adapterName,
+        (
+          await Promise.all(
+            [adapter.sourceDirectory, ...(adapter.additionalSourceDirectories ?? [])].map(directory =>
+              readSourceDirectory(join(repositoryRoot, directory))
+            )
+          )
+        ).join('\n')
+      ]
+    })
+  )
+)
 
 const reactNativePublicSource = (
-  await Promise.all((registry.adapters.reactNative.publicEntrypoints ?? ['index.ts']).map(entrypoint => (
-    readFile(join(repositoryRoot, registry.adapters.reactNative.sourceDirectory, entrypoint), 'utf8')
-  )))
+  await Promise.all(
+    (registry.adapters.reactNative.publicEntrypoints ?? ['index.ts']).map(entrypoint =>
+      readFile(join(repositoryRoot, registry.adapters.reactNative.sourceDirectory, entrypoint), 'utf8')
+    )
+  )
 ).join('\n')
 
 const arkUIPublicSource = await readFile(join(repositoryRoot, 'packages/arkui/Index.ets'), 'utf8')
@@ -135,9 +144,7 @@ for (const component of registry.components) {
 
   assert.ok(implementationEntries.length > 0, `${component.id} must support at least one adapter`)
 
-  const expectedAdapters = component.formFactor === 'wearable'
-    ? ['compose', 'swiftUI']
-    : adapterNames
+  const expectedAdapters = component.formFactor === 'wearable' ? ['compose', 'swiftUI'] : adapterNames
 
   assert.deepEqual(
     implementationEntries
@@ -151,8 +158,8 @@ for (const component of registry.components) {
   )
 
   assert.ok(
-    component.formFactor !== 'wearable'
-    || implementationEntries.every(([adapterName]) => !pilotAdapterNames.includes(adapterName)),
+    component.formFactor !== 'wearable' ||
+      implementationEntries.every(([adapterName]) => !pilotAdapterNames.includes(adapterName)),
     `${component.id} must not add wearable code to a pilot adapter`
   )
 
@@ -188,8 +195,8 @@ for (const component of registry.components) {
       assert.match(
         sourceByAdapter.compose,
         new RegExp(
-          `(?:^|\\n)(?:@[^\\n]+\\n)*(?:(?:data|enum)\\s+class|class|fun(?:\\s+<[^>]+>)?|object)`
-            + `\\s+${escapedSymbol}\\b`
+          `(?:^|\\n)(?:@[^\\n]+\\n)*(?:(?:data|enum)\\s+class|class|fun(?:\\s+<[^>]+>)?|object)` +
+            `\\s+${escapedSymbol}\\b`
         ),
         `${component.id} claims Compose support, but ${symbol} is not a public declaration`
       )
@@ -224,14 +231,7 @@ for (const [adapterName, count] of pilotCoverage) {
   assert.ok(count > 0, `${adapterName} must implement at least one shared component`)
 }
 
-const nativePlatforms = new Set([
-  'Android',
-  'iOS',
-  'macOS',
-  'tvOS',
-  'visionOS',
-  'watchOS'
-])
+const nativePlatforms = new Set(['Android', 'iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'])
 
 for (const component of registry.platformComponents) {
   assert.equal(typeof component.id, 'string')
@@ -281,8 +281,7 @@ for (const component of registry.platformComponents) {
     assert.match(
       sourceByAdapter.compose,
       new RegExp(
-        `(?:^|\\n)(?:@[^\\n]+\\n)*(?:(?:data|enum)\\s+class|class|fun(?:\\s+<[^>]+>)?)`
-          + `\\s+${escapedSymbol}\\b`
+        `(?:^|\\n)(?:@[^\\n]+\\n)*(?:(?:data|enum)\\s+class|class|fun(?:\\s+<[^>]+>)?)\\s+${escapedSymbol}\\b`
       ),
       `${component.id} claims Compose support, but ${component.symbol} is not public`
     )
@@ -301,9 +300,9 @@ assert.match(
 )
 
 process.stdout.write(
-  `Checked ${registry.components.length} shared native contracts and `
-    + `${registry.platformComponents.length} platform contracts across ${adapterNames.length} adapters `
-    + `and ${pilotAdapterNames.length} pilot adapter.\n`
+  `Checked ${registry.components.length} shared native contracts and ` +
+    `${registry.platformComponents.length} platform contracts across ${adapterNames.length} adapters ` +
+    `and ${pilotAdapterNames.length} pilot adapter.\n`
 )
 
 // Keep the reviewed web/native disposition table complete as the reference catalog evolves.
@@ -311,14 +310,41 @@ const webCatalogSource = await readFile(join(repositoryRoot, 'packages/core/src/
 const webCatalogBlock = webCatalogSource.split('] as const')[0]
 const webNames = [...webCatalogBlock.matchAll(/^ {2}'([^']+)'/gm)].map(match => match[1])
 const webAudit = await readFile(join(repositoryRoot, 'docs/lumen-4-web-native-audit.md'), 'utf8')
-const auditRows = webAudit.split('\n').filter(line => line.startsWith('| `')).map(line => line.split(' | '))
 
-assert.deepEqual(auditRows.map(row => row[0].slice(3, -1)), webNames, 'Web/native audit must cover the exact reference catalog in order')
+// The Markdown formatter pads cells to align columns, so trim each cell instead of relying on
+// single-space separators. The audit table has no escaped pipes, so a plain split is exact.
+const tableCells = line => {
+  const cells = line
+    .trim()
+    .split('|')
+    .map(cell => cell.trim())
+
+  return cells.slice(1, cells.at(-1) === '' ? -1 : cells.length)
+}
+
+const auditRows = webAudit
+  .split('\n')
+  .filter(line => line.trimStart().startsWith('|'))
+  .map(tableCells)
+  .filter(cells => cells[0].startsWith('`'))
+
+for (const row of auditRows) {
+  assert.equal(row.length, 3, `Web/native audit row must have three cells: ${row[0]}`)
+}
+
+assert.deepEqual(
+  auditRows.map(row => (row[0].length > 1 && row[0].endsWith('`') ? row[0].slice(1, -1) : row[0])),
+  webNames,
+  'Web/native audit must cover the exact reference catalog in order'
+)
 
 const nativeIds = new Set(registry.components.map(component => component.id))
 
 for (const row of auditRows) {
-  assert.ok(['Counterpart', 'Composition', 'Platform / host', 'Gap'].includes(row[1]), 'Unknown web/native audit disposition')
+  assert.ok(
+    ['Counterpart', 'Composition', 'Platform / host', 'Gap'].includes(row[1]),
+    'Unknown web/native audit disposition'
+  )
 
   if (row[1] === 'Counterpart' || row[1] === 'Composition') {
     const nativeId = row[2].split('`')[1]

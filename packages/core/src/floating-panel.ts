@@ -61,7 +61,13 @@ const viewportBounds = ({ view, padding }: FloatingContext) => {
   return { left, top, width, height, right: left + width, bottom: top + height }
 }
 
-const shouldPlaceBelow = (placement: LumenFloatingPanelPlacement, above: number, below: number, height: number): boolean => placement.startsWith('bottom') ? below >= height || below >= above : !(above >= height || above >= below)
+const shouldPlaceBelow = (
+  placement: LumenFloatingPanelPlacement,
+  above: number,
+  below: number,
+  height: number
+): boolean =>
+  placement.startsWith('bottom') ? below >= height || below >= above : !(above >= height || above >= below)
 
 const positionPanel = (context: FloatingContext): void => {
   const { panel, trigger, view, placement, gap } = context
@@ -106,16 +112,10 @@ const positionPanel = (context: FloatingContext): void => {
 // Transform transitions and animations move the trigger without resizing it, so ResizeObserver stays quiet.
 const settleEvents = ['animationend', 'animationcancel', 'transitionend', 'transitioncancel'] as const
 
-const isShadowRootNode = (node: Node, view: FloatingView): node is ShadowRoot => (
+const isShadowRootNode = (node: Node, view: FloatingView): node is ShadowRoot =>
   typeof view.ShadowRoot === 'function' && node instanceof view.ShadowRoot
-)
 
-const collectNodeRoots = (
-  start: Node,
-  document: Document,
-  view: FloatingView,
-  roots: Set<Node>
-): void => {
+const collectNodeRoots = (start: Node, document: Document, view: FloatingView, roots: Set<Node>): void => {
   let current: Node | null = start
 
   while (current) {
@@ -185,9 +185,8 @@ const registerRootObservers = (
   }
 }
 
-const areSameNodes = (left: readonly Node[], right: readonly Node[]): boolean => (
+const areSameNodes = (left: readonly Node[], right: readonly Node[]): boolean =>
   left.length === right.length && left.every((node, index) => node === right[index])
-)
 
 const observePosition = (context: FloatingContext, dismiss: () => void): (() => void) => {
   const { panel, trigger, view } = context
@@ -225,23 +224,30 @@ const observePosition = (context: FloatingContext, dismiss: () => void): (() => 
 
     if (ownedFocusEvents.has(event)) return
 
-    if (event.target instanceof NodeType &&
-      !panel.contains(event.target) && !trigger.contains(event.target)) dismiss()
+    // Focus falling back to the document (a re-rendered or Safari-pressed button) is not a move outside.
+    if (event.target === document.body || event.target === document.documentElement) return
+
+    if (event.target instanceof NodeType && !panel.contains(event.target) && !trigger.contains(event.target)) dismiss()
   }
 
   // Removing an open panel's owner must not leave document listeners or an expanded trigger behind.
-  const removal = typeof view.MutationObserver === 'function' ?
-    new view.MutationObserver(() => {
-      if (!trigger.isConnected || !panel.isConnected ||
-        trigger.ownerDocument !== document || panel.ownerDocument !== document) {
-        dismiss()
+  const removal =
+    typeof view.MutationObserver === 'function'
+      ? new view.MutationObserver(() => {
+          if (
+            !trigger.isConnected ||
+            !panel.isConnected ||
+            trigger.ownerDocument !== document ||
+            panel.ownerDocument !== document
+          ) {
+            dismiss()
 
-        return
-      }
+            return
+          }
 
-      syncRoots()
-    }) :
-    undefined
+          syncRoots()
+        })
+      : undefined
 
   syncRoots = () => {
     const nextRoots = collectPanelRoots(panel, trigger, document, view)
@@ -307,11 +313,7 @@ const observePosition = (context: FloatingContext, dismiss: () => void): (() => 
   }
 }
 
-const getRootActiveElement = (
-  root: Node,
-  document: Document,
-  view: FloatingView
-): Element | null => {
+const getRootActiveElement = (root: Node, document: Document, view: FloatingView): Element | null => {
   if (root === document) return document.activeElement
 
   return isShadowRootNode(root, view) ? root.activeElement : null
@@ -321,7 +323,7 @@ const captureExternalFocus = (
   panel: HTMLElement,
   document: Document,
   view: FloatingView
-): { root: Document | ShadowRoot, target: Element } | undefined => {
+): { root: Document | ShadowRoot; target: Element } | undefined => {
   const visited = new Set<Node>()
   let current: Node = panel
 
@@ -344,22 +346,13 @@ const captureExternalFocus = (
   return undefined
 }
 
-const restoreExternalFocus = (
-  root: Document | ShadowRoot,
-  view: FloatingView,
-  focused: Element
-): void => {
+const restoreExternalFocus = (root: Document | ShadowRoot, view: FloatingView, focused: Element): void => {
   if (focused instanceof view.HTMLElement && focused.isConnected && root.activeElement !== focused) {
     focused.focus({ preventScroll: true })
   }
 }
 
-const restoreFocus = (
-  panel: HTMLElement,
-  trigger: HTMLElement,
-  view: FloatingView,
-  topLayer: boolean
-): void => {
+const restoreFocus = (panel: HTMLElement, trigger: HTMLElement, view: FloatingView, topLayer: boolean): void => {
   const document = panel.ownerDocument
   const panelRoot = panel.getRootNode()
   const panelRootActive = getRootActiveElement(panelRoot, document, view)
@@ -422,9 +415,9 @@ export const connectLumenFloatingPanel = (
   const previousPopover = panel.getAttribute('popover')
   const previousPlacement = panel.getAttribute('data-placement')
 
-  const previousStyles = styleKeys.map(key => [
-    key, panel.style.getPropertyValue(key), panel.style.getPropertyPriority(key)
-  ] as const)
+  const previousStyles = styleKeys.map(
+    key => [key, panel.style.getPropertyValue(key), panel.style.getPropertyPriority(key)] as const
+  )
 
   const topLayer = typeof panel.showPopover === 'function'
 

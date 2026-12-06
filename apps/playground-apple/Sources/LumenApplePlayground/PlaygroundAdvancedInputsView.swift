@@ -28,11 +28,12 @@ struct PlaygroundAdvancedInputsView: View {
         if names.contains(where: matches) {
             PlaygroundSection("Advanced inputs", description: "Synthetic local values exercise native editing, validation and comparison.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    LumenToggle("Español", isOn: $spanish)
+                    PlaygroundLanguageControl(spanish: $spanish)
                     LumenToggle(LocalizedStringKey(copy("Read-only examples", "Ejemplos de solo lectura")), isOn: $readOnly)
                     if matches("Number field") { numberField }
                     if matches("Password field") {
                         LumenPasswordField(copy("Example password", "Contraseña de ejemplo"), text: $password,
+                                           description: copy("Use 12 or more characters.", "Usa 12 caracteres o más."),
                                            showLabel: copy("Show password", "Mostrar contraseña"), hideLabel: copy("Hide password", "Ocultar contraseña"),
                                            newPassword: true, readOnly: readOnly)
                     }
@@ -61,9 +62,9 @@ struct PlaygroundAdvancedInputsView: View {
                     if matches("Image comparison") {
                         LumenImageComparison(copy("Compare images", "Comparar imágenes"), value: $comparison,
                                              beforeLabel: copy("Before", "Antes"), afterLabel: copy("After", "Después")) {
-                            Rectangle().fill(.gray.gradient).overlay(Image(systemName: "mountain.2").font(.largeTitle))
+                            PlaygroundLandscapeArt(scene: .dusk, muted: true)
                         } after: {
-                            Rectangle().fill(.blue.gradient).overlay(Image(systemName: "mountain.2.fill").font(.largeTitle))
+                            PlaygroundLandscapeArt(scene: .dusk)
                         }
                         .disabled(readOnly)
                     }

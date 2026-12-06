@@ -1,0 +1,101 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/heading-anchor.css'
+
+import {
+  formatLumenHeadingAnchorLabel,
+  type LumenHeadingAnchorLevel,
+  lumenHeadingAnchorDefaults,
+  lumenHeadingAnchorTextFromHtml,
+  normalizeLumenHeadingAnchorLevel,
+  renderLumenIconSvg,
+  resolveLumenAstroProps,
+  resolveLumenHeadingAnchorHref,
+  resolveLumenOptionalText
+} from '@santi020k/lumen-core'
+
+import CopyButton from './CopyButton.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'id'> {
+  class?: string | null
+  className?: string
+  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */
+  copy?: boolean
+  /** Announced after a successful copy. */
+  copiedLabel?: string
+  /** Accessible name of the copy button. `{heading}` is the section name. */
+  copyLabel?: string
+  /** Announced when copying fails. */
+  errorLabel?: string
+  /** The heading id, and the fragment the permalink points to. */
+  id: string
+  /** Section name used in accessible names. Defaults to the heading's text. */
+  label?: string
+  /** Heading level. Defaults to 2. */
+  level?: LumenHeadingAnchorLevel
+  /** Accessible name of the permalink. `{heading}` is the section name. */
+  linkLabel?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  copiedLabel,
+  copy = true,
+  copyLabel,
+  errorLabel,
+  id,
+  label,
+  level,
+  linkLabel,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)
+const resolvedLevel = normalizeLumenHeadingAnchorLevel(level)
+const Heading = `h${resolvedLevel}` as const
+// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.
+const headingId = resolveLumenOptionalText(id) ?? ''
+const href = resolveLumenHeadingAnchorHref(headingId)
+const content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
+const sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)
+const resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)
+const resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)
+const resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel
+const resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel
+---
+
+<div
+  class:list={classList}
+  data-level={String(resolvedLevel)}
+  data-slot="heading-anchor"
+  data-ui-heading-anchor
+  {...passthrough}
+>
+  <Heading class="ui-heading-anchor__heading" id={headingId || undefined}><Fragment set:html={content} /></Heading>
+  {href !== undefined && (
+    <span class="ui-heading-anchor__actions" data-slot="heading-anchor-actions">
+      <a aria-label={resolvedLinkLabel} class="ui-heading-anchor__link" data-slot="heading-anchor-link" href={href}>
+        <span aria-hidden="true" class="ui-heading-anchor__hash">#</span>
+      </a>
+      {copy && (
+        <CopyButton
+          class="ui-heading-anchor__copy"
+          copiedLabel={resolvedCopiedLabel}
+          errorLabel={resolvedErrorLabel}
+          hidden
+          label={resolvedCopyLabel}
+          size="icon"
+          value={href}
+          variant="ghost"
+        >
+          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />
+          <Fragment slot="copied" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />
+          <Fragment slot="error" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />
+        </CopyButton>
+      )}
+    </span>
+  )}
+</div>

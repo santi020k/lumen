@@ -72,13 +72,13 @@ and Spanish.
 
 Three Android and iOS Hermes production exports per fixture produced these median bytecode sizes:
 
-| Fixture | Android bytes | iOS bytes |
-| --- | ---: | ---: |
-| Platform button baseline | 1,429,228 | 1,424,195 |
-| Lumen root button | 6,188,887 | 6,183,097 |
-| Lumen foundations button | 1,447,896 | 1,442,835 |
-| Lumen static search graphic | 1,630,896 | 1,625,567 |
-| Lumen root button with named search icon | 6,188,956 | 6,183,158 |
+| Fixture                                  | Android bytes | iOS bytes |
+| ---------------------------------------- | ------------: | --------: |
+| Platform button baseline                 |     1,429,228 | 1,424,195 |
+| Lumen root button                        |     6,188,887 | 6,183,097 |
+| Lumen foundations button                 |     1,447,896 | 1,442,835 |
+| Lumen static search graphic              |     1,630,896 | 1,625,567 |
+| Lumen root button with named search icon |     6,188,956 | 6,183,158 |
 
 The optional `@santi020k/lumen-react-native/foundations` entrypoint reuses the root implementations
 and provider context while avoiding eager imports of the full catalog. Foundation overhead remains
@@ -139,10 +139,10 @@ six existing parser tests. The canonical validation command includes the reporte
 
 Two local Android 17/API 37 emulator runs at 1280×2856, density 480 and font scale 1.0 produced:
 
-| Run | Cold launch median / p95 | Eligible frames | Frame median / p95 | Missed deadlines |
-| --- | --- | ---: | --- | --- |
-| First | 314 / 337 ms | 151 | 32.0 / 51.3 ms | 29 (19.2%) |
-| Repeat | 301 / 446 ms | 123 | 61.1 / 128.1 ms | 98 (79.7%) |
+| Run    | Cold launch median / p95 | Eligible frames | Frame median / p95 | Missed deadlines |
+| ------ | ------------------------ | --------------: | ------------------ | ---------------- |
+| First  | 314 / 337 ms             |             151 | 32.0 / 51.3 ms     | 29 (19.2%)       |
+| Repeat | 301 / 446 ms             |             123 | 61.1 / 128.1 ms    | 98 (79.7%)       |
 
 Both moved visible record IDs from 001–009 to 047–060 and excluded no future completions.
 Each instrumentation test passed; driver lint reported zero errors and warnings. The existing
@@ -529,17 +529,17 @@ readiness commands still report five incomplete real-consumer records, 22 incomp
 slots and zero of two stability iterations. Preserve the historical records; they do not qualify
 this candidate. The consumer audit is source/design evidence, not a consumer upgrade pass.
 
-| Required outcome | Available evidence | Work still required |
-| --- | --- | --- |
-| Sheets/forms | Historical native keyboard/save/draft tests and current unit contracts | Rebuild affected hosts for the final candidate; complete device focus/dismissal checks |
-| Android adaptation/state | Lazy record list, Activity recreation and process-death tests | Workspace still uses its own width split rather than the public hinge-aware scaffold; migration decision pending |
-| Apple adaptation | Historical iPhone/iPad Release UI tests and large-text observations | Exact-candidate device accessibility and runtime qualification |
-| React Native integration | Native-host flow history, strict packed consumer and current behavioral tests | Exact-candidate native host checks for announcement delivery, timeout settings and live text scaling |
-| Performance | Production Hermes budgets and two preserved Android runtime runs | Stable startup/scrolling baselines and frame/hitch evidence; emulator variance is unexplained |
-| Localization/accessibility | English/Spanish local examples and automated semantic/layout checks | Physical screen-reader, alternate input, RTL, contrast, motion and maximum-text evidence |
-| Workflows | Search/edit/save/retry/chart examples with local tests | Repeat affected complete journeys against the final native candidate |
-| Qualification/contracts | Reviewed APIs, Changesets and migration documentation | Final consumers/devices, aligned stability policy and two qualifying iterations |
-| Validation/integration | 1,332 JS tests, 23 type/lint tasks and packed consumer pass | Resolve canonical web size failures, rerun full gate and integrate locally into `release/v4.0.0` |
+| Required outcome           | Available evidence                                                            | Work still required                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Sheets/forms               | Historical native keyboard/save/draft tests and current unit contracts        | Rebuild affected hosts for the final candidate; complete device focus/dismissal checks                           |
+| Android adaptation/state   | Lazy record list, Activity recreation and process-death tests                 | Workspace still uses its own width split rather than the public hinge-aware scaffold; migration decision pending |
+| Apple adaptation           | Historical iPhone/iPad Release UI tests and large-text observations           | Exact-candidate device accessibility and runtime qualification                                                   |
+| React Native integration   | Native-host flow history, strict packed consumer and current behavioral tests | Exact-candidate native host checks for announcement delivery, timeout settings and live text scaling             |
+| Performance                | Production Hermes budgets and two preserved Android runtime runs              | Stable startup/scrolling baselines and frame/hitch evidence; emulator variance is unexplained                    |
+| Localization/accessibility | English/Spanish local examples and automated semantic/layout checks           | Physical screen-reader, alternate input, RTL, contrast, motion and maximum-text evidence                         |
+| Workflows                  | Search/edit/save/retry/chart examples with local tests                        | Repeat affected complete journeys against the final native candidate                                             |
+| Qualification/contracts    | Reviewed APIs, Changesets and migration documentation                         | Final consumers/devices, aligned stability policy and two qualifying iterations                                  |
+| Validation/integration     | 1,332 JS tests, 23 type/lint tasks and packed consumer pass                   | Resolve canonical web size failures, rerun full gate and integrate locally into `release/v4.0.0`                 |
 
 Source review confirms Workspace already uses `LazyColumn` with stable record keys. The runtime
 variation alone does not justify attributing delays to rendering every record or adopting a
@@ -589,7 +589,7 @@ implementation authorization. Physical-device and release stability evidence mus
 actual tested revision; historical records retain their original attribution and version.
 
 See [runtime performance](../native-runtime-performance.md), [native patterns](../native-patterns.md), [device validation](../native-device-validation.md),
-[consumer qualification](../native-consumer-validation.md), and [v4 readiness](../lumen-4-readiness.md).
+[consumer qualification](../native-consumer-validation.md), and [v4 readiness](lumen-4-readiness.md).
 
 ### React Native iOS long-note verification
 
@@ -868,22 +868,21 @@ import-size budgets passed. The 2,558 React Native/core source files captured be
 still matched after both platforms completed. Raw samples and reports remain local under
 `.build/native-quality-current-import-*`.
 
-| Import fixture | Android bytes | iOS bytes |
-| --- | ---: | ---: |
-| baseline | 1,429,228 | 1,424,195 |
-| root-no-icon | 6,255,231 | 6,249,033 |
-| foundations | 1,451,478 | 1,446,437 |
-| graphics | 1,634,493 | 1,629,152 |
-| graphics-navigation | 1,636,454 | 1,631,101 |
-| catalog-navigation | 1,637,596 | 1,632,243 |
-| root-navigation | 6,255,464 | 6,249,261 |
-| root-icon | 6,255,296 | 6,249,102 |
+| Import fixture      | Android bytes | iOS bytes |
+| ------------------- | ------------: | --------: |
+| baseline            |     1,429,228 | 1,424,195 |
+| root-no-icon        |     6,255,231 | 6,249,033 |
+| foundations         |     1,451,478 | 1,446,437 |
+| graphics            |     1,634,493 | 1,629,152 |
+| graphics-navigation |     1,636,454 | 1,631,101 |
+| catalog-navigation  |     1,637,596 | 1,632,243 |
+| root-navigation     |     6,255,464 | 6,249,261 |
+| root-icon           |     6,255,296 | 6,249,102 |
 
 These medians measure imported bytecode. Export duration is a build-host observation, not
 application startup or frame smoothness. Physical-device accessibility, real-consumer completion
 and two qualifying stability iterations remain open, as do the previously recorded canonical
 web-size failures and local release integration.
-
 
 ### Shared Android adaptive layout
 

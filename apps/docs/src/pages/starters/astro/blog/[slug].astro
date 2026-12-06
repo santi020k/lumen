@@ -1,0 +1,31 @@
+---
+import type { GetStaticPaths } from 'astro'
+
+import BlogPost from '../../../../../../../examples/astro-starter/src/components/BlogPost.astro'
+import {
+  type BlogPost as BlogPostEntry,
+  getPublishedPosts
+} from '../../../../../../../examples/astro-starter/src/lib/posts'
+import Starter from '../../../../../../../examples/astro-starter/src/Starter.astro'
+import { getSocialImageUrl } from '../../../../lib/social-image'
+
+export const getStaticPaths = (async () =>
+  (await getPublishedPosts()).map(post => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths
+
+interface Props {
+  post: BlogPostEntry
+}
+
+const { post } = Astro.props
+const basePath = '/starters/astro'
+---
+
+<Starter
+  basePath={basePath}
+  page="post"
+  post={post}
+  showStarterLinks
+  socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}
+>
+  <BlogPost basePath={basePath} post={post} />
+</Starter>

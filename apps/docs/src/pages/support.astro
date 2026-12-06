@@ -6,28 +6,32 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
 const paths = [
   {
-    description: 'Tell us what you are building, where you get stuck, and what would make Lumen more useful. Search existing ideas and add your vote or use case.',
+    description:
+      'Tell us what you are building, where you get stuck, and what would make Lumen more useful. Search existing ideas and add your vote or use case.',
     destination: 'GitHub Discussions · Ideas',
     href: communityLinks.ideas,
     icon: 'lightbulb',
     title: 'Suggest an improvement'
   },
   {
-    description: 'Report unexpected behavior, accessibility problems, or a documentation error. Include your version, platform, and a small reproduction.',
+    description:
+      'Report unexpected behavior, accessibility problems, or a documentation error. Include your version, platform, and a small reproduction.',
     destination: 'GitHub Issues · Bug report',
     href: communityLinks.bugs,
     icon: 'bug',
     title: 'Report a bug'
   },
   {
-    description: 'Get help with setup, components, theming, Figma, or the MCP server. Search previous answers or start a focused question.',
+    description:
+      'Get help with setup, components, theming, Figma, or the MCP server. Search previous answers or start a focused question.',
     destination: 'GitHub Discussions · Q&A',
     href: communityLinks.questions,
     icon: 'messages-square',
     title: 'Ask a question'
   },
   {
-    description: 'See accepted work, follow implementation, and find the release that delivers an improvement. GitHub keeps the full history in one place.',
+    description:
+      'See accepted work, follow implementation, and find the release that delivers an improvement. GitHub keeps the full history in one place.',
     destination: 'Public roadmap · Releases',
     href: '#roadmap',
     icon: 'route',
@@ -55,8 +59,8 @@ const stages = [
 ---
 
 <BaseLayout
-  description="Suggest improvements, report bugs, ask questions, and follow Lumen's public roadmap on GitHub."
-  title="Feedback & support — Lumen UI"
+  description="Suggest improvements, report bugs, ask setup questions, and follow Lumen's public roadmap on GitHub, or report a suspected security issue privately."
+  title="Feedback and Support: Bugs, Questions, Roadmap - Lumen UI"
 >
   <main class="support-page">
     <Stack gap="section">

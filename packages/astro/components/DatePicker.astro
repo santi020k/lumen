@@ -4,7 +4,14 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/date-picker.css'
 
-import { type LumenDateLabels, parseLumenDate, resolveLumenAstroProps, resolveLumenDateLabels, resolveLumenDateLocale } from '@santi020k/lumen-core'
+import {
+  type LumenDateLabels,
+  parseLumenDate,
+  renderLumenIconSvg,
+  resolveLumenAstroProps,
+  resolveLumenDateLabels,
+  resolveLumenLocale
+} from '@santi020k/lumen-core'
 
 import Calendar from './Calendar.astro'
 
@@ -40,26 +47,33 @@ const datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)
 const triggerId = `${datePickerId}-trigger`
 const popoverId = `${datePickerId}-popover`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-date-picker-field',
-  glass && 'ui-date-picker-field--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-date-picker-field',
+    glass && 'ui-date-picker-field--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 
-const resolvedLocale = resolveLumenDateLocale(locale)
+const resolvedLocale = resolveLumenLocale(locale)
 const resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }
 const selectedValue = value === undefined || value === null ? undefined : String(value)
 const selectedDate = parseLumenDate(selectedValue)
 const hasSelectedValue = selectedDate !== null
 const placeholderText = placeholder ?? resolvedLabels.chooseDate
 
-const displayValue = selectedDate ?
-  new Intl.DateTimeFormat(resolvedLocale, {
-    day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric'
-  }).format(selectedDate) :
-placeholderText
-
+const displayValue = selectedDate
+  ? new Intl.DateTimeFormat(resolvedLocale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+      year: 'numeric'
+    }).format(selectedDate)
+  : placeholderText
 ---
 
 <div
@@ -101,9 +115,7 @@ placeholderText
       type="button"
     >
       <span data-ui-date-picker-value>{displayValue}</span>
-      <svg aria-hidden="true" class="ui-date-picker__icon" fill="none" viewBox="0 0 24 24">
-        <path d="M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-      </svg>
+      <Fragment set:html={renderLumenIconSvg('calendar', { className: 'ui-date-picker__icon' })} />
     </button>
 
     <div

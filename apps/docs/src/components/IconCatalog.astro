@@ -1,5 +1,5 @@
 ---
-import { Button, Collapsible, Input, Label } from '@santi020k/lumen-astro'
+import { Button, Collapsible, Icon, Input, Label } from '@santi020k/lumen-astro'
 
 import { type IconEntry, iconPageSize } from '../lib/icon-catalog'
 
@@ -70,7 +70,7 @@ const searchId = `${id}-search`
         variant="ghost"
         title={`Copy "${entry.name}"`}
       >
-        <span class="ui-icon ui-icon--xl" aria-hidden="true" set:html={entry.svg} />
+        <Icon decorative name={entry.name} size="xl" />
         <span data-icon-label>{entry.name}</span>
       </Button>
     ))}
@@ -78,7 +78,7 @@ const searchId = `${id}-search`
 
   <template data-icon-template>
     <Button variant="ghost">
-      <span class="ui-icon ui-icon--xl" aria-hidden="true" data-icon-art />
+      <Icon data-icon-art decorative size="xl" />
       <span data-icon-label />
     </Button>
   </template>

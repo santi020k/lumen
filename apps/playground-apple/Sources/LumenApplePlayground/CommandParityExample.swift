@@ -22,7 +22,7 @@ struct CommandParityExample: View {
             LumenCheckbox("Loading", isChecked: $loading)
             LumenCheckbox("Error", isChecked: $error)
             LumenCheckbox("Empty", isChecked: $empty)
-            LumenButton(action: { open = true }) { LumenText(.verbatim("Open commands")) }
+            LumenButton(.verbatim("Open commands")) { open = true }
             LumenText(.verbatim(message))
             LumenText(.verbatim(preview ? "Preview enabled" : "Preview disabled"))
         }.lumenSheet(isPresented: $open) {

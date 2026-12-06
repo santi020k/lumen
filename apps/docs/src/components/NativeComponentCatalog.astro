@@ -1,16 +1,10 @@
 ---
-import {
-  Badge,
-  Card,
-  Icon,
-  Input,
-  Link
-} from '@santi020k/lumen-astro'
+import { Badge, Card, Icon, Input, Link } from '@santi020k/lumen-astro'
 
 import {
   getNativeComponentsForPlatform,
-  nativeComponentCategories,
-  type NativePlatformId
+  type NativePlatformId,
+  nativeComponentCategories
 } from '../data/native-components'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
@@ -25,13 +19,13 @@ const { guide } = Astro.props
 const components = getNativeComponentsForPlatform(guide.id)
 const isAppleCatalog = guide.id === 'apple'
 
-const categories = nativeComponentCategories.filter(category => (
+const categories = nativeComponentCategories.filter(category =>
   components.some(component => component.category === category)
-))
+)
 ---
 
 <DocsLayout
-  description={`Browse every ${guide.label} component in Lumen with native examples, API details, and accessibility guidance.`}
+  description={`Browse all ${components.length} Lumen components for ${guide.label}, each with native usage examples, the public API, design guidance, and accessibility behavior.`}
   title={`${guide.label} components - Lumen UI`}
 >
   <header class="native-catalog-hero">
@@ -58,8 +52,8 @@ const categories = nativeComponentCategories.filter(category => (
         <p>Apple ecosystem</p>
         <h2 id="apple-ecosystem-title">Availability follows the native target</h2>
         <p>
-          Component badges show the Apple operating systems each API supports. Add the
-          <code>LumenUI</code> product to app targets; widget extensions use the focused
+          Component badges show the Apple operating systems each API supports. Add the{' '}
+          <code>LumenUI</code> product to app targets; widget extensions use the focused{' '}
           <code>LumenWidgetUI</code> product instead.
         </p>
       </div>

@@ -1,6 +1,45 @@
 'use client'
 
 import {
+  bindLumenCalendarPointerFocus,
+  coerceThemeBuilderExportFormat,
+  commitLumenTheme,
+  composeClassName,
+  createLumenKanbanMoveDetail,
+  createLumenKanbanMoveResultDetail,
+  createThemeBuilderTokens,
+  exportThemeBuilderValue,
+  resolveLumenLocale as getCalendarLocale,
+  getLumenDirectionalKey,
+  getLumenKanbanAnnouncement,
+  getLumenLocalePair,
+  hasLumenCalendarLostFocus,
+  isLumenDateBoundsValid as isCalendarBoundsValid,
+  isLumenDarkTheme,
+  isLumenFieldErrorShown,
+  type LumenKanbanLabels,
+  type LumenKanbanMoveDetail,
+  type LumenKanbanMoveResultDetail,
+  type LumenKanbanMoveStatus,
+  type LumenLocaleOption,
+  type LumenThemeBuilderExportFormat,
+  type LumenThemeBuilderMode,
+  type LumenThemeBuilderResult,
+  type LumenThemeBuilderScheme,
+  type LumenThemePreset,
+  type LumenThemeToggleOptions,
+  type LumenThemeTokens,
+  normalizeLumenLocales,
+  observeLumenRootTheme,
+  parseLumenDate as parseCalendarDate,
+  readLumenRootTheme,
+  resolveLumenDateLabels as resolveDateControlLabels,
+  resolveLumenNextTheme,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme,
+  scrollLumenTabIntoView
+} from '@santi020k/lumen-core'
+import {
   type ComponentPropsWithRef,
   type CSSProperties,
   type Dispatch,
@@ -17,33 +56,20 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 
 import {
-  coerceThemeBuilderExportFormat,
-  composeClassName,
-  createLumenKanbanMoveDetail,
-  createThemeBuilderTokens,
-  exportThemeBuilderValue,
-  getLumenDirectionalKey,
-  getLumenLocalePair,
-  type LumenKanbanMoveDetail,
-  type LumenLocaleOption,
-  type LumenThemeBuilderExportFormat,
-  type LumenThemeBuilderMode,
-  type LumenThemeBuilderResult,
-  type LumenThemeBuilderScheme,
-  type LumenThemePreset,
-  type LumenThemeTokens,
-  normalizeLumenLocales,
-  scrollLumenTabIntoView } from '@santi020k/lumen-core'
-import { isLumenDateBoundsValid as isCalendarBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
-
-import { type ChangeHandler, type DisclosureOptions, type LumenProps, useControllableState } from './dialog-controller.js'
+  type ChangeHandler,
+  type DisclosureOptions,
+  type LumenProps,
+  useControllableState
+} from './dialog-controller.js'
 import { type FloatingPanelOptions, useFloatingPanel } from './floating-panel.js'
 import { isLumenFormControl } from './form-workflow.js'
 import { useSelectFormReset } from './select-form.js'
+import { useSelectNativeLabels } from './select-labels.js'
 
 export type { DialogController, DialogOptions } from './dialog-controller.js'
 export { useDialog } from './dialog-controller.js'
@@ -53,10 +79,7 @@ type ToastVariant = 'default' | 'destructive' | 'success' | 'warning'
 
 type InputMode = NonNullable<ComponentPropsWithRef<'input'>['inputMode']>
 
-const setRefValue = <Value,>(
-  ref: Ref<Value> | undefined,
-  value: Value | null
-): void => {
+const setRefValue = <Value,>(ref: Ref<Value> | undefined, value: Value | null): void => {
   if (typeof ref === 'function') {
     ref(value)
   } else if (ref) {
@@ -64,26 +87,18 @@ const setRefValue = <Value,>(
   }
 }
 
-export type ToastPlacement =
-  | 'bottom-center' |
-  'bottom-left' |
-  'bottom-right' |
-  'top-center' |
-  'top-left' |
-  'top-right'
+export type ToastPlacement = 'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 export interface ToastAction {
   event?: string
   label?: string
-  onClick?: (
-    event: MouseEvent<HTMLButtonElement>,
-    toast: HTMLElement | null
-  ) => void
+  onClick?: (event: MouseEvent<HTMLButtonElement>, toast: HTMLElement | null) => void
   value?: unknown
 }
 
 export interface ToastDetail {
   action?: ToastAction
+  announce?: 'assertive' | 'off' | 'polite'
   description?: string
   duration?: number
   id?: string
@@ -144,6 +159,22 @@ export interface LanguageToggleController {
   value: string
 }
 
+export interface ThemeToggleOptions extends LumenThemeToggleOptions {
+  /** Theme reported during server rendering and while the root declares none. Defaults to `lightTheme`. */
+  defaultTheme?: string | undefined
+}
+
+export interface ThemeToggleController {
+  /** Whether the current theme is dark: `dark`, `darkTheme`, or any theme ending in `-dark`. */
+  isDark: boolean
+  /** Applies a theme to the root, saves it, and dispatches `ui:theme-change` from the root. */
+  setTheme: Dispatch<SetStateAction<string>>
+  /** The theme on the document root. */
+  theme: string
+  /** Switches between the light and dark theme, revealing it from the button when given its click. */
+  toggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void
+}
+
 export type ContextMenuOptions = DisclosureOptions
 
 export interface ContextMenuController {
@@ -166,14 +197,8 @@ export interface TabsOptions {
 }
 
 export interface TabsController {
-  getPanelProps: (
-    value: string,
-    props?: ComponentPropsWithRef<'div'>
-  ) => LumenProps<'div'>
-  getTriggerProps: (
-    value: string,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
+  getPanelProps: (value: string, props?: ComponentPropsWithRef<'div'>) => LumenProps<'div'>
+  getTriggerProps: (value: string, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
   listProps: LumenProps<'div'>
   rootProps: LumenProps<'div'>
   rootRef: RefObject<HTMLElement | null>
@@ -204,10 +229,7 @@ export interface SelectOptions {
 export interface SelectController {
   close: () => void
   controlProps: LumenProps<'div'>
-  getOptionProps: (
-    option: SelectOption,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
+  getOptionProps: (option: SelectOption, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
   listProps: LumenProps<'div'>
   nativeSelectProps: LumenProps<'select'>
   open: boolean
@@ -240,8 +262,7 @@ export interface ToastProviderProps {
   placement?: ToastPlacement
 }
 
-type NativeFormControl =
-  HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 export interface FormValidationValidateDetail {
   control: NativeFormControl
@@ -265,15 +286,8 @@ export interface FormValidationController {
   formProps: LumenProps<'form'>
   formRef: RefObject<HTMLFormElement | null>
   getControls: (form?: HTMLFormElement | null) => NativeFormControl[]
-  setFieldValidity: (
-    control: NativeFormControl,
-    invalid: boolean,
-    message?: string
-  ) => void
-  validateControl: (
-    control: NativeFormControl,
-    form?: HTMLFormElement | null
-  ) => boolean
+  setFieldValidity: (control: NativeFormControl, invalid: boolean, message?: string) => void
+  validateControl: (control: NativeFormControl, form?: HTMLFormElement | null) => boolean
   validateForm: (form?: HTMLFormElement | null) => NativeFormControl[]
 }
 
@@ -291,14 +305,9 @@ export interface InputOTPOptions {
 
 export interface InputOTPController {
   activeIndex: number
-  getInputProps: (
-    props?: ComponentPropsWithRef<'input'>
-  ) => LumenProps<'input'>
+  getInputProps: (props?: ComponentPropsWithRef<'input'>) => LumenProps<'input'>
   getSegmentChar: (index: number) => string
-  getSegmentProps: (
-    index: number,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
+  getSegmentProps: (index: number, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
   inputRef: RefObject<HTMLInputElement | null>
   rootProps: LumenProps<'div'>
   rootRef: RefObject<HTMLDivElement | null>
@@ -324,7 +333,7 @@ export interface CalendarDay {
 export interface CalendarOptions {
   defaultValue?: string | undefined
   disabled?: boolean | undefined
-  labels?: { previousMonth?: string, nextMonth?: string } | undefined
+  labels?: { previousMonth?: string; nextMonth?: string } | undefined
   locale?: string | undefined
   max?: string | undefined
   min?: string | undefined
@@ -337,10 +346,7 @@ export interface CalendarOptions {
 
 export interface CalendarController {
   focusDate: (date: string | Date) => void
-  getDayProps: (
-    day: CalendarDay,
-    props?: ComponentPropsWithRef<'td'>
-  ) => LumenProps<'td'>
+  getDayProps: (day: CalendarDay, props?: ComponentPropsWithRef<'td'>) => LumenProps<'td'>
   gridProps: LumenProps<'table'>
   inputProps: LumenProps<'input'>
   label: string
@@ -368,16 +374,18 @@ export interface DateRangePickerOptions {
 export interface DateRangePickerController {
   endRef: RefObject<HTMLInputElement | null>
   getEndProps: (props?: ComponentPropsWithRef<'input'>) => LumenProps<'input'>
-  getStartProps: (
-    props?: ComponentPropsWithRef<'input'>
-  ) => LumenProps<'input'>
+  getStartProps: (props?: ComponentPropsWithRef<'input'>) => LumenProps<'input'>
   rootProps: LumenProps<'div'>
   rootRef: RefObject<HTMLDivElement | null>
   startRef: RefObject<HTMLInputElement | null>
   syncRange: (root?: HTMLElement | null) => DateRangePickerChangeDetail
 }
 
-export type { RichTextEditorCommandDetail, RichTextEditorController, RichTextEditorOptions } from './rich-text-editor.js'
+export type {
+  RichTextEditorCommandDetail,
+  RichTextEditorController,
+  RichTextEditorOptions
+} from './rich-text-editor.js'
 export { useRichTextEditor } from './rich-text-editor.js'
 
 export interface ScheduleChangeDetail {
@@ -391,36 +399,26 @@ export interface ScheduleOptions {
 
 export interface ScheduleController {
   emitChange: (detail: ScheduleChangeDetail, root?: HTMLElement | null) => void
-  getEventProps: (
-    eventId?: string,
-    props?: ComponentPropsWithRef<'article'>
-  ) => LumenProps<'article'>
-  getSlotProps: (
-    slot: string,
-    props?: ComponentPropsWithRef<'section'>
-  ) => LumenProps<'section'>
+  getEventProps: (eventId?: string, props?: ComponentPropsWithRef<'article'>) => LumenProps<'article'>
+  getSlotProps: (slot: string, props?: ComponentPropsWithRef<'section'>) => LumenProps<'section'>
   rootProps: LumenProps<'section'>
   rootRef: RefObject<HTMLElement | null>
 }
 
 export interface KanbanOptions {
+  locale?: string
+  labels?: Partial<LumenKanbanLabels>
   onMoveRequest?: ChangeHandler<LumenKanbanMoveDetail> | undefined
 }
 
 export interface KanbanController {
-  getColumnProps: (
-    column: string,
-    props?: ComponentPropsWithRef<'section'>
-  ) => LumenProps<'section'>
-  getHandleProps: (
-    itemId: string,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
-  getItemProps: (
-    itemId: string,
-    props?: ComponentPropsWithRef<'article'>
-  ) => LumenProps<'article'>
+  announcement: string
+  getColumnProps: (column: string, props?: ComponentPropsWithRef<'section'>) => LumenProps<'section'>
+  getHandleProps: (itemId: string, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
+  getItemProps: (itemId: string, props?: ComponentPropsWithRef<'article'>) => LumenProps<'article'>
   requestMove: (detail: LumenKanbanMoveDetail) => boolean
+  reportMoveResult: (detail: LumenKanbanMoveResultDetail) => boolean
+  liveRegionProps: LumenProps<'span'>
   rootProps: LumenProps<'section'>
   rootRef: RefObject<HTMLElement | null>
 }
@@ -439,14 +437,8 @@ export interface ResizableOptions {
 
 export interface ResizableController {
   direction: ResizableDirection
-  getHandleProps: (
-    index: number,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
-  getPanelProps: (
-    index: number,
-    props?: ComponentPropsWithRef<'div'>
-  ) => LumenProps<'div'>
+  getHandleProps: (index: number, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
+  getPanelProps: (index: number, props?: ComponentPropsWithRef<'div'>) => LumenProps<'div'>
   handleIndexes: number[]
   panelIndexes: number[]
   reset: () => void
@@ -486,8 +478,7 @@ export interface ThemeBuilderOptions {
   hue?: number | undefined
   mode?: LumenThemeBuilderMode | undefined
   onAccentHueChange?: ChangeHandler<number> | undefined
-  onExportFormatChange?:
-    ChangeHandler<LumenThemeBuilderExportFormat> | undefined
+  onExportFormatChange?: ChangeHandler<LumenThemeBuilderExportFormat> | undefined
   onHueChange?: ChangeHandler<number> | undefined
   onModeChange?: ChangeHandler<LumenThemeBuilderMode> | undefined
   onPrimaryColorChange?: ChangeHandler<string> | undefined
@@ -512,14 +503,8 @@ export interface ThemeBuilderController extends ThemeBuilderChangeDetail {
     format: LumenThemeBuilderExportFormat,
     props?: ComponentPropsWithRef<'button'>
   ) => LumenProps<'button'>
-  getModeProps: (
-    mode: LumenThemeBuilderMode,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
-  getSchemeProps: (
-    scheme: LumenThemeBuilderScheme,
-    props?: ComponentPropsWithRef<'button'>
-  ) => LumenProps<'button'>
+  getModeProps: (mode: LumenThemeBuilderMode, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
+  getSchemeProps: (scheme: LumenThemeBuilderScheme, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
   hueProps: LumenProps<'input'>
   outputProps: LumenProps<'textarea'>
   previewStyle: CSSProperties
@@ -545,10 +530,8 @@ const focusableSelector = [
 ].join(',')
 
 const composeHandlers =
-  <Event,>(
-    userHandler: ((event: Event) => void) | undefined,
-    lumenHandler: (event: Event) => void
-  ) => (event: Event) => {
+  <Event,>(userHandler: ((event: Event) => void) | undefined, lumenHandler: (event: Event) => void) =>
+  (event: Event) => {
     userHandler?.(event)
 
     lumenHandler(event)
@@ -607,25 +590,16 @@ const focusTrigger = (trigger: HTMLElement | null): void => {
   trigger?.focus({ preventScroll: true })
 }
 
-const clampViewportPosition = (
-  value: number,
-  size: number,
-  viewportSize: number
-): number => Math.max(8, Math.min(value, viewportSize - size - 8))
+const clampViewportPosition = (value: number, size: number, viewportSize: number): number =>
+  Math.max(8, Math.min(value, viewportSize - size - 8))
 
-const getContextMenuPosition = (
-  x: number,
-  y: number,
-  rect: DOMRect | undefined
-): { left: number, top: number } => {
+const getContextMenuPosition = (x: number, y: number, rect: DOMRect | undefined): { left: number; top: number } => {
   const width = rect?.width ?? 0
   const height = rect?.height ?? 0
 
-  const viewportWidth =
-    typeof window === 'undefined' ? x + width + 16 : window.innerWidth
+  const viewportWidth = typeof window === 'undefined' ? x + width + 16 : window.innerWidth
 
-  const viewportHeight =
-    typeof window === 'undefined' ? y + height + 16 : window.innerHeight
+  const viewportHeight = typeof window === 'undefined' ? y + height + 16 : window.innerHeight
 
   return {
     left: clampViewportPosition(x, width, viewportWidth),
@@ -645,11 +619,7 @@ const isDisclosureEditableTarget = (target: EventTarget | null, panel: HTMLEleme
   return editable === '' || editable === 'true' || editable === 'plaintext-only'
 }
 
-const useOutsideClose = (
-  open: boolean,
-  refs: RefObject<HTMLElement | null>[],
-  onClose: () => void
-): void => {
+const useOutsideClose = (open: boolean, refs: RefObject<HTMLElement | null>[], onClose: () => void): void => {
   useEffect(() => {
     const owner = refs.find(ref => ref.current)?.current?.ownerDocument
     const NodeType = owner?.defaultView?.Node
@@ -720,12 +690,7 @@ const useDisclosureController = (
         return
       }
 
-      if (
-        event.key !== 'ArrowDown' &&
-        event.key !== 'Enter' &&
-        event.key !== ' '
-      )
-        return
+      if (event.key !== 'ArrowDown' && event.key !== 'Enter' && event.key !== ' ') return
 
       event.preventDefault()
 
@@ -771,9 +736,10 @@ const useDisclosureController = (
       const nextItem =
         items[
           getLoopedIndex(
-            getLumenDirectionalKey(event.currentTarget, event.key), Math.max(0, currentIndex), items.length, [
-              'ArrowDown'
-            ]
+            getLumenDirectionalKey(event.currentTarget, event.key),
+            Math.max(0, currentIndex),
+            items.length,
+            ['ArrowDown']
           )
         ]
 
@@ -800,9 +766,8 @@ const useDisclosureController = (
 
 export const usePopover = (options: PopoverOptions = {}): PopoverController => useDisclosureController(options, 'menu')
 
-export const useDropdownMenu = (
-  options: DropdownMenuOptions = {}
-): DropdownMenuController => useDisclosureController(options, 'menu')
+export const useDropdownMenu = (options: DropdownMenuOptions = {}): DropdownMenuController =>
+  useDisclosureController(options, 'menu')
 
 const readLanguageStorage = (storageKey: string | undefined): string | null => {
   if (!storageKey) return null
@@ -821,10 +786,7 @@ export const useLanguageToggle = ({
   storageKey,
   value: controlledValue
 }: LanguageToggleOptions = {}): LanguageToggleController => {
-  const locales = useMemo(
-    () => normalizeLumenLocales(localeOptions),
-    [localeOptions]
-  )
+  const locales = useMemo(() => normalizeLumenLocales(localeOptions), [localeOptions])
 
   const defaultPair = getLumenLocalePair(locales, defaultValue)
   const [internalValue, setInternalValue] = useState(defaultPair.current.value)
@@ -838,15 +800,10 @@ export const useLanguageToggle = ({
     if (!initializedRef.current) {
       initializedRef.current = true
 
-      const preferredValue = readLanguageStorage(storageKey) ??
-        defaultValue ??
-        document.documentElement.lang
+      const preferredValue = readLanguageStorage(storageKey) ?? defaultValue ?? document.documentElement.lang
 
-      if (
-        preferredValue &&
-        preferredValue !== value &&
-        locales.some(locale => locale.value === preferredValue)
-      ) {
+      if (preferredValue && preferredValue !== value && locales.some(locale => locale.value === preferredValue)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- stored preferences are read after hydration to match SSR.
         setInternalValue(preferredValue)
 
         return
@@ -908,7 +865,8 @@ export const useContextMenu = ({
       setOpen(true)
 
       focusFirstIn(menuRef.current)
-    }, [setOpen]
+    },
+    [setOpen]
   )
 
   const triggerProps: LumenProps<'button'> = {
@@ -921,11 +879,7 @@ export const useContextMenu = ({
       openAt(event.clientX, event.clientY)
     },
     onKeyDown: event => {
-      if (
-        event.key !== 'ContextMenu' &&
-        !(event.shiftKey && event.key === 'F10')
-      )
-        return
+      if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return
 
       event.preventDefault()
 
@@ -979,10 +933,13 @@ export const useContextMenu = ({
       event.preventDefault()
 
       const activeElement = event.currentTarget.ownerDocument.activeElement
-      const currentIndex = items.findIndex(item => item === activeElement)
+      const elements: readonly Element[] = items
+      const currentIndex = activeElement ? elements.indexOf(activeElement) : -1
 
       items[
-        getLoopedIndex(getLumenDirectionalKey(event.currentTarget, event.key), currentIndex, items.length, ['ArrowDown'])
+        getLoopedIndex(getLumenDirectionalKey(event.currentTarget, event.key), currentIndex, items.length, [
+          'ArrowDown'
+        ])
       ]?.focus()
     },
     ref: menuRef,
@@ -1026,7 +983,8 @@ export const useTabs = ({
   const activate = useCallback(
     (nextValue: string) => {
       setSelectedValue(nextValue)
-    }, [setSelectedValue]
+    },
+    [setSelectedValue]
   )
 
   const getTriggerProps = useCallback<TabsController['getTriggerProps']>(
@@ -1046,17 +1004,19 @@ export const useTabs = ({
           scrollLumenTabIntoView(event.currentTarget)
         }),
         onKeyDown: composeHandlers(props.onKeyDown, event => {
-          const keys = orientation === 'vertical' ?
-            ['ArrowUp', 'ArrowDown', 'Home', 'End'] :
-            ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+          const keys =
+            orientation === 'vertical'
+              ? ['ArrowUp', 'ArrowDown', 'Home', 'End']
+              : ['ArrowLeft', 'ArrowRight', 'Home', 'End']
 
           if (!keys.includes(event.key)) return
 
-          const tabs = rootRef.current ?
-            [...rootRef.current.querySelectorAll<HTMLElement>('[role="tab"]')]
-              .filter(tab => tab.closest('[data-ui-tabs]') === rootRef.current &&
-                !tab.matches(':disabled, [aria-disabled="true"]')) :
-            []
+          const tabs = rootRef.current
+            ? [...rootRef.current.querySelectorAll<HTMLElement>('[role="tab"]')].filter(
+                tab =>
+                  tab.closest('[data-ui-tabs]') === rootRef.current && !tab.matches(':disabled, [aria-disabled="true"]')
+              )
+            : []
 
           if (!tabs.length) return
 
@@ -1089,7 +1049,8 @@ export const useTabs = ({
         type: props.type ?? 'button',
         'data-value': triggerValue
       }
-    }, [activate, orientation, selectedValue, tabsId]
+    },
+    [activate, orientation, selectedValue, tabsId]
   )
 
   const getPanelProps = useCallback<TabsController['getPanelProps']>(
@@ -1104,7 +1065,8 @@ export const useTabs = ({
         role: 'tabpanel',
         tabIndex: props.tabIndex ?? 0
       }
-    }, [selectedValue, tabsId]
+    },
+    [selectedValue, tabsId]
   )
 
   return {
@@ -1124,16 +1086,12 @@ export const useTabs = ({
   }
 }
 
-const normalizeOption = (option: SelectOptionInput): SelectOption => typeof option === 'string' ? { label: option, value: option } : option
+const normalizeOption = (option: SelectOptionInput): SelectOption =>
+  typeof option === 'string' ? { label: option, value: option } : option
 
-const isPrintableKey = (event: KeyboardEvent): boolean => (
-  event.key.length === 1 &&
-  !event.altKey &&
-  !event.ctrlKey &&
-  !event.metaKey
-)
+const isPrintableKey = (event: KeyboardEvent): boolean =>
+  event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey
 
-/* eslint-disable complexity -- Select owns the native select, ARIA listbox props, and keyboard/typeahead behavior as one public hook contract. */
 export const useSelect = ({
   defaultValue = '',
   disabled = false,
@@ -1150,16 +1108,12 @@ export const useSelect = ({
   const listRef = useRef<HTMLElement | null>(null)
   const typeaheadRef = useRef('')
 
-  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  )
+  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const selectId = useSafeId('ui-select', id)
   const listId = `${selectId}-listbox`
 
-  const normalizedOptions = useMemo(
-    () => options.map(normalizeOption), [options]
-  )
+  const normalizedOptions = useMemo(() => options.map(normalizeOption), [options])
 
   const [open, setOpen] = useState(false)
 
@@ -1169,12 +1123,9 @@ export const useSelect = ({
     value
   })
 
-  const selectedOption = normalizedOptions.find(
-    option => option.value === selectedValue
-  )
+  const selectedOption = normalizedOptions.find(option => option.value === selectedValue)
 
-  const triggerText =
-    selectedOption?.label ?? placeholder ?? 'Select an option'
+  const triggerText = selectedOption?.label ?? placeholder ?? 'Select an option'
 
   const hasSelection = Boolean(selectedOption && selectedValue !== '')
   // Options stay hidden until React commits `open`, so focus requests run after that commit.
@@ -1185,7 +1136,7 @@ export const useSelect = ({
     pendingFocusRef.current = undefined
 
     setOpen(false)
-  }, [setOpen])
+  }, [])
 
   const openAndFocus = useCallback((focus: () => void) => {
     pendingFocusRef.current = focus
@@ -1193,8 +1144,9 @@ export const useSelect = ({
     setOpen(true)
 
     setFocusRequest(request => request + 1)
-  }, [setOpen])
+  }, [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each focus request runs after React commits it, even while the list is already open.
   useLayoutEffect(() => {
     const focus = pendingFocusRef.current
 
@@ -1207,6 +1159,8 @@ export const useSelect = ({
 
   useSelectFormReset(rootRef, defaultValue, value, restoreSelectedValue, close)
 
+  const nativeLabel = useSelectNativeLabels(rootRef, triggerRef, selectId)
+
   useOutsideClose(open, [rootRef, triggerRef, listRef], close)
 
   useEffect(
@@ -1214,19 +1168,15 @@ export const useSelect = ({
       if (typeaheadTimerRef.current) {
         clearTimeout(typeaheadTimerRef.current)
       }
-    }, []
+    },
+    []
   )
 
   const getEnabledItems = useCallback((): HTMLElement[] => {
     if (!listRef.current) return []
 
-    return [
-      ...listRef.current.querySelectorAll<HTMLElement>(
-        '[data-ui-select-option]'
-      )
-    ].filter(
-      item => !item.hasAttribute('disabled') &&
-        item.getAttribute('aria-disabled') !== 'true'
+    return [...listRef.current.querySelectorAll<HTMLElement>('[data-ui-select-option]')].filter(
+      item => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true'
     )
   }, [])
 
@@ -1236,9 +1186,7 @@ export const useSelect = ({
 
       if (!items.length) return
 
-      const selectedItem = items.find(
-        item => item.getAttribute('aria-selected') === 'true'
-      )
+      const selectedItem = items.find(item => item.getAttribute('aria-selected') === 'true')
 
       const current = currentItem ?? selectedItem ?? items[0]
 
@@ -1246,15 +1194,11 @@ export const useSelect = ({
 
       const currentIndex = items.indexOf(current)
 
-      const nextItem =
-        items[
-          getLoopedIndex(key, Math.max(0, currentIndex), items.length, [
-            'ArrowDown'
-          ])
-        ]
+      const nextItem = items[getLoopedIndex(key, Math.max(0, currentIndex), items.length, ['ArrowDown'])]
 
       nextItem?.focus()
-    }, [getEnabledItems]
+    },
+    [getEnabledItems]
   )
 
   const focusTypeaheadOption = useCallback(
@@ -1263,9 +1207,7 @@ export const useSelect = ({
 
       if (!items.length || !typeahead) return
 
-      const selectedItem = items.find(
-        item => item.getAttribute('aria-selected') === 'true'
-      )
+      const selectedItem = items.find(item => item.getAttribute('aria-selected') === 'true')
 
       const current = currentItem ?? selectedItem ?? items[0]
 
@@ -1274,15 +1216,13 @@ export const useSelect = ({
       const currentIndex = items.indexOf(current)
       const startIndex = Math.max(0, currentIndex + 1)
 
-      const orderedItems = [
-        ...items.slice(startIndex),
-        ...items.slice(0, startIndex)
-      ]
+      const orderedItems = [...items.slice(startIndex), ...items.slice(0, startIndex)]
 
       const nextItem = orderedItems.find(item => item.textContent.trim().toLowerCase().startsWith(typeahead))
 
       nextItem?.focus()
-    }, [getEnabledItems]
+    },
+    [getEnabledItems]
   )
 
   const resetTypeahead = useCallback((): void => {
@@ -1319,7 +1259,8 @@ export const useSelect = ({
       })
 
       return true
-    }, [focusTypeaheadOption, open, openAndFocus]
+    },
+    [focusTypeaheadOption, open, openAndFocus]
   )
 
   const selectOption = useCallback(
@@ -1339,7 +1280,8 @@ export const useSelect = ({
       close()
 
       focusTrigger(triggerRef.current)
-    }, [close, normalizedOptions, setSelectedValue]
+    },
+    [close, normalizedOptions, setSelectedValue]
   )
 
   const rootProps: LumenProps<'div'> = {
@@ -1373,6 +1315,12 @@ export const useSelect = ({
     onChange: event => {
       setSelectedValue(event.currentTarget.value)
     },
+    // Labels, validation, and programmatic focus target the hidden control; show focus on the trigger.
+    onFocus: event => {
+      if (event.currentTarget.disabled || !event.currentTarget.matches(':focus')) return
+
+      focusTrigger(triggerRef.current)
+    },
     required,
     tabIndex: -1,
     value: selectedValue
@@ -1380,6 +1328,7 @@ export const useSelect = ({
 
   const triggerProps: LumenProps<'button'> = {
     'aria-controls': listId,
+    'aria-label': nativeLabel,
     'aria-expanded': open,
     'aria-haspopup': 'listbox',
     'aria-required': required || undefined,
@@ -1418,9 +1367,7 @@ export const useSelect = ({
         if (key === 'Enter' || key === ' ') {
           const items = getEnabledItems()
 
-          const selectedItem = items.find(
-            item => item.getAttribute('aria-selected') === 'true'
-          )
+          const selectedItem = items.find(item => item.getAttribute('aria-selected') === 'true')
 
           ;(selectedItem ?? items[0])?.focus()
 
@@ -1436,6 +1383,7 @@ export const useSelect = ({
   }
 
   const listProps: LumenProps<'div'> = {
+    'aria-label': nativeLabel,
     'data-state': open ? 'open' : 'closed',
     'data-ui-select-list': true,
     hidden: !open,
@@ -1491,7 +1439,8 @@ export const useSelect = ({
       role: 'option',
       tabIndex: -1,
       type: props.type ?? 'button'
-    }), [close, focusOption, handleTypeahead, open, resetTypeahead, selectOption, selectedValue]
+    }),
+    [close, focusOption, handleTypeahead, open, resetTypeahead, selectOption, selectedValue]
   )
 
   return {
@@ -1512,7 +1461,6 @@ export const useSelect = ({
     value: selectedValue
   }
 }
-/* eslint-enable complexity */
 
 const fieldControlSelector = [
   'input:not([type="hidden"])',
@@ -1525,16 +1473,11 @@ const fieldControlSelector = [
   '[role="textbox"]'
 ].join(',')
 
-const fieldDescriptionSelector =
-  '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
+const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
 
 const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
 
-const formControlSelector = [
-  'input:not([type="hidden"])',
-  'select',
-  'textarea'
-].join(',')
+const formControlSelector = ['input:not([type="hidden"])', 'select', 'textarea'].join(',')
 
 const validityMessageAttributes = [
   ['valueMissing', 'data-error-required'],
@@ -1549,24 +1492,17 @@ const validityMessageAttributes = [
   ['customError', 'data-error-custom']
 ] as const
 
-const isNativeFormControl = (
-  element: EventTarget | null
-): element is NativeFormControl => element !== null && isLumenFormControl(element)
+const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
+  element !== null && isLumenFormControl(element)
 
-const getFieldRoot = (control: HTMLElement): HTMLElement | null => control.closest<HTMLElement>('.ui-field, [data-ui-field]')
+const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
+  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
 
-const getValidationMessage = (
-  control: NativeFormControl,
-  field: HTMLElement | null
-): string => {
+const getValidationMessage = (control: NativeFormControl, field: HTMLElement | null): string => {
   for (const [validityKey, attributeName] of validityMessageAttributes) {
     if (!control.validity[validityKey]) continue
 
-    return (
-      control.getAttribute(attributeName) ??
-      field?.getAttribute(attributeName) ??
-      control.validationMessage
-    )
+    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
   }
 
   return control.validationMessage
@@ -1583,27 +1519,21 @@ const getFieldDescriptionId = (element: HTMLElement): string => {
 const syncFieldDescription = (field: HTMLElement): void => {
   const controlId = field.dataset.uiFieldControl
 
-  const control = controlId ?
-    document.getElementById(controlId) :
-    field.querySelector<HTMLElement>(fieldControlSelector)
+  const control = controlId
+    ? document.getElementById(controlId)
+    : field.querySelector<HTMLElement>(fieldControlSelector)
 
   if (!(control instanceof HTMLElement)) return
 
-  const existingIds =
-    control.getAttribute('aria-describedby')?.trim().split(/\s+/) ?? []
+  const existingIds = control.getAttribute('aria-describedby')?.trim().split(/\s+/) ?? []
 
-  const configuredIds =
-    field.dataset.uiFieldDescribedby?.trim().split(/\s+/) ?? []
+  const configuredIds = field.dataset.uiFieldDescribedby?.trim().split(/\s+/) ?? []
 
-  const descriptionIds = [
-    ...field.querySelectorAll<HTMLElement>(fieldDescriptionSelector)
-  ].map(element => getFieldDescriptionId(element))
+  const descriptionIds = [...field.querySelectorAll<HTMLElement>(fieldDescriptionSelector)].map(element =>
+    getFieldDescriptionId(element)
+  )
 
-  const describedBy = [
-    ...new Set(
-      [...existingIds, ...configuredIds, ...descriptionIds].filter(Boolean)
-    )
-  ]
+  const describedBy = [...new Set([...existingIds, ...configuredIds, ...descriptionIds].filter(Boolean))]
 
   if (describedBy.length) {
     control.setAttribute('aria-describedby', describedBy.join(' '))
@@ -1617,50 +1547,44 @@ export const useFormValidation = ({
 }: FormValidationOptions = {}): FormValidationController => {
   const formRef = useRef<HTMLFormElement | null>(null)
 
-  const setFieldValidity = useCallback<
-    FormValidationController['setFieldValidity']
-  >((control, invalid, message = '') => {
-    const field = getFieldRoot(control)
+  const setFieldValidity = useCallback<FormValidationController['setFieldValidity']>(
+    (control, invalid, message = '') => {
+      const field = getFieldRoot(control)
 
-    if (invalid) {
-      control.setAttribute('aria-invalid', 'true')
+      if (invalid) {
+        control.setAttribute('aria-invalid', 'true')
 
-      control.dataset.uiValidationInvalid = 'true'
-    } else if (control.dataset.uiValidationInvalid === 'true') {
-      control.removeAttribute('aria-invalid')
+        control.dataset.uiValidationInvalid = 'true'
+      } else if (control.dataset.uiValidationInvalid === 'true') {
+        control.removeAttribute('aria-invalid')
 
-      delete control.dataset.uiValidationInvalid
-    }
+        delete control.dataset.uiValidationInvalid
+      }
 
-    if (!field) return
+      if (!field) return
 
-    field.dataset.invalid = String(invalid)
+      field.dataset.invalid = String(invalid)
 
-    for (const error of field.querySelectorAll<HTMLElement>(
-      fieldErrorSelector
-    )) {
-      error.dataset.uiValidationErrorBound = 'true'
+      for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+        error.dataset.uiValidationErrorBound = 'true'
 
-      error.hidden = !invalid
+        error.hidden = !invalid
 
-      error.textContent = invalid ? message : ''
-    }
-  }, [])
-
-  const getControls = useCallback<FormValidationController['getControls']>(
-    (form = formRef.current) => {
-      if (!form) return []
-
-      return [
-        ...form.elements
-      ].filter(isNativeFormControl).filter(control => control.matches(formControlSelector) &&
-        control.form === form && !control.matches(':disabled'))
-    }, []
+        error.textContent = invalid ? message : ''
+      }
+    },
+    []
   )
 
-  const validateControl = useCallback<
-    FormValidationController['validateControl']
-  >(
+  const getControls = useCallback<FormValidationController['getControls']>((form = formRef.current) => {
+    if (!form) return []
+
+    return [...form.elements]
+      .filter(isNativeFormControl)
+      .filter(control => control.matches(formControlSelector) && control.form === form && !control.matches(':disabled'))
+  }, [])
+
+  const validateControl = useCallback<FormValidationController['validateControl']>(
     (control, form = formRef.current ?? control.form) => {
       if (!form) return true
 
@@ -1677,31 +1601,26 @@ export const useFormValidation = ({
 
       const invalid = !control.validity.valid
 
-      const message = invalid ?
-        getValidationMessage(control, getFieldRoot(control)) :
-        ''
+      const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
 
       setFieldValidity(control, invalid, message)
 
       return !invalid
-    }, [onValidate, setFieldValidity]
+    },
+    [onValidate, setFieldValidity]
   )
 
   const validateForm = useCallback<FormValidationController['validateForm']>(
     (form = formRef.current) => {
       if (!form) return []
 
-      return getControls(form).filter(
-        control => !validateControl(control, form)
-      )
-    }, [getControls, validateControl]
+      return getControls(form).filter(control => !validateControl(control, form))
+    },
+    [getControls, validateControl]
   )
 
   const emitState = useCallback(
-    (
-      name: 'ui:invalid' | 'ui:valid',
-      detail: FormValidationStateDetail
-    ): void => {
+    (name: 'ui:invalid' | 'ui:valid', detail: FormValidationStateDetail): void => {
       detail.form.dispatchEvent(
         new CustomEvent(name, {
           bubbles: true,
@@ -1714,13 +1633,12 @@ export const useFormValidation = ({
       } else {
         onValid?.(detail)
       }
-    }, [onInvalid, onValid]
+    },
+    [onInvalid, onValid]
   )
 
   const syncFields = useCallback((form: HTMLFormElement): void => {
-    for (const field of form.querySelectorAll<HTMLElement>(
-      '.ui-field, [data-ui-field]'
-    )) {
+    for (const field of form.querySelectorAll<HTMLElement>('.ui-field, [data-ui-field]')) {
       syncFieldDescription(field)
     }
   }, [])
@@ -1733,15 +1651,13 @@ export const useFormValidation = ({
 
       syncFields(form)
 
-      if (!isNativeFormControl(event.target) || event.target.form !== form)
-        return
+      if (!isNativeFormControl(event.target) || event.target.form !== form) return
 
       const valid = validateControl(event.target, form)
 
       emitState(
-        valid ? 'ui:valid' : 'ui:invalid', valid ?
-          { control: event.target, form } :
-          { control: event.target, controls: [event.target], form }
+        valid ? 'ui:valid' : 'ui:invalid',
+        valid ? { control: event.target, form } : { control: event.target, controls: [event.target], form }
       )
     },
     onSubmit: event => {
@@ -1766,7 +1682,8 @@ export const useFormValidation = ({
 
         firstInvalid.focus({ preventScroll: true })
 
-        firstInvalid.reportValidity()
+        // A FieldError already shows the message; the browser's bubble would repeat it beside the field.
+        if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
 
         return
       }
@@ -1786,7 +1703,6 @@ export const useFormValidation = ({
   }
 }
 
-/* eslint-disable complexity -- Calendar mirrors Astro's UTC date grid and keyboard runtime. */
 const calendarMonthPattern = /^\d{4}-\d{2}$/
 
 const parseCalendarMonth = (value: string | null | undefined): Date | null => {
@@ -1807,34 +1723,24 @@ const formatCalendarDate = (date: Date): string => date.toISOString().split('T')
 const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
 const startOfCalendarMonth = (date: Date): Date => createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), 1)
 
-const addCalendarDays = (date: Date, days: number): Date => createCalendarDate(
-  date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days
-)
+const addCalendarDays = (date: Date, days: number): Date =>
+  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
 
-const getCalendarDaysInMonth = (date: Date): number => createCalendarDate(
-  date.getUTCFullYear(), date.getUTCMonth() + 1, 0
-).getUTCDate()
+const getCalendarDaysInMonth = (date: Date): number =>
+  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
 
 const addCalendarMonths = (date: Date, months: number): Date => {
-  const targetMonth = createCalendarDate(
-    date.getUTCFullYear(), date.getUTCMonth() + months, 1
-  )
+  const targetMonth = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
 
-  const day = Math.min(
-    date.getUTCDate(), getCalendarDaysInMonth(targetMonth)
-  )
+  const day = Math.min(date.getUTCDate(), getCalendarDaysInMonth(targetMonth))
 
-  return createCalendarDate(
-    targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), day
-  )
+  return createCalendarDate(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), day)
 }
 
 const getCalendarToday = (): Date => {
   const today = new Date()
 
-  return createCalendarDate(
-    today.getFullYear(), today.getMonth(), today.getDate()
-  )
+  return createCalendarDate(today.getFullYear(), today.getMonth(), today.getDate())
 }
 
 const compareCalendarDates = (date: Date, other: Date | null): number => {
@@ -1843,20 +1749,10 @@ const compareCalendarDates = (date: Date, other: Date | null): number => {
   return Math.sign(date.getTime() - other.getTime())
 }
 
-const isCalendarDateDisabled = (
-  disabled: boolean,
-  date: Date,
-  min: Date | null,
-  max: Date | null
-): boolean => disabled ||
-  compareCalendarDates(date, min) < 0 ||
-  compareCalendarDates(date, max) > 0
+const isCalendarDateDisabled = (disabled: boolean, date: Date, min: Date | null, max: Date | null): boolean =>
+  disabled || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
 
-const clampCalendarDate = (
-  date: Date,
-  min: Date | null,
-  max: Date | null
-): Date => {
+const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
   if (min && compareCalendarDates(date, min) < 0) return min
 
   if (max && compareCalendarDates(date, max) > 0) return max
@@ -1866,9 +1762,8 @@ const clampCalendarDate = (
 
 const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
 
-const coerceCalendarDate = (value: string | Date): Date | null => (
+const coerceCalendarDate = (value: string | Date): Date | null =>
   value instanceof Date ? value : parseCalendarDate(value)
-)
 
 const getCalendarFocusDate = (
   disabled: boolean,
@@ -1900,7 +1795,7 @@ const getCalendarFocusDate = (
   return month
 }
 
-const formatSelectedCalendarDate = (value: Date | null): string => value ? formatCalendarDate(value) : ''
+const formatSelectedCalendarDate = (value: Date | null): string => (value ? formatCalendarDate(value) : '')
 
 export const useCalendar = ({
   defaultValue,
@@ -1924,12 +1819,9 @@ export const useCalendar = ({
   const maxDate = parseCalendarDate(max ?? '9999-12-31')
   const defaultDate = parseCalendarDate(defaultValue)
   const controlledDate = parseCalendarDate(controlledValue)
-  const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultDate ? formatCalendarDate(defaultDate) : '')
+  const [uncontrolledValue, setUncontrolledValue] = useState(() => (defaultDate ? formatCalendarDate(defaultDate) : ''))
 
-  const selectedValue =
-    controlledValue === undefined ?
-      uncontrolledValue :
-      formatSelectedCalendarDate(controlledDate)
+  const selectedValue = controlledValue === undefined ? uncontrolledValue : formatSelectedCalendarDate(controlledDate)
 
   const selectedDate = parseCalendarDate(selectedValue)
 
@@ -1940,10 +1832,41 @@ export const useCalendar = ({
 
   const [visibleMonthValue, setVisibleMonthValue] = useState(() => formatCalendarMonth(initialMonth))
 
-  const visibleMonth =
-    parseCalendarMonth(month ?? visibleMonthValue) ?? initialMonth
+  const visibleMonth = parseCalendarMonth(month ?? visibleMonthValue) ?? initialMonth
 
   const [focusValue, setFocusValue] = useState<string | null>(null)
+  const restoreFocusRef = useRef(false)
+
+  // Safari does not focus pressed buttons; keep presses on calendar buttons inside the calendar's focus.
+  useEffect(() => {
+    const root = rootRef.current
+
+    return root ? bindLumenCalendarPointerFocus(root) : undefined
+  }, [])
+
+  // Record whether the calendar owns focus before an update that may remove or disable the focused button.
+  const captureCalendarFocus = (): void => {
+    const root = rootRef.current
+
+    restoreFocusRef.current = Boolean(root?.contains(root.ownerDocument.activeElement))
+
+    if (restoreFocusRef.current) {
+      globalThis.setTimeout(() => {
+        restoreFocusRef.current = false
+      })
+    }
+  }
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const owned = restoreFocusRef.current
+
+    restoreFocusRef.current = false
+
+    if (root && hasLumenCalendarLostFocus(root, owned)) {
+      root.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus({ preventScroll: true })
+    }
+  })
 
   useEffect(() => {
     const root = rootRef.current
@@ -1981,91 +1904,94 @@ export const useCalendar = ({
   }, [controlledValue, defaultValue, month])
 
   const focusDate = getCalendarFocusDate(
-    disabled, visibleMonth, minDate, maxDate, selectedDate, parseCalendarDate(focusValue)
+    disabled,
+    visibleMonth,
+    minDate,
+    maxDate,
+    selectedDate,
+    parseCalendarDate(focusValue)
   )
 
   const focusIso = formatCalendarDate(focusDate)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus follows the roving gridcell after the focused date renders.
   useEffect(() => {
     const root = rootRef.current
 
-    if (root?.contains(root.ownerDocument.activeElement) &&
-      root.ownerDocument.activeElement?.getAttribute('role') === 'gridcell') {
+    if (
+      root?.contains(root.ownerDocument.activeElement) &&
+      root.ownerDocument.activeElement?.getAttribute('role') === 'gridcell'
+    ) {
       root.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus({ preventScroll: true })
     }
   }, [focusIso])
 
   const selectedIso = selectedDate ? formatCalendarDate(selectedDate) : ''
-  const currentLocale = getCalendarLocale(locale || 'en')
+  const currentLocale = getCalendarLocale(locale === undefined || locale === '' ? 'en' : locale)
   const navigationLabels = { ...resolveDateControlLabels(currentLocale), ...labels }
 
   const monthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(currentLocale, {
-      month: 'long',
-      timeZone: 'UTC',
-      year: 'numeric'
-    }), [currentLocale]
+    () =>
+      new Intl.DateTimeFormat(currentLocale, {
+        month: 'long',
+        timeZone: 'UTC',
+        year: 'numeric'
+      }),
+    [currentLocale]
   )
 
   const dayFormatter = useMemo(
-    () => new Intl.DateTimeFormat(currentLocale, {
-      day: 'numeric',
-      month: 'long',
-      timeZone: 'UTC',
-      weekday: 'long',
-      year: 'numeric'
-    }), [currentLocale]
+    () =>
+      new Intl.DateTimeFormat(currentLocale, {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+        weekday: 'long',
+        year: 'numeric'
+      }),
+    [currentLocale]
   )
 
   const weekdayFormatter = useMemo(
-    () => new Intl.DateTimeFormat(currentLocale, {
-      timeZone: 'UTC',
-      weekday: 'short'
-    }), [currentLocale]
+    () =>
+      new Intl.DateTimeFormat(currentLocale, {
+        timeZone: 'UTC',
+        weekday: 'short'
+      }),
+    [currentLocale]
   )
 
   const todayIso = formatCalendarDate(getCalendarToday())
   const label = monthFormatter.format(visibleMonth)
 
   const weekdays = useMemo(
-    () => Array.from(
-      { length: 7 }, (_, index) => weekdayFormatter.format(new Date(Date.UTC(2026, 0, 5 + index)))
-    ), [weekdayFormatter]
+    () => Array.from({ length: 7 }, (_, index) => weekdayFormatter.format(new Date(Date.UTC(2026, 0, 5 + index)))),
+    [weekdayFormatter]
   )
 
   const weeks = useMemo(() => {
     const firstCell = getCalendarGridStart(visibleMonth)
 
-    return Array.from({ length: 6 }, (_, rowIndex) => Array.from({ length: 7 }, (_, columnIndex): CalendarDay => {
-      const date = addCalendarDays(firstCell, rowIndex * 7 + columnIndex)
-      const dateIso = formatCalendarDate(date)
+    return Array.from({ length: 6 }, (_, rowIndex) =>
+      Array.from({ length: 7 }, (_, columnIndex): CalendarDay => {
+        const date = addCalendarDays(firstCell, rowIndex * 7 + columnIndex)
+        const dateIso = formatCalendarDate(date)
 
-      const unavailable = isCalendarDateDisabled(
-        disabled, date, minDate, maxDate
-      )
+        const unavailable = isCalendarDateDisabled(disabled, date, minDate, maxDate)
 
-      return {
-        date: dateIso,
-        day: date.getUTCDate(),
-        disabled: unavailable,
-        label: dayFormatter.format(date),
-        outside:
-            formatCalendarMonth(date) !== formatCalendarMonth(visibleMonth),
-        selected: selectedIso === dateIso,
-        tabIndex: !unavailable && focusIso === dateIso ? 0 : -1,
-        today: todayIso === dateIso
-      }
-    }))
-  }, [
-    dayFormatter,
-    disabled,
-    focusIso,
-    maxDate,
-    minDate,
-    selectedIso,
-    todayIso,
-    visibleMonth
-  ])
+        return {
+          date: dateIso,
+          day: date.getUTCDate(),
+          disabled: unavailable,
+          label: dayFormatter.format(date),
+          outside: formatCalendarMonth(date) !== formatCalendarMonth(visibleMonth),
+          selected: selectedIso === dateIso,
+          tabIndex: !unavailable && focusIso === dateIso ? 0 : -1,
+          today: todayIso === dateIso
+        }
+      })
+    )
+  }, [dayFormatter, disabled, focusIso, maxDate, minDate, selectedIso, todayIso, visibleMonth])
 
   const focusCalendarDate: CalendarController['focusDate'] = dateInput => {
     const date = coerceCalendarDate(dateInput)
@@ -2073,6 +1999,8 @@ export const useCalendar = ({
     if (!date) return
 
     const nextDate = clampCalendarDate(date, minDate, maxDate)
+
+    captureCalendarFocus()
 
     setVisibleMonthValue(formatCalendarMonth(startOfCalendarMonth(nextDate)))
 
@@ -2091,6 +2019,8 @@ export const useCalendar = ({
     if (isCalendarDateDisabled(disabled, nextDate, minDate, maxDate)) return
 
     const nextValue = formatCalendarDate(nextDate)
+
+    captureCalendarFocus()
 
     if (controlledValue === undefined) {
       setUncontrolledValue(nextValue)
@@ -2116,9 +2046,7 @@ export const useCalendar = ({
     }
 
     if (key === 'PageDown' || key === 'PageUp') {
-      focusCalendarDate(
-        addCalendarMonths(currentDate, key === 'PageDown' ? 1 : -1)
-      )
+      focusCalendarDate(addCalendarMonths(currentDate, key === 'PageDown' ? 1 : -1))
 
       return
     }
@@ -2134,11 +2062,9 @@ export const useCalendar = ({
   const previousMonthLastDay = addCalendarDays(visibleMonth, -1)
   const nextMonthFirstDay = addCalendarMonths(visibleMonth, 1)
 
-  const previousDisabled =
-    disabled || compareCalendarDates(previousMonthLastDay, minDate) < 0
+  const previousDisabled = disabled || compareCalendarDates(previousMonthLastDay, minDate) < 0
 
-  const nextDisabled =
-    disabled || compareCalendarDates(nextMonthFirstDay, maxDate) > 0
+  const nextDisabled = disabled || compareCalendarDates(nextMonthFirstDay, maxDate) > 0
 
   const getDayProps: CalendarController['getDayProps'] = (day, props = {}) => ({
     ...props,
@@ -2223,19 +2149,13 @@ export const useCalendar = ({
       onClick: () => {
         if (nextDisabled) return
 
-        const nextMonth = startOfCalendarMonth(
-          addCalendarMonths(visibleMonth, 1)
-        )
+        captureCalendarFocus()
+
+        const nextMonth = startOfCalendarMonth(addCalendarMonths(visibleMonth, 1))
 
         setVisibleMonthValue(formatCalendarMonth(nextMonth))
 
-        setFocusValue(
-          formatCalendarDate(
-            getCalendarFocusDate(
-              disabled, nextMonth, minDate, maxDate, selectedDate
-            )
-          )
-        )
+        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, nextMonth, minDate, maxDate, selectedDate)))
       },
       type: 'button'
     },
@@ -2247,19 +2167,13 @@ export const useCalendar = ({
       onClick: () => {
         if (previousDisabled) return
 
-        const previousMonth = startOfCalendarMonth(
-          addCalendarMonths(visibleMonth, -1)
-        )
+        captureCalendarFocus()
+
+        const previousMonth = startOfCalendarMonth(addCalendarMonths(visibleMonth, -1))
 
         setVisibleMonthValue(formatCalendarMonth(previousMonth))
 
-        setFocusValue(
-          formatCalendarDate(
-            getCalendarFocusDate(
-              disabled, previousMonth, minDate, maxDate, selectedDate
-            )
-          )
-        )
+        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, previousMonth, minDate, maxDate, selectedDate)))
       },
       type: 'button'
     },
@@ -2284,39 +2198,26 @@ export const useCalendar = ({
     weeks
   }
 }
-/* eslint-enable complexity */
 
 const defaultInputOtpLength = 6
 const defaultInputOtpPattern = '[0-9]*'
 const coerceInputOtpLength = (length: number | undefined): number => Number(length) || defaultInputOtpLength
 const clampInputOtpLength = (length: number): number => Math.max(1, Math.floor(length))
 
-const normalizeInputOtpLength = (length: number | undefined): number => (
+const normalizeInputOtpLength = (length: number | undefined): number =>
   clampInputOtpLength(coerceInputOtpLength(length))
-)
 
-const isNumericInputOtp = (inputMode: InputMode, pattern: string): boolean => (
+const isNumericInputOtp = (inputMode: InputMode, pattern: string): boolean =>
   inputMode === 'numeric' || pattern === defaultInputOtpPattern
-)
 
-const sanitizeInputOtpValue = (
-  value: string,
-  length: number,
-  inputMode: InputMode,
-  pattern: string
-): string => {
-  const normalized = isNumericInputOtp(inputMode, pattern) ?
-    value.replaceAll(/\D/g, '') :
-    value.replaceAll(/\s/g, '')
+const sanitizeInputOtpValue = (value: string, length: number, inputMode: InputMode, pattern: string): string => {
+  const normalized = isNumericInputOtp(inputMode, pattern) ? value.replaceAll(/\D/g, '') : value.replaceAll(/\s/g, '')
 
   return normalized.slice(0, length)
 }
 
-const getInputOtpActiveIndex = (
-  length: number,
-  value: string,
-  selectionStart: number | null
-): number => Math.min(length - 1, Math.max(0, selectionStart ?? value.length))
+const getInputOtpActiveIndex = (length: number, value: string, selectionStart: number | null): number =>
+  Math.min(length - 1, Math.max(0, selectionStart ?? value.length))
 
 export const useInputOTP = ({
   defaultValue,
@@ -2334,23 +2235,19 @@ export const useInputOTP = ({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [focused, setFocused] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [uncontrolledValue, setUncontrolledValue] = useState(() => sanitizeInputOtpValue(defaultValue ?? '', length, inputMode, pattern))
-
-  const value = sanitizeInputOtpValue(
-    controlledValue ?? uncontrolledValue, length, inputMode, pattern
+  const [uncontrolledValue, setUncontrolledValue] = useState(() =>
+    sanitizeInputOtpValue(defaultValue ?? '', length, inputMode, pattern)
   )
 
-  const segmentIndexes = useMemo(
-    () => Array.from({ length }, (_, index) => index), [length]
-  )
+  const value = sanitizeInputOtpValue(controlledValue ?? uncontrolledValue, length, inputMode, pattern)
+
+  const segmentIndexes = useMemo(() => Array.from({ length }, (_, index) => index), [length])
 
   const syncValue = useCallback<InputOTPController['syncValue']>(
     (input = inputRef.current) => {
       if (!input) return value
 
-      const nextValue = sanitizeInputOtpValue(
-        input.value, length, inputMode, pattern
-      )
+      const nextValue = sanitizeInputOtpValue(input.value, length, inputMode, pattern)
 
       if (input.value !== nextValue) {
         input.value = nextValue
@@ -2360,12 +2257,11 @@ export const useInputOTP = ({
         setUncontrolledValue(nextValue)
       }
 
-      setActiveIndex(
-        getInputOtpActiveIndex(length, nextValue, input.selectionStart)
-      )
+      setActiveIndex(getInputOtpActiveIndex(length, nextValue, input.selectionStart))
 
       return nextValue
-    }, [controlledValue, inputMode, length, pattern, value]
+    },
+    [controlledValue, inputMode, length, pattern, value]
   )
 
   const setSelection = useCallback<InputOTPController['setSelection']>(
@@ -2378,14 +2274,13 @@ export const useInputOTP = ({
       input?.focus({ preventScroll: true })
 
       input?.setSelectionRange(position, position)
-    }, [length, value]
+    },
+    [length, value]
   )
 
   const setValue = useCallback<InputOTPController['setValue']>(
     nextValue => {
-      const sanitizedValue = sanitizeInputOtpValue(
-        nextValue, length, inputMode, pattern
-      )
+      const sanitizedValue = sanitizeInputOtpValue(nextValue, length, inputMode, pattern)
 
       const input = inputRef.current
 
@@ -2399,14 +2294,13 @@ export const useInputOTP = ({
         input.setSelectionRange(sanitizedValue.length, sanitizedValue.length)
       }
 
-      setActiveIndex(
-        getInputOtpActiveIndex(length, sanitizedValue, sanitizedValue.length)
-      )
+      setActiveIndex(getInputOtpActiveIndex(length, sanitizedValue, sanitizedValue.length))
 
       onValueChange?.(sanitizedValue)
 
       return sanitizedValue
-    }, [controlledValue, inputMode, length, onValueChange, pattern]
+    },
+    [controlledValue, inputMode, length, onValueChange, pattern]
   )
 
   const committedInputEventRef = useRef<Event | null>(null)
@@ -2422,7 +2316,8 @@ export const useInputOTP = ({
       const nextValue = syncValue(input)
 
       onValueChange?.(nextValue)
-    }, [onValueChange, syncValue]
+    },
+    [onValueChange, syncValue]
   )
 
   const resetStateRef = useRef({
@@ -2468,9 +2363,7 @@ export const useInputOTP = ({
 
         const accepted = Boolean(
           currentForm &&
-          [...pendingResets].some(
-            resetEvent => !resetEvent.defaultPrevented && resetEvent.target === currentForm
-          )
+            [...pendingResets].some(resetEvent => !resetEvent.defaultPrevented && resetEvent.target === currentForm)
         )
 
         pendingResets.clear()
@@ -2479,11 +2372,10 @@ export const useInputOTP = ({
 
         const latest = resetStateRef.current
 
-        const nextValue = latest.controlledValue === undefined ?
-          sanitizeInputOtpValue(
-            latest.defaultValue ?? '', latest.length, latest.inputMode, latest.pattern
-          ) :
-          latest.value
+        const nextValue =
+          latest.controlledValue === undefined
+            ? sanitizeInputOtpValue(latest.defaultValue ?? '', latest.length, latest.inputMode, latest.pattern)
+            : latest.value
 
         if (latest.controlledValue === undefined) {
           setUncontrolledValue(nextValue)
@@ -2493,9 +2385,7 @@ export const useInputOTP = ({
           input.value = nextValue
         }
 
-        setActiveIndex(
-          getInputOtpActiveIndex(latest.length, nextValue, nextValue.length)
-        )
+        setActiveIndex(getInputOtpActiveIndex(latest.length, nextValue, nextValue.length))
       })
     }
 
@@ -2515,9 +2405,7 @@ export const useInputOTP = ({
       ...props,
       'aria-invalid': props['aria-invalid'] ?? (invalid ? true : undefined),
       autoComplete: props.autoComplete ?? 'one-time-code',
-      className: composeClassName(
-        'ui-input-otp ui-input-otp__native', props.className
-      ),
+      className: composeClassName('ui-input-otp ui-input-otp__native', props.className),
       'data-ui-enhanced': true,
       'data-ui-input-otp-native': true,
       disabled: props.disabled ?? disabled,
@@ -2546,10 +2434,7 @@ export const useInputOTP = ({
         if (event.key === 'ArrowLeft') {
           event.preventDefault()
 
-          setSelection(
-            (event.currentTarget.selectionStart ??
-              event.currentTarget.value.length) - 1
-          )
+          setSelection((event.currentTarget.selectionStart ?? event.currentTarget.value.length) - 1)
 
           return
         }
@@ -2557,10 +2442,7 @@ export const useInputOTP = ({
         if (event.key === 'ArrowRight') {
           event.preventDefault()
 
-          setSelection(
-            (event.currentTarget.selectionStart ??
-              event.currentTarget.value.length) + 1
-          )
+          setSelection((event.currentTarget.selectionStart ?? event.currentTarget.value.length) + 1)
 
           return
         }
@@ -2610,23 +2492,11 @@ export const useInputOTP = ({
       },
       type: 'text',
       value
-    }), [
-      commitInputValue,
-      disabled,
-      forwardedInputRef,
-      inputMode,
-      invalid,
-      length,
-      pattern,
-      setSelection,
-      syncValue,
-      value
-    ]
+    }),
+    [commitInputValue, disabled, forwardedInputRef, inputMode, invalid, length, pattern, setSelection, syncValue, value]
   )
 
-  const getSegmentChar = useCallback<InputOTPController['getSegmentChar']>(
-    index => value[index] ?? '\u00a0', [value]
-  )
+  const getSegmentChar = useCallback<InputOTPController['getSegmentChar']>(index => value[index] ?? '\u00a0', [value])
 
   const getSegmentProps = useCallback<InputOTPController['getSegmentProps']>(
     (index, props = {}) => ({
@@ -2642,7 +2512,8 @@ export const useInputOTP = ({
       }),
       tabIndex: props.tabIndex ?? -1,
       type: 'button'
-    }), [activeIndex, disabled, focused, setSelection]
+    }),
+    [activeIndex, disabled, focused, setSelection]
   )
 
   return {
@@ -2673,10 +2544,8 @@ export const useInputOTP = ({
   }
 }
 
-const getDateRangeRoot = (
-  control: HTMLInputElement,
-  fallback: HTMLElement | null
-): HTMLElement | null => control.closest<HTMLElement>('[data-ui-date-range-picker]') ?? fallback
+const getDateRangeRoot = (control: HTMLInputElement, fallback: HTMLElement | null): HTMLElement | null =>
+  control.closest<HTMLElement>('[data-ui-date-range-picker]') ?? fallback
 
 const getDateRangeInputs = (
   root: HTMLElement | null,
@@ -2685,18 +2554,12 @@ const getDateRangeInputs = (
 ): [HTMLInputElement | null, HTMLInputElement | null] => {
   if (start && end && start !== end) return [start, end]
 
-  const inputs = root ?
-    [...root.querySelectorAll<HTMLInputElement>('input[type="date"]')] :
-    []
+  const inputs = root ? [...root.querySelectorAll<HTMLInputElement>('input[type="date"]')] : []
 
   return [start ?? inputs[0] ?? null, end ?? inputs.at(-1) ?? null]
 }
 
-const syncDateInputConstraint = (
-  input: HTMLInputElement,
-  property: 'max' | 'min',
-  value: string
-): void => {
+const syncDateInputConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
   if (value) {
     input[property] = value
 
@@ -2726,25 +2589,22 @@ const syncDateRangeInputs = (
   }
 }
 
-export const useDateRangePicker = ({
-  onRangeChange
-}: DateRangePickerOptions = {}): DateRangePickerController => {
+export const useDateRangePicker = ({ onRangeChange }: DateRangePickerOptions = {}): DateRangePickerController => {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const startRef = useRef<HTMLInputElement | null>(null)
   const endRef = useRef<HTMLInputElement | null>(null)
 
   const syncRange = useCallback<DateRangePickerController['syncRange']>(
     (root = rootRef.current) => {
-      const [start, end] = getDateRangeInputs(
-        root, startRef.current, endRef.current
-      )
+      const [start, end] = getDateRangeInputs(root, startRef.current, endRef.current)
 
       const detail = syncDateRangeInputs(start, end)
 
       onRangeChange?.(detail)
 
       return detail
-    }, [onRangeChange]
+    },
+    [onRangeChange]
   )
 
   const getStartProps = useCallback<DateRangePickerController['getStartProps']>(
@@ -2757,7 +2617,8 @@ export const useDateRangePicker = ({
       }),
       ref: startRef,
       type: props.type ?? 'date'
-    }), [syncRange]
+    }),
+    [syncRange]
   )
 
   const getEndProps = useCallback<DateRangePickerController['getEndProps']>(
@@ -2770,7 +2631,8 @@ export const useDateRangePicker = ({
       }),
       ref: endRef,
       type: props.type ?? 'date'
-    }), [syncRange]
+    }),
+    [syncRange]
   )
 
   return {
@@ -2787,14 +2649,10 @@ export const useDateRangePicker = ({
   }
 }
 
-const getScheduleRoot = (
-  element: HTMLElement,
-  fallback: HTMLElement | null
-): HTMLElement | null => element.closest<HTMLElement>('[data-ui-schedule]') ?? fallback
+const getScheduleRoot = (element: HTMLElement, fallback: HTMLElement | null): HTMLElement | null =>
+  element.closest<HTMLElement>('[data-ui-schedule]') ?? fallback
 
-export const useSchedule = ({
-  onChange
-}: ScheduleOptions = {}): ScheduleController => {
+export const useSchedule = ({ onChange }: ScheduleOptions = {}): ScheduleController => {
   const rootRef = useRef<HTMLElement | null>(null)
 
   const emitChange = useCallback<ScheduleController['emitChange']>(
@@ -2809,7 +2667,8 @@ export const useSchedule = ({
       }
 
       onChange?.(detail)
-    }, [onChange]
+    },
+    [onChange]
   )
 
   const getEventProps = useCallback<ScheduleController['getEventProps']>(
@@ -2827,10 +2686,7 @@ export const useSchedule = ({
         }
       }),
       onDragStart: composeHandlers(props.onDragStart, event => {
-        const transferValue =
-          eventId ||
-          event.currentTarget.id ||
-          event.currentTarget.textContent.trim()
+        const transferValue = [eventId, event.currentTarget.id].find(Boolean) ?? event.currentTarget.textContent.trim()
 
         const root = getScheduleRoot(event.currentTarget, rootRef.current)
 
@@ -2840,7 +2696,8 @@ export const useSchedule = ({
           root.dataset.uiDragging = 'true'
         }
       })
-    }), []
+    }),
+    []
   )
 
   const getSlotProps = useCallback<ScheduleController['getSlotProps']>(
@@ -2862,15 +2719,9 @@ export const useSchedule = ({
 
         const draggedId = event.dataTransfer.getData('text/plain')
 
-        const dragged =
-          typeof document !== 'undefined' && draggedId ?
-            document.getElementById(draggedId) :
-            null
+        const dragged = typeof document !== 'undefined' && draggedId ? document.getElementById(draggedId) : null
 
-        if (
-          typeof HTMLElement !== 'undefined' &&
-          dragged instanceof HTMLElement
-        ) {
+        if (typeof HTMLElement !== 'undefined' && dragged instanceof HTMLElement) {
           event.currentTarget.append(dragged)
         }
 
@@ -2878,10 +2729,12 @@ export const useSchedule = ({
           {
             ...(draggedId ? { eventId: draggedId } : {}),
             ...(slot ? { slot } : {})
-          }, getScheduleRoot(event.currentTarget, rootRef.current)
+          },
+          getScheduleRoot(event.currentTarget, rootRef.current)
         )
       })
-    }), [emitChange]
+    }),
+    [emitChange]
   )
 
   return {
@@ -2896,17 +2749,18 @@ export const useSchedule = ({
   }
 }
 
-const getKanbanRoot = (
-  element: HTMLElement,
-  fallback: HTMLElement | null
-): HTMLElement | null => element.closest<HTMLElement>('[data-ui-kanban]') ?? fallback
+const getKanbanRoot = (element: HTMLElement, fallback: HTMLElement | null): HTMLElement | null =>
+  element.closest<HTMLElement>('[data-ui-kanban]') ?? fallback
 
-const getKanbanItem = (root: HTMLElement | null, itemId: string): HTMLElement | null => [...(root?.querySelectorAll<HTMLElement>('[data-ui-kanban-item]') ?? [])]
-  .find(item => item.dataset.uiKanbanItem === itemId) ?? null
+const getKanbanItem = (root: HTMLElement | null, itemId: string): HTMLElement | null =>
+  [...(root?.querySelectorAll<HTMLElement>('[data-ui-kanban-item]') ?? [])].find(
+    item => item.dataset.uiKanbanItem === itemId
+  ) ?? null
 
-const getKanbanColumnValues = (root: HTMLElement | null): string[] => [...(root?.querySelectorAll<HTMLElement>('[data-ui-kanban-column]') ?? [])]
-  .map(column => column.dataset.uiKanbanColumn ?? '')
-  .filter(Boolean)
+const getKanbanColumnValues = (root: HTMLElement | null): string[] =>
+  [...(root?.querySelectorAll<HTMLElement>('[data-ui-kanban-column]') ?? [])]
+    .map(column => column.dataset.uiKanbanColumn ?? '')
+    .filter(Boolean)
 
 interface KanbanPointerState {
   active: boolean
@@ -2921,29 +2775,20 @@ const isKanbanArrowKey = (key: string): key is 'ArrowLeft' | 'ArrowRight' => ['A
 const clearKanbanInteractionState = (root: HTMLElement | null, item: HTMLElement | null): void => {
   if (item?.dataset.state === 'dragging') delete item.dataset.state
 
-  for (const column of root?.querySelectorAll<HTMLElement>('[data-ui-kanban-column]') ?? [])
-    delete column.dataset.state
+  for (const column of root?.querySelectorAll<HTMLElement>('[data-ui-kanban-column]') ?? []) delete column.dataset.state
 }
 
-const setKanbanDropTarget = (
-  root: HTMLElement | null,
-  target: HTMLElement | null | undefined
-): void => {
+const setKanbanDropTarget = (root: HTMLElement | null, target: HTMLElement | null | undefined): void => {
   for (const column of root?.querySelectorAll<HTMLElement>('[data-ui-kanban-column]') ?? []) {
     if (column === target) column.dataset.state = 'drop-target'
     else delete column.dataset.state
   }
 }
 
-const getKanbanColumnAtPoint = (
-  root: HTMLElement | null,
-  clientX: number,
-  clientY: number
-): HTMLElement | null => {
+const getKanbanColumnAtPoint = (root: HTMLElement | null, clientX: number, clientY: number): HTMLElement | null => {
   if (!root) return null
 
-  const column = document.elementFromPoint(clientX, clientY)
-    ?.closest<HTMLElement>('[data-ui-kanban-column]') ?? null
+  const column = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('[data-ui-kanban-column]') ?? null
 
   return column?.closest<HTMLElement>('[data-ui-kanban]') === root ? column : null
 }
@@ -2964,8 +2809,7 @@ const requestKeyboardKanbanMove = (
 
   if (item.getAttribute('aria-busy') === 'true') return
 
-  const fromColumn = item.closest<HTMLElement>('[data-ui-kanban-column]')
-    ?.dataset.uiKanbanColumn
+  const fromColumn = item.closest<HTMLElement>('[data-ui-kanban-column]')?.dataset.uiKanbanColumn
 
   if (!fromColumn) return
 
@@ -2973,9 +2817,7 @@ const requestKeyboardKanbanMove = (
   const currentIndex = columns.indexOf(fromColumn)
   const visualDirection = event.key === 'ArrowRight' ? 1 : -1
 
-  const direction = getComputedStyle(root).direction === 'rtl' ?
-    -visualDirection :
-    visualDirection
+  const direction = getComputedStyle(root).direction === 'rtl' ? -visualDirection : visualDirection
 
   const toColumn = columns[currentIndex + direction]
 
@@ -2993,14 +2835,9 @@ const updateKanbanPointer = (
 ): void => {
   if (pointer?.pointerId !== event.pointerId) return
 
-  const distance = Math.hypot(
-    event.clientX - pointer.startX,
-    event.clientY - pointer.startY
-  )
+  const distance = Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY)
 
-  if (distance < 8) {
-    if (!pointer.active) return
-  }
+  if (distance < 8 && !pointer.active) return
 
   pointer.active = true
 
@@ -3026,50 +2863,111 @@ const finishKanbanPointer = (
 
   const item = getKanbanItem(root, pointer.itemId)
 
-  const fromColumn = item?.closest<HTMLElement>('[data-ui-kanban-column]')
-    ?.dataset.uiKanbanColumn
+  const fromColumn = item?.closest<HTMLElement>('[data-ui-kanban-column]')?.dataset.uiKanbanColumn
 
-  const toColumn = getKanbanColumnAtPoint(root, event.clientX, event.clientY)
-    ?.dataset.uiKanbanColumn
+  const toColumn = getKanbanColumnAtPoint(root, event.clientX, event.clientY)?.dataset.uiKanbanColumn
 
   clearKanbanInteractionState(root, item)
 
-  if (fromColumn && toColumn)
-    requestMove({ fromColumn, input: 'pointer', itemId: pointer.itemId, toColumn })
+  if (fromColumn && toColumn) requestMove({ fromColumn, input: 'pointer', itemId: pointer.itemId, toColumn })
 }
 
-export const useKanban = ({
-  onMoveRequest
-}: KanbanOptions = {}): KanbanController => {
+export const useKanban = ({ onMoveRequest, locale, labels }: KanbanOptions = {}): KanbanController => {
   const rootRef = useRef<HTMLElement | null>(null)
   const pointerRef = useRef<KanbanPointerState | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const announcementTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const announcementRevision = useRef(0)
+  const active = useRef(true)
+  const feedbackOptions = useRef({ locale, labels })
 
-  const requestMove = useCallback<KanbanController['requestMove']>(detail => {
-    const normalized = createLumenKanbanMoveDetail(detail)
+  useLayoutEffect(() => {
+    feedbackOptions.current = { locale, labels }
+  }, [locale, labels])
 
-    if (!normalized) return false
+  useEffect(() => {
+    active.current = true
 
-    const accepted = rootRef.current && typeof CustomEvent !== 'undefined' ?
-      rootRef.current.dispatchEvent(
-        new CustomEvent('ui:kanban-move-request', {
-          bubbles: true,
-          cancelable: true,
-          detail: normalized
-        })
-      ) :
-      true
+    return () => {
+      active.current = false
+      clearTimeout(announcementTimer.current)
+      pointerRef.current = null
+    }
+  }, [])
 
-    if (accepted) onMoveRequest?.(normalized)
+  const announce = useCallback(
+    (
+      detail: LumenKanbanMoveDetail & { columnLabel?: string; itemLabel?: string },
+      status: LumenKanbanMoveStatus
+    ): void => {
+      announcementRevision.current += 1
+      clearTimeout(announcementTimer.current)
+      const current = feedbackOptions.current
+      const text = getLumenKanbanAnnouncement(rootRef.current, detail, status, {
+        ...(current.locale === undefined ? {} : { locale: current.locale }),
+        ...(current.labels === undefined ? {} : { labels: current.labels })
+      })
 
-    return accepted
-  }, [onMoveRequest])
+      setAnnouncement('')
+      announcementTimer.current = setTimeout(() => {
+        announcementTimer.current = undefined
+
+        if (active.current) setAnnouncement(text)
+      }, 30)
+    },
+    []
+  )
+
+  const reportMoveResult = useCallback<KanbanController['reportMoveResult']>(
+    input => {
+      const detail = createLumenKanbanMoveResultDetail(input)
+
+      if (!detail || !active.current) return false
+
+      announce(detail, detail.status)
+
+      return true
+    },
+    [announce]
+  )
+
+  const requestMove = useCallback<KanbanController['requestMove']>(
+    detail => {
+      const normalized = createLumenKanbanMoveDetail(detail)
+
+      if (!normalized || !active.current) return false
+
+      const before = announcementRevision.current
+
+      const accepted =
+        rootRef.current && typeof CustomEvent !== 'undefined'
+          ? rootRef.current.dispatchEvent(
+              new CustomEvent('ui:kanban-move-request', {
+                bubbles: true,
+                cancelable: true,
+                detail: normalized
+              })
+            )
+          : true
+
+      if (accepted) {
+        onMoveRequest?.(normalized)
+
+        if (before === announcementRevision.current) announce(normalized, 'requested')
+      }
+
+      return accepted
+    },
+    [onMoveRequest, announce]
+  )
 
   const getItemProps = useCallback<KanbanController['getItemProps']>(
     (itemId, props = {}) => ({
       ...props,
       'data-ui-kanban-item': itemId,
       id: props.id ?? itemId
-    }), []
+    }),
+    []
   )
 
   const getHandleProps = useCallback<KanbanController['getHandleProps']>(
@@ -3143,7 +3041,8 @@ export const useKanban = ({
         finishKanbanPointer(event, pointer, root, requestMove)
       }),
       type: props.type ?? 'button'
-    }), [requestMove]
+    }),
+    [requestMove]
   )
 
   const getColumnProps = useCallback<KanbanController['getColumnProps']>(
@@ -3169,25 +3068,35 @@ export const useKanban = ({
         const root = getKanbanRoot(event.currentTarget, rootRef.current)
         const item = getKanbanItem(root, itemId)
 
-        const fromColumn = item?.closest<HTMLElement>('[data-ui-kanban-column]')
-          ?.dataset.uiKanbanColumn
+        const fromColumn = item?.closest<HTMLElement>('[data-ui-kanban-column]')?.dataset.uiKanbanColumn
 
         if (item?.dataset.state === 'dragging') delete item.dataset.state
 
-        if (fromColumn)
-          requestMove({ fromColumn, input: 'pointer', itemId, toColumn: column })
+        if (fromColumn) requestMove({ fromColumn, input: 'pointer', itemId, toColumn: column })
       })
-    }), [requestMove]
+    }),
+    [requestMove]
   )
 
   return {
+    announcement,
     getColumnProps,
     getHandleProps,
     getItemProps,
     requestMove,
+    reportMoveResult,
+    liveRegionProps: {
+      'aria-atomic': true,
+      'aria-live': 'polite',
+      'data-ui-kanban-live': true,
+      children: announcement,
+      className: 'ui-visually-hidden',
+      role: 'status'
+    },
     rootProps: {
       'aria-orientation': 'horizontal',
       'data-ui-kanban': true,
+      'data-ui-owner': 'react',
       ref: rootRef,
       tabIndex: 0
     },
@@ -3195,19 +3104,11 @@ export const useKanban = ({
   }
 }
 
-/* eslint-disable @eslint-react/set-state-in-effect */
-/* eslint-disable complexity */
 /* Resizable mirrors Astro's compact pane sizing runtime. */
-const parseResizableNumberList = (
-  value: number | number[] | undefined,
-  count: number,
-  fallback: number
-): number[] => {
+const parseResizableNumberList = (value: number | number[] | undefined, count: number, fallback: number): number[] => {
   const values = typeof value === 'number' ? [value] : (value ?? [])
 
-  return Array.from(
-    { length: count }, (_, index) => values[index] ?? values[0] ?? fallback
-  )
+  return Array.from({ length: count }, (_, index) => values[index] ?? values[0] ?? fallback)
 }
 
 const normalizeResizableSizes = (sizes: number[], count: number): number[] => {
@@ -3226,9 +3127,7 @@ const normalizeResizableSizes = (sizes: number[], count: number): number[] => {
   return usableSizes.map(size => (size / total) * 100)
 }
 
-const serializeResizableSize = (
-  value: number | number[] | undefined
-): string | undefined => {
+const serializeResizableSize = (value: number | number[] | undefined): string | undefined => {
   if (value === undefined) return undefined
 
   return Array.isArray(value) ? value.join(',') : String(value)
@@ -3257,51 +3156,56 @@ export const useResizable = ({
     startSize: number
   } | null>(null)
 
-  const minSizes = useMemo(
-    () => parseResizableNumberList(minSize, panelCount, 12), [minSize, panelCount]
-  )
+  const minSizes = useMemo(() => parseResizableNumberList(minSize, panelCount, 12), [minSize, panelCount])
 
-  const maxSizes = useMemo(
-    () => parseResizableNumberList(maxSize, panelCount, 88), [maxSize, panelCount]
-  )
+  const maxSizes = useMemo(() => parseResizableNumberList(maxSize, panelCount, 88), [maxSize, panelCount])
+
+  const defaultSizesKey = serializeResizableSize(defaultSizes)
 
   const initialSizes = useMemo(
-    () => normalizeResizableSizes(
-      parseResizableNumberList(
-        defaultSizes, panelCount, 100 / Math.max(1, panelCount)
-      ), panelCount
-    ), [defaultSizes, panelCount]
+    () =>
+      normalizeResizableSizes(
+        parseResizableNumberList(
+          defaultSizesKey ? defaultSizesKey.split(',').map(Number) : [],
+          panelCount,
+          100 / Math.max(1, panelCount)
+        ),
+        panelCount
+      ),
+    [defaultSizesKey, panelCount]
   )
 
-  const [sizes, setSizes] = useState(initialSizes)
+  // Sizes reset to new defaults during render, so a resize stays tied to the defaults it was made from.
+  const [sizeState, setSizeState] = useState({ initialSizes, sizes: initialSizes })
+  const sizes = sizeState.initialSizes === initialSizes ? sizeState.sizes : initialSizes
+  const sizesRef = useRef(initialSizes)
   const axis = direction === 'horizontal' ? 'clientX' : 'clientY'
   const sizeProperty = direction === 'horizontal' ? 'width' : 'height'
 
-  const separatorOrientation =
-    direction === 'horizontal' ? 'vertical' : 'horizontal'
+  const separatorOrientation = direction === 'horizontal' ? 'vertical' : 'horizontal'
 
-  const panelIndexes = useMemo(
-    () => Array.from({ length: panelCount }, (_, index) => index), [panelCount]
-  )
+  const panelIndexes = useMemo(() => Array.from({ length: panelCount }, (_, index) => index), [panelCount])
 
   const handleIndexes = useMemo(
-    () => Array.from({ length: Math.max(0, panelCount - 1) }, (_, index) => index), [panelCount]
+    () => Array.from({ length: Math.max(0, panelCount - 1) }, (_, index) => index),
+    [panelCount]
   )
 
   useEffect(() => {
-    setSizes(initialSizes)
+    sizesRef.current = initialSizes
   }, [initialSizes])
 
   const updateSizes = useCallback(
     (updater: (currentSizes: number[]) => number[]): void => {
-      setSizes(currentSizes => {
-        const nextSizes = updater(currentSizes)
+      const nextSizes = updater(sizesRef.current)
 
-        onSizesChange?.(nextSizes)
+      sizesRef.current = nextSizes
 
-        return nextSizes
-      })
-    }, [onSizesChange]
+      setSizeState({ initialSizes, sizes: nextSizes })
+
+      onSizesChange?.(nextSizes)
+    },
+    [initialSizes, onSizesChange]
   )
 
   const resizePair = useCallback<ResizableController['resizePair']>(
@@ -3311,13 +3215,9 @@ export const useResizable = ({
         const nextIndex = index + 1
         const total = (nextSizes[index] ?? 0) + (nextSizes[nextIndex] ?? 0)
 
-        const min = Math.max(
-          minSizes[index] ?? 0, total - (maxSizes[nextIndex] ?? 100)
-        )
+        const min = Math.max(minSizes[index] ?? 0, total - (maxSizes[nextIndex] ?? 100))
 
-        const max = Math.min(
-          maxSizes[index] ?? 100, total - (minSizes[nextIndex] ?? 0)
-        )
+        const max = Math.min(maxSizes[index] ?? 100, total - (minSizes[nextIndex] ?? 0))
 
         const paneSize = Math.min(max, Math.max(min, nextSize))
 
@@ -3327,12 +3227,32 @@ export const useResizable = ({
 
         return nextSizes
       })
-    }, [maxSizes, minSizes, updateSizes]
+    },
+    [maxSizes, minSizes, updateSizes]
   )
 
   const reset = useCallback<ResizableController['reset']>(() => {
     updateSizes(() => [...initialSizes])
   }, [initialSizes, updateSizes])
+
+  const finishDrag = useCallback((event: PointerEvent<HTMLButtonElement>): void => {
+    if (event.currentTarget.dataset.active !== 'true') return
+
+    delete event.currentTarget.dataset.active
+
+    if (rootRef.current) {
+      delete rootRef.current.dataset.resizing
+    }
+
+    dragRef.current = null
+
+    if (
+      typeof event.currentTarget.hasPointerCapture === 'function' &&
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }, [])
 
   const getPanelProps = useCallback<ResizableController['getPanelProps']>(
     (index, props = {}) => ({
@@ -3342,7 +3262,8 @@ export const useResizable = ({
         ...props.style,
         '--ui-resizable-size': `${sizes[index] ?? 0}%`
       } as CSSProperties
-    }), [sizes]
+    }),
+    [sizes]
   )
 
   const getHandleProps = useCallback<ResizableController['getHandleProps']>(
@@ -3365,9 +3286,7 @@ export const useResizable = ({
         const step = event.shiftKey ? 10 : 2
 
         const keyDeltas: Record<string, number> =
-          direction === 'horizontal' ?
-            { ArrowLeft: -step, ArrowRight: step } :
-            { ArrowDown: step, ArrowUp: -step }
+          direction === 'horizontal' ? { ArrowLeft: -step, ArrowRight: step } : { ArrowDown: step, ArrowUp: -step }
 
         if (event.key === 'Home') {
           event.preventDefault()
@@ -3393,15 +3312,15 @@ export const useResizable = ({
 
         resizePair(index, (sizes[index] ?? 0) + delta)
       }),
+      onLostPointerCapture: composeHandlers(props.onLostPointerCapture, finishDrag),
+      onPointerCancel: composeHandlers(props.onPointerCancel, finishDrag),
       onPointerDown: composeHandlers(props.onPointerDown, event => {
         if (event.button !== 0) return
 
         event.preventDefault()
 
         dragRef.current = {
-          containerSize: Math.max(
-            1, rootRef.current?.getBoundingClientRect()[sizeProperty] ?? 1
-          ),
+          containerSize: Math.max(1, rootRef.current?.getBoundingClientRect()[sizeProperty] ?? 1),
           index,
           startPosition: event[axis],
           startSize: sizes[index] ?? 0
@@ -3413,43 +3332,33 @@ export const useResizable = ({
 
         event.currentTarget.dataset.active = 'true'
 
-        event.currentTarget.setPointerCapture(event.pointerId)
+        if (typeof event.currentTarget.setPointerCapture === 'function') {
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }
       }),
       onPointerMove: composeHandlers(props.onPointerMove, event => {
         const drag = dragRef.current
 
-        if (
-          drag?.index !== index ||
-          event.currentTarget.dataset.active !== 'true'
-        )
-          return
+        if (drag?.index !== index || event.currentTarget.dataset.active !== 'true') return
 
-        const delta =
-          ((event[axis] - drag.startPosition) / drag.containerSize) * 100
+        const delta = ((event[axis] - drag.startPosition) / drag.containerSize) * 100
 
-        const multiplier = direction === 'horizontal' && getLumenDirectionalKey(event.currentTarget, 'ArrowRight') === 'ArrowLeft' ? -1 : 1
+        const multiplier =
+          direction === 'horizontal' && getLumenDirectionalKey(event.currentTarget, 'ArrowRight') === 'ArrowLeft'
+            ? -1
+            : 1
 
         resizePair(index, drag.startSize + delta * multiplier)
       }),
-      onPointerUp: composeHandlers(props.onPointerUp, event => {
-        if (event.currentTarget.dataset.active !== 'true') return
-
-        delete event.currentTarget.dataset.active
-
-        if (rootRef.current) {
-          delete rootRef.current.dataset.resizing
-        }
-
-        dragRef.current = null
-
-        event.currentTarget.releasePointerCapture(event.pointerId)
-      }),
+      onPointerUp: composeHandlers(props.onPointerUp, finishDrag),
       role: 'separator',
       tabIndex: props.tabIndex ?? 0,
       type: props.type ?? 'button'
-    }), [
+    }),
+    [
       axis,
       direction,
+      finishDrag,
       maxSizes,
       minSizes,
       reset,
@@ -3470,9 +3379,7 @@ export const useResizable = ({
     reset,
     resizePair,
     rootProps: {
-      className: composeClassName(
-        'ui-resizable', direction === 'vertical' && 'ui-resizable--vertical'
-      ),
+      className: composeClassName('ui-resizable', direction === 'vertical' && 'ui-resizable--vertical'),
       'data-orientation': direction,
       'data-ui-resizable': true,
       'data-ui-resizable-default-sizes': defaultSizes?.join(','),
@@ -3486,7 +3393,6 @@ export const useResizable = ({
     sizes
   }
 }
-/* eslint-enable @eslint-react/set-state-in-effect, complexity */
 
 export const useThemeBuilder = ({
   fontFamily,
@@ -3522,7 +3428,9 @@ export const useThemeBuilder = ({
   secondaryColor
 }: ThemeBuilderOptions = {}): ThemeBuilderController => {
   const [currentPreset, setPreset] = useControllableState<LumenThemePreset | undefined>({
-    defaultValue: defaultPreset, onChange: onPresetChange, value: preset
+    defaultValue: defaultPreset,
+    onChange: onPresetChange,
+    value: preset
   })
 
   const [currentHue, setHue] = useControllableState({
@@ -3568,20 +3476,22 @@ export const useThemeBuilder = ({
   })
 
   const result = useMemo(
-    () => createThemeBuilderTokens({
-      fontFamily: fontFamily ?? null,
-      elevation: elevation ?? null,
-      radiusScale: radiusScale ?? null,
-      spacingScale: spacingScale ?? null,
-      borderWidth: borderWidth ?? null,
-      preset: currentPreset ?? null,
-      accentHue: currentAccentHue,
-      hue: currentHue,
-      mode: currentMode,
-      primaryColor: currentPrimaryColor,
-      scheme: currentScheme,
-      secondaryColor: currentSecondaryColor
-    }), [
+    () =>
+      createThemeBuilderTokens({
+        fontFamily: fontFamily ?? null,
+        elevation: elevation ?? null,
+        radiusScale: radiusScale ?? null,
+        spacingScale: spacingScale ?? null,
+        borderWidth: borderWidth ?? null,
+        preset: currentPreset ?? null,
+        accentHue: currentAccentHue,
+        hue: currentHue,
+        mode: currentMode,
+        primaryColor: currentPrimaryColor,
+        scheme: currentScheme,
+        secondaryColor: currentSecondaryColor
+      }),
+    [
       fontFamily,
       elevation,
       radiusScale,
@@ -3598,18 +3508,14 @@ export const useThemeBuilder = ({
   )
 
   const exportValue = useMemo(
-    () => exportThemeBuilderValue(
-      result.tokens, result.scheme, currentExportFormat
-    ), [currentExportFormat, result.scheme, result.tokens]
+    () => exportThemeBuilderValue(result.tokens, result.scheme, currentExportFormat),
+    [currentExportFormat, result.scheme, result.tokens]
   )
 
   const previewStyle = useMemo(
-    () => Object.fromEntries(
-      Object.entries(result.tokens).map(([token, value]) => [
-        `--${token}`,
-        value
-      ])
-    ) as CSSProperties, [result.tokens]
+    () =>
+      Object.fromEntries(Object.entries(result.tokens).map(([token, value]) => [`--${token}`, value])) as CSSProperties,
+    [result.tokens]
   )
 
   useEffect(() => {
@@ -3622,7 +3528,8 @@ export const useThemeBuilder = ({
       format: currentExportFormat,
       tokens: result.tokens,
       value: exportValue
-    }), [currentExportFormat, exportValue, result.tokens]
+    }),
+    [currentExportFormat, exportValue, result.tokens]
   )
 
   const copyExport = useCallback(async (): Promise<string> => {
@@ -3644,7 +3551,8 @@ export const useThemeBuilder = ({
         setPreset(nextPreset)
       }),
       type: props.type ?? 'button'
-    }), [currentPreset, setPreset]
+    }),
+    [currentPreset, setPreset]
   )
 
   const getModeProps = useCallback<ThemeBuilderController['getModeProps']>(
@@ -3656,7 +3564,8 @@ export const useThemeBuilder = ({
         setMode(nextMode)
       }),
       type: props.type ?? 'button'
-    }), [currentMode, setMode]
+    }),
+    [currentMode, setMode]
   )
 
   const getSchemeProps = useCallback<ThemeBuilderController['getSchemeProps']>(
@@ -3668,12 +3577,11 @@ export const useThemeBuilder = ({
         setScheme(nextScheme)
       }),
       type: props.type ?? 'button'
-    }), [currentScheme, setScheme]
+    }),
+    [currentScheme, setScheme]
   )
 
-  const getExportFormatProps = useCallback<
-    ThemeBuilderController['getExportFormatProps']
-  >(
+  const getExportFormatProps = useCallback<ThemeBuilderController['getExportFormatProps']>(
     (format, props = {}) => ({
       ...props,
       'aria-pressed': currentExportFormat === format,
@@ -3682,7 +3590,8 @@ export const useThemeBuilder = ({
         setExportFormat(coerceThemeBuilderExportFormat(format))
       }),
       type: props.type ?? 'button'
-    }), [currentExportFormat, setExportFormat]
+    }),
+    [currentExportFormat, setExportFormat]
   )
 
   return {
@@ -3786,13 +3695,15 @@ export const useTooltip = ({
       timerRef.current = setTimeout(() => {
         setIsOpen(true)
       }, nextDelay)
-    }, [setIsOpen]
+    },
+    [setIsOpen]
   )
 
   useEffect(
     () => () => {
       clearTimeout(timerRef.current)
-    }, []
+    },
+    []
   )
 
   return {
@@ -3830,97 +3741,111 @@ export const useTooltip = ({
   }
 }
 
-export const useThemeToggle = (defaultTheme = 'light') => {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return (
-        localStorage.getItem('theme') ??
-        (document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-      )
-    }
+const subscribeToRootTheme = (onChange: () => void): (() => void) =>
+  observeLumenRootTheme(document.documentElement, onChange)
 
-    return defaultTheme
-  })
+/**
+ * Reads the theme from the document root and switches it between `lightTheme` and `darkTheme`,
+ * following the contract the Astro runtime and `lumen-theme-toggle` share: the choice is saved under
+ * `storageKey` (`lumen-theme` by default) and announced with a bubbling `ui:theme-change`. The root
+ * stays the source of truth, so a toggle from any adapter, or a theme script, updates this hook too.
+ *
+ * On mount it only restores a saved choice; it never writes a default, so a theme the page set is
+ * left as it is.
+ */
+export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleController => {
+  const { darkTheme, lightTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const defaultTheme = options.defaultTheme || lightTheme
+  const getSnapshot = useCallback(
+    () => readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme,
+    [darkTheme, defaultTheme]
+  )
+  const getServerSnapshot = useCallback(() => defaultTheme, [defaultTheme])
+  const theme = useSyncExternalStore(subscribeToRootTheme, getSnapshot, getServerSnapshot)
 
   useEffect(() => {
-    const doc = document.documentElement
+    restoreLumenStoredTheme(document.documentElement, { darkTheme, storageKey })
+  }, [darkTheme, storageKey])
 
-    doc.setAttribute('data-theme', theme)
+  const commitTheme = useCallback(
+    (nextTheme: string, source?: EventTarget) => {
+      commitLumenTheme(document.documentElement, nextTheme, { darkTheme, source, storageKey })
+    },
+    [darkTheme, storageKey]
+  )
 
-    if (theme === 'dark') {
-      doc.classList.add('dark')
-    } else {
-      doc.classList.remove('dark')
-    }
+  const setTheme: Dispatch<SetStateAction<string>> = useCallback(
+    next => {
+      const currentTheme = readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme
 
-    localStorage.setItem('theme', theme)
+      commitTheme(typeof next === 'function' ? next(currentTheme) : next)
+    },
+    [commitTheme, darkTheme, defaultTheme]
+  )
 
-    window.dispatchEvent(new CustomEvent('theme-change', { detail: theme }))
-  }, [theme])
-
-  const toggleTheme = (event?: React.MouseEvent<HTMLButtonElement>) => {
-    const isDark = theme === 'dark'
-    const newTheme = isDark ? 'light' : 'dark'
-
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-
-    const isTouchDevice = window.matchMedia(
-      '(hover: none) and (pointer: coarse)'
-    ).matches
-
-    if (prefersReducedMotion || isTouchDevice || !event) {
-      setTheme(newTheme)
-
-      return
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = Math.round(rect.left + rect.width / 2)
-    const y = Math.round(rect.top + rect.height / 2)
-
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)
-    )
-
-    const oldBg = isDark ? 'hsl(277 20% 10%)' : 'hsl(268 20% 98%)'
-    const overlay = document.createElement('div')
-
-    overlay.setAttribute('aria-hidden', 'true')
-
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '99999',
-      pointerEvents: 'none',
-      backgroundColor: oldBg,
-      clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
-      willChange: 'clip-path'
-    })
-
-    document.body.appendChild(overlay)
-
-    // Switch theme behind the overlay
-    setTheme(newTheme)
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        overlay.style.transition =
-          'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
-
-        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
-
-        const done = () => {
-          overlay.remove()
-        }
-
-        overlay.addEventListener('transitionend', done, { once: true })
-
-        setTimeout(done, 750)
+  const toggleTheme = useCallback(
+    (event?: MouseEvent<HTMLButtonElement>) => {
+      const newTheme = resolveLumenNextTheme(readLumenRootTheme(document.documentElement, darkTheme), {
+        darkTheme,
+        lightTheme
       })
-    })
-  }
 
-  return { theme, toggleTheme, setTheme }
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+
+      if (prefersReducedMotion || isTouchDevice || !event) {
+        commitTheme(newTheme, event?.currentTarget)
+
+        return
+      }
+
+      const control = event.currentTarget
+      const rect = control.getBoundingClientRect()
+      const x = Math.round(rect.left + rect.width / 2)
+      const y = Math.round(rect.top + rect.height / 2)
+
+      const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+      // The overlay keeps the current page color while the new theme is revealed beneath it.
+      const backgroundColor = getComputedStyle(document.body).backgroundColor
+      const overlay = document.createElement('div')
+
+      overlay.setAttribute('aria-hidden', 'true')
+
+      Object.assign(overlay.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '99999',
+        pointerEvents: 'none',
+        backgroundColor,
+        clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
+        willChange: 'clip-path'
+      })
+
+      document.body.appendChild(overlay)
+
+      // Switch theme behind the overlay
+      commitTheme(newTheme, control)
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.style.transition = 'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
+
+          overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
+
+          const done = () => {
+            overlay.remove()
+          }
+
+          overlay.addEventListener('transitionend', done, { once: true })
+
+          setTimeout(done, 750)
+        })
+      })
+    },
+    [commitTheme, darkTheme, lightTheme]
+  )
+
+  return { isDark: isLumenDarkTheme(theme, darkTheme), setTheme, theme, toggleTheme }
 }

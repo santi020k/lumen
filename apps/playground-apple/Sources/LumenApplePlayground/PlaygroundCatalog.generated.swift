@@ -9,10 +9,23 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
     case forms
     case feedback
     case data
+    case ai
     case navigation
 
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .foundations: return "Foundations"
+        case .actions: return "Actions"
+        case .forms: return "Forms"
+        case .feedback: return "Feedback"
+        case .data: return "Data"
+        case .ai: return "AI"
+        case .navigation: return "Navigation"
+        }
+    }
 
     func contains(_ component: String) -> Bool {
         self == .all || PlaygroundCatalog.category(for: component) == self
@@ -20,7 +33,7 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 }
 
 enum PlaygroundCatalog {
-    static let lumenVersion = "5.4.0"
+    static let lumenVersion = "6.0.0"
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
         (
@@ -47,6 +60,14 @@ enum PlaygroundCatalog {
                 "Share button",
                 "Tooltip",
                 "Command",
+                "Toggle button",
+                "Toggle group",
+                "Popover",
+                "Selection bar",
+                "Speed dial",
+                "Toolbar",
+                "Theme toggle",
+                "Language toggle",
                 "Link"
             ]
         ),
@@ -81,6 +102,15 @@ enum PlaygroundCatalog {
                 "Tree select",
                 "Transfer",
                 "Mentions",
+                "Checkbox group",
+                "Checkbox card",
+                "Radio card",
+                "Input group",
+                "Character count",
+                "Error summary",
+                "Filter bar",
+                "Secret value",
+                "List box",
                 "Shortcut recorder",
                 "Symbol picker"
             ]
@@ -99,7 +129,11 @@ enum PlaygroundCatalog {
                 "Error state",
                 "Banner",
                 "Stepper",
-                "Timeline"
+                "Timeline",
+                "Timer",
+                "Status dot",
+                "Floating badge",
+                "Toast viewport"
             ]
         ),
         (
@@ -143,7 +177,30 @@ enum PlaygroundCatalog {
                 "Kanban column",
                 "Schedule",
                 "Carousel",
-                "Tree grid"
+                "Tree grid",
+                "Accordion",
+                "Descriptions",
+                "Tag group",
+                "Attachment",
+                "Attachment list",
+                "Stat group",
+                "Steps",
+                "Animated number",
+                "Change summary"
+            ]
+        ),
+        (
+            .ai,
+            [
+                "Message",
+                "Stream message",
+                "Prompt composer",
+                "Reasoning",
+                "Message actions",
+                "Prompt suggestions",
+                "Tool activity",
+                "Approval card",
+                "Source citation"
             ]
         ),
         (

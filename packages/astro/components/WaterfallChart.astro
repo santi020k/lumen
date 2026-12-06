@@ -4,7 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/waterfall-chart.css'
 
-import { createLumenWaterfallGeometry, type LumenChartLabels, type LumenWaterfallDatum, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenWaterfallGeometry,
+  type LumenChartLabels,
+  type LumenWaterfallDatum,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import IntervalChart from '../internal/IntervalChart.astro'
 
@@ -23,8 +28,20 @@ interface Props extends HTMLAttributes<'figure'> {
   valueLabel?: string
 }
 
-const { data, class: classProp, className, formatValue = String, labels, valueLabel = resolveLumenChartLabels(labels).value, ...rest } = Astro.props
-const model = createLumenWaterfallGeometry(data, { formatValue })
+const {
+  data,
+  class: classProp,
+  className,
+  formatValue = String,
+  labels,
+  valueLabel = resolveLumenChartLabels(labels).value,
+  ...rest
+} = Astro.props
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
+const model = createLumenWaterfallGeometry(data, {
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(locale ? { locale } : {})
+})
 ---
 
 <IntervalChart {...rest} class:list={['ui-waterfall-chart', classProp, className]} {model} {labels} {formatValue} formatBoundary={formatValue} {valueLabel} />

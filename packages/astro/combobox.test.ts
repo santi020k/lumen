@@ -12,7 +12,8 @@ afterEach(() => {
 const fixture = () => {
   const form = document.createElement('form')
 
-  form.innerHTML = '<fieldset><div data-ui-combobox><input role="combobox"><div role="listbox"><span role="option">Alpha</span><span role="option">Beta</span></div></div></fieldset>'
+  form.innerHTML =
+    '<fieldset><div data-ui-combobox><input role="combobox"><div role="listbox"><span role="option">Alpha</span><span role="option">Beta</span></div></div></fieldset>'
 
   document.body.append(form)
 
@@ -58,9 +59,13 @@ test('adopted combobox initialization moves reset and disabled observers to its 
 
   expect(list.hidden).toBe(false)
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   form.reset()
 

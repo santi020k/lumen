@@ -1,0 +1,110 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/reorderable-list.css'
+
+import {
+  formatLumenMessageTemplate,
+  type LumenReorderableListLabels,
+  lumenReorderableListLabelAttributes,
+  renderLumenIconSvg,
+  resolveLumenAstroProps,
+  resolveLumenReorderableListLabels
+} from '@santi020k/lumen-core'
+
+interface ReorderableListItem {
+  description?: string
+  disabled?: boolean
+  id: string
+  label: string
+}
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */
+  items?: readonly ReorderableListItem[]
+  /** Accessible name of the list. */
+  label: string
+  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */
+  labels?: Partial<LumenReorderableListLabels>
+  /** Shows Move up and Move down buttons beside each item. */
+  moveButtons?: boolean
+}
+
+const { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)
+const copy = resolveLumenReorderableListLabels(labels)
+const instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`
+
+const labelAttributes = Object.fromEntries(
+  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {
+    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)
+
+    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []
+  })
+)
+---
+
+<div
+  data-slot="reorderable-list"
+  data-ui-reorderable-list
+  data-move-buttons={moveButtons ? '' : undefined}
+  class:list={classList}
+  {...labelAttributes}
+  {...passthrough}
+>
+  <ol class="ui-reorderable-list__items" data-slot="reorderable-list-items" aria-label={label}>
+    {items.map((item, index) => (
+      <li
+        class="ui-reorderable-list__item"
+        data-slot="reorderable-list-item"
+        data-value={item.id}
+        data-label={item.label}
+        data-disabled={item.disabled ? '' : undefined}
+      >
+        <button
+          type="button"
+          class="ui-reorderable-list__handle"
+          data-slot="reorderable-list-handle"
+          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}
+          aria-describedby={instructionsId}
+          aria-pressed="false"
+          disabled={item.disabled ? true : undefined}
+          hidden
+        >
+          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />
+        </button>
+        <div class="ui-reorderable-list__content" data-slot="reorderable-list-content">
+          {item.label}
+          {item.description && <span class="ui-reorderable-list__description" data-slot="reorderable-list-description">{item.description}</span>}
+        </div>
+        <div class="ui-reorderable-list__moves" data-slot="reorderable-list-moves" hidden>
+          <button
+            type="button"
+            class="ui-reorderable-list__move"
+            data-slot="reorderable-list-move-up"
+            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}
+            aria-disabled={String(Boolean(item.disabled) || index === 0)}
+          >
+            <Fragment set:html={renderLumenIconSvg('chevron-up')} />
+          </button>
+          <button
+            type="button"
+            class="ui-reorderable-list__move"
+            data-slot="reorderable-list-move-down"
+            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}
+            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}
+          >
+            <Fragment set:html={renderLumenIconSvg('chevron-down')} />
+          </button>
+        </div>
+      </li>
+    ))}
+    <slot />
+  </ol>
+  <p class="ui-reorderable-list__instructions" id={instructionsId} data-slot="reorderable-list-instructions">{copy.instructions}</p>
+  <span class="ui-reorderable-list__status" data-slot="reorderable-list-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>

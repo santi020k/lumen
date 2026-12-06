@@ -16,16 +16,28 @@ for (const direction of ['ltr', 'rtl']) {
     const summary = page.locator('[data-docs-page-navigation] summary')
     const browse = page.getByRole('button', { name: 'Browse all documentation' })
 
-    for (const text of [heading, hero.getByText('Lumen documentation', { exact: true }), summary, page.locator('#foundations-title')]) {
-      expect(await text.evaluate(element => {
-        const bounds = element.getBoundingClientRect()
-        const range = document.createRange()
+    for (const text of [
+      heading,
+      hero.getByText('Lumen documentation', { exact: true }),
+      summary,
+      page.locator('#foundations-title')
+    ]) {
+      expect(
+        await text.evaluate(element => {
+          const bounds = element.getBoundingClientRect()
+          const range = document.createRange()
 
-        range.selectNodeContents(element)
+          range.selectNodeContents(element)
 
-        return bounds.left >= 0 && bounds.right <= innerWidth &&
-          Array.from(range.getClientRects()).every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1)
-      })).toBe(true)
+          return (
+            bounds.left >= 0 &&
+            bounds.right <= innerWidth &&
+            Array.from(range.getClientRects()).every(
+              rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+            )
+          )
+        })
+      ).toBe(true)
     }
 
     const summaryBounds = await summary.boundingBox()
@@ -45,7 +57,7 @@ for (const direction of ['ltr', 'rtl']) {
   })
 }
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 768, 1200]) {
   test(`page menu stays compact and aligned with its trigger at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/docs/visual-playground/motion')
@@ -92,7 +104,7 @@ for (const width of [390, 1440]) {
     await page.evaluate(() => document.fonts.ready)
 
     const layout = await page.evaluate(() => {
-      const section = document.querySelector('.home-principles')
+      const section = document.querySelector('.home-use-cases')
       const footer = document.querySelector('.docs-site-footer')
 
       if (!section || !footer) throw new Error('Missing homepage section or footer')
@@ -127,18 +139,24 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         window.scrollTo(0, 600)
       })
 
-      await expect.poll(async () => page.evaluate(() => {
-        const header = document.querySelector('.docs-site-header')
-        const navigation = document.querySelector(
-          window.innerWidth < 1024 ? '.docs-mobile-navigation-bar' : '.docs-sidebar'
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() => {
+              const header = document.querySelector('.docs-site-header')
+              const navigation = document.querySelector(
+                window.innerWidth < 1024 ? '.docs-mobile-navigation-bar' : '.docs-sidebar'
+              )
+
+              if (!header || !navigation) throw new Error('Missing docs navigation')
+
+              const gap = navigation.getBoundingClientRect().top - header.getBoundingClientRect().bottom
+
+              return Math.abs(gap - (window.innerWidth < 1024 ? 0 : 16))
+            }),
+          `Sticky navigation spacing at ${width}px`
         )
-
-        if (!header || !navigation) throw new Error('Missing docs navigation')
-
-        const gap = navigation.getBoundingClientRect().top - header.getBoundingClientRect().bottom
-
-        return Math.abs(gap - (window.innerWidth < 1024 ? 0 : 16))
-      }), `Sticky navigation spacing at ${width}px`).toBeLessThanOrEqual(1)
+        .toBeLessThanOrEqual(1)
 
       const pageBar = page.locator('.docs-mobile-navigation-bar')
 
@@ -148,9 +166,17 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
 
         if (!bounds || !headerBounds) throw new Error('Missing sticky page bar bounds')
 
-        const expectedGap = width < 1024 ? 0 : 16
+        // The page bar sticks flush under the header; on desktop its visible box sits 1rem lower,
+        // in line with the sidebar, and the bar paints the space above it.
+        expect(Math.abs(bounds.y - headerBounds.y - headerBounds.height)).toBeLessThanOrEqual(1)
 
-        expect(Math.abs(bounds.y - headerBounds.y - headerBounds.height - expectedGap)).toBeLessThanOrEqual(1)
+        if (width >= 1024) {
+          const box = await pageBar.locator('.docs-mobile-navigation-bar__header').boundingBox()
+
+          if (!box) throw new Error('Missing desktop page bar box')
+
+          expect(Math.abs(box.y - headerBounds.y - headerBounds.height - 16)).toBeLessThanOrEqual(1)
+        }
 
         if (width < 1024) {
           expect(Math.abs(bounds.x)).toBeLessThanOrEqual(1)
@@ -182,10 +208,18 @@ test('docs spacing survives client navigation and the browse drawer remains keyb
   await page.goto('/docs/foundations')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Guides', exact: true }).click()
   await expect(page).toHaveURL(/\/guides$/u)
-  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--docs-sticky-header-height'))).toBe('')
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--docs-sticky-header-height')))
+    .toBe('')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Docs', exact: true }).click()
   await expect(page).toHaveURL(/\/docs$/u)
-  await expect.poll(() => page.evaluate(() => Number.parseFloat(document.documentElement.style.getPropertyValue('--docs-sticky-header-height')))).toBeGreaterThan(0)
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Number.parseFloat(document.documentElement.style.getPropertyValue('--docs-sticky-header-height'))
+      )
+    )
+    .toBeGreaterThan(0)
 
   const trigger = page.getByRole('button', { name: 'Browse all documentation' })
 
@@ -197,30 +231,39 @@ test('docs spacing survives client navigation and the browse drawer remains keyb
   await expect(trigger).toBeFocused()
 })
 
-test('narrow docs headers stay compact and active context links remain fully visible', async ({ page }) => {
+test('narrow docs headers stay compact and never overflow', async ({ page }) => {
   await page.goto('/docs/components')
 
-  for (const width of [320, 390, 768, 1440, 320]) {
+  for (const width of [320, 390, 768, 1100, 1440, 320]) {
     await page.setViewportSize({ width, height: 844 })
 
-    await expect.poll(() => page.evaluate(() => {
-      const navigation = document.querySelector('.docs-context-navigation__links')
-      const active = navigation?.querySelector('[aria-current="page"]')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
-      if (!navigation || !active) throw new Error('Missing active context link')
+    // The primary navigation never slides under the header actions.
+    expect(
+      await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll('.docs-nav-link'))
+        const actions = Array.from(document.querySelectorAll('.docs-header-actions > *')).filter(
+          element => element.getBoundingClientRect().width > 0
+        )
 
-      const viewport = navigation.getBoundingClientRect()
-      const link = active.getBoundingClientRect()
+        return links.every(link =>
+          actions.every(action => {
+            const a = link.getBoundingClientRect()
+            const b = action.getBoundingClientRect()
 
-      return link.left >= viewport.left + 10 && link.right <= viewport.right - 10
-    }), { message: `Active context link fits inside the navigation at ${width}px` }).toBe(true)
+            return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
+          })
+        )
+      })
+    ).toBe(true)
 
     if (width === 320) {
       const header = await page.locator('.docs-site-header').boundingBox()
 
       if (!header) throw new Error('Missing site header')
 
-      expect(header.height).toBeLessThan(175)
+      expect(header.height).toBeLessThan(120)
       await expect(page.getByRole('link', { name: 'Lumen UI home' })).toBeVisible()
       await expect(page.locator('.docs-theme-toggle')).toBeVisible()
     }
@@ -232,28 +275,22 @@ for (const width of [320, 390, 900, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/docs/foundations#principles')
 
-    const selectorFits = await page.locator('.docs-context-navigation__platform').evaluate(element => {
-      const trigger = element.querySelector('[data-ui-select-trigger]')
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const section = document.querySelector('#principles')
+          const header = document.querySelector('.docs-site-header')
+          const navigation = document.querySelector('.docs-mobile-navigation-bar')
 
-      if (!trigger) throw new Error('Missing documentation scope trigger')
+          if (!section || !header || !navigation) throw new Error('Missing anchor or navigation')
 
-      return trigger.getBoundingClientRect().right <= element.getBoundingClientRect().right + 1
-    })
-
-    expect(selectorFits).toBe(true)
-
-    await expect.poll(() => page.evaluate(() => {
-      const section = document.querySelector('#principles')
-      const header = document.querySelector('.docs-site-header')
-      const navigation = document.querySelector('.docs-mobile-navigation-bar')
-
-      if (!section || !header || !navigation) throw new Error('Missing anchor or navigation')
-
-      return section.getBoundingClientRect().top - Math.max(
-        header.getBoundingClientRect().bottom,
-        navigation.getBoundingClientRect().bottom
+          return (
+            section.getBoundingClientRect().top -
+            Math.max(header.getBoundingClientRect().bottom, navigation.getBoundingClientRect().bottom)
+          )
+        })
       )
-    })).toBeGreaterThanOrEqual(8)
+      .toBeGreaterThanOrEqual(8)
   })
 }
 

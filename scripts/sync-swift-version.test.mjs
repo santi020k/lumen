@@ -25,24 +25,26 @@ after`
 
 test('rejects documentation sections without a version', () => {
   assert.throws(
-    () => synchronizeSwiftVersionSection({
-      end: 'End',
-      source: 'Start without a package version. End',
-      start: 'Start',
-      version: '2.0.0'
-    }),
+    () =>
+      synchronizeSwiftVersionSection({
+        end: 'End',
+        source: 'Start without a package version. End',
+        start: 'Start',
+        version: '2.0.0'
+      }),
     /has no version/u
   )
 })
 
 test('rejects missing documentation boundaries', () => {
   assert.throws(
-    () => synchronizeSwiftVersionSection({
-      end: 'End',
-      source: 'Unrelated 1.0.0 documentation.',
-      start: 'Start',
-      version: '2.0.0'
-    }),
+    () =>
+      synchronizeSwiftVersionSection({
+        end: 'End',
+        source: 'Unrelated 1.0.0 documentation.',
+        start: 'Start',
+        version: '2.0.0'
+      }),
     /missing its start marker/u
   )
 })

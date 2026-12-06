@@ -1,5 +1,22 @@
 # @santi020k/lumen-icons-brand
 
+## 6.0.0
+
+### Major Changes
+
+- Share the Lumen major version. This package moves from 4.x to 6.0.0 with the rest of Lumen 6, and every published Lumen package now keeps the `@santi020k/lumen` major version.
+
+- Remove legacy icon name aliases. The native icon catalog drops its 48 legacy interface names and
+  `brand:x`, so React Native no longer exports their `Lumen*IconGraphic` components (for example
+  `LumenArchiveRestoreIconGraphic` and `LumenTrash2IconGraphic`) and `lumenIconNames` lists only
+  canonical names. `@santi020k/lumen-icons-brand` no longer registers `brand:x`; use `brand:x-twitter`.
+  See `docs/migrating-v5-to-v6.md` for the full rename table.
+
+### Patch Changes
+
+- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
+  - @santi020k/lumen-core@6.0.0
+
 ## 4.0.1
 
 ### Patch Changes

@@ -1,31 +1,30 @@
 ---
-import { Badge, Button, Icon } from '@santi020k/lumen-astro'
+import { Button, ButtonLink, Icon, PageHeader } from '@santi020k/lumen-astro'
 
 interface Props {
   actionIcon?: string
+  actionHref?: string
   actionLabel: string
   description: string
   eyebrow: string
   title: string
 }
 
-const {
-  actionIcon = 'plus',
-  actionLabel,
-  description,
-  eyebrow,
-  title
-} = Astro.props
+const { actionIcon = 'plus', actionHref, actionLabel, description, eyebrow, title } = Astro.props
 ---
 
-<header class="template-header">
-  <div>
-    <Badge variant="outline">{eyebrow}</Badge>
-    <h1>{title}</h1>
-    <p>{description}</p>
-  </div>
-  <Button>
-    <Icon name={actionIcon} size="sm" />
-    {actionLabel}
-  </Button>
-</header>
+<PageHeader class="template-header" {description} {eyebrow} {title}>
+  {actionHref ?
+(
+    <ButtonLink href={actionHref} slot="actions">
+      {actionLabel}
+      <Icon name={actionIcon} size="sm" />
+    </ButtonLink>
+  ) :
+(
+    <Button slot="actions">
+      <Icon name={actionIcon} size="sm" />
+      {actionLabel}
+    </Button>
+  )}
+</PageHeader>

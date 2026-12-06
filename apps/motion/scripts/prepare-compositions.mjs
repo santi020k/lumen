@@ -28,6 +28,8 @@ for (const format of ['portrait', 'square', 'landscape', 'outro/portrait', 'outr
       const matching = rule.selectors.filter(selector => {
         const matchingSelector = compositionMatchingSelector(selector)
 
+        if (matchingSelector === null) return false
+
         try {
           return document.querySelector(matchingSelector) !== null
         } catch (error) {
@@ -57,6 +59,8 @@ for (const format of ['portrait', 'square', 'landscape', 'outro/portrait', 'outr
   dom.window.close()
 
   for (const assets of ['assets', '_astro']) {
-    await cp(new URL(`../dist/${assets}`, import.meta.url), new URL(`../dist/${format}/${assets}`, import.meta.url), { recursive: true })
+    await cp(new URL(`../dist/${assets}`, import.meta.url), new URL(`../dist/${format}/${assets}`, import.meta.url), {
+      recursive: true
+    })
   }
 }

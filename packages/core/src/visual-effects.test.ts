@@ -9,7 +9,9 @@ afterEach(() => {
 })
 
 test('untrusted intensities remain bounded and finite', () => {
-  expect([Number.NaN, Infinity, '0.5', null].map(normalizeLumenEffectIntensity)).toEqual([0.5, 0.5, 0.5, 0.5])
+  expect([Number.NaN, Number.POSITIVE_INFINITY, '0.5', null].map(normalizeLumenEffectIntensity)).toEqual([
+    0.5, 0.5, 0.5, 0.5
+  ])
   expect([-10, 0.25, 10].map(normalizeLumenEffectIntensity)).toEqual([0, 0.25, 1])
 })
 

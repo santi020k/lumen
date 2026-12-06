@@ -8,9 +8,7 @@ import { chromium, expect } from '@playwright/test'
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 
 if (process.env.LUMEN_REQUIRE_PACKED === '1') {
-  const resolvedAdapter = await realpath(
-    fileURLToPath(import.meta.resolve('@santi020k/lumen-react-native'))
-  )
+  const resolvedAdapter = await realpath(fileURLToPath(import.meta.resolve('@santi020k/lumen-react-native')))
 
   assert.doesNotMatch(
     resolvedAdapter,
@@ -25,6 +23,173 @@ const page = await browser.newPage({ viewport: { height: 844, width: 390 } })
 try {
   const url = new URL(baseURL)
 
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('A focused preview')
+
+  const review = page.getByRole('checkbox', { name: 'Review the details' })
+
+  await review.focus()
+
+  await page.keyboard.press('Space')
+
+  await expect(review).toHaveAttribute('aria-checked', 'true')
+
+  await expect(page.getByRole('progressbar', { name: 'Project readiness' })).toHaveAttribute('aria-valuenow', '2')
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('')
+
+  await expect(page.getByText('Give your project a name.', { exact: true })).toBeVisible()
+
+  await expect(page.getByRole('progressbar', { name: 'Project readiness' })).toHaveAttribute('aria-valuenow', '1')
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('A draft across layouts')
+
+  const playgroundNavigation = page.getByRole('tablist', { name: 'Playground navigation' })
+
+  await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'horizontal')
+
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ height: 900, width })
+
+    await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'vertical')
+
+    await expect(page.getByTestId('home-introduction')).toHaveCSS('flex-direction', width === 1440 ? 'row' : 'column')
+
+    await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+
+    await expect(review).toHaveAttribute('aria-checked', 'true')
+
+    const navigationBounds = await playgroundNavigation.boundingBox()
+    const previewBounds = await page.getByRole('textbox', { name: 'Project name' }).boundingBox()
+
+    assert(navigationBounds && previewBounds)
+    assert(navigationBounds.x + navigationBounds.width <= previewBounds.x, 'Rail must leave room for the preview')
+  }
+
+  await page.setViewportSize({ height: 844, width: 390 })
+
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+
+  await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'horizontal')
+
+  await page.getByRole('button', { name: 'Browse components', exact: true }).click()
+
+  const catalogSearch = page.getByRole('textbox', { name: 'Search components' })
+  const themeRow = page.getByRole('button', { name: 'Theme', exact: true })
+  const textRow = page.getByRole('button', { name: 'Text', exact: true })
+
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ height: 900, width })
+
+    await expect
+      .poll(async () => {
+        const first = await themeRow.boundingBox()
+        const second = await textRow.boundingBox()
+
+        assert(first && second)
+
+        return Math.abs(first.y - second.y) < 1 && second.x >= first.x + first.width - 1
+      })
+      .toBe(width === 1440)
+  }
+
+  await themeRow.focus()
+
+  await page.keyboard.press('Tab')
+
+  await expect(textRow).toBeFocused()
+
+  for (const width of [1024, 768, 390]) {
+    await page.setViewportSize({ height: 844, width })
+
+    await expect(textRow).toBeFocused()
+  }
+
+  await catalogSearch.fill('button')
+
+  await expect(page.getByRole('button', { name: 'Primary', exact: true })).toHaveCount(0)
+
+  const buttonRow = page.getByRole('button', { name: 'Button', exact: true })
+
+  await buttonRow.focus()
+
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('button', { name: 'Primary', exact: true })).toBeVisible()
+
+  await expect(page.getByRole('button', { name: 'Back to catalog', exact: true })).toBeFocused()
+
+  for (const width of [768, 1024, 1440, 390]) {
+    await page.setViewportSize({ height: 844, width })
+
+    await expect(page.getByRole('button', { name: 'Primary', exact: true })).toBeVisible()
+
+    await expect(page.getByRole('button', { name: 'Back to catalog', exact: true })).toBeFocused()
+  }
+
+  await page.getByRole('button', { name: 'Back to catalog', exact: true }).click()
+
+  await expect(catalogSearch).toHaveValue('button')
+
+  await expect(buttonRow).toBeVisible()
+
+  await expect(buttonRow).toBeFocused()
+
+  await catalogSearch.fill('no-such-component')
+
+  await expect(page.getByText('No matching component', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Reset search', exact: true }).click()
+
+  await expect(catalogSearch).toHaveValue('')
+
+  await expect(page.getByRole('button', { name: 'Theme', exact: true })).toBeVisible()
+
+  await page.setViewportSize({ height: 320, width: 1024 })
+
+  await playgroundNavigation.getByRole('tab', { name: 'Components', exact: true }).focus()
+
+  await page.keyboard.press('End')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Settings', exact: true })).toBeFocused()
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Settings', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+
+  await page.keyboard.press('Home')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Home', exact: true })).toBeFocused()
+
+  await page.keyboard.press('ArrowDown')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Examples', exact: true })).toBeFocused()
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Examples', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+
+  await page.setViewportSize({ height: 844, width: 390 })
+
+  url.searchParams.set('component', 'Image')
+
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  // Once the photo loads, react-native-web adds an inner <img> with the same alt. Its role="img" wrapper makes
+  // that child presentational, so assistive technology meets one image, but getByRole would match both.
+  const landscape = page.getByLabel('Violet hills under a soft sun', { exact: true })
+
+  await expect(landscape).toBeVisible()
+
+  await expect(landscape).toHaveRole('img')
+
+  await expect(page.getByText('Graphic', { exact: true })).toHaveCount(0)
+
+  await expect(page.getByRole('img', { name: 'Empty inbox' })).toHaveCount(0)
+
   url.searchParams.set('component', 'Tabs')
 
   await page.goto(url.href, { waitUntil: 'load' })
@@ -38,6 +203,10 @@ try {
   const panel = page.getByRole('tabpanel')
 
   await tabList.waitFor()
+
+  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toHaveCount(0)
+
+  await expect(page.getByRole('radiogroup', { name: 'Language / Idioma', exact: true })).toHaveCount(0)
 
   await overview.focus()
 
@@ -60,6 +229,19 @@ try {
   await expect(billing).toHaveAttribute('aria-disabled', 'true')
 
   await expect(panel).toHaveAttribute('aria-labelledby', /.+/)
+
+  url.searchParams.set('embed', 'true')
+
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  await expect(page.getByRole('tablist', { name: 'Playground navigation' })).toHaveCount(0)
+
+  // Embedded component previews isolate the requested control, like in-app details.
+  await expect(page.getByRole('tablist', { name: 'Workspace views' })).toHaveCount(1)
+
+  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toHaveCount(0)
+
+  url.searchParams.delete('embed')
 
   url.searchParams.set('component', 'Segmented control')
 
@@ -210,12 +392,31 @@ try {
 
   const longNote = 'A long keyboard-edited note. '.repeat(40)
 
-  for (const viewport of [{ height: 844, width: 390 }, { height: 900, width: 1280 }]) {
+  for (const viewport of [
+    { height: 844, width: 390 },
+    { height: 900, width: 1280 }
+  ]) {
     await page.setViewportSize(viewport)
 
     for (const labels of [
-      { language: 'English', search: 'Search records', edit: 'Edit record', note: 'Notes', save: 'Save', saved: 'Changes saved locally', cancel: 'Cancel' },
-      { language: 'Español', search: 'Buscar registros', edit: 'Editar registro', note: 'Notas', save: 'Guardar', saved: 'Cambios guardados localmente', cancel: 'Cancelar' }
+      {
+        language: 'English',
+        search: 'Search records',
+        edit: 'Edit record',
+        note: 'Notes',
+        save: 'Save',
+        saved: 'Changes saved locally',
+        cancel: 'Cancel'
+      },
+      {
+        language: 'Español',
+        search: 'Buscar registros',
+        edit: 'Editar registro',
+        note: 'Notas',
+        save: 'Guardar',
+        saved: 'Cambios guardados localmente',
+        cancel: 'Cancelar'
+      }
     ]) {
       const workspaceURL = new URL(baseURL)
 
@@ -278,7 +479,12 @@ try {
 
       await page.keyboard.press('Enter')
 
-      await expect(comparison.getByText(name === 'Dumbbell chart' ? 'Support. Previous: 81. Current: 74.' : 'Support. Current: 74.', { exact: true })).toBeVisible()
+      await expect(
+        comparison.getByText(
+          name === 'Dumbbell chart' ? 'Support. Previous: 81. Current: 74.' : 'Support. Current: 74.',
+          { exact: true }
+        )
+      ).toBeVisible()
 
       const bounds = await comparison.boundingBox()
 
@@ -310,4 +516,6 @@ try {
   await browser.close()
 }
 
-console.log('React Native web accessibility canary passed, including charts in both themes and English/Spanish long-note editing at phone and desktop sizes.')
+process.stdout.write(
+  'React Native web accessibility canary passed, including charts in both themes and English/Spanish long-note editing at phone and desktop sizes.\n'
+)

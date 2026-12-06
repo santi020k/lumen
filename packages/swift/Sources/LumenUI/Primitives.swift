@@ -4,7 +4,8 @@ private struct LumenControlContentColorKey: EnvironmentKey {
     static let defaultValue: Color? = nil
 }
 
-private extension EnvironmentValues {
+/// The foreground a control gives its content; a `LumenIcon` without an explicit color uses it.
+extension EnvironmentValues {
     var lumenControlContentColor: Color? {
         get { self[LumenControlContentColorKey.self] }
         set { self[LumenControlContentColorKey.self] = newValue }
@@ -30,6 +31,7 @@ public enum LumenTextVariant: Sendable {
 public struct LumenText: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.lumenControlContentColor) private var contentColor
+    @ScaledMetric(relativeTo: .title2) private var titleScale: CGFloat = 1
 
     private let content: LumenTextContent
     private let tone: LumenTextTone
@@ -57,8 +59,14 @@ public struct LumenText: View {
 
     public var body: some View {
         content.text
+            .tracking(tracking)
             .font(font)
             .foregroundStyle(foregroundColor)
+    }
+
+    private var tracking: CGFloat {
+        guard variant == .title, theme.headingTracking != 0 else { return 0 }
+        return theme.headingTracking * lumenBasePointSize(.title2) * titleScale
     }
 
     private var font: Font {
@@ -171,10 +179,181 @@ public struct LumenSurface<Content: View>: View {
 
 public enum LumenButtonIntent: Sendable {
     case danger
+    /// A surface action with a hairline border and ink label, matching web `.ui-button--outline`.
+    case outline
     case primary
     case quiet
     case secondary
     case success
+}
+
+public enum LumenButtonTone: Sendable {
+    case danger
+    case success
+}
+
+func lumenReadableButtonForeground(background: Color, preferred: Color) -> Color {
+    func luminance(_ color: Color) -> Double? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let rgb = color.cgColor?.converted(to: space, intent: .defaultIntent, options: nil),
+              let channels = rgb.components, channels.count >= 3 else { return nil }
+        func linear(_ channel: CGFloat) -> Double {
+            let value = Double(channel)
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return linear(channels[0]) * 0.2126 + linear(channels[1]) * 0.7152 + linear(channels[2]) * 0.0722
+    }
+    guard let fill = luminance(background) else { return preferred }
+    if let ink = luminance(preferred), (max(fill, ink) + 0.05) / (min(fill, ink) + 0.05) >= 4.5 {
+        return preferred
+    }
+    return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? .black : .white
+}
+
+struct LumenButtonPalette: Equatable {
+    let background: Color
+    let border: Color
+    let foreground: Color
+    /// A brand gradient painted over `background`, for primary actions in themes that have one.
+    /// Shadows and the increased-contrast fallback keep the solid `background`.
+    var gradient: LumenResolvedBrandGradient? = nil
+
+    /// Share of a tone in secondary tone fills, as `.ui-button--secondary` tones mix 8% into the surface.
+    static let toneSecondarySurface = 0.08
+    /// Pointer hover strengthens a secondary or outline tone surface without changing its text.
+    static let toneHoveredSurface = 0.12
+    /// Share of a tone in secondary, quiet and link tone text, mixed with ink for contrast.
+    static let toneText = 0.55
+    /// Quiet hover moves tone text toward ink while preserving named status-text overrides.
+    static let quietHoveredToneText = 0.35
+    /// A single stronger edge replaces hover depth in ring and offset themes.
+    static let solidHoverBorderForeground = 0.24
+
+    /// Share of brand in a pressed default-theme secondary fill, as `.ui-button--secondary:hover`.
+    static let secondaryPressedBrand = 0.12
+    /// Opacity of the brand border on a pressed outline action, as `.ui-button--outline:hover`.
+    static let outlinePressedBorder = 0.48
+    /// Share of a tone in an outline action's border, as tone outlines mix 55% into the line.
+    static let toneOutlineBorder = 0.55
+    /// Loading actions stay on their palette and dim slightly, matching React Native's loading opacity.
+    static let loadingOpacity = 0.8
+
+    /// Disabled actions use flat neutral colors at full opacity instead of a faded fill; quiet
+    /// actions only mute their text. Hover keeps solid contrast pairs unchanged and quiet fills
+    /// transparent. Pressed treatments take precedence over hover to preserve touch feedback.
+    static func resolve(
+        theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?, enabled: Bool = true,
+        pressed: Bool = false, hovered: Bool = false
+    ) -> Self {
+        guard enabled else {
+            return intent == .quiet
+                ? Self(background: .clear, border: .clear, foreground: theme.colors.inkMuted)
+                : Self(background: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkMuted)
+        }
+        let hovered = hovered && !pressed
+        if let tone {
+            let accent = tone == .danger ? theme.colors.danger : theme.colors.success
+            let foreground = theme.toneText(accent, weight: toneText)
+            switch intent {
+            case .quiet:
+                return Self(background: .clear, border: .clear,
+                            foreground: hovered ? theme.toneText(accent, weight: quietHoveredToneText) : foreground)
+            case .secondary:
+                return Self(background: lumenColorMix(accent, hovered ? toneHoveredSurface : toneSecondarySurface,
+                                                      theme.colors.surface),
+                            border: .clear, foreground: foreground)
+            case .outline:
+                return Self(background: hovered ? lumenColorMix(accent, toneHoveredSurface, theme.colors.surface)
+                                                : theme.colors.surface,
+                            border: lumenColorMix(accent, toneOutlineBorder, theme.colors.line), foreground: foreground)
+            default: return Self(background: accent, border: accent,
+                                 foreground: tone == .danger ? theme.colors.onDanger : theme.successForeground)
+            }
+        }
+        switch intent {
+        case .danger: return Self(background: theme.colors.danger, border: theme.colors.danger, foreground: theme.colors.onDanger)
+        case .outline:
+            return pressed || hovered
+                ? Self(background: theme.colors.surface, border: theme.colors.brand.opacity(outlinePressedBorder),
+                       foreground: theme.colors.brand)
+                : Self(background: theme.colors.surface, border: theme.colors.line, foreground: theme.colors.ink)
+        case .primary:
+            // A gradient reaches the edge, as the web's transparent border over a border-box fill.
+            if let gradient = theme.brandGradient {
+                return Self(background: theme.actionFill, border: .clear, foreground: theme.actionForeground,
+                            gradient: gradient)
+            }
+            return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
+        case .quiet:
+            return Self(background: .clear, border: .clear,
+                        foreground: hovered ? theme.colors.ink : theme.colors.inkSoft)
+        case .secondary:
+            // The default theme tints secondary actions with brand; named themes keep the muted surface.
+            guard theme.usesDefaultActionTreatment else {
+                return Self(background: hovered ? theme.colors.surfaceStrong : theme.colors.surfaceMuted,
+                            border: .clear, foreground: theme.colors.ink)
+            }
+            let fill = pressed || hovered
+                ? lumenColorMix(theme.colors.brand, secondaryPressedBrand, theme.colors.surface)
+                : theme.colors.brandSoft
+            return Self(background: fill, border: .clear, foreground: theme.colors.brand)
+        case .success: return Self(background: theme.colors.success, border: theme.colors.success, foreground: theme.successForeground)
+        }
+    }
+
+    /// Whether pressing changes the palette itself rather than dimming the action.
+    static func hasPressedPalette(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?) -> Bool {
+        guard tone == nil else { return false }
+        return intent == .outline || (intent == .secondary && theme.usesDefaultActionTreatment)
+    }
+
+    /// Solid actions gain depth on hover without altering their contrast-fitted colors. Themes
+    /// with ring or offset elevation use a hover border instead of adding blurred depth.
+    static func shadow(theme: LumenTheme, intent: LumenButtonIntent, enabled: Bool,
+                       hovered: Bool = false) -> LumenResolvedShadow? {
+        depthLevel(intent: intent, enabled: enabled, hovered: hovered).flatMap { theme.depthShadow($0) }
+    }
+
+    /// The depth step an action rests on: small for primary actions, medium for every solid action
+    /// on hover, and none for other or disabled actions.
+    static func depthLevel(intent: LumenButtonIntent, enabled: Bool, hovered: Bool = false) -> LumenDepthLevel? {
+        guard enabled else { return nil }
+        if hovered && (intent == .primary || intent == .danger || intent == .success) { return .md }
+        return intent == .primary ? .sm : nil
+    }
+}
+
+/// Shared state resolution for labelled and icon actions. Loading disables activation but keeps
+/// the enabled resting palette; neither loading nor disabled actions respond to pointer hover.
+struct LumenButtonVisualState: Equatable {
+    let palette: LumenButtonPalette
+    let shadow: LumenResolvedShadow?
+    /// The glow layers glow themes draw in place of `shadow`.
+    let glow: LumenGlowLayers?
+    let hoverBorder: Color?
+    let opacity: Double
+
+    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?,
+                        enabled: Bool, loading: Bool, hovered: Bool, pressed: Bool) -> Self {
+        let active = enabled || loading
+        let pressed = enabled && !loading && pressed
+        let hovered = enabled && !loading && !pressed && hovered
+        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
+                                                  pressed: pressed, hovered: hovered)
+        let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active, hovered: hovered)
+        let level = LumenButtonPalette.depthLevel(intent: intent, enabled: active, hovered: hovered)
+        let solid = intent == .primary || intent == .danger || intent == .success
+        return Self(
+            palette: palette,
+            shadow: shadow,
+            glow: level.flatMap { theme.glowLayers($0) },
+            hoverBorder: hovered && solid && shadow == nil
+                ? lumenColorMix(palette.foreground, LumenButtonPalette.solidHoverBorderForeground, palette.background)
+                : nil,
+            opacity: loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1
+        )
+    }
 }
 
 public enum LumenControlSize: Sendable {
@@ -243,13 +422,38 @@ public struct LumenIcon: View {
 
     @ViewBuilder private var iconImage: some View {
         if let name {
-            Image(name.assetName, bundle: .module)
+            Image(lumenIcon: name)
                 .resizable()
                 .scaledToFit()
         } else if let systemName {
             Image(systemName: systemName)
                 .font(.system(size: size.dimension, weight: .medium))
         }
+    }
+}
+
+/// Where a component's icon comes from: the shared Lumen catalog or an SF Symbol name. Components
+/// that offer both `icon:` and `systemName:` initializers store one source and keep one body.
+enum LumenIconSource: Equatable, Sendable {
+    case catalog(LumenIconName)
+    case system(String)
+}
+
+extension LumenIcon {
+    init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, label: LocalizedStringKey? = nil) {
+        switch source {
+        case let .catalog(name): self.init(name: name, size: size, color: color, label: label)
+        case let .system(systemName): self.init(systemName: systemName, size: size, color: color, label: label)
+        }
+    }
+}
+
+public extension Image {
+    /// A shared catalog icon for native containers such as `tabItem`, `Menu`, `Label` and toolbars
+    /// that take an `Image`. The asset catalog marks every icon as a template, so it follows the
+    /// surrounding tint or foreground style.
+    init(lumenIcon name: LumenIconName) {
+        self.init(name.assetName, bundle: .module)
     }
 }
 
@@ -272,74 +476,149 @@ public struct LumenIconButtonMetrics: Equatable, Sendable {
     }
 }
 
-public struct LumenIconButtonStyle: ButtonStyle {
-    @Environment(\.lumenControlDensity) private var density
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.lumenTheme) private var theme
+private struct LumenButtonLoadingKey: EnvironmentKey {
+    static let defaultValue = false
+}
 
-    private let intent: LumenButtonIntent
-    private let size: LumenControlSize
-
-    public init(intent: LumenButtonIntent = .quiet, size: LumenControlSize = .md) {
-        self.intent = intent
-        self.size = size
+private extension EnvironmentValues {
+    var lumenButtonLoading: Bool {
+        get { self[LumenButtonLoadingKey.self] }
+        set { self[LumenButtonLoadingKey.self] = newValue }
     }
+}
 
-    public func makeBody(configuration: Configuration) -> some View {
-        let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+/// macOS indeterminate native indicators ignore tint. Keep ProgressView semantics while drawing
+/// its indicator in the requested token color; other platforms retain the native tinted style.
+private struct LumenProgressTint: ViewModifier {
+    let color: Color
 
-        configuration.label
-            .environment(\.lumenControlContentColor, foregroundColor)
-            .foregroundStyle(foregroundColor)
-            .frame(width: metrics.touchTarget, height: metrics.touchTarget)
-            .background(backgroundColor)
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
+    func body(content: Content) -> some View {
+        content
+            .tint(color)
+#if os(macOS)
+            .progressViewStyle(LumenMacSpinnerStyle(color: color))
+#endif
     }
+}
 
-    private var backgroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.surfaceMuted
-        case .success: theme.colors.success
+#if os(macOS)
+private struct LumenMacSpinnerStyle: ProgressViewStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlSize) private var controlSize
+    let color: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        let motion = LumenSpinnerMotion.resolve(reduceMotion: reduceMotion)
+        let lineWidth = diameter / 8
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !motion.animates)) { context in
+            Circle()
+                .trim(from: 0, to: 0.75)
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .padding(lineWidth / 2)
+                .rotationEffect(motion.rotation(at: context.date.timeIntervalSinceReferenceDate))
         }
+        .frame(width: diameter, height: diameter)
     }
 
-    private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
-    }
-
-    private var borderColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.line
-        case .success: theme.colors.success
+    private var diameter: CGFloat {
+        switch controlSize {
+        case .mini: 12
+        case .small: 16
+        case .regular: 20
+        case .large: 32
+        default: 32
         }
     }
 }
 
+/// Reuse the timeline-driven motion pattern from streaming status dots. Reduce Motion pauses the
+/// timeline and keeps an opaque, stationary arc, including when the preference changes mid-cycle.
+struct LumenSpinnerMotion {
+    let animates: Bool
+
+    static func resolve(reduceMotion: Bool) -> Self { Self(animates: !reduceMotion) }
+
+    func rotation(at time: TimeInterval) -> Angle {
+        guard animates, time.isFinite else { return .degrees(-90) }
+        let cycle = LumenMotion.sceneDuration
+        let elapsed = time.truncatingRemainder(dividingBy: cycle)
+        let phase = (elapsed < 0 ? elapsed + cycle : elapsed) / cycle
+        return .degrees(phase * 360 - 90)
+    }
+}
+#endif
+
+public struct LumenIconButtonStyle: ButtonStyle {
+    private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
+    private let size: LumenControlSize
+
+    public init(intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md) {
+        self.intent = intent
+        self.tone = tone
+        self.size = size
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        LumenIconButtonBody(configuration: configuration, intent: intent, tone: tone, size: size)
+    }
+}
+
+private struct LumenIconButtonBody: View {
+    @Environment(\.lumenButtonLoading) private var loading
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let intent: LumenButtonIntent
+    let tone: LumenButtonTone?
+    let size: LumenControlSize
+
+    var body: some View {
+        let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+        // Inside a toolbar the button is the compact 32-point control whatever its size.
+        let side = toolbar == nil ? metrics.touchTarget : LumenToolbarMetrics.controlSize
+        let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+        let state = LumenButtonVisualState.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled,
+                                                   loading: loading, hovered: hovering, pressed: configuration.isPressed)
+        let palette = state.palette
+
+        configuration.label
+            .environment(\.lumenControlContentColor, palette.foreground)
+            .foregroundStyle(palette.foreground)
+            .frame(width: side, height: side)
+            .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
+            .overlay {
+                shape.strokeBorder(state.hoverBorder ?? palette.border, lineWidth: theme.controlBorderWidth)
+            }
+            .clipShape(shape)
+            // The copy that casts the shadow stays solid; glow themes cast their layers instead.
+            .background {
+                if let shadow = state.shadow, state.glow == nil {
+                    shape.fill(palette.background).lumenShadow(shadow)
+                }
+            }
+            .modifier(LumenGlowEffect(shape: shape, layers: state.glow, shadowFill: palette.background,
+                                      borderWidth: theme.controlBorderWidth, edgeHeight: theme.buttonRadius))
+            .modifier(LumenToolbarHitTarget(scope: toolbar))
+            .opacity(state.opacity)
+            .lumenHover($hovering)
+    }
+}
+
 public struct LumenIconButton: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
 
     private let action: () -> Void
     private let disabled: Bool
     private let intent: LumenButtonIntent
-    private let label: LocalizedStringKey
+    private let tone: LumenButtonTone?
+    private let label: LumenTextContent
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
     private let name: LumenIconName?
@@ -351,50 +630,27 @@ public struct LumenIconButton: View {
         name: LumenIconName,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
-        size: LumenControlSize = .md,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            name: name,
-            label: label,
-            intent: intent,
-            size: size,
-            role: nil,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        size: LumenControlSize = .md,
-        role: ButtonRole?,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            name: name,
-            label: label,
-            intent: intent,
-            size: size,
-            role: role,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole? = nil,
-        loading: Bool,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(name: name, label: .localized(label), intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    public init(
+        name: LumenIconName,
+        label: LumenTextContent,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -403,6 +659,7 @@ public struct LumenIconButton: View {
         self.systemName = nil
         self.label = label
         self.intent = intent
+        self.tone = tone
         self.size = size
         self.role = role
         self.loading = loading
@@ -415,50 +672,27 @@ public struct LumenIconButton: View {
         systemName: String,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
-        size: LumenControlSize = .md,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            systemName: systemName,
-            label: label,
-            intent: intent,
-            size: size,
-            role: nil,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        systemName: String,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        size: LumenControlSize = .md,
-        role: ButtonRole?,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            systemName: systemName,
-            label: label,
-            intent: intent,
-            size: size,
-            role: role,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        systemName: String,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole? = nil,
-        loading: Bool,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(systemName: systemName, label: .localized(label), intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    public init(
+        systemName: String,
+        label: LumenTextContent,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -467,6 +701,7 @@ public struct LumenIconButton: View {
         self.systemName = systemName
         self.label = label
         self.intent = intent
+        self.tone = tone
         self.size = size
         self.role = role
         self.loading = loading
@@ -477,14 +712,16 @@ public struct LumenIconButton: View {
 
     public var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+        let iconSize: LumenIconSize = toolbar == nil ? metrics.iconSize : .sm
 
         Button(role: role, action: action) {
-            buttonContent(size: metrics.iconSize)
-                .frame(width: metrics.iconSize.dimension, height: metrics.iconSize.dimension)
+            buttonContent(size: iconSize)
+                .frame(width: iconSize.dimension, height: iconSize.dimension)
         }
-        .buttonStyle(LumenIconButtonStyle(intent: intent, size: size))
+        .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
-        .accessibilityLabel(label)
+        .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
+        .accessibilityLabel(label.text)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
 
@@ -492,11 +729,16 @@ public struct LumenIconButton: View {
         if loading {
 #if os(tvOS)
             ProgressView()
-                .tint(foregroundColor)
+                .environment(\.isEnabled, true)
+                .modifier(LumenProgressTint(color: foregroundColor))
 #else
             ProgressView()
+                .environment(\.isEnabled, true)
                 .controlSize(.small)
-                .tint(foregroundColor)
+                .modifier(LumenProgressTint(color: foregroundColor))
+#if os(macOS)
+                .accessibilityHidden(true)
+#endif
 #endif
         } else {
             icon(size: size)
@@ -505,20 +747,14 @@ public struct LumenIconButton: View {
 
     @ViewBuilder private func icon(size: LumenIconSize) -> some View {
         if let name {
-            LumenIcon(name: name, size: size, color: foregroundColor)
+            LumenIcon(name: name, size: size)
         } else if let systemName {
-            LumenIcon(systemName: systemName, size: size, color: foregroundColor)
+            LumenIcon(systemName: systemName, size: size)
         }
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled && !disabled).foreground
     }
 }
 
@@ -538,87 +774,116 @@ public struct LumenButtonMetrics: Equatable, Sendable {
         case (.compact, .sm):
             LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: 28)
         case (.regular, .lg):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.xl, minHeight: 52)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.xl, minHeight: LumenControlMetrics.lgHeight)
         case (.regular, .md):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.lg, minHeight: 44)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.lg, minHeight: LumenControlMetrics.mdHeight)
         case (.regular, .sm):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: 36)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: LumenControlMetrics.smHeight)
         }
     }
 }
 
 public struct LumenButtonStyle: ButtonStyle {
-    @Environment(\.lumenControlDensity) private var density
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.lumenTheme) private var theme
-
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let size: LumenControlSize
 
     public init(
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md
     ) {
         self.intent = intent
+        self.tone = tone
         self.size = size
     }
 
     public func makeBody(configuration: Configuration) -> some View {
+        LumenButtonBody(configuration: configuration, intent: intent, tone: tone, size: size)
+    }
+}
+
+private struct LumenButtonBody: View {
+    @Environment(\.lumenButtonLoading) private var loading
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
+    @ScaledMetric(relativeTo: .footnote) private var toolbarFontSize = LumenToolbarMetrics.fontSize
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let intent: LumenButtonIntent
+    let tone: LumenButtonTone?
+    let size: LumenControlSize
+
+    var body: some View {
         let metrics = LumenButtonMetrics.resolve(size, density: density)
+        // Inside a toolbar the button is the compact 32-point control whatever its size, and a
+        // vertical toolbar stretches it to the toolbar's width.
+        let compact = toolbar != nil
+
+        let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+        let outlined = theme.elevation == .offset && intent != .quiet
+        let state = LumenButtonVisualState.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled,
+                                                   loading: loading, hovered: hovering, pressed: configuration.isPressed)
+        let palette = state.palette
 
         configuration.label
-            .environment(\.lumenControlContentColor, foregroundColor)
-            .font(size == .lg ? .body.weight(.semibold) : .callout.weight(.semibold))
-            .foregroundStyle(foregroundColor)
-            .frame(minHeight: metrics.minHeight)
-            .padding(.horizontal, metrics.horizontalPadding)
-            .contentShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-            .background(backgroundColor)
+            .environment(\.lumenControlContentColor, palette.foreground)
+            .font(compact ? toolbarFont(outlined: outlined) : labelFont(outlined: outlined))
+            .foregroundStyle(palette.foreground)
+            .frame(minHeight: compact ? LumenToolbarMetrics.controlSize : theme.visibleControlHeight(metrics.minHeight))
+            .padding(.horizontal, compact
+                ? LumenToolbarMetrics.horizontalPadding(borderWidth: theme.controlBorderWidth)
+                : metrics.horizontalPadding)
+            .frame(minWidth: compact ? LumenToolbarMetrics.controlSize : nil,
+                   maxWidth: toolbar?.vertical == true ? .infinity : nil)
+            .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
             .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
+                shape.strokeBorder(state.hoverBorder ?? (outlined ? theme.colors.line : palette.border),
+                                   lineWidth: theme.controlBorderWidth)
             }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
+            .clipShape(shape)
+            // The copy that casts the shadow stays solid; glow themes cast their layers instead.
+            .background {
+                if let shadow = state.shadow, state.glow == nil {
+                    shape.fill(palette.background).lumenShadow(shadow)
+                }
+            }
+            .modifier(LumenGlowEffect(shape: shape, layers: state.glow, shadowFill: palette.background,
+                                      borderWidth: theme.controlBorderWidth, edgeHeight: theme.buttonRadius))
+            // Offset-elevation themes give outlined actions a solid shadow that drops while pressed.
+            .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
+                                              color: theme.colors.line))
+            // Compact themes tighten the chrome while the hit target keeps its full height.
+            .frame(minHeight: compact ? nil : metrics.minHeight)
+            .contentShape(shape)
+            .modifier(LumenToolbarHitTarget(scope: toolbar))
+            .opacity(state.opacity)
+            .lumenHover($hovering)
     }
 
-    private var backgroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.surfaceMuted
-        case .success: theme.colors.success
-        }
+    private func labelFont(outlined: Bool) -> Font {
+        let weight: Font.Weight = outlined ? .bold : .semibold
+        guard theme.fontFamily != nil else { return size == .lg ? .body.weight(weight) : .callout.weight(weight) }
+        return theme.font(size == .lg ? .body : .callout, weight: weight)
     }
 
-    private var borderColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.line
-        case .success: theme.colors.success
-        }
-    }
-
-    private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+    /// Toolbar labels are 13 points; quiet (ghost) actions drop to medium weight like the web toolbar.
+    private func toolbarFont(outlined: Bool) -> Font {
+        let weight: Font.Weight = intent == .quiet ? .medium : (outlined ? .bold : .semibold)
+        return theme.font(size: toolbarFontSize, weight: weight)
     }
 }
 
 public struct LumenButton<Label: View>: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let action: () -> Void
     private let disabled: Bool
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let label: Label
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
@@ -627,50 +892,11 @@ public struct LumenButton<Label: View>: View {
 
     public init(
         intent: LumenButtonIntent = .primary,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        disabled: Bool = false,
-        action: @escaping () -> Void,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.init(
-            intent: intent,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: .localizedKey("Loading"),
-            disabled: disabled,
-            action: action,
-            label: label
-        )
-    }
-
-    public init(
-        intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.init(
-            intent: intent,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action,
-            label: label
-        )
-    }
-
-    public init(
-        intent: LumenButtonIntent = .primary,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
@@ -678,6 +904,7 @@ public struct LumenButton<Label: View>: View {
         self.action = action
         self.disabled = disabled
         self.intent = intent
+        self.tone = tone
         self.label = label()
         self.loading = loading
         self.loadingAccessibilityValue = loadingAccessibilityValue
@@ -687,36 +914,33 @@ public struct LumenButton<Label: View>: View {
 
     public var body: some View {
         Button(role: role, action: action) {
-            label
-                .opacity(loading ? 0 : 1)
-                .overlay {
-                    if loading {
+            // Loading keeps the visible label and adds a leading spinner, as web `.ui-button--loading`.
+            HStack(spacing: LumenSpacing.sm) {
+                if loading {
 #if os(tvOS)
-                        ProgressView()
-                            .tint(foregroundColor)
-                            .accessibilityHidden(true)
+                    ProgressView()
+                        .environment(\.isEnabled, true)
+                        .modifier(LumenProgressTint(color: foregroundColor))
+                        .accessibilityHidden(true)
 #else
-                        ProgressView()
-                            .controlSize(.small)
-                            .tint(foregroundColor)
-                            .accessibilityHidden(true)
+                    ProgressView()
+                        .environment(\.isEnabled, true)
+                        .controlSize(.small)
+                        .modifier(LumenProgressTint(color: foregroundColor))
+                        .accessibilityHidden(true)
 #endif
-                    }
                 }
+                label
+            }
         }
-        .buttonStyle(LumenButtonStyle(intent: intent, size: size))
+        .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
+        .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled && !disabled).foreground
     }
 }
 
@@ -724,55 +948,17 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LocalizedStringKey,
         intent: LumenButtonIntent = .primary,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: .localizedKey("Loading"),
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LocalizedStringKey,
-        intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LocalizedStringKey,
-        intent: LumenButtonIntent = .primary,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -787,36 +973,17 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LumenTextContent,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LumenTextContent,
-        intent: LumenButtonIntent = .primary,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -829,14 +996,19 @@ public extension LumenButton where Label == Text {
     }
 }
 
+/// A native text field. `characterLimit` adds grapheme validation and a counter without truncating edits.
 public struct LumenTextField: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @FocusState private var focused: Bool
 
+    private let characterLimit: Int?
+    private let characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)?
     private let error: Bool
     private let errorMessage: LumenTextContent?
+    private let readOnly: Bool
     private let size: LumenControlSize
     private let title: LumenTextContent
 
@@ -845,13 +1017,19 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: String? = nil,
+        readOnly: Bool = false,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = .verbatim(title)
         _text = text
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.size = size
         self.error = error
         self.errorMessage = errorMessage.map(LumenTextContent.verbatim)
+        self.readOnly = readOnly
     }
 
     public init(
@@ -859,35 +1037,58 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: LumenTextContent? = nil
+        errorMessage: LumenTextContent? = nil,
+        readOnly: Bool = false,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = title
         _text = text
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.size = size
         self.error = error
         self.errorMessage = errorMessage
+        self.readOnly = readOnly
+    }
+
+    private var characterCount: LumenCharacterCountSnapshot {
+        LumenCharacterCountSnapshot(text: text, max: characterLimit)
+    }
+
+    private var countLabel: LumenTextContent? { characterCount.label(format: characterCountLabel) }
+
+    private var validationMessage: LumenTextContent? {
+        if error || errorMessage != nil { return errorMessage ?? .localizedKey("Invalid value") }
+        return characterCount.isOverLimit ? countLabel : nil
     }
 
     public var body: some View {
-        let validationMessage = error || errorMessage != nil
-            ? errorMessage ?? .localized(LocalizedStringKey("Invalid value"))
-            : nil
+        if characterCount.max != nil {
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                field
+                LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
+            }
+        } else {
+            field
+        }
+    }
 
-        TextField(text: $text) {
+    private var field: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
+                                              readOnly: readOnly, disabled: !isEnabled)
+
+        return TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled)) {
             title.text
         }
             .textFieldStyle(.plain)
-            .font(size == .lg ? .body : .callout)
-            .foregroundStyle(theme.colors.ink)
-            .frame(minHeight: LumenButtonMetrics.resolve(size, density: density).minHeight)
+            .font(theme.font(size == .lg ? .body : .callout, weight: .regular))
+            .foregroundStyle(chrome.foreground)
+            .focused($focused)
+            .disabled(readOnly || !isEnabled)
+            .frame(minHeight: LumenFieldMetrics.minHeight(size, density: density))
             .padding(.horizontal, LumenSpacing.md)
-            .background(theme.colors.surface)
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(validationMessage == nil ? theme.colors.line : theme.colors.danger, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-            .opacity(isEnabled ? 1 : 0.52)
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
             .lumenAccessibilityHint(validationMessage)
             .accessibilityValue(Text(verbatim: text))
     }
@@ -901,70 +1102,141 @@ public enum LumenBadgeTone: Sendable {
     case warning
 }
 
+public enum LumenBadgeVariant: Sendable {
+    case soft
+    case solid
+    case outline
+}
+
 public struct LumenBadge: View {
     @Environment(\.lumenTheme) private var theme
 
     private let content: LumenTextContent
     private let tone: LumenBadgeTone
+    private let variant: LumenBadgeVariant
 
     public init(
         _ content: LocalizedStringKey,
-        tone: LumenBadgeTone = .neutral
+        tone: LumenBadgeTone = .neutral,
+        variant: LumenBadgeVariant = .soft
     ) {
         self.content = .localized(content)
         self.tone = tone
+        self.variant = variant
     }
 
     public init(
         _ content: LumenTextContent,
-        tone: LumenBadgeTone = .neutral
+        tone: LumenBadgeTone = .neutral,
+        variant: LumenBadgeVariant = .soft
     ) {
         self.content = content
         self.tone = tone
+        self.variant = variant
     }
 
     public var body: some View {
+        let palette = LumenBadgePalette.resolve(theme: theme, tone: tone, variant: variant)
+
         content.text
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(foregroundColor)
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(palette.foreground)
             .padding(.horizontal, LumenSpacing.sm)
             .padding(.vertical, LumenSpacing.xs)
-            .background(backgroundColor)
-            .clipShape(Capsule())
+            .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
+            .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
+}
 
-    private var foregroundColor: Color {
-        switch tone {
-        case .danger, .success, .warning: theme.statusText(toneColor)
-        case .accent, .neutral: toneColor
+/// Badge colors: opaque tone surfaces with hairline borders, and text that keeps contrast on them.
+struct LumenBadgePalette: Equatable {
+    let fill: Color
+    let border: Color
+    let foreground: Color
+    /// The brand gradient over `fill` on the solid brand badge, `.ui-badge--default` on the web.
+    var gradient: LumenResolvedBrandGradient? = nil
+
+    /// Share of the success hue in success badge text, as `.ui-badge--success` mixes 65% into ink.
+    static let successText = 0.65
+
+    static func resolve(theme: LumenTheme, tone: LumenBadgeTone, variant: LumenBadgeVariant = .soft) -> Self {
+        if variant == .solid {
+            let fill: Color
+            let foreground: Color
+            var gradient: LumenResolvedBrandGradient?
+            switch tone {
+            case .neutral:
+                fill = theme.colors.brandSolid
+                foreground = theme.colors.onBrand
+                gradient = theme.brandGradient
+            case .danger:
+                fill = theme.colors.danger
+                foreground = theme.colors.onDanger
+            case .accent:
+                fill = theme.colors.accent
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            case .success:
+                fill = theme.colors.success
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            case .warning:
+                fill = theme.colors.warning
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            }
+            // A gradient reaches the edge, as the web's transparent badge border.
+            return Self(fill: fill, border: gradient == nil ? fill : .clear, foreground: foreground, gradient: gradient)
         }
-    }
-
-    private var toneColor: Color {
+        let role: LumenToneRole
+        let foreground: Color
         switch tone {
-        case .accent: theme.colors.accent
-        case .danger: theme.colors.danger
-        case .neutral: theme.colors.inkSoft
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
+        case .neutral:
+            return Self(fill: variant == .outline ? .clear : theme.colors.surfaceMuted,
+                        border: theme.colors.line, foreground: theme.colors.inkSoft)
+        case .accent:
+            role = .accent
+            foreground = theme.colors.accent
+        case .danger:
+            role = .danger
+            foreground = theme.statusText(theme.colors.danger)
+        case .success:
+            role = .success
+            foreground = theme.toneText(theme.colors.success, weight: successText)
+        case .warning:
+            // Warning hues are too light for small text, so warning badges read in ink.
+            role = .warning
+            foreground = theme.statusText(theme.colors.ink)
         }
-    }
-
-    private var backgroundColor: Color {
-        tone == .neutral ? theme.colors.surfaceMuted : toneColor.opacity(0.12)
+        let surface = theme.toneSurface(role)
+        return Self(fill: variant == .outline ? .clear : surface.fill, border: surface.border, foreground: foreground)
     }
 }
 
 public struct LumenDivider: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
 
-    public init() {}
+    private let orientation: Axis
+
+    /// Horizontal by default. Give vertical dividers a host height, or use them in a bounded row.
+    /// Inside a `LumenToolbar` a divider separates groups: a 20-point hairline across a row, or a
+    /// full-width one in a column, whatever its own orientation.
+    public init(orientation: Axis = .horizontal) {
+        self.orientation = orientation
+    }
 
     public var body: some View {
-        Rectangle()
-            .fill(theme.colors.line)
-            .frame(height: 1)
-            .accessibilityHidden(true)
+        if let toolbar {
+            Rectangle()
+                .fill(theme.colors.line)
+                .frame(width: toolbar.vertical ? nil : 1, height: toolbar.vertical ? 1 : LumenToolbarMetrics.separatorLength)
+                .frame(maxWidth: toolbar.vertical ? .infinity : nil)
+                .padding(toolbar.vertical ? .vertical : .horizontal, LumenToolbarMetrics.separatorMargin)
+                .accessibilityHidden(true)
+        } else {
+            Rectangle()
+                .fill(theme.colors.line)
+                .frame(width: orientation == .vertical ? 1 : nil, height: orientation == .horizontal ? 1 : nil)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -974,27 +1246,19 @@ public struct LumenSpinner: View {
     private let label: LumenTextContent
     private let tint: Color?
 
-    public init(_ label: LocalizedStringKey = "Loading") {
-        self.init(label, tint: nil)
-    }
-
-    public init(_ label: LocalizedStringKey = "Loading", tint: Color?) {
+    public init(_ label: LocalizedStringKey = "Loading", tint: Color? = nil) {
         self.label = .localized(label)
         self.tint = tint
     }
 
-    public init(_ label: LumenTextContent) {
-        self.init(label, tint: nil)
-    }
-
-    public init(_ label: LumenTextContent, tint: Color?) {
+    public init(_ label: LumenTextContent, tint: Color? = nil) {
         self.label = label
         self.tint = tint
     }
 
     public var body: some View {
         ProgressView()
-            .tint(tint ?? theme.colors.brand)
+            .modifier(LumenProgressTint(color: tint ?? theme.colors.brand))
             .accessibilityLabel(label.text)
     }
 }

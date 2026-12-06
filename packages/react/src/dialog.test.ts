@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
-import type { ReactNode } from 'react'
-import { act, createElement, StrictMode } from 'react'
+import { act, createElement, type ReactNode, StrictMode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { AlertDialog, Dialog, DialogBody, DialogClose, type DialogCloseProps, DialogFooter, DialogHeader, type DialogProps, DialogTitle } from './components.js'
+import {
+  AlertDialog,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  type DialogCloseProps,
+  DialogFooter,
+  DialogHeader,
+  type DialogProps,
+  DialogTitle
+} from './components.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -20,10 +29,16 @@ const run = async (action: () => void) => {
     action()
   })
 }
-const render = (content: ReactNode) => run(() => {
-  root.render(content)
-})
-const content = (props: DialogProps = {}) => createElement(Dialog, { 'aria-label': 'Edit record', ...props }, createElement('button', { id: 'dialog-action' }, 'Save'))
+const render = (content: ReactNode) =>
+  run(() => {
+    root.render(content)
+  })
+const content = (props: DialogProps = {}) =>
+  createElement(
+    Dialog,
+    { 'aria-label': 'Edit record', ...props },
+    createElement('button', { type: 'button', id: 'dialog-action' }, 'Save')
+  )
 const getDialog = (selector = 'dialog'): HTMLDialogElement => {
   const result = container.querySelector(selector)
   if (!(result instanceof HTMLDialogElement)) throw new Error(`Expected dialog ${selector}`)
@@ -39,16 +54,20 @@ const outsideClick = async (dialog: HTMLDialogElement) => {
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true,
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
     value: function (this: HTMLDialogElement) {
       this.setAttribute('open', '')
       this.querySelector<HTMLElement>('button, input, [tabindex]')?.focus()
-    } })
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true,
+    }
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
     value: function (this: HTMLDialogElement) {
       this.removeAttribute('open')
       this.dispatchEvent(new Event('close'))
-    } })
+    }
+  })
   container = document.createElement('div')
   opener = document.createElement('button')
   opener.textContent = 'Open record'
@@ -140,18 +159,23 @@ test('outside dismissal respects policy, the content rectangle, and a drag start
 test('Escape respects pending policy and consumer prevention while retaining controlled ownership', async () => {
   const onOpenChange = vi.fn()
   await render(content({ open: true, dismissOnEscape: false, onOpenChange }))
-  const dispatchCancel = () => run(() => {
-    const cancel = new Event('cancel', { cancelable: true })
-    getDialog().dispatchEvent(cancel)
-    expect(cancel.defaultPrevented).toBe(true)
-  })
+  const dispatchCancel = () =>
+    run(() => {
+      const cancel = new Event('cancel', { cancelable: true })
+      getDialog().dispatchEvent(cancel)
+      expect(cancel.defaultPrevented).toBe(true)
+    })
   await dispatchCancel()
   expect(onOpenChange).not.toHaveBeenCalled()
-  await render(content({ open: true,
-    onOpenChange,
-    onCancel: event => {
-      event.preventDefault()
-    } }))
+  await render(
+    content({
+      open: true,
+      onOpenChange,
+      onCancel: event => {
+        event.preventDefault()
+      }
+    })
+  )
   await dispatchCancel()
   expect(onOpenChange).not.toHaveBeenCalled()
   await render(content({ open: true, onOpenChange }))
@@ -162,14 +186,48 @@ test('Escape respects pending policy and consumer prevention while retaining con
 
 test('alert dialogs default to keeping outside presses inside the confirmation flow', async () => {
   const onOpenChange = vi.fn()
-  await render(createElement(AlertDialog, { open: true, onOpenChange, 'aria-label': 'Confirm' }, createElement('button', {}, 'Confirm')))
+  await render(
+    createElement(
+      AlertDialog,
+      { open: true, onOpenChange, 'aria-label': 'Confirm' },
+      createElement('button', { type: 'button' }, 'Confirm')
+    )
+  )
   await outsideClick(getDialog())
+  expect(onOpenChange).not.toHaveBeenCalled()
+})
+
+test('Dialog with alert prop configures alertdialog semantics without leaking an alert attribute', async () => {
+  const onOpenChange = vi.fn()
+
+  await render(content({ alert: true, onOpenChange, open: true }))
+
+  const dialog = getDialog()
+
+  expect(dialog.getAttribute('role')).toBe('alertdialog')
+  expect(dialog.hasAttribute('data-ui-alert-dialog')).toBe(true)
+  expect(dialog.hasAttribute('alert')).toBe(false)
+  expect(dialog.classList.contains('ui-alert-dialog')).toBe(true)
+
+  await outsideClick(dialog)
   expect(onOpenChange).not.toHaveBeenCalled()
 })
 
 test('nested dialog closure restores its parent trigger without dismissing the parent', async () => {
   const onParentChange = vi.fn()
-  const tree = (childOpen: boolean) => createElement(Dialog, { open: true, onOpenChange: onParentChange }, createElement('button', { id: 'inner-opener' }, 'Open details'), childOpen ? createElement(Dialog, { open: true, id: 'inner-dialog' }, createElement('button', { id: 'inner-action' }, 'Confirm')) : null)
+  const tree = (childOpen: boolean) =>
+    createElement(
+      Dialog,
+      { open: true, onOpenChange: onParentChange },
+      createElement('button', { type: 'button', id: 'inner-opener' }, 'Open details'),
+      childOpen
+        ? createElement(
+            Dialog,
+            { open: true, id: 'inner-dialog' },
+            createElement('button', { type: 'button', id: 'inner-action' }, 'Confirm')
+          )
+        : null
+    )
   await render(tree(false))
   expect(document.activeElement?.id).toBe('inner-opener')
   await render(tree(true))
@@ -182,15 +240,24 @@ test('nested dialog closure restores its parent trigger without dismissing the p
 
 test('focus restoration does not steal focus from a replacement dialog', async () => {
   await render(content({ open: true }))
-  await render(createElement(Dialog, { key: 'replacement', open: true }, createElement('button', { id: 'replacement-action' }, 'Next')))
+  await render(
+    createElement(
+      Dialog,
+      { key: 'replacement', open: true },
+      createElement('button', { type: 'button', id: 'replacement-action' }, 'Next')
+    )
+  )
   expect(document.activeElement?.id).toBe('replacement-action')
 })
 
-const compoundContent = (props: DialogProps = {}, closeProps: DialogCloseProps = {}) => createElement(Dialog,
-  { defaultOpen: true, 'aria-labelledby': 'record-title', ...props },
-  createElement(DialogHeader, null, createElement(DialogTitle, { id: 'record-title' }, 'Edit record')),
-  createElement(DialogBody, null, createElement('input', { 'aria-label': 'Record name' })),
-  createElement(DialogFooter, null, createElement(DialogClose, closeProps, 'Cancel')))
+const compoundContent = (props: DialogProps = {}, closeProps: DialogCloseProps = {}) =>
+  createElement(
+    Dialog,
+    { defaultOpen: true, 'aria-labelledby': 'record-title', ...props },
+    createElement(DialogHeader, null, createElement(DialogTitle, { id: 'record-title' }, 'Edit record')),
+    createElement(DialogBody, null, createElement('input', { 'aria-label': 'Record name' })),
+    createElement(DialogFooter, null, createElement(DialogClose, closeProps, 'Cancel'))
+  )
 
 test('compound parts preserve title association and close with focus restoration', async () => {
   await render(compoundContent())
@@ -209,9 +276,16 @@ test('compound parts preserve title association and close with focus restoration
 })
 
 test('compound close respects cancelled clicks and disabled actions', async () => {
-  await render(compoundContent({}, { onClick: event => {
-    event.preventDefault()
-  } }))
+  await render(
+    compoundContent(
+      {},
+      {
+        onClick: event => {
+          event.preventDefault()
+        }
+      }
+    )
+  )
   const dialog = getDialog()
   const close = dialog.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
   if (!close) throw new Error('Missing close button')

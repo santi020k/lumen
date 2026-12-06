@@ -1,0 +1,290 @@
+name: Publish lumen-gpui-ce to crates.io
+
+# Publishes lumen-gpui-ce from an immutable gpui-ce-v<version> tag on main. The Release workflow
+# creates the tag on the approved release commit and dispatches this workflow right after it
+# dispatches the lumen-gpui-theme and lumen-gpui publications; the first crates.io publication of a
+# new crate name is the documented manual bootstrap in docs/gpui-release.md, because crates.io
+# Trusted Publishing only works for crates that already exist. lumen-gpui-ce builds on GPUI
+# Community Edition (gpui-ce), so the jobs that compile it run on macOS.
+on:
+  push:
+    tags:
+      - gpui-ce-v*
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-gpui-ce-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify lumen-gpui-ce
+    # gpui-ce builds on macOS without extra system libraries.
+    runs-on: macos-latest
+    # Generous: the job may wait for lumen-gpui-theme to reach crates.io before it compiles.
+    timeout-minutes: 90
+    # No OIDC permission here: build scripts and tests run before any registry credential exists.
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate version
+        id: version
+        run: |
+          LUMEN_GPUI_CE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-ce)"
+          if [[ ! "$LUMEN_GPUI_CE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid crate version: $LUMEN_GPUI_CE_VERSION" >&2
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" != "refs/tags/gpui-ce-v$LUMEN_GPUI_CE_VERSION" ]]; then
+            echo "Run lumen-gpui-ce publication from the immutable gpui-ce-v$LUMEN_GPUI_CE_VERSION tag." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The lumen-gpui-ce release tag must point to a commit on main." >&2
+            exit 1
+          fi
+
+          echo "version=$LUMEN_GPUI_CE_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify approved release candidate
+        run: |
+          # lumen-gpui-ce shares the Lumen major, so an initial umbrella major (for example 6.0.0)
+          # must also prove the approved umbrella contract for the shared release commit.
+          umbrella_version="$(node -p "require('./packages/lumen/package.json').version")"
+          if [[ "$umbrella_version" =~ ^[1-9][0-9]*\.0\.0$ ]]; then
+            test "$(git rev-parse "refs/tags/v${umbrella_version}^{commit}")" = "$GITHUB_SHA"
+            node scripts/check-approved-release-revision.mjs \
+              --require-current-approval --candidate-ref "$GITHUB_SHA"
+          fi
+
+      - name: Validate release contracts
+        run: node scripts/check-release-contract.mjs --require-approved
+
+      - name: Validate documented versions
+        run: node scripts/sync-gpui-version.mjs --check
+
+      # cargo package replaces the lumen-gpui-theme path dependency with its crates.io release, so
+      # the theme version this commit pins must be on crates.io first. The Release workflow
+      # dispatches the publications together; this credential-free step waits for the theme.
+      - name: Wait for lumen-gpui-theme on crates.io
+        run: |
+          LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"
+          if [[ ! "$LUMEN_GPUI_THEME_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid lumen-gpui-theme version: $LUMEN_GPUI_THEME_VERSION" >&2
+            exit 1
+          fi
+
+          deadline=$((SECONDS + 45 * 60))
+          failures=0
+          while true; do
+            # curl prints 000 when the request itself fails; count that like any other bad answer.
+            status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+              --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+              "https://crates.io/api/v1/crates/lumen-gpui-theme/${LUMEN_GPUI_THEME_VERSION}" || true)"
+            case "$status" in
+              200)
+                echo "lumen-gpui-theme ${LUMEN_GPUI_THEME_VERSION} is on crates.io."
+                break
+                ;;
+              404)
+                failures=0
+                echo "Waiting for lumen-gpui-theme ${LUMEN_GPUI_THEME_VERSION} on crates.io."
+                ;;
+              *)
+                failures=$((failures + 1))
+                if (( failures >= 5 )); then
+                  echo "crates.io answered HTTP ${status} for lumen-gpui-theme ${LUMEN_GPUI_THEME_VERSION} ${failures} times in a row; retry the workflow once the registry is reachable." >&2
+                  exit 1
+                fi
+                ;;
+            esac
+
+            if (( SECONDS >= deadline )); then
+              echo "lumen-gpui-theme ${LUMEN_GPUI_THEME_VERSION} did not reach crates.io within 45 minutes. Publish lumen-gpui-theme first (docs/gpui-release.md), then rerun this workflow." >&2
+              exit 1
+            fi
+            sleep 30
+          done
+
+      - name: Install the stable Rust toolchain
+        run: |
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.0
+
+      # The AI widget state is framework-independent and shared with lumen-gpui word for word.
+      - name: Check the shared widget state matches lumen-gpui
+        run: cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+
+      - name: Check, lint, test, and package the crate
+        working-directory: packages/gpui-ce
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo clippy --lib --no-default-features --locked -- -D warnings
+          cargo test --all-features --locked
+          cargo package --locked
+
+  publish:
+    name: Publish lumen-gpui-ce
+    needs: verify
+    # cargo publish --no-verify compiles nothing, so this job needs no macOS runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      LUMEN_GPUI_CE_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Check for an existing crates.io release
+        id: registry
+        run: |
+          status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-gpui-ce/${LUMEN_GPUI_CE_VERSION}" || true)"
+          case "$status" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "lumen-gpui-ce ${LUMEN_GPUI_CE_VERSION} is already on crates.io; keeping the immutable release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "crates.io answered HTTP $status; retry the workflow once the registry is reachable." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Authenticate with crates.io Trusted Publishing
+        if: steps.registry.outputs.published == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish to crates.io
+        if: steps.registry.outputs.published == 'false'
+        working-directory: packages/gpui-ce
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        # The verify job already packaged and built this commit; skipping the verify build keeps
+        # compilation out of the job that holds the registry token.
+        run: |
+          cargo publish --locked --no-verify
+          echo "Published lumen-gpui-ce ${LUMEN_GPUI_CE_VERSION} to crates.io." >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Smoke-test the published crate
+    needs: [verify, publish]
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      LUMEN_GPUI_CE_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Smoke-test the published crate
+        run: |
+          consumer="$(mktemp -d)"
+          cd "$consumer"
+          cargo new --quiet --bin lumen-gpui-ce-smoke
+          cd lumen-gpui-ce-smoke
+          # Headless: exercises public APIs that need no window or GPU.
+          cat > src/main.rs <<'RUST'
+          use gpui::AssetSource as _;
+          use lumen_gpui_ce::ai::{
+              ReasoningOpenOptions, can_submit_prompt_composer, normalize_prompt_composer_limit,
+              resolve_reasoning_open,
+          };
+          use lumen_gpui_ce::prelude::*;
+
+          fn main() {
+              let options = LumenGpuiOptions::new(LumenPreset::Studio).scheme(LumenScheme::Dark);
+              assert_eq!(options.preset, LumenPreset::Studio, "wrong preset");
+              assert_eq!(options.scheme, Some(LumenScheme::Dark), "wrong scheme");
+
+              let theme = LumenTheme::preset(LumenPreset::Studio, LumenScheme::Dark);
+              assert_eq!(theme.selection.preset, LumenPreset::Studio, "wrong theme preset");
+              assert_eq!(theme.selection.scheme, LumenScheme::Dark, "wrong theme scheme");
+
+              assert!(
+                  resolve_reasoning_open(ReasoningOpenOptions {
+                      previous: StreamMessageStatus::Idle,
+                      next: StreamMessageStatus::Streaming,
+                      open: false,
+                      user_toggled: false,
+                      collapse_on_complete: true,
+                  }),
+                  "reasoning must open while streaming"
+              );
+
+              let mut disclosure = ReasoningDisclosure::default();
+              disclosure.set_status(StreamMessageStatus::Streaming);
+              assert!(disclosure.is_open(), "disclosure must open while streaming");
+              disclosure.set_status(StreamMessageStatus::Complete);
+              assert!(!disclosure.is_open(), "disclosure must close once streaming ends");
+
+              assert_eq!(normalize_prompt_composer_limit(None), 4000, "wrong default limit");
+              assert!(can_submit_prompt_composer(" hi ", 10), "a short prompt must submit");
+              assert!(!can_submit_prompt_composer("   ", 10), "a blank prompt must not submit");
+
+              let icon = LumenIcon::new("shield-check").expect("missing Lucide shield-check icon");
+              assert_eq!(icon.asset_path(), "icons/lumen/shield-check.svg", "wrong icon path");
+
+              let svg = LumenAssets
+                  .load(icon.asset_path())
+                  .expect("LumenAssets failed")
+                  .expect("LumenAssets did not serve shield-check");
+              assert!(svg.starts_with(b"<svg"), "invalid Lucide SVG");
+
+              let icons = LumenAssets.list("").expect("LumenAssets failed to list");
+              assert!(
+                  icons.iter().any(|path| path == "icons/lumen/shield-check.svg"),
+                  "LumenAssets must list the Lucide catalog from the root"
+              );
+          }
+          RUST
+
+          # crates.io indexes new versions within seconds to a few minutes.
+          for attempt in {1..30}; do
+            if cargo add "lumen-gpui-ce@=${LUMEN_GPUI_CE_VERSION}" >/dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" == "30" ]]; then
+              echo "lumen-gpui-ce ${LUMEN_GPUI_CE_VERSION} did not resolve from crates.io." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          # The consumer names gpui-ce itself, as `gpui`, for the AssetSource trait, like an
+          # application does.
+          cargo add gpui-ce@0.3 --rename gpui
+
+          cargo run --quiet
+          echo "A fresh consumer resolved and ran lumen-gpui-ce ${LUMEN_GPUI_CE_VERSION} with its default features." >> "$GITHUB_STEP_SUMMARY"

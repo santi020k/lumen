@@ -14,7 +14,9 @@ import Link from '@santi020k/lumen-astro/components/Link'
 import Prose from '@santi020k/lumen-astro/components/Prose'
 import Stack from '@santi020k/lumen-astro/components/Stack'
 
-interface Props { preset: 'paper' | 'field' }
+interface Props {
+  preset: 'paper' | 'luminous' | 'voltage' | 'studio' | 'aura' | 'signal' | 'classic'
+}
 
 const { preset } = Astro.props
 ---

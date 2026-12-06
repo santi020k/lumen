@@ -1,7 +1,14 @@
+import {
+  addLumenCalendarDays,
+  type LumenAgendaEvent,
+  type LumenCalendarDay,
+  LumenSchedule,
+  lumenCalendarOrdinal
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { addLumenCalendarDays, type LumenAgendaEvent, type LumenCalendarDay, lumenCalendarOrdinal, LumenCheckbox, LumenSchedule, LumenText } from '@santi020k/lumen-react-native'
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const startDay = { year: 2026, month: 3, day: 8 }
 
@@ -10,7 +17,11 @@ const initialEvents: LumenAgendaEvent[] = [
   { event: { id: 'review', label: 'Review', startDay }, startMinute: 630, endMinute: 720 },
   { event: { id: 'ship', label: 'Ship', startDay }, startMinute: 840, endMinute: 845 },
   { event: { id: 'launch', label: 'Launch week', startDay, endDay: { ...startDay, day: 10 } } },
-  { event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } }, startMinute: 1020, endMinute: 570 }
+  {
+    event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } },
+    startMinute: 1020,
+    endMinute: 570
+  }
 ]
 
 export const ScheduleParityExample = (): ReactElement => {
@@ -30,26 +41,25 @@ export const ScheduleParityExample = (): ReactElement => {
 
     if (!endDay) return
 
-    setEvents(current => current.map(item => item.event.id === input.event.id ?
-      { ...item, event: { ...item.event, startDay: targetDay, endDay } } :
-      item))
+    setEvents(current =>
+      current.map(item =>
+        item.event.id === input.event.id ? { ...item, event: { ...item.event, startDay: targetDay, endDay } } : item
+      )
+    )
 
     setMessage(`Moved ${input.event.label} to ${targetDay.day}`)
   }
 
   return (
-    <View>
-      <LumenCheckbox label="Day view" checked={dayView} onCheckedChange={setDayView} />
-      <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+    <View style={{ gap: 16 }}>
       <LumenSchedule
         label="Launch schedule"
+        now={{ day: startDay, minute: 690, label: 'Now, 11:30' }}
         selectedDay={day}
         onSelectedDayChange={setDay}
         events={empty ? [] : events}
         dayCount={dayView ? 1 : 7}
+        locale="en-US"
         readOnly={readOnly}
         loading={loading}
         error={error ? 'Schedule unavailable' : null}
@@ -58,7 +68,14 @@ export const ScheduleParityExample = (): ReactElement => {
         }}
         onEventMove={move}
       />
-      <LumenText>{message}</LumenText>
+      <DemoReadout text={message} />
+      <DemoControls>
+        <DemoCheckbox label="Day view" checked={dayView} onCheckedChange={setDayView} />
+        <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+      </DemoControls>
     </View>
   )
 }

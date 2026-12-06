@@ -12,11 +12,13 @@ for (const width of [320, 1440]) {
     await expect(input).toHaveAttribute('data-ui-enhanced', 'true')
     await expect(segments).toHaveCount(8)
 
-    const bounds = await segments.evaluateAll(elements => elements.map(element => {
-      const { left, right, top, height } = element.getBoundingClientRect()
+    const bounds = await segments.evaluateAll(elements =>
+      elements.map(element => {
+        const { left, right, top, height } = element.getBoundingClientRect()
 
-      return { left, right, top, height }
-    }))
+        return { left, right, top, height }
+      })
+    )
 
     expect(new Set(bounds.map(box => Math.round(box.top))).size).toBe(1)
     expect(bounds.every(box => box.left >= 0 && box.right <= width && box.height >= 44)).toBe(true)

@@ -1,5 +1,18 @@
 # @santi020k/lumen-react-hook-form
 
+## 6.0.0
+
+### Major Changes
+
+- Share the Lumen major version. This package moves from 4.x to 6.0.0 with the rest of Lumen 6, and every published Lumen package now keeps the `@santi020k/lumen` major version. This package has no API changes in this release; update your dependency range to `^6.0.0`.
+
+### Patch Changes
+
+- Extend the React adapter peer range to Lumen 6 while preserving Lumen 4 and 5 support.
+
+- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `811fcb0`, `ace4d76`]:
+  - @santi020k/lumen-react@6.0.0
+
 ## 4.0.2
 
 ### Patch Changes

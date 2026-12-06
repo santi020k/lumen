@@ -3,12 +3,19 @@ import { expect, test } from '@playwright/test'
 for (const width of [390, 1280]) {
   for (const theme of ['light', 'dark'] as const) {
     for (const framework of ['astro', 'react', 'elements'] as const) {
-      test(`extended ${framework} charts retain exact keyboard data at ${width}px ${theme}`, async ({ page }, testInfo) => {
+      test(`extended ${framework} charts retain exact keyboard data at ${width}px ${theme}`, async ({
+        page
+      }, testInfo) => {
         await page.setViewportSize({ width, height: 1000 })
         await page.goto('/docs/web/data-visualization/gallery')
-        await page.evaluate(value => { document.documentElement.setAttribute('data-theme', value) }, theme)
+        await page.evaluate(value => {
+          document.documentElement.setAttribute('data-theme', value)
+        }, theme)
         if (framework !== 'astro') {
-          await page.getByRole('tablist', { name: 'Chart framework' }).getByRole('tab', { name: framework === 'react' ? 'React' : 'Web Components', exact: true }).click()
+          await page
+            .getByRole('tablist', { name: 'Chart framework' })
+            .getByRole('tab', { name: framework === 'react' ? 'React' : 'Web Components', exact: true })
+            .click()
         }
         const panel = page.locator(`[data-chart-demo="${framework}"]`)
         for (const className of ['ui-calendar-heatmap', 'ui-funnel-chart', 'ui-box-plot']) {
@@ -29,11 +36,15 @@ for (const width of [390, 1280]) {
           }
           await disclosure.locator('summary').press('Enter')
           // Keep the chart below the stacked mobile documentation navigation.
-          await chart.evaluate(element => { window.scrollBy(0, element.getBoundingClientRect().top - 260) })
+          await chart.evaluate(element => {
+            window.scrollBy(0, element.getBoundingClientRect().top - 260)
+          })
           await chart.screenshot({ path: testInfo.outputPath(`${className}-${width}-${theme}.png`) })
         }
-        const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth,
-          content: document.documentElement.scrollWidth }))
+        const dimensions = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          content: document.documentElement.scrollWidth
+        }))
         expect(dimensions.content).toBeLessThanOrEqual(dimensions.width)
       })
     }

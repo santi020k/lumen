@@ -165,11 +165,8 @@ datetime picker, and `@react-native-community/datetimepicker` becomes an optiona
 only by consumers of the subpath.
 
 ```tsx
-import { LumenButton } from "@santi020k/lumen-react-native";
-import {
-  LumenDateField,
-  type LumenDateFieldProps,
-} from "@santi020k/lumen-react-native/datetime";
+import { LumenButton } from '@santi020k/lumen-react-native'
+import { LumenDateField, type LumenDateFieldProps } from '@santi020k/lumen-react-native/datetime'
 ```
 
 The v2 migrator splits mixed named imports, preserves aliases and type-only imports, and is

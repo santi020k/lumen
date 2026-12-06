@@ -39,13 +39,22 @@ test('Apple checks select web visuals without compiling unrelated native platfor
 
 test('Apple scope expands shared, unknown and classification inputs conservatively', () => {
   for (const path of [
-    'tokens/lumen.tokens.json', 'icons/lumen.icons.json', 'flags/catalog.json',
-    'registry/native-playground-catalog.json', 'pnpm-lock.yaml', 'quality.yml',
-    'packages/core/src/index.ts', '.changeset/config.json',
-    'scripts/classify-workflow-paths.mjs', 'scripts/classify-workflow-paths.test.mjs',
-    'scripts/workflow-scope.test.mjs', '.github/workflows/apple-native.yml',
-    '.github/scripts/apple-capture-products.mjs', 'scripts/lib/new-generator.mjs',
-    'packages/new-adapter/index.ts', 'new-toolchain.toml'
+    'tokens/lumen.tokens.json',
+    'icons/lumen.icons.json',
+    'flags/catalog.json',
+    'registry/native-playground-catalog.json',
+    'pnpm-lock.yaml',
+    'quality.yml',
+    'packages/core/src/index.ts',
+    '.changeset/config.json',
+    'scripts/classify-workflow-paths.mjs',
+    'scripts/classify-workflow-paths.test.mjs',
+    'scripts/workflow-scope.test.mjs',
+    '.github/workflows/apple-native.yml',
+    '.github/scripts/apple-capture-products.mjs',
+    'scripts/lib/new-generator.mjs',
+    'packages/new-adapter/index.ts',
+    'new-toolchain.toml'
   ]) {
     const scope = classifyApplePaths([path])
 
@@ -95,10 +104,14 @@ test('manual and same-repository release branches retain every Apple gate', () =
 
     assert.equal(scope.reason, 'release-or-manual')
 
-    for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual']) assert.equal(scope[check], true)
+    for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual'])
+      assert.equal(scope[check], true)
   }
 
-  assert.equal(requiresFullAppleChecks({ headRef: 'release/v5.3.0', headRepository: 'contributor/lumen', repository }), false)
+  assert.equal(
+    requiresFullAppleChecks({ headRef: 'release/v5.3.0', headRepository: 'contributor/lumen', repository }),
+    false
+  )
 
   assert.equal(requiresFullAppleChecks({ headRef: 'feature/button', headRepository: repository, repository }), false)
 
@@ -154,7 +167,12 @@ test('Git scope includes both rename sides, deletions and unusual names from the
 
     const paths = changedPaths('main', 'HEAD', directory)
 
-    assert.deepEqual(paths, ['docs/line\nbreak.md', 'docs/moved.md', 'packages/swift/deleted.swift', 'packages/swift/moved.swift'])
+    assert.deepEqual(paths, [
+      'docs/line\nbreak.md',
+      'docs/moved.md',
+      'packages/swift/deleted.swift',
+      'packages/swift/moved.swift'
+    ])
 
     assert.equal(classifyCiPaths(paths).apple, true)
 
@@ -233,7 +251,12 @@ test('primitive motion regressions select CI and release browser coverage', () =
 })
 
 test('editorial consumer regressions select browser coverage', () => {
-  for (const path of ['tests/editorial/editorial.spec.ts', 'tests/fixtures/editorial/index.astro.template', 'packages/lumen/scripts/prepare-editorial-consumer.mjs', 'playwright.editorial.config.ts']) {
+  for (const path of [
+    'tests/editorial/editorial.spec.ts',
+    'tests/fixtures/editorial/index.astro.template',
+    'packages/lumen/scripts/prepare-editorial-consumer.mjs',
+    'playwright.editorial.config.ts'
+  ]) {
     assert.equal(classifyCiPaths([path]).playwright, true, path)
 
     assert.equal(classifyCanaryPaths([path]).browser, true, path)
@@ -329,15 +352,19 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
 
     assert.equal(classification.android, false, path)
 
-    assert.deepEqual(classifyApplePaths([path]), {
-      captures: false,
-      'framework-visual': false,
-      full: false,
-      'react-native': false,
-      reason: 'owned-inputs',
-      swift: false,
-      visual: false
-    }, path)
+    assert.deepEqual(
+      classifyApplePaths([path]),
+      {
+        captures: false,
+        'framework-visual': false,
+        full: false,
+        'react-native': false,
+        reason: 'owned-inputs',
+        swift: false,
+        visual: false
+      },
+      path
+    )
   }
 
   for (const path of [
@@ -355,7 +382,10 @@ test('ArkUI pilot changes run native contracts without Apple or Android jobs', (
     'packages/arkui/Index.ets',
     'packages/arkui/src/main/ets/components/LumenButton.ets',
     'packages/arkui/src/main/ets/tokens/Tokens.generated.ts',
-    'packages/arkui/tests/styles.test.ts'
+    'packages/arkui/tests/styles.test.ts',
+    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
+    'apps/playground-arkui/scripts/build-native.mjs',
+    'apps/playground-arkui/scripts/prepare-native.test.mjs'
   ]) {
     const classification = classifyCiPaths([path])
 
@@ -389,10 +419,9 @@ test('Apple release automation selects its dedicated CI and canary coverage', ()
 })
 
 test('a version-only release lockfile does not fan out to platforms', () => {
-  const classification = classifyCiPaths(
-    ['packages/react/package.json', 'pnpm-lock.yaml'],
-    { releasePullRequest: true }
-  )
+  const classification = classifyCiPaths(['packages/react/package.json', 'pnpm-lock.yaml'], {
+    releasePullRequest: true
+  })
 
   assert.equal(classification.compatibility, true)
 
@@ -417,16 +446,23 @@ test('shared native foundations intentionally select every native adapter', () =
   assert.equal(classification['native-contracts'], true)
 })
 
-test('the Lumen 3 Swift contract selects Apple and native compatibility gates', () => {
-  const classification = classifyCiPaths(['registry/lumen-3-contract.json'])
+test('retired Lumen 2 and 3 contract paths no longer select contract gates', () => {
+  for (const path of ['registry/lumen-2-contract.json', 'registry/lumen-3-contract.json']) {
+    const ci = classifyCiPaths([path])
+    const canary = classifyCanaryPaths([path])
 
-  assert.equal(classification.apple, true)
+    assert.equal(ci.apple, false, path)
 
-  assert.equal(classification['native-contracts'], true)
+    assert.equal(ci['native-contracts'], false, path)
+
+    assert.equal(canary.native, false, path)
+
+    assert.equal(canary.web, false, path)
+  }
 })
 
-test('the Lumen 4 contract selects native and publication qualification gates', () => {
-  const path = 'registry/lumen-4-contract.json'
+test('the Lumen 6 contract selects native and publication qualification gates', () => {
+  const path = 'registry/lumen-6-contract.json'
   const ci = classifyCiPaths([path])
   const canary = classifyCanaryPaths([path])
 
@@ -470,9 +506,7 @@ test('canaries isolate web, Swift, and Compose package changes', () => {
 })
 
 test('packed React Native canary helper changes select every required remote gate', () => {
-  const classification = classifyCanaryPaths([
-    'scripts/prepare-packed-react-native-canary.mjs'
-  ])
+  const classification = classifyCanaryPaths(['scripts/prepare-packed-react-native-canary.mjs'])
 
   assert.equal(classification.web, true)
 
@@ -498,10 +532,7 @@ test('manual canary dispatch remains the explicit full matrix', () => {
 })
 
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
-  assert.deepEqual(
-    classifyChangedNpmPackages(['packages/react/src/Button.tsx']),
-    ['@santi020k/lumen-react']
-  )
+  assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
   assert.equal(classifyChangedNpmPackages(['package.json']).length, 10)
 
@@ -544,10 +575,69 @@ test('portable skill and plugin changes select MCP validation', () => {
     'plugins/lumen-ui/plugin.json',
     'scripts/lib/plugin-contract.mjs',
     'scripts/schemas/agent-plugin.schema.json',
-    'registry/lumen-4-contract.json',
+    'registry/lumen-6-contract.json',
     'docs/ai-usage.md'
   ]) {
     assert.equal(classifyCiPaths([path]).mcp, true, path)
+  }
+})
+
+test('lumen-dioxus reference sources select the MCP snapshot checks', () => {
+  for (const path of [
+    'packages/dioxus/docs/components/foundation.md',
+    'packages/dioxus/README.md',
+    'packages/dioxus/Cargo.toml',
+    'scripts/lib/dioxus-catalog.mjs',
+    'scripts/sync-dioxus-version.mjs',
+    'packages/dioxus/src/theme.rs',
+    'packages/dioxus/assets/lumen.css',
+    'icons/lumen.icons.json',
+    'fonts/lumen.fonts.json',
+    'packages/icons-brand/package.json',
+    'packages/react-native/src/primitives.tsx',
+    'registry/native-components.json',
+    'registry/release-manifest.json',
+    'apps/docs/src/data/site-themes.ts'
+  ]) {
+    assert.equal(classifyCiPaths([path]).mcp, true, path)
+  }
+
+  assert.equal(classifyCiPaths(['packages/dioxus/tests/doc_examples.rs']).mcp, false)
+})
+
+test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => {
+  for (const path of [
+    'packages/gpui-theme/Cargo.toml',
+    'packages/gpui-theme/README.md',
+    'packages/gpui-theme/themes/lumen-studio.json',
+    'packages/gpui-theme/src/palette.rs',
+    'scripts/sync-gpui-version.mjs'
+  ]) {
+    assert.equal(classifyCiPaths([path]).mcp, true, path)
+  }
+
+  assert.equal(classifyCiPaths(['packages/gpui-theme/tests/themes.rs']).mcp, false)
+
+  // The MCP snapshot reads lumen-gpui-theme, not the lumen-gpui crate that depends on it.
+  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, false)
+})
+
+test('crate publication workflows select the web release canary without native jobs', () => {
+  for (const path of [
+    '.github/workflows/publish-dioxus.yml',
+    '.github/workflows/publish-gpui-ce.yml',
+    '.github/workflows/publish-gpui-theme.yml',
+    '.github/workflows/publish-gpui.yml'
+  ]) {
+    const canary = classifyCanaryPaths([path])
+
+    assert.equal(canary.web, true, path)
+
+    assert.equal(canary.native, false, path)
+
+    assert.equal(canary.swift, false, path)
+
+    assert.equal(canary.compose, false, path)
   }
 })
 
@@ -566,7 +656,6 @@ test('hosted MCP deployment changes select protocol validation without native pl
     assert.equal(classification.android, false, path)
   }
 })
-
 
 test('browser setup action changes select browser CI and canaries', () => {
   const paths = ['.github/actions/setup-playwright/action.yml']
@@ -593,7 +682,6 @@ test('bundle policy helpers and regression tests select builds and size checks',
     assert.equal(classification.compatibility, true, path)
   }
 })
-
 
 test('v5 delivery and portable fixtures select browser coverage', () => {
   for (const path of [
@@ -628,7 +716,11 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
 
   const paths = ['packages/react/src/Button.tsx', 'packages/compose/src/commonMain/Button.kt']
 
-  for (const classification of [classifyCanaryPaths(paths), classifyCanaryPaths([], { manual: true }), classifyCanaryPaths(paths, { ciPullRequest: true, manual: true })]) {
+  for (const classification of [
+    classifyCanaryPaths(paths),
+    classifyCanaryPaths([], { manual: true }),
+    classifyCanaryPaths(paths, { ciPullRequest: true, manual: true })
+  ]) {
     assert.equal(classification['ci-browser'], false)
 
     assert.equal(classification['ci-compose'], false)
@@ -645,7 +737,11 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
   assert.equal(shared['ci-preflight'], true)
 
   // The canary keeps a gate whenever CI's own path scope would not schedule it.
-  for (const path of ['.github/workflows/release-canary.yml', 'packages/tokens/src/index.ts', 'packages/compose/src/commonMain/Button.kt']) {
+  for (const path of [
+    '.github/workflows/release-canary.yml',
+    'packages/tokens/src/index.ts',
+    'packages/compose/src/commonMain/Button.kt'
+  ]) {
     const canary = classifyCanaryPaths([path], { ciPullRequest: true })
     const ci = classifyCiPaths([path])
 

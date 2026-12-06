@@ -16,13 +16,13 @@ const controlIds = [
 
 const choiceAttributes = ['data-ui-theme-preset', 'data-ui-theme-mode', 'data-ui-theme-scheme']
 
-const controlValue = (root: HTMLElement, selector: string): string | null => (
+const controlValue = (root: HTMLElement, selector: string): string | null =>
   root.querySelector<HTMLInputElement | HTMLSelectElement>(selector)?.value ?? null
-)
 
-const selectedChoice = (root: HTMLElement, attribute: string): string | null => (
-  root.querySelector(`[${attribute}][aria-pressed="true"], [${attribute}][aria-selected="true"]`)?.getAttribute(attribute) ?? null
-)
+const selectedChoice = (root: HTMLElement, attribute: string): string | null =>
+  root
+    .querySelector(`[${attribute}][aria-pressed="true"], [${attribute}][aria-selected="true"]`)
+    ?.getAttribute(attribute) ?? null
 
 const updateComparison = (workbench: HTMLElement): void => {
   const panel = document.querySelector<HTMLElement>('[data-theme-comparison]')
@@ -73,8 +73,8 @@ const restoreNumber = (input: HTMLInputElement, value: string): void => {
 }
 
 const restoreControlValue = (input: HTMLElement | null, value: string): void => {
-  if (input instanceof HTMLSelectElement) {
-    if (Array.from(input.options).some(option => option.value === value)) input.value = value
+  if (input instanceof HTMLSelectElement && Array.from(input.options).some(option => option.value === value)) {
+    input.value = value
   }
 
   if (!(input instanceof HTMLInputElement)) return
@@ -127,7 +127,8 @@ const bindSampleState = (): void => {
 
     const message = document.querySelector('[data-theme-state-message]')
 
-    if (message) message.textContent = state.value === 'invalid' ? 'Enter a workspace name.' : 'Choose a recognizable name.'
+    if (message)
+      message.textContent = state.value === 'invalid' ? 'Enter a workspace name.' : 'Choose a recognizable name.'
   }
 
   state?.addEventListener('change', syncState)
@@ -143,7 +144,8 @@ const bindInspector = (): void => {
 
     const inspector = document.querySelector('[data-theme-inspector]')
 
-    if (inspector) inspector.textContent = `${event.target.tagName.toLowerCase()}: --surface, --ink, --line, --brand; typography: --ui-font. Use the component styling contract for its stable parts.`
+    if (inspector)
+      inspector.textContent = `${event.target.tagName.toLowerCase()}: --surface, --ink, --line, --brand; typography: --ui-font. Use the component styling contract for its stable parts.`
   })
 }
 
@@ -169,7 +171,7 @@ const shareStatus = (workbench: HTMLElement, message: string): void => {
   if (status) status.textContent = message
 }
 
-const copyWorkbenchLink = (workbench: HTMLElement): void => {
+const copyWorkbenchLink = async (workbench: HTMLElement): Promise<void> => {
   const next = new URL(location.href)
   const values = new URLSearchParams()
 
@@ -179,15 +181,15 @@ const copyWorkbenchLink = (workbench: HTMLElement): void => {
 
   next.hash = values.toString()
 
-  Promise.resolve().then(() => navigator.clipboard.writeText(next.href)).then(() => {
-    shareStatus(workbench, 'Workbench link copied.')
+  try {
+    await navigator.clipboard.writeText(next.href)
 
-    return undefined
-  }).catch(() => {
+    shareStatus(workbench, 'Workbench link copied.')
+  } catch {
     shareStatus(workbench, 'Clipboard unavailable. Copy the link from your address bar.')
 
     history.replaceState(null, '', next)
-  })
+  }
 }
 
 export const initializeAppearanceWorkbench = (): void => {
@@ -216,6 +218,6 @@ export const initializeAppearanceWorkbench = (): void => {
   bindInspector()
 
   workbench.querySelector('[data-theme-share]')?.addEventListener('click', () => {
-    copyWorkbenchLink(workbench)
+    copyWorkbenchLink(workbench).catch(reportError)
   })
 }

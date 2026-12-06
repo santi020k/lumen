@@ -30,8 +30,9 @@ test.each([
 ] satisfies [MediaProcessingState, string][])('renders host phase %j with one usable action', (state, action) => {
   const workspace = createWorkspace()
   renderMediaProcessing(workspace, state)
-  const visible = Array.from(workspace.querySelectorAll<HTMLElement>('[data-media-processing-action]'))
-    .filter(button => !button.hidden && !button.hasAttribute('disabled'))
+  const visible = Array.from(workspace.querySelectorAll<HTMLElement>('[data-media-processing-action]')).filter(
+    button => !button.hidden && !button.hasAttribute('disabled')
+  )
   expect(visible.map(button => button.dataset.mediaProcessingAction)).toEqual([action])
   expect(workspace.querySelector('[data-media-processing]')?.getAttribute('data-phase')).toBe(state.phase)
 })

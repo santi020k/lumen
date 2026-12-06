@@ -6,32 +6,49 @@ import { normalizePageNavigation } from '../lib/docs-page-navigation'
 
 interface Props {
   items?: DocsPageNavigationItem[] | false | undefined
+  /** `bar` collapses the list behind a disclosure; `rail` lists every section for wide screens. */
+  variant?: 'bar' | 'rail'
 }
 
-const { items } = Astro.props
-const sections = normalizePageNavigation(items === false ? [] : items ?? [])
+const { items, variant = 'bar' } = Astro.props
+const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
 ---
 
 <div
-  class="docs-page-navigation"
-  data-docs-page-navigation
+  class:list={['docs-page-navigation', variant === 'rail' ?
+'docs-page-navigation--rail' :
+'docs-page-navigation--bar']}
+  data-docs-page-navigation={variant}
   data-automatic={items === undefined ? 'true' : 'false'}
   hidden={sections.length < 3}
 >
-  <Collapsible class="docs-page-navigation__disclosure">
-    <summary>
-      <span class="docs-page-navigation__label">On this page</span>
-      <span class="docs-page-navigation__current" data-docs-page-current>{sections[0]?.label}</span>
-      <Icon class="docs-page-navigation__chevron" name="chevron-down" size="sm" decorative />
-    </summary>
-    <nav class="docs-page-navigation__panel" aria-label="On this page">
-      <ol data-docs-page-links>
-        {sections.map(section => (
-          <li><Link href={`#${section.id}`} data-docs-page-link>{section.label}</Link></li>
-        ))}
-      </ol>
-    </nav>
-  </Collapsible>
+  {variant === 'rail' ?
+    (
+      <nav class="docs-page-navigation__rail" aria-labelledby="docs-page-rail-title">
+        <p class="docs-page-navigation__label" id="docs-page-rail-title">On this page</p>
+        <ol data-docs-page-links>
+          {sections.map(section => (
+            <li><Link href={`#${section.id}`} data-docs-page-link>{section.label}</Link></li>
+          ))}
+        </ol>
+      </nav>
+    ) :
+    (
+      <Collapsible class="docs-page-navigation__disclosure">
+        <summary>
+          <span class="docs-page-navigation__label">On this page</span>
+          <span class="docs-page-navigation__current" data-docs-page-current>{sections[0]?.label}</span>
+          <Icon class="docs-page-navigation__chevron" name="chevron-down" size="sm" decorative />
+        </summary>
+        <nav class="docs-page-navigation__panel" aria-label="On this page">
+          <ol data-docs-page-links>
+            {sections.map(section => (
+              <li><Link href={`#${section.id}`} data-docs-page-link>{section.label}</Link></li>
+            ))}
+          </ol>
+        </nav>
+      </Collapsible>
+    )}
   <template data-docs-page-link-template>
     <li><Link href="#" data-docs-page-link></Link></li>
   </template>
@@ -40,7 +57,7 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
 <script>
   import { collectDocsPageSections, getActivePageSection } from '../lib/docs-page-navigation'
 
-  let teardown: (() => void) | undefined
+  let cleanups: (() => void)[] = []
 
   const populateNavigation = (root: HTMLElement, content: HTMLElement, list: HTMLOListElement): void => {
     if (root.dataset.automatic !== 'true') return
@@ -74,8 +91,8 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
   const bindNavigation = (
     root: HTMLElement,
     list: HTMLOListElement,
-    disclosure: HTMLDetailsElement,
-    current: HTMLElement
+    disclosure: HTMLDetailsElement | null,
+    current: HTMLElement | null
   ): (() => void) => {
     const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-docs-page-link]'))
 
@@ -89,22 +106,38 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
     const events = new AbortController()
     let frame = 0
 
+    const getReadingLine = (): number => {
+      const bar = root.closest<HTMLElement>('.docs-mobile-navigation-bar, .docs-page-rail')
+
+      if (bar?.matches('.docs-mobile-navigation-bar') && getComputedStyle(bar).position === 'sticky') {
+        return bar.getBoundingClientRect().bottom + 24
+      }
+
+      // The rail sits beside the content, so only the header covers the reading position there;
+      // anchors land 2rem below it, so read a little further down.
+      return Math.max(0, document.querySelector('.docs-site-header')?.getBoundingClientRect().bottom ?? 0) + 48
+    }
+
+    const getActiveId = (): string | undefined => {
+      const positions = sections.map(section => ({ id: section.id, top: section.target.getBoundingClientRect().top }))
+      const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+    // Short final sections can never reach the reading line, so the page end selects the last
+      // section that is on screen.
+      const lastVisible = atPageEnd ? positions.findLast(position => position.top < window.innerHeight)?.id : undefined
+
+      return lastVisible ?? getActivePageSection(positions, getReadingLine())
+    }
+
     const updateCurrent = (): void => {
       frame = 0
 
-      const bar = root.closest<HTMLElement>('.docs-mobile-navigation-bar')
-      const stickyBottom = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0
-
-      const activeId = getActivePageSection(
-        sections.map(section => ({ id: section.id, top: section.target.getBoundingClientRect().top })),
-        stickyBottom + 24
-      )
+      const activeId = getActiveId()
 
       for (const section of sections) {
         if (section.id === activeId) {
           section.link.setAttribute('aria-current', 'location')
 
-          current.textContent = section.link.textContent
+          if (current) current.textContent = section.link.textContent
         } else section.link.removeAttribute('aria-current')
       }
     }
@@ -121,7 +154,7 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
 
       if (!section || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
-      disclosure.open = false
+      if (disclosure) disclosure.open = false
 
       // Keep native hash navigation, and move keyboard focus into the chosen section.
       section.target.setAttribute('tabindex', '-1')
@@ -131,17 +164,19 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
       scheduleUpdate()
     }, { signal: events.signal })
 
-    document.addEventListener('click', event => {
-      if (event.target instanceof Node && !root.contains(event.target)) disclosure.open = false
-    }, { signal: events.signal })
+    if (disclosure) {
+      document.addEventListener('click', event => {
+        if (event.target instanceof Node && !root.contains(event.target)) disclosure.open = false
+      }, { signal: events.signal })
 
-    root.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !disclosure.open) return
+      root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !disclosure.open) return
 
-      disclosure.open = false
+        disclosure.open = false
 
-      disclosure.querySelector('summary')?.focus()
-    }, { signal: events.signal })
+        disclosure.querySelector('summary')?.focus()
+      }, { signal: events.signal })
+    }
 
     window.addEventListener('scroll', scheduleUpdate, { passive: true, signal: events.signal })
 
@@ -152,7 +187,7 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
     updateCurrent()
 
     // Automatically generated anchors must also work when opened directly in a new tab.
-    if (root.dataset.automatic === 'true' && location.hash) {
+    if (root.dataset.docsPageNavigation === 'bar' && root.dataset.automatic === 'true' && location.hash) {
       const target = sections.find(section => `#${encodeURIComponent(section.id)}` === location.hash || `#${section.id}` === location.hash)?.target
 
       target?.scrollIntoView({ behavior: 'instant', block: 'start' })
@@ -166,31 +201,41 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
   }
 
   const initializePageNavigation = (): void => {
-    teardown?.()
+    for (const cleanup of cleanups) cleanup()
 
-    const root = document.querySelector<HTMLElement>('[data-docs-page-navigation]')
+    cleanups = []
+
     const content = document.querySelector<HTMLElement>('.docs-content')
 
-    if (!root || !content) return
+    if (!content) return
 
-    const list = root.querySelector<HTMLOListElement>('[data-docs-page-links]')
-    const disclosure = root.querySelector<HTMLDetailsElement>('details')
-    const current = root.querySelector<HTMLElement>('[data-docs-page-current]')
+    for (const root of document.querySelectorAll<HTMLElement>('[data-docs-page-navigation]')) {
+      const list = root.querySelector<HTMLOListElement>('[data-docs-page-links]')
 
-    if (!list || !disclosure || !current) return
+      if (!list) continue
 
-    populateNavigation(root, content, list)
+      populateNavigation(root, content, list)
 
-    if (root.hidden) return
+      if (root.hidden) continue
 
-    teardown = bindNavigation(root, list, disclosure, current)
+      cleanups.push(bindNavigation(
+        root,
+        list,
+        root.querySelector<HTMLDetailsElement>('details'),
+        root.querySelector<HTMLElement>('[data-docs-page-current]')
+      ))
+    }
   }
 
   initializePageNavigation()
 
   document.addEventListener('astro:page-load', initializePageNavigation)
 
-  document.addEventListener('astro:before-swap', () => teardown?.())
+  document.addEventListener('astro:before-swap', () => {
+    for (const cleanup of cleanups) cleanup()
+
+    cleanups = []
+  })
 </script>
 
 <style>
@@ -212,6 +257,12 @@ const sections = normalizePageNavigation(items === false ? [] : items ?? [])
   .docs-page-navigation :global([data-docs-page-link]) { display: flex; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.75rem; border-radius: 0.4rem; color: hsl(var(--ink-soft)); font-size: 0.8125rem; font-weight: 600; line-height: 1.5; text-decoration: none; }
   .docs-page-navigation :global([data-docs-page-link]:hover) { color: hsl(var(--ink)); background: hsl(var(--surface-muted)); }
   .docs-page-navigation :global([aria-current='location']) { color: hsl(var(--brand)); background: hsl(var(--brand-soft)); box-shadow: inset 3px 0 hsl(var(--brand)); }
+  .docs-page-navigation--rail { flex: none; }
+  .docs-page-navigation__rail { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem; }
+  .docs-page-navigation__rail .docs-page-navigation__label { margin: 0; padding-inline: 0.75rem; color: hsl(var(--ink-muted)); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .docs-page-navigation__rail ol { position: relative; gap: 0; border-inline-start: 1px solid hsl(var(--line) / 0.8); }
+  .docs-page-navigation__rail :global([data-docs-page-link]) { min-height: 2.25rem; margin-inline-start: -1px; padding: 0.35rem 0.75rem; border-radius: 0 0.4rem 0.4rem 0; font-size: 0.78rem; font-weight: 550; line-height: 1.35; }
+  .docs-page-navigation__rail :global([aria-current='location']) { font-weight: 700; box-shadow: inset 2px 0 hsl(var(--brand)); }
   @media (max-width: 30rem) { .docs-page-navigation :global(.docs-page-navigation__disclosure > summary) { gap: var(--ui-space-sm); } .docs-page-navigation__current { font-size: 0.6875rem; } }
   @container docs-viewport (max-width: 12rem) {
     .docs-page-navigation { flex-basis: 100%; }

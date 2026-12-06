@@ -1,46 +1,56 @@
-import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import test from 'node:test';
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
 
-import { checkAppStorePermissions } from '../apps/playground-apple/scripts/check-app-store-permissions.mjs';
+import { checkAppStorePermissions } from '../apps/playground-apple/scripts/check-app-store-permissions.mjs'
+import {
+  checkPhoneReleasePayload,
+  validatePhoneReleaseMetadata
+} from '../apps/playground-apple/scripts/check-phone-release-payload.mjs'
 
-// cspell:words xcconfig agvtool iphoneos pkcs12 productbuild productsign codesign xcarchive
+// cspell:words xcconfig agvtool iphoneos pkcs12 productbuild productsign codesign xcarchive plutil
 
-const script = resolve(import.meta.dirname, '../apps/playground-apple/scripts/deliver-app-store.sh');
+const script = resolve(import.meta.dirname, '../apps/playground-apple/scripts/deliver-app-store.sh')
 
 test('delivery rejects missing credentials before archiving', () => {
-  const result = spawnSync('bash', [script, 'iOS'], { env: { PATH: process.env.PATH, GITHUB_REF: 'refs/heads/main' }, encoding: 'utf8' });
+  const result = spawnSync('bash', [script, 'iOS'], {
+    env: { PATH: process.env.PATH, GITHUB_REF: 'refs/heads/main' },
+    encoding: 'utf8'
+  })
 
-  assert.notEqual(result.status, 0);
+  assert.notEqual(result.status, 0)
 
-  assert.match(result.stderr, /Missing required signing credential/u);
-});
+  assert.match(result.stderr, /Missing required signing credential/u)
+})
 
 test('delivery rejects source branches before reading signing credentials', () => {
   const result = spawnSync('bash', [script, 'iOS'], {
     env: { PATH: process.env.PATH, GITHUB_REF: 'refs/heads/release/v4.0.0' },
-    encoding: 'utf8',
-  });
+    encoding: 'utf8'
+  })
 
-  assert.notEqual(result.status, 0);
+  assert.notEqual(result.status, 0)
 
-  assert.match(result.stderr, /Apple delivery requires merged main/u);
+  assert.match(result.stderr, /Apple delivery requires merged main/u)
 
-  assert.doesNotMatch(result.stderr, /Missing required signing credential/u);
-});
+  assert.doesNotMatch(result.stderr, /Missing required signing credential/u)
+})
 
 test('delivery uses manual distribution signing for iOS and Mac archives', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'lumen-delivery-test-'));
-  const bin = join(root, 'bin');
+  const root = await mkdtemp(join(tmpdir(), 'lumen-delivery-test-'))
+  const bin = join(root, 'bin')
 
-  await mkdir(bin);
+  await mkdir(bin)
 
   const mocks = {
     node: `if [[ "$1" == *check-app-store-permissions.mjs ]]; then
   exec "$MOCK_REAL_NODE" "$@"
+elif [[ "$1" == *check-phone-release-payload.mjs ]]; then
+  "$MOCK_REAL_NODE" "$@" || exit $?
+  echo phone-payload >> "$MOCK_LOG"
 elif [[ "$1" == *check-app-store-signatures.mjs ]]; then
   if [[ "$MOCK_SIGNATURE_FAILURE" == true ]]; then echo "App Store bundle uses a different signing certificate" >&2; exit 1; fi
   echo signatures >> "$MOCK_LOG"
@@ -63,8 +73,13 @@ if [[ "$("$MOCK_REAL_NODE" -p 'require("node:fs").statSync(process.env.LUMEN_SIG
   exit 65
 fi
 if [[ "$1" != -exportArchive ]]; then
-  payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/Lumen Playground.app/Contents"
+  if [[ "$APPLE_RELEASE_PLATFORM" == iOS ]]; then
+    payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/LumenApplePlayground.app"
+  else
+    payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/Lumen Playground.app/Contents"
+  fi
   /bin/mkdir -p "$payload"
+  if [[ "$MOCK_WATCH_PAYLOAD" == true ]]; then /bin/mkdir -p "$payload/Watch/LumenWatchPlayground.app"; fi
   touch "$payload/resource.json"
   if [[ "$MOCK_PRIVATE_PAYLOAD" == true ]]; then chmod 600 "$payload/resource.json"; fi
   if [[ "$*" != *"-xcconfig"* || "$*" == *"PROVISIONING_PROFILE_SPECIFIER="* || "$*" == *"CODE_SIGN_STYLE=Automatic"* || "$*" == *"-allowProvisioningUpdates"* ]]; then
@@ -99,128 +114,257 @@ else
   done
 fi
 printf "%s\\n" "$@" >> "$MOCK_LOG"`,
+    plutil: `printf '%s\\n' '{"CFBundleIdentifier":"com.santi020k.lumen.playground.apple","CFBundleShortVersionString":"1.0.3","CFBundleVersion":"55"}'`,
     xcrun: 'if [[ "$1" == --sdk ]]; then echo 26.5; fi',
     sw_vers: 'if [[ "$1" == -productVersion ]]; then echo 26.5; else echo 25F77; fi',
-    security: 'if [[ "$1" == import ]]; then printf "%s\\n" "$@" > "$MOCK_SECURITY_LOG"; elif [[ "$1" == delete-keychain ]]; then echo cleanup >> "$MOCK_LOG"; fi',
-    openssl: 'echo temporary-test-keychain-password',
-  };
+    security:
+      'if [[ "$1" == import ]]; then printf "%s\\n" "$@" > "$MOCK_SECURITY_LOG"; elif [[ "$1" == delete-keychain ]]; then echo cleanup >> "$MOCK_LOG"; fi',
+    openssl: 'echo temporary-test-keychain-password'
+  }
 
   for (const [name, body] of Object.entries(mocks))
-    await writeFile(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    await writeFile(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 })
 
   try {
     for (const platform of ['iOS', 'macOS']) {
-      const log = join(root, `${platform}.log`);
-      const summary = join(root, 'summary');
+      const log = join(root, `${platform}.log`)
+      const summary = join(root, 'summary')
 
       const result = spawnSync('bash', [script, platform], {
         encoding: 'utf8',
-        env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, RUNNER_TEMP: root, MOCK_REAL_NODE: process.execPath, MOCK_LOG: log, MOCK_SECURITY_LOG: join(root, `${platform}.security.log`), APPLE_RELEASE_PLATFORM: platform, MOCK_EXPORT_OPTIONS: join(root, `${platform}.plist`), GITHUB_STEP_SUMMARY: summary, GITHUB_REF: 'refs/heads/main', GITHUB_SHA: 'a'.repeat(40), APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==', APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture', APP_STORE_CONNECT_API_KEY_P8: 'fixture', APP_STORE_CONNECT_KEY_ID: 'fixture', APP_STORE_CONNECT_ISSUER_ID: 'fixture' },
-      });
+        env: {
+          ...process.env,
+          PATH: `${bin}:/usr/bin:/bin`,
+          RUNNER_TEMP: root,
+          MOCK_REAL_NODE: process.execPath,
+          MOCK_LOG: log,
+          MOCK_SECURITY_LOG: join(root, `${platform}.security.log`),
+          APPLE_RELEASE_PLATFORM: platform,
+          MOCK_EXPORT_OPTIONS: join(root, `${platform}.plist`),
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_REF: 'refs/heads/main',
+          GITHUB_SHA: 'a'.repeat(40),
+          APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==',
+          APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture',
+          APP_STORE_CONNECT_API_KEY_P8: 'fixture',
+          APP_STORE_CONNECT_KEY_ID: 'fixture',
+          APP_STORE_CONNECT_ISSUER_ID: 'fixture'
+        }
+      })
 
-      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.status, 0, result.stderr)
 
-      const commands = await readFile(log, 'utf8');
+      const commands = await readFile(log, 'utf8')
 
-      assert.ok(!commands.includes('CODE_SIGN_IDENTITY=Apple Development'));
+      assert.ok(!commands.includes('CODE_SIGN_IDENTITY=Apple Development'))
 
-      assert.ok(commands.includes('DEVELOPMENT_TEAM=BY4995HQ3J'));
+      assert.ok(commands.includes('DEVELOPMENT_TEAM=BY4995HQ3J'))
 
-      assert.ok(!commands.includes('OTHER_CODE_SIGN_FLAGS='));
+      assert.ok(!commands.includes('OTHER_CODE_SIGN_FLAGS='))
 
-      if (platform === 'iOS') assert.match(commands, /-xcconfig[\s\S]*archive\n-exportArchive/u);
-      else assert.match(commands, /-xcconfig[\s\S]*archive\nsignatures\n-exportArchive/u);
+      if (platform === 'iOS')
+        assert.match(commands, /-xcconfig[\s\S]*archive\nphone-payload\nsignatures\n-exportArchive/u)
+      else assert.match(commands, /-xcconfig[\s\S]*archive\nsignatures\n-exportArchive/u)
 
-      assert.match(commands, /archive\n[\s\S]*-exportArchive/u);
+      assert.match(commands, /archive\n[\s\S]*-exportArchive/u)
 
-      assert.match(commands, /cleanup/u);
+      assert.match(commands, /cleanup/u)
 
-      const importedArguments = (await readFile(join(root, `${platform}.security.log`), 'utf8')).trim().split('\n');
-      const trustedApplications = importedArguments.filter((argument, index) => importedArguments[index - 1] === '-T');
+      const importedArguments = (await readFile(join(root, `${platform}.security.log`), 'utf8')).trim().split('\n')
+      const trustedApplications = importedArguments.filter((_argument, index) => importedArguments[index - 1] === '-T')
 
-      assert.deepEqual(trustedApplications, platform === 'macOS'
-        ? ['/usr/bin/codesign', '/usr/bin/security', '/usr/bin/productbuild', '/usr/bin/productsign']
-        : ['/usr/bin/codesign', '/usr/bin/security']);
+      assert.deepEqual(
+        trustedApplications,
+        platform === 'macOS'
+          ? ['/usr/bin/codesign', '/usr/bin/security', '/usr/bin/productbuild', '/usr/bin/productsign']
+          : ['/usr/bin/codesign', '/usr/bin/security']
+      )
 
-      assert.ok(!importedArguments.includes('-A'));
+      assert.ok(!importedArguments.includes('-A'))
 
-      const exportOptions = await readFile(join(root, `${platform}.plist`), 'utf8');
+      const exportOptions = await readFile(join(root, `${platform}.plist`), 'utf8')
 
-      assert.match(exportOptions, /<key>method<\/key><string>app-store-connect<\/string>/u);
+      assert.match(exportOptions, /<key>method<\/key><string>app-store-connect<\/string>/u)
 
-      assert.match(exportOptions, /<key>signingStyle<\/key><string>manual<\/string>/u);
+      assert.match(exportOptions, /<key>signingStyle<\/key><string>manual<\/string>/u)
 
-      assert.match(exportOptions, /<key>teamID<\/key><string>BY4995HQ3J<\/string>/u);
+      assert.match(exportOptions, /<key>teamID<\/key><string>BY4995HQ3J<\/string>/u)
 
-      assert.match(exportOptions, /<key>manageAppVersionAndBuildNumber<\/key><false\/>/u);
+      assert.match(exportOptions, /<key>manageAppVersionAndBuildNumber<\/key><false\/>/u)
     }
 
-    for (const [variable, diagnostic] of [['MOCK_PRIVATE_PAYLOAD', /must be readable by non-root users/u], ['MOCK_SIGNATURE_FAILURE', /different signing certificate/u]]) {
-    const permissionsLog = join(root, `${variable}.log`);
+    for (const [variable, diagnostic] of [
+      ['MOCK_PRIVATE_PAYLOAD', /must be readable by non-root users/u],
+      ['MOCK_SIGNATURE_FAILURE', /different signing certificate/u]
+    ]) {
+      const permissionsLog = join(root, `${variable}.log`)
 
-    const permissionsFailure = spawnSync('bash', [script, 'macOS'], {
+      const permissionsFailure = spawnSync('bash', [script, 'macOS'], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${bin}:/usr/bin:/bin`,
+          RUNNER_TEMP: root,
+          MOCK_REAL_NODE: process.execPath,
+          APPLE_RELEASE_PLATFORM: 'macOS',
+          [variable]: 'true',
+          MOCK_LOG: permissionsLog,
+          MOCK_SECURITY_LOG: join(root, 'permissions.security.log'),
+          GITHUB_REF: 'refs/heads/main',
+          APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==',
+          APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture',
+          APP_STORE_CONNECT_API_KEY_P8: 'fixture',
+          APP_STORE_CONNECT_KEY_ID: 'fixture',
+          APP_STORE_CONNECT_ISSUER_ID: 'fixture'
+        }
+      })
+
+      assert.notEqual(permissionsFailure.status, 0)
+
+      assert.match(permissionsFailure.stderr, diagnostic)
+
+      const permissionsCommands = await readFile(permissionsLog, 'utf8')
+
+      assert.ok(!permissionsCommands.includes('-exportArchive'))
+
+      assert.match(permissionsCommands, /cleanup/u)
+    }
+
+    const watchLog = join(root, 'watch-failure.log')
+    const watchFailure = spawnSync('bash', [script, 'iOS'], {
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, RUNNER_TEMP: root, MOCK_REAL_NODE: process.execPath, APPLE_RELEASE_PLATFORM: 'macOS', [variable]: 'true', MOCK_LOG: permissionsLog, MOCK_SECURITY_LOG: join(root, 'permissions.security.log'), GITHUB_REF: 'refs/heads/main', APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==', APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture', APP_STORE_CONNECT_API_KEY_P8: 'fixture', APP_STORE_CONNECT_KEY_ID: 'fixture', APP_STORE_CONNECT_ISSUER_ID: 'fixture' },
-    });
+      env: {
+        ...process.env,
+        PATH: `${bin}:/usr/bin:/bin`,
+        RUNNER_TEMP: root,
+        MOCK_REAL_NODE: process.execPath,
+        MOCK_LOG: watchLog,
+        MOCK_SECURITY_LOG: join(root, 'watch.security.log'),
+        MOCK_WATCH_PAYLOAD: 'true',
+        APPLE_RELEASE_PLATFORM: 'iOS',
+        GITHUB_REF: 'refs/heads/main',
+        APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==',
+        APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture',
+        APP_STORE_CONNECT_API_KEY_P8: 'fixture',
+        APP_STORE_CONNECT_KEY_ID: 'fixture',
+        APP_STORE_CONNECT_ISSUER_ID: 'fixture'
+      }
+    })
 
-    assert.notEqual(permissionsFailure.status, 0);
+    assert.notEqual(watchFailure.status, 0)
 
-    assert.match(permissionsFailure.stderr, diagnostic);
+    assert.match(watchFailure.stderr, /must not contain Watch payloads/u)
 
-    const permissionsCommands = await readFile(permissionsLog, 'utf8');
+    assert.doesNotMatch(await readFile(watchLog, 'utf8'), /-exportArchive/u)
 
-    assert.ok(!permissionsCommands.includes('-exportArchive'));
-
-    assert.match(permissionsCommands, /cleanup/u);
-
-    }
-
-    const failureLog = join(root, 'preflight-failure.log');
+    const failureLog = join(root, 'preflight-failure.log')
 
     const failure = spawnSync('bash', [script, 'iOS'], {
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, RUNNER_TEMP: root, MOCK_REAL_NODE: process.execPath, MOCK_LOG: failureLog, MOCK_SECURITY_LOG: join(root, 'preflight-failure.security.log'), MOCK_PROFILE_FAILURE: 'true', GITHUB_REF: 'refs/heads/main', APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==', APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture', APP_STORE_CONNECT_API_KEY_P8: 'fixture', APP_STORE_CONNECT_KEY_ID: 'fixture', APP_STORE_CONNECT_ISSUER_ID: 'fixture' },
-    });
+      env: {
+        ...process.env,
+        PATH: `${bin}:/usr/bin:/bin`,
+        RUNNER_TEMP: root,
+        MOCK_REAL_NODE: process.execPath,
+        MOCK_LOG: failureLog,
+        MOCK_SECURITY_LOG: join(root, 'preflight-failure.security.log'),
+        MOCK_PROFILE_FAILURE: 'true',
+        GITHUB_REF: 'refs/heads/main',
+        APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==',
+        APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture',
+        APP_STORE_CONNECT_API_KEY_P8: 'fixture',
+        APP_STORE_CONNECT_KEY_ID: 'fixture',
+        APP_STORE_CONNECT_ISSUER_ID: 'fixture'
+      }
+    })
 
-    assert.notEqual(failure.status, 0);
+    assert.notEqual(failure.status, 0)
 
-    assert.match(failure.stderr, /Distribution profile preflight failed/u);
+    assert.match(failure.stderr, /Distribution profile preflight failed/u)
 
-    assert.equal((await readFile(failureLog, 'utf8')).trim(), 'cleanup');
+    assert.equal((await readFile(failureLog, 'utf8')).trim(), 'cleanup')
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true })
   }
-});
+})
 
-test('payload preflight rejects nested private files and directories and accepts ordinary-user-readable resources', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'lumen-permissions-test-'));
-  const app = join(root, 'Playground.app');
-  const resources = join(app, 'Contents', 'Resources');
-  const resource = join(resources, 'catalog.json');
+test('phone archive metadata requires the expected identity and synchronized version', () => {
+  const phone = {
+    CFBundleIdentifier: 'com.santi020k.lumen.playground.apple',
+    CFBundleShortVersionString: '1.0.4',
+    CFBundleVersion: '55'
+  }
+
+  validatePhoneReleaseMetadata(phone, '1.0.4', '55')
+
+  for (const overrides of [
+    { CFBundleIdentifier: `${phone.CFBundleIdentifier}.watch` },
+    { CFBundleShortVersionString: '1.0.3' },
+    { CFBundleVersion: '54' }
+  ])
+    assert.throws(() => validatePhoneReleaseMetadata({ ...phone, ...overrides }, '1.0.4', '55'))
+
+  assert.throws(() => validatePhoneReleaseMetadata(phone, '', '55'))
+
+  assert.throws(() => validatePhoneReleaseMetadata(phone, '1.0.4', ''))
+})
+
+test('phone archive guard rejects watch directories, files and links before invoking platform tools', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-phone-archive-'))
+  const watchPath = join(root, 'Watch')
 
   try {
-    await mkdir(resources, { recursive: true, mode: 0o755 });
+    await mkdir(watchPath)
 
-    await writeFile(resource, '{}', { mode: 0o644 });
+    await assert.rejects(checkPhoneReleasePayload(root, '1.0.4', '55'), /must not contain Watch payloads/u)
 
-    await checkAppStorePermissions(app);
+    await rm(watchPath, { recursive: true })
 
-    await chmod(resource, 0o600);
+    await writeFile(watchPath, 'unexpected payload')
 
-    await assert.rejects(checkAppStorePermissions(app), /catalog.json/u);
+    await assert.rejects(checkPhoneReleasePayload(root, '1.0.4', '55'), /must not contain Watch payloads/u)
 
-    await chmod(resource, 0o644);
+    await assert.rejects(checkPhoneReleasePayload(watchPath, '1.0.4', '55'), /Expected an archived iPhone/u)
 
-    await chmod(resources, 0o744);
+    await rm(watchPath)
 
-    await assert.rejects(checkAppStorePermissions(app), /Resources/u);
+    await symlink(join(root, 'missing-watch-app'), watchPath)
 
-    await chmod(resources, 0o755);
-
-    await checkAppStorePermissions(app);
-
-    await assert.rejects(checkAppStorePermissions(resource), /Expected an archived application directory/u);
+    await assert.rejects(checkPhoneReleasePayload(root, '1.0.4', '55'), /must not contain Watch payloads/u)
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true })
   }
-});
+})
+
+test('payload preflight rejects nested private files and directories and accepts ordinary-user-readable resources', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-permissions-test-'))
+  const app = join(root, 'Playground.app')
+  const resources = join(app, 'Contents', 'Resources')
+  const resource = join(resources, 'catalog.json')
+
+  try {
+    await mkdir(resources, { recursive: true, mode: 0o755 })
+
+    await writeFile(resource, '{}', { mode: 0o644 })
+
+    await checkAppStorePermissions(app)
+
+    await chmod(resource, 0o600)
+
+    await assert.rejects(checkAppStorePermissions(app), /catalog.json/u)
+
+    await chmod(resource, 0o644)
+
+    await chmod(resources, 0o744)
+
+    await assert.rejects(checkAppStorePermissions(app), /Resources/u)
+
+    await chmod(resources, 0o755)
+
+    await checkAppStorePermissions(app)
+
+    await assert.rejects(checkAppStorePermissions(resource), /Expected an archived application directory/u)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

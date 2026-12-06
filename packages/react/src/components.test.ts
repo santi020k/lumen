@@ -1,13 +1,7 @@
-import type {
-  ComponentPropsWithoutRef,
-  ReactElement,
-  ReactNode
-} from 'react'
-import { createElement, isValidElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-
 import { registerLumenIconPack } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { type ComponentPropsWithoutRef, createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test as it } from 'vitest'
 
 import * as LumenReact from './index.js'
 import {
@@ -115,14 +109,18 @@ const descendantsOf = (node: ReactNode): ReactElement[] => {
 const OptimizedImage = (_props: ComponentPropsWithoutRef<'img'> & { preload?: boolean }) => null
 
 describe('@santi020k/lumen-react components', () => {
-  test('renders CopyButton presentation variants and stable feedback slots', () => {
+  it('renders CopyButton presentation variants and stable feedback slots', () => {
     const html = renderToStaticMarkup(
-      createElement(CopyButton, {
-        copiedContent: 'Done',
-        size: 'sm',
-        value: 'Invite',
-        variant: 'default'
-      }, 'Copy invite')
+      createElement(
+        CopyButton,
+        {
+          copiedContent: 'Done',
+          size: 'sm',
+          value: 'Invite',
+          variant: 'default'
+        },
+        'Copy invite'
+      )
     )
 
     expect(html).toContain('ui-button--default')
@@ -131,7 +129,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(html).toContain('data-slot="copy-copied" hidden="">Done</span>')
     expect(html).toContain('data-slot="copy-error" hidden=""')
   })
-  test('composes structural container classes', () => {
+  it('composes structural container classes', () => {
     expect(propsOf(Accordion({ className: 'x' }) as ReactElement).className).toBe('ui-accordion x')
     expect(propsOf(ButtonGroup({}) as ReactElement).className).toBe('ui-button-group')
     expect(propsOf(InputGroup({}) as ReactElement).className).toBe('ui-input-group')
@@ -140,7 +138,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Label({}) as ReactElement).className).toBe('ui-label')
   })
 
-  test('preserves native props and refs across compatibility wrappers', () => {
+  it('preserves native props and refs across compatibility wrappers', () => {
     const buttonRef = { current: null }
     const inputRef = { current: null }
     const wrapperRef = { current: null }
@@ -163,16 +161,28 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Skeleton({ ref: wrapperRef, role: 'status' }) as ReactElement).role).toBe('status')
   })
 
-  test('supports router links through Button and ButtonLink asChild', () => {
-    const button = renderToStaticMarkup(createElement(Button, {
-      asChild: true,
-      variant: 'secondary'
-    }, createElement(Link, { className: 'router-link', href: '/projects' }, 'Projects')))
-    const buttonLink = renderToStaticMarkup(createElement(ButtonLink, {
-      asChild: true,
-      href: '/docs',
-      variant: 'ghost'
-    }, createElement(Link, { className: 'router-link', href: '/old' }, 'Docs')))
+  it('supports router links through Button and ButtonLink asChild', () => {
+    const button = renderToStaticMarkup(
+      createElement(
+        Button,
+        {
+          asChild: true,
+          variant: 'secondary'
+        },
+        createElement(Link, { className: 'router-link', href: '/projects' }, 'Projects')
+      )
+    )
+    const buttonLink = renderToStaticMarkup(
+      createElement(
+        ButtonLink,
+        {
+          asChild: true,
+          href: '/docs',
+          variant: 'ghost'
+        },
+        createElement(Link, { className: 'router-link', href: '/old' }, 'Docs')
+      )
+    )
 
     expect(button).toContain('<a ')
     expect(button).toContain('href="/projects"')
@@ -187,7 +197,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(buttonLink).toContain('data-slot="button-link"')
   })
 
-  test('composes Card through stable public parts', () => {
+  it('composes Card through stable public parts', () => {
     expect(propsOf(Card({}) as ReactElement).uiClassName).toBe('ui-card')
     expect(propsOf(Card({}) as ReactElement)['data-slot']).toBe('card')
     expect(propsOf(CardHeader({}) as ReactElement).uiClassName).toBe('ui-card__header')
@@ -198,19 +208,26 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(CardFooter({}) as ReactElement).uiClassName).toBe('ui-card__footer')
   })
 
-  test('composes Stat parts and semantic trend tones', () => {
+  it('composes Stat parts and semantic trend tones', () => {
     expect(propsOf(Stat({ variant: 'bare' }) as ReactElement).className).toBe('ui-stat--bare')
     expect(propsOf(Stat({ variant: 'bare' }) as ReactElement).uiClassName).toBe('ui-stat')
+    expect(propsOf(Stat({}) as ReactElement)['data-tone']).toBeUndefined()
+    expect(propsOf(Stat({ tone: 'warning', variant: 'accent' }) as ReactElement).className).toBe(
+      'ui-stat--accent ui-stat--tone-warning'
+    )
+    expect(propsOf(Stat({ tone: 'warning' }) as ReactElement)['data-tone']).toBe('warning')
+    expect(propsOf(Stat({ tone: 'default' }) as ReactElement).className).toBe('')
     expect(propsOf(StatLabel({}) as ReactElement)['data-slot']).toBe('stat-label')
     expect(propsOf(StatValue({ as: 'output' }) as ReactElement).uiClassName).toBe('ui-stat-value')
     expect(propsOf(StatValue({ as: 'output' }) as ReactElement).as).toBe('output')
     expect(propsOf(StatDescription({}) as ReactElement).uiClassName).toBe('ui-stat-description')
     expect(propsOf(StatIcon({}) as ReactElement).className).toBe('ui-stat-icon')
-    expect(propsOf(StatTrend({ tone: 'success' }) as ReactElement).className)
-      .toBe('ui-stat-trend ui-stat-trend--success')
+    expect(propsOf(StatTrend({ tone: 'success' }) as ReactElement).className).toBe(
+      'ui-stat-trend ui-stat-trend--success'
+    )
   })
 
-  test('keeps native images lazy and supports framework image renderers', () => {
+  it('keeps native images lazy and supports framework image renderers', () => {
     const nativeImage = Image({ alt: 'Landscape', invertOnDark: true, src: '/landscape.jpg' }) as ReactElement
     const optimizedImage = Image({
       alt: 'Portrait',
@@ -227,9 +244,7 @@ describe('@santi020k/lumen-react components', () => {
       'ui-image ui-image--invert-dark ui-image--fit-cover ui-image--radius-lg'
     )
     expect(optimizedImage.type).toBe(OptimizedImage)
-    expect(propsOf(optimizedImage).className).toBe(
-      'ui-image ui-image--fit-cover ui-image--radius-lg'
-    )
+    expect(propsOf(optimizedImage).className).toBe('ui-image ui-image--fit-cover ui-image--radius-lg')
     expect(propsOf(optimizedImage).loading).toBeUndefined()
     expect(propsOf(optimizedImage).preload).toBe(true)
 
@@ -244,7 +259,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(contained).className).toContain('ui-image--radius-sm')
   })
 
-  test('wraps arbitrary logo artwork without imposing SVG content', () => {
+  it('wraps arbitrary logo artwork without imposing SVG content', () => {
     const artwork = 'inline SVG artwork'
     const logo = AnimatedLogo({ children: artwork, className: 'brand-logo' }) as ReactElement
     const props = propsOf(logo)
@@ -255,35 +270,35 @@ describe('@santi020k/lumen-react components', () => {
     expect(props['data-ui-animated-logo']).toBe(true)
     expect(props.children).toBe(artwork)
 
-    expect(propsOf(AnimatedLogo({ animation: 'sequence' }) as ReactElement)['data-animation'])
-      .toBe('sequence')
+    expect(propsOf(AnimatedLogo({ animation: 'sequence' }) as ReactElement)['data-animation']).toBe('sequence')
   })
 
-  test('renders portable decorative graphics with opt-in image semantics', () => {
+  it('renders portable decorative graphics with opt-in image semantics', () => {
     const decorative = Graphic({ children: 'mark', tone: 'accent', variant: 'grid' }) as ReactElement
     const labelled = Graphic({ label: 'Product constellation', size: 'lg' }) as ReactElement
 
-    expect(propsOf(decorative).className).toBe(
-      'ui-graphic ui-graphic--grid ui-graphic--accent ui-graphic--md'
-    )
+    expect(propsOf(decorative).className).toBe('ui-graphic ui-graphic--grid ui-graphic--accent ui-graphic--md')
     expect(propsOf(decorative)['aria-hidden']).toBe(true)
     expect(propsOf(labelled).role).toBe('img')
     expect(propsOf(labelled)['aria-label']).toBe('Product constellation')
     expect(propsOf(labelled)['aria-hidden']).toBeUndefined()
   })
 
-  test('renders ambient backdrops without changing content semantics', () => {
-    const backdrop = Backdrop({ children: 'Readable content', intensity: 'strong', tone: 'neutral', variant: 'dots' }) as ReactElement
+  it('renders ambient backdrops without changing content semantics', () => {
+    const backdrop = Backdrop({
+      children: 'Readable content',
+      intensity: 'strong',
+      tone: 'neutral',
+      variant: 'dots'
+    }) as ReactElement
     const props = propsOf(backdrop)
 
-    expect(props.className).toBe(
-      'ui-backdrop ui-backdrop--dots ui-backdrop--neutral ui-backdrop--strong'
-    )
+    expect(props.className).toBe('ui-backdrop ui-backdrop--dots ui-backdrop--neutral ui-backdrop--strong')
     expect(props.children).toEqual(expect.objectContaining({ type: 'div' }))
     expect(propsOf(props.children as ReactElement).className).toBe('ui-backdrop__content')
   })
 
-  test('renders semantic illustrations with decorative defaults', () => {
+  it('renders semantic illustrations with decorative defaults', () => {
     const decorative = Illustration({ variant: 'success' }) as ReactElement
     const labelled = Illustration({ label: 'Connection unavailable', size: 'lg', variant: 'offline' }) as ReactElement
 
@@ -295,7 +310,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(labelled)['aria-label']).toBe('Connection unavailable')
   })
 
-  test('applies alert variant class and data attribute', () => {
+  it('applies alert variant class and data attribute', () => {
     const alert = Alert({ variant: 'destructive' }) as ReactElement
     const props = propsOf(alert)
 
@@ -304,13 +319,15 @@ describe('@santi020k/lumen-react components', () => {
     expect(props['data-variant']).toBe('destructive')
   })
 
-  test('omits variant modifier for default alert but keeps glass', () => {
+  it('omits variant modifier for default alert but keeps glass', () => {
     expect(propsOf(Alert({}) as ReactElement).className).toBe('ui-alert')
     expect(propsOf(Alert({ glass: true }) as ReactElement).className).toBe('ui-alert ui-alert--glass')
-    expect(propsOf(Alert({ glass: 'strong' }) as ReactElement).className).toBe('ui-alert ui-alert--glass ui-glass-strong')
+    expect(propsOf(Alert({ glass: 'strong' }) as ReactElement).className).toBe(
+      'ui-alert ui-alert--glass ui-glass-strong'
+    )
   })
 
-  test('merges aspect ratio into inline style', () => {
+  it('merges aspect ratio into inline style', () => {
     const box = AspectRatio({ ratio: '4 / 3', style: { color: 'red' } }) as ReactElement
     const style = propsOf(box).style as Record<string, string>
 
@@ -319,7 +336,7 @@ describe('@santi020k/lumen-react components', () => {
     expect((propsOf(AspectRatio({}) as ReactElement).style as Record<string, string>).aspectRatio).toBe('16 / 9')
   })
 
-  test('renders avatar image when src is provided', () => {
+  it('renders avatar image when src is provided', () => {
     const withImage = Avatar({ alt: 'Ada', src: 'a.png' }) as ReactElement
     const image = (propsOf(withImage).children as ReactElement[])[0]
 
@@ -334,19 +351,82 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(fallback).children).toBe('AB')
   })
 
-  test('always emits badge variant modifier', () => {
+  it('renders avatar text children as its only content when no fallback is given', () => {
+    // An empty fallback span beside the children made a second grid row and pushed initials off center.
+    expect(renderToStaticMarkup(createElement(Avatar, null, 'AR'))).toBe('<span class="ui-avatar">AR</span>')
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: '' }, 'AR'))).toBe(
+      '<span class="ui-avatar">AR</span>'
+    )
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: 'AR' }, createElement('i', null, 'on')))).toBe(
+      '<span class="ui-avatar"><span>AR</span><i>on</i></span>'
+    )
+  })
+
+  it('names an avatar without an image from alt, as Astro does', () => {
+    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada Lovelace', fallback: 'AL' }))).toBe(
+      '<span aria-label="Ada Lovelace" class="ui-avatar" role="img"><span>AL</span></span>'
+    )
+    // React's server renderer puts a `<link rel="preload">` hint ahead of an eager image.
+    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada', src: 'a.png' }))).toContain(
+      '<span class="ui-avatar"><img alt="Ada" src="a.png"/></span>'
+    )
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: 'AL' }))).toBe(
+      '<span class="ui-avatar"><span>AL</span></span>'
+    )
+  })
+
+  it('always emits badge variant modifier', () => {
     expect(propsOf(Badge({}) as ReactElement).className).toBe('ui-badge ui-badge--default')
     expect(propsOf(Badge({ variant: 'secondary' }) as ReactElement).className).toBe('ui-badge ui-badge--secondary')
     expect(propsOf(Badge({ variant: 'secondary' }) as ReactElement)['data-variant']).toBe('secondary')
   })
 
-  test('defaults breadcrumb and pagination aria labels', () => {
+  it('defaults breadcrumb and pagination aria labels', () => {
     expect(propsOf(Breadcrumb({}) as ReactElement)['aria-label']).toBe('Breadcrumb')
     expect(propsOf(Pagination({}) as ReactElement)['aria-label']).toBe('Pagination')
     expect(propsOf(Pagination({ 'aria-label': 'Pages' }) as ReactElement)['aria-label']).toBe('Pages')
   })
 
-  test('marks conversation bubbles and messages by author', () => {
+  it('renders breadcrumb items as a semantic trail with a single unlinked current page', () => {
+    const markup = renderToStaticMarkup(
+      createElement(Breadcrumb, {
+        'aria-label': 'You are here',
+        items: [{ label: 'Home', href: '/' }, { label: 'Workspace' }, { label: 'Billing', href: '/billing' }]
+      })
+    )
+
+    expect(markup).toBe(
+      '<nav aria-label="You are here" class="ui-breadcrumb"><ol>' +
+        '<li><a href="/">Home</a></li><li><span>Workspace</span></li>' +
+        '<li><span aria-current="page">Billing</span></li></ol></nav>'
+    )
+
+    const explicit = renderToStaticMarkup(
+      createElement(Breadcrumb, {
+        items: [
+          { label: 'Home', href: '/' },
+          { label: 'Reports', href: '/reports', current: true },
+          { label: 'Filtered', href: '/reports?q=1' }
+        ]
+      })
+    )
+
+    expect(explicit).toContain('<span aria-current="page">Reports</span>')
+    expect(explicit).toContain('<a href="/reports?q=1">Filtered</a>')
+    expect(explicit.match(/aria-current/gu)).toHaveLength(1)
+
+    expect(
+      renderToStaticMarkup(createElement(Breadcrumb, {}, createElement('ol', {}, createElement('li', {}, 'Slot'))))
+    ).toBe('<nav aria-label="Breadcrumb" class="ui-breadcrumb"><ol><li>Slot</li></ol></nav>')
+
+    expect(
+      renderToStaticMarkup(
+        createElement(Breadcrumb, { items: [] }, createElement('ol', {}, createElement('li', {}, 'Slot')))
+      )
+    ).toBe('<nav aria-label="Breadcrumb" class="ui-breadcrumb"></nav>')
+  })
+
+  it('marks conversation bubbles and messages by author', () => {
     expect(propsOf(Bubble({}) as ReactElement).className).toBe('ui-bubble')
     expect(propsOf(Bubble({ from: 'user' }) as ReactElement).className).toBe('ui-bubble ui-bubble--user')
     expect(propsOf(Bubble({ from: 'user' }) as ReactElement)['data-from']).toBe('user')
@@ -354,7 +434,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Message({ from: 'user' }) as ReactElement).className).toBe('ui-message ui-message--user')
   })
 
-  test('renders native form controls with fixed types', () => {
+  it('renders native form controls with fixed types', () => {
     const checkbox = Checkbox({}) as ReactElement
     const slider = Slider({}) as ReactElement
     const toggle = Switch({}) as ReactElement
@@ -367,14 +447,14 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(toggle).role).toBe('switch')
   })
 
-  test('marks collapsible and radio group runtime hooks', () => {
+  it('marks collapsible and radio group runtime hooks', () => {
     expect(propsOf(Collapsible({}) as ReactElement)['data-ui-collapsible']).toBe(true)
     expect((Collapsible({}) as ReactElement).type).toBe('details')
     expect(propsOf(RadioGroup({}) as ReactElement)['data-ui-radio-group']).toBe(true)
     expect((RadioGroup({}) as ReactElement).type).toBe('fieldset')
   })
 
-  test('applies input size modifiers and typed input classes', () => {
+  it('applies input size modifiers and typed input classes', () => {
     expect(propsOf(Input({ visualSize: 'sm' }) as ReactElement).className).toBe('ui-input ui-input--sm')
     expect(propsOf(Input({ visualSize: 'lg' }) as ReactElement).className).toBe('ui-input ui-input--lg')
     expect(propsOf(Input({ size: 24 }) as ReactElement).size).toBe(24)
@@ -386,7 +466,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(TimeField({}) as ReactElement).className).toBe('ui-input ui-time-field')
   })
 
-  test('treats icons as decorative unless labelled', () => {
+  it('treats icons as decorative unless labelled', () => {
     const decorative = renderToStaticMarkup(createElement(Icon, null, 'x'))
     const labelled = renderToStaticMarkup(createElement(Icon, { label: 'Menu', size: 'sm' }))
 
@@ -399,7 +479,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(labelled).toContain('class="ui-icon ui-icon--sm"')
   })
 
-  test('renders registered filled icon packs through the shared Icon API', () => {
+  it('renders registered filled icon packs through the shared Icon API', () => {
     registerLumenIconPack('brand-test', {
       mark: {
         height: 24,
@@ -417,18 +497,23 @@ describe('@santi020k/lumen-react components', () => {
     expect(markup).toContain('stroke="none"')
   })
 
-  test('resolves surface data attributes on glass-aware surfaces', () => {
-    expect(propsOf(HoverCard({}) as ReactElement)['data-surface']).toBe('default')
-    expect(propsOf(HoverCard({ glass: true }) as ReactElement)['data-surface']).toBe('glass')
+  it('resolves surface data attributes on glass-aware surfaces', () => {
+    // HoverCard owns popover state through hooks, so it has to render inside React.
+    expect(renderToStaticMarkup(createElement(HoverCard))).toMatch(/^<aside [^>]*data-surface="default"/u)
+    expect(renderToStaticMarkup(createElement(HoverCard, { glass: true }))).toMatch(
+      /^<aside [^>]*data-surface="glass"/u
+    )
     expect(propsOf(NavigationMenu({ glass: true }) as ReactElement)['data-surface']).toBe('glass')
-    expect(propsOf(NavigationMenu({ glass: true }) as ReactElement).className)
-      .toBe('ui-navigation-menu ui-navigation-menu--glass')
+    expect(propsOf(NavigationMenu({ glass: true }) as ReactElement).className).toBe(
+      'ui-navigation-menu ui-navigation-menu--glass'
+    )
     expect(propsOf(Sheet({}) as ReactElement)['data-ui-sheet']).toBe(true)
-    expect(propsOf(Sidebar({ glass: 'subtle' }) as ReactElement).className)
-      .toBe('ui-sidebar ui-sidebar--glass ui-glass-subtle')
+    expect(propsOf(Sidebar({ glass: 'subtle' }) as ReactElement).className).toBe(
+      'ui-sidebar ui-sidebar--glass ui-glass-subtle'
+    )
   })
 
-  test('composes contextual navigation with an optional leading region', () => {
+  it('composes contextual navigation with an optional leading region', () => {
     const navigation = ContextNavigation({
       children: 'Links',
       context: 'Web',
@@ -436,22 +521,22 @@ describe('@santi020k/lumen-react components', () => {
     }) as ReactElement
     const children = propsOf(navigation).children as ReactElement[]
 
-    expect(propsOf(navigation).className)
-      .toBe('ui-context-navigation ui-context-navigation--unstyled')
+    expect(propsOf(navigation).className).toBe('ui-context-navigation ui-context-navigation--unstyled')
     expect(propsOf(children[0]).className).toBe('ui-context-navigation__context')
     expect(propsOf(children[0])['data-slot']).toBe('context-navigation-context')
     expect(children[1]).toBe('Links')
   })
 
-  test('applies glass intensity on structural glass surfaces', () => {
+  it('applies glass intensity on structural glass surfaces', () => {
     expect(propsOf(Empty({ glass: true }) as ReactElement).className).toBe('ui-empty ui-empty--glass')
     expect(propsOf(Item({ glass: 'strong' }) as ReactElement).className).toBe('ui-item ui-item--glass ui-glass-strong')
     expect(propsOf(ScrollArea({}) as ReactElement).className).toBe('ui-scroll-area')
-    expect(renderToStaticMarkup(createElement(MessageScroller, { glass: 'subtle' })))
-      .toContain('class="ui-message-scroller ui-message-scroller--glass ui-glass-subtle"')
+    expect(renderToStaticMarkup(createElement(MessageScroller, { glass: 'subtle' }))).toContain(
+      'class="ui-message-scroller ui-message-scroller--glass ui-glass-subtle"'
+    )
   })
 
-  test('renders a labelled recovery state with explicit announcement policy', () => {
+  it('renders a labelled recovery state with explicit announcement policy', () => {
     const state = ErrorState({
       actions: 'Try again',
       announce: 'polite',
@@ -465,9 +550,7 @@ describe('@santi020k/lumen-react components', () => {
     const props = propsOf(state)
     const html = renderToStaticMarkup(state)
 
-    expect(props.className).toBe(
-      'ui-error-state ui-error-state--offline ui-error-state--page'
-    )
+    expect(props.className).toBe('ui-error-state ui-error-state--offline ui-error-state--page')
     expect(props['aria-labelledby']).toBe('projects-error-title')
     expect(props['aria-live']).toBe('polite')
     expect(props.role).toBe('status')
@@ -475,7 +558,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(html).toContain('data-slot="error-state-reference"')
   })
 
-  test('keeps static error states out of live regions by default', () => {
+  it('keeps static error states out of live regions by default', () => {
     const state = ErrorState({
       graphic: false,
       title: 'Could not load projects'
@@ -489,7 +572,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(html).not.toContain('data-slot="error-state-graphic"')
   })
 
-  test('builds native select with placeholder and normalized options', () => {
+  it('builds native select with placeholder and normalized options', () => {
     const select = NativeSelect({
       options: ['Alpha', { label: 'Beta', value: 'b' }],
       placeholder: 'Pick',
@@ -511,12 +594,12 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(children[2][1]).value).toBe('b')
   })
 
-  test('omits native select placeholder default when value is controlled', () => {
+  it('omits native select placeholder default when value is controlled', () => {
     expect(propsOf(NativeSelect({}) as ReactElement).defaultValue).toBeUndefined()
     expect(propsOf(NativeSelect({ placeholder: 'Pick', value: 'a' }) as ReactElement).defaultValue).toBeUndefined()
   })
 
-  test('clamps progress value between zero and max', () => {
+  it('clamps progress value between zero and max', () => {
     const over = Progress({ max: 50, value: 150 }) as ReactElement
     const overProps = propsOf(over)
     const overBar = overProps.children as ReactElement
@@ -534,7 +617,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(invalidMax)['aria-valuemax']).toBe(100)
   })
 
-  test('exposes separator orientation semantics', () => {
+  it('exposes separator orientation semantics', () => {
     const horizontal = Separator({}) as ReactElement
     const vertical = Separator({ orientation: 'vertical' }) as ReactElement
 
@@ -545,7 +628,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(vertical)['aria-orientation']).toBe('vertical')
   })
 
-  test('flags spinner accessibility based on labelling', () => {
+  it('flags spinner accessibility based on labelling', () => {
     const decorative = Spinner({}) as ReactElement
     const status = Spinner({ 'aria-label': 'Loading' }) as ReactElement
 
@@ -556,7 +639,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(status)['aria-label']).toBe('Loading')
   })
 
-  test('marks marker variants and runtime data hooks', () => {
+  it('marks marker variants and runtime data hooks', () => {
     expect(propsOf(Marker({}) as ReactElement).className).toBe('ui-marker')
     expect(propsOf(Marker({ variant: 'success' }) as ReactElement).className).toBe('ui-marker ui-marker--success')
     const viewport = propsOf(ToastViewport({ placement: 'top-right' }) as ReactElement)
@@ -564,11 +647,13 @@ describe('@santi020k/lumen-react components', () => {
     expect(viewport['data-ui-toast-viewport']).toBe(true)
     expect(viewport['data-placement']).toBe('top-right')
     expect(viewport['data-ui-toast-max']).toBe(3)
+    expect(viewport.role).toBe('region')
+    expect(viewport['aria-label']).toBe('Notifications')
     expect(Reflect.get(LumenReact, 'Sonner')).toBeUndefined()
     expect(propsOf(ThemeBuilder({}) as ReactElement)['data-ui-theme-builder']).toBe(true)
   })
 
-  test('defaults textarea rows and tag group role', () => {
+  it('defaults textarea rows and tag group role', () => {
     expect(propsOf(Textarea({}) as ReactElement).rows).toBe(4)
     expect(propsOf(Textarea({ rows: 8 }) as ReactElement).rows).toBe(8)
     expect(propsOf(Textarea({}) as ReactElement).className).toBe('ui-textarea')
@@ -576,7 +661,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(TagGroup({ role: 'group' }) as ReactElement).role).toBe('group')
   })
 
-  test('derives toast live region and role from variant', () => {
+  it('derives toast live region and role from variant', () => {
     const status = Toast({}) as ReactElement
     const alert = Toast({ variant: 'destructive' }) as ReactElement
 
@@ -589,17 +674,23 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(alert)['data-variant']).toBe('destructive')
   })
 
-  test('reflects toggle pressed state', () => {
-    expect(propsOf(Toggle({}) as ReactElement)['aria-pressed']).toBe(false)
-    expect(propsOf(Toggle({}) as ReactElement).className).toBe('ui-toggle')
-    expect(propsOf(Toggle({}) as ReactElement).type).toBe('button')
-    expect(propsOf(Toggle({ pressed: true }) as ReactElement)['aria-pressed']).toBe(true)
-    expect(propsOf(Toggle({ pressed: true }) as ReactElement).className).toBe('ui-toggle')
-    expect(propsOf(Toggle({ controlled: true }) as ReactElement)['data-ui-controlled']).toBe(true)
-    expect(propsOf(ToggleGroup({}) as ReactElement)['data-ui-toggle-group']).toBe(true)
+  it('reflects toggle pressed state', () => {
+    const defaultToggle = renderToStaticMarkup(createElement(Toggle))
+    const pressedToggle = renderToStaticMarkup(createElement(Toggle, { pressed: true }))
+    const controlledToggle = renderToStaticMarkup(createElement(Toggle, { controlled: true }))
+    const toggleGroup = renderToStaticMarkup(createElement(ToggleGroup))
+
+    expect(defaultToggle).toContain('aria-pressed="false"')
+    expect(defaultToggle).toContain('class="ui-toggle"')
+    expect(defaultToggle).toContain('type="button"')
+    expect(pressedToggle).toContain('aria-pressed="true"')
+    expect(pressedToggle).toContain('class="ui-toggle"')
+    expect(controlledToggle).toContain('data-ui-controlled="true"')
+    expect(toggleGroup).toContain('class="ui-toggle-group"')
+    expect(toggleGroup).toContain('data-ui-toggle-group="true"')
   })
 
-  test('supports migration-friendly links, pills, and navigation surfaces', () => {
+  it('supports migration-friendly links, pills, and navigation surfaces', () => {
     const newTabLink = Link({
       href: 'https://example.com',
       newTab: true,
@@ -628,13 +719,13 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(linkedPill)['data-variant']).toBe('brand')
     expect(propsOf(anchorLink)['data-depth']).toBe(3)
     expect(propsOf(anchorLink)['aria-current']).toBe('location')
-    expect(propsOf(NavigationMenu({ variant: 'unstyled' }) as ReactElement).className)
-      .toBe('ui-navigation-menu ui-navigation-menu--unstyled')
-    expect(propsOf(Sidebar({ variant: 'unstyled' }) as ReactElement).className)
-      .toBe('ui-sidebar ui-sidebar--unstyled')
+    expect(propsOf(NavigationMenu({ variant: 'unstyled' }) as ReactElement).className).toBe(
+      'ui-navigation-menu ui-navigation-menu--unstyled'
+    )
+    expect(propsOf(Sidebar({ variant: 'unstyled' }) as ReactElement).className).toBe('ui-sidebar ui-sidebar--unstyled')
   })
 
-  test('supports semantic items and stable progress indicator parts', () => {
+  it('supports semantic items and stable progress indicator parts', () => {
     const item = Item({ as: 'article', children: 'Release' }) as ReactElement
     const progress = Progress({ value: 40 }) as ReactElement
     const indicator = propsOf(progress).children as ReactElement
@@ -644,7 +735,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(indicator)['data-slot']).toBe('progress-indicator')
   })
 
-  test('renders remaining structural primitives', () => {
+  it('renders remaining structural primitives', () => {
     expect(propsOf(Typography({}) as ReactElement).className).toBe('ui-typography')
     expect(propsOf(Agenda({ glass: true }) as ReactElement).className).toBe('ui-agenda ui-agenda--glass')
     expect((Chart({}) as ReactElement).type).toBe('figure')
@@ -653,15 +744,17 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Sheet({}) as ReactElement)['data-surface']).toBe('default')
   })
 
-  test('renders data chart primitives from shared series contracts', () => {
-    const series = [{
-      data: [
-        { x: 'Mon', y: 4 },
-        { x: 'Tue', y: 8 }
-      ],
-      id: 'downloads',
-      label: 'Downloads'
-    }]
+  it('renders data chart primitives from shared series contracts', () => {
+    const series = [
+      {
+        data: [
+          { x: 'Mon', y: 4 },
+          { x: 'Tue', y: 8 }
+        ],
+        id: 'downloads',
+        label: 'Downloads'
+      }
+    ]
     const bars = BarChart({
       heading: 'Package downloads',
       orientation: 'horizontal',
@@ -690,7 +783,16 @@ describe('@santi020k/lumen-react components', () => {
       values: [4, 8]
     }) as ReactElement
     const scatter = ScatterChart({
-      series: [{ data: [{ size: 12, x: 1, y: 4 }, { size: 20, x: 2, y: 8 }], id: 'downloads', label: 'Downloads' }]
+      series: [
+        {
+          data: [
+            { size: 12, x: 1, y: 4 },
+            { size: 20, x: 2, y: 8 }
+          ],
+          id: 'downloads',
+          label: 'Downloads'
+        }
+      ]
     }) as ReactElement
     const heatmap = Heatmap({
       data: [{ value: 8, x: 'Mon', y: 'Morning' }]
@@ -714,9 +816,12 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(sparkline)['aria-label']).toBe('Downloads increased from 4 to 8')
     expect(propsOf(sparkline).className).toBe('ui-sparkline ui-chart-tone--series-1')
     const sparklineMarkup = renderToStaticMarkup(sparkline)
-    expect(sparklineMarkup).toContain('</svg><span aria-hidden="true" class="ui-sparkline__endpoint" style="left:97.5%;top:7.5%"')
-    expect(renderToStaticMarkup(Sparkline({ showEndpoint: false, values: [4, 8] })))
-      .not.toContain('ui-sparkline__endpoint')
+    expect(sparklineMarkup).toContain(
+      '</svg><span aria-hidden="true" class="ui-sparkline__endpoint" style="left:97.5%;top:7.5%"'
+    )
+    expect(renderToStaticMarkup(Sparkline({ showEndpoint: false, values: [4, 8] }))).not.toContain(
+      'ui-sparkline__endpoint'
+    )
     expect(renderToStaticMarkup(Sparkline({ values: [] }))).not.toContain('ui-sparkline__endpoint')
     expect(propsOf(scatter).className).toBe('ui-scatter-chart')
     expect(propsOf(heatmap).className).toBe('ui-heatmap')
@@ -724,22 +829,20 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(combo).className).toBe('ui-combo-chart')
   })
 
-  test('marks unavailable heatmap cells distinctly while preserving table gaps', () => {
+  it('marks unavailable heatmap cells distinctly while preserving table gaps', () => {
     const heatmap = Heatmap({
       data: [
         { value: 8, x: 'Mon', y: 'Morning' },
         { value: null, x: 'Tue', y: 'Morning' },
         { value: Number.POSITIVE_INFINITY, x: 'Wed', y: 'Morning' },
-        { value: NaN, x: 'Thu', y: 'Morning' },
+        { value: Number.NaN, x: 'Thu', y: 'Morning' },
         { value: Number.NEGATIVE_INFINITY, x: 'Fri', y: 'Morning' },
         { value: 0, x: 'Sat', y: 'Morning' }
       ]
     }) as ReactElement
     const descendants = descendantsOf(heatmap)
     const cells = descendants.filter(element => element.type === 'rect')
-    const tableValues = descendants
-      .filter(element => element.type === 'td')
-      .map(element => propsOf(element).children)
+    const tableValues = descendants.filter(element => element.type === 'td').map(element => propsOf(element).children)
 
     expect(cells).toHaveLength(6)
     expect(descendants.filter(element => propsOf(element).className === 'ui-heatmap__missing')).toHaveLength(4)
@@ -747,7 +850,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(tableValues).toContain('0')
   })
 
-  test('centers singleton chart labels and keeps full dates in details', () => {
+  it('centers singleton chart labels and keeps full dates in details', () => {
     const series = [{ data: [{ x: '2026-09-01', xLabel: 'Sep 1', y: 4 }], id: 'daily', label: 'Daily' }]
     const chart = LineChart({ formatCategory: () => 'September 1, 2026', series }) as ReactElement
     const descendants = descendantsOf(chart)
@@ -762,8 +865,18 @@ describe('@santi020k/lumen-react components', () => {
     expect(html).toContain('role="region" tabindex="0"')
   })
 
-  test('renders matching categorical values in marks, summaries, and disclosure tables', () => {
-    const series = [{ data: [{ x: 'A', y: 100 }, { x: 'A', y: 160 }, { x: 'B', y: 220 }], id: 'daily', label: 'Daily' }]
+  it('renders matching categorical values in marks, summaries, and disclosure tables', () => {
+    const series = [
+      {
+        data: [
+          { x: 'A', y: 100 },
+          { x: 'A', y: 160 },
+          { x: 'B', y: 220 }
+        ],
+        id: 'daily',
+        label: 'Daily'
+      }
+    ]
 
     for (const chart of [LineChart({ series }), BarChart({ series })]) {
       const html = renderToStaticMarkup(chart)
@@ -775,26 +888,61 @@ describe('@santi020k/lumen-react components', () => {
     }
   })
 
-  test('formats bar category and value axes without colliding repeated label keys', () => {
-    const series = [{ data: [{ x: 'a', xLabel: 'Same', y: -3_000_000 }, { x: 'b', xLabel: 'Same', y: 4_000_000 }], id: 'money', label: 'Money' }]
-    const chart = BarChart({ formatCategory: key => `Full ${key}`, formatValue: value => `$ ${value}`, series }) as ReactElement
+  it('renders fewer compact category labels while keeping every bar and table row', () => {
+    // Three-letter days now fit at both sizes with the 8-unit label gap, so longer labels exercise culling.
+    const labels = Array.from({ length: 7 }, (_, index) => `Week ${index + 1}`)
+    const chart = BarChart({
+      series: [{ id: 'daily', label: 'Daily', data: labels.map((x, index) => ({ x, y: index })) }]
+    })
+    const descendants = descendantsOf(chart)
+    const regular = descendants.find(element => propsOf(element).className === 'ui-chart__category-labels--regular')
+    const compact = descendants.find(element => propsOf(element).className === 'ui-chart__category-labels--compact')
+
+    expect(descendantsOf(compact).filter(element => element.type === 'text').length).toBeLessThan(
+      descendantsOf(regular).filter(element => element.type === 'text').length
+    )
+    expect(descendants.filter(element => element.type === 'rect')).toHaveLength(7)
+    // The data table is a nested component, so count its rendered row headers.
+    expect(renderToStaticMarkup(chart).match(/<th scope="row">/gu)).toHaveLength(7)
+  })
+
+  it('formats bar category and value axes without colliding repeated label keys', () => {
+    const series = [
+      {
+        data: [
+          { x: 'a', xLabel: 'Same', y: -3_000_000 },
+          { x: 'b', xLabel: 'Same', y: 4_000_000 }
+        ],
+        id: 'money',
+        label: 'Money'
+      }
+    ]
+    const chart = BarChart({
+      formatCategory: key => `Full ${key}`,
+      formatValue: value => `$ ${value}`,
+      series
+    }) as ReactElement
     const labels = descendantsOf(chart).filter(element => element.type === 'text')
     const html = renderToStaticMarkup(chart)
 
-    expect(labels.filter(element => propsOf(element).children === 'Same')).toHaveLength(2)
+    expect(labels.filter(element => propsOf(element).children === 'Same')).toHaveLength(4)
+    expect(html).toContain('ui-chart__category-labels--regular')
+    expect(html).toContain('ui-chart__category-labels--compact')
     expect(labels.some(element => String(propsOf(element).children).startsWith('$ '))).toBe(true)
     expect(html).toContain('<title>Full a · Money: $ -3000000</title>')
     expect(html).toContain('<th scope="row">Full b</th>')
 
-    const formatted = renderToStaticMarkup(BarChart({
-      formatCategory: value => `Category ${value}`,
-      series: [{ data: [{ x: 'raw', y: 4 }], id: 'formatted', label: 'Formatted' }]
-    }))
+    const formatted = renderToStaticMarkup(
+      BarChart({
+        formatCategory: value => `Category ${value}`,
+        series: [{ data: [{ x: 'raw', y: 4 }], id: 'formatted', label: 'Formatted' }]
+      })
+    )
 
     expect(formatted).toContain('>Category raw</text>')
   })
 
-  test('preserves heatmap coordinate types in fallback keys', () => {
+  it('preserves heatmap coordinate types in fallback keys', () => {
     const heatmap = Heatmap({
       data: [
         { value: 4, x: 1, y: 'row' },
@@ -802,7 +950,9 @@ describe('@santi020k/lumen-react components', () => {
       ]
     }) as ReactElement
     const descendants = descendantsOf(heatmap)
-    const cellKeys = descendants.filter(element => element.type === 'g' && element.key !== null).map(element => element.key)
+    const cellKeys = descendants
+      .filter(element => element.type === 'g' && element.key !== null)
+      .map(element => element.key)
     const rowKeys = descendants
       .filter(element => element.type === 'tr' && element.key !== null)
       .map(element => element.key)
@@ -811,7 +961,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(new Set(rowKeys).size).toBe(2)
   })
 
-  test('treats non-finite range bounds as unavailable in the disclosure table', () => {
+  it('treats non-finite range bounds as unavailable in the disclosure table', () => {
     const range = RangeChart({
       data: [{ high: Number.POSITIVE_INFINITY, low: Number.NaN, x: 'Mon' }],
       formatValue: value => {
@@ -827,7 +977,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(tableValues).toEqual(['Not available', 'Not available'])
   })
 
-  test('preserves range coordinate types in fallback keys', () => {
+  it('preserves range coordinate types in fallback keys', () => {
     const range = RangeChart({
       data: [
         { high: 4, low: 1, x: 1 },
@@ -846,48 +996,46 @@ describe('@santi020k/lumen-react components', () => {
     expect(new Set(rowKeys).size).toBe(2)
   })
 
-  test('treats non-finite scatter sizes as unavailable in the disclosure table', () => {
+  it('treats non-finite scatter sizes as unavailable in the disclosure table', () => {
     const scatter = ScatterChart({
       formatValue: value => {
         if (!Number.isFinite(value)) throw new Error('Expected only finite scatter values')
 
         return String(value)
       },
-      series: [{
-        data: [
-          { size: Number.NaN, x: 1, y: 4 },
-          { size: Number.POSITIVE_INFINITY, x: 2, y: 8 }
-        ],
-        id: 'downloads',
-        label: 'Downloads'
-      }]
+      series: [
+        {
+          data: [
+            { size: Number.NaN, x: 1, y: 4 },
+            { size: Number.POSITIVE_INFINITY, x: 2, y: 8 }
+          ],
+          id: 'downloads',
+          label: 'Downloads'
+        }
+      ]
     }) as ReactElement
     const tableValues = descendantsOf(scatter)
       .filter(element => element.type === 'td')
       .map(element => propsOf(element).children)
 
-    expect(tableValues).toEqual([
-      'Downloads',
-      '4',
-      'Not available',
-      'Downloads',
-      '8',
-      'Not available'
-    ])
+    expect(tableValues).toEqual(['Downloads', '4', 'Not available', 'Downloads', '8', 'Not available'])
   })
 
-  test('keeps repeated scatter coordinates as distinct marks and rows', () => {
+  it('keeps repeated scatter coordinates as distinct marks and rows', () => {
     const scatter = ScatterChart({
-      series: [{
-        data: [{ x: 1, y: 4 }, { x: 1, y: 8 }],
-        id: 'downloads',
-        label: 'Downloads'
-      }]
+      series: [
+        {
+          data: [
+            { x: 1, y: 4 },
+            { x: 1, y: 8 }
+          ],
+          id: 'downloads',
+          label: 'Downloads'
+        }
+      ]
     }) as ReactElement
     const descendants = descendantsOf(scatter)
-    const circleKeys = descendants
-      .filter(element => element.type === 'circle')
-      .map(element => element.key)
+    const circleKeys = descendants.filter(element => element.type === 'circle').map(element => element.key)
     const rowKeys = descendants
       .filter(element => element.type === 'tr' && element.key !== null)
       .map(element => element.key)
@@ -896,20 +1044,26 @@ describe('@santi020k/lumen-react components', () => {
     expect(new Set(rowKeys).size).toBe(2)
   })
 
-  test('summarizes only scatter points that can be drawn', () => {
+  it('summarizes only scatter points that can be drawn', () => {
     const scatter = ScatterChart({
-      series: [{
-        data: [{ x: 0, y: 1 }, { x: 'invalid', y: 1000 }],
-        id: 'downloads',
-        label: 'Downloads'
-      }]
+      series: [
+        {
+          data: [
+            { x: 0, y: 1 },
+            { x: 'invalid', y: 1000 }
+          ],
+          id: 'downloads',
+          label: 'Downloads'
+        }
+      ]
     }) as ReactElement
 
     expect(propsOf(scatter).summary).toBe('1 series, 1 point. Values range from 1 to 1.')
   })
 
-  test.each([[0, 5, 10], [-10, -5, 0], [-5, 0, 5], [7]].map(values => ({ values })))(
-    'aligns combo line points with bar category centers and value endpoints for $values', ({ values }) => {
+  it.each([[0, 5, 10], [-10, -5, 0], [-5, 0, 5], [7]].map(values => ({ values })))(
+    'aligns combo line points with bar category centers and value endpoints for $values',
+    ({ values }) => {
       const data = values.map((y, x) => ({ x, y }))
       const combo = ComboChart({
         series: [
@@ -919,16 +1073,21 @@ describe('@santi020k/lumen-react components', () => {
       }) as ReactElement
       const descendants = descendantsOf(combo)
       const rectangles = descendants.filter(element => element.type === 'rect')
-      const categoryCenters = rectangles
-        .map(element => Number((Number(propsOf(element).x) + Number(propsOf(element).width) / 2).toFixed(3)))
-      const valueEndpoints = rectangles.map((element, index) => Number((
-        Number(propsOf(element).y) + ((values[index] ?? 0) < 0 ? Number(propsOf(element).height) : 0)
-      ).toFixed(3)))
+      const categoryCenters = rectangles.map(element =>
+        Number((Number(propsOf(element).x) + Number(propsOf(element).width) / 2).toFixed(3))
+      )
+      const valueEndpoints = rectangles.map((element, index) =>
+        Number(
+          (Number(propsOf(element).y) + ((values[index] ?? 0) < 0 ? Number(propsOf(element).height) : 0)).toFixed(3)
+        )
+      )
       const line = descendants.find(element => propsOf(element).className === 'ui-line-chart__line')
-      const lineXCoordinates = [...String(propsOf(line).d).matchAll(/[LM]\s+(-?\d+(?:\.\d+)?)/gu)]
-        .map(match => Number(match[1]))
-      const lineYCoordinates = [...String(propsOf(line).d).matchAll(/[LM]\s+-?\d+(?:\.\d+)?\s+(-?\d+(?:\.\d+)?)/gu)]
-        .map(match => Number(match[1]))
+      const lineXCoordinates = [...String(propsOf(line).d).matchAll(/[LM]\s+(-?\d+(?:\.\d+)?)/gu)].map(match =>
+        Number(match[1])
+      )
+      const lineYCoordinates = [
+        ...String(propsOf(line).d).matchAll(/[LM]\s+-?\d+(?:\.\d+)?\s+(-?\d+(?:\.\d+)?)/gu)
+      ].map(match => Number(match[1]))
 
       expect(categoryCenters).toHaveLength(values.length)
       expect(lineXCoordinates).toEqual(categoryCenters)
@@ -936,7 +1095,7 @@ describe('@santi020k/lumen-react components', () => {
     }
   )
 
-  test('renders the empty state when chart series contain no usable data', () => {
+  it('renders the empty state when chart series contain no usable data', () => {
     const pieSeries = {
       data: [],
       id: 'downloads',
@@ -944,11 +1103,7 @@ describe('@santi020k/lumen-react components', () => {
     }
     const series = [pieSeries]
 
-    for (const chart of [
-      BarChart({ series }),
-      LineChart({ series }),
-      PieChart({ series: pieSeries })
-    ]) {
+    for (const chart of [BarChart({ series }), LineChart({ series }), PieChart({ series: pieSeries })]) {
       const elements = descendantsOf(chart as ReactElement)
       const plot = elements.find(child => String(propsOf(child).className).includes('ui-chart__plot'))
 
@@ -958,10 +1113,14 @@ describe('@santi020k/lumen-react components', () => {
     }
   })
 
-  test('summarizes only rendered pie slices', () => {
+  it('summarizes only rendered pie slices', () => {
     const pie = PieChart({
       series: {
-        data: [{ x: 'Available', y: 8 }, { x: 'Zero', y: 0 }, { x: 'Negative', y: -2 }],
+        data: [
+          { x: 'Available', y: 8 },
+          { x: 'Zero', y: 0 },
+          { x: 'Negative', y: -2 }
+        ],
         id: 'share',
         label: 'Share'
       }
@@ -971,13 +1130,13 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(pie).summary).toContain('8 to 8')
   })
 
-  test('sets text direction default', () => {
+  it('sets text direction default', () => {
     expect(propsOf(Direction({}) as ReactElement).dir).toBe('ltr')
     expect(propsOf(Direction({ dir: 'rtl' }) as ReactElement).dir).toBe('rtl')
     expect(propsOf(Direction({}) as ReactElement).className).toBe('ui-direction')
   })
 
-  test('switches attachment element by href presence', () => {
+  it('switches attachment element by href presence', () => {
     const article = Attachment({}) as ReactElement
     const link = Attachment({ href: '/file.pdf' }) as ReactElement
 
@@ -988,7 +1147,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(link).className).toBe('ui-attachment')
   })
 
-  test('marks overlay and surface primitives with runtime hooks', () => {
+  it('marks overlay and surface primitives with runtime hooks', () => {
     expect(propsOf(Carousel({}) as ReactElement)['data-ui-carousel']).toBe(true)
     expect(propsOf(Carousel({}) as ReactElement).className).toBe('ui-carousel')
     expect(propsOf(Command({ glass: true }) as ReactElement)['data-ui-command']).toBe(true)
@@ -998,7 +1157,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Drawer({ glass: true }) as ReactElement).className).toBe('ui-drawer ui-drawer--glass')
   })
 
-  test('renders context menu with menu role and surface data', () => {
+  it('renders context menu with menu role and surface data', () => {
     const menu = ContextMenu({}) as ReactElement
 
     expect(menu.type).toBe('menu')
@@ -1008,7 +1167,7 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(menu).className).toBe('ui-menu')
   })
 
-  test('defaults color picker input type', () => {
+  it('defaults color picker input type', () => {
     const picker = ColorPicker({}) as ReactElement
 
     expect(picker.type).toBe('input')
@@ -1016,12 +1175,12 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(picker).className).toBe('ui-color-picker')
   })
 
-  test('configures autocomplete combobox semantics', () => {
+  it('keeps native datalist combobox semantics for autocomplete', () => {
     const autocomplete = Autocomplete({ list: 'fruit-options' }) as ReactElement
     const props = propsOf(autocomplete)
 
     expect(autocomplete.type).toBe('input')
-    expect(props.role).toBe('combobox')
+    expect(props.role).toBeUndefined()
     expect(props['aria-autocomplete']).toBe('list')
     expect(props.type).toBe('search')
     expect(props.list).toBe('fruit-options')

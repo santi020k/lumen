@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/testimonial.css'
+
+import { resolveLumenAstroProps, resolveLumenCitationHref } from '@santi020k/lumen-core'
+
+import Avatar from './Avatar.astro'
+
+interface Props extends Omit<HTMLAttributes<'figure'>, 'lang'> {
+  class?: string | null
+  className?: string
+  /** Person quoted. Always rendered in the caption. */
+  author: string
+  /** Absolute HTTP(S) or root-relative source URL for the quote. Unsafe values are dropped. */
+  cite?: string
+  /** Relationship, company, or project context shown beside the identity. */
+  context?: string
+  /** Decorative portrait source. The avatar is hidden from assistive technology. */
+  avatarSrc?: string
+  /** Larger editorial type for a lead testimonial. */
+  featured?: boolean
+  /** Decorative avatar fallback when no portrait is provided. */
+  initials?: string
+  /** Language of the quoted text when it differs from the page. */
+  lang?: string
+  /** Author job title. Named `authorRole` so an ARIA `role` still reaches the figure. */
+  authorRole?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  author,
+  authorRole,
+  avatarSrc,
+  cite,
+  context,
+  featured = false,
+  initials,
+  lang,
+  ...rest
+} = Astro.props
+
+const safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)
+const hasAvatar = Boolean(avatarSrc) || Boolean(initials)
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-testimonial'], classProp, className)
+---
+
+<figure class:list={classList} data-featured={featured ? 'true' : undefined} {...passthrough}>
+  <span aria-hidden="true" class="ui-testimonial__mark">“</span>
+  <blockquote cite={safeCite} class="ui-testimonial__quote" lang={lang}><slot /></blockquote>
+  <figcaption class="ui-testimonial__caption">
+    {hasAvatar && (
+<Avatar
+alt=""
+aria-hidden="true"
+class="ui-testimonial__avatar"
+fallback={avatarSrc ? undefined : initials}
+src={avatarSrc}
+/>
+)}
+    <span class="ui-testimonial__identity">
+      <span class="ui-testimonial__author">{author}</span>
+      {authorRole && <span class="ui-testimonial__role">{authorRole}</span>}
+    </span>
+    {context && <span class="ui-testimonial__context">{context}</span>}
+  </figcaption>
+</figure>

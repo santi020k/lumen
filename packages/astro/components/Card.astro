@@ -12,7 +12,7 @@ interface Props extends HTMLAttributes<'div'> {
   className?: string
   density?: 'comfortable' | 'compact' | 'spacious'
   glass?: boolean | 'subtle' | 'strong'
-  variant?: 'default' | 'glass' | 'interactive' | 'muted' | 'unstyled'
+  variant?: 'default' | 'interactive' | 'muted' | 'unstyled'
 }
 
 const {
@@ -25,18 +25,21 @@ const {
   ...rest
 } = Astro.props
 
-const isGlass = glass || variant === 'glass'
-
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-card',
-  `ui-card--${density}`,
-  variant === 'unstyled' && 'ui-card--unstyled',
-  variant === 'muted' && 'ui-card--muted',
-  variant === 'interactive' && 'ui-card--interactive',
-  isGlass && 'ui-card--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-card',
+    `ui-card--${density}`,
+    variant === 'unstyled' && 'ui-card--unstyled',
+    variant === 'muted' && 'ui-card--muted',
+    variant === 'interactive' && 'ui-card--interactive',
+    glass && 'ui-card--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 ---
 
 <Tag

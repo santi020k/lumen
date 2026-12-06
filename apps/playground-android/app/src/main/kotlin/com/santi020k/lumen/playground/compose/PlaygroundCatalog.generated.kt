@@ -8,7 +8,7 @@ internal data class PlaygroundSection(
     val title: String
 )
 
-internal const val playgroundLumenVersion = "4.1.1"
+internal const val playgroundLumenVersion = "6.0.0"
 
 internal val playgroundSections = listOf(
     PlaygroundSection(
@@ -37,6 +37,14 @@ internal val playgroundSections = listOf(
             "Share button",
             "Tooltip",
             "Command",
+            "Toggle button",
+            "Toggle group",
+            "Popover",
+            "Selection bar",
+            "Speed dial",
+            "Toolbar",
+            "Theme toggle",
+            "Language toggle",
             "Floating action button",
             "Swipe actions"
         )
@@ -72,7 +80,16 @@ internal val playgroundSections = listOf(
             "Color picker",
             "Tree select",
             "Transfer",
-            "Mentions"
+            "Mentions",
+            "Checkbox group",
+            "Checkbox card",
+            "Radio card",
+            "Input group",
+            "Character count",
+            "Error summary",
+            "Filter bar",
+            "Secret value",
+            "List box"
         )
     ),
     PlaygroundSection(
@@ -91,6 +108,10 @@ internal val playgroundSections = listOf(
             "Banner",
             "Stepper",
             "Timeline",
+            "Timer",
+            "Status dot",
+            "Floating badge",
+            "Toast viewport",
             "Pull to refresh"
         )
     ),
@@ -136,7 +157,31 @@ internal val playgroundSections = listOf(
             "Kanban column",
             "Schedule",
             "Carousel",
-            "Tree grid"
+            "Tree grid",
+            "Accordion",
+            "Descriptions",
+            "Tag group",
+            "Attachment",
+            "Attachment list",
+            "Stat group",
+            "Steps",
+            "Animated number",
+            "Change summary"
+        )
+    ),
+    PlaygroundSection(
+        title = "AI",
+        description = "Chat messages, prompts, reasoning, tool activity, and approvals.",
+        names = setOf(
+            "Message",
+            "Stream message",
+            "Prompt composer",
+            "Reasoning",
+            "Message actions",
+            "Prompt suggestions",
+            "Tool activity",
+            "Approval card",
+            "Source citation"
         )
     ),
     PlaygroundSection(

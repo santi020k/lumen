@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { type AndroidConfig, compileModsAsync } from 'expo/config-plugins'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import withAndroidSplashApi, { qualifySplashStyles } from './with-android-splash-api.cjs'
 
 describe('Android splash API resources', () => {
-  test('retains the complete splash style on API 33 and common items on older Android versions', () => {
+  it('retains the complete splash style on API 33 and common items on older Android versions', () => {
     const styles: AndroidConfig.Resources.ResourceXML = {
       resources: {
         $: { 'xmlns:tools': 'http://schemas.android.com/tools' },
@@ -34,14 +34,15 @@ describe('Android splash API resources', () => {
     expect(base.resources.color).toEqual(styles.resources.color)
     expect(base.resources.style?.[0]).toEqual(styles.resources.style?.[0])
     expect(base.resources.style?.[1]?.item.map(item => item.$.name)).toEqual([
-      'postSplashScreenTheme', 'windowSplashScreenAnimatedIcon'
+      'postSplashScreenTheme',
+      'windowSplashScreenAnimatedIcon'
     ])
     expect(api33?.resources.style).toEqual([styles.resources.style?.[1]])
     expect(api33?.resources.$).toEqual(styles.resources.$)
     expect(qualifySplashStyles(base)).toEqual({ base })
   })
 
-  test('leaves already-correct styles intact and rejects a missing splash contract', () => {
+  it('leaves already-correct styles intact and rejects a missing splash contract', () => {
     const styles: AndroidConfig.Resources.ResourceXML = {
       resources: { style: [{ $: { name: 'Theme.App.SplashScreen', parent: 'Theme.SplashScreen' }, item: [] }] }
     }
@@ -50,7 +51,7 @@ describe('Android splash API resources', () => {
     expect(() => qualifySplashStyles({ resources: {} })).toThrow('Expected the generated Expo splash style')
   })
 
-  test('generates qualified native XML and preserves it on repeated plugin application', async () => {
+  it('generates qualified native XML and preserves it on repeated plugin application', async () => {
     const projectRoot = await mkdtemp(join(tmpdir(), 'lumen-splash-api-'))
     const basePath = join(projectRoot, 'android/app/src/main/res/values/styles.xml')
     const qualifiedPath = join(projectRoot, 'android/app/src/main/res/values-v33/lumen-splash-api.xml')
@@ -58,11 +59,16 @@ describe('Android splash API resources', () => {
     try {
       await mkdir(join(projectRoot, 'android/app/src/main/res/values'), { recursive: true })
 
-      await writeFile(basePath, '<resources><style name="Theme.App.SplashScreen" parent="Theme.SplashScreen"><item name="postSplashScreenTheme">@style/AppTheme</item><item name="android:windowSplashScreenBehavior">icon_preferred</item></style></resources>')
+      await writeFile(
+        basePath,
+        '<resources><style name="Theme.App.SplashScreen" parent="Theme.SplashScreen"><item name="postSplashScreenTheme">@style/AppTheme</item><item name="android:windowSplashScreenBehavior">icon_preferred</item></style></resources>'
+      )
 
-      const apply = () => compileModsAsync(withAndroidSplashApi({ name: 'Splash fixture', slug: 'splash-fixture' }), {
-        platforms: ['android'], projectRoot
-      })
+      const apply = () =>
+        compileModsAsync(withAndroidSplashApi({ name: 'Splash fixture', slug: 'splash-fixture' }), {
+          platforms: ['android'],
+          projectRoot
+        })
 
       await apply()
 

@@ -1,0 +1,132 @@
+---
+import { Card, Icon, Link, VisuallyHidden } from '@santi020k/lumen-astro'
+
+import { visualGuideHref, visualGuides } from '../data/visual-guides'
+import VisualGuidePreview from './VisualGuidePreview.astro'
+
+interface Props {
+  guide: (typeof visualGuides)[number]
+}
+
+const { guide } = Astro.props
+const position = visualGuides.findIndex(item => item.id === guide.id) + 1
+const restarts = position === 1
+---
+<nav class="visual-guide-next" aria-label="Next guide">
+  <Card variant="interactive" class="visual-guide-next__card">
+    <div class="visual-guide-next__copy">
+      <p class="visual-guide-next__eyebrow">{restarts ? 'Start again' : 'Next guide'} <span>0{position} / 0{visualGuides.length}</span></p>
+      <p class="visual-guide-next__title">
+        <Link href={visualGuideHref(guide.id)} variant="inherit" class="visual-guide-next__link"><VisuallyHidden>Next: </VisuallyHidden>{guide.label}</Link>
+      </p>
+      <p class="visual-guide-next__description">{guide.description}</p>
+      <span class="visual-guide-next__cta" aria-hidden="true">Continue <Icon name="arrow-right" decorative size="sm" /></span>
+    </div>
+    <VisualGuidePreview id={guide.id} />
+  </Card>
+</nav>
+
+<style>
+  .visual-guide-next :global(.visual-guide-next__card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+  }
+
+  .visual-guide-next__copy {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .visual-guide-next__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    color: hsl(var(--brand));
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .visual-guide-next__eyebrow span {
+    color: hsl(var(--ink-muted));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visual-guide-next__title {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .visual-guide-next__title :global(.visual-guide-next__link) {
+    text-decoration: none;
+  }
+
+  /* The guide name links the whole card, preview included. */
+  .visual-guide-next__title :global(.visual-guide-next__link::after) {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .visual-guide-next__title :global(.visual-guide-next__link:focus-visible) {
+    outline: none;
+  }
+
+  .visual-guide-next__title :global(.visual-guide-next__link:focus-visible::after) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .visual-guide-next__description {
+    max-width: 34rem;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .visual-guide-next__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+    color: hsl(var(--brand));
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .visual-guide-next__cta :global(.ui-icon) {
+    transition: transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .visual-guide-next :global(.visual-guide-next__card:hover) .visual-guide-next__cta :global(.ui-icon) {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .visual-guide-next :global(.visual-guide-next__card) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.75rem;
+    }
+
+    .visual-guide-next__copy {
+      order: 1;
+      padding: 0.5rem 0.75rem 0.75rem;
+    }
+  }
+</style>

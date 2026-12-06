@@ -4,10 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/icon.css'
 
-import {
-  type LumenIconName,
-  renderLumenIconSvg,
-  resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenIconName, renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 type IconSize = 'default' | 'lg' | 'sm' | 'xl'
 
@@ -34,22 +31,23 @@ const {
 } = Astro.props
 
 const accessibleLabel = label ?? ariaLabel
-const isDecorative = decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')
+const isDecorative =
+  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')
 const iconSvg = name ? renderLumenIconSvg(name) : ''
 
 if (name && !iconSvg && import.meta.env.DEV) {
+  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.
   console.warn(
-    `[Lumen Icon] Unknown icon "${name}". ` +
-    'Register an icon pack or use the default slot for project-specific SVGs.'
+    `[Lumen Icon] Unknown icon "${name}". Register an icon pack or use the default slot for project-specific SVGs.`
   )
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-icon',
-  size === 'sm' && 'ui-icon--sm',
-  size === 'lg' && 'ui-icon--lg',
-  size === 'xl' && 'ui-icon--xl'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],
+  classProp,
+  className
+)
 ---
 
 <span

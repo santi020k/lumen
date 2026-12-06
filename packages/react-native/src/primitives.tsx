@@ -12,9 +12,11 @@ import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
 export {
   LumenBadge,
   type LumenBadgeProps,
+  type LumenBadgeVariant,
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,
+  type LumenButtonTone,
   type LumenControlSize,
   LumenDivider,
   type LumenDividerProps,
@@ -31,20 +33,16 @@ export {
   type LumenTextFieldProps,
   type LumenTextProps,
   type LumenTextTone,
-  type LumenTextVariant } from './foundation-primitives.js'
+  type LumenTextVariant
+} from './foundation-primitives.js'
 export type { LumenIconGraphic, LumenIconGraphicProps } from './icon-primitives.js'
 
-type LumenIconSourceProps =
-  { icon: LumenIconGraphic, name?: never } |
-  { icon?: never, name: LumenIconName }
+type LumenIconSourceProps = { icon: LumenIconGraphic; name?: never } | { icon?: never; name: LumenIconName }
 
 export type LumenIconProps = Omit<LumenStaticIconProps, 'icon'> & LumenIconSourceProps
 export type LumenIconButtonProps = Omit<LumenStaticIconButtonProps, 'icon'> & LumenIconSourceProps
 
-const resolveIconGraphic = (
-  icon: LumenIconGraphic | undefined,
-  name: LumenIconName | undefined
-): LumenIconGraphic => {
+const resolveIconGraphic = (icon: LumenIconGraphic | undefined, name: LumenIconName | undefined): LumenIconGraphic => {
   if (name) return getLumenIconGraphic(name)
 
   if (icon) return icon

@@ -1,5 +1,12 @@
-import { coerceThemePreset, createThemeBuilderTokens, exportThemeBuilderCss, exportThemeDesignTokens, exportThemeFigmaVariables, type LumenThemeTokens, lumenTokenNames } from '@santi020k/lumen-core'
+import {
+  coerceThemePreset,
+  createThemeBuilderTokens,
+  exportThemeBuilderValue,
+  type LumenThemeTokens,
+  lumenTokenNames
+} from '@santi020k/lumen-core'
 
+import { reportLumenRuntimeError } from '../report-error.js'
 import { queryScope } from '../scope.js'
 
 type ThemeBuilderExportFormat = 'css' | 'figma' | 'tokens'
@@ -20,22 +27,15 @@ const coerceThemeBuilderExportFormat = (value?: string | null): ThemeBuilderExpo
   return 'css'
 }
 
-const coerceThemeBuilderMode = (value?: string | null): ThemeBuilderMode => (
+const coerceThemeBuilderMode = (value?: string | null): ThemeBuilderMode =>
   value === 'manual' ? 'manual' : 'generated'
-)
 
-const coerceThemeBuilderScheme = (value?: string | null): ThemeBuilderScheme => (
-  value === 'dark' ? 'dark' : 'light'
-)
+const coerceThemeBuilderScheme = (value?: string | null): ThemeBuilderScheme => (value === 'dark' ? 'dark' : 'light')
 
-const getDefaultThemeBuilderScheme = (): ThemeBuilderScheme => (
+const getDefaultThemeBuilderScheme = (): ThemeBuilderScheme =>
   document.documentElement.dataset.theme?.includes('dark') ? 'dark' : 'light'
-)
 
-const normalizeThemeBuilderHue = (
-  value: number | string | null | undefined,
-  fallback = 0
-): number => {
+const normalizeThemeBuilderHue = (value: number | string | null | undefined, fallback = 0): number => {
   const parsed = Number(value)
 
   if (!Number.isFinite(parsed)) return fallback
@@ -85,17 +85,14 @@ const getThemeBuilderButtonValue = (
   attribute: string,
   fallback: string
 ): string => {
-  const activeButton = buttons.find(button => button.getAttribute('aria-selected') === 'true' ||
-    button.getAttribute('aria-pressed') === 'true')
+  const activeButton = buttons.find(
+    button => button.getAttribute('aria-selected') === 'true' || button.getAttribute('aria-pressed') === 'true'
+  )
 
   return activeButton?.getAttribute(attribute) ?? root.getAttribute(attribute) ?? fallback
 }
 
-const setThemeBuilderPressedState = (
-  buttons: HTMLButtonElement[],
-  attribute: string,
-  value: string
-): void => {
+const setThemeBuilderPressedState = (buttons: HTMLButtonElement[], attribute: string, value: string): void => {
   for (const button of buttons) {
     const isPressed = button.getAttribute(attribute) === value
 
@@ -194,11 +191,7 @@ const getComputedThemeBuilderTokens = (target: HTMLElement): LumenThemeTokens =>
   return tokens
 }
 
-const applyThemeBuilderTokens = (
-  target: HTMLElement,
-  tokens: LumenThemeTokens,
-  scheme: ThemeBuilderScheme
-): void => {
+const applyThemeBuilderTokens = (target: HTMLElement, tokens: LumenThemeTokens, scheme: ThemeBuilderScheme): void => {
   target.style.colorScheme = scheme
 
   for (const token of lumenTokenNames) {
@@ -206,32 +199,11 @@ const applyThemeBuilderTokens = (
   }
 }
 
-const buildThemeBuilderExport = (
-  tokens: LumenThemeTokens,
-  scheme: ThemeBuilderScheme,
-  format: ThemeBuilderExportFormat
-): string => {
-  if (format === 'figma') {
-    return JSON.stringify(exportThemeFigmaVariables(tokens, {
-      collectionName: 'Lumen',
-      modeName: scheme === 'dark' ? 'Dark' : 'Light'
-    }), null, 2)
-  }
-
-  if (format === 'tokens') {
-    return JSON.stringify(exportThemeDesignTokens(tokens), null, 2)
-  }
-
-  return exportThemeBuilderCss(tokens, scheme)
-}
-
-const firstThemeValue = (...values: (string | null | undefined)[]): string | null => (
+const firstThemeValue = (...values: (string | null | undefined)[]): string | null =>
   values.find(value => value !== undefined && value !== null) ?? null
-)
 
-const themeInputValue = (root: HTMLElement, selector: string): string | null => (
+const themeInputValue = (root: HTMLElement, selector: string): string | null =>
   root.querySelector<HTMLInputElement>(selector)?.value ?? null
-)
 
 const bindThemeBuilders = (root: HTMLElement): void => {
   if (root.dataset.uiThemeBuilderBound === 'true') return
@@ -242,7 +214,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
   const exportButton = root.querySelector<HTMLElement>('[data-ui-theme-export]')
   const output = root.querySelector<HTMLTextAreaElement | HTMLOutputElement>('[data-ui-theme-output]')
-  const brandHue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue], [data-ui-theme-hue]')
+  const brandHue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')
   const brandHueNumber = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue-number]')
   const accentHue = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue]')
   const accentHueNumber = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue-number]')
@@ -258,7 +230,10 @@ const bindThemeBuilders = (root: HTMLElement): void => {
   let currentPreset = initialPreset === 'custom' ? null : initialPreset
 
   presetButtons.forEach(button => {
-    button.setAttribute('aria-pressed', String(button.getAttribute('data-ui-theme-preset') === (currentPreset ?? 'custom')))
+    button.setAttribute(
+      'aria-pressed',
+      String(button.getAttribute('data-ui-theme-preset') === (currentPreset ?? 'custom'))
+    )
   })
 
   setThemeBuilderPressedState(presetButtons, 'data-ui-theme-preset', currentPreset ?? 'custom')
@@ -266,7 +241,9 @@ const bindThemeBuilders = (root: HTMLElement): void => {
   const hasTokenControls = [
     presetButtons.length,
     currentPreset,
-    root.querySelector('[data-ui-theme-radius-scale], [data-ui-theme-spacing-scale], [data-ui-theme-border-width], [data-ui-theme-font-family], [data-ui-theme-elevation]'),
+    root.querySelector(
+      '[data-ui-theme-radius-scale], [data-ui-theme-spacing-scale], [data-ui-theme-border-width], [data-ui-theme-font-family], [data-ui-theme-elevation]'
+    ),
     brandHue,
     brandHueNumber,
     accentHue,
@@ -276,22 +253,17 @@ const bindThemeBuilders = (root: HTMLElement): void => {
     secondaryColor,
     secondaryHex,
     root.hasAttribute('data-ui-theme-brand-hue'),
-    root.hasAttribute('data-ui-theme-accent-hue'),
-    root.hasAttribute('data-ui-theme-hue')
+    root.hasAttribute('data-ui-theme-accent-hue')
   ].some(Boolean)
 
   let currentExportValue = ''
 
   let currentFormat = coerceThemeBuilderExportFormat(
-    getThemeBuilderButtonValue(
-      root, exportFormatButtons, 'data-ui-theme-export-format', 'css'
-    )
+    getThemeBuilderButtonValue(root, exportFormatButtons, 'data-ui-theme-export-format', 'css')
   )
 
   let currentScheme = coerceThemeBuilderScheme(
-    getThemeBuilderButtonValue(
-      root, schemeButtons, 'data-ui-theme-scheme', getDefaultThemeBuilderScheme()
-    )
+    getThemeBuilderButtonValue(root, schemeButtons, 'data-ui-theme-scheme', getDefaultThemeBuilderScheme())
   )
 
   let currentTokens: LumenThemeTokens | null = null
@@ -303,7 +275,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
   }
 
   const writeExport = (tokens: LumenThemeTokens, scheme: ThemeBuilderScheme): void => {
-    currentExportValue = buildThemeBuilderExport(tokens, scheme, currentFormat)
+    currentExportValue = exportThemeBuilderValue(tokens, scheme, currentFormat)
 
     if (output) {
       output.value = currentExportValue
@@ -322,11 +294,12 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
   const readHues = () => {
     const hue = normalizeThemeBuilderHue(
-      firstThemeValue(brandHue?.value, brandHueNumber?.value, root.getAttribute('data-ui-theme-brand-hue'), root.getAttribute('data-ui-theme-hue'))
+      firstThemeValue(brandHue?.value, brandHueNumber?.value, root.getAttribute('data-ui-theme-brand-hue'))
     )
 
     const nextAccentHue = normalizeThemeBuilderHue(
-      firstThemeValue(accentHue?.value, accentHueNumber?.value, root.getAttribute('data-ui-theme-accent-hue')), normalizeThemeBuilderHue(hue + 150)
+      firstThemeValue(accentHue?.value, accentHueNumber?.value, root.getAttribute('data-ui-theme-accent-hue')),
+      normalizeThemeBuilderHue(hue + 150)
     )
 
     return { hue, nextAccentHue }
@@ -336,9 +309,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
     const { hue, nextAccentHue } = readHues()
 
     const mode = coerceThemeBuilderMode(
-      getThemeBuilderButtonValue(
-        root, modeButtons, 'data-ui-theme-mode', 'generated'
-      )
+      getThemeBuilderButtonValue(root, modeButtons, 'data-ui-theme-mode', 'generated')
     )
 
     const result = createThemeBuilderTokens({
@@ -359,9 +330,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
     return result
   }
 
-  const update = (
-    options: { apply?: boolean, dispatch?: boolean } = {}
-  ): void => {
+  const update = (options: { apply?: boolean; dispatch?: boolean } = {}): void => {
     const result = createTokens()
     const tokens = result.tokens
 
@@ -377,13 +346,17 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
     if (options.dispatch === false) return
 
-    root.dispatchEvent(new CustomEvent('ui:theme-change', {
-      bubbles: true,
-      detail: result
-    }))
+    root.dispatchEvent(
+      new CustomEvent('ui:theme-change', {
+        bubbles: true,
+        detail: result
+      })
+    )
   }
 
-  for (const input of root.querySelectorAll<HTMLInputElement>('[data-ui-theme-radius-scale], [data-ui-theme-spacing-scale], [data-ui-theme-border-width], [data-ui-theme-font-family], [data-ui-theme-elevation]')) {
+  for (const input of root.querySelectorAll<HTMLInputElement>(
+    '[data-ui-theme-radius-scale], [data-ui-theme-spacing-scale], [data-ui-theme-border-width], [data-ui-theme-font-family], [data-ui-theme-elevation]'
+  )) {
     input.addEventListener('input', () => {
       update()
     })
@@ -431,7 +404,10 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
   presetButtons.forEach(button => {
     button.addEventListener('click', () => {
-      currentPreset = button.getAttribute('data-ui-theme-preset') === 'custom' ? null : coerceThemePreset(button.getAttribute('data-ui-theme-preset'))
+      currentPreset =
+        button.getAttribute('data-ui-theme-preset') === 'custom'
+          ? null
+          : coerceThemePreset(button.getAttribute('data-ui-theme-preset'))
 
       setThemeBuilderPressedState(presetButtons, 'data-ui-theme-preset', currentPreset ?? 'custom')
 
@@ -460,19 +436,23 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
     if (typeof navigator.clipboard !== 'undefined') await navigator.clipboard.writeText(value).catch(() => null)
 
-    root.dispatchEvent(new CustomEvent('ui:theme-export', {
-      bubbles: true,
-      detail: {
-        css: currentFormat === 'css' ? value : undefined,
-        format: currentFormat,
-        tokens: currentTokens,
-        value
-      }
-    }))
+    root.dispatchEvent(
+      new CustomEvent('ui:theme-export', {
+        bubbles: true,
+        detail: {
+          css: currentFormat === 'css' ? value : undefined,
+          format: currentFormat,
+          tokens: currentTokens,
+          value
+        }
+      })
+    )
   }
 
   exportButton?.addEventListener('click', () => {
-    void exportTheme()
+    exportTheme().catch((error: unknown) => {
+      reportLumenRuntimeError(error, root.ownerDocument)
+    })
   })
 
   if (hasTokenControls) {

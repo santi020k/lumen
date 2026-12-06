@@ -11,15 +11,9 @@ interface Props extends HTMLAttributes<'p'> {
   className?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', ...rest } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-eyebrow'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-eyebrow'], classProp, className)
 ---
 
 <p

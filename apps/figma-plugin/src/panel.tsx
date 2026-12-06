@@ -5,6 +5,7 @@ import '@santi020k/lumen-react/styles/components/badge.css'
 import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/card.css'
 import '@santi020k/lumen-react/styles/components/code-tabs.css'
+import '@santi020k/lumen-react/styles/components/color-picker.css'
 import '@santi020k/lumen-react/styles/components/label.css'
 import '@santi020k/lumen-react/styles/components/select.css'
 import '@santi020k/lumen-react/styles/components/stack.css'
@@ -16,23 +17,43 @@ import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
+import '@santi020k/lumen-react/styles/components/note.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
-import { ArrowRight, ArrowUpRight, CircleAlert, Frame, Icon, Info, ScanSearch, SlidersHorizontal } from '@santi020k/lumen-react/icons'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CircleExclamationPoint,
+  Frame,
+  Icon,
+  Info,
+  ScanSearch,
+  SlidersHorizontal
+} from '@santi020k/lumen-react/icons'
 
-import pluginIcon from '../community/assets/icon.png'
+import pluginLogo from '../../docs/public/logo.svg'
 
 import { DesignReview, ProjectHandoff } from './export-result.js'
 import { ExportSettings } from './export-settings.js'
 import type { PluginBridge, PluginResult } from './model.js'
+import { paletteLabel } from './palette.js'
 import { SelectionArt } from './selection-art.js'
-import type { ExportTarget } from './targets.js'
-import { appearancesFor, defaultTarget, isBrandMode, isNativeTarget, platforms } from './targets.js'
+import {
+  appearancesFor,
+  brandFamilyLabel,
+  brandFamilyOf,
+  defaultTarget,
+  type ExportTarget,
+  isNativeTarget,
+  platforms
+} from './targets.js'
 
 const stages = ['Setup', 'Review', 'Handoff']
 
-type InspectorStep = { page: 'setup', result: PluginResult | null } | { page: 'review' | 'handoff', result: PluginResult }
+type InspectorStep =
+  | { page: 'setup'; result: PluginResult | null }
+  | { page: 'review' | 'handoff'; result: PluginResult }
 
 const initialStep: InspectorStep = { page: 'setup', result: null }
 const stepIndex = { setup: 0, review: 1, handoff: 2 }
@@ -44,11 +65,16 @@ interface SelectionSummaryProps {
 }
 
 const appearanceName = (target: ExportTarget) => {
-  if (isBrandMode(target.appearance)) return `santi020k ${target.appearance === 'santi020k-dark' ? 'Dark' : 'Light'}`
+  const family = brandFamilyOf(target.appearance)
+
+  if (family) return `${brandFamilyLabel(family)} ${target.appearance.endsWith('-dark') ? 'Dark' : 'Light'}`
 
   if (isNativeTarget(target)) return 'Project appearance'
 
-  return appearancesFor(target.version).find(option => option.value === target.appearance)?.label
+  const label = appearancesFor(target.version).find(option => option.value === target.appearance)?.label
+  const scheme = target.scheme ? ` · ${target.scheme === 'dark' ? 'Dark' : 'Light'}` : ''
+
+  return `${label}${scheme}${target.palette ? ` · ${paletteLabel(target.palette)}` : ''}`
 }
 
 const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) => {
@@ -71,12 +97,7 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
   const platform = target.platform ?? 'astro'
 
   return (
-    <Card
-      aria-labelledby="selection-title"
-      as="section"
-      className="selection-card"
-      data-theme="dark"
-    >
+    <Card aria-labelledby="selection-title" as="section" className="selection-card" variant="muted">
       <div className="selection-copy">
         <Eyebrow>
           <Icon icon={Frame} size="sm" />
@@ -84,7 +105,9 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
         </Eyebrow>
         <h2 id="selection-title">{selection ?? 'Nothing selected'}</h2>
         <p>
-          {selection ? `Ready to inspect for ${platforms[platform].label}.` : 'Select one frame or component to begin.'}
+          {selection
+            ? `Your ${platforms[platform].label} starter begins here.`
+            : 'Select one frame or component to begin.'}
         </p>
       </div>
       <SelectionArt />
@@ -92,7 +115,7 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
   )
 }
 
-export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: boolean }) => {
+export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: boolean }) => {
   const [target, setTarget] = useState<ExportTarget>(defaultTarget)
   const [selection, setSelection] = useState<string | null>(null)
   const [step, setStep] = useState<InspectorStep>(initialStep)
@@ -116,29 +139,37 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: bool
     previousPageRef.current = step.page
   }, [step.page])
 
-  useEffect(() => bridge.subscribe(message => {
-    if (message.type !== 'selection') setBusy(false)
+  useEffect(
+    () =>
+      bridge.subscribe(message => {
+        if (message.type !== 'selection') setBusy(false)
 
-    setFailed(message.type === 'error')
+        setFailed(message.type === 'error')
 
-    setHandoffVisited(false)
+        setHandoffVisited(false)
 
-    if (message.type === 'selection') {
-      setSelection(message.name)
+        if (message.type === 'selection') {
+          setSelection(message.name)
 
-      setStep(initialStep)
+          setStep(initialStep)
 
-      setStatus(message.name ? 'Ready to inspect this selection.' : 'Select one frame or component in Figma.')
-    } else if (message.type === 'result') {
-      setStep({ page: 'review', result: message.result })
+          setStatus(message.name ? 'Ready to inspect this selection.' : 'Select one frame or component in Figma.')
+        } else if (message.type === 'result') {
+          setStep({ page: 'review', result: message.result })
 
-      setStatus(message.result.code ? 'Analysis ready. Review the findings before using the starter.' : 'No supported components in this selection. Review the handoff for details.')
-    } else {
-      setStep(initialStep)
+          setStatus(
+            message.result.code
+              ? 'Analysis ready. Review the findings before using the starter.'
+              : 'No supported components in this selection. Review the handoff for details.'
+          )
+        } else {
+          setStep(initialStep)
 
-      setStatus(message.message)
-    }
-  }), [bridge])
+          setStatus(message.message)
+        }
+      }),
+    [bridge]
+  )
 
   const changeTarget = (next: ExportTarget) => {
     setTarget(next)
@@ -149,7 +180,9 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: bool
 
     setFailed(false)
 
-    setStatus(selection ? 'Inspect the selection to export with these settings.' : 'Select one frame or component in Figma.')
+    setStatus(
+      selection ? 'Inspect the selection to export with these settings.' : 'Select one frame or component in Figma.'
+    )
   }
 
   const inspect = () => {
@@ -168,42 +201,34 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: bool
     bridge.analyze(target)
   }
 
-  const action = step.result ? { icon: ArrowRight, label: 'View design review' } : { icon: ScanSearch, label: 'Inspect selection' }
+  const action = step.result
+    ? { icon: ArrowRight, label: 'View design review' }
+    : { icon: ScanSearch, label: 'Inspect selection' }
 
   return (
     <main className="plugin-panel">
       <header className="plugin-header">
-        <Image alt="" height={36} loading="eager" radius="none" src={pluginIcon} width={36} />
-        <h1>
-          Lumen
-          {' '}
+        <h1 className="plugin-brand">
+          <Image alt="Lumen UI" height={64} loading="eager" radius="none" src={pluginLogo} width={214.32} />
           <span>for Figma</span>
         </h1>
-        <span className="offline-label">Runs locally</span>
+        <span className="offline-label">Offline</span>
       </header>
       <SelectionSummary selection={selection} step={step} target={target} />
       <Stepper aria-label="Export progress" className="flow-steps" currentStep={stepIndex[step.page]} steps={stages} />
       {step.page === 'setup' && (
-        <Card
-          aria-labelledby="settings-title"
-          as="section"
-          className="settings-card"
-        >
+        <Card aria-labelledby="settings-title" as="section" className="settings-card" variant="unstyled">
           <h2 id="settings-title" ref={setupHeadingRef} tabIndex={-1}>
             <Icon icon={SlidersHorizontal} />
             Export settings
           </h2>
           <ExportSettings busy={busy} changeTarget={changeTarget} target={target} />
-          <Button
-            disabled={!selection || busy}
-            loading={busy}
-            onClick={inspect}
-          >
+          <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
             <Icon icon={action.icon} />
             {action.label}
           </Button>
           <p className="status" data-error={failed} role="status">
-            <Icon icon={failed ? CircleAlert : Info} size="sm" />
+            <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
             {status}
           </p>
         </Card>
@@ -238,7 +263,9 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: bool
         </>
       )}
       <footer className="plugin-footer">
-        {preview && <p className="preview-note">Local preview · Synthetic settings screen. No Figma file is connected.</p>}
+        {preview && (
+          <p className="preview-note">Local preview · Synthetic settings screen. No Figma file is connected.</p>
+        )}
         <div className="footer-row">
           <p>Review design text before sharing a handoff.</p>
           <Link href="https://santi020k.com" newTab>

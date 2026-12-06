@@ -1,6 +1,7 @@
 ---
-import { ButtonLink, Card, Icon } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, Image } from '@santi020k/lumen-astro'
 
+import luThinking from '../assets/lu/lu-thinking.webp'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
@@ -8,12 +9,12 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   description="The requested Lumen UI page could not be found."
   noindex
   socialImage="/og/pages/index.webp"
-  title="Page not found — Lumen UI"
+  title="Page Not Found - Lumen UI"
 >
   <main class="not-found-page">
     <Card class="not-found-card" glass="subtle">
-      <span class="not-found-icon" aria-hidden="true">
-        <Icon decorative name="file-question" size="lg" />
+      <span class="not-found-lu" aria-hidden="true">
+        <Image src={luThinking} alt="" width={320} height={352} fit="contain" radius="none" loading="eager" />
       </span>
       <p>404 · Page not found</p>
       <h1>This path has gone dark.</h1>
@@ -46,15 +47,17 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     text-align: center;
   }
 
-  .not-found-icon {
-    display: grid;
-    width: 4rem;
-    height: 4rem;
-    place-items: center;
+  /* Lu holds the only light on a lost path: a still thinking pose, decorative beside the heading. */
+  .not-found-lu {
+    display: block;
+    width: clamp(7rem, 26vw, 10rem);
     margin-inline: auto;
-    border-radius: 1rem;
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+  }
+
+  .not-found-lu :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .not-found-card > p:first-of-type {

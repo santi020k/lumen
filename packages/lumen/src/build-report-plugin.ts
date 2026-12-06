@@ -3,7 +3,7 @@ import { dirname, isAbsolute, posix, relative, resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
 
-import { createCssDependencyCollector, type CssDependencyCollector, cssModuleKey } from './build-report-css.js'
+import { type CssDependencyCollector, createCssDependencyCollector, cssModuleKey } from './build-report-css.js'
 
 const moduleLabel = (id: string, root: string): string => {
   const clean = id.split('?', 1)[0] ?? ''
@@ -18,7 +18,7 @@ const moduleLabel = (id: string, root: string): string => {
 
   const local = relative(root, clean).replaceAll('\\', '/')
 
-  return local.startsWith('../') || isAbsolute(local) ? '(external module)' : './' + local
+  return local.startsWith('../') || isAbsolute(local) ? '(external module)' : `./${local}`
 }
 
 const isLumenModule = (label: string) => /^@santi020k\/lumen(?:-[\w-]+)?\//u.test(label)
@@ -48,10 +48,15 @@ const cssPaths = (chunk: unknown): string[] => {
 
   const imports: unknown = Reflect.get(metadata, 'importedCss')
 
-  return imports instanceof Set ? Array.from<unknown>(imports).filter((path): path is string => typeof path === 'string') : []
+  return imports instanceof Set
+    ? Array.from<unknown>(imports).filter((path): path is string => typeof path === 'string')
+    : []
 }
 
-interface ReportAsset { path: string, imports: string[][] }
+interface ReportAsset {
+  path: string
+  imports: string[][]
+}
 
 type LumenBuildReportPlugin = Omit<Plugin, 'api'> & { api: { postcss: CssDependencyCollector } }
 
@@ -97,13 +102,14 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
       }
 
       const chunks = Object.values(bundle).filter(output => output.type === 'chunk')
-      const entries = chunks.flatMap(chunk => chunk.isEntry && chunk.facadeModuleId ? [chunk.facadeModuleId] : [])
+      const entries = chunks.flatMap(chunk => (chunk.isEntry && chunk.facadeModuleId ? [chunk.facadeModuleId] : []))
 
       const importsFor = (id: string, dynamic = false): string[] => {
         const info = this.getModuleInfo(id)
-        const declared = cssDependencies.get(cssModuleKey(id)) ?? cssDependencies.get(cssModuleKey(id.split('?', 1)[0] ?? '')) ?? []
+        const declared =
+          cssDependencies.get(cssModuleKey(id)) ?? cssDependencies.get(cssModuleKey(id.split('?', 1)[0] ?? '')) ?? []
 
-        return [...(info?.importedIds ?? []), ...(dynamic ? info?.dynamicallyImportedIds ?? [] : []), ...declared]
+        return [...(info?.importedIds ?? []), ...(dynamic ? (info?.dynamicallyImportedIds ?? []) : []), ...declared]
       }
 
       const parents = traceImports(entries, id => importsFor(id, true))
@@ -113,7 +119,8 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
       const assets = clientChunks.flatMap(chunk => {
         const imports = Object.keys(chunk.modules)
           .filter(id => isLumenModule(moduleLabel(id, root)))
-          .sort().map(chainFor)
+          .sort()
+          .map(chainFor)
 
         return imports.length ? [{ path: posix.join(base, chunk.fileName), imports }] : []
       })
@@ -121,15 +128,19 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
       const stylesForChunk = (chunk: (typeof chunks)[number]) => {
         const modules = traceImports(Object.keys(chunk.modules), id => importsFor(id))
 
-        const imports = [...modules.keys()].filter(id => {
-          const label = moduleLabel(id, root)
+        const imports = [...modules.keys()]
+          .filter(id => {
+            const label = moduleLabel(id, root)
 
-          return isLumenModule(label) && label.endsWith('.css')
-        }).sort().map(chainFor)
+            return isLumenModule(label) && label.endsWith('.css')
+          })
+          .sort()
+          .map(chainFor)
 
         if (!imports.length) return []
 
-        return cssPaths(chunk).filter(path => bundle[path]?.type === 'asset')
+        return cssPaths(chunk)
+          .filter(path => bundle[path]?.type === 'asset')
           .map(path => ({ path: posix.join(base, path), imports }))
       }
 
@@ -142,11 +153,11 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
       assets.push(...[...cssAssets].map(([path, imports]) => ({ path, imports })))
 
       // Vite retains CSS-only entry ownership here even when no client script exists.
-      const sourceIds = new Map([...this.getModuleIds()].map(id => [
-        relative(root, id).replaceAll('\\', '/').replaceAll('\0', ''), id
-      ]))
+      const sourceIds = new Map(
+        [...this.getModuleIds()].map(id => [relative(root, id).replaceAll('\\', '/').replaceAll('\0', ''), id])
+      )
 
-      const stylesForAsset = (asset: { fileName: string, originalFileNames: string[] }): ReportAsset[] => {
+      const stylesForAsset = (asset: { fileName: string; originalFileNames: string[] }): ReportAsset[] => {
         const owners = asset.originalFileNames.flatMap(name => {
           const id = sourceIds.get(name)
 
@@ -157,12 +168,15 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
 
         const imports = [...styleParents.keys()]
           .filter(id => isLumenModule(moduleLabel(id, root)) && moduleLabel(id, root).endsWith('.css'))
-          .sort().map(id => describeChain(id, styleParents, root))
+          .sort()
+          .map(id => describeChain(id, styleParents, root))
 
         return imports.length ? [{ path: posix.join(base, asset.fileName), imports }] : []
       }
 
-      const stylesheetAssets = Object.values(bundle).filter(asset => asset.type === 'asset' && asset.fileName.endsWith('.css'))
+      const stylesheetAssets = Object.values(bundle).filter(
+        asset => asset.type === 'asset' && asset.fileName.endsWith('.css')
+      )
 
       for (const asset of stylesheetAssets) {
         if (asset.type !== 'asset') continue
@@ -185,7 +199,7 @@ export const lumenBuildReport = (filename = '.cache/lumen/build-report.json'): L
 
       await mkdir(dirname(target), { recursive: true })
 
-      await writeFile(target, JSON.stringify({ schemaVersion: 1, assets: combined }, null, 2) + '\n')
+      await writeFile(target, `${JSON.stringify({ schemaVersion: 1, assets: combined }, null, 2)}\n`)
     }
   }
 }

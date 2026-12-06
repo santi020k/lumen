@@ -24,10 +24,7 @@ const headingTags = {
   6: 'h6'
 } as const
 
-const resolveAnnouncementRole = (
-  announce: LumenErrorStateAnnouncement,
-  role: Props['role']
-): Props['role'] => {
+const resolveAnnouncementRole = (announce: LumenErrorStateAnnouncement, role: Props['role']): Props['role'] => {
   if (role) return role
 
   if (announce === 'assertive') return 'alert'
@@ -74,11 +71,12 @@ const titleId = id ? `${id}-title` : undefined
 const resolvedLive = ariaLive ?? (announce === 'off' ? undefined : announce)
 const resolvedRole = resolveAnnouncementRole(announce, role)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-error-state',
-  `ui-error-state--${kind}`,
-  `ui-error-state--${layout}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-error-state', `ui-error-state--${kind}`, `ui-error-state--${layout}`],
+  classProp,
+  className
+)
 ---
 
 <section

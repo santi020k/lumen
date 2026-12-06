@@ -1,13 +1,5 @@
 ---
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  ButtonLink,
-  CodeTabs,
-  Collapsible,
-  Icon
-} from '@santi020k/lumen-astro'
+import { Badge, Button, ButtonGroup, ButtonLink, CodeTabs, Collapsible, Icon } from '@santi020k/lumen-astro'
 
 import type { FrameworkSnippet } from '../lib/snippets'
 
@@ -29,9 +21,7 @@ const {
   snippets
 } = Astro.props
 
-const componentSlug = componentName
-  .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-  .toLowerCase()
+const componentSlug = componentName.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
 const stackBlitzUrl = new URL('https://stackblitz.com/~/github.com/santi020k/lumen')
 
@@ -40,6 +30,10 @@ stackBlitzUrl.searchParams.set('file', examplePath)
 stackBlitzUrl.searchParams.set(['initial', 'path'].join(''), `/docs/components/${componentSlug}/`)
 
 stackBlitzUrl.searchParams.set('startScript', 'docs:dev')
+
+const adapterFrameworks = new Intl.ListFormat('en', { type: 'conjunction' }).format(
+  snippets.filter(snippet => snippet.label !== 'Astro').map(snippet => snippet.label)
+)
 
 const codeTabItems = snippets.map(snippet => ({
   code: snippet.code,
@@ -59,7 +53,7 @@ const codeTabItems = snippets.map(snippet => ({
       <span>Code target · live preview uses Astro</span>
     </div>
     <div class="framework-example__tools">
-      <ButtonGroup aria-label="Preview width">
+      <ButtonGroup aria-label="Preview container width">
         <Button
           aria-label="Desktop preview width"
           aria-pressed="true"
@@ -141,8 +135,11 @@ const codeTabItems = snippets.map(snippet => ({
       <p>Framework usage</p>
       <span>
         Switch targets to compare the adapter code. This live preview runs the Astro example.
-        React and Elements use their own behavior APIs; complete the matching framework setup
-        before copying an example.
+        Before copying an example, complete the matching framework setup; {adapterFrameworks} use
+        their own behavior APIs.
+      </span>
+      <span>
+        Width controls resize the preview container. Resize your browser to test viewport breakpoints.
       </span>
     </div>
     <div class="framework-example__code-actions">
@@ -244,6 +241,7 @@ const codeTabItems = snippets.map(snippet => ({
 <style>
   .framework-example {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     min-width: 0;
     overflow: hidden;
@@ -411,12 +409,17 @@ const codeTabItems = snippets.map(snippet => ({
   @media (max-width: 640px) {
     .framework-example__tools {
       width: 100%;
-      overflow-x: auto;
+      flex-wrap: wrap;
       padding-bottom: 0.15rem;
     }
 
     .framework-example__canvas {
       padding: 0.75rem;
+    }
+
+    /* Keep all four framework tabs visible on phones. */
+    .framework-example__code-tabs :global(.ui-code-tabs__tab) {
+      padding-inline: 0.45rem;
     }
   }
 </style>

@@ -1,11 +1,13 @@
 import type { LumenChartDatum } from './charts.js'
 import { getLumenWorkflowTiming, isLumenWorkflowMotionReduced, type LumenWorkflowDuration } from './motion-workflows.js'
 
-export const getLumenChartMotionKey = (seriesId: string, point: Pick<LumenChartDatum, 'id' | 'x'>): string => (
+export const getLumenChartMotionKey = (seriesId: string, point: Pick<LumenChartDatum, 'id' | 'x'>): string =>
   JSON.stringify([seriesId, point.id ?? [typeof point.x, point.x]])
-)
 
-interface MarkSnapshot { element: SVGElement, frame: Keyframe }
+interface MarkSnapshot {
+  element: SVGElement
+  frame: Keyframe
+}
 
 const geometryProperties = ['cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'd'] as const
 
@@ -112,15 +114,11 @@ export const bindLumenChartMotion = (root: HTMLElement, duration: LumenWorkflowD
 
         active.set(snapshot.element, animation)
 
-        void animation.finished.then(() => {
+        const release = (): void => {
           if (active.get(snapshot.element) === animation) active.delete(snapshot.element)
+        }
 
-          return undefined
-        }, () => {
-          if (active.get(snapshot.element) === animation) active.delete(snapshot.element)
-
-          return undefined
-        })
+        animation.finished.then(release).catch(release)
       }
     }
 
@@ -129,7 +127,12 @@ export const bindLumenChartMotion = (root: HTMLElement, duration: LumenWorkflowD
 
   const observer = new MutationObserver(refresh)
 
-  observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: [...geometryProperties, 'hidden', 'data-ui-chart-motion-key', 'data-ui-motion'] })
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: [...geometryProperties, 'hidden', 'data-ui-chart-motion-key', 'data-ui-motion']
+  })
 
   const media = root.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
 

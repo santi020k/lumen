@@ -1,6 +1,10 @@
 ---
+import { Icon } from '@santi020k/lumen-astro'
+import type { LumenIconName } from '@santi020k/lumen-core'
+
 interface Props {
-  icons: string[]
+  /** Registered icon names, such as `search` or `brand:github`. */
+  icons: readonly LumenIconName[]
 }
 
 const { icons } = Astro.props
@@ -9,7 +13,7 @@ const { icons } = Astro.props
 <div data-icon-hero-grid aria-hidden="true">
   {icons.map(icon => (
     <span data-icon-hero-tile>
-      <span class="ui-icon ui-icon--xl" set:html={icon} />
+      <Icon decorative name={icon} size="xl" />
     </span>
   ))}
 </div>

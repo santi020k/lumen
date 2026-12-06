@@ -36,21 +36,40 @@ ordinary docs development does not require Xcode or Android Studio.
 
 ## Find the right source
 
-| Location | Responsibility |
-| --- | --- |
-| `src/pages/docs` | Platform setup, component reference, and playground routes |
-| `src/pages/guides` | Task-oriented tutorials |
-| `src/examples` | Live component examples and copyable snippets |
-| `src/data` | Navigation, guide, component, and search metadata |
-| `src/components` and `src/layouts` | Documentation shell and shared page composition |
-| `src/styles/global.css` | Documentation theme layered over Lumen tokens |
-| `public/native-components` | Optimized native component captures |
-| `native-previews` | Small native hosts used to produce reference images |
-| `scripts` | Capture synchronization, social images, and deployment packaging |
+| Location                           | Responsibility                                                   |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `src/pages/docs`                   | Platform setup, component reference, and playground routes       |
+| `src/pages/guides`                 | Task-oriented tutorials                                          |
+| `src/pages/blog` and `src/blog`    | Blog routes and the Markdown body of each post                   |
+| `src/assets/blog`                  | Blog covers, a light and a dark 1600×900 PNG per post            |
+| `src/examples`                     | Live component examples and copyable snippets                    |
+| `src/data`                         | Navigation, guide, component, and search metadata                |
+| `src/components` and `src/layouts` | Documentation shell and shared page composition                  |
+| `src/styles/global.css`            | Documentation theme layered over Lumen tokens                    |
+| `public/native-components`         | Optimized native component captures                              |
+| `public/demo-media`                | AI-generated sample images for the media component examples      |
+| `native-previews`                  | Small native hosts used to produce reference images              |
+| `scripts`                          | Capture synchronization, social images, and deployment packaging |
 
 Use the public Lumen primitive whenever an equivalent exists. Keep a working preview next to its
 copyable example. Update navigation and search metadata with new routes; follow the
 [documentation contribution guide](../../CONTRIBUTING.md#documentation-and-guides).
+
+## Page stylesheets
+
+Astro gives a route the CSS of every component its module graph reaches, so a page that could reach
+every Lumen component would load all of their stylesheets. Two build steps keep each page to the
+components it renders:
+
+- `src/lib/lumen-astro-imports.ts` rewrites named imports from `@santi020k/lumen-astro` to each
+  component's own module, after Astro compiles a file.
+- `src/lib/example-routes.ts` writes one route per component and React hook page to
+  `.astro/example-routes/`, and each route imports only the live examples its page renders: the
+  main example, its variants from `src/data/component-example-variants.ts`, and its glass example.
+  The dev server restarts when that route data changes.
+
+`src/lib/examples.ts` only serves example sources. A page that renders a live example imports it
+directly.
 
 ## Code examples
 
@@ -83,6 +102,22 @@ components. Keep authored IDs, inline markup, captions, and citations in the doc
 renderer-specific rewrites for a visual treatment. `--ui-prose-measure` controls paragraph width
 without narrowing technical examples or media. Code and chart figures retain their own contracts.
 
+## Blog posts
+
+Each post has metadata in `src/data/blog.ts` and a Markdown body at `src/blog/<slug>.md`. The body
+starts with an introduction, has no front matter or H1, and uses `##` headings for the contents
+rail. The post page renders each `##` section through `HeadingAnchor` and each fenced block through
+`Code`, which copies the fence's original source, so name every fence's language. Its covers live at `src/assets/blog/<slug>.png` and `<slug>-dark.png`. They are designed with
+Lumen color variables in the "Lumen blog covers" Figma file, where each dark frame is a copy of the
+light one with the Lumen collection set to Dark, and exported at 1600×900. The page shows the cover
+that matches the docs theme, and the light cover feeds the generated social card.
+
+Mark a post `draft: true` to keep it out of production. A draft renders only on the development
+server, with a notice and `noindex`, and it stays out of the feed, search, the sitemap, and social
+cards. To publish a draft, re-check its facts against the current release, then remove the flag on
+or after its `publishedAt` date. The tests reject a published post dated in the future and a
+published post that links to a draft.
+
 ## Validate and build
 
 Run these commands from the repository root:
@@ -90,7 +125,7 @@ Run these commands from the repository root:
 ```bash
 pnpm --filter @santi020k/lumen-docs run typecheck
 pnpm --filter @santi020k/lumen-docs run test
-pnpm --filter @santi020k/lumen-docs run lint
+pnpm run lint:affected
 pnpm run docs:build
 pnpm --filter @santi020k/lumen-docs run check:og
 pnpm --filter @santi020k/lumen-docs run audit:seo
@@ -138,6 +173,8 @@ playground when no component matches. The link is hidden when the preview is fra
 - [Figma Community artwork](src/assets/figma-community/README.md) catalogs the three covers and their gallery screenshots.
 - [Native preview hosts](native-previews/README.md) separate real platform rendering from browser demos.
 - [Launch media](public/launch/README.md) explains reproducible campaign assets.
+- [Demo media](public/demo-media/README.md) records how the AI-generated example images were made and
+  how to keep their C2PA provenance.
 
 Keep `.astro`, `dist`, `cloudflare/dist`, and temporary captures out of commits. Deployment follows
 the [repository release workflow](../../CONTRIBUTING.md#publishing); a successful local build is
@@ -154,7 +191,18 @@ Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices
 
 ## Generated social images
 
-The documentation uses `@santi020k/og` 1.2 presets and a route manifest with content-versioned
-image URLs. Generation fingerprints include copy, assets, renderer configuration and the
-library version, so regenerated cards invalidate social preview caches. Run the workspace
-build to regenerate cards and verify the built metadata, images and sitemap audit.
+The documentation uses `@santi020k/og` with the project-owned Satori renderer in
+`scripts/social-card-renderer.mjs` and a route manifest with content-versioned image URLs.
+Cards use the canonical Open light logo, Inter, and Lumen's exported theme tokens. A violet
+light wash and fine orbital lines add depth behind the visual column while keeping the text clear. The homepage
+uses concise artwork copy and [desktop and mobile product captures](src/assets/og/README.md)
+in browser and phone frames. It renders its vectors at 1200×630 with lossless encoding for sharp
+small UI details; page cards retain their rendered
+metadata, with dedicated theme, chart, and agent illustrations. Native component captures and
+blog cover artwork remain visible at their original aspect ratios.
+
+Generation fingerprints include copy, renderer code, fonts, tokens, and source images so changes
+invalidate social preview caches. `pnpm run generate:og` regenerates cards from a current docs
+build and synchronizes its image URLs. At the push boundary, the workspace build refreshes the
+HTML first and runs the metadata, image, and sitemap audit. Generated images and the manifest
+are tracked; temporary review contact sheets are not.

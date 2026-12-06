@@ -25,26 +25,58 @@ React owns its interaction. Elements requires `defineLumenElements` in a browser
 your bundler; register only the components you use. In React Server Components apps, keep formatter
 functions in a client component rather than passing functions across the server/client boundary.
 
+## Starter
+
+`lumen add data-visualization --target astro|react|elements` installs an editable metrics overview.
+A row of key metrics pairs each `Stat` with a labelled `Sparkline` and a trend direction that never
+relies on color alone, and ends with a `Meter` for a quota. Below it, a weekly `LineChart` and a team
+`BarChart` sit side by side in cards, share one 640 × 280 frame so their plots line up, and keep
+their built-in "View chart data" tables. Import the installed `data-visualization.css` once; its
+columns follow the section's own width, so it also fits beside a sidebar.
+
+Replace the typed sample arrays through props in Astro and React (`MetricsOverview` takes
+`metrics`, `quota`, `throughput`, and `teams`, and no formatter functions, so a React Server
+Component can render it) or through the JSON attributes in Elements. Keep values numeric, use stable
+ISO dates or ids for `x` with a short `xLabel`, and pass `null` for a missing week so it shows as a
+gap rather than zero. Astro needs `UIPrimitives` for line-chart inspection; without it both charts
+still render with their data tables.
+
+## Align neighboring plots
+
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
+
+Astro and React use numeric props, for example `<BarChart width={640} height={320} series={series} />`.
+Elements uses attributes, for example `<lumen-bar-chart width="640" height="320" series="..."></lumen-bar-chart>`.
+Use the same dimensions on the neighboring chart. Dioxus uses `width: 640.0, height: 320.0`.
+
+The v6 BarChart default changes from 480 × 240 to 640 × 240 to match LineChart. To retain a
+previous bar plot's proportions, pass `width={480}` in Astro/React, `width="480"` in Elements,
+or `width: 480.0` in Dioxus. LineChart's custom dimensions and minimum size are unchanged.
+
 ## Choose the lightest chart that answers the question
 
-| Question | Component | Notes |
-| --- | --- | --- |
-| Which days have the most activity? | `CalendarHeatmap` | Use strict date-only identities and preserve missing days. |
-| How do stages compare for a cohort? | `FunnelChart` | Supply nonnegative counts in stage order; the application owns conversion rates. |
-| How do distributions compare? | `BoxPlot` | Supply precomputed quartiles, whisker bounds, and outliers using one consistent policy. |
-| What direction is one compact metric moving? | `Sparkline` | Supply a concise accessible label; omit axes and legends. |
-| How do categories compare? | `BarChart` | Group related series; stack only when the combined total matters. |
-| How does a value change in order or time? | `LineChart` | Use area fill sparingly and preserve `null` values as honest gaps. |
-| How is a small positive total divided? | `PieChart` | Prefer a bar chart for precise comparison or more than about seven slices. |
-| Are two numeric measures related? | `ScatterChart` | Add `size` for a bubble encoding only when the third measure is meaningful. |
-| Where are values concentrated in a matrix? | `Heatmap` | Use labels and the sequential palette; do not rely on color alone. |
-| How does uncertainty or an interval change? | `RangeChart` | Supply low and high values in the same unit and domain. |
-| How do magnitudes and trends compare together? | `ComboChart` | Mix bars, lines, and areas only when they share a meaningful value domain. |
-| Which changes explain a final balance? | `WaterfallChart` | Use signed deltas and explicit totals on web and native. |
-| Which categories rank highest? | `LollipopChart` | Shows a value dot and a zero-based stem on a common scale. |
-| How did each category change? | `DumbbellChart` | Connects an outlined reference dot with a filled current dot. |
-| How does the actual value compare with a target? | `BulletChart` | Use a zero-inclusive domain and optional labeled ranges on web and native. |
-| How are observations distributed? | `Histogram` | Supply explicit bins and counts on web and native. |
+| Question                                         | Component         | Notes                                                                                   |
+| ------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------- |
+| Which days have the most activity?               | `CalendarHeatmap` | Use strict date-only identities and preserve missing days.                              |
+| How do stages compare for a cohort?              | `FunnelChart`     | Supply nonnegative counts in stage order; the application owns conversion rates.        |
+| How do distributions compare?                    | `BoxPlot`         | Supply precomputed quartiles, whisker bounds, and outliers using one consistent policy. |
+| What direction is one compact metric moving?     | `Sparkline`       | Supply a concise accessible label; omit axes and legends.                               |
+| How do categories compare?                       | `BarChart`        | Group related series; stack only when the combined total matters.                       |
+| How does a value change in order or time?        | `LineChart`       | Use area fill sparingly and preserve `null` values as honest gaps.                      |
+| How is a small positive total divided?           | `PieChart`        | Prefer a bar chart for precise comparison or more than about seven slices.              |
+| Are two numeric measures related?                | `ScatterChart`    | Add `size` for a bubble encoding only when the third measure is meaningful.             |
+| Where are values concentrated in a matrix?       | `Heatmap`         | Use labels and the sequential palette; do not rely on color alone.                      |
+| How does uncertainty or an interval change?      | `RangeChart`      | Supply low and high values in the same unit and domain.                                 |
+| How do magnitudes and trends compare together?   | `ComboChart`      | Mix bars, lines, and areas only when they share a meaningful value domain.              |
+| Which changes explain a final balance?           | `WaterfallChart`  | Use signed deltas and explicit totals on web and native.                                |
+| Which categories rank highest?                   | `LollipopChart`   | Shows a value dot and a zero-based stem on a common scale.                              |
+| How did each category change?                    | `DumbbellChart`   | Connects an outlined reference dot with a filled current dot.                           |
+| How does the actual value compare with a target? | `BulletChart`     | Use a zero-inclusive domain and optional labeled ranges on web and native.              |
+| How are observations distributed?                | `Histogram`       | Supply explicit bins and counts on web and native.                                      |
 
 Sparkline stretches its trend to fit the container while keeping the endpoint marker circular at a fixed size. Set `showEndpoint` to `false` (or `show-endpoint="false"` in Elements) to omit the marker.
 
@@ -155,10 +187,7 @@ compact legends; pie charts use clearer slice separation and a smaller default f
 Custom charts can share a typed activation payload using the core builders:
 
 ```ts
-import {
-  createLumenChartDatumActivation,
-  parseLumenChartDatumActivation
-} from '@santi020k/lumen-core/charts'
+import { createLumenChartDatumActivation, parseLumenChartDatumActivation } from '@santi020k/lumen-core/charts'
 
 const detail = createLumenChartDatumActivation('received', {
   id: 'october-received',
@@ -228,7 +257,7 @@ const openDetails = (detail: LumenChartDatumActivationDetail) => {
   }
 }
 
-<BarChart
+;<BarChart
   aria-label="Collections by month"
   series={collectionSeries}
   showTable={false}
@@ -279,6 +308,11 @@ the same roles available without forcing one rendering technology.
 Use categorical colors for unrelated series, sequential colors for ordered magnitude, and
 diverging colors only when a meaningful midpoint separates negative and positive outcomes. Keep
 semantic success, warning, and danger tones for data that truly carries those meanings.
+
+The categorical series run indigo, green, gold, teal, rose, purple, orange and slate. Adjacent
+series differ in hue and lightness, and the first three stay distinct under common color vision
+deficiencies, so charts with few series need no manual tones. WaterfallChart uses `series-1` for
+totals, `series-2` for increases and `series-5` for decreases unless a step sets its own `tone`.
 
 ## Platform implementation
 
@@ -341,7 +375,6 @@ every value even when the axis selects fewer labels.
 
 React Native line, bar, scatter, range, and combo charts recompute their geometry when the container
 resizes. This keeps the complete plot visible with fixed-size axis text and a compact phone height.
-
 
 ## Copyable comparison recipes
 
@@ -418,10 +451,7 @@ export function DeliveryTarget() {
 For Elements, register the element before assigning its typed data and formatter properties:
 
 ```ts
-import {
-  defineLumenElements,
-  LumenDumbbellChartElement
-} from '@santi020k/lumen-elements'
+import { defineLumenElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements'
 
 defineLumenElements(['DumbbellChart'])
 
@@ -475,8 +505,11 @@ and must contain every observation. Duplicate dates, invalid dates, and non-fini
 produce the invalid-data state. Omitted days and explicit `null` values stay missing; zero is measured.
 
 `weekStartsOn` defaults to `0` (Sunday); use `1` for Monday. Custom `weekdayLabels` use Sunday-first
-indexing. The plot scrolls within its card for long ranges; missing cells display a cross. A numeric
-legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
+indexing. The axis names each month once (`Jan`, `Feb`, …) under the week column of its first day;
+a partial first or last month without two columns of room stays unnamed so names never overlap.
+Web month names follow the chart's `lang` attribute and default to English; Dioxus takes
+`month_labels`. The plot scrolls within its card for long ranges; missing cells display a cross. A
+numeric legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
 Supply `formatDate` and `formatValue` for application language and units (native number formatting
 uses the existing chart labels contract). Elements uses `start-date`, `end-date`, `week-starts-on`,
 and `domain-min` / `domain-max`, plus typed formatter and label properties.

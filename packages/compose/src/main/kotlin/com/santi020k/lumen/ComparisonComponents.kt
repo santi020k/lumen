@@ -1,6 +1,25 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +27,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +75,9 @@ fun LumenImageComparison(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
         if (mode == LumenImageComparisonMode.Reveal) {
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(LumenRadius.Lg))) {
+            val frameShape = lumenScopedShape(LumenSurfaceRadius.Md)
+            Box(modifier = Modifier.fillMaxWidth().aspectRatio(ratio).clip(frameShape).background(colors.surfaceMuted)
+                .border(lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp), lumenSurfaceLine(), frameShape)) {
                 LumenImage(before, label = null, modifier = Modifier.fillMaxSize(), fit = fit, radius = LumenImageRadius.None)
                 Box(modifier = Modifier.fillMaxSize().drawWithContent {
                     clipRect(
@@ -67,25 +87,34 @@ fun LumenImageComparison(
                 }) {
                     LumenImage(after, label = null, modifier = Modifier.fillMaxSize(), fit = fit, radius = LumenImageRadius.None)
                 }
+                // A 2 dp surface divider with a faint ink edge, as the web draws it.
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val x = size.width * (if (rtl) 1f - position else position)
-                    drawLine(colors.ink, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), strokeWidth = LumenSpacing.Xs.toPx())
+                    val width = LumenComparisonDividerWidth.toPx()
+                    drawLine(colors.ink.copy(alpha = 0.2f), Offset(x, 0f), Offset(x, size.height), strokeWidth = width + 2.dp.toPx())
+                    drawLine(colors.surface, Offset(x, 0f), Offset(x, size.height), strokeWidth = width)
+                }
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val x = maxWidth * position - LumenComparisonHandleSize / 2
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .offset(x = x)
+                            .size(LumenComparisonHandleSize)
+                            .lumenDepth(lumenScopedDepth(LumenShadowLevel.Md), CircleShape)
+                            .background(colors.surface, CircleShape)
+                            .border(1.dp, colors.line, CircleShape)
+                            .clearAndSetSemantics {},
+                        contentAlignment = Alignment.Center
+                    ) { LumenGlyph(LumenIconName.ChevronsLeftRight, 16.dp, colors.ink) }
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(afterLabel)
-                Text(beforeLabel)
+                Text(afterLabel, color = colors.inkSoft, style = lumenTextStyle(13.sp, lineHeight = 18.sp))
+                Text(beforeLabel, color = colors.inkSoft, style = lumenTextStyle(13.sp, lineHeight = 18.sp))
             }
-            Text(label)
-            Slider(
-                value = position,
-                onValueChange = { if (enabled) onValueChange(normalizeLumenComparisonValue(it)) },
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth().semantics {
-                    contentDescription = label
-                    stateDescription = "$afterLabel $percentage"
-                }
-            )
+            Text(label, color = colors.ink, style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.SemiboldWeight, 20.sp))
+            LumenComparisonSlider(position, enabled, label, "$afterLabel $percentage") { onValueChange(normalizeLumenComparisonValue(it)) }
         } else {
             Text(label)
             if (mode == LumenImageComparisonMode.SideBySide) {
@@ -101,6 +130,56 @@ fun LumenImageComparison(
         }
 
     }
+}
+
+/** The divider between the two images and the round handle on it. */
+internal val LumenComparisonDividerWidth: Dp = 2.dp
+internal val LumenComparisonHandleSize: Dp = 36.dp
+
+/** The comparison slider track: brand up to the value over a strong-surface rest, 4 dp tall. */
+internal val LumenComparisonTrackHeight: Dp = 4.dp
+internal val LumenComparisonThumbSize: Dp = 20.dp
+
+/**
+ * A continuous slider without stop indicators: a brand active track and thumb over a
+ * strong-surface track, as the web range input with a brand accent.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LumenComparisonSlider(position: Float, enabled: Boolean, label: String, state: String, onValueChange: (Float) -> Unit) {
+    val colors = LocalLumenTheme.current.colors
+    val interaction = remember { MutableInteractionSource() }
+    val active = if (enabled) colors.brand else colors.inkMuted
+    Slider(
+        value = position,
+        onValueChange = { if (enabled) onValueChange(it) },
+        enabled = enabled,
+        interactionSource = interaction,
+        modifier = Modifier.fillMaxWidth().semantics {
+            contentDescription = label
+            stateDescription = state
+        },
+        thumb = {
+            Box(
+                Modifier
+                    .size(LumenComparisonThumbSize)
+                    .lumenDepth(lumenScopedDepth(LumenShadowLevel.Sm), CircleShape)
+                    .background(colors.surface, CircleShape)
+                    .padding(2.dp)
+                    .background(active, CircleShape)
+            )
+        },
+        track = {
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            Canvas(Modifier.fillMaxWidth().height(LumenComparisonTrackHeight)) {
+                val radius = CornerRadius(size.height / 2, size.height / 2)
+                drawRoundRect(colors.surfaceStrong, cornerRadius = radius)
+                val filled = size.width * position
+                drawRoundRect(active, topLeft = Offset(if (rtl) size.width - filled else 0f, 0f),
+                    size = Size(filled, size.height), cornerRadius = radius)
+            }
+        }
+    )
 }
 
 @Composable

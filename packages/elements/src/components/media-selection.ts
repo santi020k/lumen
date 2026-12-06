@@ -1,6 +1,15 @@
-import { formatLumenMediaThumbnailState, resolveLumenMediaOrder, resolveLumenMediaThumbnailState } from '@santi020k/lumen-core/media-workspace'
+import {
+  formatLumenMediaThumbnailState,
+  resolveLumenMediaOrder,
+  resolveLumenMediaThumbnailState
+} from '@santi020k/lumen-core/media-workspace'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export const lumenMediaThumbnailElementConfig = {
   baseClassName: 'ui-media-thumbnail',
@@ -67,9 +76,12 @@ export class LumenMediaThumbnailElement extends LumenElement {
 
       if (button.disabled || !id) return
 
-      this.dispatchEvent(new CustomEvent('ui:media-selection-request', {
-        bubbles: true, detail: { id, selected: !this.hasAttribute('selected') }
-      }))
+      this.dispatchEvent(
+        new CustomEvent('ui:media-selection-request', {
+          bubbles: true,
+          detail: { id, selected: !this.hasAttribute('selected') }
+        })
+      )
     })
 
     this.append(button)

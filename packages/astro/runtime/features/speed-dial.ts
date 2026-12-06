@@ -5,24 +5,20 @@ import { getLoopedIndex } from './shared.js'
 
 const speedDialItemSelector = '[role="menuitem"], button, a[href]'
 
-const isSpeedDialDisabled = (element: HTMLElement): boolean => (
-  element.matches(':disabled, [aria-disabled="true"]')
-)
+const isSpeedDialDisabled = (element: HTMLElement): boolean => element.matches(':disabled, [aria-disabled="true"]')
 
-const isSpeedDialHiddenOrInert = (element: HTMLElement): boolean => (
-  element.closest('[hidden], [inert]') !== null
-)
+const isSpeedDialHiddenOrInert = (element: HTMLElement): boolean => element.closest('[hidden], [inert]') !== null
 
 const isForeignOwned = (element: Element): boolean => element.closest('[data-ui-owner]') !== null
 
-const getSpeedDialItems = (root: HTMLElement, actions: HTMLElement): HTMLElement[] => [
-  ...actions.querySelectorAll<HTMLElement>(speedDialItemSelector)
-].filter(item => (
-  item.closest('[data-ui-speed-dial]') === root &&
-  !isForeignOwned(item) &&
-  !item.matches(':disabled') &&
-  !isSpeedDialHiddenOrInert(item)
-))
+const getSpeedDialItems = (root: HTMLElement, actions: HTMLElement): HTMLElement[] =>
+  [...actions.querySelectorAll<HTMLElement>(speedDialItemSelector)].filter(
+    item =>
+      item.closest('[data-ui-speed-dial]') === root &&
+      !isForeignOwned(item) &&
+      !item.matches(':disabled') &&
+      !isSpeedDialHiddenOrInert(item)
+  )
 
 export const closeSpeedDial = (root: HTMLElement, restoreFocus = false): void => {
   const trigger = root.querySelector<HTMLButtonElement>('[data-ui-speed-dial-trigger]')
@@ -36,9 +32,7 @@ export const closeSpeedDial = (root: HTMLElement, restoreFocus = false): void =>
 
 const speedDialNavigationKeys = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'End', 'Home']
 
-const hasSpeedDialModifiers = (event: KeyboardEvent): boolean => (
-  event.altKey || event.ctrlKey || event.metaKey
-)
+const hasSpeedDialModifiers = (event: KeyboardEvent): boolean => event.altKey || event.ctrlKey || event.metaKey
 
 const getSpeedDialTargetIndex = (key: string, currentIndex: number, count: number): number => {
   if (currentIndex < 0 && ['ArrowUp', 'ArrowLeft'].includes(key)) return count - 1
@@ -67,7 +61,8 @@ const bindSpeedDials = (root: HTMLElement): void => {
     trigger.closest('[data-ui-speed-dial]') !== root ||
     actions.closest('[data-ui-speed-dial]') !== root ||
     root.dataset.uiBound === 'true'
-  ) return
+  )
+    return
 
   root.dataset.uiBound = 'true'
 
@@ -104,7 +99,8 @@ const bindSpeedDials = (root: HTMLElement): void => {
       hasSpeedDialModifiers(event) ||
       isSpeedDialDisabled(trigger) ||
       isSpeedDialHiddenOrInert(trigger)
-    ) return
+    )
+      return
 
     if (event.key === 'Escape' && root.dataset.state === 'open') {
       event.preventDefault()
@@ -126,9 +122,7 @@ const bindSpeedDials = (root: HTMLElement): void => {
   actions.addEventListener('click', event => {
     if (event.defaultPrevented) return
 
-    const item = event.target instanceof Element ?
-      event.target.closest<HTMLElement>(speedDialItemSelector) :
-      null
+    const item = event.target instanceof Element ? event.target.closest<HTMLElement>(speedDialItemSelector) : null
 
     if (!item || isForeignOwned(item)) return
 

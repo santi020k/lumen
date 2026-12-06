@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 
 import { chromium, expect } from '@playwright/test'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
+import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 
 const rgb = value => {
   const channels = [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16))
@@ -28,26 +30,29 @@ try {
 
     await note.fill('Keep my appearance review draft')
 
-    const scenarios = ['Light', 'Dark'].flatMap(scheme => (
-      ['Normal', 'Studio', 'Glass', 'santi020k', 'Paper', 'Field'].map(preset => ({ preset, scheme }))
-    ))
+    const scenarios = ['Light', 'Dark'].flatMap(scheme =>
+      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio', 'Aura', 'santi020k'].map(
+        preset => ({
+          preset,
+          scheme
+        })
+      )
+    )
 
     for (const { preset, scheme } of scenarios) {
       await page.getByRole('radio', { name: scheme, exact: true }).click()
 
-      const picker = page.getByRole('combobox', { name: 'Playground theme' })
-
-      await picker.focus()
-
-      await page.keyboard.press('Enter')
-
-      const option = page.getByRole('menuitem', { name: preset, exact: true })
+      const option = page.getByRole('radio', { name: preset, exact: true })
 
       await option.focus()
 
       await page.keyboard.press('Enter')
 
-      await expect(picker).toContainText(preset)
+      await expect(option).toHaveAttribute('aria-checked', 'true')
+
+      await expect(
+        page.getByRole('radiogroup', { name: 'Playground theme' }).getByRole('radio', { checked: true })
+      ).toHaveCount(1)
 
       await expect(note).toHaveValue('Keep my appearance review draft')
 
@@ -71,6 +76,37 @@ try {
         await note.fill('Keep my appearance review draft')
       }
 
+      if (preset === 'Studio') {
+        // Studio fills primary actions with ink through its brand-solid color and keeps the on-brand label.
+        const colors = studioTheme[scheme === 'Dark' ? 'dark' : 'light']
+        const action = page.getByRole('button', { name: 'Validate note' })
+
+        await expect(action).toHaveCSS('background-color', rgb(colors.ink))
+
+        await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
+      }
+
+      if (preset === 'Aura') {
+        // Aura draws its three-stop gradient over a brand-solid fallback and keeps the on-brand label.
+        const mode = scheme === 'Dark' ? 'dark' : 'light'
+        const colors = auraTheme[mode]
+        const action = page.getByRole('button', { name: 'Validate note' })
+        const gradient = `linear-gradient(135deg, ${auraTheme.brandGradient[mode].map(rgb).join(', ')})`
+
+        await expect(action).toHaveCSS('background-color', rgb(colors.brandSolid))
+
+        // One decorative layer inside the action draws the CSS gradient over the solid fill.
+        const images = await action.evaluate(element =>
+          [...element.querySelectorAll('div')]
+            .map(child => getComputedStyle(child).backgroundImage)
+            .filter(image => image !== 'none')
+        )
+
+        assert.deepEqual(images, [gradient])
+
+        await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
+      }
+
       const canvas = await page.locator('body').evaluate(element => element.scrollWidth)
 
       assert.ok(canvas <= width, `Settings overflow at ${width}px with ${preset}`)
@@ -83,13 +119,23 @@ try {
       }
     }
 
-    for (const preset of ['studio', 'glass', 'santi020k', 'paper', 'field']) {
+    for (const preset of [
+      'lumen',
+      'classic',
+      'glass',
+      'paper',
+      'luminous',
+      'voltage',
+      'signal',
+      'studio',
+      'aura',
+      'santi020k'
+    ]) {
       url.searchParams.set('theme', preset)
 
       await page.goto(url.href)
 
-      await expect(page.getByRole('combobox', { name: 'Playground theme' }))
-        .toContainText(preset, { ignoreCase: true })
+      await expect(page.getByTestId(`theme-swatch-${preset}`)).toHaveAttribute('aria-checked', 'true')
     }
 
     await page.getByRole('radio', { name: 'Dark', exact: true }).click()

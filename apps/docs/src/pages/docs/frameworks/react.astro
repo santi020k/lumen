@@ -1,13 +1,30 @@
 ---
-import { Breadcrumb, CodeTabs, Link, Note } from '@santi020k/lumen-astro'
+import { Breadcrumb, Icon, Link, Note } from '@santi020k/lumen-astro'
 
+import releaseManifest from '../../../../../../registry/release-manifest.json'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FrameworkLiveExample from '../../../components/FrameworkLiveExample.astro'
+import InstallCommandList from '../../../components/InstallCommandList.astro'
 import { frameworkGuides, frameworkSetups } from '../../../data/docs'
 import { reactHookGuides } from '../../../data/react-hooks'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+
+const errorBoundaryExample = `import { ErrorBoundary } from '@santi020k/lumen-react'
+
+export const Projects = ({ projectId }: { projectId: string }) => (
+  <ErrorBoundary
+    description="Your existing projects are unchanged."
+    onError={(error, info) => reportError(error, info.componentStack)}
+    resetKeys={[projectId]}
+    retryLabel="Try again"
+    title="Could not load projects"
+  >
+    <ProjectList projectId={projectId} />
+  </ErrorBoundary>
+)
+`
 
 const guide = frameworkGuides.find(g => g.id === 'react')
 const setup = frameworkSetups.find(s => s.id === 'react')
@@ -27,6 +44,7 @@ if (!guide || !setup) {
     { id: 'live-example-title', label: 'Live React example' },
     { id: 'install-title', label: 'Installation' },
     { id: 'overview-title', label: 'React behavior' },
+    { id: 'error-boundary-title', label: 'Catch render errors' },
     { id: 'hooks-title', label: 'Find a hook' }
   ]}
   description="Install Lumen UI in React with component styles and accessible interaction hooks. Try a live example and find hooks for dialogs, menus, selects, and forms."
@@ -45,9 +63,9 @@ if (!guide || !setup) {
       description="React components that preserve Lumen’s shared visual contract, paired with focused hooks for dialogs, menus, selects, and other interactive patterns."
       eyebrow="Framework guide"
       stats={[
-        { label: 'Surface', value: 'Adapter' },
-        { label: 'Behavior', value: 'Hooks' },
-        { label: 'Package', value: 'React' }
+        { label: 'Version', value: `v${releaseManifest.release.npm.packages['@santi020k/lumen-react'].version}` },
+        { label: 'React', value: '19+' },
+        { label: 'Hooks', value: reactHookGuides.length }
       ]}
       title={guide.title}
     >
@@ -68,15 +86,7 @@ if (!guide || !setup) {
         <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
         <p class="text-sm/6 text-ink-soft">{setup.note}</p>
       </div>
-      <CodeTabs
-        ariaLabel="React package manager"
-        items={setup.installCommands.map(install => ({
-          code: install.command,
-          label: install.label,
-          language: 'bash',
-          value: install.label.toLowerCase()
-        }))}
-      />
+      <InstallCommandList commands={setup.installCommands} subject="Lumen React" />
       <div class="mt-4">
         <h3 class="mb-2 text-sm font-bold text-ink">Usage Example</h3>
         <CodeBlock code={setup.usage} lang={setup.lang} />
@@ -98,6 +108,22 @@ if (!guide || !setup) {
       <p>In an application with React Server Components, add <code>'use client'</code> to modules that call Lumen hooks. Load the foundation once and the CSS for selected components, or retain full styles.css. React hooks own interactive behavior; the Astro <code>UIPrimitives</code> runtime is for Astro markup.</p>
     </Note>
 
+    <section class="docs-section space-y-4" aria-labelledby="error-boundary-title">
+      <div class="docs-section-heading">
+        <h2 id="error-boundary-title" class="text-xl font-bold text-ink">Catch render errors</h2>
+        <p class="max-w-3xl text-sm/7 text-ink-soft">
+          Use <code>ErrorBoundary</code> instead of writing your own class boundary. When a child throws
+          during render, it shows a politely announced{' '}
+          <Link href="/docs/components/error-state">ErrorState</Link> with a retry button. The default copy
+          never shows the thrown message or stack. Report diagnostics through <code>onError</code>, reset
+          after a <code>resetKeys</code> entry changes, or pass a <code>fallback</code> node or{' '}
+          <code>{'({ error, reset })'}</code> render function. Event handler, async, and server errors
+          stay in your data layer.
+        </p>
+      </div>
+      <CodeBlock code={errorBoundaryExample} lang="tsx" />
+    </section>
+
     <section class="docs-section space-y-4" aria-labelledby="hooks-title">
       <div class="docs-section-heading">
         <h2 id="hooks-title" class="text-2xl font-bold text-ink">Find the behavior you need</h2>
@@ -106,7 +132,7 @@ if (!guide || !setup) {
       <DocsActionLink href="/docs/frameworks/react/hooks">Browse all {reactHookGuides.length} React hooks</DocsActionLink>
       <nav class="react-hook-shortcuts" aria-label="React hook quick links">
         {reactHookGuides.map(hook => (
-          <Link id={hook.name} href={hook.href}>{hook.name} →</Link>
+          <Link id={hook.name} href={hook.href}>{hook.name} <Icon name="arrow-right" decorative size="sm" /></Link>
         ))}
       </nav>
     </section>
@@ -123,7 +149,7 @@ if (!guide || !setup) {
 
   .react-hook-shortcuts :global(a) {
     padding-block: 0.25rem;
-    font-family: var(--font-mono);
+    font-family: var(--ui-font-mono);
     font-size: 0.85rem;
     overflow-wrap: anywhere;
   }

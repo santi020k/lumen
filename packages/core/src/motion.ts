@@ -1,7 +1,7 @@
 import { lumenDurations, lumenMotion } from './tokens.js'
 
 export type LumenMotionPreset = 'fade' | 'slide-up' | 'scale'
-export type LumenMotionDuration = 'fast' | 'standard' | 'slow'
+export type LumenMotionDuration = 'fast' | 'standard' | 'slow' | 'entrance' | 'scene'
 export type LumenMotionResult = 'finished' | 'cancelled' | 'skipped'
 
 export interface LumenPresenceOptions {
@@ -40,7 +40,9 @@ const presenceFrames = (style: CSSStyleDeclaration, preset: LumenMotionPreset): 
 }
 
 const settleAnimation = async (
-  animation: Animation, preference: MediaQueryList, signal?: AbortSignal
+  animation: Animation,
+  preference: MediaQueryList,
+  signal?: AbortSignal
 ): Promise<LumenMotionResult> => {
   const state = { reduced: false }
 
@@ -80,13 +82,13 @@ const settleAnimation = async (
 const motionContext = (element: HTMLElement) => {
   const view = element.ownerDocument.defaultView
 
-  if (!view || !element.isConnected || typeof element.animate !== 'function') return undefined
+  if (!view || !element.isConnected || typeof element.animate !== 'function') return
 
-  if (typeof view.matchMedia !== 'function') return undefined
+  if (typeof view.matchMedia !== 'function') return
 
   const preference = view.matchMedia('(prefers-reduced-motion: reduce)')
 
-  if (preference.matches || element.closest('[data-ui-motion="reduce"]')) return undefined
+  if (preference.matches || element.closest('[data-ui-motion="reduce"]')) return
 
   return { preference, style: view.getComputedStyle(element) }
 }
@@ -94,7 +96,7 @@ const motionContext = (element: HTMLElement) => {
 const startPresence = (element: HTMLElement, style: CSSStyleDeclaration, options: LumenPresenceOptions) => {
   const duration = readDuration(style, options.duration ?? 'standard')
 
-  if (duration === 0) return undefined
+  if (duration === 0) return
 
   const frames = presenceFrames(style, options.preset ?? 'fade')
 
@@ -108,7 +110,8 @@ const startPresence = (element: HTMLElement, style: CSSStyleDeclaration, options
 
 /** Animate presentation only; consumers retain DOM, focus, and framework state ownership. */
 export const animateLumenPresence = async (
-  element: HTMLElement, options: LumenPresenceOptions = {}
+  element: HTMLElement,
+  options: LumenPresenceOptions = {}
 ): Promise<LumenMotionResult> => {
   // An aborted request must not cancel another caller's active animation.
   if (options.signal?.aborted) return 'cancelled'

@@ -1,20 +1,19 @@
-import {
-  lumenChartCssColorTokens,
-  lumenCssColorTokens,
-  lumenDurations,
-  lumenEasings,
-  lumenFontFamilies,
-  lumenRadii
-} from './foundations.generated.js'
+import { lumenDurations, lumenEasings, lumenFontFamilies, lumenRadii, lumenSprings } from './foundations.generated.js'
 
 export {
   type LumenChartColor,
+  type LumenColorScheme,
+  type LumenSemanticColor,
+  type LumenSpringName,
   lumenChartColorTokens,
   lumenChartCssColorTokens,
+  lumenChartOklchColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
-  type LumenColorScheme,
+  lumenColorMix,
   lumenColorTokens,
+  lumenControlHeights,
+  lumenControlMetrics,
   lumenCssColorTokens,
   lumenDurations,
   lumenEasings,
@@ -26,19 +25,16 @@ export {
   lumenGraphicOpacities,
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
+  lumenOklchColorTokens,
   lumenRadii,
-  type LumenSemanticColor,
-  lumenSpacing } from './foundations.generated.js'
+  lumenShadows,
+  lumenSpacing,
+  lumenSprings
+} from './foundations.generated.js'
 
 export const lumenThemeAttribute = 'data-theme'
 export const lumenDarkTheme = 'dark'
 export const lumenLightTheme = 'light'
-
-export const lumenColors = lumenCssColorTokens.light
-export const lumenDarkColors = lumenCssColorTokens.dark
-
-export const lumenChart = lumenChartCssColorTokens.light
-export const lumenDarkChart = lumenChartCssColorTokens.dark
 
 export const lumenGlass = {
   bg: '0 0% 100% / 0.55',
@@ -63,21 +59,34 @@ export const lumenRadius = {
 } as const
 
 export const lumenShadow = {
-  lg: '0 16px 40px -10px hsl(190 22% 12% / 0.2)',
-  md: '0 4px 12px -3px hsl(190 22% 12% / 0.14)',
-  sm: '0 1px 2px hsl(190 22% 12% / 0.05)'
+  lg: '0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08), 0 32px 64px -16px hsl(240 16% 12% / 0.2)',
+  md: '0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1)',
+  sm: '0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06)'
 } as const
 
 export const lumenFont = lumenFontFamilies.sans
-  .map(family => family === 'sans-serif' ? family : `"${family}"`)
+  .map(family => (['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`))
   .join(', ')
 
 export const lumenMotion = {
   duration: `${lumenDurations.standard}ms`,
   durationFast: `${lumenDurations.fast}ms`,
   durationSlow: `${lumenDurations.slow}ms`,
+  durationEntrance: `${lumenDurations.entrance}ms`,
+  durationScene: `${lumenDurations.scene}ms`,
   ease: `cubic-bezier(${lumenEasings.standard.join(', ')})`,
-  easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`
+  easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`,
+  easeInOut: `cubic-bezier(${lumenEasings.inOut.join(', ')})`,
+  easeAccelerate: `cubic-bezier(${lumenEasings.accelerate.join(', ')})`,
+  springFast: lumenSprings.fast.easing,
+  springFastDuration: `${lumenSprings.fast.durationMs}ms`,
+  springStandard: lumenSprings.standard.easing,
+  springStandardDuration: `${lumenSprings.standard.durationMs}ms`,
+  springSlow: lumenSprings.slow.easing,
+  springSlowDuration: `${lumenSprings.slow.durationMs}ms`,
+  springBouncy: lumenSprings.bouncy.easing,
+  springBouncyDuration: `${lumenSprings.bouncy.durationMs}ms`
 } as const
 
-export const composeClassName = (...classes: (boolean | null | string | undefined)[]) => classes.filter(Boolean).join(' ')
+export const composeClassName = (...classes: (boolean | null | string | undefined)[]) =>
+  classes.filter(Boolean).join(' ')

@@ -4,140 +4,98 @@ package com.santi020k.lumen
 import androidx.compose.ui.graphics.Color
 
 enum class LumenThemePreset {
-    Default, Studio, Glass;
+    Default, Glass;
 
     val appearance: LumenAppearance
         get() = when (this) {
             Default -> LumenAppearance(radiusScale = 1f, spacingScale = 1f, borderWidth = 1f, elevationScale = 1f, material = LumenSurfaceMaterial.Solid)
-            Studio -> LumenAppearance(radiusScale = 0.6f, spacingScale = 1f, borderWidth = 1f, elevationScale = 0f, material = LumenSurfaceMaterial.Solid)
             Glass -> LumenAppearance(radiusScale = 1.4f, spacingScale = 1f, borderWidth = 1f, elevationScale = 1f, material = LumenSurfaceMaterial.Glass)
         }
 
     fun colors(isDark: Boolean): LumenColorPalette = when (this) {
         Default -> if (isDark) LumenPresetColors.DefaultDark else LumenPresetColors.DefaultLight
-        Studio -> if (isDark) LumenPresetColors.StudioDark else LumenPresetColors.StudioLight
         Glass -> if (isDark) LumenPresetColors.GlassDark else LumenPresetColors.GlassLight
     }
 }
 
 object LumenPresetColors {
     val DefaultLight = LumenColorPalette(
-        canvas = Color(0xFFF5F4EF),
-        surface = Color(0xFFFDFDFB),
-        surfaceMuted = Color(0xFFECEAE4),
-        surfaceStrong = Color(0xFFDEDAD4),
-        line = Color(0xFFC9C4BB),
-        ink = Color(0xFF182325),
-        inkSoft = Color(0xFF424F52),
-        inkMuted = Color(0xFF546163),
-        brand = Color(0xFF0E6077),
-        brandSolid = Color(0xFF115869),
-        brandSoft = Color(0xFFD8E9E9),
+        canvas = Color(0xFFF9F9FB),
+        surface = Color(0xFFFFFFFF),
+        surfaceMuted = Color(0xFFF0F0F4),
+        surfaceStrong = Color(0xFFE3E3E8),
+        line = Color(0xFFCDCDD5),
+        ink = Color(0xFF1A1A23),
+        inkSoft = Color(0xFF4B4B58),
+        inkMuted = Color(0xFF636370),
+        brand = Color(0xFF4A2CDD),
+        brandSolid = Color(0xFF1A1A23),
+        brandSoft = Color(0xFFEFEDFD),
         onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF22624D),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        accent = Color(0xFF6D2BCA),
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val DefaultDark = LumenColorPalette(
-        canvas = Color(0xFF121617),
-        surface = Color(0xFF1B2122),
-        surfaceMuted = Color(0xFF252C2C),
-        surfaceStrong = Color(0xFF343C3D),
-        line = Color(0xFF4C5757),
-        ink = Color(0xFFF2F1ED),
-        inkSoft = Color(0xFFC5CECB),
-        inkMuted = Color(0xFFA8B3B0),
-        brand = Color(0xFF90D9E0),
-        brandSolid = Color(0xFF1A707F),
-        brandSoft = Color(0xFF1E3638),
-        onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF89D1B1),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
-        onDanger = Color(0xFF121617)
-    )
-
-    val StudioLight = LumenColorPalette(
-        canvas = Color(0xFFFFFFFF),
-        surface = Color(0xFFFFFFFF),
-        surfaceMuted = Color(0xFFF4F4F4),
-        surfaceStrong = Color(0xFFE8E8E8),
-        line = Color(0xFFE5E5E5),
-        ink = Color(0xFF171717),
-        inkSoft = Color(0xFF525252),
-        inkMuted = Color(0xFF737373),
-        brand = Color(0xFF171717),
-        brandSolid = Color(0xFF171717),
-        brandSoft = Color(0xFFEBEBEB),
-        onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF171717),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
-    )
-
-    val StudioDark = LumenColorPalette(
-        canvas = Color(0xFF111111),
-        surface = Color(0xFF111111),
-        surfaceMuted = Color(0xFF1C1C1C),
-        surfaceStrong = Color(0xFF303030),
-        line = Color(0xFF383838),
-        ink = Color(0xFFF5F5F5),
-        inkSoft = Color(0xFFCCCCCC),
-        inkMuted = Color(0xFFA3A3A3),
-        brand = Color(0xFFF5F5F5),
-        brandSolid = Color(0xFFF5F5F5),
-        brandSoft = Color(0xFF242424),
-        onBrand = Color(0xFF111111),
-        accent = Color(0xFFF5F5F5),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        canvas = Color(0xFF101014),
+        surface = Color(0xFF19191F),
+        surfaceMuted = Color(0xFF232329),
+        surfaceStrong = Color(0xFF323239),
+        line = Color(0xFF484851),
+        ink = Color(0xFFF4F4F6),
+        inkSoft = Color(0xFFC8C8D0),
+        inkMuted = Color(0xFFA3A3AE),
+        brand = Color(0xFFAA99FF),
+        brandSolid = Color(0xFFF4F4F6),
+        brandSoft = Color(0xFF292442),
+        onBrand = Color(0xFF1A1A23),
+        accent = Color(0xFFCCA1F7),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 
     val GlassLight = LumenColorPalette(
-        canvas = Color(0xFFF5F4EF),
-        surface = Color(0xFFFDFDFB),
-        surfaceMuted = Color(0xFFECEAE4),
-        surfaceStrong = Color(0xFFDEDAD4),
-        line = Color(0xFFC9C4BB),
-        ink = Color(0xFF182325),
-        inkSoft = Color(0xFF424F52),
-        inkMuted = Color(0xFF546163),
-        brand = Color(0xFF0E6077),
-        brandSolid = Color(0xFF115869),
-        brandSoft = Color(0xFFD8E9E9),
+        canvas = Color(0xFFF9F9FB),
+        surface = Color(0xFFFFFFFF),
+        surfaceMuted = Color(0xFFF0F0F4),
+        surfaceStrong = Color(0xFFE3E3E8),
+        line = Color(0xFFCDCDD5),
+        ink = Color(0xFF1A1A23),
+        inkSoft = Color(0xFF4B4B58),
+        inkMuted = Color(0xFF636370),
+        brand = Color(0xFF4A2CDD),
+        brandSolid = Color(0xFF1A1A23),
+        brandSoft = Color(0xFFEFEDFD),
         onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF22624D),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        accent = Color(0xFF6D2BCA),
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val GlassDark = LumenColorPalette(
-        canvas = Color(0xFF121617),
-        surface = Color(0xFF1B2122),
-        surfaceMuted = Color(0xFF252C2C),
-        surfaceStrong = Color(0xFF343C3D),
-        line = Color(0xFF4C5757),
-        ink = Color(0xFFF2F1ED),
-        inkSoft = Color(0xFFC5CECB),
-        inkMuted = Color(0xFFA8B3B0),
-        brand = Color(0xFF90D9E0),
-        brandSolid = Color(0xFF1A707F),
-        brandSoft = Color(0xFF1E3638),
-        onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF89D1B1),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        canvas = Color(0xFF101014),
+        surface = Color(0xFF19191F),
+        surfaceMuted = Color(0xFF232329),
+        surfaceStrong = Color(0xFF323239),
+        line = Color(0xFF484851),
+        ink = Color(0xFFF4F4F6),
+        inkSoft = Color(0xFFC8C8D0),
+        inkMuted = Color(0xFFA3A3AE),
+        brand = Color(0xFFAA99FF),
+        brandSolid = Color(0xFFF4F4F6),
+        brandSoft = Color(0xFF292442),
+        onBrand = Color(0xFF1A1A23),
+        accent = Color(0xFFCCA1F7),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 }

@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import { Pressable, View, type ViewProps } from 'react-native'
-
-import { LumenStarIconGraphic } from './static-icons/star.generated.js'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
-import { resolveLumenRating } from './rating-recipes.js'
+import { lumenRatingStarSize, resolveLumenRating, resolveLumenRatingStarColor } from './rating-recipes.js'
+import { LumenSolidStarGraphic } from './rating-star.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenRatingProps extends Omit<ViewProps, 'children'> {
   label: string
@@ -33,17 +33,21 @@ export const LumenRating = ({
   const theme = useLumenTheme()
   const rating = resolveLumenRating(value, max)
 
-  const keyboard = useLumenRadioKeyboard(Array.from({ length: rating.max }, () => disabled || readOnly), index => {
-    if (!disabled && !readOnly) onValueChange(index + 1)
-  })
+  const keyboard = useLumenRadioKeyboard(
+    Array.from({ length: rating.max }, () => disabled || readOnly),
+    index => {
+      if (!disabled && !readOnly) onValueChange(index + 1)
+    }
+  )
 
   return (
-    <View {...props} style={style}>
-      <LumenText>{label}</LumenText>
+    <View {...props} style={[{ gap: theme.spacing.xs }, style]}>
+      <LumenText variant="label">{label}</LumenText>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}
+        // Each 44pt target touches the next, so no gap separates the stars, as on the web.
+        style={{ flexDirection: 'row', flexWrap: 'wrap' }}
       >
         {Array.from({ length: rating.max }, (_, index) => index + 1).map(option => (
           <Pressable
@@ -55,9 +59,11 @@ export const LumenRating = ({
             accessibilityLabel={formatOption(option, rating.max)}
             aria-checked={rating.value === option}
             aria-disabled={disabled || readOnly}
-            accessibilityState={{ checked: rating.value === option,
+            accessibilityState={{
+              checked: rating.value === option,
               disabled: disabled || readOnly,
-              selected: rating.value === option }}
+              selected: rating.value === option
+            }}
             disabled={disabled || readOnly}
             onKeyDown={event => {
               keyboard.onKeyDown(option - 1, event)
@@ -65,14 +71,19 @@ export const LumenRating = ({
             onPress={() => {
               if (!disabled && !readOnly) onValueChange(option)
             }}
-            style={{ alignItems: 'center',
+            style={{
+              alignItems: 'center',
               justifyContent: 'center',
               minHeight: 44,
               minWidth: 44,
-              opacity: disabled ? 0.52 : 1 }}
+              opacity: disabled ? lumenControlMetrics.disabledOpacity : 1
+            }}
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <LumenStarIconGraphic color={option <= rating.value ? theme.colors.brandSolid : theme.colors.inkMuted} />
+              <LumenSolidStarGraphic
+                color={resolveLumenRatingStarColor(theme.colors, option <= rating.value)}
+                size={lumenRatingStarSize}
+              />
             </View>
           </Pressable>
         ))}

@@ -7,12 +7,187 @@
 </script>
 
 <div class="lumen-template lumen-template__shell">
-  <lumen-sidebar class="lumen-template__sidebar"><strong>Orbit Admin</strong><nav aria-label="Administration"><a aria-current="page" href="#overview">Overview</a><a href="#members">Members</a><a href="#billing">Billing</a></nav></lumen-sidebar>
+  <lumen-sidebar class="lumen-template__sidebar">
+    <strong>Orbit Admin</strong>
+    <nav aria-label="Administration">
+      <lumen-link><a aria-current="page" href="#overview">Overview</a></lumen-link>
+      <lumen-link><a href="#members">Members</a></lumen-link>
+      <lumen-link><a href="#billing">Billing</a></lumen-link>
+    </nav>
+  </lumen-sidebar>
   <main class="lumen-template__main" id="overview">
-    <header class="lumen-template__header"><div><lumen-badge variant="outline">Workspace administration</lumen-badge><h1>Good morning, Maya</h1><p>Access, billing, and operational health.</p></div><lumen-button>Invite members</lumen-button></header>
-    <lumen-alert><strong>Quarterly access review is ready.</strong> Confirm eight elevated roles before July 12.</lumen-alert>
-    <section class="lumen-template__metrics" aria-label="Workspace metrics"><lumen-card class="lumen-template__metric"><lumen-stat label="Workspace members" value="248"></lumen-stat><lumen-badge variant="success">+24</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="Seat activation" value="91%"></lumen-stat><lumen-badge variant="success">Healthy</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="Access reviews" value="8"></lumen-stat><lumen-badge variant="warning">3 pending</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="Availability" value="99.99%"></lumen-stat><lumen-badge variant="success">Normal</lumen-badge></lumen-card></section>
-    <section class="lumen-template__grid" id="billing"><lumen-card class="lumen-template__panel"><h2>Plan utilization</h2><lumen-stat label="Seats used" value="248 / 300"></lumen-stat><lumen-progress aria-label="248 of 300 seats used" max="300" value="248"></lumen-progress></lumen-card><lumen-card class="lumen-template__panel"><h2>Security posture</h2><ul class="lumen-template__list"><li>Single sign-on enforced</li><li>Domain verification complete</li><li>3 recovery codes need rotation</li></ul></lumen-card></section>
-    <lumen-card class="lumen-template__panel" id="members"><div class="lumen-template__section-header"><h2>Recently active members</h2><lumen-search-field aria-label="Search members" placeholder="Search members"></lumen-search-field></div><lumen-table class="lumen-template__table"><table><thead><tr><th>Member</th><th>Team</th><th>Status</th><th>Role</th></tr></thead><tbody><tr><td>Amina Bello</td><td>Design</td><td><lumen-badge variant="success">Active</lumen-badge></td><td>Admin</td></tr><tr><td>Theo Martin</td><td>Success</td><td><lumen-badge variant="warning">Pending</lumen-badge></td><td>Member</td></tr></tbody></table></lumen-table></lumen-card>
+    <header class="lumen-template__header">
+      <div>
+        <lumen-eyebrow>Workspace administration</lumen-eyebrow>
+        <h1>Good morning, Maya</h1>
+        <p>Access, billing, and operational health.</p>
+      </div>
+      <lumen-button><lumen-icon decorative name="user-round-plus" size="sm"></lumen-icon> Invite members</lumen-button>
+    </header>
+
+    <lumen-alert>
+      <lumen-icon decorative name="shield-check"></lumen-icon>
+      <strong>Quarterly access review is ready.</strong>
+      <span>Confirm eight elevated roles before July 12.</span>
+      <lumen-button size="sm" variant="secondary">Start review</lumen-button>
+    </lumen-alert>
+
+    <lumen-stat-group aria-label="Workspace metrics" class="lumen-template__summary" dividers>
+      <lumen-stat>
+        <lumen-stat-label>Workspace members</lumen-stat-label>
+        <lumen-stat-value>248</lumen-stat-value>
+        <lumen-stat-trend tone="success"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 24</lumen-stat-trend>
+        <lumen-stat-description>joined this month</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Seat activation</lumen-stat-label>
+        <lumen-stat-value>91%</lumen-stat-value>
+        <lumen-stat-trend tone="success"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 4 pts</lumen-stat-trend>
+        <lumen-stat-description>vs. May</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Access reviews</lumen-stat-label>
+        <lumen-stat-value>8</lumen-stat-value>
+        <lumen-stat-trend tone="warning">3 pending</lumen-stat-trend>
+        <lumen-stat-description>due July 12</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Service availability</lumen-stat-label>
+        <lumen-stat-value>99.99%</lumen-stat-value>
+        <lumen-stat-trend tone="success">Healthy</lumen-stat-trend>
+        <lumen-stat-description>last 30 days</lumen-stat-description>
+      </lumen-stat>
+    </lumen-stat-group>
+
+    <div class="lumen-template__grid" id="billing">
+      <lumen-card class="lumen-template__region" role="region" aria-label="Plan utilization" variant="muted">
+        <lumen-section-header description="Enterprise plan · renews September 1" heading="Plan utilization">
+          <div data-slot="section-header-actions"><lumen-button size="sm" variant="ghost">Manage plan</lumen-button></div>
+        </lumen-section-header>
+        <lumen-stat variant="bare">
+          <lumen-stat-label>Seats used</lumen-stat-label>
+          <lumen-stat-value>248 of 300</lumen-stat-value>
+          <lumen-meter aria-label="Seats used" max="300" value="248"></lumen-meter>
+          <lumen-stat-description>52 seats available · 83% utilized</lumen-stat-description>
+        </lumen-stat>
+      </lumen-card>
+      <section class="lumen-template__region">
+        <lumen-section-header description="Recommended controls for this workspace." heading="Security posture"></lumen-section-header>
+        <ul class="lumen-template__list">
+          <li>
+            <lumen-item>
+              <lumen-icon decorative name="key-round"></lumen-icon>
+              <span class="lumen-template__list-text">Single sign-on</span>
+              <lumen-badge variant="success">Enforced</lumen-badge>
+            </lumen-item>
+          </li>
+          <li>
+            <lumen-item>
+              <lumen-icon decorative name="globe"></lumen-icon>
+              <span class="lumen-template__list-text">Domain verification</span>
+              <lumen-badge variant="success">Verified</lumen-badge>
+            </lumen-item>
+          </li>
+          <li>
+            <lumen-item>
+              <lumen-icon decorative name="shield-check"></lumen-icon>
+              <span class="lumen-template__list-text">Two-factor authentication</span>
+              <lumen-badge variant="success">Required</lumen-badge>
+            </lumen-item>
+          </li>
+          <li>
+            <lumen-item>
+              <lumen-icon decorative name="refresh-cw"></lumen-icon>
+              <span class="lumen-template__list-text">Recovery codes</span>
+              <lumen-badge variant="warning">3 to rotate</lumen-badge>
+            </lumen-item>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="lumen-template__region" id="members">
+      <lumen-section-header description="Access and role changes from the last 30 days." heading="Recently active members">
+        <div data-slot="section-header-actions">
+          <lumen-search-field aria-label="Search members" name="member-search" placeholder="Search members"></lumen-search-field>
+        </div>
+      </lumen-section-header>
+      <!-- The scroll layout keeps native table semantics without explicit roles. -->
+      <lumen-table aria-label="Recently active members" role="region" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th class="ui-table__cell--title" scope="col">Member</th>
+              <th scope="col">Manager</th>
+              <th scope="col">Status</th>
+              <th scope="col">Role</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="ui-table__cell--title">
+                Amina Bello<span class="ui-table__meta">USR-482 · Product design</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">NS</lumen-avatar>Nora Singh</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Active</lumen-badge>
+              </td>
+              <td>Admin</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Amina Bello" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Jon Bell<span class="ui-table__meta">USR-417 · Engineering</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">MC</lumen-avatar>Maya Chen</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Active</lumen-badge>
+              </td>
+              <td>Member</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Jon Bell" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Theo Martin<span class="ui-table__meta">USR-394 · Customer success</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">AB</lumen-avatar>Amina Bello</span>
+              </td>
+              <td>
+                <lumen-badge variant="warning">Pending</lumen-badge>
+              </td>
+              <td>Member</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Theo Martin" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Nora Singh<span class="ui-table__meta">USR-365 · Finance</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">MC</lumen-avatar>Maya Chen</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Active</lumen-badge>
+              </td>
+              <td>Billing</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Nora Singh" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </lumen-table>
+    </section>
   </main>
 </div>

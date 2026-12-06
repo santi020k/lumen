@@ -1,13 +1,17 @@
 import { parseLumenChartDatumActivation } from '@santi020k/lumen-core'
 import { defineLumenElements } from '@santi020k/lumen-elements'
 
-const series = [{ id: 'received',
-  label: 'Cobros',
-  data: [
-    { id: 'zero', x: '2026-10-01', xLabel: 'Oct 1', y: 0 },
-    { id: 'positive', x: '2026-10-02', xLabel: 'Oct 2', y: 20 },
-    { id: 'missing', x: '2026-10-03', y: null }
-  ] }]
+const series = [
+  {
+    id: 'received',
+    label: 'Cobros',
+    data: [
+      { id: 'zero', x: '2026-10-01', xLabel: 'Oct 1', y: 0 },
+      { id: 'positive', x: '2026-10-02', xLabel: 'Oct 2', y: 20 },
+      { id: 'missing', x: '2026-10-03', y: null }
+    ]
+  }
+]
 
 export const mountElementsChartActivation = (): void => {
   const mount = document.querySelector('[data-elements-chart-mount]')
@@ -23,10 +27,37 @@ export const mountElementsChartActivation = (): void => {
     { name: 'bar', tag: 'bar-chart', attribute: 'series', value: series },
     { name: 'line', tag: 'line-chart', attribute: 'series', value: series },
     { name: 'pie', tag: 'pie-chart', attribute: 'series', value: series },
-    { name: 'scatter', tag: 'scatter-chart', attribute: 'series', value: [{ id: 'received', label: 'Cobros', data: data.map((datum, index) => ({ ...datum, x: index })) }] },
-    { name: 'combo', tag: 'combo-chart', attribute: 'series', value: [{ id: 'received', label: 'Cobros', data, mark: 'bar' }, { id: 'forecast', label: 'Proyección', data, mark: 'line' }] },
-    { name: 'heatmap', tag: 'heatmap', attribute: 'data', value: data.map(datum => ({ id: datum.id, x: datum.x, y: 'October', value: datum.y })) },
-    { name: 'range', tag: 'range-chart', attribute: 'data', value: [{ id: 'zero', x: '2026-10-01', low: 0, high: 0 }, { id: 'positive', x: '2026-10-02', low: 10, high: 20 }, { id: 'missing', x: '2026-10-03', low: null, high: null }] }
+    {
+      name: 'scatter',
+      tag: 'scatter-chart',
+      attribute: 'series',
+      value: [{ id: 'received', label: 'Cobros', data: data.map((datum, index) => ({ ...datum, x: index })) }]
+    },
+    {
+      name: 'combo',
+      tag: 'combo-chart',
+      attribute: 'series',
+      value: [
+        { id: 'received', label: 'Cobros', data, mark: 'bar' },
+        { id: 'forecast', label: 'Proyección', data, mark: 'line' }
+      ]
+    },
+    {
+      name: 'heatmap',
+      tag: 'heatmap',
+      attribute: 'data',
+      value: data.map(datum => ({ id: datum.id, x: datum.x, y: 'October', value: datum.y }))
+    },
+    {
+      name: 'range',
+      tag: 'range-chart',
+      attribute: 'data',
+      value: [
+        { id: 'zero', x: '2026-10-01', low: 0, high: 0 },
+        { id: 'positive', x: '2026-10-02', low: 10, high: 20 },
+        { id: 'missing', x: '2026-10-03', low: null, high: null }
+      ]
+    }
   ]
 
   let count = 0
@@ -76,6 +107,14 @@ export const mountElementsChartActivation = (): void => {
   document.querySelector('[data-elements-update]')?.addEventListener('click', () => {
     const chart = mount.querySelector('[data-elements-chart-example="bar"]')
 
-    chart?.setAttribute('series', JSON.stringify(series.map(item => ({ ...item, data: item.data.map(datum => ({ ...datum, y: datum.id === 'positive' ? 40 : datum.y })) }))))
+    chart?.setAttribute(
+      'series',
+      JSON.stringify(
+        series.map(item => ({
+          ...item,
+          data: item.data.map(datum => ({ ...datum, y: datum.id === 'positive' ? 40 : datum.y }))
+        }))
+      )
+    )
   })
 }

@@ -1,42 +1,81 @@
 ---
-import { Badge, Card, Sparkline, Stat } from '@santi020k/lumen-astro'
+import {
+  Card,
+  Grid,
+  Icon,
+  Sparkline,
+  Stat,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatTrend,
+  StatValue
+} from '@santi020k/lumen-astro'
 
-interface Metric {
-  change: string
-  direction: 'down' | 'neutral' | 'up'
-  label: string
-  points: readonly number[]
-  value: string
-}
+import type { TemplateMetric } from './types'
 
 interface Props {
+  /** Summary layout only: frame the strip with dividers. Turn off inside an existing surface. */
+  framed?: boolean
   id?: string
-  metrics: readonly Metric[]
+  label?: string
+  layout?: 'cards' | 'summary'
+  metrics: readonly TemplateMetric[]
 }
 
-const { id, metrics } = Astro.props
+const { framed = true, id, label = 'Key metrics', layout = 'cards', metrics } = Astro.props
 
-const badgeFor = (direction: Metric['direction']) => {
-  if (direction === 'up') return 'success'
+const trendIcon = {
+  down: { label: 'Down', name: 'trending-down' },
+  up: { label: 'Up', name: 'trending-up' }
+} as const
 
-  if (direction === 'down') return 'destructive'
-
-  return 'secondary'
-}
+// Four summary values form two rows on phones; three stack so their values stay aligned.
+const summaryMinWidth = metrics.length === 4 ? '9.5rem' : '12rem'
 ---
 
-<section class="template-metrics" aria-label="Key metrics" {id}>
-  {metrics.map(metric => (
-    <Card as="article" class="template-metric">
-      <div class="template-metric__summary">
-        <Stat variant="bare" label={metric.label} value={metric.value} />
-        <Badge variant={badgeFor(metric.direction)}>{metric.change}</Badge>
-      </div>
-      <Sparkline
-        label={`${metric.label} recent trend`}
-        tone={metric.direction === 'down' ? 'danger' : 'brand'}
-        values={metric.points}
-      />
-    </Card>
-  ))}
-</section>
+{layout === 'cards' ?
+(
+  <Grid as="section" aria-label={label} class="template-metrics" gap="md" {id} minItemWidth="13rem">
+    {metrics.map(metric => (
+      <Card as="article" class="template-metric">
+        <Stat variant="bare">
+          <StatLabel>{metric.label}</StatLabel>
+          <StatValue>{metric.value}</StatValue>
+          <StatTrend tone={metric.tone}>
+            {metric.trend !== 'flat' && <Icon {...trendIcon[metric.trend]} size="sm" />}
+            {metric.change}
+          </StatTrend>
+          {metric.comparison && <StatDescription>{metric.comparison}</StatDescription>}
+        </Stat>
+        <Sparkline
+          label={`${metric.label} recent trend`}
+          tone={metric.tone === 'danger' ? 'danger' : 'brand'}
+          values={metric.points}
+        />
+      </Card>
+    ))}
+  </Grid>
+) :
+(
+  <StatGroup
+    aria-label={label}
+    class="template-summary"
+    dividers={framed}
+    {id}
+    role="group"
+    style={`--ui-stat-group-min-width: ${summaryMinWidth}`}
+  >
+    {metrics.map(metric => (
+      <Stat as="article" class="template-metric" variant={framed ? 'default' : 'bare'}>
+        <StatLabel>{metric.label}</StatLabel>
+        <StatValue>{metric.value}</StatValue>
+        <StatTrend tone={metric.tone}>
+          {metric.trend !== 'flat' && <Icon {...trendIcon[metric.trend]} size="sm" />}
+          {metric.change}
+        </StatTrend>
+        {metric.comparison && <StatDescription>{metric.comparison}</StatDescription>}
+      </Stat>
+    ))}
+  </StatGroup>
+)}

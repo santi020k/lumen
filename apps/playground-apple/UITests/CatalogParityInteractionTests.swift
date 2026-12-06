@@ -1,6 +1,116 @@
+// cspell:words XCTNS
 import XCTest
 
 final class CatalogParityInteractionTests: XCTestCase {
+    @MainActor
+    func testDateFieldAXProbe() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--datefield-ax-probe"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Concrete plain"].waitForExistence(timeout: 15))
+        for name in ["Concrete plain", "Concrete direct hint", "Concrete optional hint", "Conditional plain", "Conditional direct hint", "Conditional optional hint", "Lumen plain", "Lumen hint"] {
+            let elements = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex
+            for element in elements {
+                print("AX_PROBE \(name): type=\(element.elementType.rawValue) label=\(element.label) value=\(String(describing: element.value))")
+            }
+            print("AX_PROBE \(name): buttonExists=\(app.buttons[name].exists)")
+        }
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "native-date-picker-matrix"
+        tree.lifetime = .keepAlways
+        add(tree)
+        app.terminate()
+    }
+
+    @MainActor
+    func testCustomDateFieldNamesItsCompactPickerButtonAndPreservesItsValue() throws {
+        for dark in [false, true] {
+            let app = launch("Date field", dark: dark)
+            let runtimeTrigger = app.buttons["Release date"].firstMatch
+            reveal(runtimeTrigger, app: app)
+            XCTAssertEqual(runtimeTrigger.label, "Release date")
+            let runtimeDate = try XCTUnwrap(runtimeTrigger.value as? String)
+            XCTAssertFalse(runtimeDate.isEmpty)
+
+            // The compact picker is a button, not its visible label or containing field group.
+            let compactPicker = app.buttons["Publish on"].firstMatch
+            reveal(compactPicker, app: app)
+            XCTAssertEqual(compactPicker.label, "Publish on")
+            let selectedDate = try XCTUnwrap(compactPicker.value as? String)
+            XCTAssertFalse(selectedDate.isEmpty)
+            XCTAssertFalse(app.buttons["Date Picker"].exists)
+
+            compactPicker.tap()
+            let dismiss = app.buttons["PopoverDismissRegion"]
+            XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+            dismiss.tap()
+            let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dismiss)
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+            XCTAssertTrue(compactPicker.waitForExistence(timeout: 5))
+            XCTAssertEqual(compactPicker.label, "Publish on")
+            XCTAssertEqual(compactPicker.value as? String, selectedDate)
+            XCTAssertEqual(runtimeTrigger.value as? String, runtimeDate)
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testMixedCheckboxSelectsAndReadOnlyFieldsDoNotEdit() {
+        let checkboxApp = launch("Checkbox", dark: false)
+        let mixed = checkboxApp.buttons["Indeterminate"]
+        reveal(mixed, app: checkboxApp)
+        XCTAssertEqual(mixed.value as? String, "Mixed")
+        mixed.tap()
+        XCTAssertEqual(mixed.value as? String, "Checked")
+        checkboxApp.terminate()
+
+        for (component, identifier) in [("Text field", "read-only-email"), ("Textarea", "read-only-notes")] {
+            let app = launch(component, dark: false)
+            let input = component == "Textarea" ? app.textViews["Read-only notes"] : app.textFields[identifier]
+            reveal(input, app: app)
+            XCTAssertTrue(input.exists)
+            XCTAssertFalse(input.isEnabled)
+            input.tap()
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testSettingsGroupKeepsIndependentControlsInBothSchemes() {
+        for dark in [false, true] {
+            let app = launch("Settings row", dark: dark)
+            let notifications = app.switches["Demo notification preference"]
+            let review = app.switches["Accessibility review"]
+            XCTAssertTrue(notifications.waitForExistence(timeout: 5))
+            XCTAssertTrue(review.waitForExistence(timeout: 5))
+            XCTAssertEqual(notifications.value as? String, "1")
+            XCTAssertEqual(review.value as? String, "0")
+            reveal(notifications, app: app)
+            tapSwitch(notifications, expecting: "0", app: app)
+            XCTAssertEqual(notifications.value as? String, "0")
+            XCTAssertEqual(review.value as? String, "0")
+            reveal(review, app: app)
+            tapSwitch(review, expecting: "1", app: app)
+            XCTAssertEqual(notifications.value as? String, "0")
+            XCTAssertEqual(review.value as? String, "1")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testOptionalSheetCloseButtonDismissesInBothSchemes() {
+        for dark in [false, true] {
+            let app = launch("Sheet", dark: dark)
+            let close = app.buttons["Close release details"]
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            close.tap()
+            XCTAssertTrue(app.buttons["Open release sheet"].waitForExistence(timeout: 5))
+            XCTAssertFalse(close.exists)
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testMotionExampleExpansionFeedbackAndSheet() {
         let app = XCUIApplication()
@@ -43,15 +153,33 @@ final class CatalogParityInteractionTests: XCTestCase {
             let day = app.buttons["2026-03-09"]
             reveal(day, app: app)
             day.tap()
-            XCTAssertTrue(app.staticTexts["Selected: 2026-03-09"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Selected: March 9, 2026"].waitForExistence(timeout: 5))
             let next = app.buttons["Next month"]
             reveal(next, app: app)
             next.tap()
-            XCTAssertTrue(app.staticTexts["2026-04"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["April 2026"].waitForExistence(timeout: 5))
             capture(app, name: "calendar-\(dark ? "dark" : "light")-selected")
             XCTAssertFalse(app.buttons["2026-04-21"].isEnabled)
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testBreadcrumbOverflowKeepsHiddenDestinationsReachable() {
+        let app = launch("Breadcrumb", dark: false)
+        let longTrail = app.buttons["Long trail"]
+        reveal(longTrail, app: app)
+        longTrail.tap()
+        let overflow = app.buttons["Show hidden locations"]
+        reveal(overflow, app: app)
+        overflow.tap()
+        let library = app.buttons["Library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Locked archive"].isEnabled)
+        library.tap()
+        XCTAssertTrue(app.staticTexts["Host navigation ID: library"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Current location"].exists)
+        app.terminate()
     }
 
     @MainActor
@@ -76,7 +204,7 @@ final class CatalogParityInteractionTests: XCTestCase {
             ("Agenda", "Project agenda"), ("Cascader", "Destination"),
             ("Color picker", "Accent color"), ("Data table", "Synthetic packages"),
             ("Kanban board", "Project board"), ("Kanban column", "To do"),
-            ("Schedule", "Launch schedule"), ("Tree grid", "Synthetic project status"),
+            ("Schedule", "Launch schedule"), ("Tree grid", "Workspace packages"),
             ("Transfer", "Project transfer"), ("Tree select", "Project"),
             ("Rating", "Example rating"), ("Mentions", "Example mentions")
         ]
@@ -158,35 +286,103 @@ final class CatalogParityInteractionTests: XCTestCase {
     }
 
     @MainActor
+    func testFinalParityDocumentationCapturesInBothSchemes() {
+        let examples = [
+            ("Schedule", "Launch schedule"),
+            ("Kanban board", "Project board"),
+            ("Kanban column", "To do"),
+            ("Lollipop chart", "Team performance"),
+            ("Dumbbell chart", "Progress by team"),
+            ("Bullet chart", "On-time delivery"),
+            ("Box plot", "Response times")
+        ]
+        for dark in [false, true] {
+            for (component, label) in examples {
+                let app = launch(component, dark: dark)
+                let content = app.descendants(matching: .any).matching(identifier: label).firstMatch
+                reveal(content, app: app)
+                let slug = component.lowercased().replacingOccurrences(of: " ", with: "-")
+                capture(app, name: "\(slug)-\(dark ? "dark" : "light")-final")
+                app.terminate()
+            }
+        }
+    }
+
+    @MainActor
     func testKanbanBoardCaptureMatchesDocumentation() {
-        let app = launch("Kanban board", dark: false)
+        captureKanbanBoard(dark: false)
+    }
+
+    @MainActor
+    func testKanbanBoardDarkCaptureMatchesDocumentation() {
+        captureKanbanBoard(dark: true)
+    }
+
+    @MainActor private func captureKanbanBoard(dark: Bool) {
+        let app = launch("Kanban board", dark: dark)
         let board = app.descendants(matching: .any).matching(identifier: "Project board").firstMatch
         reveal(board, app: app)
-        capture(app, name: "kanban-board-light-ready")
+        capture(app, name: "kanban-board-\(dark ? "dark" : "light")-ready")
         app.terminate()
     }
 
     @MainActor
     func testKanbanColumnCaptureMatchesDocumentation() {
-        let app = launch("Kanban column", dark: false)
+        captureKanbanColumn(dark: false)
+    }
+
+    @MainActor
+    func testKanbanColumnDarkCaptureMatchesDocumentation() {
+        captureKanbanColumn(dark: true)
+    }
+
+    @MainActor private func captureKanbanColumn(dark: Bool) {
+        let app = launch("Kanban column", dark: dark)
         let column = app.staticTexts["To do"].firstMatch
         reveal(column, app: app)
-        capture(app, name: "kanban-column-light-ready")
+        capture(app, name: "kanban-column-\(dark ? "dark" : "light")-ready")
         app.terminate()
     }
 
     @MainActor
     func testTourCaptureMatchesDocumentation() {
-        let app = launch("Tour", dark: false)
+        captureTour(dark: false)
+    }
+
+    @MainActor
+    func testTourDarkCaptureMatchesDocumentation() {
+        captureTour(dark: true)
+    }
+
+    @MainActor private func captureTour(dark: Bool) {
+        let app = launch("Tour", dark: dark)
         let start = app.buttons["Start tour"]
         reveal(start, app: app)
         start.tap()
         XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 5))
-        capture(app, name: "tour-light-ready")
+        capture(app, name: "tour-\(dark ? "dark" : "light")-ready")
         app.buttons["Next"].tap()
         XCTAssertTrue(app.staticTexts["Step 2 of 3"].waitForExistence(timeout: 5))
         app.buttons["Close tour"].tap()
         app.terminate()
+    }
+
+    @MainActor private func tapSwitch(_ control: XCUIElement, expecting value: String, app: XCUIApplication) {
+        let frameBeforeTap = control.frame
+        control.tap()
+        let publishedValue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: control)
+        let result = XCTWaiter.wait(for: [publishedValue], timeout: 5)
+        if result != .completed {
+            let details = XCTAttachment(string: "Before tap: \(frameBeforeTap)\nAfter tap: \(control.frame)\n\(app.debugDescription)")
+            details.name = "switch-value-timeout-hierarchy"
+            details.lifetime = .keepAlways
+            add(details)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "switch-value-timeout-screen"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+        XCTAssertEqual(result, .completed, "Expected \(control.label) to publish value \(value) after one tap.")
     }
 
     @MainActor private func launch(_ component: String, dark: Bool) -> XCUIApplication {

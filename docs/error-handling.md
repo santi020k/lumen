@@ -7,18 +7,34 @@ stack traces, request bodies, credentials, or provider responses in the interfac
 
 ## Choose the smallest error surface
 
-| Situation | Component | Behavior |
-| --- | --- | --- |
-| One invalid control | `FieldError` | Connect the message to the control with `aria-describedby` or the framework adapter. |
-| Invalid submission | `ErrorSummary` | Summarize the problems and link to invalid controls. |
-| Persistent problem that coexists with content | `Alert` | Keep the message in the page until it is no longer relevant. |
-| Brief action or background failure | `Toast` | Use non-blocking feedback; do not hide required recovery in a disappearing toast. |
-| A region or page cannot show its primary content | `ErrorState` | Explain the failure, preserve safe context, and provide an application-owned recovery action. |
-| A destructive decision | `AlertDialog` | Confirm the consequence before the destructive action; this is not an error message. |
+| Situation                                        | Component      | Behavior                                                                                      |
+| ------------------------------------------------ | -------------- | --------------------------------------------------------------------------------------------- |
+| One invalid control                              | `FieldError`   | Connect the message to the control with `aria-describedby` or the framework adapter.          |
+| Invalid submission                               | `ErrorSummary` | Summarize the problems and link to invalid controls.                                          |
+| Persistent problem that coexists with content    | `Alert`        | Keep the message in the page until it is no longer relevant.                                  |
+| Brief action or background failure               | `Toast`        | Use non-blocking feedback; do not hide required recovery in a disappearing toast.             |
+| A region or page cannot show its primary content | `ErrorState`   | Explain the failure, preserve safe context, and provide an application-owned recovery action. |
+| A destructive decision                           | `AlertDialog`  | Confirm the consequence before the destructive action; this is not an error message.          |
 
 Use the offline kind only when the application knows connectivity is the relevant state. Do not
 translate every unknown request failure into “offline.” Keep a successful empty result in `Empty`
 or `LumenEmptyState`, not an error state.
+
+## Starter
+
+`lumen add error-handling --target astro|react|elements` installs an editable "Atlas projects"
+section that puts each surface in its place: a persistent `Alert`, a compact `ErrorState` with a
+guarded retry, an invite form with `FieldError` and `ErrorSummary`, and a `Toast` for a brief
+failed action. Import the installed `error-handling.css` once in the application layout.
+
+The retry ignores repeat activation, keeps its button busy while it runs, replaces the state with
+content on success, and shows the newly mapped failure and reference when it fails again. Only
+opaque references and user-safe copy reach the page; your callbacks or Astro Action own logging,
+classification, and retry policy. Replace the example stand-ins: React takes `onRetry` (with an
+`AbortSignal`), `onInvite`, and `onSaveView`; Astro takes your action's `queryString` as `action`
+and its result error as `inviteError` and needs the `UIPrimitives` runtime for browser validation
+and toasts; Elements keeps its wiring in the closing module script. If your React app already
+renders `ToastProvider`, export and render `ErrorHandlingSection` instead of `ErrorHandling`.
 
 ## Shared ErrorState contract
 
@@ -45,8 +61,9 @@ Treat retry as an application state transition, not a presentation callback with
 behavior:
 
 1. Guard against an already-running retry and mark the request as in flight.
-2. Keep the error context visible or replace it with an intentional loading state. Disable the
-   recovery action while retrying so repeated activation cannot duplicate work.
+2. Keep the error context visible or replace it with an intentional loading state. Mark the
+   recovery action `loading` while retrying so repeated activation cannot duplicate work; a loading
+   Lumen Button ignores activation but keeps keyboard focus.
 3. Cancel work when the owning screen disappears if its result is no longer useful.
 4. On success, replace the error state with content and clear obsolete error data.
 5. On failure, classify and map the latest failure again. Do not assume it has the same kind or
@@ -70,14 +87,14 @@ applications should follow their platform's focus model.
 
 ## Platform overview
 
-| Platform | Package | Component | Default announcement |
-| --- | --- | --- | --- |
-| Astro | `@santi020k/lumen-astro` | `ErrorState` | Off |
-| React | `@santi020k/lumen-react` | `ErrorState` | Off |
-| Web Components | `@santi020k/lumen-elements` | `<lumen-error-state>` | Application-authored ARIA |
-| React Native | `@santi020k/lumen-react-native` | `LumenErrorState` | Polite |
-| SwiftUI | `LumenUI` | `LumenErrorState` | Application-owned platform announcement |
-| Jetpack Compose | `com.santi020k:lumen-compose` | `LumenErrorState` | Polite |
+| Platform        | Package                         | Component             | Default announcement                    |
+| --------------- | ------------------------------- | --------------------- | --------------------------------------- |
+| Astro           | `@santi020k/lumen-astro`        | `ErrorState`          | Off                                     |
+| React           | `@santi020k/lumen-react`        | `ErrorState`          | Off                                     |
+| Web Components  | `@santi020k/lumen-elements`     | `<lumen-error-state>` | Application-authored ARIA               |
+| React Native    | `@santi020k/lumen-react-native` | `LumenErrorState`     | Polite                                  |
+| SwiftUI         | `LumenUI`                       | `LumenErrorState`     | Application-owned platform announcement |
+| Jetpack Compose | `com.santi020k:lumen-compose`   | `LumenErrorState`     | Polite                                  |
 
 ## Astro
 
@@ -133,7 +150,7 @@ query state, or route state. Lumen presents the fallback but does not catch the 
 ```tsx
 import { Button, ErrorState } from '@santi020k/lumen-react'
 
-<ErrorState
+;<ErrorState
   actions={
     <Button loading={retrying} onClick={reload}>
       Try again
@@ -154,6 +171,14 @@ The boundary or data layer must sanitize the exception, record diagnostics throu
 observability system, decide whether retrying or resetting is safe, and prevent a retry while one is
 already in flight. Pass `graphic={false}` to remove the default illustration or provide an
 application-owned React node to replace it.
+
+For render errors, `@santi020k/lumen-react` also exports `ErrorBoundary`. Its default fallback is a
+politely announced `ErrorState` with a retry `Button` and safe, localizable `title`, `description`,
+and `retryLabel` copy that never includes the thrown message or stack. `onError(error, info)` hands
+diagnostics to the application's reporting, `resetKeys` resets after any entry changes, and
+`onReset` runs after every reset. A custom `fallback` node or `({ error, reset })` render function
+replaces the default and owns sanitizing anything it displays. Event handler, async, and server
+errors still belong to the data layer or router.
 
 `announce` defaults to `off` and follows the same polite/status and assertive/alert mapping as
 Astro. Native section props such as `tabIndex`, `aria-describedby`, and event handlers pass through
@@ -208,12 +233,9 @@ Use `LumenAlert` or `LumenBanner` when content remains available. Use `LumenErro
 collection, region, or screen cannot show its primary content.
 
 ```tsx
-import {
-  LumenButton,
-  LumenErrorState
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenErrorState } from '@santi020k/lumen-react-native'
 
-<LumenErrorState
+;<LumenErrorState
   actions={
     <LumenButton loading={retrying} onPress={retry}>
       Try again

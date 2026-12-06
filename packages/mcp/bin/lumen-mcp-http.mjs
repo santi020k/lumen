@@ -14,17 +14,12 @@ const parsePositiveInteger = (value, fallback, name) => {
   return parsed
 }
 
-const allowedHosts = process.env.LUMEN_MCP_ALLOWED_HOSTS
-  ?.split(',')
+const allowedHosts = process.env.LUMEN_MCP_ALLOWED_HOSTS?.split(',')
   .map(value => value.trim())
   .filter(Boolean)
 
 try {
-  const maxRequests = parsePositiveInteger(
-    process.env.LUMEN_MCP_RATE_LIMIT_MAX,
-    120,
-    'LUMEN_MCP_RATE_LIMIT_MAX'
-  )
+  const maxRequests = parsePositiveInteger(process.env.LUMEN_MCP_RATE_LIMIT_MAX, 120, 'LUMEN_MCP_RATE_LIMIT_MAX')
 
   const windowMs = parsePositiveInteger(
     process.env.LUMEN_MCP_RATE_LIMIT_WINDOW_MS,
@@ -43,7 +38,7 @@ try {
 
   process.stderr.write(`lumen-mcp listening at ${url.href}\n`)
 } catch (error) {
-  process.stderr.write('lumen-mcp HTTP transport failed to start: ' + String(error) + '\n')
+  process.stderr.write(`lumen-mcp HTTP transport failed to start: ${String(error)}\n`)
 
   process.exitCode = 1
 }

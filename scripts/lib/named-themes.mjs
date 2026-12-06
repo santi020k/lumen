@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'field']
+const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']
+const controlShapes = ['rounded', 'pill']
+const elevations = ['soft', 'ring', 'offset', 'glow']
+const densities = ['comfortable', 'compact']
 const schemes = ['light', 'dark']
 const camel = name => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase())
 const pascal = name => name[0].toUpperCase() + name.slice(1)
@@ -19,16 +22,188 @@ const toHex = (value, path) => {
   if (hue > 360 || saturation > 100 || lightness > 100) throw new Error(`Invalid HSL range at ${path}`)
 
   const light = lightness / 100
-  const amplitude = saturation / 100 * Math.min(light, 1 - light)
+  const amplitude = (saturation / 100) * Math.min(light, 1 - light)
 
   const channel = offset => {
     const angle = (offset + hue / 30) % 12
     const unit = light - amplitude * Math.max(-1, Math.min(angle - 3, 9 - angle, 1))
 
-    return Math.round(unit * 255).toString(16).padStart(2, '0')
+    return Math.round(unit * 255)
+      .toString(16)
+      .padStart(2, '0')
   }
 
   return `#${[0, 8, 4].map(channel).join('').toUpperCase()}`
+}
+
+const hexChannels = hex => [1, 3, 5].map(start => Number.parseInt(hex.slice(start, start + 2), 16) / 255)
+const toLinear = channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+const fromLinear = channel => (channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055)
+
+const luminance = rgb => {
+  const [red, green, blue] = rgb.map(toLinear)
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+const contrast = (first, second) => {
+  const values = [luminance(first), luminance(second)]
+
+  return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05)
+}
+
+const toOklab = rgb => {
+  const [red, green, blue] = rgb.map(toLinear)
+  const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue)
+  const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue)
+  const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue)
+
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ]
+}
+
+const fromOklab = ([lightness, a, b]) => {
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  ].map(channel => Math.min(1, Math.max(0, fromLinear(channel))))
+}
+
+const mixOklab = (from, to, amount) => {
+  const [start, end] = [toOklab(from), toOklab(to)]
+
+  return fromOklab(start.map((value, index) => value + (end[index] - value) * amount))
+}
+
+const mixSrgb = (from, to, amount) => from.map((value, index) => value + (to[index] - value) * amount)
+const rgbHex = rgb =>
+  `#${rgb
+    .map(channel =>
+      Math.round(channel * 255)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')
+    .toUpperCase()}`
+// Every 5% of each segment: coarser samples miss contrast dips between two stops.
+const gradientSamples = Array.from({ length: 21 }, (_, index) => index / 20)
+
+// A brand gradient is an angle and two or three stops per scheme. Two stops gain their Oklab midpoint, so
+// every adapter can interpolate in sRGB and still draw the Oklab path. The web omits `in oklab` for the same
+// reason: older browsers and Dioxus Native drop a gradient with an interpolation space.
+// The scheme's on-brand label must pass 4.5:1 at five points of every segment in both color spaces.
+const resolveBrandGradient = (name, gradient, colors) => {
+  if (gradient === undefined) return
+
+  const keys = gradient && typeof gradient === 'object' ? Object.keys(gradient).sort().join(',') : ''
+
+  if (keys !== 'angle,dark,light' || !Number.isFinite(gradient.angle) || gradient.angle < 0 || gradient.angle > 360)
+    throw new Error(`Invalid ${name} brand gradient`)
+
+  const resolved = { angle: gradient.angle }
+  const css = {}
+
+  for (const scheme of schemes) {
+    const stops = gradient[scheme]
+
+    if (!Array.isArray(stops) || stops.length < 2 || stops.length > 3)
+      throw new Error(`Expected two or three ${name} brand gradient stops for ${scheme}`)
+
+    const hex = stops.map((stop, index) => toHex(stop, `${name}.brandGradient.${scheme}.${index}`))
+    const rgb = hex.map(hexChannels)
+
+    if (rgb.length === 2) {
+      const middle = mixOklab(rgb[0], rgb[1], 0.5)
+
+      rgb.splice(1, 0, middle)
+      hex.splice(1, 0, rgbHex(middle))
+    }
+
+    const label = hexChannels(colors[scheme].onBrand)
+
+    for (const [index, start] of rgb.slice(0, -1).entries()) {
+      for (const amount of gradientSamples) {
+        for (const mix of [mixOklab, mixSrgb]) {
+          if (contrast(mix(start, rgb[index + 1], amount), label) < 4.5)
+            throw new Error(`${name} ${scheme} on-brand fails contrast on the brand gradient`)
+        }
+      }
+    }
+
+    resolved[scheme] = hex
+    css[scheme] =
+      stops.length === 3 ? stops.map(stop => `hsl(${stop})`) : [`hsl(${stops[0]})`, hex[1], `hsl(${stops[1]})`]
+  }
+
+  return { resolved, css }
+}
+
+// Optional product-theme treatments. Absent fields keep the foundation behavior.
+const resolveTypography = (name, typography, fonts) => {
+  const { font, headingWeight, headingTracking } = typography ?? {}
+  const entry = fonts?.fonts?.[font]
+
+  if (!entry) throw new Error(`Unknown ${name} font: ${font}`)
+
+  const [min, max] = entry.weights
+
+  if (!Number.isInteger(headingWeight) || headingWeight < min || headingWeight > max)
+    throw new Error(`Invalid ${name} heading weight`)
+
+  if (!Number.isFinite(headingTracking) || Math.abs(headingTracking) > 0.1)
+    throw new Error(`Invalid ${name} heading tracking`)
+
+  return { font, family: entry.family, file: entry.variable, headingWeight, headingTracking }
+}
+
+// The santi020k site sets Inter like the Lumen foundation. Naming only the font keeps each
+// adapter's foundation heading weight and tracking, as the web theme does.
+const foundationTypography = fonts => {
+  const entry = fonts?.fonts?.inter
+
+  if (!entry) throw new Error('Unknown santi020k font: inter')
+
+  return { font: 'inter', family: entry.family, file: entry.variable }
+}
+
+const styleRules = {
+  controlShape: value => controlShapes.includes(value),
+  elevation: value => elevations.includes(value),
+  borderWidth: value => Number.isFinite(value) && value >= 1 && value <= 3,
+  density: value => densities.includes(value),
+  flatCards: value => typeof value === 'boolean'
+}
+
+const styleLabels = {
+  controlShape: 'control shape',
+  elevation: 'elevation',
+  borderWidth: 'border width',
+  density: 'density',
+  flatCards: 'flat cards'
+}
+
+const resolveStyle = (name, recipe, fonts) => {
+  const style = {}
+
+  if (recipe.typography !== undefined) style.typography = resolveTypography(name, recipe.typography, fonts)
+
+  for (const [key, valid] of Object.entries(styleRules)) {
+    if (recipe[key] === undefined) continue
+
+    if (!valid(recipe[key])) throw new Error(`Invalid ${name} ${styleLabels[key]}`)
+
+    style[key] = recipe[key]
+  }
+
+  return style
 }
 
 const nativeColors = (roles, palette, name) => {
@@ -37,12 +212,31 @@ const nativeColors = (roles, palette, name) => {
   return Object.fromEntries(roles.map(role => [camel(role), toHex(palette[role], `${name}.${role}`)]))
 }
 
-export const resolveNamedThemes = (source, site) => {
+// A theme can set a native success-button label per scheme where white fails contrast. Both schemes are required.
+const resolveSchemeColors = (name, role, values) => {
+  if (values === undefined) return null
+
+  if (
+    !values ||
+    Object.keys(values).length !== schemes.length ||
+    schemes.some(scheme => !Object.hasOwn(values, scheme))
+  ) {
+    throw new Error(`Expected ${name} ${role} colors for light and dark`)
+  }
+
+  return Object.fromEntries(schemes.map(scheme => [scheme, toHex(values[scheme], `${name}.${role}.${scheme}`)]))
+}
+
+// Web stops keep their source HSL; the resolved theme carries the hex stops natives draw.
+const gradientCss = new WeakMap()
+
+export const resolveNamedThemes = (source, site, fonts = null) => {
   const roles = Object.keys(source.color.light).filter(role => !role.startsWith('$'))
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
   const themes = {}
 
-  if (!readings || Object.keys(readings).some(name => !readingNames.includes(name))) throw new Error('Unknown reading theme')
+  if (!readings || Object.keys(readings).some(name => !readingNames.includes(name)))
+    throw new Error('Unknown reading theme')
 
   for (const name of readingNames) {
     const recipe = readings[name]
@@ -51,46 +245,89 @@ export const resolveNamedThemes = (source, site) => {
 
     const { radii, serifHeadings } = recipe
 
-    if (typeof serifHeadings !== 'boolean' || !radii || Object.keys(radii).length !== 3
-      || ['sm', 'md', 'lg'].some(key => !Number.isFinite(radii[key]) || radii[key] < 0)) throw new Error(`Invalid ${name} appearance`)
+    if (
+      typeof serifHeadings !== 'boolean' ||
+      !radii ||
+      Object.keys(radii).length !== 3 ||
+      ['sm', 'md', 'lg'].some(key => !Number.isFinite(radii[key]) || radii[key] < 0)
+    )
+      throw new Error(`Invalid ${name} appearance`)
 
-    const colors = Object.fromEntries(schemes.map(scheme => {
-      const palette = recipe[scheme]
+    const colors = Object.fromEntries(
+      schemes.map(scheme => {
+        const palette = recipe[scheme]
 
-      if (!palette || Object.hasOwn(palette, 'brand')) throw new Error(`Expected ${name}.${scheme} colors with brand derived from brand-solid`)
+        if (!palette) throw new Error(`Expected ${name}.${scheme} colors`)
 
-      return [scheme, nativeColors(roles, { ...palette, brand: palette['brand-solid'] }, `${name}.${scheme}`)]
-    }))
+        // Brand follows brand-solid unless a theme keeps a distinct text and accent brand.
+        return [scheme, nativeColors(roles, { brand: palette['brand-solid'], ...palette }, `${name}.${scheme}`)]
+      })
+    )
 
-    themes[name] = { ...colors, radii, serifHeadings, inkActions: false, chartBrand: null, onSuccess: null, statusText: null }
+    const onSuccess = resolveSchemeColors(name, 'onSuccess', recipe.onSuccess)
+    const chartBrand = resolveSchemeColors(name, 'chartBrand', recipe.chartBrand)
+
+    const brandGradient = resolveBrandGradient(name, recipe.brandGradient, colors)
+
+    themes[name] = {
+      ...colors,
+      radii,
+      serifHeadings,
+      inkActions: false,
+      chartBrand,
+      onSuccess,
+      statusText: null,
+      ...resolveStyle(name, recipe, fonts),
+      ...(brandGradient ? { brandGradient: brandGradient.resolved } : {})
+    }
+
+    if (brandGradient) gradientCss.set(themes[name], brandGradient.css)
   }
 
   const chartBrand = {}
 
-  const colors = Object.fromEntries(schemes.map(scheme => {
-    const { 'ui-website-brand': chart, ...palette } = mapSanti020kSiteColors(site[scheme], scheme)
+  const colors = Object.fromEntries(
+    schemes.map(scheme => {
+      const { 'ui-website-brand': chart, ...palette } = mapSanti020kSiteColors(site[scheme], scheme)
 
-    chartBrand[scheme] = toHex(chart, `santi020k.${scheme}.chartBrand`)
+      chartBrand[scheme] = toHex(chart, `santi020k.${scheme}.chartBrand`)
 
-    return [scheme, nativeColors(roles, {
-      ...palette,
-      'on-brand': source.color[scheme]['on-brand'].$extensions['com.santi020k.lumen'].cssValue,
-      'on-danger': scheme === 'dark' ? palette.canvas : '0 0% 100%'
-    }, `santi020k.${scheme}`)]
-  }))
+      return [
+        scheme,
+        nativeColors(
+          roles,
+          {
+            ...palette,
+            'on-brand': '0 0% 100%',
+            'on-danger': scheme === 'dark' ? palette.canvas : '0 0% 100%'
+          },
+          `santi020k.${scheme}`
+        )
+      ]
+    })
+  )
 
   // Native success buttons use a solid status fill. White works on the brand fill but
   // fails contrast on both site greens. Use black in light mode and the site canvas in dark.
   const onSuccess = { light: '#000000', dark: colors.dark.canvas }
 
-  themes.santi020k = { ...colors, radii: null, serifHeadings: false, inkActions: true, chartBrand, onSuccess, statusText: { light: colors.light.ink } }
+  themes.santi020k = {
+    ...colors,
+    radii: null,
+    serifHeadings: false,
+    inkActions: true,
+    chartBrand,
+    onSuccess,
+    statusText: { light: colors.light.ink },
+    typography: foundationTypography(fonts)
+  }
 
   return themes
 }
 
-const updateBlock = (source, name, values) => {
-  const open = `    /* BEGIN:generated-${name} */\n`
-  const close = `\n    /* END:generated-${name} */`
+const updateBlock = (source, name, values, indent = '    ') => {
+  const open = `${indent}/* BEGIN:generated-${name} */\n`
+  const close = `\n${indent}/* END:generated-${name} */`
   const start = source.indexOf(open)
   const end = source.indexOf(close, start + open.length)
 
@@ -99,16 +336,207 @@ const updateBlock = (source, name, values) => {
   return source.slice(0, start + open.length) + values.join('\n') + source.slice(end)
 }
 
-const readingCss = (css, name, recipe) => {
-  for (const scheme of schemes) {
-    css = updateBlock(css, scheme, Object.entries(recipe[scheme]).map(([role, hsl]) => `    --_${name}-${role}: ${hsl};`))
+const shadowRecipes = {
+  soft: [
+    '0 1px 2px hsl(var(--ink) / 0.05), 0 0 0 1px hsl(var(--ink) / 0.03)',
+    '0 2px 4px hsl(var(--ink) / 0.04), 0 12px 32px -8px hsl(var(--brand-solid) / 0.2)',
+    '0 2px 6px hsl(var(--ink) / 0.06), 0 24px 60px -16px hsl(var(--brand-solid) / 0.3)'
+  ],
+  ring: [
+    '0 0 0 1px hsl(var(--ink) / 0.06)',
+    '0 0 0 1px hsl(var(--ink) / 0.07), 0 6px 16px -6px hsl(0 0% 0% / 0.2)',
+    '0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36)'
+  ],
+  offset: ['2px 2px 0 hsl(var(--line))', '4px 4px 0 hsl(var(--line))', '6px 6px 0 hsl(var(--line))']
+}
+
+// Glow lights raised layers with the brand color. Light schemes pair a brand hairline with a neutral
+// contact shadow and brand-tinted ambient light; dark schemes add a lit top edge and a centered bloom.
+// The brand tint resolves on the themed element, so a palette over the theme changes the glow color too. Each
+// scheme block supplies only literal geometry, opacities and neutral layers.
+const glowParameters = {
+  light: ink => ({
+    hairline: '0.1',
+    edge: `0 1px 2px hsl(${ink} / 0.06)`,
+    'md-light': '0 8px 24px -8px',
+    'md-alpha': '0.22',
+    'md-depth': '0 0 transparent',
+    'lg-light': '0 24px 56px -16px',
+    'lg-alpha': '0.28'
+  }),
+  dark: () => ({
+    hairline: '0.22',
+    edge: 'inset 0 1px 0 hsl(0 0% 100% / 0.08)',
+    'md-light': '0 0 24px -6px',
+    'md-alpha': '0.35',
+    'md-depth': '0 12px 32px -12px hsl(0 0% 0% / 0.6)',
+    'lg-light': '0 0 48px -12px',
+    'lg-alpha': '0.4'
+  })
+}
+
+const glowShadows = name => {
+  const glow = key => `var(--_${name}-glow-${key})`
+  const tint = alpha => `hsl(var(--brand-solid) / ${alpha})`
+  const small = `0 0 0 1px ${tint(glow('hairline'))}, ${glow('edge')}`
+  const medium = `${small}, ${glow('md-light')} ${tint(glow('md-alpha'))}, ${glow('md-depth')}`
+
+  return [small, medium, `${medium}, ${glow('lg-light')} ${tint(glow('lg-alpha'))}`]
+}
+
+const cssString = value => `"${value.replaceAll(/["\\]/gu, '')}"`
+// Web faces use a private family name so Full CSS never shadows an app's own or installed font.
+const webFamily = family => `Lumen ${family}`
+
+const fontFaces = (font, fonts) => {
+  const entry = fonts.fonts[font]
+
+  return Object.entries(entry.web).map(([subset, file]) =>
+    [
+      '@font-face {',
+      `  font-family: ${cssString(webFamily(entry.family))};`,
+      '  font-style: normal;',
+      '  font-display: swap;',
+      `  font-weight: ${entry.weights.join(' ')};`,
+      `  src: url("../../fonts/${file}") format("woff2");`,
+      `  unicode-range: ${fonts.subsets[subset]};`,
+      '}'
+    ].join('\n')
+  )
+}
+
+const appearanceCss = (name, style) => {
+  const values = []
+
+  if (style.typography) {
+    const { family, headingWeight, headingTracking } = style.typography
+
+    values.push(
+      `    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, system-ui, sans-serif;`,
+      `    --ui-heading-weight: ${headingWeight};`,
+      `    --ui-heading-tracking: ${headingTracking}em;`
+    )
   }
 
-  return updateBlock(css, 'radii', Object.entries(recipe.radii).map(([size, value]) => {
-    const suffix = size === 'md' ? '' : `-${size}`
+  if (style.borderWidth !== undefined) values.push(`    --ui-border-width: ${style.borderWidth}px;`)
 
-    return `    --ui-radius${suffix}: ${value / 16}rem;`
-  }))
+  if (style.elevation) {
+    const shadows = style.elevation === 'glow' ? glowShadows(name) : shadowRecipes[style.elevation]
+
+    for (const [index, shadow] of shadows.entries())
+      values.push(`    --ui-shadow-${['sm', 'md', 'lg'][index]}: ${shadow};`)
+  }
+
+  if (style.brandGradient) values.push(`    --ui-brand-fill: var(--_${name}-brand-fill);`)
+
+  return values
+}
+
+const densityTokens = [
+  'control-height',
+  'control-padding',
+  'button-padding',
+  'field-gap',
+  'card-padding',
+  'card-gap',
+  'table-padding',
+  'menu-padding',
+  'target-min',
+  'input-font-size'
+]
+
+const cssFontStack = families =>
+  families.map(family => (family.includes('-') && !family.includes(' ') ? family : cssString(family))).join(', ')
+
+// A nested preset inside a product theme starts again from the foundation appearance.
+// Zero specificity keeps the nested preset's own declarations and any data-ui-density in charge.
+const nestedReset = (name, style, foundation) => {
+  const values = [`  :where([data-lumen-preset="${name}"] [data-lumen-preset]:not([data-lumen-preset="${name}"])) {`]
+
+  if (style.typography)
+    values.push(
+      `    --ui-font: ${cssFontStack(foundation.fontFamily)};`,
+      '    --ui-heading-weight: initial;',
+      '    --ui-heading-tracking: initial;'
+    )
+
+  if (style.borderWidth !== undefined) values.push(`    --ui-border-width: ${foundation.borderWidth}px;`)
+
+  if (style.elevation)
+    for (const size of ['sm', 'md', 'lg']) values.push(`    --ui-shadow-${size}: var(--_${name}-base-shadow-${size});`)
+
+  if (style.density === 'compact') for (const token of densityTokens) values.push(`    --ui-density-${token}: initial;`)
+
+  if (style.brandGradient) values.push('    --ui-brand-fill: initial;')
+
+  values.push('  }')
+
+  // A nested color scope that isn't a preset brings its own brand and label colors, but it would
+  // still inherit the gradient resolved on the theme element, so it falls back to its solid brand.
+  if (style.brandGradient)
+    values.push(
+      `  :where([data-lumen-preset="${name}"] :is([data-theme], [data-ui-theme-preview]):not([data-lumen-preset])) {`,
+      '    --ui-brand-fill: initial;',
+      '  }'
+    )
+
+  return values
+}
+
+const readingCss = (source, name, recipe, style, fonts, foundation) => {
+  let css = source
+
+  for (const scheme of schemes) {
+    const base = style.elevation
+      ? ['sm', 'md', 'lg'].map(
+          size => `    --_${name}-base-shadow-${size}: ${foundation.effects[scheme][`ui-shadow-${size}`]};`
+        )
+      : []
+
+    const glow =
+      style.elevation === 'glow'
+        ? Object.entries(glowParameters[scheme](recipe[scheme].ink)).map(
+            ([key, value]) => `    --_${name}-glow-${key}: ${value};`
+          )
+        : []
+
+    const stops = gradientCss.get(style)?.[scheme]
+
+    const fill = stops
+      ? [`    --_${name}-brand-fill: linear-gradient(${style.brandGradient.angle}deg, ${stops.join(', ')});`]
+      : []
+
+    css = updateBlock(css, scheme, [
+      ...Object.entries(recipe[scheme]).map(([role, hsl]) => `    --_${name}-${role}: ${hsl};`),
+      ...base,
+      ...glow,
+      ...fill
+    ])
+  }
+
+  css = updateBlock(
+    css,
+    'radii',
+    Object.entries(recipe.radii).map(([size, value]) => {
+      const suffix = size === 'md' ? '' : `-${size}`
+
+      return `    --ui-radius${suffix}: ${value / 16}rem;`
+    })
+  )
+
+  const appearance = appearanceCss(name, style)
+
+  if (appearance.length > 0) css = updateBlock(css, 'appearance', appearance)
+
+  if (style.typography) css = updateBlock(css, 'fonts', fontFaces(style.typography.font, fonts), '')
+
+  const treated = ['typography', 'controlShape', 'elevation', 'borderWidth', 'density', 'brandGradient'].some(
+    key => style[key] !== undefined
+  )
+
+  if (treated) css = updateBlock(css, 'nested', nestedReset(name, style, foundation), '  ')
+
+  return css
 }
 
 const swiftColor = hex => {
@@ -119,39 +547,130 @@ const swiftColor = hex => {
 
 const kotlinColor = hex => `Color(0xFF${hex.slice(1)})`
 
+const swiftStyle = theme => {
+  const args = []
+  const { typography } = theme
+
+  // A font-only typography leaves the heading style to the initializer's foundation defaults.
+  const heading =
+    typography?.headingWeight === undefined
+      ? ''
+      : `, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking}`
+
+  if (typography)
+    args.push(
+      `typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}${heading})`
+    )
+
+  if (theme.controlShape) args.push(`controlShape: .${theme.controlShape}`)
+
+  if (theme.elevation) args.push(`elevation: .${theme.elevation}`)
+
+  if (theme.borderWidth !== undefined) args.push(`borderWidth: ${theme.borderWidth}`)
+
+  if (theme.density) args.push(`density: .${theme.density}`)
+
+  if (theme.flatCards !== undefined) args.push(`flatCards: ${theme.flatCards}`)
+
+  if (theme.brandGradient) {
+    const stops = scheme => `[${theme.brandGradient[scheme].map(swiftColor).join(', ')}]`
+
+    args.push(
+      `brandGradient: LumenBrandGradient(angle: ${theme.brandGradient.angle}, light: ${stops('light')}, dark: ${stops('dark')})`
+    )
+  }
+
+  return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
+}
+
+const kotlinStyle = theme => {
+  const args = []
+  const { typography } = theme
+
+  // Compose has no typography defaults, so a font-only typography spells out the foundation
+  // heading style that LumenTheme gives the default scope (weight 700, no tracking).
+  if (typography)
+    args.push(
+      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
+    )
+
+  if (theme.controlShape) args.push(`controlShape = LumenControlShape.${pascal(theme.controlShape)}`)
+
+  if (theme.elevation) args.push(`elevation = LumenThemeElevation.${pascal(theme.elevation)}`)
+
+  if (theme.borderWidth !== undefined) args.push(`borderWidth = ${theme.borderWidth}f`)
+
+  if (theme.density) args.push(`density = LumenThemeDensity.${pascal(theme.density)}`)
+
+  if (theme.flatCards !== undefined) args.push(`flatCards = ${theme.flatCards}`)
+
+  if (theme.brandGradient) {
+    const stops = scheme => `listOf(${theme.brandGradient[scheme].map(kotlinColor).join(', ')})`
+
+    args.push(
+      `brandGradient = LumenBrandGradient(angle = ${theme.brandGradient.angle}f, light = ${stops('light')}, dark = ${stops('dark')})`
+    )
+  }
+
+  return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
+}
+
 const paletteArgs = (colors, separator, color) =>
-  Object.entries(colors).map(([key, hex]) => `            ${key}${separator}${color(hex)}`).join(',\n')
+  Object.entries(colors)
+    .map(([key, hex]) => `            ${key}${separator}${color(hex)}`)
+    .join(',\n')
 
 const swiftTheme = ([name, theme]) => {
   const palette = scheme => `LumenColorPalette(\n${paletteArgs(theme[scheme], ': ', swiftColor)}\n        )`
   const radii = theme.radii ? `.init(sm: ${theme.radii.sm}, md: ${theme.radii.md}, lg: ${theme.radii.lg})` : 'nil'
-  const optionalColor = (values, scheme) => values?.[scheme] ? swiftColor(values[scheme]) : 'nil'
+  const optionalColor = (values, scheme) => (values?.[scheme] ? swiftColor(values[scheme]) : 'nil')
 
-  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}\n    )`
+  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )`
 }
 
 const kotlinTheme = ([name, theme]) => {
   const palette = scheme => `LumenColorPalette(\n${paletteArgs(theme[scheme], ' = ', kotlinColor)}\n        )`
-  const radii = theme.radii ? `LumenThemeRadii(sm = ${theme.radii.sm}f, md = ${theme.radii.md}f, lg = ${theme.radii.lg}f)` : 'null'
-  const optionalColor = (values, scheme) => values?.[scheme] ? kotlinColor(values[scheme]) : 'null'
+  const radii = theme.radii
+    ? `LumenThemeRadii(sm = ${theme.radii.sm}f, md = ${theme.radii.md}f, lg = ${theme.radii.lg}f)`
+    : 'null'
+  const optionalColor = (values, scheme) => (values?.[scheme] ? kotlinColor(values[scheme]) : 'null')
 
-  return `    val ${pascal(name)} = LumenNamedTheme(\n        light = ${palette('light')},\n        dark = ${palette('dark')},\n        radii = ${radii}, serifHeadings = ${theme.serifHeadings}, inkActions = ${theme.inkActions},\n        lightChartBrand = ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand = ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess = ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess = ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText = ${optionalColor(theme.statusText, 'light')}, darkStatusText = ${optionalColor(theme.statusText, 'dark')}\n    )`
+  return `    val ${pascal(name)} = LumenNamedTheme(\n        light = ${palette('light')},\n        dark = ${palette('dark')},\n        radii = ${radii}, serifHeadings = ${theme.serifHeadings}, inkActions = ${theme.inkActions},\n        lightChartBrand = ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand = ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess = ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess = ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText = ${optionalColor(theme.statusText, 'light')}, darkStatusText = ${optionalColor(theme.statusText, 'dark')}${kotlinStyle(theme)}\n    )`
 }
 
+export const readFontCatalog = async root => JSON.parse(await readFile(`${root}/fonts/lumen.fonts.json`, 'utf8'))
+
 export const namedThemeOutputs = async (source, root) => {
-  const themes = Object.entries(resolveNamedThemes(source, await readSanti020kSiteColors()))
+  const fonts = await readFontCatalog(root)
+  const resolved = resolveNamedThemes(source, await readSanti020kSiteColors(), fonts)
+  const themes = Object.entries(resolved)
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
+  const foundation = source.$extensions['com.santi020k.lumen'].themePresets.default
 
-  const css = await Promise.all(readingNames.map(async name => {
-    const path = `packages/lumen/styles/themes/${name}.css`
+  const css = await Promise.all(
+    readingNames.map(async name => {
+      const path = `packages/lumen/styles/themes/${name}.css`
 
-    return [path, readingCss(await readFile(`${root}/${path}`, 'utf8'), name, readings[name])]
-  }))
+      return [
+        path,
+        readingCss(await readFile(`${root}/${path}`, 'utf8'), name, readings[name], resolved[name], fonts, foundation)
+      ]
+    })
+  )
 
   return [
     ...css,
-    ...themes.map(([name, theme]) => [`packages/react-native/src/themes/${name}.generated.ts`, `${generated}\nexport const ${name}Theme = ${JSON.stringify(theme, null, 2)} as const\n`]),
-    ['packages/swift/Sources/LumenUI/NamedThemes.generated.swift', `${generated}\nimport SwiftUI\n\npublic extension LumenNamedTheme {\n${themes.map(swiftTheme).join('\n\n')}\n}\n`],
-    ['packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt', `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}\n}\n`]
+    ...themes.map(([name, theme]) => [
+      `packages/react-native/src/themes/${name}.generated.ts`,
+      `${generated}\nexport const ${name}Theme = ${JSON.stringify(theme, null, 2)} as const\n`
+    ]),
+    [
+      'packages/swift/Sources/LumenUI/NamedThemes.generated.swift',
+      `${generated}\nimport SwiftUI\n\npublic extension LumenNamedTheme {\n${themes.map(swiftTheme).join('\n\n')}\n}\n`
+    ],
+    [
+      'packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt',
+      `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}\n}\n`
+    ]
   ]
 }

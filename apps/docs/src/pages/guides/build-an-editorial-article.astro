@@ -3,7 +3,9 @@ import { Alert, Code, CodeTabs, CopyButton, Image, Link, Prose, Table } from '@s
 
 import ArticleReading from '../../../../../packages/lumen/templates/astro/article-reading/src/lumen/article-reading.astro'
 import { getGuide } from '../../data/guides'
+import { articleSource, layoutSource, proseSource } from '../../data/snippets/build-an-editorial-article'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-an-editorial-article')
 
@@ -17,53 +19,37 @@ const chapters = [
 ]
 
 const commands = [
-  { value: 'pnpm', label: 'pnpm', language: 'shell', code: 'pnpm add @santi020k/lumen-astro\npnpm add -D @santi020k/lumen\npnpm exec lumen add article-reading --target astro' },
-  { value: 'npm', label: 'npm', language: 'shell', code: 'npm install @santi020k/lumen-astro\nnpm install -D @santi020k/lumen\nnpx lumen add article-reading --target astro' }
+  {
+    value: 'pnpm',
+    label: 'pnpm',
+    language: 'shell',
+    code: 'pnpm add @santi020k/lumen-astro\npnpm add -D @santi020k/lumen\npnpm exec lumen add article-reading --target astro'
+  },
+  {
+    value: 'npm',
+    label: 'npm',
+    language: 'shell',
+    code: 'npm install @santi020k/lumen-astro\nnpm install -D @santi020k/lumen\nnpx lumen add article-reading --target astro'
+  }
 ]
 
 const auditCommands = [
-  { value: 'pnpm', label: 'pnpm', language: 'shell', code: 'pnpm add -D @playwright/test\npnpm exec playwright install chromium\npnpm exec lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json' },
-  { value: 'npm', label: 'npm', language: 'shell', code: 'npm install -D @playwright/test\nnpx playwright install chromium\nnpx lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json' }
+  {
+    value: 'pnpm',
+    label: 'pnpm',
+    language: 'shell',
+    code: 'pnpm add -D @playwright/test\npnpm exec playwright install chromium\npnpm exec lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json'
+  },
+  {
+    value: 'npm',
+    label: 'npm',
+    language: 'shell',
+    code: 'npm install -D @playwright/test\nnpx playwright install chromium\nnpx lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json'
+  }
 ]
-
-const layoutSource = `---
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-<html lang="en">
-  <body>
-    <slot />
-    <UIPrimitives />
-  </body>
-</html>`
-
-const proseSource = `---
-import { Image, Prose } from '@santi020k/lumen-astro'
----
-<Prose appearance="editorial">
-  <h2 id="principle">Keep the reading path clear</h2>
-  <blockquote>
-    <p>Your quoted passage.</p>
-    <footer>From <cite>The quoted work</cite></footer>
-  </blockquote>
-  <figure>
-    <Image src="/illustration.svg" alt="Describe the image" width="960" height="600" radius="none" />
-    <figcaption>Your authored caption.</figcaption>
-  </figure>
-</Prose>`
-
-const articleSource = `---
-import ArticleReading from '../lumen/article-reading.astro'
-const chapters = [{ id: 'design', label: 'Design the reading path' }]
----
-<ArticleReading articleId="story" chapters={chapters}>
-  <section id="design">
-    <h2>Design the reading path</h2>
-    <p>Your original article goes here.</p>
-  </section>
-</ArticleReading>`
 ---
 
-<BaseLayout title={guide.title} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
+<BaseLayout title={`${guide.title}${siteTitleSuffix}`} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
   <main class="article-guide">
     <header class="article-guide__header">
       <Link href="/guides">All guides</Link>
@@ -72,8 +58,8 @@ const chapters = [{ id: 'design', label: 'Design the reading path' }]
         switch its package-manager examples, and scroll the comparison table with your keyboard.</p>
       <p class="article-guide__context">Inspired by the reading experience on{' '}
         <Link href="https://santi020k.com">santi020k.com v5</Link>. This example uses original instructional content.</p>
-      <Alert>This guide demonstrates the Lumen 5 candidate. Check registry availability before installing.
-        Use the matching package versions and CLI when following the examples.</Alert>
+      <Alert>Install <code>@santi020k/lumen-astro</code> and the <code>@santi020k/lumen</code> CLI at the same major
+        version, so <code>lumen add</code> copies a recipe that matches your components.</Alert>
     </header>
     <ArticleReading articleId="editorial-story" chapters={chapters}>
       <Prose appearance="editorial">
@@ -88,9 +74,9 @@ const chapters = [{ id: 'design', label: 'Design the reading path' }]
           have room to tap. Reading progress measures this article, so the site footer does not
           become part of the story.</p>
         <p>On the released website, some tab, anchor, and progress behaviors were carried by a
-          version-pinned consumer patch. The Lumen 5 candidate includes the shared fixes.
+          version-pinned consumer patch. Lumen 5 and later include the shared fixes.
           Verify the upgrade against your own article before removing a patch.</p>
-        <Link href="/docs/migrations/v4-to-v5">Read the v4 to v5 migration guide</Link>
+        <Link href="/docs/migrations">Read the migration guides</Link>
       </section>
       <section id="content">
         <h2>Connect quotations and figures</h2>
@@ -102,11 +88,11 @@ const chapters = [{ id: 'design', label: 'Design the reading path' }]
           <footer>From <cite>Example editorial notes</cite> — illustrative content for this guide.</footer>
         </blockquote>
         <figure>
-          <Image alt="An illustrated mountain landscape reflected in a lake" height="600" radius="none" src="/comparison-before.svg" width="960" />
+          <Image alt="A mountain lake at dusk with the peaks reflected in still water" height="960" radius="none" src="/demo-media/lake-dusk.webp" width="1440" />
           <figcaption>An illustrative figure keeps its caption and image together as the reading column narrows.</figcaption>
         </figure>
         <p>Keep the quoted source in a native <code>cite</code> element. Write a useful image alternative
-          independently of the visible caption, and keep <code>figcaption</code> inside the same
+          independently of the visible caption, and keep <code>figcaption</code> inside the same{' '}
           <code>figure</code>. Lumen components such as Code and charts retain their own figure styling.</p>
         <Code appearance="editorial" code={proseSource} copy copyLabel="Copy code" label="Semantic editorial content" language="astro" variant="block" scrollCue />
       </section>
@@ -182,8 +168,8 @@ const chapters = [{ id: 'design', label: 'Design the reading path' }]
   .article-guide__share { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-block-start: 2rem; }
   .article-guide__share :global(button) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
   table { min-inline-size: 34rem; }
-  caption { text-align: start; padding-block: 1rem; font-weight: 600; }
-  th, td { padding: 0.85rem; text-align: start; border-block-end: 1px solid hsl(var(--line)); }
+  /* Table owns cell padding and dividers; only the caption needs inset to sit inside the frame. */
+  caption { text-align: start; padding: 1rem 1rem 0.75rem; font-weight: 600; }
   :global(.article-guide .article-reading) { --article-reading-sticky-offset: 7rem; }
   :global(.article-guide .chapter-rail), :global(.article-guide .chapter-disclosure) { overflow-wrap: anywhere; }
   @media print { .article-guide { max-inline-size: none; } .article-guide__share { display: none; } table { min-inline-size: 0; } }

@@ -76,25 +76,26 @@ surface; React and Web Components expose the same class and data contracts.
   hosts, and `CopyButton` copies arbitrary values or referenced content with event and Toast
   feedback across Astro, React, and Elements.
 
+## Competitive workflow expansion
+
+The local v5.3 candidate connects configuration, native starter paths, paired theme interchange,
+reviewed record editing, AI conversations, collection movement and adaptive overlay recipes.
+See [entry points, contracts and recovery](archive/competitive-improvements.md) and
+[complete React workbenches](workbench-recipes.md). These additions retain the existing primitives
+and application-owned persistence. Candidate source and local verification do not establish
+published-package availability or production adoption.
+
 ## Consumer-driven improvements
 
 See [consumer UI recipes](consumer-ui-recipes.md) for the static React icon entrypoint, opt-in
 responsive record tables across web adapters, and React Native sheet composition controls.
 Editor layouts, whole-unit amount fields, and asynchronous workflows remain consumer recipes.
 
-## Lumen 4 release priorities
+## Lumen 4
 
-- Complete the [v4 readiness plan](lumen-4-readiness.md), including automated checks, package-consumer
-  canaries, compatibility, security, provenance and exact-revision approval. The
-  [current release policy](native-release-runbook.md#current-release-policy) supersedes historical
-  native consumer/device and stability completion requirements.
-- Versioned migration previews cover v2, v3 and v4. V3 coordinates package updates without
-  inventing web source rewrites; v4 preserves explicit layout gaps and flags application-owned CSS,
-  chart, dialog and native contracts for review.
-- Inherited RTL keyboard navigation is verified across web adapters, including direction changes after
-  mounting. Native range inputs retain browser-owned keyboard behavior.
-- [VirtualList data mode](virtual-list-data.md) provides bounded rendering of large fixed-height
-  collections, with stable keys, total scroll extent and retained keyboard focus.
+Lumen 4 shipped versioned migration previews, verified RTL keyboard navigation across web adapters,
+and [VirtualList data mode](virtual-list-data.md). The
+[v4 readiness record](archive/lumen-4-readiness.md) is archived with its release evidence.
 
 ## Lumen 5
 
@@ -108,22 +109,101 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### V6 rendered design follow-up
+
+The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
+button tone, adaptive chart labels, compact preview controls, and illustrated editorial recipes
+with realistic empty/loading/offline states. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit)
+for captured browser/native evidence and its limits.
+
+- **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
+  captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
+  new default palette/font. Refresh that matrix against the new foundation. React Native's
+  current source compiles, but the available Expo Go host remains blocked at its opening prompt;
+  ArkUI has an SDK 24 compile probe and a repository consumer harness, but no phone runtime
+  evidence. Complete those captures on accessible hosts, and verify icon-only
+  labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
+- **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
+  palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
+  acceptance across every native theme.
+
+- **P2: Distinguish editorial secondary headings.** The product templates now use domain table
+  labels, balanced supporting panels and aligned mobile summaries. The editorial reference still
+  sets its secondary headings too close to the hero scale.
+  The December 3 completion pass adds readable, horizontally scrollable chart plots on narrow
+  surfaces, data-driven Elements records tables, explicit Line/Combo dash rendering, and bare Pie
+  presentation. Chart and records examples are captured at mobile and desktop sizes; their authored
+  regression suites remain deferred to the release validation gate.
+
+The Astro starter follow-ups now cover submit-press validation timing, one-copy SplitText content,
+block-code backgrounds, delayed ScrollProgress visibility, stable initially visible RevealGroup
+children, nested santi020k palettes, grid legends, tablet Hero stacking, font-stable number reels,
+and blog tag list semantics. Compact Card remains a density option; choose an explicit horizontal
+composition when needed. Toast can disable its own announcement for a host-owned live region.
+
+### ArkUI graduation
+
+The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
+catalog, four bundled font families, and generated examples shared by documentation and the
+[native consumer harness](../apps/playground-arkui/README.md). Keep pilot maturity until the
+[HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
+
+- **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
+  then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
+  phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
+- **P1: Establish supported delivery.** The owner deferred publishing setup. Configure an authorized
+  ohpm publisher and licensed SDK runner for the GitHub release workflow, with exact-revision
+  evidence and immutable artifact verification before publication.
+
+### Docs site content
+
+- **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
+  planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
+  flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
+  that every linked route is live.
+
+### Rust and Dioxus
+
+`lumen-dioxus` 6.0 covers the complete component catalog and publishes to crates.io through the
+[release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
+[crate README](../packages/dioxus/README.md#dioxus-native-support).
+
+Renderer-independent number localization is included in the
+[v6 platform changes](releases/v6.0.0.md#platform-gap-reductions).
+
+- **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
+  and decide whether glass surfaces need the Skia renderer by default.
+- **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
+  switch thumbs that Dioxus Native 0.7 misses. This is a breaking crate change, so it ships with the
+  next Lumen major.
+- **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
+  the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
+- **P1: Complete SVG color support on Dioxus Native.** BarChart, PieChart, and Sparkline now
+  embed generated theme paints in isolated SVG images. Extend this to the remaining SVG charts
+  and resolve contextual icon colors without losing button contrast or custom palettes, or adopt
+  a Blitz release that styles inline SVG. SVG marks still lack pointer targets.
+- **P2: Native focus and pointer events.** Move DOM focus, hover, scroll, and drag sizing to the
+  real events once Blitz reports mounted, pointer, and scroll events.
+- **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
+  gallery into a CI check with a per-component threshold.
+- **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
+  the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
+  `src/ai/state.rs` identical.
+
 ### Consumer adoption tooling
 
 Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consumer-upgrade-findings.md).
 Re-check each one against the v5 CLI before starting work.
 
 - **P1: Release-map-aware rollout.** `lumen rollout` and `lumen migrate --dry-run` should read the
-  release manifest so an independently versioned family does not report false mismatches or
-  downgrade newer compatible packages.
+  release manifest so companions on a different minor or patch version do not report false
+  mismatches or downgrade newer compatible packages.
 - **P2: Verify the transitive umbrella.** `lumen audit-consumer` should compare the resolved graph
   with the release manifest and suggest the smallest package-manager-specific update.
 - **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and
   accept `styles/critical.css`, reporting only components that fall outside its coverage.
 - **P2: Cheaper fresh SwiftPM adoption.** Measure cold and warm resolution for a small consumer and
   compare ways to ship only the required sources without changing the public package URL or tags.
-- **P2: Actionable migration findings.** Group manual review findings by behavior and link each one
-  to a documented contract and a concrete verification step.
 
 ### Native components
 
@@ -132,18 +212,19 @@ Recipe need examples and interaction tests, not a new primitive.
 
 #### Open: API work
 
-- [SwiftUI date-field verbatim and custom-label content](archive/native-consumer-backlog-v4.md#swiftui-date-field-verbatim-and-custom-label-content): DateField still stores LocalizedStringKey title, description, and error. LumenTextContent and custom-label overloads remain to implement and test.
-- [SwiftUI structured-state verbatim content](archive/native-consumer-backlog-v4.md#swiftui-structured-state-verbatim-content): EmptyState and ErrorState still store localized-key content. Verbatim title/description/reference overloads and their fixtures remain; generic action slots already exist.
 - [SwiftUI semantic icon tones in status labels](archive/native-consumer-backlog-v4.md#swiftui-semantic-icon-tones-in-status-labels): Icon accepts explicit Color and inherits button content color, but has no public semantic-tone initializer. Tone resolution and combined noninteractive status examples remain.
-- [SwiftUI icon-button verbatim accessibility labels](archive/native-consumer-backlog-v4.md#swiftui-icon-button-verbatim-accessibility-labels): IconButton accessible labels remain LocalizedStringKey even though its loading value accepts LumenTextContent. Both named-icon and SF Symbol label overloads remain.
-- [Native button hierarchy and semantic tone](archive/native-consumer-backlog-v4.md#native-button-hierarchy-and-semantic-tone): Button intent still combines hierarchy and color, with a filled danger intent. Independent success/destructive tone across primary, secondary, and quiet hierarchies remains a public-contract proposal.
 - [SwiftUI share-button width and resolved-label contract](archive/native-consumer-backlog-v4.md#swiftui-share-button-width-and-resolved-label-contract): ShareButton has custom-label initializers and localized-key convenience labels, but no explicit full-width/alignment or LumenTextContent convenience contract. System sharing stays host-owned.
-- [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Divider remains a horizontal one-point theme-line rectangle. Vertical orientation and semantic media-contrast treatment remain; retain native system-menu dividers.
-- [SwiftUI text-input character-limit contract](archive/native-consumer-backlog-v4.md#swiftui-text-input-character-limit-contract): TextField and Textarea expose no character-limit contract. Specify grapheme counting, validation versus truncation, paste/composition behavior, and counters before implementing an additive API.
-- [SwiftUI transient status actions and resolved localization](archive/native-consumer-backlog-v4.md#swiftui-transient-status-actions-and-resolved-localization): Toast and related status surfaces still use localized-key content in their convenience contracts. Verbatim status/action content and multi-action ownership recipes remain.
+- [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Horizontal and vertical orientation are implemented. Semantic media-contrast examples remain; retain native system-menu dividers.
+- [SwiftUI transient status actions and resolved localization](archive/native-consumer-backlog-v4.md#swiftui-transient-status-actions-and-resolved-localization): Toast accepts resolved content and a resolved dismiss label. Multi-action ownership recipes and mounted announcement acceptance remain.
 - [SwiftUI compact selected date tiles](archive/native-consumer-backlog-v4.md#swiftui-compact-selected-date-tiles): No dedicated compact selection-tile contract was identified. First validate a composition with current primitives, selected traits, directional padding, and a 44-point target before adding a new primitive.
-- [SwiftUI section-header leading content and verbatim titles](archive/native-consumer-backlog-v4.md#swiftui-section-header-leading-content-and-verbatim-titles): SectionHeader title and subtitle are LocalizedStringKey and only trailing actions are generic. Verbatim content, decorative leading slots, and intrinsic-fit action layout remain.
+- [SwiftUI section-header leading content and verbatim titles](archive/native-consumer-backlog-v4.md#swiftui-section-header-leading-content-and-verbatim-titles): Resolved title/subtitle and decorative leading slots are implemented. Intrinsic-fit action layout and grouped heading accessibility acceptance remain.
 - [SwiftUI grouped list-card composition and selectable row semantics](archive/native-consumer-backlog-v4.md#swiftui-grouped-list-card-composition-and-selectable-row-semantics): ListRow and Card exist separately; no dedicated grouped list-card/header/footer/selected-row contract was identified. Evaluate a public composition first, preserving native activation and context menus.
+
+DateField, EmptyState, ErrorState, IconButton, Toast and SectionHeader accept runtime-resolved
+`LumenTextContent` while retaining localized-key conveniences. TextField and Textarea expose optional
+validation-only grapheme limits and host-formatted counters; they never truncate binding or marked
+text. Divider supports both orientations. Source regression coverage is written; native baseline
+generation and mounted acceptance belong to the combined release revision.
 
 #### Partial: remaining acceptance work
 
@@ -191,6 +272,77 @@ Recipe need examples and interaction tests, not a new primitive.
 - [SwiftUI selection cards with directional consumer padding](archive/native-consumer-backlog-v4.md#swiftui-selection-cards-with-directional-consumer-padding): Document directional host insets and stable domain identities; evaluate a directional-inset API only if composition cannot satisfy the example.
 - [SwiftUI non-action surfaces inside existing menu buttons](archive/native-consumer-backlog-v4.md#swiftui-non-action-surfaces-inside-existing-menu-buttons): Add resolved-name/value fixtures, one activation owner, and before/after density checks.
 
+### Components that consumer projects build themselves
+
+A survey of 22 santi020k consumer projects on 2026-11-30 found these components rebuilt locally
+in several of them. The count in each item is how many projects build their own version. Check
+each item against the current catalog before starting. When existing components can compose it,
+apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
+component.
+
+- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
+  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: Native bottom tab bar and navigation rail.** 4 projects. `LumenScreen`,
+  `LumenAdaptiveModal`, and `LumenEntrance` now cover the scaffold, the adaptive modal, and entrance
+  motion. Check what remains against the React Native collapsible navigation bar and the Compose
+  adaptive navigation scaffold before adding anything.
+- **P3: Follow-ups from the smaller web gaps.** `CharacterCount`, `PageNav`, `HeadingAnchor`,
+  `RouteProgress`, `LoadMore`, `FormattedNumber`, `StatGroup`, segmented `Meter`, DataTable
+  expandable records, and the form, captcha, changelog, and notification recipes now cover the
+  original list. Native Timer, segmented Gauge, and detailed Kanban movement now have shared
+  implementations; see [platform gap reductions](releases/v6.0.0.md#platform-gap-reductions).
+- **P2: Check adoption of the components promoted from recipes.** On 2026-12-04 a survey of the
+  local santi020k consumer projects found five that hand-build a site header with a modal mobile
+  menu, which `SiteHeader collapse="sheet"` now covers. `SearchDialog` (no consumer outside Lumen's
+  docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
+  decision before reaching the three-consumer bar in the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
+  components and recount before 6.1.
+- **P3: Native mappings for the promoted components.** `SearchDialog`, `DialogForm` and `InlineEdit`
+  ship on the web adapters and Dioxus only. DialogForm maps to SwiftUI
+  `.interactiveDismissDisabled(pending)` with `@FocusState`, Compose
+  `DialogProperties(dismissOnBackPress = !pending, dismissOnClickOutside = !pending)`, and a React
+  Native modal that ignores `onRequestClose` while pending. SearchDialog would add provider-backed
+  results with cancellation and retry beside `LumenCommand`, through `.searchable` and the Material 3
+  `SearchBar`. InlineEdit is a text field with a read and edit state. `SiteHeader` stays web-only.
+- **P3: Move the docs site search to SearchDialog.** `GlobalDocsSearch` and `DocsSearch` still
+  build their own ⌘K search. SearchDialog first needs a listbox mode with `aria-activedescendant`,
+  an inline mode, grouped `/` quick commands, a minimum query length hint, a per-result meta line, a
+  clear button, an icon-only trigger, `{query}` in the empty and failure copy, and ⌘K to close.
+
+Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
+recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
+
+### Release follow-ups (6.0.1)
+
+- Scope the Compose publish workflow's signing and Maven Central secrets to the steps that need
+  them. Today one combined Gradle command receives them all.
+- Confirm that docs.rs builds `lumen-gpui` and `lumen-gpui-ce` after the first publish, and add
+  `[package.metadata.docs.rs]` settings if it doesn't.
+- Add `rust-version` to `packages/gpui/Cargo.toml` and an MSRV check for `lumen-gpui-ce` in CI.
+- Strip ANSI escapes and newlines from user-controlled values that the CLI prints in its
+  instructions.
+- Bound the output size of the MCP project and integration-diagnostics scanners.
+- Narrow the `lumen audit-consumer` text signals: skip copies of Lumen's own CSS and bundles (such as
+  in `public/`), scan `.scss`, `.less`, `.mdx`, `.vue`, `.svelte`, `.cjs`, `.mts` and `.cts`, rename
+  the markup-and-script `scriptsOnly` option, and give the v6 help line its own entry instead of
+  the `--dependencies` text.
+- Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
+  into the generated viewport. `<lumen-data-table>` also prepends its status `<span>` to authored
+  children, which a hydrating framework may remove.
+- Announce a DataTable that is already loading on its first render, and a `DataTableView` empty
+  result: mount the `role="status"` region empty and fill its text afterwards (React, Elements and
+  Dioxus).
+- Re-measure the Dioxus table scroll cue when rows owned by a child component change without `Table`
+  re-rendering, as the React cue does with its `MutationObserver`.
+- Check in macOS Safari, where clicking a button doesn't focus it, that Escape closes the SiteHeader
+  "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
+  WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
+  runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
+- Default the remaining Compose `locale` parameters (LumenTimer, LumenNumberField, comparison,
+  utility and workflow form components) and the utility typeahead to the composition locale, as
+  6.0.0 did for time fields, badges, steps and option-list headers.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while
@@ -199,6 +351,17 @@ Recipe need examples and interaction tests, not a new primitive.
   interaction tests land.
 - Keep full-browser interaction checks focused on behavior contracts; keep pixel regression on one
   deterministic browser and operating system.
+
+### Themes
+
+Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; the
+[design record](gradient-fills-and-aura.md) keeps the decisions.
+
+- **P3: Gradient follow-ups.** Carry `brandGradient` in theme packs, so
+  `lumenPaletteToThemePack` and its Figma and native exports keep the gradient; add Figma gradient
+  paint and glow effect styles and an Aura library mode; and give ArkUI named themes.
+- **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
+  needs a mono font in the catalog and its own plan.
 
 ## Component appearance improvements
 

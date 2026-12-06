@@ -1,6 +1,64 @@
 # Create and share a Lumen web theme
 
-A Lumen web theme can be one CSS file. Give it an ID, import it once, and put the ID on the page or section you want to style. The examples use the Lumen 5 web adapters for Astro, React, and Web Components. You can keep the file private or give a versioned copy to another project.
+A Lumen web theme can be one CSS file. Give it an ID, import it once, and put the ID on the page or section you want to style. The examples use the Lumen 6 web adapters for Astro, React, and Web Components. You can keep the file private or give a versioned copy to another project.
+
+## Choose a built-in theme
+
+Open **Choose theme** in the docs header or template toolbar to browse every available web
+family. Each choice shows its main colors for the current light or dark mode, a short description,
+and a selected indicator. Search by name or description; changing families keeps the color mode.
+The choice persists across reloads and docs navigation when browser storage is available.
+Harbor is clearly identified as an example theme rather than a built-in package preset.
+
+### The Lumen 6 default
+
+The default theme now uses cool neutral surfaces, graphite primary actions, violet focus and
+selection, bundled Inter, and 6px, 10px and 12px corners. Applications using default tokens adopt
+this appearance on upgrade without a new preset or import. Existing custom overrides still apply.
+Luminous remains an optional named theme with its own cyan-teal palette.
+
+Cards use softer borders and small shadows, while muted cards provide opaque grouping. Default
+buttons and fields are 40px tall on desktop and 44px on touch screens or narrow viewports; phone
+field text is 16px. Use the documented [density and surface tokens](appearance-presets.md#coordinated-web-density)
+for product-specific adjustments, and review light/dark states after upgrading.
+
+### Keep the previous Lumen appearance
+
+Select **Lumen Classic** for the warm paper surfaces, teal actions, Montserrat typography,
+and compact corners used before the v6 default redesign. Lumen remains the new default;
+Classic is an explicit choice and includes light and dark palettes.
+
+With the full `@santi020k/lumen/styles.css` import, Classic is already available. With selective
+adapter imports, load its stylesheet once alongside your component styles:
+
+```astro
+---
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+---
+<html lang="en" data-theme="light" data-lumen-preset="classic">
+  <body><slot /></body>
+</html>
+```
+
+React and Elements use the matching adapter's `styles/themes/classic.css` export and the same
+attributes. Classic restores the visual theme; it does not restore removed APIs or older runtime
+behavior. Remove `data-lumen-preset` to return to the new Lumen default.
+
+### Studio for pro tools
+
+Select **Studio** for editors, consoles and admin workspaces. It uses pure grays, ink primary
+actions, one blue for links, selection and focus, flat bordered surfaces and 32px controls on fine
+pointers; touch screens keep 44px targets. The full stylesheet includes it. With selective imports,
+load your adapter's `styles/themes/studio.css` once and set `data-lumen-preset="studio"`.
+
+### Aura for AI and developer products
+
+Select **Aura** for AI products, developer tools and launch pages. It pairs Geist headings, rounded
+controls and a `glow` elevation that lights raised layers with the brand color. Primary buttons,
+checked switches, progress bars and other filled brand surfaces use a violet-to-blue gradient; the
+rest of the interface stays solid. Increased contrast and forced colors show the solid brand color.
+The full stylesheet includes it. With selective imports, load your adapter's
+`styles/themes/aura.css` once and set `data-lumen-preset="aura"`.
 
 ## Try Harbor in your project
 
@@ -10,12 +68,12 @@ Choose **Harbor** in the docs header to preview the example across the site. Use
 2. Keep your adapter's usual component and foundation styles. Import Harbor from your layout or application entry. Astro components already load the foundation. Selective React and Elements setups import the foundation once and the styles for each component they use.
 3. Set `data-lumen-preset="example-harbor"` on a container. For a site-wide theme, put it on `<html>`. For a preview, put it on the section containing the preview.
 
-In an Astro page under `src/pages`, the following example renders two independently themed sections in the same document. Harbor follows the page scheme. Studio stays dark.
+In an Astro page under `src/pages`, the following example renders two independently themed sections in the same document. Harbor follows the page scheme. Voltage stays dark.
 
 ```astro
 ---
 import { Card } from '@santi020k/lumen-astro'
-import '@santi020k/lumen-astro/styles/themes/studio.css'
+import '@santi020k/lumen-astro/styles/themes/voltage.css'
 import '../styles/harbor.css'
 ---
 
@@ -25,8 +83,8 @@ import '../styles/harbor.css'
       <section data-lumen-preset="example-harbor">
         <Card><h2>Harbor workspace</h2></Card>
       </section>
-      <section data-lumen-preset="studio" data-lumen-scheme="dark">
-        <Card><h2>Studio workspace</h2></Card>
+      <section data-lumen-preset="voltage" data-lumen-scheme="dark">
+        <Card><h2>Voltage workspace</h2></Card>
       </section>
     </main>
   </body>
@@ -39,7 +97,9 @@ Use the same attributes in JSX around a Lumen React `Card`, or on an HTML sectio
 
 Copy Harbor, replace `example-harbor` throughout with an owner-prefixed ID such as `river-press`, and rename the file. The private variables at the top hold the light and dark palettes. The last rule maps them to Lumen roles only within your preset. For instance, changing `--river-press-action` recolors primary buttons and links together. Colors are HSL channels such as `181 78% 23%`, which components wrap in `hsl()`.
 
-Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. Roles you omit can inherit from an outer theme. Use the documented component variables when a change belongs to one component. [Styling contract](styling-contract.md)
+Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. To paint filled brand surfaces with a gradient, set `--ui-brand-fill` for each scheme and check `on-brand` along the whole gradient; see [brand gradient fills](appearance-presets.md#brand-gradient-fills). Roles you omit can inherit from an outer theme. When a change belongs to one component, use its documented variables from the [styling contract](styling-contract.md).
+
+Starting from one brand color? `createLumenPalette` in `@santi020k/lumen-core` generates contrast-checked light and dark colors, and `exportLumenPaletteCss` emits CSS you apply with `data-lumen-palette` on top of any preset. See the [palette generator](https://lumen.santi020k.com/docs/palettes/).
 
 Prefer to choose your colors visually? In the [theme playground](https://lumen.santi020k.com/docs/theme-playground), pick a preset or choose **Manual**, preview real controls, then export **CSS** once in Light and once in Dark. For sections with a fixed scheme, keep each exported block intact and change only its opening selector:
 
@@ -59,18 +119,18 @@ With this two-block version, set both attributes on each theme boundary. For a t
 
 ## Use several themes and switch between them
 
-| What the visitor needs | What the application sets |
-| --- | --- |
-| One theme throughout the site | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`. |
-| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary. |
-| A light preview inside a dark page | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance. |
-| A visitor-selectable theme | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
+| What the visitor needs                   | What the application sets                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One theme throughout the site            | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`.                                                                                         |
+| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary.                                        |
+| A light preview inside a dark page       | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance.                                   |
+| A visitor-selectable theme               | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
 
-For example, a picker offering Harbor and Studio can call this handler with its selected value:
+For example, a picker offering Harbor and Voltage can call this handler with its selected value:
 
 ```js
 function applyPreset(scope, value) {
-  scope.dataset.lumenPreset = value === 'studio' ? 'studio' : 'example-harbor'
+  scope.dataset.lumenPreset = value === 'voltage' ? 'voltage' : 'example-harbor'
 }
 ```
 

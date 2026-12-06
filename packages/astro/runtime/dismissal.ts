@@ -38,10 +38,11 @@ const dismissalTrees = (): ParentNode[] => {
 
 const eventPath = (event: Event): EventTarget[] => shadowEventPaths.get(event) ?? event.composedPath()
 
-const matchesDismissal = (target: HTMLElement, dismissal: LumenRuntimeDismissal | undefined): boolean => (
-  dismissal !== undefined && !target.closest('[data-ui-owner]') &&
-  target.matches(dismissal.selector) && dismissal.isOpen?.(target) !== false
-)
+const matchesDismissal = (target: HTMLElement, dismissal: LumenRuntimeDismissal | undefined): boolean =>
+  dismissal !== undefined &&
+  !target.closest('[data-ui-owner]') &&
+  target.matches(dismissal.selector) &&
+  dismissal.isOpen?.(target) !== false
 
 const closeOutside = (event: MouseEvent): void => {
   if (!(event.target instanceof Node)) return
@@ -66,12 +67,12 @@ const closeOnEscape = (event: KeyboardEvent): void => {
   for (const target of eventPath(event)) {
     if (!(target instanceof HTMLElement)) continue
 
-    for (const { escape } of controllers) {
-      if (!escape || !matchesDismissal(target, escape)) continue
+    for (const { escape: escapeDismissal } of controllers) {
+      if (!escapeDismissal || !matchesDismissal(target, escapeDismissal)) continue
 
       event.preventDefault()
 
-      escape.close(target, true)
+      escapeDismissal.close(target, true)
 
       return
     }

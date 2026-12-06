@@ -1,5 +1,4 @@
-export type LumenCodeTokenKind =
-  'accent' | 'comment' | 'keyword' | 'string' | 'symbol' | 'type'
+export type LumenCodeTokenKind = 'accent' | 'comment' | 'keyword' | 'string' | 'symbol' | 'type'
 
 export interface LumenCodeToken {
   kind?: LumenCodeTokenKind
@@ -17,46 +16,20 @@ export const lumenCodeTokenClassNames = {
 } as const satisfies Record<LumenCodeTokenKind, string>
 
 interface LumenCodeTokenizer {
-  getKind: (
-    value: string,
-    source: string,
-    start: number
-  ) => LumenCodeTokenKind | undefined
+  getKind: (value: string, source: string, start: number) => LumenCodeTokenKind | undefined
   pattern: RegExp
 }
 
-const bashLikeLanguages = new Set([
-  'bash',
-  'console',
-  'shell',
-  'sh',
-  'terminal',
-  'zsh'
-])
+const bashLikeLanguages = new Set(['bash', 'console', 'shell', 'sh', 'terminal', 'zsh'])
 
 const jsonLikeLanguages = new Set(['json', 'json5', 'jsonc'])
 
-const javascriptLikeLanguages = new Set([
-  'js',
-  'jsx',
-  'javascript',
-  'mjs',
-  'ts',
-  'tsx',
-  'typescript'
-])
+const javascriptLikeLanguages = new Set(['js', 'jsx', 'javascript', 'mjs', 'ts', 'tsx', 'typescript'])
 
 const luaLikeLanguages = new Set(['lua'])
 const markdownLikeLanguages = new Set(['md', 'markdown', 'mdx'])
 
-const markupLikeLanguages = new Set([
-  'astro',
-  'html',
-  'markup',
-  'svg',
-  'vue',
-  'xml'
-])
+const markupLikeLanguages = new Set(['astro', 'html', 'markup', 'svg', 'vue', 'xml'])
 
 const sqlLikeLanguages = new Set(['sql'])
 const yamlLikeLanguages = new Set(['yaml', 'yml'])
@@ -195,51 +168,62 @@ const sqlKeywords = new Set([
   'where'
 ])
 
-const yamlKeywords = new Set([
-  'false',
-  'no',
-  'null',
-  'off',
-  'on',
-  'true',
-  'yes'
-])
+const yamlKeywords = new Set(['false', 'no', 'null', 'off', 'on', 'true', 'yes'])
 
-const bashTokenPattern = new RegExp([
-  String.raw`#[^\n]*|"|'[^']*'|\$\{?[A-Za-z_][\w]*\}?|`,
-  String.raw`--?[A-Za-z][\w-]*|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[|&;<>()[\]{}=]+`
-].join(''), 'g')
+const bashTokenPattern = new RegExp(
+  [
+    String.raw`#[^\n]*|"|'[^']*'|\$\{?[A-Za-z_][\w]*\}?|`,
+    // A flag starts a shell word: `lumen-astro` or `@scope/pkg-name` must not split into a `-astro` flag.
+    String.raw`(?<![\w./@:+-])--?[A-Za-z][\w-]*|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[|&;<>()[\]{}=]+`
+  ].join(''),
+  'g'
+)
 
-const javascriptTokenPattern = new RegExp([
-  String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/|"|'|` + '`|',
-  String.raw`\b\d[\d._]*\b|\b[A-Za-z_$][\w$]*\b|[=+\-*%<>!?:.,;()[\]{}|&/]+`
-].join(''), 'g')
+const javascriptTokenPattern = new RegExp(
+  [
+    String.raw`\/\/[^\n]*|\/\*|"|'|`,
+    '`|',
+    String.raw`\b\d[\d._]*\b|\b[A-Za-z_$][\w$]*\b|[=+\-*%<>!?:.,;()[\]{}|&/]+`
+  ].join(''),
+  'g'
+)
 
-const jsonTokenPattern = new RegExp([
-  String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/|"|`,
-  String.raw`\b(?:false|null|true)\b|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|[{},:]|\[|\]`
-].join(''), 'gi')
+const jsonTokenPattern = new RegExp(
+  [
+    String.raw`\/\/[^\n]*|\/\*|"|`,
+    String.raw`\b(?:false|null|true)\b|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|[{},:]|\[|\]`
+  ].join(''),
+  'gi'
+)
 
-const luaTokenPattern = new RegExp([
-  String.raw`--\[\[[\s\S]*?\]\]|--[^\n]*|"|'|`,
-  String.raw`\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>~#.,:;()[\]{}]+`
-].join(''), 'g')
+const luaTokenPattern = new RegExp(
+  [String.raw`--\[\[|--[^\n]*|"|'|`, String.raw`\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>~#.,:;()[\]{}]+`].join(
+    ''
+  ),
+  'g'
+)
 
-const markupTokenPattern = new RegExp([
-  String.raw`<!--|---|<\/?|\/?>|"|'|`,
-  String.raw`\b[A-Za-z_][\w:.-]*\b|[{}=]`
-].join(''), 'g')
+const markupTokenPattern = new RegExp(
+  [String.raw`<!--|---|<\/?|\/?>|"|'|`, String.raw`\b[A-Za-z_][\w:.-]*\b|[{}=]`].join(''),
+  'g'
+)
 
-const sqlTokenPattern = new RegExp([
-  String.raw`--[^\n]*|\/\*[\s\S]*?\*\/|"|'(?:''|[^'])*'|`,
-  String.raw`\b[A-Za-z_][\w$]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>!.,;()[\]]+`
-].join(''), 'g')
+const sqlTokenPattern = new RegExp(
+  [
+    String.raw`--[^\n]*|\/\*|"|'(?:''|[^'])*'|`,
+    String.raw`\b[A-Za-z_][\w$]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>!.,;()[\]]+`
+  ].join(''),
+  'g'
+)
 
-const yamlTokenPattern = new RegExp([
-  String.raw`#[^\n]*|"|'(?:''|[^'])*'|\b[A-Za-z_][\w.-]*|`,
-  String.raw`\b(?:false|no|null|off|on|true|yes)\b|\b\d+(?:\.\d+)?\b|`,
-  '[{},:&*!?|>@`~-]+|\\[|\\]'
-].join(''), 'gi')
+const yamlTokenPattern = new RegExp(
+  [
+    String.raw`#[^\n]*|"|'(?:''|[^'])*'|\b[A-Za-z_][\w.-]*|`,
+    String.raw`\b(?:false|no|null|off|on|true|yes)\b|\b\d+(?:\.\d+)?\b|`,
+    '[{},:&*!?|>@`~-]+|\\[|\\]'
+  ].join(''),
+  'gi'
+)
 
 const leadingWhitespacePattern = /^[\t ]*/
 const normalizeLanguage = (language = '') => language.trim().toLowerCase()
@@ -280,9 +264,7 @@ export const normalizeLumenCode = (code: string) => {
   return lines.map(line => line.slice(trimBy)).join('\n')
 }
 
-const getJavascriptTokenKind = (
-  value: string
-): LumenCodeTokenKind | undefined => {
+const getJavascriptTokenKind = (value: string): LumenCodeTokenKind | undefined => {
   if (startsWithCommentPattern.exec(value)) return 'comment'
 
   if (startsWithStringPattern.exec(value)) return 'string'
@@ -326,34 +308,16 @@ interface MarkdownMatch {
 }
 
 const unicodeWhitespaceCodes = new Set([
-  0x00A0,
-  0x1680,
-  0x2000,
-  0x2001,
-  0x2002,
-  0x2003,
-  0x2004,
-  0x2005,
-  0x2006,
-  0x2007,
-  0x2008,
-  0x2009,
-  0x200A,
-  0x2028,
-  0x2029,
-  0x202F,
-  0x205F,
-  0x3000,
-  0xFEFF
+  0x00a0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200a, 0x2028,
+  0x2029, 0x202f, 0x205f, 0x3000, 0xfeff
 ])
 
-const isLineTerminator = (code: number): boolean => (
-  code === 10 || code === 13 || code === 0x2028 || code === 0x2029
-)
+const isLineTerminator = (code: number): boolean => code === 10 || code === 13 || code === 0x2028 || code === 0x2029
 
-const isCodeWhitespace = (code: number): boolean => (
+const isCodeWhitespace = (code: number): boolean =>
   code === 32 || (code >= 9 && code <= 13) || unicodeWhitespaceCodes.has(code)
-)
+
+const isHorizontalWhitespace = (code: number): boolean => isCodeWhitespace(code) && !isLineTerminator(code)
 
 const isFollowedByColon = (source: string, start: number): boolean => {
   let index = start
@@ -365,10 +329,7 @@ const isFollowedByColon = (source: string, start: number): boolean => {
   return source.charCodeAt(index) === 58
 }
 
-const createMonotonicFinder = (
-  source: string,
-  needle: string
-): MonotonicFinder => {
+const createMonotonicFinder = (source: string, needle: string): MonotonicFinder => {
   let cachedIndex = -1
 
   return (minIndex: number): number => {
@@ -416,11 +377,7 @@ const createBackslashQuoteMatcher = (source: string) => {
   }
 }
 
-const getJsonTokenKind = (
-  value: string,
-  source: string,
-  start: number
-): LumenCodeTokenKind | undefined => {
+const getJsonTokenKind = (value: string, source: string, start: number): LumenCodeTokenKind | undefined => {
   if (startsWithCommentPattern.exec(value)) return 'comment'
 
   if (value.startsWith('"')) {
@@ -448,10 +405,7 @@ const getLuaTokenKind = (value: string): LumenCodeTokenKind | undefined => {
   return 'symbol'
 }
 
-const matchMarkdownHeading = (
-  source: string,
-  index: number
-): MarkdownMatch | undefined => {
+const matchMarkdownHeading = (source: string, index: number): MarkdownMatch | undefined => {
   if (source.charCodeAt(index) !== 35) return undefined
 
   let end = index + 1
@@ -467,13 +421,10 @@ const matchMarkdownHeading = (
   return { end, kind: 'keyword' }
 }
 
-const matchMarkdownBlockquote = (
-  source: string,
-  index: number
-): MarkdownMatch | undefined => {
+const matchMarkdownBlockquote = (source: string, index: number): MarkdownMatch | undefined => {
   if (source.charCodeAt(index) !== 62) return undefined
 
-  const end = isCodeWhitespace(source.charCodeAt(index + 1)) ? index + 2 : index + 1
+  const end = isHorizontalWhitespace(source.charCodeAt(index + 1)) ? index + 2 : index + 1
 
   return { end, kind: 'symbol' }
 }
@@ -495,17 +446,14 @@ const readDigitsEnd = (source: string, start: number): number => {
 const readWhitespaceEnd = (source: string, start: number): number => {
   let cursor = start
 
-  while (cursor < source.length && isCodeWhitespace(source.charCodeAt(cursor))) {
+  while (cursor < source.length && isHorizontalWhitespace(source.charCodeAt(cursor))) {
     cursor += 1
   }
 
   return cursor
 }
 
-const readMarkdownListMarkerEnd = (
-  source: string,
-  markerStart: number
-): number => {
+const readMarkdownListMarkerEnd = (source: string, markerStart: number): number => {
   const code = source.charCodeAt(markerStart)
 
   if (code === 45 || code === 43 || code === 42) return markerStart + 1
@@ -588,10 +536,7 @@ const matchMarkdownComment = (
   return closeComment === -1 ? undefined : { end: closeComment + 3, kind: 'comment' }
 }
 
-const matchMarkdownEmphasis = (
-  source: string,
-  index: number
-): MarkdownMatch | undefined => {
+const matchMarkdownEmphasis = (source: string, index: number): MarkdownMatch | undefined => {
   const code = source.charCodeAt(index)
 
   if (code !== 42 && code !== 95) return undefined
@@ -617,9 +562,7 @@ const matchMarkdownLink = (
 
   const closeParen = findCloseParen(closeBracket + 2)
 
-  return closeParen > closeBracket + 2 ?
-    { end: closeParen + 1, kind: 'accent' } :
-    undefined
+  return closeParen > closeBracket + 2 ? { end: closeParen + 1, kind: 'accent' } : undefined
 }
 
 const tokenizeMarkdownSource = (
@@ -664,11 +607,7 @@ const tokenizeMarkdownSource = (
   push(source.slice(offset), offset)
 }
 
-const hasNonSlashNonWhitespace = (
-  source: string,
-  start: number,
-  end: number
-): boolean => {
+const hasNonSlashNonWhitespace = (source: string, start: number, end: number): boolean => {
   for (let index = start; index < end; index += 1) {
     const code = source.charCodeAt(index)
 
@@ -678,9 +617,7 @@ const hasNonSlashNonWhitespace = (
   return false
 }
 
-const getStaticMarkupTokenKind = (
-  value: string
-): LumenCodeTokenKind | undefined => {
+const getStaticMarkupTokenKind = (value: string): LumenCodeTokenKind | undefined => {
   if (value.startsWith('<!--') || value === '---') return 'comment'
 
   if (startsWithStringPattern.exec(value)) return 'string'
@@ -690,13 +627,9 @@ const getStaticMarkupTokenKind = (
   return undefined
 }
 
-const isOpeningMarkupTagSymbol = (value: string): boolean => (
-  value === '<' || value === '</'
-)
+const isOpeningMarkupTagSymbol = (value: string): boolean => value === '<' || value === '</'
 
-const isClosingMarkupTagSymbol = (value: string): boolean => (
-  value === '>' || value === '/>'
-)
+const isClosingMarkupTagSymbol = (value: string): boolean => value === '>' || value === '/>'
 
 const createMarkupTokenClassifier = (source: string) => {
   let inTag = false
@@ -757,7 +690,7 @@ const resolveMarkupTokenValue = (
     return closeComment === -1 ? undefined : source.slice(index, closeComment + 3)
   }
 
-  if (rawValue === '"' || rawValue === '\'') {
+  if (rawValue === '"' || rawValue === "'") {
     return matchBackslashQuote(index, rawValue.charCodeAt(0))
   }
 
@@ -778,9 +711,7 @@ const tokenizeMarkupSource = (
   while (match !== null) {
     const index = match.index
 
-    const value = resolveMarkupTokenValue(
-      match[0], index, source, findCommentEnd, matchBackslashQuote
-    )
+    const value = resolveMarkupTokenValue(match[0], index, source, findCommentEnd, matchBackslashQuote)
 
     if (value === undefined) {
       match = pattern.exec(source)
@@ -816,11 +747,7 @@ const getSqlTokenKind = (value: string): LumenCodeTokenKind | undefined => {
   return 'symbol'
 }
 
-const getYamlTokenKind = (
-  value: string,
-  source: string,
-  start: number
-): LumenCodeTokenKind | undefined => {
+const getYamlTokenKind = (value: string, source: string, start: number): LumenCodeTokenKind | undefined => {
   if (value.startsWith('#')) return 'comment'
 
   if (startsWithStringPattern.exec(value)) return 'string'
@@ -836,9 +763,7 @@ const getYamlTokenKind = (
   return 'symbol'
 }
 
-const getLumenCodeTokenizer = (
-  language: string
-): LumenCodeTokenizer | undefined => {
+const getLumenCodeTokenizer = (language: string): LumenCodeTokenizer | undefined => {
   if (javascriptLikeLanguages.has(language)) {
     return { getKind: getJavascriptTokenKind, pattern: javascriptTokenPattern }
   }
@@ -866,13 +791,42 @@ const getLumenCodeTokenizer = (
   return undefined
 }
 
+const resolveLuaBlockComment = (
+  source: string,
+  index: number,
+  findLuaCommentEnd: MonotonicFinder,
+  findNewline: MonotonicFinder
+): string => {
+  const close = findLuaCommentEnd(index + 4)
+
+  if (close !== -1) return source.slice(index, close + 2)
+
+  const nl = findNewline(index + 4)
+
+  return source.slice(index, nl === -1 ? source.length : nl)
+}
+
 const resolveTokenizerMatch = (
   rawValue: string,
   index: number,
+  source: string,
   language: string,
+  findBlockCommentEnd: MonotonicFinder,
+  findLuaCommentEnd: MonotonicFinder,
+  findNewline: MonotonicFinder,
   matchBackslashQuote: (index: number, quoteCode: number) => string | undefined
 ): string | undefined => {
-  if (rawValue === '"' || rawValue === '\'') {
+  if (rawValue === '/*') {
+    const close = findBlockCommentEnd(index + 2)
+
+    return close === -1 ? undefined : source.slice(index, close + 2)
+  }
+
+  if (rawValue === '--[[' && luaLikeLanguages.has(language)) {
+    return resolveLuaBlockComment(source, index, findLuaCommentEnd, findNewline)
+  }
+
+  if (rawValue === '"' || rawValue === "'") {
     return matchBackslashQuote(index, rawValue.charCodeAt(0))
   }
 
@@ -883,10 +837,7 @@ const resolveTokenizerMatch = (
   return rawValue
 }
 
-export const tokenizeLumenCode = (
-  code: string,
-  language = ''
-): LumenCodeToken[] => {
+export const tokenizeLumenCode = (code: string, language = ''): LumenCodeToken[] => {
   const source = normalizeLumenCode(code)
   const tokens: LumenCodeToken[] = []
   const normalizedLanguage = normalizeLanguage(language)
@@ -912,6 +863,9 @@ export const tokenizeLumenCode = (
 
   if (!tokenizer) return source ? [{ start: 0, value: source }] : []
 
+  const findBlockCommentEnd = createMonotonicFinder(source, '*/')
+  const findLuaCommentEnd = createMonotonicFinder(source, ']]')
+  const findNewline = createMonotonicFinder(source, '\n')
   const matchBackslashQuote = createBackslashQuoteMatcher(source)
   const pattern = new RegExp(tokenizer.pattern.source, tokenizer.pattern.flags)
   let match = pattern.exec(source)
@@ -920,7 +874,14 @@ export const tokenizeLumenCode = (
     const index = match.index
 
     const value = resolveTokenizerMatch(
-      match[0], index, normalizedLanguage, matchBackslashQuote
+      match[0],
+      index,
+      source,
+      normalizedLanguage,
+      findBlockCommentEnd,
+      findLuaCommentEnd,
+      findNewline,
+      matchBackslashQuote
     )
 
     if (value === undefined) {
@@ -945,10 +906,8 @@ export const tokenizeLumenCode = (
   return tokens
 }
 
-const escapeLumenCodeHtml = (value: string) => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
+const escapeLumenCodeHtml = (value: string) =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 const renderLumenCodeTokenHtml = (token: LumenCodeToken) => {
   const value = escapeLumenCodeHtml(token.value)
@@ -958,4 +917,5 @@ const renderLumenCodeTokenHtml = (token: LumenCodeToken) => {
   return `<span class="${lumenCodeTokenClassNames[token.kind]}">${value}</span>`
 }
 
-export const renderLumenCodeHtml = (code: string, language = '') => tokenizeLumenCode(code, language).map(renderLumenCodeTokenHtml).join('')
+export const renderLumenCodeHtml = (code: string, language = '') =>
+  tokenizeLumenCode(code, language).map(renderLumenCodeTokenHtml).join('')

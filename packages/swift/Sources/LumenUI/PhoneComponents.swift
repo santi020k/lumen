@@ -486,6 +486,7 @@ public struct LumenPhoneInput: View {
             }
             .sheet(isPresented: pickerPresentation) {
                 countryPicker
+                    .lumenOutsideToolbar()
             }
     }
 
@@ -520,9 +521,7 @@ public struct LumenPhoneInput: View {
                 LumenCountryFlag(regionCode: displayValue.country.regionCode, decorative: true)
                 Text(displayValue.country.callingCode)
                     .fixedSize()
-                LumenIcon(name: .chevronDown)
-                    .frame(width: 12, height: 12)
-                    .accessibilityHidden(true)
+                LumenGlyph(.chevronDown, size: 12, color: theme.colors.inkMuted)
             }
             .foregroundStyle(theme.colors.ink)
             .frame(minHeight: 44)
@@ -661,8 +660,8 @@ public struct LumenPhoneInput: View {
                                 .foregroundStyle(theme.colors.ink)
                             Spacer()
                             if country.regionCode == displayValue.country.regionCode {
-                                LumenIcon(name: .check)
-                                    .accessibilityHidden(true)
+                                LumenGlyph(.check, size: LumenOptionListMetrics.checkSize, relativeTo: .callout,
+                                           color: theme.colors.brand)
                             }
                         }
                         .contentShape(Rectangle())

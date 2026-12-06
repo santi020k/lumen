@@ -21,7 +21,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val AlarmClockOff: LumenIconName get() = LumenIconName("alarm-clock-off")
         val AlarmClockPlus: LumenIconName get() = LumenIconName("alarm-clock-plus")
         val AlarmSmoke: LumenIconName get() = LumenIconName("alarm-smoke")
-        val Album: LumenIconName get() = LumenIconName("album")
         val AlignCenterHorizontal: LumenIconName get() = LumenIconName("align-center-horizontal")
         val AlignCenterVertical: LumenIconName get() = LumenIconName("align-center-vertical")
         val AlignEndHorizontal: LumenIconName get() = LumenIconName("align-end-horizontal")
@@ -55,11 +54,14 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Aperture: LumenIconName get() = LumenIconName("aperture")
         val AppWindow: LumenIconName get() = LumenIconName("app-window")
         val AppWindowMac: LumenIconName get() = LumenIconName("app-window-mac")
+        val AppWindowMacMinus: LumenIconName get() = LumenIconName("app-window-mac-minus")
+        val AppWindowMacPlus: LumenIconName get() = LumenIconName("app-window-mac-plus")
+        val AppWindowMinus: LumenIconName get() = LumenIconName("app-window-minus")
+        val AppWindowPlus: LumenIconName get() = LumenIconName("app-window-plus")
         val Apple: LumenIconName get() = LumenIconName("apple")
         val Archive: LumenIconName get() = LumenIconName("archive")
         val ArchiveArrowDown: LumenIconName get() = LumenIconName("archive-arrow-down")
         val ArchiveArrowUp: LumenIconName get() = LumenIconName("archive-arrow-up")
-        val ArchiveRestore: LumenIconName get() = LumenIconName("archive-restore")
         val ArchiveX: LumenIconName get() = LumenIconName("archive-x")
         val Armchair: LumenIconName get() = LumenIconName("armchair")
         val ArmenianDram: LumenIconName get() = LumenIconName("armenian-dram")
@@ -105,8 +107,17 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ArrowUpToLine: LumenIconName get() = LumenIconName("arrow-up-to-line")
         val ArrowUpWideNarrow: LumenIconName get() = LumenIconName("arrow-up-wide-narrow")
         val ArrowUpZA: LumenIconName get() = LumenIconName("arrow-up-z-a")
+        val ArrowsFromAxisDashedHorizontal: LumenIconName get() = LumenIconName("arrows-from-axis-dashed-horizontal")
+        val ArrowsFromAxisDashedVertical: LumenIconName get() = LumenIconName("arrows-from-axis-dashed-vertical")
+        val ArrowsFromAxisHorizontal: LumenIconName get() = LumenIconName("arrows-from-axis-horizontal")
+        val ArrowsFromAxisVertical: LumenIconName get() = LumenIconName("arrows-from-axis-vertical")
+        val ArrowsToAxisDashedHorizontal: LumenIconName get() = LumenIconName("arrows-to-axis-dashed-horizontal")
+        val ArrowsToAxisDashedVertical: LumenIconName get() = LumenIconName("arrows-to-axis-dashed-vertical")
+        val ArrowsToAxisHorizontal: LumenIconName get() = LumenIconName("arrows-to-axis-horizontal")
+        val ArrowsToAxisVertical: LumenIconName get() = LumenIconName("arrows-to-axis-vertical")
         val ArrowsUpFromLine: LumenIconName get() = LumenIconName("arrows-up-from-line")
         val Asterisk: LumenIconName get() = LumenIconName("asterisk")
+        val Asterism: LumenIconName get() = LumenIconName("asterism")
         val Astroid: LumenIconName get() = LumenIconName("astroid")
         val AtSign: LumenIconName get() = LumenIconName("at-sign")
         val Atom: LumenIconName get() = LumenIconName("atom")
@@ -123,7 +134,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Backpack: LumenIconName get() = LumenIconName("backpack")
         val Bacon: LumenIconName get() = LumenIconName("bacon")
         val Badge: LumenIconName get() = LumenIconName("badge")
-        val BadgeAlert: LumenIconName get() = LumenIconName("badge-alert")
         val BadgeCent: LumenIconName get() = LumenIconName("badge-cent")
         val BadgeCheck: LumenIconName get() = LumenIconName("badge-check")
         val BadgeDollarSign: LumenIconName get() = LumenIconName("badge-dollar-sign")
@@ -142,6 +152,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BadgeTurkishLira: LumenIconName get() = LumenIconName("badge-turkish-lira")
         val BadgeX: LumenIconName get() = LumenIconName("badge-x")
         val BaggageClaim: LumenIconName get() = LumenIconName("baggage-claim")
+        val Balcony: LumenIconName get() = LumenIconName("balcony")
         val BallWave: LumenIconName get() = LumenIconName("ball-wave")
         val Balloon: LumenIconName get() = LumenIconName("balloon")
         val Ban: LumenIconName get() = LumenIconName("ban")
@@ -155,7 +166,9 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BanknoteX: LumenIconName get() = LumenIconName("banknote-x")
         val Barcode: LumenIconName get() = LumenIconName("barcode")
         val Barrel: LumenIconName get() = LumenIconName("barrel")
+        val Baseball: LumenIconName get() = LumenIconName("baseball")
         val Baseline: LumenIconName get() = LumenIconName("baseline")
+        val Basketball: LumenIconName get() = LumenIconName("basketball")
         val Bath: LumenIconName get() = LumenIconName("bath")
         val Battery: LumenIconName get() = LumenIconName("battery")
         val BatteryCharging: LumenIconName get() = LumenIconName("battery-charging")
@@ -164,7 +177,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BatteryLow: LumenIconName get() = LumenIconName("battery-low")
         val BatteryMedium: LumenIconName get() = LumenIconName("battery-medium")
         val BatteryPlus: LumenIconName get() = LumenIconName("battery-plus")
-        val BatteryWarning: LumenIconName get() = LumenIconName("battery-warning")
+        val BeachBall: LumenIconName get() = LumenIconName("beach-ball")
         val Beaker: LumenIconName get() = LumenIconName("beaker")
         val Bean: LumenIconName get() = LumenIconName("bean")
         val BeanOff: LumenIconName get() = LumenIconName("bean-off")
@@ -204,14 +217,12 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BluetoothConnected: LumenIconName get() = LumenIconName("bluetooth-connected")
         val BluetoothOff: LumenIconName get() = LumenIconName("bluetooth-off")
         val BluetoothSearching: LumenIconName get() = LumenIconName("bluetooth-searching")
-        val Bold: LumenIconName get() = LumenIconName("bold")
         val Bolt: LumenIconName get() = LumenIconName("bolt")
         val Bomb: LumenIconName get() = LumenIconName("bomb")
         val Bone: LumenIconName get() = LumenIconName("bone")
         val BoneFracture: LumenIconName get() = LumenIconName("bone-fracture")
         val Book: LumenIconName get() = LumenIconName("book")
         val BookA: LumenIconName get() = LumenIconName("book-a")
-        val BookAlert: LumenIconName get() = LumenIconName("book-alert")
         val BookAudio: LumenIconName get() = LumenIconName("book-audio")
         val BookBookmark: LumenIconName get() = LumenIconName("book-bookmark")
         val BookCheck: LumenIconName get() = LumenIconName("book-check")
@@ -224,7 +235,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BookImage: LumenIconName get() = LumenIconName("book-image")
         val BookKey: LumenIconName get() = LumenIconName("book-key")
         val BookLock: LumenIconName get() = LumenIconName("book-lock")
-        val BookMarked: LumenIconName get() = LumenIconName("book-marked")
         val BookMinus: LumenIconName get() = LumenIconName("book-minus")
         val BookOpen: LumenIconName get() = LumenIconName("book-open")
         val BookOpenCheck: LumenIconName get() = LumenIconName("book-open-check")
@@ -245,14 +255,23 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BookmarkX: LumenIconName get() = LumenIconName("bookmark-x")
         val BoomBox: LumenIconName get() = LumenIconName("boom-box")
         val Bot: LumenIconName get() = LumenIconName("bot")
+        val BotCheck: LumenIconName get() = LumenIconName("bot-check")
         val BotMessageSquare: LumenIconName get() = LumenIconName("bot-message-square")
+        val BotMinus: LumenIconName get() = LumenIconName("bot-minus")
         val BotOff: LumenIconName get() = LumenIconName("bot-off")
+        val BotPlus: LumenIconName get() = LumenIconName("bot-plus")
+        val BotX: LumenIconName get() = LumenIconName("bot-x")
         val BottleWine: LumenIconName get() = LumenIconName("bottle-wine")
         val BowArrow: LumenIconName get() = LumenIconName("bow-arrow")
+        val BowlChopsticks: LumenIconName get() = LumenIconName("bowl-chopsticks")
+        val Bowling: LumenIconName get() = LumenIconName("bowling")
         val Box: LumenIconName get() = LumenIconName("box")
+        val BoxDashed: LumenIconName get() = LumenIconName("box-dashed")
         val Boxes: LumenIconName get() = LumenIconName("boxes")
         val BoxesLinked: LumenIconName get() = LumenIconName("boxes-linked")
+        val BoxingGlove: LumenIconName get() = LumenIconName("boxing-glove")
         val Braces: LumenIconName get() = LumenIconName("braces")
+        val BracesSigma: LumenIconName get() = LumenIconName("braces-sigma")
         val Brackets: LumenIconName get() = LumenIconName("brackets")
         val Brain: LumenIconName get() = LumenIconName("brain")
         val BrainCircuit: LumenIconName get() = LumenIconName("brain-circuit")
@@ -811,7 +830,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BrandWpexplorer: LumenIconName get() = LumenIconName("brand:wpexplorer")
         val BrandWpforms: LumenIconName get() = LumenIconName("brand:wpforms")
         val BrandWpressr: LumenIconName get() = LumenIconName("brand:wpressr")
-        val BrandX: LumenIconName get() = LumenIconName("brand:x")
         val BrandXTwitter: LumenIconName get() = LumenIconName("brand:x-twitter")
         val BrandXbox: LumenIconName get() = LumenIconName("brand:xbox")
         val BrandXing: LumenIconName get() = LumenIconName("brand:xing")
@@ -851,7 +869,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val BugOff: LumenIconName get() = LumenIconName("bug-off")
         val BugPlay: LumenIconName get() = LumenIconName("bug-play")
         val Building: LumenIconName get() = LumenIconName("building")
-        val Building2: LumenIconName get() = LumenIconName("building-2")
         val BuildingComplex: LumenIconName get() = LumenIconName("building-complex")
         val BuildingComplexPlus: LumenIconName get() = LumenIconName("building-complex-plus")
         val Bus: LumenIconName get() = LumenIconName("bus")
@@ -896,6 +913,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val CandyOff: LumenIconName get() = LumenIconName("candy-off")
         val Cannabis: LumenIconName get() = LumenIconName("cannabis")
         val CannabisOff: LumenIconName get() = LumenIconName("cannabis-off")
+        val Cap: LumenIconName get() = LumenIconName("cap")
         val Captions: LumenIconName get() = LumenIconName("captions")
         val CaptionsOff: LumenIconName get() = LumenIconName("captions-off")
         val Car: LumenIconName get() = LumenIconName("car")
@@ -904,6 +922,14 @@ value class LumenIconName private constructor(val rawValue: String) {
         val CarTaxiFront: LumenIconName get() = LumenIconName("car-taxi-front")
         val Caravan: LumenIconName get() = LumenIconName("caravan")
         val CardSim: LumenIconName get() = LumenIconName("card-sim")
+        val CaretsFromAxisDashedHorizontal: LumenIconName get() = LumenIconName("carets-from-axis-dashed-horizontal")
+        val CaretsFromAxisDashedVertical: LumenIconName get() = LumenIconName("carets-from-axis-dashed-vertical")
+        val CaretsFromAxisHorizontal: LumenIconName get() = LumenIconName("carets-from-axis-horizontal")
+        val CaretsFromAxisVertical: LumenIconName get() = LumenIconName("carets-from-axis-vertical")
+        val CaretsToAxisDashedHorizontal: LumenIconName get() = LumenIconName("carets-to-axis-dashed-horizontal")
+        val CaretsToAxisDashedVertical: LumenIconName get() = LumenIconName("carets-to-axis-dashed-vertical")
+        val CaretsToAxisHorizontal: LumenIconName get() = LumenIconName("carets-to-axis-horizontal")
+        val CaretsToAxisVertical: LumenIconName get() = LumenIconName("carets-to-axis-vertical")
         val Carrot: LumenIconName get() = LumenIconName("carrot")
         val Carton: LumenIconName get() = LumenIconName("carton")
         val CartonOff: LumenIconName get() = LumenIconName("carton-off")
@@ -946,6 +972,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Check: LumenIconName get() = LumenIconName("check")
         val CheckCheck: LumenIconName get() = LumenIconName("check-check")
         val CheckLine: LumenIconName get() = LumenIconName("check-line")
+        val Cheese: LumenIconName get() = LumenIconName("cheese")
         val ChefHat: LumenIconName get() = LumenIconName("chef-hat")
         val Cherry: LumenIconName get() = LumenIconName("cherry")
         val ChessBishop: LumenIconName get() = LumenIconName("chess-bishop")
@@ -962,26 +989,38 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ChevronUp: LumenIconName get() = LumenIconName("chevron-up")
         val ChevronsDown: LumenIconName get() = LumenIconName("chevrons-down")
         val ChevronsDownUp: LumenIconName get() = LumenIconName("chevrons-down-up")
+        val ChevronsDownUpOffset: LumenIconName get() = LumenIconName("chevrons-down-up-offset")
+        val ChevronsFromAxisDashedHorizontal: LumenIconName get() = LumenIconName("chevrons-from-axis-dashed-horizontal")
+        val ChevronsFromAxisDashedVertical: LumenIconName get() = LumenIconName("chevrons-from-axis-dashed-vertical")
+        val ChevronsFromAxisHorizontal: LumenIconName get() = LumenIconName("chevrons-from-axis-horizontal")
+        val ChevronsFromAxisVertical: LumenIconName get() = LumenIconName("chevrons-from-axis-vertical")
         val ChevronsLeft: LumenIconName get() = LumenIconName("chevrons-left")
         val ChevronsLeftRight: LumenIconName get() = LumenIconName("chevrons-left-right")
         val ChevronsLeftRightEllipsis: LumenIconName get() = LumenIconName("chevrons-left-right-ellipsis")
         val ChevronsRight: LumenIconName get() = LumenIconName("chevrons-right")
         val ChevronsRightLeft: LumenIconName get() = LumenIconName("chevrons-right-left")
+        val ChevronsRightLeftOffset: LumenIconName get() = LumenIconName("chevrons-right-left-offset")
+        val ChevronsToAxisDashedHorizontal: LumenIconName get() = LumenIconName("chevrons-to-axis-dashed-horizontal")
+        val ChevronsToAxisDashedVertical: LumenIconName get() = LumenIconName("chevrons-to-axis-dashed-vertical")
+        val ChevronsToAxisHorizontal: LumenIconName get() = LumenIconName("chevrons-to-axis-horizontal")
+        val ChevronsToAxisVertical: LumenIconName get() = LumenIconName("chevrons-to-axis-vertical")
         val ChevronsUp: LumenIconName get() = LumenIconName("chevrons-up")
         val ChevronsUpDown: LumenIconName get() = LumenIconName("chevrons-up-down")
+        val ChocolateBar: LumenIconName get() = LumenIconName("chocolate-bar")
         val Church: LumenIconName get() = LumenIconName("church")
         val Cigarette: LumenIconName get() = LumenIconName("cigarette")
         val CigaretteOff: LumenIconName get() = LumenIconName("cigarette-off")
+        val Cinema: LumenIconName get() = LumenIconName("cinema")
         val Circle: LumenIconName get() = LumenIconName("circle")
-        val CircleAlert: LumenIconName get() = LumenIconName("circle-alert")
         val CircleArrowDown: LumenIconName get() = LumenIconName("circle-arrow-down")
+        val CircleArrowDownLeftExit: LumenIconName get() = LumenIconName("circle-arrow-down-left-exit")
+        val CircleArrowDownRightExit: LumenIconName get() = LumenIconName("circle-arrow-down-right-exit")
         val CircleArrowLeft: LumenIconName get() = LumenIconName("circle-arrow-left")
-        val CircleArrowOutDownLeft: LumenIconName get() = LumenIconName("circle-arrow-out-down-left")
-        val CircleArrowOutDownRight: LumenIconName get() = LumenIconName("circle-arrow-out-down-right")
-        val CircleArrowOutUpLeft: LumenIconName get() = LumenIconName("circle-arrow-out-up-left")
-        val CircleArrowOutUpRight: LumenIconName get() = LumenIconName("circle-arrow-out-up-right")
         val CircleArrowRight: LumenIconName get() = LumenIconName("circle-arrow-right")
         val CircleArrowUp: LumenIconName get() = LumenIconName("circle-arrow-up")
+        val CircleArrowUpLeftExit: LumenIconName get() = LumenIconName("circle-arrow-up-left-exit")
+        val CircleArrowUpRightExit: LumenIconName get() = LumenIconName("circle-arrow-up-right-exit")
+        val CircleBounce: LumenIconName get() = LumenIconName("circle-bounce")
         val CircleCheck: LumenIconName get() = LumenIconName("circle-check")
         val CircleCheckBig: LumenIconName get() = LumenIconName("circle-check-big")
         val CircleChevronDown: LumenIconName get() = LumenIconName("circle-chevron-down")
@@ -1036,10 +1075,9 @@ value class LumenIconName private constructor(val rawValue: String) {
         val CircleLetterZ: LumenIconName get() = LumenIconName("circle-letter-z")
         val CircleMinus: LumenIconName get() = LumenIconName("circle-minus")
         val CircleOff: LumenIconName get() = LumenIconName("circle-off")
-        val CircleParking: LumenIconName get() = LumenIconName("circle-parking")
-        val CircleParkingOff: LumenIconName get() = LumenIconName("circle-parking-off")
         val CirclePause: LumenIconName get() = LumenIconName("circle-pause")
         val CirclePercent: LumenIconName get() = LumenIconName("circle-percent")
+        val CirclePersonArmsSpread: LumenIconName get() = LumenIconName("circle-person-arms-spread")
         val CirclePile: LumenIconName get() = LumenIconName("circle-pile")
         val CirclePlay: LumenIconName get() = LumenIconName("circle-play")
         val CirclePlus: LumenIconName get() = LumenIconName("circle-plus")
@@ -1049,6 +1087,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val CircleSlash: LumenIconName get() = LumenIconName("circle-slash")
         val CircleSlash2: LumenIconName get() = LumenIconName("circle-slash-2")
         val CircleSmall: LumenIconName get() = LumenIconName("circle-small")
+        val CircleSpeedLines: LumenIconName get() = LumenIconName("circle-speed-lines")
         val CircleStar: LumenIconName get() = LumenIconName("circle-star")
         val CircleStop: LumenIconName get() = LumenIconName("circle-stop")
         val CircleUser: LumenIconName get() = LumenIconName("circle-user")
@@ -1085,7 +1124,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Clock7: LumenIconName get() = LumenIconName("clock-7")
         val Clock8: LumenIconName get() = LumenIconName("clock-8")
         val Clock9: LumenIconName get() = LumenIconName("clock-9")
-        val ClockAlert: LumenIconName get() = LumenIconName("clock-alert")
         val ClockArrowDown: LumenIconName get() = LumenIconName("clock-arrow-down")
         val ClockArrowLeft: LumenIconName get() = LumenIconName("clock-arrow-left")
         val ClockArrowRight: LumenIconName get() = LumenIconName("clock-arrow-right")
@@ -1096,7 +1134,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ClockPlus: LumenIconName get() = LumenIconName("clock-plus")
         val ClosedCaption: LumenIconName get() = LumenIconName("closed-caption")
         val Cloud: LumenIconName get() = LumenIconName("cloud")
-        val CloudAlert: LumenIconName get() = LumenIconName("cloud-alert")
         val CloudBackup: LumenIconName get() = LumenIconName("cloud-backup")
         val CloudCheck: LumenIconName get() = LumenIconName("cloud-check")
         val CloudCog: LumenIconName get() = LumenIconName("cloud-cog")
@@ -1125,6 +1162,8 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Cog: LumenIconName get() = LumenIconName("cog")
         val Coins: LumenIconName get() = LumenIconName("coins")
         val Columns2: LumenIconName get() = LumenIconName("columns-2")
+        val Columns2PlusLeft: LumenIconName get() = LumenIconName("columns-2-plus-left")
+        val Columns2PlusRight: LumenIconName get() = LumenIconName("columns-2-plus-right")
         val Columns3: LumenIconName get() = LumenIconName("columns-3")
         val Columns3Cog: LumenIconName get() = LumenIconName("columns-3-cog")
         val Columns4: LumenIconName get() = LumenIconName("columns-4")
@@ -1149,7 +1188,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val CopySlash: LumenIconName get() = LumenIconName("copy-slash")
         val CopyX: LumenIconName get() = LumenIconName("copy-x")
         val Copyleft: LumenIconName get() = LumenIconName("copyleft")
-        val Copyright: LumenIconName get() = LumenIconName("copyright")
         val CornerDownLeft: LumenIconName get() = LumenIconName("corner-down-left")
         val CornerDownRight: LumenIconName get() = LumenIconName("corner-down-right")
         val CornerLeftDown: LumenIconName get() = LumenIconName("corner-left-down")
@@ -1195,6 +1233,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Dessert: LumenIconName get() = LumenIconName("dessert")
         val DiagramFlowHorizontal: LumenIconName get() = LumenIconName("diagram-flow-horizontal")
         val DiagramFlowVertical: LumenIconName get() = LumenIconName("diagram-flow-vertical")
+        val DiagramSankey: LumenIconName get() = LumenIconName("diagram-sankey")
         val Diameter: LumenIconName get() = LumenIconName("diameter")
         val Diamond: LumenIconName get() = LumenIconName("diamond")
         val DiamondMinus: LumenIconName get() = LumenIconName("diamond-minus")
@@ -1217,6 +1256,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val DnaOff: LumenIconName get() = LumenIconName("dna-off")
         val Dock: LumenIconName get() = LumenIconName("dock")
         val Dog: LumenIconName get() = LumenIconName("dog")
+        val Doghouse: LumenIconName get() = LumenIconName("doghouse")
         val DollarSign: LumenIconName get() = LumenIconName("dollar-sign")
         val Dome: LumenIconName get() = LumenIconName("dome")
         val Donut: LumenIconName get() = LumenIconName("donut")
@@ -1251,6 +1291,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val EighthNote: LumenIconName get() = LumenIconName("eighth-note")
         val EighthNotes: LumenIconName get() = LumenIconName("eighth-notes")
         val Eject: LumenIconName get() = LumenIconName("eject")
+        val Elevator: LumenIconName get() = LumenIconName("elevator")
         val Ellipse: LumenIconName get() = LumenIconName("ellipse")
         val Ellipsis: LumenIconName get() = LumenIconName("ellipsis")
         val EllipsisVertical: LumenIconName get() = LumenIconName("ellipsis-vertical")
@@ -1264,6 +1305,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val EthernetPort: LumenIconName get() = LumenIconName("ethernet-port")
         val Euro: LumenIconName get() = LumenIconName("euro")
         val EvCharger: LumenIconName get() = LumenIconName("ev-charger")
+        val ExclamationMark: LumenIconName get() = LumenIconName("exclamation-mark")
         val Expand: LumenIconName get() = LumenIconName("expand")
         val ExternalLink: LumenIconName get() = LumenIconName("external-link")
         val Eye: LumenIconName get() = LumenIconName("eye")
@@ -1332,6 +1374,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val FileSymlink: LumenIconName get() = LumenIconName("file-symlink")
         val FileTerminal: LumenIconName get() = LumenIconName("file-terminal")
         val FileText: LumenIconName get() = LumenIconName("file-text")
+        val FileTextSparkles: LumenIconName get() = LumenIconName("file-text-sparkles")
         val FileType: LumenIconName get() = LumenIconName("file-type")
         val FileTypeCorner: LumenIconName get() = LumenIconName("file-type-corner")
         val FileUp: LumenIconName get() = LumenIconName("file-up")
@@ -1360,13 +1403,9 @@ value class LumenIconName private constructor(val rawValue: String) {
         val FlaskConical: LumenIconName get() = LumenIconName("flask-conical")
         val FlaskConicalOff: LumenIconName get() = LumenIconName("flask-conical-off")
         val FlaskRound: LumenIconName get() = LumenIconName("flask-round")
-        val FlipHorizontal2: LumenIconName get() = LumenIconName("flip-horizontal-2")
-        val FlipVertical2: LumenIconName get() = LumenIconName("flip-vertical-2")
         val Flower: LumenIconName get() = LumenIconName("flower")
         val Flower2: LumenIconName get() = LumenIconName("flower-2")
         val Focus: LumenIconName get() = LumenIconName("focus")
-        val FoldHorizontal: LumenIconName get() = LumenIconName("fold-horizontal")
-        val FoldVertical: LumenIconName get() = LumenIconName("fold-vertical")
         val Folder: LumenIconName get() = LumenIconName("folder")
         val FolderArchive: LumenIconName get() = LumenIconName("folder-archive")
         val FolderBookmark: LumenIconName get() = LumenIconName("folder-bookmark")
@@ -1385,11 +1424,13 @@ value class LumenIconName private constructor(val rawValue: String) {
         val FolderKey: LumenIconName get() = LumenIconName("folder-key")
         val FolderLock: LumenIconName get() = LumenIconName("folder-lock")
         val FolderMinus: LumenIconName get() = LumenIconName("folder-minus")
+        val FolderNetwork: LumenIconName get() = LumenIconName("folder-network")
         val FolderOpen: LumenIconName get() = LumenIconName("folder-open")
         val FolderOpenDot: LumenIconName get() = LumenIconName("folder-open-dot")
         val FolderOutput: LumenIconName get() = LumenIconName("folder-output")
         val FolderPen: LumenIconName get() = LumenIconName("folder-pen")
         val FolderPlus: LumenIconName get() = LumenIconName("folder-plus")
+        val FolderPlusCorner: LumenIconName get() = LumenIconName("folder-plus-corner")
         val FolderRoot: LumenIconName get() = LumenIconName("folder-root")
         val FolderSearch: LumenIconName get() = LumenIconName("folder-search")
         val FolderSearch2: LumenIconName get() = LumenIconName("folder-search-2")
@@ -1401,6 +1442,8 @@ value class LumenIconName private constructor(val rawValue: String) {
         val FolderUsers: LumenIconName get() = LumenIconName("folder-users")
         val FolderX: LumenIconName get() = LumenIconName("folder-x")
         val Folders: LumenIconName get() = LumenIconName("folders")
+        val Football: LumenIconName get() = LumenIconName("football")
+        val FootballHelmet: LumenIconName get() = LumenIconName("football-helmet")
         val Footprints: LumenIconName get() = LumenIconName("footprints")
         val Forklift: LumenIconName get() = LumenIconName("forklift")
         val Form: LumenIconName get() = LumenIconName("form")
@@ -1452,16 +1495,20 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Globe: LumenIconName get() = LumenIconName("globe")
         val GlobeBan: LumenIconName get() = LumenIconName("globe-ban")
         val GlobeCheck: LumenIconName get() = LumenIconName("globe-check")
+        val GlobeClock: LumenIconName get() = LumenIconName("globe-clock")
         val GlobeCode: LumenIconName get() = LumenIconName("globe-code")
         val GlobeLock: LumenIconName get() = LumenIconName("globe-lock")
         val GlobeOff: LumenIconName get() = LumenIconName("globe-off")
         val GlobePlus: LumenIconName get() = LumenIconName("globe-plus")
         val GlobeX: LumenIconName get() = LumenIconName("globe-x")
         val Goal: LumenIconName get() = LumenIconName("goal")
+        val GolfBall: LumenIconName get() = LumenIconName("golf-ball")
         val Gpu: LumenIconName get() = LumenIconName("gpu")
         val GraduationCap: LumenIconName get() = LumenIconName("graduation-cap")
         val Grape: LumenIconName get() = LumenIconName("grape")
         val GraphHub: LumenIconName get() = LumenIconName("graph-hub")
+        val GraphPath: LumenIconName get() = LumenIconName("graph-path")
+        val GraphRing: LumenIconName get() = LumenIconName("graph-ring")
         val GraphStar: LumenIconName get() = LumenIconName("graph-star")
         val Grid2x2: LumenIconName get() = LumenIconName("grid-2x2")
         val Grid2x2Check: LumenIconName get() = LumenIconName("grid-2x2-check")
@@ -1469,6 +1516,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Grid2x2X: LumenIconName get() = LumenIconName("grid-2x2-x")
         val Grid3x2: LumenIconName get() = LumenIconName("grid-3x2")
         val Grid3x3: LumenIconName get() = LumenIconName("grid-3x3")
+        val Grid3x3Off: LumenIconName get() = LumenIconName("grid-3x3-off")
         val Grip: LumenIconName get() = LumenIconName("grip")
         val GripHorizontal: LumenIconName get() = LumenIconName("grip-horizontal")
         val GripVertical: LumenIconName get() = LumenIconName("grip-vertical")
@@ -1488,6 +1536,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val HandHelping: LumenIconName get() = LumenIconName("hand-helping")
         val HandMetal: LumenIconName get() = LumenIconName("hand-metal")
         val HandPlatter: LumenIconName get() = LumenIconName("hand-platter")
+        val HandTruck: LumenIconName get() = LumenIconName("hand-truck")
         val Handbag: LumenIconName get() = LumenIconName("handbag")
         val HandleBottomRight: LumenIconName get() = LumenIconName("handle-bottom-right")
         val Handshake: LumenIconName get() = LumenIconName("handshake")
@@ -1500,7 +1549,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Haze: LumenIconName get() = LumenIconName("haze")
         val Hd: LumenIconName get() = LumenIconName("hd")
         val HdmiPort: LumenIconName get() = LumenIconName("hdmi-port")
-        val Heading: LumenIconName get() = LumenIconName("heading")
         val Heading1: LumenIconName get() = LumenIconName("heading-1")
         val Heading2: LumenIconName get() = LumenIconName("heading-2")
         val Heading3: LumenIconName get() = LumenIconName("heading-3")
@@ -1524,6 +1572,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Highlighter: LumenIconName get() = LumenIconName("highlighter")
         val HikingStick: LumenIconName get() = LumenIconName("hiking-stick")
         val HockeyStick: LumenIconName get() = LumenIconName("hockey-stick")
+        val Hole: LumenIconName get() = LumenIconName("hole")
         val Hop: LumenIconName get() = LumenIconName("hop")
         val HopOff: LumenIconName get() = LumenIconName("hop-off")
         val Hospital: LumenIconName get() = LumenIconName("hospital")
@@ -1532,6 +1581,8 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Hourglass: LumenIconName get() = LumenIconName("hourglass")
         val HourglassCog: LumenIconName get() = LumenIconName("hourglass-cog")
         val House: LumenIconName get() = LumenIconName("house")
+        val HouseArrowLeft: LumenIconName get() = LumenIconName("house-arrow-left")
+        val HouseArrowRight: LumenIconName get() = LumenIconName("house-arrow-right")
         val HouseCog: LumenIconName get() = LumenIconName("house-cog")
         val HouseHeart: LumenIconName get() = LumenIconName("house-heart")
         val HousePlug: LumenIconName get() = LumenIconName("house-plug")
@@ -1540,6 +1591,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Houses: LumenIconName get() = LumenIconName("houses")
         val IceCreamBowl: LumenIconName get() = LumenIconName("ice-cream-bowl")
         val IceCreamCone: LumenIconName get() = LumenIconName("ice-cream-cone")
+        val IceSkate: LumenIconName get() = LumenIconName("ice-skate")
         val IdCard: LumenIconName get() = LumenIconName("id-card")
         val IdCardLanyard: LumenIconName get() = LumenIconName("id-card-lanyard")
         val Image: LumenIconName get() = LumenIconName("image")
@@ -1548,6 +1600,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ImageOff: LumenIconName get() = LumenIconName("image-off")
         val ImagePlay: LumenIconName get() = LumenIconName("image-play")
         val ImagePlus: LumenIconName get() = LumenIconName("image-plus")
+        val ImageSparkles: LumenIconName get() = LumenIconName("image-sparkles")
         val ImageUp: LumenIconName get() = LumenIconName("image-up")
         val ImageUpscale: LumenIconName get() = LumenIconName("image-upscale")
         val Images: LumenIconName get() = LumenIconName("images")
@@ -1561,6 +1614,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val IterationCcw: LumenIconName get() = LumenIconName("iteration-ccw")
         val IterationCw: LumenIconName get() = LumenIconName("iteration-cw")
         val IvBag: LumenIconName get() = LumenIconName("iv-bag")
+        val Jacket: LumenIconName get() = LumenIconName("jacket")
         val JapaneseYen: LumenIconName get() = LumenIconName("japanese-yen")
         val Joystick: LumenIconName get() = LumenIconName("joystick")
         val Kanban: LumenIconName get() = LumenIconName("kanban")
@@ -1602,6 +1656,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val LayoutFreeform: LumenIconName get() = LumenIconName("layout-freeform")
         val LayoutGrid: LumenIconName get() = LumenIconName("layout-grid")
         val LayoutGridCircles: LumenIconName get() = LumenIconName("layout-grid-circles")
+        val LayoutGridPlus: LumenIconName get() = LumenIconName("layout-grid-plus")
         val LayoutList: LumenIconName get() = LumenIconName("layout-list")
         val LayoutPanelLeft: LumenIconName get() = LumenIconName("layout-panel-left")
         val LayoutPanelTop: LumenIconName get() = LumenIconName("layout-panel-top")
@@ -1681,6 +1736,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ListTree: LumenIconName get() = LumenIconName("list-tree")
         val ListVideo: LumenIconName get() = LumenIconName("list-video")
         val ListX: LumenIconName get() = LumenIconName("list-x")
+        val ListXCorner: LumenIconName get() = LumenIconName("list-x-corner")
         val Loader: LumenIconName get() = LumenIconName("loader")
         val LoaderCircle: LumenIconName get() = LumenIconName("loader-circle")
         val LoaderPinwheel: LumenIconName get() = LumenIconName("loader-pinwheel")
@@ -1709,7 +1765,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val MailPlus: LumenIconName get() = LumenIconName("mail-plus")
         val MailQuestionMark: LumenIconName get() = LumenIconName("mail-question-mark")
         val MailSearch: LumenIconName get() = LumenIconName("mail-search")
-        val MailWarning: LumenIconName get() = LumenIconName("mail-warning")
+        val MailSend: LumenIconName get() = LumenIconName("mail-send")
         val MailX: LumenIconName get() = LumenIconName("mail-x")
         val Mailbox: LumenIconName get() = LumenIconName("mailbox")
         val Mails: LumenIconName get() = LumenIconName("mails")
@@ -1762,7 +1818,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val MessageCircleQuestionMark: LumenIconName get() = LumenIconName("message-circle-question-mark")
         val MessageCircleReply: LumenIconName get() = LumenIconName("message-circle-reply")
         val MessageCircleText: LumenIconName get() = LumenIconName("message-circle-text")
-        val MessageCircleWarning: LumenIconName get() = LumenIconName("message-circle-warning")
         val MessageCircleX: LumenIconName get() = LumenIconName("message-circle-x")
         val MessageSquare: LumenIconName get() = LumenIconName("message-square")
         val MessageSquareCheck: LumenIconName get() = LumenIconName("message-square-check")
@@ -1780,7 +1835,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val MessageSquareReply: LumenIconName get() = LumenIconName("message-square-reply")
         val MessageSquareShare: LumenIconName get() = LumenIconName("message-square-share")
         val MessageSquareText: LumenIconName get() = LumenIconName("message-square-text")
-        val MessageSquareWarning: LumenIconName get() = LumenIconName("message-square-warning")
         val MessageSquareX: LumenIconName get() = LumenIconName("message-square-x")
         val MessagesCircle: LumenIconName get() = LumenIconName("messages-circle")
         val MessagesSquare: LumenIconName get() = LumenIconName("messages-square")
@@ -1822,8 +1876,10 @@ value class LumenIconName private constructor(val rawValue: String) {
         val MoonStar: LumenIconName get() = LumenIconName("moon-star")
         val Mop: LumenIconName get() = LumenIconName("mop")
         val MopSparkles: LumenIconName get() = LumenIconName("mop-sparkles")
+        val Moped: LumenIconName get() = LumenIconName("moped")
         val Mosque: LumenIconName get() = LumenIconName("mosque")
         val Motorbike: LumenIconName get() = LumenIconName("motorbike")
+        val MoundShovel: LumenIconName get() = LumenIconName("mound-shovel")
         val Mountain: LumenIconName get() = LumenIconName("mountain")
         val MountainSnow: LumenIconName get() = LumenIconName("mountain-snow")
         val Mouse: LumenIconName get() = LumenIconName("mouse")
@@ -1851,10 +1907,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val MoveUpLeft: LumenIconName get() = LumenIconName("move-up-left")
         val MoveUpRight: LumenIconName get() = LumenIconName("move-up-right")
         val MoveVertical: LumenIconName get() = LumenIconName("move-vertical")
-        val Music: LumenIconName get() = LumenIconName("music")
-        val Music2: LumenIconName get() = LumenIconName("music-2")
-        val Music3: LumenIconName get() = LumenIconName("music-3")
-        val Music4: LumenIconName get() = LumenIconName("music-4")
         val Navigation: LumenIconName get() = LumenIconName("navigation")
         val Navigation2: LumenIconName get() = LumenIconName("navigation-2")
         val Navigation2Off: LumenIconName get() = LumenIconName("navigation-2-off")
@@ -1863,6 +1915,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Network: LumenIconName get() = LumenIconName("network")
         val Newspaper: LumenIconName get() = LumenIconName("newspaper")
         val Nfc: LumenIconName get() = LumenIconName("nfc")
+        val NigerianNaira: LumenIconName get() = LumenIconName("nigerian-naira")
         val NonBinary: LumenIconName get() = LumenIconName("non-binary")
         val Notebook: LumenIconName get() = LumenIconName("notebook")
         val NotebookDot: LumenIconName get() = LumenIconName("notebook-dot")
@@ -1875,7 +1928,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Nut: LumenIconName get() = LumenIconName("nut")
         val NutOff: LumenIconName get() = LumenIconName("nut-off")
         val Octagon: LumenIconName get() = LumenIconName("octagon")
-        val OctagonAlert: LumenIconName get() = LumenIconName("octagon-alert")
         val OctagonExclamationPoint: LumenIconName get() = LumenIconName("octagon-exclamation-point")
         val OctagonMinus: LumenIconName get() = LumenIconName("octagon-minus")
         val OctagonPause: LumenIconName get() = LumenIconName("octagon-pause")
@@ -1887,6 +1939,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Origami: LumenIconName get() = LumenIconName("origami")
         val Package: LumenIconName get() = LumenIconName("package")
         val Package2: LumenIconName get() = LumenIconName("package-2")
+        val PackageArrowBendUpLeft: LumenIconName get() = LumenIconName("package-arrow-bend-up-left")
         val PackageCheck: LumenIconName get() = LumenIconName("package-check")
         val PackageMinus: LumenIconName get() = LumenIconName("package-minus")
         val PackageOpen: LumenIconName get() = LumenIconName("package-open")
@@ -1896,6 +1949,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val PackageSearch: LumenIconName get() = LumenIconName("package-search")
         val PackageX: LumenIconName get() = LumenIconName("package-x")
         val PaintBucket: LumenIconName get() = LumenIconName("paint-bucket")
+        val PaintGun: LumenIconName get() = LumenIconName("paint-gun")
         val PaintRoller: LumenIconName get() = LumenIconName("paint-roller")
         val Paintbrush: LumenIconName get() = LumenIconName("paintbrush")
         val PaintbrushVertical: LumenIconName get() = LumenIconName("paintbrush-vertical")
@@ -1972,6 +2026,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Pizza: LumenIconName get() = LumenIconName("pizza")
         val Plane: LumenIconName get() = LumenIconName("plane")
         val PlaneLanding: LumenIconName get() = LumenIconName("plane-landing")
+        val PlaneOff: LumenIconName get() = LumenIconName("plane-off")
         val PlaneTakeoff: LumenIconName get() = LumenIconName("plane-takeoff")
         val PlantPot: LumenIconName get() = LumenIconName("plant-pot")
         val Play: LumenIconName get() = LumenIconName("play")
@@ -2002,6 +2057,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Puzzle: LumenIconName get() = LumenIconName("puzzle")
         val Pyramid: LumenIconName get() = LumenIconName("pyramid")
         val QrCode: LumenIconName get() = LumenIconName("qr-code")
+        val QuestionMark: LumenIconName get() = LumenIconName("question-mark")
         val Quote: LumenIconName get() = LumenIconName("quote")
         val Rabbit: LumenIconName get() = LumenIconName("rabbit")
         val Radar: LumenIconName get() = LumenIconName("radar")
@@ -2029,6 +2085,8 @@ value class LumenIconName private constructor(val rawValue: String) {
         val RectangleEllipsis: LumenIconName get() = LumenIconName("rectangle-ellipsis")
         val RectangleGoggles: LumenIconName get() = LumenIconName("rectangle-goggles")
         val RectangleHorizontal: LumenIconName get() = LumenIconName("rectangle-horizontal")
+        val RectangleHorizontalPlay: LumenIconName get() = LumenIconName("rectangle-horizontal-play")
+        val RectangleHorizontalPlus: LumenIconName get() = LumenIconName("rectangle-horizontal-plus")
         val RectangleVertical: LumenIconName get() = LumenIconName("rectangle-vertical")
         val Recycle: LumenIconName get() = LumenIconName("recycle")
         val Redo: LumenIconName get() = LumenIconName("redo")
@@ -2068,9 +2126,12 @@ value class LumenIconName private constructor(val rawValue: String) {
         val RotateCwFadingClock: LumenIconName get() = LumenIconName("rotate-cw-fading-clock")
         val RotateCwSquare: LumenIconName get() = LumenIconName("rotate-cw-square")
         val Route: LumenIconName get() = LumenIconName("route")
+        val RouteArrowRight: LumenIconName get() = LumenIconName("route-arrow-right")
         val RouteOff: LumenIconName get() = LumenIconName("route-off")
         val Router: LumenIconName get() = LumenIconName("router")
         val Rows2: LumenIconName get() = LumenIconName("rows-2")
+        val Rows2PlusBottom: LumenIconName get() = LumenIconName("rows-2-plus-bottom")
+        val Rows2PlusTop: LumenIconName get() = LumenIconName("rows-2-plus-top")
         val Rows3: LumenIconName get() = LumenIconName("rows-3")
         val Rows4: LumenIconName get() = LumenIconName("rows-4")
         val Rss: LumenIconName get() = LumenIconName("rss")
@@ -2112,10 +2173,10 @@ value class LumenIconName private constructor(val rawValue: String) {
         val ScreenShare: LumenIconName get() = LumenIconName("screen-share")
         val ScreenShareOff: LumenIconName get() = LumenIconName("screen-share-off")
         val Screw: LumenIconName get() = LumenIconName("screw")
+        val Screwdriver: LumenIconName get() = LumenIconName("screwdriver")
         val Scroll: LumenIconName get() = LumenIconName("scroll")
         val ScrollText: LumenIconName get() = LumenIconName("scroll-text")
         val Search: LumenIconName get() = LumenIconName("search")
-        val SearchAlert: LumenIconName get() = LumenIconName("search-alert")
         val SearchCheck: LumenIconName get() = LumenIconName("search-check")
         val SearchCode: LumenIconName get() = LumenIconName("search-code")
         val SearchExclamationPoint: LumenIconName get() = LumenIconName("search-exclamation-point")
@@ -2142,7 +2203,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Shell: LumenIconName get() = LumenIconName("shell")
         val ShelvingUnit: LumenIconName get() = LumenIconName("shelving-unit")
         val Shield: LumenIconName get() = LumenIconName("shield")
-        val ShieldAlert: LumenIconName get() = LumenIconName("shield-alert")
         val ShieldBan: LumenIconName get() = LumenIconName("shield-ban")
         val ShieldCheck: LumenIconName get() = LumenIconName("shield-check")
         val ShieldCog: LumenIconName get() = LumenIconName("shield-cog")
@@ -2176,6 +2236,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Shrink: LumenIconName get() = LumenIconName("shrink")
         val Shrub: LumenIconName get() = LumenIconName("shrub")
         val Shuffle: LumenIconName get() = LumenIconName("shuffle")
+        val Shuttlecock: LumenIconName get() = LumenIconName("shuttlecock")
         val Sigma: LumenIconName get() = LumenIconName("sigma")
         val Signal: LumenIconName get() = LumenIconName("signal")
         val SignalHigh: LumenIconName get() = LumenIconName("signal-high")
@@ -2224,24 +2285,36 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Square: LumenIconName get() = LumenIconName("square")
         val SquareActivity: LumenIconName get() = LumenIconName("square-activity")
         val SquareArrowDown: LumenIconName get() = LumenIconName("square-arrow-down")
+        val SquareArrowDownEnter: LumenIconName get() = LumenIconName("square-arrow-down-enter")
+        val SquareArrowDownExit: LumenIconName get() = LumenIconName("square-arrow-down-exit")
         val SquareArrowDownLeft: LumenIconName get() = LumenIconName("square-arrow-down-left")
+        val SquareArrowDownLeftEnter: LumenIconName get() = LumenIconName("square-arrow-down-left-enter")
+        val SquareArrowDownLeftExit: LumenIconName get() = LumenIconName("square-arrow-down-left-exit")
         val SquareArrowDownRight: LumenIconName get() = LumenIconName("square-arrow-down-right")
+        val SquareArrowDownRightEnter: LumenIconName get() = LumenIconName("square-arrow-down-right-enter")
+        val SquareArrowDownRightExit: LumenIconName get() = LumenIconName("square-arrow-down-right-exit")
         val SquareArrowLeft: LumenIconName get() = LumenIconName("square-arrow-left")
-        val SquareArrowOutDownLeft: LumenIconName get() = LumenIconName("square-arrow-out-down-left")
-        val SquareArrowOutDownRight: LumenIconName get() = LumenIconName("square-arrow-out-down-right")
-        val SquareArrowOutUpLeft: LumenIconName get() = LumenIconName("square-arrow-out-up-left")
-        val SquareArrowOutUpRight: LumenIconName get() = LumenIconName("square-arrow-out-up-right")
+        val SquareArrowLeftEnter: LumenIconName get() = LumenIconName("square-arrow-left-enter")
+        val SquareArrowLeftExit: LumenIconName get() = LumenIconName("square-arrow-left-exit")
         val SquareArrowRight: LumenIconName get() = LumenIconName("square-arrow-right")
         val SquareArrowRightEnter: LumenIconName get() = LumenIconName("square-arrow-right-enter")
         val SquareArrowRightExit: LumenIconName get() = LumenIconName("square-arrow-right-exit")
         val SquareArrowUp: LumenIconName get() = LumenIconName("square-arrow-up")
+        val SquareArrowUpEnter: LumenIconName get() = LumenIconName("square-arrow-up-enter")
+        val SquareArrowUpExit: LumenIconName get() = LumenIconName("square-arrow-up-exit")
         val SquareArrowUpLeft: LumenIconName get() = LumenIconName("square-arrow-up-left")
+        val SquareArrowUpLeftEnter: LumenIconName get() = LumenIconName("square-arrow-up-left-enter")
+        val SquareArrowUpLeftExit: LumenIconName get() = LumenIconName("square-arrow-up-left-exit")
         val SquareArrowUpRight: LumenIconName get() = LumenIconName("square-arrow-up-right")
+        val SquareArrowUpRightEnter: LumenIconName get() = LumenIconName("square-arrow-up-right-enter")
+        val SquareArrowUpRightExit: LumenIconName get() = LumenIconName("square-arrow-up-right-exit")
         val SquareAsterisk: LumenIconName get() = LumenIconName("square-asterisk")
+        val SquareAxisDashedHorizontal: LumenIconName get() = LumenIconName("square-axis-dashed-horizontal")
+        val SquareAxisDashedVertical: LumenIconName get() = LumenIconName("square-axis-dashed-vertical")
+        val SquareAxisHorizontal: LumenIconName get() = LumenIconName("square-axis-horizontal")
+        val SquareAxisVertical: LumenIconName get() = LumenIconName("square-axis-vertical")
         val SquareBookmark: LumenIconName get() = LumenIconName("square-bookmark")
         val SquareBottomDashedScissors: LumenIconName get() = LumenIconName("square-bottom-dashed-scissors")
-        val SquareCenterlineDashedHorizontal: LumenIconName get() = LumenIconName("square-centerline-dashed-horizontal")
-        val SquareCenterlineDashedVertical: LumenIconName get() = LumenIconName("square-centerline-dashed-vertical")
         val SquareChartGantt: LumenIconName get() = LumenIconName("square-chart-gantt")
         val SquareCheck: LumenIconName get() = LumenIconName("square-check")
         val SquareCheckBig: LumenIconName get() = LumenIconName("square-check-big")
@@ -2260,6 +2333,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val SquareDashedKanban: LumenIconName get() = LumenIconName("square-dashed-kanban")
         val SquareDashedMousePointer: LumenIconName get() = LumenIconName("square-dashed-mouse-pointer")
         val SquareDashedPlus: LumenIconName get() = LumenIconName("square-dashed-plus")
+        val SquareDashedSearch: LumenIconName get() = LumenIconName("square-dashed-search")
         val SquareDashedText: LumenIconName get() = LumenIconName("square-dashed-text")
         val SquareDashedTopSolid: LumenIconName get() = LumenIconName("square-dashed-top-solid")
         val SquareDashedX: LumenIconName get() = LumenIconName("square-dashed-x")
@@ -2300,7 +2374,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val SquareLetterY: LumenIconName get() = LumenIconName("square-letter-y")
         val SquareLetterZ: LumenIconName get() = LumenIconName("square-letter-z")
         val SquareLibrary: LumenIconName get() = LumenIconName("square-library")
-        val SquareM: LumenIconName get() = LumenIconName("square-m")
         val SquareMenu: LumenIconName get() = LumenIconName("square-menu")
         val SquareMinus: LumenIconName get() = LumenIconName("square-minus")
         val SquareMousePointer: LumenIconName get() = LumenIconName("square-mouse-pointer")
@@ -2312,8 +2385,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val SquarePaddingRight: LumenIconName get() = LumenIconName("square-padding-right")
         val SquarePaddingTop: LumenIconName get() = LumenIconName("square-padding-top")
         val SquarePaddingVertical: LumenIconName get() = LumenIconName("square-padding-vertical")
-        val SquareParking: LumenIconName get() = LumenIconName("square-parking")
-        val SquareParkingOff: LumenIconName get() = LumenIconName("square-parking-off")
         val SquarePause: LumenIconName get() = LumenIconName("square-pause")
         val SquarePen: LumenIconName get() = LumenIconName("square-pen")
         val SquarePercent: LumenIconName get() = LumenIconName("square-percent")
@@ -2321,6 +2392,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val SquarePilcrow: LumenIconName get() = LumenIconName("square-pilcrow")
         val SquarePlay: LumenIconName get() = LumenIconName("square-play")
         val SquarePlus: LumenIconName get() = LumenIconName("square-plus")
+        val SquarePlusCorner: LumenIconName get() = LumenIconName("square-plus-corner")
         val SquarePower: LumenIconName get() = LumenIconName("square-power")
         val SquareRadical: LumenIconName get() = LumenIconName("square-radical")
         val SquareRoundCorner: LumenIconName get() = LumenIconName("square-round-corner")
@@ -2336,6 +2408,15 @@ value class LumenIconName private constructor(val rawValue: String) {
         val SquareStop: LumenIconName get() = LumenIconName("square-stop")
         val SquareTerminal: LumenIconName get() = LumenIconName("square-terminal")
         val SquareText: LumenIconName get() = LumenIconName("square-text")
+        val SquareTextAlignBottomCenter: LumenIconName get() = LumenIconName("square-text-align-bottom-center")
+        val SquareTextAlignBottomLeft: LumenIconName get() = LumenIconName("square-text-align-bottom-left")
+        val SquareTextAlignBottomRight: LumenIconName get() = LumenIconName("square-text-align-bottom-right")
+        val SquareTextAlignMiddleCenter: LumenIconName get() = LumenIconName("square-text-align-middle-center")
+        val SquareTextAlignMiddleLeft: LumenIconName get() = LumenIconName("square-text-align-middle-left")
+        val SquareTextAlignMiddleRight: LumenIconName get() = LumenIconName("square-text-align-middle-right")
+        val SquareTextAlignTopCenter: LumenIconName get() = LumenIconName("square-text-align-top-center")
+        val SquareTextAlignTopLeft: LumenIconName get() = LumenIconName("square-text-align-top-left")
+        val SquareTextAlignTopRight: LumenIconName get() = LumenIconName("square-text-align-top-right")
         val SquareUser: LumenIconName get() = LumenIconName("square-user")
         val SquareUserRound: LumenIconName get() = LumenIconName("square-user-round")
         val SquareX: LumenIconName get() = LumenIconName("square-x")
@@ -2346,6 +2427,8 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Squircle: LumenIconName get() = LumenIconName("squircle")
         val SquircleDashed: LumenIconName get() = LumenIconName("squircle-dashed")
         val Squirrel: LumenIconName get() = LumenIconName("squirrel")
+        val StairsArrowDownLeft: LumenIconName get() = LumenIconName("stairs-arrow-down-left")
+        val StairsArrowUpRight: LumenIconName get() = LumenIconName("stairs-arrow-up-right")
         val Stamp: LumenIconName get() = LumenIconName("stamp")
         val Star: LumenIconName get() = LumenIconName("star")
         val StarCheck: LumenIconName get() = LumenIconName("star-check")
@@ -2354,6 +2437,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val StarOff: LumenIconName get() = LumenIconName("star-off")
         val StarPlus: LumenIconName get() = LumenIconName("star-plus")
         val StarX: LumenIconName get() = LumenIconName("star-x")
+        val SteeringWheel: LumenIconName get() = LumenIconName("steering-wheel")
         val StepBack: LumenIconName get() = LumenIconName("step-back")
         val StepForward: LumenIconName get() = LumenIconName("step-forward")
         val Stethoscope: LumenIconName get() = LumenIconName("stethoscope")
@@ -2370,6 +2454,13 @@ value class LumenIconName private constructor(val rawValue: String) {
         val StretchHorizontal: LumenIconName get() = LumenIconName("stretch-horizontal")
         val StretchVertical: LumenIconName get() = LumenIconName("stretch-vertical")
         val Strikethrough: LumenIconName get() = LumenIconName("strikethrough")
+        val StrokeLineCapButt: LumenIconName get() = LumenIconName("stroke-line-cap-butt")
+        val StrokeLineCapRound: LumenIconName get() = LumenIconName("stroke-line-cap-round")
+        val StrokeLineCapSquare: LumenIconName get() = LumenIconName("stroke-line-cap-square")
+        val StrokeLineJoinBevel: LumenIconName get() = LumenIconName("stroke-line-join-bevel")
+        val StrokeLineJoinMiter: LumenIconName get() = LumenIconName("stroke-line-join-miter")
+        val StrokeLineJoinRound: LumenIconName get() = LumenIconName("stroke-line-join-round")
+        val StrokeWidth: LumenIconName get() = LumenIconName("stroke-width")
         val Subscript: LumenIconName get() = LumenIconName("subscript")
         val Summary: LumenIconName get() = LumenIconName("summary")
         val Sun: LumenIconName get() = LumenIconName("sun")
@@ -2394,6 +2485,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val TableOfContents: LumenIconName get() = LumenIconName("table-of-contents")
         val TableProperties: LumenIconName get() = LumenIconName("table-properties")
         val TableRowsSplit: LumenIconName get() = LumenIconName("table-rows-split")
+        val TableTennis: LumenIconName get() = LumenIconName("table-tennis")
         val Tablet: LumenIconName get() = LumenIconName("tablet")
         val TabletSmartphone: LumenIconName get() = LumenIconName("tablet-smartphone")
         val Tablets: LumenIconName get() = LumenIconName("tablets")
@@ -2409,6 +2501,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Tangent: LumenIconName get() = LumenIconName("tangent")
         val Target: LumenIconName get() = LumenIconName("target")
         val Telescope: LumenIconName get() = LumenIconName("telescope")
+        val TennisBall: LumenIconName get() = LumenIconName("tennis-ball")
         val Tent: LumenIconName get() = LumenIconName("tent")
         val TentTree: LumenIconName get() = LumenIconName("tent-tree")
         val Terminal: LumenIconName get() = LumenIconName("terminal")
@@ -2425,6 +2518,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val TextCursor: LumenIconName get() = LumenIconName("text-cursor")
         val TextCursorInput: LumenIconName get() = LumenIconName("text-cursor-input")
         val TextInitial: LumenIconName get() = LumenIconName("text-initial")
+        val TextPen: LumenIconName get() = LumenIconName("text-pen")
         val TextQuote: LumenIconName get() = LumenIconName("text-quote")
         val TextSearch: LumenIconName get() = LumenIconName("text-search")
         val TextWrap: LumenIconName get() = LumenIconName("text-wrap")
@@ -2468,11 +2562,12 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Trailer: LumenIconName get() = LumenIconName("trailer")
         val TrainFront: LumenIconName get() = LumenIconName("train-front")
         val TrainFrontTunnel: LumenIconName get() = LumenIconName("train-front-tunnel")
+        val TrainHighSpeed: LumenIconName get() = LumenIconName("train-high-speed")
         val TrainTrack: LumenIconName get() = LumenIconName("train-track")
         val TramFront: LumenIconName get() = LumenIconName("tram-front")
         val Transgender: LumenIconName get() = LumenIconName("transgender")
         val Trash: LumenIconName get() = LumenIconName("trash")
-        val Trash2: LumenIconName get() = LumenIconName("trash-2")
+        val TrashLeaf: LumenIconName get() = LumenIconName("trash-leaf")
         val TrashOff: LumenIconName get() = LumenIconName("trash-off")
         val TreeDeciduous: LumenIconName get() = LumenIconName("tree-deciduous")
         val TreePalm: LumenIconName get() = LumenIconName("tree-palm")
@@ -2482,12 +2577,9 @@ value class LumenIconName private constructor(val rawValue: String) {
         val TrendingUp: LumenIconName get() = LumenIconName("trending-up")
         val TrendingUpDown: LumenIconName get() = LumenIconName("trending-up-down")
         val Triangle: LumenIconName get() = LumenIconName("triangle")
-        val TriangleAlert: LumenIconName get() = LumenIconName("triangle-alert")
         val TriangleDashed: LumenIconName get() = LumenIconName("triangle-dashed")
         val TriangleExclamationPoint: LumenIconName get() = LumenIconName("triangle-exclamation-point")
         val TriangleRight: LumenIconName get() = LumenIconName("triangle-right")
-        val TrianglesCenterlineDashedHorizontal: LumenIconName get() = LumenIconName("triangles-centerline-dashed-horizontal")
-        val TrianglesCenterlineDashedVertical: LumenIconName get() = LumenIconName("triangles-centerline-dashed-vertical")
         val Trophy: LumenIconName get() = LumenIconName("trophy")
         val Truck: LumenIconName get() = LumenIconName("truck")
         val TruckElectric: LumenIconName get() = LumenIconName("truck-electric")
@@ -2506,8 +2598,6 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Undo: LumenIconName get() = LumenIconName("undo")
         val Undo2: LumenIconName get() = LumenIconName("undo-2")
         val UndoDot: LumenIconName get() = LumenIconName("undo-dot")
-        val UnfoldHorizontal: LumenIconName get() = LumenIconName("unfold-horizontal")
-        val UnfoldVertical: LumenIconName get() = LumenIconName("unfold-vertical")
         val Ungroup: LumenIconName get() = LumenIconName("ungroup")
         val University: LumenIconName get() = LumenIconName("university")
         val Unlink: LumenIconName get() = LumenIconName("unlink")
@@ -2519,6 +2609,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val User: LumenIconName get() = LumenIconName("user")
         val UserCheck: LumenIconName get() = LumenIconName("user-check")
         val UserCog: LumenIconName get() = LumenIconName("user-cog")
+        val UserExclamationPoint: LumenIconName get() = LumenIconName("user-exclamation-point")
         val UserGroup: LumenIconName get() = LumenIconName("user-group")
         val UserKey: LumenIconName get() = LumenIconName("user-key")
         val UserLock: LumenIconName get() = LumenIconName("user-lock")
@@ -2528,7 +2619,9 @@ value class LumenIconName private constructor(val rawValue: String) {
         val UserRound: LumenIconName get() = LumenIconName("user-round")
         val UserRoundArrowLeft: LumenIconName get() = LumenIconName("user-round-arrow-left")
         val UserRoundCheck: LumenIconName get() = LumenIconName("user-round-check")
+        val UserRoundClock: LumenIconName get() = LumenIconName("user-round-clock")
         val UserRoundCog: LumenIconName get() = LumenIconName("user-round-cog")
+        val UserRoundExclamationPoint: LumenIconName get() = LumenIconName("user-round-exclamation-point")
         val UserRoundGroup: LumenIconName get() = LumenIconName("user-round-group")
         val UserRoundKey: LumenIconName get() = LumenIconName("user-round-key")
         val UserRoundMinus: LumenIconName get() = LumenIconName("user-round-minus")
@@ -2581,6 +2674,7 @@ value class LumenIconName private constructor(val rawValue: String) {
         val Wand: LumenIconName get() = LumenIconName("wand")
         val WandSparkles: LumenIconName get() = LumenIconName("wand-sparkles")
         val Warehouse: LumenIconName get() = LumenIconName("warehouse")
+        val WarehouseWaves: LumenIconName get() = LumenIconName("warehouse-waves")
         val WashingMachine: LumenIconName get() = LumenIconName("washing-machine")
         val Watch: LumenIconName get() = LumenIconName("watch")
         val WavesArrowDown: LumenIconName get() = LumenIconName("waves-arrow-down")
@@ -2654,6 +2748,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             addAll(entries12())
             addAll(entries13())
             addAll(entries14())
+            addAll(entries15())
             }
         }
 
@@ -2674,7 +2769,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("alarm-clock-off"),
             LumenIconName("alarm-clock-plus"),
             LumenIconName("alarm-smoke"),
-            LumenIconName("album"),
             LumenIconName("align-center-horizontal"),
             LumenIconName("align-center-vertical"),
             LumenIconName("align-end-horizontal"),
@@ -2708,11 +2802,14 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("aperture"),
             LumenIconName("app-window"),
             LumenIconName("app-window-mac"),
+            LumenIconName("app-window-mac-minus"),
+            LumenIconName("app-window-mac-plus"),
+            LumenIconName("app-window-minus"),
+            LumenIconName("app-window-plus"),
             LumenIconName("apple"),
             LumenIconName("archive"),
             LumenIconName("archive-arrow-down"),
             LumenIconName("archive-arrow-up"),
-            LumenIconName("archive-restore"),
             LumenIconName("archive-x"),
             LumenIconName("armchair"),
             LumenIconName("armenian-dram"),
@@ -2758,8 +2855,17 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("arrow-up-to-line"),
             LumenIconName("arrow-up-wide-narrow"),
             LumenIconName("arrow-up-z-a"),
+            LumenIconName("arrows-from-axis-dashed-horizontal"),
+            LumenIconName("arrows-from-axis-dashed-vertical"),
+            LumenIconName("arrows-from-axis-horizontal"),
+            LumenIconName("arrows-from-axis-vertical"),
+            LumenIconName("arrows-to-axis-dashed-horizontal"),
+            LumenIconName("arrows-to-axis-dashed-vertical"),
+            LumenIconName("arrows-to-axis-horizontal"),
+            LumenIconName("arrows-to-axis-vertical"),
             LumenIconName("arrows-up-from-line"),
             LumenIconName("asterisk"),
+            LumenIconName("asterism"),
             LumenIconName("astroid"),
             LumenIconName("at-sign"),
             LumenIconName("atom"),
@@ -2776,7 +2882,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("backpack"),
             LumenIconName("bacon"),
             LumenIconName("badge"),
-            LumenIconName("badge-alert"),
             LumenIconName("badge-cent"),
             LumenIconName("badge-check"),
             LumenIconName("badge-dollar-sign"),
@@ -2795,6 +2900,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("badge-turkish-lira"),
             LumenIconName("badge-x"),
             LumenIconName("baggage-claim"),
+            LumenIconName("balcony"),
             LumenIconName("ball-wave"),
             LumenIconName("balloon"),
             LumenIconName("ban"),
@@ -2808,7 +2914,9 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("banknote-x"),
             LumenIconName("barcode"),
             LumenIconName("barrel"),
+            LumenIconName("baseball"),
             LumenIconName("baseline"),
+            LumenIconName("basketball"),
             LumenIconName("bath"),
             LumenIconName("battery"),
             LumenIconName("battery-charging"),
@@ -2817,7 +2925,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("battery-low"),
             LumenIconName("battery-medium"),
             LumenIconName("battery-plus"),
-            LumenIconName("battery-warning"),
+            LumenIconName("beach-ball"),
             LumenIconName("beaker"),
             LumenIconName("bean"),
             LumenIconName("bean-off"),
@@ -2826,7 +2934,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("bed-single"),
             LumenIconName("beef"),
             LumenIconName("beef-off"),
-            LumenIconName("beer"),
+            LumenIconName("beer")
+        )
+
+        private fun entries1(): List<LumenIconName> = listOf(
             LumenIconName("beer-off"),
             LumenIconName("belarusian-ruble"),
             LumenIconName("bell"),
@@ -2839,10 +2950,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("bell-ring"),
             LumenIconName("between-horizontal-end"),
             LumenIconName("between-horizontal-start"),
-            LumenIconName("between-vertical-end")
-        )
-
-        private fun entries1(): List<LumenIconName> = listOf(
+            LumenIconName("between-vertical-end"),
             LumenIconName("between-vertical-start"),
             LumenIconName("biceps-flexed"),
             LumenIconName("bike"),
@@ -2860,14 +2968,12 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("bluetooth-connected"),
             LumenIconName("bluetooth-off"),
             LumenIconName("bluetooth-searching"),
-            LumenIconName("bold"),
             LumenIconName("bolt"),
             LumenIconName("bomb"),
             LumenIconName("bone"),
             LumenIconName("bone-fracture"),
             LumenIconName("book"),
             LumenIconName("book-a"),
-            LumenIconName("book-alert"),
             LumenIconName("book-audio"),
             LumenIconName("book-bookmark"),
             LumenIconName("book-check"),
@@ -2880,7 +2986,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("book-image"),
             LumenIconName("book-key"),
             LumenIconName("book-lock"),
-            LumenIconName("book-marked"),
             LumenIconName("book-minus"),
             LumenIconName("book-open"),
             LumenIconName("book-open-check"),
@@ -2901,14 +3006,23 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("bookmark-x"),
             LumenIconName("boom-box"),
             LumenIconName("bot"),
+            LumenIconName("bot-check"),
             LumenIconName("bot-message-square"),
+            LumenIconName("bot-minus"),
             LumenIconName("bot-off"),
+            LumenIconName("bot-plus"),
+            LumenIconName("bot-x"),
             LumenIconName("bottle-wine"),
             LumenIconName("bow-arrow"),
+            LumenIconName("bowl-chopsticks"),
+            LumenIconName("bowling"),
             LumenIconName("box"),
+            LumenIconName("box-dashed"),
             LumenIconName("boxes"),
             LumenIconName("boxes-linked"),
+            LumenIconName("boxing-glove"),
             LumenIconName("braces"),
+            LumenIconName("braces-sigma"),
             LumenIconName("brackets"),
             LumenIconName("brain"),
             LumenIconName("brain-circuit"),
@@ -3003,7 +3117,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:contao"),
             LumenIconName("brand:copilot"),
             LumenIconName("brand:cotton-bureau"),
-            LumenIconName("brand:cpanel"),
+            LumenIconName("brand:cpanel")
+        )
+
+        private fun entries2(): List<LumenIconName> = listOf(
             LumenIconName("brand:creative-commons"),
             LumenIconName("brand:creative-commons-by"),
             LumenIconName("brand:creative-commons-nc"),
@@ -3022,10 +3139,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:css"),
             LumenIconName("brand:css3"),
             LumenIconName("brand:css3-alt"),
-            LumenIconName("brand:cuttlefish")
-        )
-
-        private fun entries2(): List<LumenIconName> = listOf(
+            LumenIconName("brand:cuttlefish"),
             LumenIconName("brand:d-and-d"),
             LumenIconName("brand:d-and-d-beyond"),
             LumenIconName("brand:dailymotion"),
@@ -3186,7 +3300,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:letterboxd"),
             LumenIconName("brand:line"),
             LumenIconName("brand:linkedin"),
-            LumenIconName("brand:linkedin-in"),
+            LumenIconName("brand:linkedin-in")
+        )
+
+        private fun entries3(): List<LumenIconName> = listOf(
             LumenIconName("brand:linktree"),
             LumenIconName("brand:linode"),
             LumenIconName("brand:linux"),
@@ -3205,10 +3322,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:medapps"),
             LumenIconName("brand:medium"),
             LumenIconName("brand:medrt"),
-            LumenIconName("brand:meetup")
-        )
-
-        private fun entries3(): List<LumenIconName> = listOf(
+            LumenIconName("brand:meetup"),
             LumenIconName("brand:megaport"),
             LumenIconName("brand:mendeley"),
             LumenIconName("brand:meta"),
@@ -3369,7 +3483,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:square-x-twitter"),
             LumenIconName("brand:square-xing"),
             LumenIconName("brand:square-youtube"),
-            LumenIconName("brand:squarespace"),
+            LumenIconName("brand:squarespace")
+        )
+
+        private fun entries4(): List<LumenIconName> = listOf(
             LumenIconName("brand:stack-exchange"),
             LumenIconName("brand:stack-overflow"),
             LumenIconName("brand:stackpath"),
@@ -3388,10 +3505,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:substack"),
             LumenIconName("brand:superpowers"),
             LumenIconName("brand:supple"),
-            LumenIconName("brand:supportnow")
-        )
-
-        private fun entries4(): List<LumenIconName> = listOf(
+            LumenIconName("brand:supportnow"),
             LumenIconName("brand:suse"),
             LumenIconName("brand:svelte"),
             LumenIconName("brand:swift"),
@@ -3476,7 +3590,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("brand:wpexplorer"),
             LumenIconName("brand:wpforms"),
             LumenIconName("brand:wpressr"),
-            LumenIconName("brand:x"),
             LumenIconName("brand:x-twitter"),
             LumenIconName("brand:xbox"),
             LumenIconName("brand:xing"),
@@ -3516,7 +3629,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("bug-off"),
             LumenIconName("bug-play"),
             LumenIconName("building"),
-            LumenIconName("building-2"),
             LumenIconName("building-complex"),
             LumenIconName("building-complex-plus"),
             LumenIconName("bus"),
@@ -3554,13 +3666,17 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("calendars"),
             LumenIconName("camera"),
             LumenIconName("camera-off"),
-            LumenIconName("can"),
+            LumenIconName("can")
+        )
+
+        private fun entries5(): List<LumenIconName> = listOf(
             LumenIconName("can-soda"),
             LumenIconName("candy"),
             LumenIconName("candy-cane"),
             LumenIconName("candy-off"),
             LumenIconName("cannabis"),
             LumenIconName("cannabis-off"),
+            LumenIconName("cap"),
             LumenIconName("captions"),
             LumenIconName("captions-off"),
             LumenIconName("car"),
@@ -3569,12 +3685,17 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("car-taxi-front"),
             LumenIconName("caravan"),
             LumenIconName("card-sim"),
+            LumenIconName("carets-from-axis-dashed-horizontal"),
+            LumenIconName("carets-from-axis-dashed-vertical"),
+            LumenIconName("carets-from-axis-horizontal"),
+            LumenIconName("carets-from-axis-vertical"),
+            LumenIconName("carets-to-axis-dashed-horizontal"),
+            LumenIconName("carets-to-axis-dashed-vertical"),
+            LumenIconName("carets-to-axis-horizontal"),
+            LumenIconName("carets-to-axis-vertical"),
             LumenIconName("carrot"),
             LumenIconName("carton"),
-            LumenIconName("carton-off")
-        )
-
-        private fun entries5(): List<LumenIconName> = listOf(
+            LumenIconName("carton-off"),
             LumenIconName("case-lower"),
             LumenIconName("case-sensitive"),
             LumenIconName("case-upper"),
@@ -3614,6 +3735,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("check"),
             LumenIconName("check-check"),
             LumenIconName("check-line"),
+            LumenIconName("cheese"),
             LumenIconName("chef-hat"),
             LumenIconName("cherry"),
             LumenIconName("chess-bishop"),
@@ -3630,26 +3752,38 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("chevron-up"),
             LumenIconName("chevrons-down"),
             LumenIconName("chevrons-down-up"),
+            LumenIconName("chevrons-down-up-offset"),
+            LumenIconName("chevrons-from-axis-dashed-horizontal"),
+            LumenIconName("chevrons-from-axis-dashed-vertical"),
+            LumenIconName("chevrons-from-axis-horizontal"),
+            LumenIconName("chevrons-from-axis-vertical"),
             LumenIconName("chevrons-left"),
             LumenIconName("chevrons-left-right"),
             LumenIconName("chevrons-left-right-ellipsis"),
             LumenIconName("chevrons-right"),
             LumenIconName("chevrons-right-left"),
+            LumenIconName("chevrons-right-left-offset"),
+            LumenIconName("chevrons-to-axis-dashed-horizontal"),
+            LumenIconName("chevrons-to-axis-dashed-vertical"),
+            LumenIconName("chevrons-to-axis-horizontal"),
+            LumenIconName("chevrons-to-axis-vertical"),
             LumenIconName("chevrons-up"),
             LumenIconName("chevrons-up-down"),
+            LumenIconName("chocolate-bar"),
             LumenIconName("church"),
             LumenIconName("cigarette"),
             LumenIconName("cigarette-off"),
+            LumenIconName("cinema"),
             LumenIconName("circle"),
-            LumenIconName("circle-alert"),
             LumenIconName("circle-arrow-down"),
+            LumenIconName("circle-arrow-down-left-exit"),
+            LumenIconName("circle-arrow-down-right-exit"),
             LumenIconName("circle-arrow-left"),
-            LumenIconName("circle-arrow-out-down-left"),
-            LumenIconName("circle-arrow-out-down-right"),
-            LumenIconName("circle-arrow-out-up-left"),
-            LumenIconName("circle-arrow-out-up-right"),
             LumenIconName("circle-arrow-right"),
             LumenIconName("circle-arrow-up"),
+            LumenIconName("circle-arrow-up-left-exit"),
+            LumenIconName("circle-arrow-up-right-exit"),
+            LumenIconName("circle-bounce"),
             LumenIconName("circle-check"),
             LumenIconName("circle-check-big"),
             LumenIconName("circle-chevron-down"),
@@ -3704,10 +3838,9 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("circle-letter-z"),
             LumenIconName("circle-minus"),
             LumenIconName("circle-off"),
-            LumenIconName("circle-parking"),
-            LumenIconName("circle-parking-off"),
             LumenIconName("circle-pause"),
             LumenIconName("circle-percent"),
+            LumenIconName("circle-person-arms-spread"),
             LumenIconName("circle-pile"),
             LumenIconName("circle-play"),
             LumenIconName("circle-plus"),
@@ -3716,7 +3849,11 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("circle-question-mark"),
             LumenIconName("circle-slash"),
             LumenIconName("circle-slash-2"),
-            LumenIconName("circle-small"),
+            LumenIconName("circle-small")
+        )
+
+        private fun entries6(): List<LumenIconName> = listOf(
+            LumenIconName("circle-speed-lines"),
             LumenIconName("circle-star"),
             LumenIconName("circle-stop"),
             LumenIconName("circle-user"),
@@ -3753,11 +3890,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("clock-7"),
             LumenIconName("clock-8"),
             LumenIconName("clock-9"),
-            LumenIconName("clock-alert"),
-            LumenIconName("clock-arrow-down")
-        )
-
-        private fun entries6(): List<LumenIconName> = listOf(
+            LumenIconName("clock-arrow-down"),
             LumenIconName("clock-arrow-left"),
             LumenIconName("clock-arrow-right"),
             LumenIconName("clock-arrow-up"),
@@ -3767,7 +3900,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("clock-plus"),
             LumenIconName("closed-caption"),
             LumenIconName("cloud"),
-            LumenIconName("cloud-alert"),
             LumenIconName("cloud-backup"),
             LumenIconName("cloud-check"),
             LumenIconName("cloud-cog"),
@@ -3796,6 +3928,8 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("cog"),
             LumenIconName("coins"),
             LumenIconName("columns-2"),
+            LumenIconName("columns-2-plus-left"),
+            LumenIconName("columns-2-plus-right"),
             LumenIconName("columns-3"),
             LumenIconName("columns-3-cog"),
             LumenIconName("columns-4"),
@@ -3820,7 +3954,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("copy-slash"),
             LumenIconName("copy-x"),
             LumenIconName("copyleft"),
-            LumenIconName("copyright"),
             LumenIconName("corner-down-left"),
             LumenIconName("corner-down-right"),
             LumenIconName("corner-left-down"),
@@ -3866,6 +3999,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("dessert"),
             LumenIconName("diagram-flow-horizontal"),
             LumenIconName("diagram-flow-vertical"),
+            LumenIconName("diagram-sankey"),
             LumenIconName("diameter"),
             LumenIconName("diamond"),
             LumenIconName("diamond-minus"),
@@ -3888,6 +4022,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("dna-off"),
             LumenIconName("dock"),
             LumenIconName("dog"),
+            LumenIconName("doghouse"),
             LumenIconName("dollar-sign"),
             LumenIconName("dome"),
             LumenIconName("donut"),
@@ -3897,7 +4032,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("door-closed-package"),
             LumenIconName("door-open"),
             LumenIconName("door-stairwell"),
-            LumenIconName("dot"),
+            LumenIconName("dot")
+        )
+
+        private fun entries7(): List<LumenIconName> = listOf(
             LumenIconName("download"),
             LumenIconName("drafting-compass"),
             LumenIconName("drama"),
@@ -3922,6 +4060,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("eighth-note"),
             LumenIconName("eighth-notes"),
             LumenIconName("eject"),
+            LumenIconName("elevator"),
             LumenIconName("ellipse"),
             LumenIconName("ellipsis"),
             LumenIconName("ellipsis-vertical"),
@@ -3935,12 +4074,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("ethernet-port"),
             LumenIconName("euro"),
             LumenIconName("ev-charger"),
+            LumenIconName("exclamation-mark"),
             LumenIconName("expand"),
             LumenIconName("external-link"),
-            LumenIconName("eye")
-        )
-
-        private fun entries7(): List<LumenIconName> = listOf(
+            LumenIconName("eye"),
             LumenIconName("eye-closed"),
             LumenIconName("eye-dashed"),
             LumenIconName("eye-off"),
@@ -4006,6 +4143,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("file-symlink"),
             LumenIconName("file-terminal"),
             LumenIconName("file-text"),
+            LumenIconName("file-text-sparkles"),
             LumenIconName("file-type"),
             LumenIconName("file-type-corner"),
             LumenIconName("file-up"),
@@ -4034,13 +4172,9 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("flask-conical"),
             LumenIconName("flask-conical-off"),
             LumenIconName("flask-round"),
-            LumenIconName("flip-horizontal-2"),
-            LumenIconName("flip-vertical-2"),
             LumenIconName("flower"),
             LumenIconName("flower-2"),
             LumenIconName("focus"),
-            LumenIconName("fold-horizontal"),
-            LumenIconName("fold-vertical"),
             LumenIconName("folder"),
             LumenIconName("folder-archive"),
             LumenIconName("folder-bookmark"),
@@ -4059,11 +4193,13 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("folder-key"),
             LumenIconName("folder-lock"),
             LumenIconName("folder-minus"),
+            LumenIconName("folder-network"),
             LumenIconName("folder-open"),
             LumenIconName("folder-open-dot"),
             LumenIconName("folder-output"),
             LumenIconName("folder-pen"),
             LumenIconName("folder-plus"),
+            LumenIconName("folder-plus-corner"),
             LumenIconName("folder-root"),
             LumenIconName("folder-search"),
             LumenIconName("folder-search-2"),
@@ -4075,9 +4211,14 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("folder-users"),
             LumenIconName("folder-x"),
             LumenIconName("folders"),
+            LumenIconName("football"),
+            LumenIconName("football-helmet"),
             LumenIconName("footprints"),
             LumenIconName("forklift"),
-            LumenIconName("form"),
+            LumenIconName("form")
+        )
+
+        private fun entries8(): List<LumenIconName> = listOf(
             LumenIconName("forward"),
             LumenIconName("frame"),
             LumenIconName("fuel"),
@@ -4120,25 +4261,26 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("git-pull-request-closed"),
             LumenIconName("git-pull-request-create"),
             LumenIconName("git-pull-request-create-arrow"),
-            LumenIconName("git-pull-request-draft")
-        )
-
-        private fun entries8(): List<LumenIconName> = listOf(
+            LumenIconName("git-pull-request-draft"),
             LumenIconName("glass-water"),
             LumenIconName("glasses"),
             LumenIconName("globe"),
             LumenIconName("globe-ban"),
             LumenIconName("globe-check"),
+            LumenIconName("globe-clock"),
             LumenIconName("globe-code"),
             LumenIconName("globe-lock"),
             LumenIconName("globe-off"),
             LumenIconName("globe-plus"),
             LumenIconName("globe-x"),
             LumenIconName("goal"),
+            LumenIconName("golf-ball"),
             LumenIconName("gpu"),
             LumenIconName("graduation-cap"),
             LumenIconName("grape"),
             LumenIconName("graph-hub"),
+            LumenIconName("graph-path"),
+            LumenIconName("graph-ring"),
             LumenIconName("graph-star"),
             LumenIconName("grid-2x2"),
             LumenIconName("grid-2x2-check"),
@@ -4146,6 +4288,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("grid-2x2-x"),
             LumenIconName("grid-3x2"),
             LumenIconName("grid-3x3"),
+            LumenIconName("grid-3x3-off"),
             LumenIconName("grip"),
             LumenIconName("grip-horizontal"),
             LumenIconName("grip-vertical"),
@@ -4165,6 +4308,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("hand-helping"),
             LumenIconName("hand-metal"),
             LumenIconName("hand-platter"),
+            LumenIconName("hand-truck"),
             LumenIconName("handbag"),
             LumenIconName("handle-bottom-right"),
             LumenIconName("handshake"),
@@ -4177,7 +4321,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("haze"),
             LumenIconName("hd"),
             LumenIconName("hdmi-port"),
-            LumenIconName("heading"),
             LumenIconName("heading-1"),
             LumenIconName("heading-2"),
             LumenIconName("heading-3"),
@@ -4201,6 +4344,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("highlighter"),
             LumenIconName("hiking-stick"),
             LumenIconName("hockey-stick"),
+            LumenIconName("hole"),
             LumenIconName("hop"),
             LumenIconName("hop-off"),
             LumenIconName("hospital"),
@@ -4209,6 +4353,8 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("hourglass"),
             LumenIconName("hourglass-cog"),
             LumenIconName("house"),
+            LumenIconName("house-arrow-left"),
+            LumenIconName("house-arrow-right"),
             LumenIconName("house-cog"),
             LumenIconName("house-heart"),
             LumenIconName("house-plug"),
@@ -4217,6 +4363,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("houses"),
             LumenIconName("ice-cream-bowl"),
             LumenIconName("ice-cream-cone"),
+            LumenIconName("ice-skate"),
             LumenIconName("id-card"),
             LumenIconName("id-card-lanyard"),
             LumenIconName("image"),
@@ -4225,6 +4372,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("image-off"),
             LumenIconName("image-play"),
             LumenIconName("image-plus"),
+            LumenIconName("image-sparkles"),
             LumenIconName("image-up"),
             LumenIconName("image-upscale"),
             LumenIconName("images"),
@@ -4238,6 +4386,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("iteration-ccw"),
             LumenIconName("iteration-cw"),
             LumenIconName("iv-bag"),
+            LumenIconName("jacket"),
             LumenIconName("japanese-yen"),
             LumenIconName("joystick"),
             LumenIconName("kanban"),
@@ -4249,7 +4398,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("keyboard"),
             LumenIconName("keyboard-music"),
             LumenIconName("keyboard-off"),
-            LumenIconName("lambda"),
+            LumenIconName("lambda")
+        )
+
+        private fun entries9(): List<LumenIconName> = listOf(
             LumenIconName("lamp"),
             LumenIconName("lamp-ceiling"),
             LumenIconName("lamp-desk"),
@@ -4279,6 +4431,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("layout-freeform"),
             LumenIconName("layout-grid"),
             LumenIconName("layout-grid-circles"),
+            LumenIconName("layout-grid-plus"),
             LumenIconName("layout-list"),
             LumenIconName("layout-panel-left"),
             LumenIconName("layout-panel-top"),
@@ -4303,10 +4456,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("letter-l"),
             LumenIconName("letter-m"),
             LumenIconName("letter-n"),
-            LumenIconName("letter-o")
-        )
-
-        private fun entries9(): List<LumenIconName> = listOf(
+            LumenIconName("letter-o"),
             LumenIconName("letter-p"),
             LumenIconName("letter-q"),
             LumenIconName("letter-r"),
@@ -4361,6 +4511,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("list-tree"),
             LumenIconName("list-video"),
             LumenIconName("list-x"),
+            LumenIconName("list-x-corner"),
             LumenIconName("loader"),
             LumenIconName("loader-circle"),
             LumenIconName("loader-pinwheel"),
@@ -4389,7 +4540,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("mail-plus"),
             LumenIconName("mail-question-mark"),
             LumenIconName("mail-search"),
-            LumenIconName("mail-warning"),
+            LumenIconName("mail-send"),
             LumenIconName("mail-x"),
             LumenIconName("mailbox"),
             LumenIconName("mails"),
@@ -4430,7 +4581,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("menu"),
             LumenIconName("merge"),
             LumenIconName("message-circle"),
-            LumenIconName("message-circle-check"),
+            LumenIconName("message-circle-check")
+        )
+
+        private fun entries10(): List<LumenIconName> = listOf(
             LumenIconName("message-circle-code"),
             LumenIconName("message-circle-dashed"),
             LumenIconName("message-circle-dashed-check"),
@@ -4442,7 +4596,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("message-circle-question-mark"),
             LumenIconName("message-circle-reply"),
             LumenIconName("message-circle-text"),
-            LumenIconName("message-circle-warning"),
             LumenIconName("message-circle-x"),
             LumenIconName("message-square"),
             LumenIconName("message-square-check"),
@@ -4460,7 +4613,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("message-square-reply"),
             LumenIconName("message-square-share"),
             LumenIconName("message-square-text"),
-            LumenIconName("message-square-warning"),
             LumenIconName("message-square-x"),
             LumenIconName("messages-circle"),
             LumenIconName("messages-square"),
@@ -4486,10 +4638,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("monitor-activity"),
             LumenIconName("monitor-check"),
             LumenIconName("monitor-cloud"),
-            LumenIconName("monitor-cog")
-        )
-
-        private fun entries10(): List<LumenIconName> = listOf(
+            LumenIconName("monitor-cog"),
             LumenIconName("monitor-dot"),
             LumenIconName("monitor-down"),
             LumenIconName("monitor-off"),
@@ -4505,8 +4654,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("moon-star"),
             LumenIconName("mop"),
             LumenIconName("mop-sparkles"),
+            LumenIconName("moped"),
             LumenIconName("mosque"),
             LumenIconName("motorbike"),
+            LumenIconName("mound-shovel"),
             LumenIconName("mountain"),
             LumenIconName("mountain-snow"),
             LumenIconName("mouse"),
@@ -4534,10 +4685,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("move-up-left"),
             LumenIconName("move-up-right"),
             LumenIconName("move-vertical"),
-            LumenIconName("music"),
-            LumenIconName("music-2"),
-            LumenIconName("music-3"),
-            LumenIconName("music-4"),
             LumenIconName("navigation"),
             LumenIconName("navigation-2"),
             LumenIconName("navigation-2-off"),
@@ -4546,6 +4693,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("network"),
             LumenIconName("newspaper"),
             LumenIconName("nfc"),
+            LumenIconName("nigerian-naira"),
             LumenIconName("non-binary"),
             LumenIconName("notebook"),
             LumenIconName("notebook-dot"),
@@ -4558,7 +4706,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("nut"),
             LumenIconName("nut-off"),
             LumenIconName("octagon"),
-            LumenIconName("octagon-alert"),
             LumenIconName("octagon-exclamation-point"),
             LumenIconName("octagon-minus"),
             LumenIconName("octagon-pause"),
@@ -4570,6 +4717,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("origami"),
             LumenIconName("package"),
             LumenIconName("package-2"),
+            LumenIconName("package-arrow-bend-up-left"),
             LumenIconName("package-check"),
             LumenIconName("package-minus"),
             LumenIconName("package-open"),
@@ -4579,6 +4727,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("package-search"),
             LumenIconName("package-x"),
             LumenIconName("paint-bucket"),
+            LumenIconName("paint-gun"),
             LumenIconName("paint-roller"),
             LumenIconName("paintbrush"),
             LumenIconName("paintbrush-vertical"),
@@ -4615,7 +4764,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("pause"),
             LumenIconName("paw-print"),
             LumenIconName("pc-case"),
-            LumenIconName("pen"),
+            LumenIconName("pen")
+        )
+
+        private fun entries11(): List<LumenIconName> = listOf(
             LumenIconName("pen-line"),
             LumenIconName("pen-off"),
             LumenIconName("pen-tool"),
@@ -4655,6 +4807,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("pizza"),
             LumenIconName("plane"),
             LumenIconName("plane-landing"),
+            LumenIconName("plane-off"),
             LumenIconName("plane-takeoff"),
             LumenIconName("plant-pot"),
             LumenIconName("play"),
@@ -4669,10 +4822,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("pocket-knife"),
             LumenIconName("podium"),
             LumenIconName("pointer"),
-            LumenIconName("pointer-off")
-        )
-
-        private fun entries11(): List<LumenIconName> = listOf(
+            LumenIconName("pointer-off"),
             LumenIconName("popcorn"),
             LumenIconName("popsicle"),
             LumenIconName("pound-sterling"),
@@ -4688,6 +4838,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("puzzle"),
             LumenIconName("pyramid"),
             LumenIconName("qr-code"),
+            LumenIconName("question-mark"),
             LumenIconName("quote"),
             LumenIconName("rabbit"),
             LumenIconName("radar"),
@@ -4715,6 +4866,8 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("rectangle-ellipsis"),
             LumenIconName("rectangle-goggles"),
             LumenIconName("rectangle-horizontal"),
+            LumenIconName("rectangle-horizontal-play"),
+            LumenIconName("rectangle-horizontal-plus"),
             LumenIconName("rectangle-vertical"),
             LumenIconName("recycle"),
             LumenIconName("redo"),
@@ -4754,9 +4907,12 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("rotate-cw-fading-clock"),
             LumenIconName("rotate-cw-square"),
             LumenIconName("route"),
+            LumenIconName("route-arrow-right"),
             LumenIconName("route-off"),
             LumenIconName("router"),
             LumenIconName("rows-2"),
+            LumenIconName("rows-2-plus-bottom"),
+            LumenIconName("rows-2-plus-top"),
             LumenIconName("rows-3"),
             LumenIconName("rows-4"),
             LumenIconName("rss"),
@@ -4791,17 +4947,20 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("scan-square"),
             LumenIconName("scan-text"),
             LumenIconName("school"),
-            LumenIconName("scissors"),
+            LumenIconName("scissors")
+        )
+
+        private fun entries12(): List<LumenIconName> = listOf(
             LumenIconName("scissors-line-dashed"),
             LumenIconName("scooter"),
             LumenIconName("scratch-blocks"),
             LumenIconName("screen-share"),
             LumenIconName("screen-share-off"),
             LumenIconName("screw"),
+            LumenIconName("screwdriver"),
             LumenIconName("scroll"),
             LumenIconName("scroll-text"),
             LumenIconName("search"),
-            LumenIconName("search-alert"),
             LumenIconName("search-check"),
             LumenIconName("search-code"),
             LumenIconName("search-exclamation-point"),
@@ -4828,7 +4987,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("shell"),
             LumenIconName("shelving-unit"),
             LumenIconName("shield"),
-            LumenIconName("shield-alert"),
             LumenIconName("shield-ban"),
             LumenIconName("shield-check"),
             LumenIconName("shield-cog"),
@@ -4852,10 +5010,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("shopping-bag"),
             LumenIconName("shopping-basket"),
             LumenIconName("shopping-cart"),
-            LumenIconName("shopping-cart-minus")
-        )
-
-        private fun entries12(): List<LumenIconName> = listOf(
+            LumenIconName("shopping-cart-minus"),
             LumenIconName("shopping-cart-plus"),
             LumenIconName("shovel"),
             LumenIconName("shower-head"),
@@ -4865,6 +5020,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("shrink"),
             LumenIconName("shrub"),
             LumenIconName("shuffle"),
+            LumenIconName("shuttlecock"),
             LumenIconName("sigma"),
             LumenIconName("signal"),
             LumenIconName("signal-high"),
@@ -4913,24 +5069,36 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square"),
             LumenIconName("square-activity"),
             LumenIconName("square-arrow-down"),
+            LumenIconName("square-arrow-down-enter"),
+            LumenIconName("square-arrow-down-exit"),
             LumenIconName("square-arrow-down-left"),
+            LumenIconName("square-arrow-down-left-enter"),
+            LumenIconName("square-arrow-down-left-exit"),
             LumenIconName("square-arrow-down-right"),
+            LumenIconName("square-arrow-down-right-enter"),
+            LumenIconName("square-arrow-down-right-exit"),
             LumenIconName("square-arrow-left"),
-            LumenIconName("square-arrow-out-down-left"),
-            LumenIconName("square-arrow-out-down-right"),
-            LumenIconName("square-arrow-out-up-left"),
-            LumenIconName("square-arrow-out-up-right"),
+            LumenIconName("square-arrow-left-enter"),
+            LumenIconName("square-arrow-left-exit"),
             LumenIconName("square-arrow-right"),
             LumenIconName("square-arrow-right-enter"),
             LumenIconName("square-arrow-right-exit"),
             LumenIconName("square-arrow-up"),
+            LumenIconName("square-arrow-up-enter"),
+            LumenIconName("square-arrow-up-exit"),
             LumenIconName("square-arrow-up-left"),
+            LumenIconName("square-arrow-up-left-enter"),
+            LumenIconName("square-arrow-up-left-exit"),
             LumenIconName("square-arrow-up-right"),
+            LumenIconName("square-arrow-up-right-enter"),
+            LumenIconName("square-arrow-up-right-exit"),
             LumenIconName("square-asterisk"),
+            LumenIconName("square-axis-dashed-horizontal"),
+            LumenIconName("square-axis-dashed-vertical"),
+            LumenIconName("square-axis-horizontal"),
+            LumenIconName("square-axis-vertical"),
             LumenIconName("square-bookmark"),
             LumenIconName("square-bottom-dashed-scissors"),
-            LumenIconName("square-centerline-dashed-horizontal"),
-            LumenIconName("square-centerline-dashed-vertical"),
             LumenIconName("square-chart-gantt"),
             LumenIconName("square-check"),
             LumenIconName("square-check-big"),
@@ -4949,6 +5117,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-dashed-kanban"),
             LumenIconName("square-dashed-mouse-pointer"),
             LumenIconName("square-dashed-plus"),
+            LumenIconName("square-dashed-search"),
             LumenIconName("square-dashed-text"),
             LumenIconName("square-dashed-top-solid"),
             LumenIconName("square-dashed-x"),
@@ -4961,7 +5130,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-function"),
             LumenIconName("square-kanban"),
             LumenIconName("square-kanban-plus"),
-            LumenIconName("square-letter-a"),
+            LumenIconName("square-letter-a")
+        )
+
+        private fun entries13(): List<LumenIconName> = listOf(
             LumenIconName("square-letter-b"),
             LumenIconName("square-letter-c"),
             LumenIconName("square-letter-d"),
@@ -4989,7 +5161,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-letter-y"),
             LumenIconName("square-letter-z"),
             LumenIconName("square-library"),
-            LumenIconName("square-m"),
             LumenIconName("square-menu"),
             LumenIconName("square-minus"),
             LumenIconName("square-mouse-pointer"),
@@ -5001,8 +5172,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-padding-right"),
             LumenIconName("square-padding-top"),
             LumenIconName("square-padding-vertical"),
-            LumenIconName("square-parking"),
-            LumenIconName("square-parking-off"),
             LumenIconName("square-pause"),
             LumenIconName("square-pen"),
             LumenIconName("square-percent"),
@@ -5010,6 +5179,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-pilcrow"),
             LumenIconName("square-play"),
             LumenIconName("square-plus"),
+            LumenIconName("square-plus-corner"),
             LumenIconName("square-power"),
             LumenIconName("square-radical"),
             LumenIconName("square-round-corner"),
@@ -5025,6 +5195,15 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("square-stop"),
             LumenIconName("square-terminal"),
             LumenIconName("square-text"),
+            LumenIconName("square-text-align-bottom-center"),
+            LumenIconName("square-text-align-bottom-left"),
+            LumenIconName("square-text-align-bottom-right"),
+            LumenIconName("square-text-align-middle-center"),
+            LumenIconName("square-text-align-middle-left"),
+            LumenIconName("square-text-align-middle-right"),
+            LumenIconName("square-text-align-top-center"),
+            LumenIconName("square-text-align-top-left"),
+            LumenIconName("square-text-align-top-right"),
             LumenIconName("square-user"),
             LumenIconName("square-user-round"),
             LumenIconName("square-x"),
@@ -5035,10 +5214,9 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("squircle"),
             LumenIconName("squircle-dashed"),
             LumenIconName("squirrel"),
-            LumenIconName("stamp")
-        )
-
-        private fun entries13(): List<LumenIconName> = listOf(
+            LumenIconName("stairs-arrow-down-left"),
+            LumenIconName("stairs-arrow-up-right"),
+            LumenIconName("stamp"),
             LumenIconName("star"),
             LumenIconName("star-check"),
             LumenIconName("star-half"),
@@ -5046,6 +5224,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("star-off"),
             LumenIconName("star-plus"),
             LumenIconName("star-x"),
+            LumenIconName("steering-wheel"),
             LumenIconName("step-back"),
             LumenIconName("step-forward"),
             LumenIconName("stethoscope"),
@@ -5062,6 +5241,13 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("stretch-horizontal"),
             LumenIconName("stretch-vertical"),
             LumenIconName("strikethrough"),
+            LumenIconName("stroke-line-cap-butt"),
+            LumenIconName("stroke-line-cap-round"),
+            LumenIconName("stroke-line-cap-square"),
+            LumenIconName("stroke-line-join-bevel"),
+            LumenIconName("stroke-line-join-miter"),
+            LumenIconName("stroke-line-join-round"),
+            LumenIconName("stroke-width"),
             LumenIconName("subscript"),
             LumenIconName("summary"),
             LumenIconName("sun"),
@@ -5086,6 +5272,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("table-of-contents"),
             LumenIconName("table-properties"),
             LumenIconName("table-rows-split"),
+            LumenIconName("table-tennis"),
             LumenIconName("tablet"),
             LumenIconName("tablet-smartphone"),
             LumenIconName("tablets"),
@@ -5101,6 +5288,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("tangent"),
             LumenIconName("target"),
             LumenIconName("telescope"),
+            LumenIconName("tennis-ball"),
             LumenIconName("tent"),
             LumenIconName("tent-tree"),
             LumenIconName("terminal"),
@@ -5117,6 +5305,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("text-cursor"),
             LumenIconName("text-cursor-input"),
             LumenIconName("text-initial"),
+            LumenIconName("text-pen"),
             LumenIconName("text-quote"),
             LumenIconName("text-search"),
             LumenIconName("text-wrap"),
@@ -5124,7 +5313,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("thermometer"),
             LumenIconName("thermometer-snowflake"),
             LumenIconName("thermometer-sun"),
-            LumenIconName("thumbs-down"),
+            LumenIconName("thumbs-down")
+        )
+
+        private fun entries14(): List<LumenIconName> = listOf(
             LumenIconName("thumbs-up"),
             LumenIconName("tic-tac-toe"),
             LumenIconName("ticket"),
@@ -5160,11 +5352,12 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("trailer"),
             LumenIconName("train-front"),
             LumenIconName("train-front-tunnel"),
+            LumenIconName("train-high-speed"),
             LumenIconName("train-track"),
             LumenIconName("tram-front"),
             LumenIconName("transgender"),
             LumenIconName("trash"),
-            LumenIconName("trash-2"),
+            LumenIconName("trash-leaf"),
             LumenIconName("trash-off"),
             LumenIconName("tree-deciduous"),
             LumenIconName("tree-palm"),
@@ -5174,12 +5367,9 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("trending-up"),
             LumenIconName("trending-up-down"),
             LumenIconName("triangle"),
-            LumenIconName("triangle-alert"),
             LumenIconName("triangle-dashed"),
             LumenIconName("triangle-exclamation-point"),
             LumenIconName("triangle-right"),
-            LumenIconName("triangles-centerline-dashed-horizontal"),
-            LumenIconName("triangles-centerline-dashed-vertical"),
             LumenIconName("trophy"),
             LumenIconName("truck"),
             LumenIconName("truck-electric"),
@@ -5198,8 +5388,6 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("undo"),
             LumenIconName("undo-2"),
             LumenIconName("undo-dot"),
-            LumenIconName("unfold-horizontal"),
-            LumenIconName("unfold-vertical"),
             LumenIconName("ungroup"),
             LumenIconName("university"),
             LumenIconName("unlink"),
@@ -5211,6 +5399,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("user"),
             LumenIconName("user-check"),
             LumenIconName("user-cog"),
+            LumenIconName("user-exclamation-point"),
             LumenIconName("user-group"),
             LumenIconName("user-key"),
             LumenIconName("user-lock"),
@@ -5218,12 +5407,11 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("user-pen"),
             LumenIconName("user-plus"),
             LumenIconName("user-round"),
-            LumenIconName("user-round-arrow-left")
-        )
-
-        private fun entries14(): List<LumenIconName> = listOf(
+            LumenIconName("user-round-arrow-left"),
             LumenIconName("user-round-check"),
+            LumenIconName("user-round-clock"),
             LumenIconName("user-round-cog"),
+            LumenIconName("user-round-exclamation-point"),
             LumenIconName("user-round-group"),
             LumenIconName("user-round-key"),
             LumenIconName("user-round-minus"),
@@ -5276,6 +5464,7 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("wand"),
             LumenIconName("wand-sparkles"),
             LumenIconName("warehouse"),
+            LumenIconName("warehouse-waves"),
             LumenIconName("washing-machine"),
             LumenIconName("watch"),
             LumenIconName("waves-arrow-down"),
@@ -5307,7 +5496,10 @@ value class LumenIconName private constructor(val rawValue: String) {
             LumenIconName("wind-arrow-down"),
             LumenIconName("wind-arrow-up"),
             LumenIconName("wine"),
-            LumenIconName("wine-off"),
+            LumenIconName("wine-off")
+        )
+
+        private fun entries15(): List<LumenIconName> = listOf(
             LumenIconName("workflow"),
             LumenIconName("worm"),
             LumenIconName("wrench"),
@@ -5369,17 +5561,20 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "arrow-up-a-z" -> R.drawable.lumen_icon_arrow_up_a_z
         "arrow-up-down" -> R.drawable.lumen_icon_arrow_up_down
         "arrow-up-z-a" -> R.drawable.lumen_icon_arrow_up_z_a
+        "arrows-from-axis-horizontal" -> R.drawable.lumen_icon_arrows_from_axis_horizontal
         "backpack" -> R.drawable.lumen_icon_backpack
         "badge-japanese-yen" -> R.drawable.lumen_icon_badge_japanese_yen
         "barcode" -> R.drawable.lumen_icon_barcode
+        "baseball" -> R.drawable.lumen_icon_baseball
         "battery-exclamation-point" -> R.drawable.lumen_icon_battery_exclamation_point
         "bean" -> R.drawable.lumen_icon_bean
         "beer" -> R.drawable.lumen_icon_beer
         "between-vertical-start" -> R.drawable.lumen_icon_between_vertical_start
         "binoculars" -> R.drawable.lumen_icon_binoculars
         "bluetooth-off" -> R.drawable.lumen_icon_bluetooth_off
-        "book-marked" -> R.drawable.lumen_icon_book_marked
+        "bot-plus" -> R.drawable.lumen_icon_bot_plus
         "bottle-wine" -> R.drawable.lumen_icon_bottle_wine
+        "bowling" -> R.drawable.lumen_icon_bowling
         "braces" -> R.drawable.lumen_icon_braces
         "brand:arch-linux" -> R.drawable.lumen_icon_brand_arch_linux
         "brand:bluetooth-b" -> R.drawable.lumen_icon_brand_bluetooth_b
@@ -5422,6 +5617,7 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "chart-spline" -> R.drawable.lumen_icon_chart_spline
         "chevrons-up" -> R.drawable.lumen_icon_chevrons_up
         "circle" -> R.drawable.lumen_icon_circle
+        "circle-arrow-up-right-exit" -> R.drawable.lumen_icon_circle_arrow_up_right_exit
         "circle-letter-j" -> R.drawable.lumen_icon_circle_letter_j
         "circle-letter-z" -> R.drawable.lumen_icon_circle_letter_z
         "circle-slash" -> R.drawable.lumen_icon_circle_slash
@@ -5438,7 +5634,6 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "dice-6" -> R.drawable.lumen_icon_dice_6
         "file-symlink" -> R.drawable.lumen_icon_file_symlink
         "flower-2" -> R.drawable.lumen_icon_flower_2
-        "fold-horizontal" -> R.drawable.lumen_icon_fold_horizontal
         "folder-key" -> R.drawable.lumen_icon_folder_key
         "folder-output" -> R.drawable.lumen_icon_folder_output
         "galaxy" -> R.drawable.lumen_icon_galaxy
@@ -5450,6 +5645,7 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "headphone-off" -> R.drawable.lumen_icon_headphone_off
         "heart-handshake" -> R.drawable.lumen_icon_heart_handshake
         "hexagon" -> R.drawable.lumen_icon_hexagon
+        "hole" -> R.drawable.lumen_icon_hole
         "house" -> R.drawable.lumen_icon_house
         "ice-cream-cone" -> R.drawable.lumen_icon_ice_cream_cone
         "italic" -> R.drawable.lumen_icon_italic
@@ -5481,6 +5677,7 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "move-right" -> R.drawable.lumen_icon_move_right
         "notebook-tabs" -> R.drawable.lumen_icon_notebook_tabs
         "octagon-x" -> R.drawable.lumen_icon_octagon_x
+        "package-arrow-bend-up-left" -> R.drawable.lumen_icon_package_arrow_bend_up_left
         "panel-left" -> R.drawable.lumen_icon_panel_left
         "parasol" -> R.drawable.lumen_icon_parasol
         "pentagon" -> R.drawable.lumen_icon_pentagon
@@ -5497,6 +5694,10 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "shield-question-mark" -> R.drawable.lumen_icon_shield_question_mark
         "signpost-big" -> R.drawable.lumen_icon_signpost_big
         "spray-can" -> R.drawable.lumen_icon_spray_can
+        "square-arrow-down-right-enter" -> R.drawable.lumen_icon_square_arrow_down_right_enter
+        "square-arrow-left-exit" -> R.drawable.lumen_icon_square_arrow_left_exit
+        "square-arrow-up-left-enter" -> R.drawable.lumen_icon_square_arrow_up_left_enter
+        "square-axis-horizontal" -> R.drawable.lumen_icon_square_axis_horizontal
         "square-chevrons-up" -> R.drawable.lumen_icon_square_chevrons_up
         "square-exclamation-point" -> R.drawable.lumen_icon_square_exclamation_point
         "square-kanban-plus" -> R.drawable.lumen_icon_square_kanban_plus
@@ -5507,13 +5708,13 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
         "square-padding-right" -> R.drawable.lumen_icon_square_padding_right
         "tally-1" -> R.drawable.lumen_icon_tally_1
         "toggle-left" -> R.drawable.lumen_icon_toggle_left
-        "triangles-centerline-dashed-vertical" -> R.drawable.lumen_icon_triangles_centerline_dashed_vertical
         "trophy" -> R.drawable.lumen_icon_trophy
         "tube-lotion" -> R.drawable.lumen_icon_tube_lotion
         "undo-dot" -> R.drawable.lumen_icon_undo_dot
         "users-collaboration" -> R.drawable.lumen_icon_users_collaboration
         "vector-polygon" -> R.drawable.lumen_icon_vector_polygon
         "wand" -> R.drawable.lumen_icon_wand
+        "warehouse-waves" -> R.drawable.lumen_icon_warehouse_waves
         "whole-word" -> R.drawable.lumen_icon_whole_word
         "wifi-zero" -> R.drawable.lumen_icon_wifi_zero
         "zodiac-capricorn" -> R.drawable.lumen_icon_zodiac_capricorn
@@ -5522,8 +5723,10 @@ private fun lumenIconResourceId0(name: String): Int = when (name) {
 
 private fun lumenIconResourceId1(name: String): Int = when (name) {
         "align-vertical-justify-center" -> R.drawable.lumen_icon_align_vertical_justify_center
+        "app-window-mac-minus" -> R.drawable.lumen_icon_app_window_mac_minus
         "archive-arrow-down" -> R.drawable.lumen_icon_archive_arrow_down
         "arrow-right-to-line" -> R.drawable.lumen_icon_arrow_right_to_line
+        "arrows-to-axis-horizontal" -> R.drawable.lumen_icon_arrows_to_axis_horizontal
         "atom" -> R.drawable.lumen_icon_atom
         "badge-indian-rupee" -> R.drawable.lumen_icon_badge_indian_rupee
         "battery-charging" -> R.drawable.lumen_icon_battery_charging
@@ -5573,7 +5776,8 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
         "cassette-tape" -> R.drawable.lumen_icon_cassette_tape
         "chart-no-axes-column" -> R.drawable.lumen_icon_chart_no_axes_column
         "chevrons-down-up" -> R.drawable.lumen_icon_chevrons_down_up
-        "circle-arrow-out-down-right" -> R.drawable.lumen_icon_circle_arrow_out_down_right
+        "chevrons-to-axis-dashed-horizontal" -> R.drawable.lumen_icon_chevrons_to_axis_dashed_horizontal
+        "cinema" -> R.drawable.lumen_icon_cinema
         "circle-chevron-down" -> R.drawable.lumen_icon_circle_chevron_down
         "circle-dollar-sign" -> R.drawable.lumen_icon_circle_dollar_sign
         "circle-fading-check" -> R.drawable.lumen_icon_circle_fading_check
@@ -5613,6 +5817,7 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
         "git-commit-vertical" -> R.drawable.lumen_icon_git_commit_vertical
         "graph-star" -> R.drawable.lumen_icon_graph_star
         "grip-vertical" -> R.drawable.lumen_icon_grip_vertical
+        "hand-truck" -> R.drawable.lumen_icon_hand_truck
         "heart-plus" -> R.drawable.lumen_icon_heart_plus
         "heart-x" -> R.drawable.lumen_icon_heart_x
         "highlighter" -> R.drawable.lumen_icon_highlighter
@@ -5640,11 +5845,13 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
         "package-open" -> R.drawable.lumen_icon_package_open
         "package-plus" -> R.drawable.lumen_icon_package_plus
         "package-x" -> R.drawable.lumen_icon_package_x
+        "paint-gun" -> R.drawable.lumen_icon_paint_gun
         "phi" -> R.drawable.lumen_icon_phi
         "radiation" -> R.drawable.lumen_icon_radiation
         "radio-receiver" -> R.drawable.lumen_icon_radio_receiver
         "refresh-ccw-dot" -> R.drawable.lumen_icon_refresh_ccw_dot
         "rotate-cw-fading-clock" -> R.drawable.lumen_icon_rotate_cw_fading_clock
+        "rows-2-plus-top" -> R.drawable.lumen_icon_rows_2_plus_top
         "rugby-ball" -> R.drawable.lumen_icon_rugby_ball
         "sailboat" -> R.drawable.lumen_icon_sailboat
         "salad" -> R.drawable.lumen_icon_salad
@@ -5656,22 +5863,28 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
         "sliders-vertical" -> R.drawable.lumen_icon_sliders_vertical
         "spline" -> R.drawable.lumen_icon_spline
         "spline-pointer" -> R.drawable.lumen_icon_spline_pointer
+        "square-arrow-down-enter" -> R.drawable.lumen_icon_square_arrow_down_enter
         "square-bottom-dashed-scissors" -> R.drawable.lumen_icon_square_bottom_dashed_scissors
         "square-dashed" -> R.drawable.lumen_icon_square_dashed
         "square-letter-h" -> R.drawable.lumen_icon_square_letter_h
         "square-letter-x" -> R.drawable.lumen_icon_square_letter_x
         "square-padding" -> R.drawable.lumen_icon_square_padding
+        "square-text-align-bottom-left" -> R.drawable.lumen_icon_square_text_align_bottom_left
+        "stairs-arrow-up-right" -> R.drawable.lumen_icon_stairs_arrow_up_right
         "sticky-note-check" -> R.drawable.lumen_icon_sticky_note_check
         "sticky-note-plus" -> R.drawable.lumen_icon_sticky_note_plus
         "sticky-note-x" -> R.drawable.lumen_icon_sticky_note_x
         "store" -> R.drawable.lumen_icon_store
+        "stroke-width" -> R.drawable.lumen_icon_stroke_width
         "table-of-contents" -> R.drawable.lumen_icon_table_of_contents
         "tally-2" -> R.drawable.lumen_icon_tally_2
         "target" -> R.drawable.lumen_icon_target
+        "tennis-ball" -> R.drawable.lumen_icon_tennis_ball
         "theater" -> R.drawable.lumen_icon_theater
         "timeline" -> R.drawable.lumen_icon_timeline
         "towel-rack" -> R.drawable.lumen_icon_towel_rack
         "train-front-tunnel" -> R.drawable.lumen_icon_train_front_tunnel
+        "train-high-speed" -> R.drawable.lumen_icon_train_high_speed
         "tree-palm" -> R.drawable.lumen_icon_tree_palm
         "turntable" -> R.drawable.lumen_icon_turntable
         "upload" -> R.drawable.lumen_icon_upload
@@ -5692,14 +5905,16 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "archive" -> R.drawable.lumen_icon_archive
         "arrow-down-up" -> R.drawable.lumen_icon_arrow_down_up
         "arrow-right-from-line" -> R.drawable.lumen_icon_arrow_right_from_line
+        "arrows-from-axis-vertical" -> R.drawable.lumen_icon_arrows_from_axis_vertical
         "asterisk" -> R.drawable.lumen_icon_asterisk
-        "badge-alert" -> R.drawable.lumen_icon_badge_alert
         "badge-cent" -> R.drawable.lumen_icon_badge_cent
         "bean-off" -> R.drawable.lumen_icon_bean_off
         "beer-off" -> R.drawable.lumen_icon_beer_off
         "bomb" -> R.drawable.lumen_icon_bomb
         "book-audio" -> R.drawable.lumen_icon_book_audio
         "book-heart" -> R.drawable.lumen_icon_book_heart
+        "bot-check" -> R.drawable.lumen_icon_bot_check
+        "bot-x" -> R.drawable.lumen_icon_bot_x
         "brain-circuit" -> R.drawable.lumen_icon_brain_circuit
         "brand:amazon-pay" -> R.drawable.lumen_icon_brand_amazon_pay
         "brand:app-store" -> R.drawable.lumen_icon_brand_app_store
@@ -5742,9 +5957,12 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "bring-to-front" -> R.drawable.lumen_icon_bring_to_front
         "calculator" -> R.drawable.lumen_icon_calculator
         "calendar-1" -> R.drawable.lumen_icon_calendar_1
+        "cap" -> R.drawable.lumen_icon_cap
         "cctv" -> R.drawable.lumen_icon_cctv
+        "chevrons-from-axis-dashed-horizontal" -> R.drawable.lumen_icon_chevrons_from_axis_dashed_horizontal
+        "chevrons-from-axis-horizontal" -> R.drawable.lumen_icon_chevrons_from_axis_horizontal
+        "chocolate-bar" -> R.drawable.lumen_icon_chocolate_bar
         "cigarette" -> R.drawable.lumen_icon_cigarette
-        "circle-arrow-out-down-left" -> R.drawable.lumen_icon_circle_arrow_out_down_left
         "circle-dot-dashed" -> R.drawable.lumen_icon_circle_dot_dashed
         "circle-letter-l" -> R.drawable.lumen_icon_circle_letter_l
         "circle-off" -> R.drawable.lumen_icon_circle_off
@@ -5769,7 +5987,6 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "ev-charger" -> R.drawable.lumen_icon_ev_charger
         "file-badge" -> R.drawable.lumen_icon_file_badge
         "file-output" -> R.drawable.lumen_icon_file_output
-        "fold-vertical" -> R.drawable.lumen_icon_fold_vertical
         "folder-symlink" -> R.drawable.lumen_icon_folder_symlink
         "gallery-thumbnails" -> R.drawable.lumen_icon_gallery_thumbnails
         "git-merge-conflict" -> R.drawable.lumen_icon_git_merge_conflict
@@ -5777,7 +5994,6 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "grid-2x2-plus" -> R.drawable.lumen_icon_grid_2x2_plus
         "grip" -> R.drawable.lumen_icon_grip
         "hand-fist" -> R.drawable.lumen_icon_hand_fist
-        "heading" -> R.drawable.lumen_icon_heading
         "headset" -> R.drawable.lumen_icon_headset
         "heart-pulse" -> R.drawable.lumen_icon_heart_pulse
         "house-wifi" -> R.drawable.lumen_icon_house_wifi
@@ -5793,7 +6009,6 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "mango" -> R.drawable.lumen_icon_mango
         "map-pin-minus-inside" -> R.drawable.lumen_icon_map_pin_minus_inside
         "message-square-quote" -> R.drawable.lumen_icon_message_square_quote
-        "message-square-warning" -> R.drawable.lumen_icon_message_square_warning
         "metronome" -> R.drawable.lumen_icon_metronome
         "mic-audio-lines" -> R.drawable.lumen_icon_mic_audio_lines
         "monitor-activity" -> R.drawable.lumen_icon_monitor_activity
@@ -5816,13 +6031,16 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
         "soap-dispenser-droplet" -> R.drawable.lumen_icon_soap_dispenser_droplet
         "speech" -> R.drawable.lumen_icon_speech
         "square-asterisk" -> R.drawable.lumen_icon_square_asterisk
+        "square-axis-vertical" -> R.drawable.lumen_icon_square_axis_vertical
         "square-letter-i" -> R.drawable.lumen_icon_square_letter_i
         "square-letter-y" -> R.drawable.lumen_icon_square_letter_y
         "square-padding-vertical" -> R.drawable.lumen_icon_square_padding_vertical
         "square-star" -> R.drawable.lumen_icon_square_star
         "square-stop" -> R.drawable.lumen_icon_square_stop
+        "square-text-align-bottom-right" -> R.drawable.lumen_icon_square_text_align_bottom_right
         "squircle-dashed" -> R.drawable.lumen_icon_squircle_dashed
         "star" -> R.drawable.lumen_icon_star
+        "stroke-line-cap-butt" -> R.drawable.lumen_icon_stroke_line_cap_butt
         "sun-moon" -> R.drawable.lumen_icon_sun_moon
         "swiss-franc" -> R.drawable.lumen_icon_swiss_franc
         "table-properties" -> R.drawable.lumen_icon_table_properties
@@ -5848,15 +6066,18 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
         "align-vertical-space-around" -> R.drawable.lumen_icon_align_vertical_space_around
         "angle" -> R.drawable.lumen_icon_angle
         "antenna" -> R.drawable.lumen_icon_antenna
-        "archive-restore" -> R.drawable.lumen_icon_archive_restore
         "arrow-big-down" -> R.drawable.lumen_icon_arrow_big_down
         "arrow-big-up-dash" -> R.drawable.lumen_icon_arrow_big_up_dash
+        "arrows-to-axis-dashed-horizontal" -> R.drawable.lumen_icon_arrows_to_axis_dashed_horizontal
+        "arrows-to-axis-vertical" -> R.drawable.lumen_icon_arrows_to_axis_vertical
         "audio-lines-x" -> R.drawable.lumen_icon_audio_lines_x
         "avocado" -> R.drawable.lumen_icon_avocado
         "bacon" -> R.drawable.lumen_icon_bacon
         "badge" -> R.drawable.lumen_icon_badge
         "bath" -> R.drawable.lumen_icon_bath
         "bell" -> R.drawable.lumen_icon_bell
+        "box-dashed" -> R.drawable.lumen_icon_box_dashed
+        "boxing-glove" -> R.drawable.lumen_icon_boxing_glove
         "brand:42-group" -> R.drawable.lumen_icon_brand_42_group
         "brand:buffer" -> R.drawable.lumen_icon_brand_buffer
         "brand:cc-discover" -> R.drawable.lumen_icon_brand_cc_discover
@@ -5899,7 +6120,11 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
         "chart-line" -> R.drawable.lumen_icon_chart_line
         "check-check" -> R.drawable.lumen_icon_check_check
         "chevrons-left-right-ellipsis" -> R.drawable.lumen_icon_chevrons_left_right_ellipsis
+        "chevrons-right-left-offset" -> R.drawable.lumen_icon_chevrons_right_left_offset
+        "chevrons-to-axis-dashed-vertical" -> R.drawable.lumen_icon_chevrons_to_axis_dashed_vertical
+        "chevrons-to-axis-horizontal" -> R.drawable.lumen_icon_chevrons_to_axis_horizontal
         "circle-arrow-down" -> R.drawable.lumen_icon_circle_arrow_down
+        "circle-arrow-up-left-exit" -> R.drawable.lumen_icon_circle_arrow_up_left_exit
         "circle-chevrons-up" -> R.drawable.lumen_icon_circle_chevrons_up
         "circle-exclamation-point" -> R.drawable.lumen_icon_circle_exclamation_point
         "circle-letter-m" -> R.drawable.lumen_icon_circle_letter_m
@@ -5985,6 +6210,7 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
         "toolbox" -> R.drawable.lumen_icon_toolbox
         "traffic-cone" -> R.drawable.lumen_icon_traffic_cone
         "trailer" -> R.drawable.lumen_icon_trailer
+        "trash-leaf" -> R.drawable.lumen_icon_trash_leaf
         "trending-up" -> R.drawable.lumen_icon_trending_up
         "unlink" -> R.drawable.lumen_icon_unlink
         "user-round-star" -> R.drawable.lumen_icon_user_round_star
@@ -6006,10 +6232,13 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "arrow-big-right-dash" -> R.drawable.lumen_icon_arrow_big_right_dash
         "arrow-left-to-line" -> R.drawable.lumen_icon_arrow_left_to_line
         "arrow-up-from-dot" -> R.drawable.lumen_icon_arrow_up_from_dot
+        "arrows-from-axis-dashed-horizontal" -> R.drawable.lumen_icon_arrows_from_axis_dashed_horizontal
+        "asterism" -> R.drawable.lumen_icon_asterism
         "audio-waveform" -> R.drawable.lumen_icon_audio_waveform
         "badge-dollar-sign" -> R.drawable.lumen_icon_badge_dollar_sign
         "badge-plus" -> R.drawable.lumen_icon_badge_plus
         "badge-russian-ruble" -> R.drawable.lumen_icon_badge_russian_ruble
+        "balcony" -> R.drawable.lumen_icon_balcony
         "battery-low" -> R.drawable.lumen_icon_battery_low
         "bed-single" -> R.drawable.lumen_icon_bed_single
         "beef" -> R.drawable.lumen_icon_beef
@@ -6018,6 +6247,7 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "book-check" -> R.drawable.lumen_icon_book_check
         "book-up-2" -> R.drawable.lumen_icon_book_up_2
         "book-x" -> R.drawable.lumen_icon_book_x
+        "bowl-chopsticks" -> R.drawable.lumen_icon_bowl_chopsticks
         "brain-cog" -> R.drawable.lumen_icon_brain_cog
         "brand:artstation" -> R.drawable.lumen_icon_brand_artstation
         "brand:bitbucket" -> R.drawable.lumen_icon_brand_bitbucket
@@ -6066,20 +6296,23 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "chef-hat" -> R.drawable.lumen_icon_chef_hat
         "chess-king" -> R.drawable.lumen_icon_chess_king
         "chevron-down" -> R.drawable.lumen_icon_chevron_down
+        "chevrons-from-axis-dashed-vertical" -> R.drawable.lumen_icon_chevrons_from_axis_dashed_vertical
+        "chevrons-from-axis-vertical" -> R.drawable.lumen_icon_chevrons_from_axis_vertical
         "cigarette-off" -> R.drawable.lumen_icon_cigarette_off
         "circle-chevrons-right" -> R.drawable.lumen_icon_circle_chevrons_right
         "circle-letter-n" -> R.drawable.lumen_icon_circle_letter_n
         "clock-3" -> R.drawable.lumen_icon_clock_3
-        "cloud-alert" -> R.drawable.lumen_icon_cloud_alert
         "cloud-hail" -> R.drawable.lumen_icon_cloud_hail
         "cloud-sun" -> R.drawable.lumen_icon_cloud_sun
         "cloudy" -> R.drawable.lumen_icon_cloudy
+        "columns-2-plus-right" -> R.drawable.lumen_icon_columns_2_plus_right
         "columns-4" -> R.drawable.lumen_icon_columns_4
         "cookie" -> R.drawable.lumen_icon_cookie
         "corner-right-up" -> R.drawable.lumen_icon_corner_right_up
         "credit-card" -> R.drawable.lumen_icon_credit_card
         "database-backup" -> R.drawable.lumen_icon_database_backup
         "diamond" -> R.drawable.lumen_icon_diamond
+        "doghouse" -> R.drawable.lumen_icon_doghouse
         "door-closed-package" -> R.drawable.lumen_icon_door_closed_package
         "egg-fried" -> R.drawable.lumen_icon_egg_fried
         "equal" -> R.drawable.lumen_icon_equal
@@ -6094,6 +6327,7 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "flask-round" -> R.drawable.lumen_icon_flask_round
         "footprints" -> R.drawable.lumen_icon_footprints
         "form" -> R.drawable.lumen_icon_form
+        "graph-path" -> R.drawable.lumen_icon_graph_path
         "ham" -> R.drawable.lumen_icon_ham
         "hand-coins" -> R.drawable.lumen_icon_hand_coins
         "hand-platter" -> R.drawable.lumen_icon_hand_platter
@@ -6113,7 +6347,6 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "message-square-plus" -> R.drawable.lumen_icon_message_square_plus
         "mouse-right" -> R.drawable.lumen_icon_mouse_right
         "navigation" -> R.drawable.lumen_icon_navigation
-        "octagon-alert" -> R.drawable.lumen_icon_octagon_alert
         "panel-bottom" -> R.drawable.lumen_icon_panel_bottom
         "panel-right-open" -> R.drawable.lumen_icon_panel_right_open
         "parking-meter" -> R.drawable.lumen_icon_parking_meter
@@ -6122,11 +6355,13 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "play" -> R.drawable.lumen_icon_play
         "playing-cards" -> R.drawable.lumen_icon_playing_cards
         "printer-3d" -> R.drawable.lumen_icon_printer_3d
+        "question-mark" -> R.drawable.lumen_icon_question_mark
         "rectangle-goggles" -> R.drawable.lumen_icon_rectangle_goggles
         "rectangle-vertical" -> R.drawable.lumen_icon_rectangle_vertical
         "replace" -> R.drawable.lumen_icon_replace
         "rocket" -> R.drawable.lumen_icon_rocket
         "rotate-cw-square" -> R.drawable.lumen_icon_rotate_cw_square
+        "route-arrow-right" -> R.drawable.lumen_icon_route_arrow_right
         "scale-3d" -> R.drawable.lumen_icon_scale_3d
         "scan-line" -> R.drawable.lumen_icon_scan_line
         "school" -> R.drawable.lumen_icon_school
@@ -6141,8 +6376,9 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
         "smartphone-user-round" -> R.drawable.lumen_icon_smartphone_user_round
         "sport-shoe" -> R.drawable.lumen_icon_sport_shoe
         "spotlight" -> R.drawable.lumen_icon_spotlight
-        "square-arrow-out-down-right" -> R.drawable.lumen_icon_square_arrow_out_down_right
+        "square-axis-dashed-horizontal" -> R.drawable.lumen_icon_square_axis_dashed_horizontal
         "square-chevron-down" -> R.drawable.lumen_icon_square_chevron_down
+        "square-dashed-search" -> R.drawable.lumen_icon_square_dashed_search
         "square-equal" -> R.drawable.lumen_icon_square_equal
         "square-letter-k" -> R.drawable.lumen_icon_square_letter_k
         "square-play" -> R.drawable.lumen_icon_square_play
@@ -6178,12 +6414,13 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "arrow-down-right" -> R.drawable.lumen_icon_arrow_down_right
         "arrow-left-from-line" -> R.drawable.lumen_icon_arrow_left_from_line
         "arrow-up-left" -> R.drawable.lumen_icon_arrow_up_left
+        "arrows-to-axis-dashed-vertical" -> R.drawable.lumen_icon_arrows_to_axis_dashed_vertical
         "banana" -> R.drawable.lumen_icon_banana
         "banknote-arrow-down" -> R.drawable.lumen_icon_banknote_arrow_down
         "baseline" -> R.drawable.lumen_icon_baseline
+        "basketball" -> R.drawable.lumen_icon_basketball
         "battery-medium" -> R.drawable.lumen_icon_battery_medium
         "bell-off" -> R.drawable.lumen_icon_bell_off
-        "bold" -> R.drawable.lumen_icon_bold
         "bolt" -> R.drawable.lumen_icon_bolt
         "book-dashed" -> R.drawable.lumen_icon_book_dashed
         "brand:board-game-geek" -> R.drawable.lumen_icon_brand_board_game_geek
@@ -6220,7 +6457,6 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "brand:weibo" -> R.drawable.lumen_icon_brand_weibo
         "brand:weixin" -> R.drawable.lumen_icon_brand_weixin
         "brand:whatsapp" -> R.drawable.lumen_icon_brand_whatsapp
-        "brand:x" -> R.drawable.lumen_icon_brand_x
         "brand:yandex-international" -> R.drawable.lumen_icon_brand_yandex_international
         "brand:zhihu" -> R.drawable.lumen_icon_brand_zhihu
         "brand:zulip" -> R.drawable.lumen_icon_brand_zulip
@@ -6232,6 +6468,8 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "chart-column" -> R.drawable.lumen_icon_chart_column
         "chart-gantt" -> R.drawable.lumen_icon_chart_gantt
         "chess-pawn" -> R.drawable.lumen_icon_chess_pawn
+        "chevrons-to-axis-vertical" -> R.drawable.lumen_icon_chevrons_to_axis_vertical
+        "circle-bounce" -> R.drawable.lumen_icon_circle_bounce
         "circle-letter-o" -> R.drawable.lumen_icon_circle_letter_o
         "circle-slash-2" -> R.drawable.lumen_icon_circle_slash_2
         "clipboard-list" -> R.drawable.lumen_icon_clipboard_list
@@ -6262,7 +6500,6 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "log-out" -> R.drawable.lumen_icon_log_out
         "margin-vertical" -> R.drawable.lumen_icon_margin_vertical
         "mars" -> R.drawable.lumen_icon_mars
-        "message-circle-warning" -> R.drawable.lumen_icon_message_circle_warning
         "message-square-lock" -> R.drawable.lumen_icon_message_square_lock
         "message-square-off" -> R.drawable.lumen_icon_message_square_off
         "message-square-share" -> R.drawable.lumen_icon_message_square_share
@@ -6272,8 +6509,8 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "monitor-x" -> R.drawable.lumen_icon_monitor_x
         "mouse" -> R.drawable.lumen_icon_mouse
         "mouse-pointer" -> R.drawable.lumen_icon_mouse_pointer
-        "music" -> R.drawable.lumen_icon_music
         "nepali-rupee" -> R.drawable.lumen_icon_nepali_rupee
+        "nigerian-naira" -> R.drawable.lumen_icon_nigerian_naira
         "notepad-text-dashed" -> R.drawable.lumen_icon_notepad_text_dashed
         "octagon" -> R.drawable.lumen_icon_octagon
         "option" -> R.drawable.lumen_icon_option
@@ -6289,6 +6526,7 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "printer-check" -> R.drawable.lumen_icon_printer_check
         "printer-x" -> R.drawable.lumen_icon_printer_x
         "rat" -> R.drawable.lumen_icon_rat
+        "rectangle-horizontal-plus" -> R.drawable.lumen_icon_rectangle_horizontal_plus
         "refresh-ccw" -> R.drawable.lumen_icon_refresh_ccw
         "rocking-chair" -> R.drawable.lumen_icon_rocking_chair
         "rotate-ccw" -> R.drawable.lumen_icon_rotate_ccw
@@ -6303,6 +6541,7 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "skip-back" -> R.drawable.lumen_icon_skip_back
         "smartphone" -> R.drawable.lumen_icon_smartphone
         "spade" -> R.drawable.lumen_icon_spade
+        "square-arrow-down-exit" -> R.drawable.lumen_icon_square_arrow_down_exit
         "square-arrow-down-right" -> R.drawable.lumen_icon_square_arrow_down_right
         "square-arrow-up-left" -> R.drawable.lumen_icon_square_arrow_up_left
         "square-chart-gantt" -> R.drawable.lumen_icon_square_chart_gantt
@@ -6311,6 +6550,8 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
         "square-percent" -> R.drawable.lumen_icon_square_percent
         "square-power" -> R.drawable.lumen_icon_square_power
         "square-sigma" -> R.drawable.lumen_icon_square_sigma
+        "square-text-align-middle-center" -> R.drawable.lumen_icon_square_text_align_middle_center
+        "square-text-align-top-center" -> R.drawable.lumen_icon_square_text_align_top_center
         "star-minus" -> R.drawable.lumen_icon_star_minus
         "star-plus" -> R.drawable.lumen_icon_star_plus
         "stone" -> R.drawable.lumen_icon_stone
@@ -6346,6 +6587,7 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
         "arrow-down" -> R.drawable.lumen_icon_arrow_down
         "arrow-up-0-1" -> R.drawable.lumen_icon_arrow_up_0_1
         "arrow-up-1-0" -> R.drawable.lumen_icon_arrow_up_1_0
+        "arrows-from-axis-dashed-vertical" -> R.drawable.lumen_icon_arrows_from_axis_dashed_vertical
         "azerbaijani-manat" -> R.drawable.lumen_icon_azerbaijani_manat
         "baby" -> R.drawable.lumen_icon_baby
         "badge-exclamation-point" -> R.drawable.lumen_icon_badge_exclamation_point
@@ -6452,7 +6694,6 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
         "letter-m" -> R.drawable.lumen_icon_letter_m
         "list-music" -> R.drawable.lumen_icon_list_music
         "luggage" -> R.drawable.lumen_icon_luggage
-        "mail-warning" -> R.drawable.lumen_icon_mail_warning
         "map-pin-off" -> R.drawable.lumen_icon_map_pin_off
         "map-pin-plus-inside" -> R.drawable.lumen_icon_map_pin_plus_inside
         "margin-left" -> R.drawable.lumen_icon_margin_left
@@ -6485,13 +6726,17 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
         "space" -> R.drawable.lumen_icon_space
         "sparkle" -> R.drawable.lumen_icon_sparkle
         "square-arrow-down" -> R.drawable.lumen_icon_square_arrow_down
-        "square-arrow-out-up-left" -> R.drawable.lumen_icon_square_arrow_out_up_left
+        "square-arrow-down-right-exit" -> R.drawable.lumen_icon_square_arrow_down_right_exit
+        "square-arrow-left-enter" -> R.drawable.lumen_icon_square_arrow_left_enter
+        "square-arrow-up-left-exit" -> R.drawable.lumen_icon_square_arrow_up_left_exit
+        "square-axis-dashed-vertical" -> R.drawable.lumen_icon_square_axis_dashed_vertical
         "square-bookmark" -> R.drawable.lumen_icon_square_bookmark
         "square-dashed-plus" -> R.drawable.lumen_icon_square_dashed_plus
         "square-dashed-x-corner" -> R.drawable.lumen_icon_square_dashed_x_corner
         "square-letter-m" -> R.drawable.lumen_icon_square_letter_m
         "square-pause" -> R.drawable.lumen_icon_square_pause
         "sticky-note" -> R.drawable.lumen_icon_sticky_note
+        "stroke-line-join-miter" -> R.drawable.lumen_icon_stroke_line_join_miter
         "summary" -> R.drawable.lumen_icon_summary
         "sun-medium" -> R.drawable.lumen_icon_sun_medium
         "sunset" -> R.drawable.lumen_icon_sunset
@@ -6580,6 +6825,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "chart-column-increasing" -> R.drawable.lumen_icon_chart_column_increasing
         "chart-no-axes-column-decreasing" -> R.drawable.lumen_icon_chart_no_axes_column_decreasing
         "chart-radar" -> R.drawable.lumen_icon_chart_radar
+        "cheese" -> R.drawable.lumen_icon_cheese
         "chevrons-down" -> R.drawable.lumen_icon_chevrons_down
         "chevrons-right" -> R.drawable.lumen_icon_chevrons_right
         "church" -> R.drawable.lumen_icon_church
@@ -6593,7 +6839,6 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "clock-6" -> R.drawable.lumen_icon_clock_6
         "cloud-off" -> R.drawable.lumen_icon_cloud_off
         "code-xml" -> R.drawable.lumen_icon_code_xml
-        "copyright" -> R.drawable.lumen_icon_copyright
         "credit-card-minus" -> R.drawable.lumen_icon_credit_card_minus
         "crown" -> R.drawable.lumen_icon_crown
         "database-zap" -> R.drawable.lumen_icon_database_zap
@@ -6641,6 +6886,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "message-square-text" -> R.drawable.lumen_icon_message_square_text
         "mic" -> R.drawable.lumen_icon_mic
         "monitor-play" -> R.drawable.lumen_icon_monitor_play
+        "mound-shovel" -> R.drawable.lumen_icon_mound_shovel
         "mouse-off" -> R.drawable.lumen_icon_mouse_off
         "mouse-pointer-ban" -> R.drawable.lumen_icon_mouse_pointer_ban
         "mouth" -> R.drawable.lumen_icon_mouth
@@ -6661,7 +6907,6 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "rotate-cw-clock" -> R.drawable.lumen_icon_rotate_cw_clock
         "scaling" -> R.drawable.lumen_icon_scaling
         "scissors" -> R.drawable.lumen_icon_scissors
-        "search-alert" -> R.drawable.lumen_icon_search_alert
         "shield-cog" -> R.drawable.lumen_icon_shield_cog
         "shield-half" -> R.drawable.lumen_icon_shield_half
         "signal-high" -> R.drawable.lumen_icon_signal_high
@@ -6678,6 +6923,8 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "square-padding-bottom" -> R.drawable.lumen_icon_square_padding_bottom
         "square-scissors" -> R.drawable.lumen_icon_square_scissors
         "square-split-horizontal" -> R.drawable.lumen_icon_square_split_horizontal
+        "square-text-align-middle-left" -> R.drawable.lumen_icon_square_text_align_middle_left
+        "square-text-align-top-left" -> R.drawable.lumen_icon_square_text_align_top_left
         "sun-dim" -> R.drawable.lumen_icon_sun_dim
         "tent" -> R.drawable.lumen_icon_tent
         "ticket-check" -> R.drawable.lumen_icon_ticket_check
@@ -6686,9 +6933,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
         "timer-off" -> R.drawable.lumen_icon_timer_off
         "timer-reset" -> R.drawable.lumen_icon_timer_reset
         "tractor" -> R.drawable.lumen_icon_tractor
-        "triangle-alert" -> R.drawable.lumen_icon_triangle_alert
         "triangle-right" -> R.drawable.lumen_icon_triangle_right
-        "unfold-horizontal" -> R.drawable.lumen_icon_unfold_horizontal
         "unplug" -> R.drawable.lumen_icon_unplug
         "user-pen" -> R.drawable.lumen_icon_user_pen
         "user-round-check" -> R.drawable.lumen_icon_user_round_check
@@ -6711,8 +6956,8 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
         "audio-lines" -> R.drawable.lumen_icon_audio_lines
         "badge-info" -> R.drawable.lumen_icon_badge_info
         "badge-swiss-franc" -> R.drawable.lumen_icon_badge_swiss_franc
-        "book-alert" -> R.drawable.lumen_icon_book_alert
         "bookmark-off" -> R.drawable.lumen_icon_bookmark_off
+        "braces-sigma" -> R.drawable.lumen_icon_braces_sigma
         "brain-off" -> R.drawable.lumen_icon_brain_off
         "brand:adn" -> R.drawable.lumen_icon_brand_adn
         "brand:cloudscale" -> R.drawable.lumen_icon_brand_cloudscale
@@ -6799,6 +7044,8 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
         "heading-3" -> R.drawable.lumen_icon_heading_3
         "heart-off" -> R.drawable.lumen_icon_heart_off
         "hourglass" -> R.drawable.lumen_icon_hourglass
+        "house-arrow-left" -> R.drawable.lumen_icon_house_arrow_left
+        "ice-skate" -> R.drawable.lumen_icon_ice_skate
         "id-card-lanyard" -> R.drawable.lumen_icon_id_card_lanyard
         "images" -> R.drawable.lumen_icon_images
         "infinity" -> R.drawable.lumen_icon_infinity
@@ -6831,7 +7078,6 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
         "search-slash" -> R.drawable.lumen_icon_search_slash
         "send" -> R.drawable.lumen_icon_send
         "settings-2" -> R.drawable.lumen_icon_settings_2
-        "shield-alert" -> R.drawable.lumen_icon_shield_alert
         "shopping-cart-minus" -> R.drawable.lumen_icon_shopping_cart_minus
         "signal" -> R.drawable.lumen_icon_signal
         "signature" -> R.drawable.lumen_icon_signature
@@ -6841,7 +7087,7 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
         "square-check" -> R.drawable.lumen_icon_square_check
         "square-function" -> R.drawable.lumen_icon_square_function
         "square-letter-o" -> R.drawable.lumen_icon_square_letter_o
-        "square-parking" -> R.drawable.lumen_icon_square_parking
+        "square-plus-corner" -> R.drawable.lumen_icon_square_plus_corner
         "square-stack" -> R.drawable.lumen_icon_square_stack
         "square-x" -> R.drawable.lumen_icon_square_x
         "squares-intersect" -> R.drawable.lumen_icon_squares_intersect
@@ -6865,10 +7111,12 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
 private fun lumenIconResourceId9(name: String): Int = when (name) {
         "a-large-small" -> R.drawable.lumen_icon_a_large_small
         "align-start-vertical" -> R.drawable.lumen_icon_align_start_vertical
+        "app-window-mac-plus" -> R.drawable.lumen_icon_app_window_mac_plus
         "armchair" -> R.drawable.lumen_icon_armchair
         "arrow-up-from-line" -> R.drawable.lumen_icon_arrow_up_from_line
         "banknote-check" -> R.drawable.lumen_icon_banknote_check
         "banknote-x" -> R.drawable.lumen_icon_banknote_x
+        "beach-ball" -> R.drawable.lumen_icon_beach_ball
         "belarusian-ruble" -> R.drawable.lumen_icon_belarusian_ruble
         "between-vertical-end" -> R.drawable.lumen_icon_between_vertical_end
         "biceps-flexed" -> R.drawable.lumen_icon_biceps_flexed
@@ -6923,18 +7171,18 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "brand:xrpl" -> R.drawable.lumen_icon_brand_xrpl
         "brand:yoast" -> R.drawable.lumen_icon_brand_yoast
         "bridge" -> R.drawable.lumen_icon_bridge
-        "building-2" -> R.drawable.lumen_icon_building_2
         "calendar-arrow-right" -> R.drawable.lumen_icon_calendar_arrow_right
         "calendar-check" -> R.drawable.lumen_icon_calendar_check
         "calendar-plus" -> R.drawable.lumen_icon_calendar_plus
         "calendar-x" -> R.drawable.lumen_icon_calendar_x
         "cannabis" -> R.drawable.lumen_icon_cannabis
+        "carets-to-axis-dashed-horizontal" -> R.drawable.lumen_icon_carets_to_axis_dashed_horizontal
         "case-sensitive" -> R.drawable.lumen_icon_case_sensitive
         "chart-no-axes-gantt" -> R.drawable.lumen_icon_chart_no_axes_gantt
         "check-line" -> R.drawable.lumen_icon_check_line
         "cherry" -> R.drawable.lumen_icon_cherry
         "chevron-left" -> R.drawable.lumen_icon_chevron_left
-        "circle-arrow-out-up-left" -> R.drawable.lumen_icon_circle_arrow_out_up_left
+        "circle-arrow-down-right-exit" -> R.drawable.lumen_icon_circle_arrow_down_right_exit
         "circle-dashed-check" -> R.drawable.lumen_icon_circle_dashed_check
         "circle-letter-c" -> R.drawable.lumen_icon_circle_letter_c
         "circle-letter-s" -> R.drawable.lumen_icon_circle_letter_s
@@ -6953,6 +7201,7 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "corner-left-up" -> R.drawable.lumen_icon_corner_left_up
         "database-cog" -> R.drawable.lumen_icon_database_cog
         "diagram-flow-horizontal" -> R.drawable.lumen_icon_diagram_flow_horizontal
+        "diagram-sankey" -> R.drawable.lumen_icon_diagram_sankey
         "divide" -> R.drawable.lumen_icon_divide
         "dna-off" -> R.drawable.lumen_icon_dna_off
         "door-closed-cog" -> R.drawable.lumen_icon_door_closed_cog
@@ -6964,15 +7213,16 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "file-search" -> R.drawable.lumen_icon_file_search
         "file-search-corner" -> R.drawable.lumen_icon_file_search_corner
         "file-signal" -> R.drawable.lumen_icon_file_signal
-        "flip-horizontal-2" -> R.drawable.lumen_icon_flip_horizontal_2
         "folder-check" -> R.drawable.lumen_icon_folder_check
         "folder-open" -> R.drawable.lumen_icon_folder_open
         "folder-plus" -> R.drawable.lumen_icon_folder_plus
+        "folder-plus-corner" -> R.drawable.lumen_icon_folder_plus_corner
         "folder-users" -> R.drawable.lumen_icon_folder_users
         "folder-x" -> R.drawable.lumen_icon_folder_x
         "gauge" -> R.drawable.lumen_icon_gauge
         "georgian-lari" -> R.drawable.lumen_icon_georgian_lari
         "germ" -> R.drawable.lumen_icon_germ
+        "grid-3x3-off" -> R.drawable.lumen_icon_grid_3x3_off
         "hamburger" -> R.drawable.lumen_icon_hamburger
         "hand-metal" -> R.drawable.lumen_icon_hand_metal
         "handbag" -> R.drawable.lumen_icon_handbag
@@ -6991,6 +7241,7 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "list-check" -> R.drawable.lumen_icon_list_check
         "list-plus" -> R.drawable.lumen_icon_list_plus
         "list-x" -> R.drawable.lumen_icon_list_x
+        "list-x-corner" -> R.drawable.lumen_icon_list_x_corner
         "locate-fixed" -> R.drawable.lumen_icon_locate_fixed
         "map-pinned" -> R.drawable.lumen_icon_map_pinned
         "message-circle-exclamation-point" -> R.drawable.lumen_icon_message_circle_exclamation_point
@@ -7026,6 +7277,8 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "smartphone-charging" -> R.drawable.lumen_icon_smartphone_charging
         "snail" -> R.drawable.lumen_icon_snail
         "sprout" -> R.drawable.lumen_icon_sprout
+        "square-arrow-down-left-enter" -> R.drawable.lumen_icon_square_arrow_down_left_enter
+        "square-arrow-up-right-enter" -> R.drawable.lumen_icon_square_arrow_up_right_enter
         "square-chevron-left" -> R.drawable.lumen_icon_square_chevron_left
         "square-dashed-mouse-pointer" -> R.drawable.lumen_icon_square_dashed_mouse_pointer
         "square-dashed-text" -> R.drawable.lumen_icon_square_dashed_text
@@ -7039,10 +7292,10 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
         "squirrel" -> R.drawable.lumen_icon_squirrel
         "sticky-note-minus" -> R.drawable.lumen_icon_sticky_note_minus
         "tags" -> R.drawable.lumen_icon_tags
+        "text-pen" -> R.drawable.lumen_icon_text_pen
         "tower-control" -> R.drawable.lumen_icon_tower_control
         "transgender" -> R.drawable.lumen_icon_transgender
         "undo-2" -> R.drawable.lumen_icon_undo_2
-        "unfold-vertical" -> R.drawable.lumen_icon_unfold_vertical
         "user-cog" -> R.drawable.lumen_icon_user_cog
         "user-round-search" -> R.drawable.lumen_icon_user_round_search
         "users-round" -> R.drawable.lumen_icon_users_round
@@ -7076,6 +7329,7 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
         "biohazard" -> R.drawable.lumen_icon_biohazard
         "bluetooth-connected" -> R.drawable.lumen_icon_bluetooth_connected
         "book-bookmark" -> R.drawable.lumen_icon_book_bookmark
+        "bot-minus" -> R.drawable.lumen_icon_bot_minus
         "brand:500px" -> R.drawable.lumen_icon_brand_500px
         "brand:amilia" -> R.drawable.lumen_icon_brand_amilia
         "brand:aws" -> R.drawable.lumen_icon_brand_aws
@@ -7111,10 +7365,12 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
         "calendar-arrow-left" -> R.drawable.lumen_icon_calendar_arrow_left
         "calendar-sync" -> R.drawable.lumen_icon_calendar_sync
         "card-sim" -> R.drawable.lumen_icon_card_sim
+        "carets-from-axis-dashed-horizontal" -> R.drawable.lumen_icon_carets_from_axis_dashed_horizontal
+        "carets-from-axis-horizontal" -> R.drawable.lumen_icon_carets_from_axis_horizontal
         "chess-bishop" -> R.drawable.lumen_icon_chess_bishop
         "chess-knight" -> R.drawable.lumen_icon_chess_knight
         "chevron-right" -> R.drawable.lumen_icon_chevron_right
-        "circle-arrow-out-up-right" -> R.drawable.lumen_icon_circle_arrow_out_up_right
+        "circle-arrow-down-left-exit" -> R.drawable.lumen_icon_circle_arrow_down_left_exit
         "circle-chevron-up" -> R.drawable.lumen_icon_circle_chevron_up
         "circle-chevrons-down" -> R.drawable.lumen_icon_circle_chevrons_down
         "circle-euro" -> R.drawable.lumen_icon_circle_euro
@@ -7149,6 +7405,7 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
         "git-compare" -> R.drawable.lumen_icon_git_compare
         "glasses" -> R.drawable.lumen_icon_glasses
         "globe-plus" -> R.drawable.lumen_icon_globe_plus
+        "golf-ball" -> R.drawable.lumen_icon_golf_ball
         "guitar" -> R.drawable.lumen_icon_guitar
         "hand-grab" -> R.drawable.lumen_icon_hand_grab
         "heading-5" -> R.drawable.lumen_icon_heading_5
@@ -7171,7 +7428,6 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
         "margin-bottom" -> R.drawable.lumen_icon_margin_bottom
         "monitor" -> R.drawable.lumen_icon_monitor
         "mouse-pointer-2" -> R.drawable.lumen_icon_mouse_pointer_2
-        "music-2" -> R.drawable.lumen_icon_music_2
         "numbers" -> R.drawable.lumen_icon_numbers
         "orbit" -> R.drawable.lumen_icon_orbit
         "panda" -> R.drawable.lumen_icon_panda
@@ -7202,15 +7458,16 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
         "shrub" -> R.drawable.lumen_icon_shrub
         "signal-medium" -> R.drawable.lumen_icon_signal_medium
         "split" -> R.drawable.lumen_icon_split
+        "square-arrow-up-enter" -> R.drawable.lumen_icon_square_arrow_up_enter
         "square-chevron-right" -> R.drawable.lumen_icon_square_chevron_right
         "square-letter-a" -> R.drawable.lumen_icon_square_letter_a
         "square-letter-q" -> R.drawable.lumen_icon_square_letter_q
-        "square-parking-off" -> R.drawable.lumen_icon_square_parking_off
         "square-pilcrow" -> R.drawable.lumen_icon_square_pilcrow
         "square-plus" -> R.drawable.lumen_icon_square_plus
         "square-radical" -> R.drawable.lumen_icon_square_radical
         "squares-unite" -> R.drawable.lumen_icon_squares_unite
         "swatch-book" -> R.drawable.lumen_icon_swatch_book
+        "table-tennis" -> R.drawable.lumen_icon_table_tennis
         "tag" -> R.drawable.lumen_icon_tag
         "telescope" -> R.drawable.lumen_icon_telescope
         "text-align-justify-center" -> R.drawable.lumen_icon_text_align_justify_center
@@ -7231,6 +7488,7 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
 
 private fun lumenIconResourceId11(name: String): Int = when (name) {
         "a-arrow-up" -> R.drawable.lumen_icon_a_arrow_up
+        "app-window-plus" -> R.drawable.lumen_icon_app_window_plus
         "arrow-big-right" -> R.drawable.lumen_icon_arrow_big_right
         "arrow-left" -> R.drawable.lumen_icon_arrow_left
         "badge-percent" -> R.drawable.lumen_icon_badge_percent
@@ -7285,6 +7543,8 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "brand:wpexplorer" -> R.drawable.lumen_icon_brand_wpexplorer
         "brand:x-twitter" -> R.drawable.lumen_icon_brand_x_twitter
         "cannabis-off" -> R.drawable.lumen_icon_cannabis_off
+        "carets-to-axis-dashed-vertical" -> R.drawable.lumen_icon_carets_to_axis_dashed_vertical
+        "carets-to-axis-horizontal" -> R.drawable.lumen_icon_carets_to_axis_horizontal
         "chart-no-axes-column-increasing" -> R.drawable.lumen_icon_chart_no_axes_column_increasing
         "chart-quadrant" -> R.drawable.lumen_icon_chart_quadrant
         "chevrons-left-right" -> R.drawable.lumen_icon_chevrons_left_right
@@ -7293,7 +7553,6 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "circle-fading-play" -> R.drawable.lumen_icon_circle_fading_play
         "circle-letter-e" -> R.drawable.lumen_icon_circle_letter_e
         "circle-letter-u" -> R.drawable.lumen_icon_circle_letter_u
-        "circle-parking" -> R.drawable.lumen_icon_circle_parking
         "circle-x" -> R.drawable.lumen_icon_circle_x
         "cloud-snow" -> R.drawable.lumen_icon_cloud_snow
         "cog" -> R.drawable.lumen_icon_cog
@@ -7314,7 +7573,6 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "file-volume" -> R.drawable.lumen_icon_file_volume
         "file-x-corner" -> R.drawable.lumen_icon_file_x_corner
         "flag-triangle-left" -> R.drawable.lumen_icon_flag_triangle_left
-        "flip-vertical-2" -> R.drawable.lumen_icon_flip_vertical_2
         "flower" -> R.drawable.lumen_icon_flower
         "folder-closed" -> R.drawable.lumen_icon_folder_closed
         "folder-input" -> R.drawable.lumen_icon_folder_input
@@ -7327,6 +7585,7 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "heading-6" -> R.drawable.lumen_icon_heading_6
         "hiking-stick" -> R.drawable.lumen_icon_hiking_stick
         "hop-off" -> R.drawable.lumen_icon_hop_off
+        "house-arrow-right" -> R.drawable.lumen_icon_house_arrow_right
         "house-plug" -> R.drawable.lumen_icon_house_plug
         "image" -> R.drawable.lumen_icon_image
         "inspection-panel" -> R.drawable.lumen_icon_inspection_panel
@@ -7345,7 +7604,6 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "map-plus" -> R.drawable.lumen_icon_map_plus
         "message-square-dashed" -> R.drawable.lumen_icon_message_square_dashed
         "milk" -> R.drawable.lumen_icon_milk
-        "music-3" -> R.drawable.lumen_icon_music_3
         "navigation-2-off" -> R.drawable.lumen_icon_navigation_2_off
         "nfc" -> R.drawable.lumen_icon_nfc
         "notebook" -> R.drawable.lumen_icon_notebook
@@ -7381,6 +7639,8 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
         "square-library" -> R.drawable.lumen_icon_square_library
         "square-user" -> R.drawable.lumen_icon_square_user
         "squares-subtract" -> R.drawable.lumen_icon_squares_subtract
+        "stairs-arrow-down-left" -> R.drawable.lumen_icon_stairs_arrow_down_left
+        "stroke-line-join-bevel" -> R.drawable.lumen_icon_stroke_line_join_bevel
         "subscript" -> R.drawable.lumen_icon_subscript
         "table-columns-split" -> R.drawable.lumen_icon_table_columns_split
         "thermometer-snowflake" -> R.drawable.lumen_icon_thermometer_snowflake
@@ -7409,7 +7669,6 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "arrow-big-down-dash" -> R.drawable.lumen_icon_arrow_big_down_dash
         "arrow-big-up" -> R.drawable.lumen_icon_arrow_big_up
         "arrow-right-left" -> R.drawable.lumen_icon_arrow_right_left
-        "battery-warning" -> R.drawable.lumen_icon_battery_warning
         "book-exclamation-point" -> R.drawable.lumen_icon_book_exclamation_point
         "book-minus" -> R.drawable.lumen_icon_book_minus
         "book-open-text" -> R.drawable.lumen_icon_book_open_text
@@ -7454,6 +7713,8 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "brush-cleaning" -> R.drawable.lumen_icon_brush_cleaning
         "bus-front" -> R.drawable.lumen_icon_bus_front
         "calendar-cog" -> R.drawable.lumen_icon_calendar_cog
+        "carets-from-axis-dashed-vertical" -> R.drawable.lumen_icon_carets_from_axis_dashed_vertical
+        "carets-from-axis-vertical" -> R.drawable.lumen_icon_carets_from_axis_vertical
         "chart-area" -> R.drawable.lumen_icon_chart_area
         "chevrons-left" -> R.drawable.lumen_icon_chevrons_left
         "circle-arrow-up" -> R.drawable.lumen_icon_circle_arrow_up
@@ -7461,6 +7722,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "circle-gauge" -> R.drawable.lumen_icon_circle_gauge
         "circle-letter-f" -> R.drawable.lumen_icon_circle_letter_f
         "circle-letter-v" -> R.drawable.lumen_icon_circle_letter_v
+        "circle-speed-lines" -> R.drawable.lumen_icon_circle_speed_lines
         "clipboard-copy" -> R.drawable.lumen_icon_clipboard_copy
         "clipboard-paste" -> R.drawable.lumen_icon_clipboard_paste
         "cloud-drizzle" -> R.drawable.lumen_icon_cloud_drizzle
@@ -7483,6 +7745,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "file-database" -> R.drawable.lumen_icon_file_database
         "file-digit" -> R.drawable.lumen_icon_file_digit
         "file-lock" -> R.drawable.lumen_icon_file_lock
+        "file-text-sparkles" -> R.drawable.lumen_icon_file_text_sparkles
         "file-up" -> R.drawable.lumen_icon_file_up
         "file-user" -> R.drawable.lumen_icon_file_user
         "flag" -> R.drawable.lumen_icon_flag
@@ -7512,7 +7775,6 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "monitor-speaker" -> R.drawable.lumen_icon_monitor_speaker
         "mop-sparkles" -> R.drawable.lumen_icon_mop_sparkles
         "mouse-pointer-2-off" -> R.drawable.lumen_icon_mouse_pointer_2_off
-        "music-4" -> R.drawable.lumen_icon_music_4
         "origami" -> R.drawable.lumen_icon_origami
         "paintbrush" -> R.drawable.lumen_icon_paintbrush
         "panel-top" -> R.drawable.lumen_icon_panel_top
@@ -7526,20 +7788,24 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
         "receipt-indian-rupee" -> R.drawable.lumen_icon_receipt_indian_rupee
         "satellite-dish" -> R.drawable.lumen_icon_satellite_dish
         "saudi-riyal" -> R.drawable.lumen_icon_saudi_riyal
+        "screwdriver" -> R.drawable.lumen_icon_screwdriver
         "separator-horizontal" -> R.drawable.lumen_icon_separator_horizontal
         "shield-exclamation-point" -> R.drawable.lumen_icon_shield_exclamation_point
         "shield-house" -> R.drawable.lumen_icon_shield_house
         "shield-minus" -> R.drawable.lumen_icon_shield_minus
         "ship" -> R.drawable.lumen_icon_ship
-        "square-centerline-dashed-horizontal" -> R.drawable.lumen_icon_square_centerline_dashed_horizontal
+        "square-arrow-up-exit" -> R.drawable.lumen_icon_square_arrow_up_exit
         "square-chevrons-left" -> R.drawable.lumen_icon_square_chevrons_left
         "square-dashed-x" -> R.drawable.lumen_icon_square_dashed_x
         "square-letter-c" -> R.drawable.lumen_icon_square_letter_c
         "square-letter-s" -> R.drawable.lumen_icon_square_letter_s
         "square-terminal" -> R.drawable.lumen_icon_square_terminal
+        "square-text-align-middle-right" -> R.drawable.lumen_icon_square_text_align_middle_right
+        "square-text-align-top-right" -> R.drawable.lumen_icon_square_text_align_top_right
         "square-user-round" -> R.drawable.lumen_icon_square_user_round
         "squircle" -> R.drawable.lumen_icon_squircle
         "stretch-horizontal" -> R.drawable.lumen_icon_stretch_horizontal
+        "stroke-line-cap-square" -> R.drawable.lumen_icon_stroke_line_cap_square
         "sun" -> R.drawable.lumen_icon_sun
         "tablet-smartphone" -> R.drawable.lumen_icon_tablet_smartphone
         "terminal" -> R.drawable.lumen_icon_terminal
@@ -7620,6 +7886,7 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "calendar-chevrons-left" -> R.drawable.lumen_icon_calendar_chevrons_left
         "candy-cane" -> R.drawable.lumen_icon_candy_cane
         "captions" -> R.drawable.lumen_icon_captions
+        "carets-to-axis-vertical" -> R.drawable.lumen_icon_carets_to_axis_vertical
         "chart-pie" -> R.drawable.lumen_icon_chart_pie
         "chess-queen" -> R.drawable.lumen_icon_chess_queen
         "chevron-up" -> R.drawable.lumen_icon_chevron_up
@@ -7627,8 +7894,6 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "circle-chevron-right" -> R.drawable.lumen_icon_circle_chevron_right
         "circle-letter-g" -> R.drawable.lumen_icon_circle_letter_g
         "circle-letter-w" -> R.drawable.lumen_icon_circle_letter_w
-        "circle-parking-off" -> R.drawable.lumen_icon_circle_parking_off
-        "clock-alert" -> R.drawable.lumen_icon_clock_alert
         "cloud-sun-rain" -> R.drawable.lumen_icon_cloud_sun_rain
         "clover" -> R.drawable.lumen_icon_clover
         "code" -> R.drawable.lumen_icon_code
@@ -7640,6 +7905,7 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "dice-3" -> R.drawable.lumen_icon_dice_3
         "eighth-notes" -> R.drawable.lumen_icon_eighth_notes
         "euro" -> R.drawable.lumen_icon_euro
+        "exclamation-mark" -> R.drawable.lumen_icon_exclamation_mark
         "eye-dashed" -> R.drawable.lumen_icon_eye_dashed
         "file-clock" -> R.drawable.lumen_icon_file_clock
         "file-headphone" -> R.drawable.lumen_icon_file_headphone
@@ -7647,6 +7913,8 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "fish-symbol" -> R.drawable.lumen_icon_fish_symbol
         "flask-conical" -> R.drawable.lumen_icon_flask_conical
         "folder-tree" -> R.drawable.lumen_icon_folder_tree
+        "football" -> R.drawable.lumen_icon_football
+        "football-helmet" -> R.drawable.lumen_icon_football_helmet
         "forklift" -> R.drawable.lumen_icon_forklift
         "frame" -> R.drawable.lumen_icon_frame
         "gallery-horizontal-end" -> R.drawable.lumen_icon_gallery_horizontal_end
@@ -7676,6 +7944,7 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "microwave" -> R.drawable.lumen_icon_microwave
         "midi-port" -> R.drawable.lumen_icon_midi_port
         "milk-off" -> R.drawable.lumen_icon_milk_off
+        "moped" -> R.drawable.lumen_icon_moped
         "mountain" -> R.drawable.lumen_icon_mountain
         "move-3d" -> R.drawable.lumen_icon_move_3d
         "move-down-right" -> R.drawable.lumen_icon_move_down_right
@@ -7700,19 +7969,20 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "scroll" -> R.drawable.lumen_icon_scroll
         "scroll-text" -> R.drawable.lumen_icon_scroll_text
         "server-crash" -> R.drawable.lumen_icon_server_crash
+        "shuttlecock" -> R.drawable.lumen_icon_shuttlecock
         "signal-zero" -> R.drawable.lumen_icon_signal_zero
         "signpost" -> R.drawable.lumen_icon_signpost
         "skull" -> R.drawable.lumen_icon_skull
         "slash" -> R.drawable.lumen_icon_slash
         "sparkles" -> R.drawable.lumen_icon_sparkles
         "square" -> R.drawable.lumen_icon_square
-        "square-arrow-out-up-right" -> R.drawable.lumen_icon_square_arrow_out_up_right
+        "square-arrow-down-left-exit" -> R.drawable.lumen_icon_square_arrow_down_left_exit
+        "square-arrow-up-right-exit" -> R.drawable.lumen_icon_square_arrow_up_right_exit
         "square-chevron-up" -> R.drawable.lumen_icon_square_chevron_up
         "square-code" -> R.drawable.lumen_icon_square_code
         "square-dimensions" -> R.drawable.lumen_icon_square_dimensions
         "square-letter-d" -> R.drawable.lumen_icon_square_letter_d
         "square-letter-t" -> R.drawable.lumen_icon_square_letter_t
-        "square-m" -> R.drawable.lumen_icon_square_m
         "square-slash" -> R.drawable.lumen_icon_square_slash
         "square-sparkles" -> R.drawable.lumen_icon_square_sparkles
         "square-square" -> R.drawable.lumen_icon_square_square
@@ -7729,10 +7999,10 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
         "text-align-center" -> R.drawable.lumen_icon_text_align_center
         "text-align-justify-start" -> R.drawable.lumen_icon_text_align_justify_start
         "toilet" -> R.drawable.lumen_icon_toilet
-        "trash-2" -> R.drawable.lumen_icon_trash_2
         "user-group" -> R.drawable.lumen_icon_user_group
         "user-key" -> R.drawable.lumen_icon_user_key
         "user-lock" -> R.drawable.lumen_icon_user_lock
+        "user-round-clock" -> R.drawable.lumen_icon_user_round_clock
         "venus" -> R.drawable.lumen_icon_venus
         "video-off" -> R.drawable.lumen_icon_video_off
         "videotape" -> R.drawable.lumen_icon_videotape
@@ -7810,6 +8080,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "circle-ellipsis" -> R.drawable.lumen_icon_circle_ellipsis
         "circle-letter-h" -> R.drawable.lumen_icon_circle_letter_h
         "circle-letter-x" -> R.drawable.lumen_icon_circle_letter_x
+        "circle-person-arms-spread" -> R.drawable.lumen_icon_circle_person_arms_spread
         "clock" -> R.drawable.lumen_icon_clock
         "clock-10" -> R.drawable.lumen_icon_clock_10
         "clock-arrow-up" -> R.drawable.lumen_icon_clock_arrow_up
@@ -7819,6 +8090,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "dollar-sign" -> R.drawable.lumen_icon_dollar_sign
         "droplet-off" -> R.drawable.lumen_icon_droplet_off
         "earth-lock" -> R.drawable.lumen_icon_earth_lock
+        "elevator" -> R.drawable.lumen_icon_elevator
         "ellipse" -> R.drawable.lumen_icon_ellipse
         "equal-approximately-not" -> R.drawable.lumen_icon_equal_approximately_not
         "file-code" -> R.drawable.lumen_icon_file_code
@@ -7830,12 +8102,15 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "folder" -> R.drawable.lumen_icon_folder
         "gamepad-directional" -> R.drawable.lumen_icon_gamepad_directional
         "git-pull-request-arrow" -> R.drawable.lumen_icon_git_pull_request_arrow
+        "globe-clock" -> R.drawable.lumen_icon_globe_clock
         "hash" -> R.drawable.lumen_icon_hash
         "house-cog" -> R.drawable.lumen_icon_house_cog
         "image-minus" -> R.drawable.lumen_icon_image_minus
         "info" -> R.drawable.lumen_icon_info
+        "jacket" -> R.drawable.lumen_icon_jacket
         "lamp-desk" -> R.drawable.lumen_icon_lamp_desk
         "laptop-minimal" -> R.drawable.lumen_icon_laptop_minimal
+        "layout-grid-plus" -> R.drawable.lumen_icon_layout_grid_plus
         "leaf" -> R.drawable.lumen_icon_leaf
         "lens" -> R.drawable.lumen_icon_lens
         "letter-e" -> R.drawable.lumen_icon_letter_e
@@ -7848,6 +8123,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "log-in" -> R.drawable.lumen_icon_log_in
         "mail-question-mark" -> R.drawable.lumen_icon_mail_question_mark
         "mail-search" -> R.drawable.lumen_icon_mail_search
+        "mail-send" -> R.drawable.lumen_icon_mail_send
         "margin" -> R.drawable.lumen_icon_margin
         "martini" -> R.drawable.lumen_icon_martini
         "megaphone-off" -> R.drawable.lumen_icon_megaphone_off
@@ -7865,6 +8141,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "panel-left-dashed" -> R.drawable.lumen_icon_panel_left_dashed
         "panel-right-close" -> R.drawable.lumen_icon_panel_right_close
         "phone" -> R.drawable.lumen_icon_phone
+        "plane-off" -> R.drawable.lumen_icon_plane_off
         "plug" -> R.drawable.lumen_icon_plug
         "pocket-knife" -> R.drawable.lumen_icon_pocket_knife
         "puzzle" -> R.drawable.lumen_icon_puzzle
@@ -7879,15 +8156,14 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
         "shield-plus" -> R.drawable.lumen_icon_shield_plus
         "square-arrow-down-left" -> R.drawable.lumen_icon_square_arrow_down_left
         "square-arrow-up-right" -> R.drawable.lumen_icon_square_arrow_up_right
-        "square-centerline-dashed-vertical" -> R.drawable.lumen_icon_square_centerline_dashed_vertical
         "square-letter-e" -> R.drawable.lumen_icon_square_letter_e
         "square-letter-u" -> R.drawable.lumen_icon_square_letter_u
         "star-half" -> R.drawable.lumen_icon_star_half
         "stretch-vertical" -> R.drawable.lumen_icon_stretch_vertical
         "switch-camera" -> R.drawable.lumen_icon_switch_camera
         "table" -> R.drawable.lumen_icon_table
-        "triangles-centerline-dashed-horizontal" -> R.drawable.lumen_icon_triangles_centerline_dashed_horizontal
         "university" -> R.drawable.lumen_icon_university
+        "user-exclamation-point" -> R.drawable.lumen_icon_user_exclamation_point
         "user-minus" -> R.drawable.lumen_icon_user_minus
         "user-round-group" -> R.drawable.lumen_icon_user_round_group
         "user-round-key" -> R.drawable.lumen_icon_user_round_key
@@ -7897,8 +8173,8 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
 
 private fun lumenIconResourceId15(name: String): Int = when (name) {
         "activity" -> R.drawable.lumen_icon_activity
-        "album" -> R.drawable.lumen_icon_album
         "align-vertical-justify-end" -> R.drawable.lumen_icon_align_vertical_justify_end
+        "app-window-minus" -> R.drawable.lumen_icon_app_window_minus
         "arrow-down-to-line" -> R.drawable.lumen_icon_arrow_down_to_line
         "arrow-up" -> R.drawable.lumen_icon_arrow_up
         "badge-pound-sterling" -> R.drawable.lumen_icon_badge_pound_sterling
@@ -7952,8 +8228,8 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "chart-column-stacked" -> R.drawable.lumen_icon_chart_column_stacked
         "chart-network" -> R.drawable.lumen_icon_chart_network
         "chart-scatter" -> R.drawable.lumen_icon_chart_scatter
+        "chevrons-down-up-offset" -> R.drawable.lumen_icon_chevrons_down_up_offset
         "chevrons-up-down" -> R.drawable.lumen_icon_chevrons_up_down
-        "circle-alert" -> R.drawable.lumen_icon_circle_alert
         "circle-chevrons-left" -> R.drawable.lumen_icon_circle_chevrons_left
         "circle-letter-i" -> R.drawable.lumen_icon_circle_letter_i
         "circle-letter-y" -> R.drawable.lumen_icon_circle_letter_y
@@ -7962,6 +8238,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "circle-stop" -> R.drawable.lumen_icon_circle_stop
         "clipboard-pen-line" -> R.drawable.lumen_icon_clipboard_pen_line
         "clock-11" -> R.drawable.lumen_icon_clock_11
+        "columns-2-plus-left" -> R.drawable.lumen_icon_columns_2_plus_left
         "combine" -> R.drawable.lumen_icon_combine
         "credit-card-check" -> R.drawable.lumen_icon_credit_card_check
         "credit-card-x" -> R.drawable.lumen_icon_credit_card_x
@@ -7972,6 +8249,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "file-minus" -> R.drawable.lumen_icon_file_minus
         "flask-conical-off" -> R.drawable.lumen_icon_flask_conical_off
         "folder-clock" -> R.drawable.lumen_icon_folder_clock
+        "folder-network" -> R.drawable.lumen_icon_folder_network
         "gallery-horizontal" -> R.drawable.lumen_icon_gallery_horizontal
         "gallery-vertical-end" -> R.drawable.lumen_icon_gallery_vertical_end
         "gem" -> R.drawable.lumen_icon_gem
@@ -7979,11 +8257,13 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "git-commit-horizontal" -> R.drawable.lumen_icon_git_commit_horizontal
         "globe-ban" -> R.drawable.lumen_icon_globe_ban
         "globe-off" -> R.drawable.lumen_icon_globe_off
+        "graph-ring" -> R.drawable.lumen_icon_graph_ring
         "grip-horizontal" -> R.drawable.lumen_icon_grip_horizontal
         "group" -> R.drawable.lumen_icon_group
         "hand" -> R.drawable.lumen_icon_hand
         "handle-bottom-right" -> R.drawable.lumen_icon_handle_bottom_right
         "ice-cream-bowl" -> R.drawable.lumen_icon_ice_cream_bowl
+        "image-sparkles" -> R.drawable.lumen_icon_image_sparkles
         "key" -> R.drawable.lumen_icon_key
         "keyboard-music" -> R.drawable.lumen_icon_keyboard_music
         "lasso-select" -> R.drawable.lumen_icon_lasso_select
@@ -8014,8 +8294,10 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "playing-card" -> R.drawable.lumen_icon_playing_card
         "pointer-off" -> R.drawable.lumen_icon_pointer_off
         "rectangle-ellipsis" -> R.drawable.lumen_icon_rectangle_ellipsis
+        "rectangle-horizontal-play" -> R.drawable.lumen_icon_rectangle_horizontal_play
         "repeat-1" -> R.drawable.lumen_icon_repeat_1
         "rose" -> R.drawable.lumen_icon_rose
+        "rows-2-plus-bottom" -> R.drawable.lumen_icon_rows_2_plus_bottom
         "rows-3" -> R.drawable.lumen_icon_rows_3
         "save-off" -> R.drawable.lumen_icon_save_off
         "share" -> R.drawable.lumen_icon_share
@@ -8028,12 +8310,15 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "speaker" -> R.drawable.lumen_icon_speaker
         "spool" -> R.drawable.lumen_icon_spool
         "square-activity" -> R.drawable.lumen_icon_square_activity
-        "square-arrow-out-down-left" -> R.drawable.lumen_icon_square_arrow_out_down_left
         "square-arrow-up" -> R.drawable.lumen_icon_square_arrow_up
         "square-letter-f" -> R.drawable.lumen_icon_square_letter_f
         "square-letter-v" -> R.drawable.lumen_icon_square_letter_v
         "square-menu" -> R.drawable.lumen_icon_square_menu
         "square-off" -> R.drawable.lumen_icon_square_off
+        "square-text-align-bottom-center" -> R.drawable.lumen_icon_square_text_align_bottom_center
+        "steering-wheel" -> R.drawable.lumen_icon_steering_wheel
+        "stroke-line-cap-round" -> R.drawable.lumen_icon_stroke_line_cap_round
+        "stroke-line-join-round" -> R.drawable.lumen_icon_stroke_line_join_round
         "syringe" -> R.drawable.lumen_icon_syringe
         "table-cells-split" -> R.drawable.lumen_icon_table_cells_split
         "test-tube" -> R.drawable.lumen_icon_test_tube
@@ -8041,6 +8326,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
         "tree-pine" -> R.drawable.lumen_icon_tree_pine
         "truck" -> R.drawable.lumen_icon_truck
         "type-outline" -> R.drawable.lumen_icon_type_outline
+        "user-round-exclamation-point" -> R.drawable.lumen_icon_user_round_exclamation_point
         "user-round-minus" -> R.drawable.lumen_icon_user_round_minus
         "vibrate" -> R.drawable.lumen_icon_vibrate
         "virus-off" -> R.drawable.lumen_icon_virus_off

@@ -1,4 +1,23 @@
+import { getFocusable } from '../panels.js'
 import { queryScope } from '../scope.js'
+
+const tourCleanups = new Map<HTMLElement, () => void>()
+
+export const cleanupTours = (): void => {
+  for (const cleanup of tourCleanups.values()) cleanup()
+
+  tourCleanups.clear()
+}
+
+const findTarget = (selector: string | undefined): HTMLElement | null => {
+  if (!selector) return null
+
+  try {
+    return document.querySelector<HTMLElement>(selector)
+  } catch {
+    return null
+  }
+}
 
 const bindTours = (root: HTMLElement): void => {
   if (root.dataset.uiBound === 'true') return
@@ -10,7 +29,17 @@ const bindTours = (root: HTMLElement): void => {
 
   root.dataset.uiBound = 'true'
 
+  const abort = new AbortController()
+  const { signal } = abort
   let index = 0
+  let previousFocus: Element | null = null
+
+  const focusStep = (): void => {
+    const step = steps[index]
+    const target = (step ? getFocusable(step)[0] : undefined) ?? popover
+
+    target.focus({ preventScroll: true })
+  }
 
   const positionStep = (): void => {
     const step = steps[index]
@@ -21,8 +50,7 @@ const bindTours = (root: HTMLElement): void => {
       node.hidden = stepIndex !== index
     }
 
-    const selector = step.dataset.target
-    const target = selector ? document.querySelector<HTMLElement>(selector) : null
+    const target = findTarget(step.dataset.target)
 
     if (target) {
       const rect = target.getBoundingClientRect()
@@ -34,56 +62,114 @@ const bindTours = (root: HTMLElement): void => {
   }
 
   const open = (): void => {
+    if (root.hidden) previousFocus = root.ownerDocument.activeElement
+
     root.hidden = false
 
     index = 0
 
     positionStep()
+
+    focusStep()
   }
 
   const close = (): void => {
+    if (root.hidden) return
+
     root.hidden = true
+
+    const restore = previousFocus
+
+    previousFocus = null
+
+    if (restore instanceof HTMLElement && restore.isConnected) {
+      restore.focus({ preventScroll: true })
+    }
   }
 
-  root.addEventListener('click', event => {
-    const target = event.target
+  root.addEventListener(
+    'click',
+    event => {
+      const target = event.target
 
-    if (!(target instanceof HTMLElement)) return
+      if (!(target instanceof HTMLElement)) return
 
-    if (target.closest('[data-ui-tour-next]')) {
-      if (index < steps.length - 1) {
-        index += 1
+      if (target.closest('[data-ui-tour-next]')) {
+        if (index < steps.length - 1) {
+          index += 1
 
-        positionStep()
-      } else {
+          positionStep()
+
+          focusStep()
+        } else {
+          close()
+        }
+      } else if (target.closest('[data-ui-tour-prev]')) {
+        if (index > 0) {
+          index -= 1
+
+          positionStep()
+
+          focusStep()
+        }
+      } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
         close()
       }
-    } else if (target.closest('[data-ui-tour-prev]')) {
-      if (index > 0) {
-        index -= 1
+    },
+    { signal }
+  )
 
-        positionStep()
-      }
-    } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
+  document.addEventListener(
+    'keydown',
+    event => {
+      if (root.hidden || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
+
+      event.preventDefault()
+
       close()
-    }
-  })
+    },
+    { signal }
+  )
 
-  const opener = root.id ? document.querySelector<HTMLElement>(`[data-ui-tour-open="#${root.id}"]`) : null
+  const opener = root.id
+    ? (Array.from(document.querySelectorAll<HTMLElement>('[data-ui-tour-open]')).find(
+        el => el.getAttribute('data-ui-tour-open') === `#${root.id}`
+      ) ?? null)
+    : null
 
   if (opener) {
-    opener.addEventListener('click', open)
+    opener.addEventListener('click', open, { signal })
   }
 
   const lumenTourWindow = window as Window & { LumenTours?: Record<string, () => void> }
 
   lumenTourWindow.LumenTours = lumenTourWindow.LumenTours ?? {}
 
-  if (root.id) {
-    lumenTourWindow.LumenTours[root.id] = open
+  const tourId = root.id
+
+  if (tourId) {
+    lumenTourWindow.LumenTours[tourId] = open
   }
+
+  tourCleanups.set(root, () => {
+    abort.abort()
+
+    delete root.dataset.uiBound
+
+    if (tourId && lumenTourWindow.LumenTours?.[tourId] === open) {
+      Reflect.deleteProperty(lumenTourWindow.LumenTours, tourId)
+    }
+  })
 }
 
 export const initTours = (scope: ParentNode): void => {
+  for (const [root, cleanup] of tourCleanups) {
+    if (!root.isConnected) {
+      cleanup()
+
+      tourCleanups.delete(root)
+    }
+  }
+
   for (const root of queryScope(scope, '[data-ui-tour]')) bindTours(root)
 }

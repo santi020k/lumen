@@ -1,19 +1,65 @@
-const productRows = Array.from(
-  document.querySelectorAll<HTMLElement>('[data-cart-row]')
-)
+/**
+ * Sample cart. It keeps product ids and quantities in this browser only; connect a commerce provider
+ * for real prices, stock, shipping, tax, and checkout.
+ */
+const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
 
+const maxQuantity = 99
 const quantities = new Map<string, number>()
 const storageKey = 'lumen-starter-cart'
+const toastId = 'starter-bag-toast'
 const cartStatus = document.querySelector<HTMLElement>('[data-cart-status]')
 
-const checkout = document.querySelector<HTMLButtonElement>(
-  '[data-demo-checkout]'
-)
+const checkout = document.querySelector<HTMLButtonElement>('[data-demo-checkout]')
+
+const bag = document.querySelector<HTMLElement>('#bag')
+
+const shipping = document.querySelector<HTMLElement>('[data-shipping]')
+
+const shippingThreshold = Number(shipping?.dataset.threshold)
 
 const currency = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD'
 })
+
+const wholeCurrency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0
+})
+
+/** The fields of Lumen's `ui:toast` event that this page uses. */
+interface ToastDetail {
+  id: string
+  title: string
+  description: string
+  variant?: 'default' | 'warning'
+  action?: { label: string; onClick: () => void }
+}
+
+const isQuantity = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= maxQuantity
+
+const announce = (message: string) => {
+  cartStatus?.replaceChildren(message)
+}
+
+// Lumen's runtime renders the toast from this event, so the page needs no toast markup of its own.
+const showToast = (detail: ToastDetail) => {
+  document.dispatchEvent(new CustomEvent<ToastDetail>('ui:toast', { detail }))
+}
+
+const viewBag = {
+  label: 'View bag',
+  onClick: () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    bag?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+
+    bag?.focus({ preventScroll: true })
+  }
+}
 
 try {
   const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
@@ -23,93 +69,146 @@ try {
       const id = row.dataset.cartRow
       const quantity: unknown = id ? Reflect.get(stored, id) : undefined
 
-      if (
-        id &&
-        typeof quantity === 'number' &&
-        Number.isInteger(quantity) &&
-        quantity > 0 &&
-        quantity <= 99
-      )
-        quantities.set(id, quantity)
+      if (id && isQuantity(quantity)) quantities.set(id, quantity)
     }
   }
 } catch {
   /* Invalid or unavailable storage starts a fresh cart. */
 }
 
-const renderCart = () => {
+const renderShipping = (total: number) => {
+  if (!shipping || !Number.isFinite(shippingThreshold) || shippingThreshold <= 0) return
+
+  const remaining = shippingThreshold - total
+  const progressValue = Math.min(total, shippingThreshold)
+  const progress = shipping.querySelector<HTMLElement>('[data-shipping-progress]')
+
+  let message = 'Your order qualifies for free shipping.'
+
+  if (total === 0) message = `Free shipping on orders over ${wholeCurrency.format(shippingThreshold)}.`
+  else if (remaining > 0) message = `Add ${currency.format(remaining)} more for free shipping.`
+
+  shipping.querySelector('[data-shipping-message]')?.replaceChildren(message)
+
+  progress?.setAttribute('aria-valuenow', String(progressValue))
+
+  progress?.setAttribute('aria-valuetext', `${currency.format(progressValue)} of ${currency.format(shippingThreshold)}`)
+
+  const indicator = progress?.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
+
+  if (indicator) indicator.style.width = `${(progressValue / shippingThreshold) * 100}%`
+}
+
+/** Updates every bag surface from `quantities` and returns the subtotal. */
+const renderCart = (): number => {
   let count = 0
   let total = 0
 
   for (const row of productRows) {
     const quantity = quantities.get(row.dataset.cartRow ?? '') ?? 0
+    const lineTotal = quantity * Number(row.dataset.price)
 
     row.hidden = quantity === 0
 
-    row.querySelector('[data-cart-quantity]')?.replaceChildren(String(quantity))
+    const input = row.querySelector<HTMLInputElement>('[data-cart-quantity]')
+
+    if (input) input.value = String(Math.max(quantity, 1))
+
+    row.querySelector('[data-cart-line-total]')?.replaceChildren(currency.format(lineTotal))
 
     count += quantity
 
-    total += quantity * Number(row.dataset.price)
+    total += lineTotal
   }
 
   document.querySelector('[data-cart-count]')?.replaceChildren(String(count))
 
-  document
-    .querySelector('[data-cart-total] [data-slot="stat-value"]')
-    ?.replaceChildren(currency.format(total))
+  document.querySelector('[data-cart-total] [data-slot="stat-value"]')?.replaceChildren(currency.format(total))
 
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]')
 
   if (empty) empty.hidden = count > 0
 
-  if (checkout) {
-    checkout.disabled = count === 0
+  if (checkout) checkout.disabled = count === 0
 
-    checkout.classList.toggle('ui-button--disabled', count === 0)
-  }
+  renderShipping(total)
 
   try {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(Object.fromEntries(quantities))
-    )
+    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)))
   } catch {
     /* The cart remains usable in memory. */
   }
+
+  return total
 }
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-add-product]'
-)) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-product]')) {
   button.addEventListener('click', () => {
     const id = button.dataset.addProduct
 
     if (!id) return
 
+    const name = productRows.find(row => row.dataset.cartRow === id)?.dataset.name ?? 'Item'
     const current = quantities.get(id) ?? 0
 
-    if (current >= 99) {
-      cartStatus?.replaceChildren(
-        'The sample cart supports up to 99 of each item.'
-      )
+    if (current >= maxQuantity) {
+      const limit = `The sample cart supports up to ${maxQuantity} of each item.`
+
+      announce(limit)
+
+      showToast({ id: toastId, title: 'Bag limit reached', description: limit, variant: 'warning', action: viewBag })
 
       return
     }
 
     quantities.set(id, current + 1)
 
+    const total = renderCart()
+
+    // The toast announces the addition. Clearing the bag status keeps an older message from lingering.
+    announce('')
+
+    showToast({
+      id: toastId,
+      title: 'Added to your bag',
+      description: `${name}. Subtotal ${currency.format(total)}.`,
+      variant: 'default',
+      action: viewBag
+    })
+  })
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>('[data-cart-quantity]')) {
+  input.addEventListener('change', () => {
+    const id = input.closest<HTMLElement>('[data-cart-row]')?.dataset.cartRow
+
+    if (!id) return
+
+    const requested = Number(input.value)
+
+    if (input.value.trim() === '' || !Number.isFinite(requested)) {
+      renderCart()
+
+      announce(`Enter a quantity from 1 to ${maxQuantity}, or remove the item.`)
+
+      return
+    }
+
+    const quantity = Math.min(Math.max(Math.round(requested), 1), maxQuantity)
+
+    quantities.set(id, quantity)
+
     renderCart()
 
-    cartStatus?.replaceChildren(
-      'Added to your bag. Your subtotal has been updated.'
+    announce(
+      requested > maxQuantity
+        ? `The sample cart supports up to ${maxQuantity} of each item.`
+        : 'Quantity changed. Your subtotal has been updated.'
     )
   })
 }
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-remove-product]'
-)) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-remove-product]')) {
   button.addEventListener('click', () => {
     const id = button.dataset.removeProduct
 
@@ -119,16 +218,20 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
 
     renderCart()
 
-    cartStatus?.replaceChildren('Item removed from your bag.')
+    announce('Item removed from your bag.')
 
-    document.querySelector<HTMLButtonElement>('[data-add-product]')?.focus()
+    // The removed row is hidden, so return focus to the next useful control.
+    const nextControl =
+      document.querySelector<HTMLElement>('[data-cart-row]:not([hidden]) [data-cart-quantity]') ??
+      document.querySelector<HTMLElement>('[data-cart-empty] a[href]') ??
+      document.querySelector<HTMLElement>('[data-add-product]')
+
+    nextControl?.focus()
   })
 }
 
 checkout?.addEventListener('click', () => {
-  cartStatus?.replaceChildren(
-    'This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.'
-  )
+  announce('This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.')
 })
 
 renderCart()

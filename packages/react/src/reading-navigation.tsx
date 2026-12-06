@@ -1,14 +1,21 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ReactNode  } from 'react'
-import { useEffect, useRef  } from 'react'
-
-import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress  } from '@santi020k/lumen-core/anchor'
+import {
+  activateLumenAnchor,
+  decodeLumenAnchorFragment,
+  getLumenActiveAnchorIndex,
+  getLumenScrollProgress,
+  getLumenScrollProgressToneClassName,
+  type LumenScrollProgressTone
+} from '@santi020k/lumen-core/anchor'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useRef } from 'react'
 
 export interface ScrollProgressProps extends ComponentPropsWithoutRef<'div'> {
   position?: 'bottom' | 'top'
   targetId?: string
+  /** Bar color. Override any tone with the public `--ui-scroll-progress-color` custom property. */
+  tone?: LumenScrollProgressTone
 }
 
 export const ScrollProgress = ({
@@ -16,6 +23,7 @@ export const ScrollProgress = ({
   className,
   position = 'top',
   targetId,
+  tone = 'brand',
   ...props
 }: ScrollProgressProps) => {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -34,18 +42,18 @@ export const ScrollProgress = ({
     const update = () => {
       frame = 0
 
-      const scrollingElement =
-        root.ownerDocument.scrollingElement ?? root.ownerDocument.documentElement
+      const scrollingElement = root.ownerDocument.scrollingElement ?? root.ownerDocument.documentElement
 
-      const percentage = getLumenScrollProgress(
-        scrollingElement, targetId ? root.ownerDocument.getElementById(targetId) : null
-      ) * 100
+      const percentage =
+        getLumenScrollProgress(scrollingElement, targetId ? root.ownerDocument.getElementById(targetId) : null) * 100
 
       const bar = root.querySelector<HTMLElement>('.ui-scroll-progress__bar')
 
       root.setAttribute('aria-valuenow', `${Math.round(percentage)}`)
 
       if (bar) bar.style.transform = `scaleX(${percentage / 100})`
+
+      delete root.dataset.uiScrollProgressPending
     }
 
     const scheduleUpdate = () => {
@@ -85,10 +93,14 @@ export const ScrollProgress = ({
       aria-valuemin={0}
       aria-valuenow={0}
       className={composeClassName(
-        'ui-scroll-progress', position === 'bottom' && 'ui-scroll-progress--bottom', className
+        'ui-scroll-progress',
+        position === 'bottom' && 'ui-scroll-progress--bottom',
+        getLumenScrollProgressToneClassName(tone),
+        className
       )}
       data-position={position}
       data-ui-scroll-progress
+      data-ui-scroll-progress-pending
       data-ui-scroll-progress-target={targetId}
       ref={rootRef}
       role="progressbar"
@@ -174,13 +186,17 @@ const createAnchorRef = () => {
     }
 
     for (const { link } of targets) {
-      link.addEventListener('click', event => {
-        view.setTimeout(() => {
-          if (!abortController.signal.aborted && activateLumenAnchor(link, event)) setActive(link)
-        })
-      }, {
-        signal: abortController.signal
-      })
+      link.addEventListener(
+        'click',
+        event => {
+          view.setTimeout(() => {
+            if (!abortController.signal.aborted && activateLumenAnchor(link, event)) setActive(link)
+          })
+        },
+        {
+          signal: abortController.signal
+        }
+      )
     }
 
     view.addEventListener('resize', requestUpdate, {
@@ -233,14 +249,10 @@ export const Anchor = ({
                 data-depth={item.depth}
                 href={item.href}
               >
-                {item.index !== undefined && (
-                  <span className="ui-anchor__index">{item.index}</span>
-                )}
+                {item.index !== undefined && <span className="ui-anchor__index">{item.index}</span>}
                 <span className="ui-anchor__content">
                   <span className="ui-anchor__label">{item.label}</span>
-                  {item.description && (
-                    <span className="ui-anchor__description">{item.description}</span>
-                  )}
+                  {item.description && <span className="ui-anchor__description">{item.description}</span>}
                 </span>
               </a>
             </li>

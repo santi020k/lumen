@@ -1,0 +1,70 @@
+---
+import {
+  AnimatedNumber,
+  Button,
+  Card,
+  Hero,
+  RadioCard,
+  RadioGroup,
+  RevealGroup,
+  ScrollProgress,
+  SplitText,
+  Stack,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+import '../../styles/global.css'
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lumen 6 starter contracts</title>
+  </head>
+  <body>
+    <ScrollProgress id="reading-contract" />
+    <main style="margin: 0 auto; max-width: 75rem; padding: 1.5rem">
+      <Stack gap="section">
+        <SplitText id="split-contract" as="h1" by="char" text="Ship calm interfaces" trigger="load" />
+        <RevealGroup id="reveal-contract">
+          <Button id="early-contract" type="button">Available before enhancement</Button>
+          <output id="early-result">No activation yet.</output>
+        </RevealGroup>
+        <AnimatedNumber id="odometer-contract" grouping={false} value={2026} variant="odometer" />
+        <RadioGroup id="radio-contract" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+          <legend>Choose a plan</legend>
+          <RadioCard name="plan" label="Personal" value="personal" checked />
+          <RadioCard name="plan" label="Team" value="team" />
+        </RadioGroup>
+        <Button id="hidden-name-contract" type="button">Add to bag<VisuallyHidden>, Lamp</VisuallyHidden></Button>
+        <Hero
+          id="hero-contract"
+          layout="split"
+          eyebrow="A calmer foundation"
+          title="Build interfaces that leave room to breathe"
+          description="A readable title and a clear starting point on tablet and desktop."
+        >
+          <Button slot="actions" type="button">Start building</Button>
+          <Card slot="aside">A focused workspace with useful defaults.</Card>
+        </Hero>
+        <Hero
+          id="centered-contract"
+          layout="centered"
+          title="Explicit centered layout"
+          description="This composition keeps its chosen layout at every size."
+        >
+          <Card slot="aside">Centered supporting content.</Card>
+        </Hero>
+      </Stack>
+    </main>
+    <script>
+      const button = document.querySelector('#early-contract')
+      const result = document.querySelector<HTMLOutputElement>('#early-result')
+      button?.addEventListener('click', () => {
+        if (result) result.value = 'Activated once.'
+      })
+    </script>
+  </body>
+</html>

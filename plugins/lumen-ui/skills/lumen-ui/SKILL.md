@@ -1,114 +1,115 @@
 ---
 name: lumen-ui
 metadata:
-  guidance-version: "5.1.0"
-description: Build or restyle product interfaces with Lumen UI for Astro, React, Web Components, React Native, SwiftUI, or Jetpack Compose. Use for implementation requests using Lumen packages, components, or tokens, including accessible interfaces composed from Lumen primitives. Use lumen-review for requested audits and lumen-migrate for version upgrades.
+  guidance-version: "6.0.0"
+description: Build or restyle product interfaces with Lumen UI on web, Rust (Dioxus, GPUI), React Native, Apple, Android, and HarmonyOS targets, including widgets and wearables. Use for implementation requests that use Lumen packages, components, or tokens. Use lumen-review for audits and lumen-migrate for version upgrades.
 ---
 
 # Lumen UI
 
-Build interfaces from Lumen's real component contracts, semantic tokens, and framework adapters.
-Treat Astro as the reference surface, while following the user's existing stack.
+Build interfaces from Lumen's component contracts, semantic tokens, and framework adapters. This
+file holds the rules every project needs; read only the reference for the project's kind.
 
-## Workflow
+## Pick the Reference
 
-1. Inspect the app before editing. Identify the framework, package manager, global style entry,
-   resolved installed Lumen versions, theme overrides, and local component conventions.
-2. Choose the matching target:
-   - Astro: `@santi020k/lumen-astro`
-   - React: `@santi020k/lumen-react`
-   - Web Components or framework-neutral HTML: `@santi020k/lumen-elements`
-   - React Native or Expo: `@santi020k/lumen-react-native`
-   - SwiftUI or Apple platforms: `LumenUI`
-   - Jetpack Compose or Android: `lumen-compose`
-3. Retrieve current contracts before guessing:
-   - Start discovery with `limit: 5` and the requested `framework` or native `platform`. Add
-     `kind: "component"` or `kind: "native-component"` when choosing primitives; use
-     `kind: "recipe"` for a complete composition. Widen the search only when those results do not
-     cover the requirement. Read `detail: "usage"` for the selected contracts; request source only
-     to resolve a specific missing detail. Reuse retrieved contracts within the same matching
-     catalog version instead of listing the full catalog for every component.
-   - For Astro, React, and Elements, when Lumen MCP is connected, read snapshot metadata and diagnostics, read agent rules,
-     compare resolved installed versions with `lumen_check_compatibility`, search with the target framework, then read the selected component's usage contract and tokens.
-     Retain the catalog manifest when the client supports caching so a later catalog diff identifies
-     only the contracts that changed.
-   - For native targets, prefer `lumen_list_native_components` and `lumen_get_native_component`,
-     then verify installed adapter source/types when the local package version may differ.
-   - Otherwise inspect installed package types/source or use the Lumen CLI and online docs.
-   - On a version mismatch, use a matching published MCP version or installed public types and package documentation. Do not apply a newer catalog as the installed API or silently upgrade the app.
-   - For a requested upgrade, use the `lumen-migrate` workflow; for a requested audit, use `lumen-review`. Ordinary UI changes retain their requested scope.
-   - Never invent a component, prop, variant, event, or import path from memory.
-4. Plan the interface as product structure and states, then map each part to the smallest suitable
-   Lumen primitive. Read [references/component-selection.md](references/component-selection.md)
-   when choosing components or composing a full screen.
-   For charts or analytics, read [references/data-visualization.md](references/data-visualization.md)
-   to choose the encoding and verify its data and accessibility contract.
-5. Read only the matching setup and runtime reference:
-   [Astro](references/astro.md), [React](references/react.md),
-   [Elements](references/elements.md), [React Native / Expo](references/react-native.md),
-   [SwiftUI](references/swiftui.md), or [Compose](references/compose.md).
-   Keep Tailwind optional, use public named imports, and retain state in the host application.
-6. Implement with Lumen components and platform-native semantics. Follow the installed version's
-   style contract: v5 Astro imports component CSS automatically; React/Elements load the foundation
-   once and selected component CSS. Full styles.css remains supported. Preserve the app's state, navigation, data, and domain logic.
-7. Customize through Lumen tokens and public props. Read
-   [references/design-system.md](references/design-system.md) when theming, polishing, or reviewing
-   visual quality.
-8. Verify the edited surface with the project's relevant typecheck, tests, zero-warning lint,
-   and build. Read [references/verification.md](references/verification.md) for interaction
-   and rendered checks; apply only the checks relevant to the changed behavior.
+Inspect the app first: framework, package manager, style entry, resolved Lumen versions, theme
+overrides, and conventions. Keep its stack; pick Astro only for a new app with no requested framework.
 
-## Non-negotiable Rules
+| Project kind | Read |
+| --- | --- |
+| Astro | [astro.md](references/astro.md) |
+| React | [react.md](references/react.md) |
+| Web Components or plain HTML | [elements.md](references/elements.md) |
+| Dioxus, any renderer | [dioxus.md](references/dioxus.md) |
+| Tauri v2 | [rust-desktop.md](references/rust-desktop.md) |
+| GPUI or `gpui-ce` | [gpui.md](references/gpui.md) |
+| React Native, Expo, or RNOH | [react-native.md](references/react-native.md) |
+| SwiftUI app | [swiftui.md](references/swiftui.md) |
+| WidgetKit extension | [widgetkit.md](references/widgetkit.md) |
+| Jetpack Compose | [compose.md](references/compose.md) |
+| Wear OS | [wearos.md](references/wearos.md) |
+| HarmonyOS ArkUI pilot | [arkui.md](references/arkui.md) |
 
-- Prefer existing Lumen primitives over hand-built replacements.
-- For web product choices, default to `Select` for custom option lists and `Combobox` for
-  searchable choices. Use `NativeSelect` only when the product explicitly requires the native
-  platform picker. Keep Select's native fallback and verify the enhanced list, keyboard paths,
-  focus, and mobile layout with the matching framework runtime enabled.
-- Prefer Astro only for a new project with no requested framework; do not migrate an existing app
-  merely because Astro is the reference implementation.
-- Match CSS setup to the installed major version. For v5, prefer component CSS; keep full styles.css
-  for existing setup or deliberate catalog-wide use. Native adapters do not use CSS.
-- Install the optional @santi020k/lumen CLI separately as a development dependency in v5.
-- Use verified public granular exports where available. Catalog fallbacks may traverse more code;
-  measure built and requested assets before claiming that a route loads only its components.
-- Mount `UIPrimitives` once in an Astro root layout when interactive primitives are present.
-- Use React behavior hooks for behavior-heavy React primitives; do not mount the Astro runtime.
-- Register Lumen custom elements once before using `lumen-*` elements.
-- Use `CodeTabs` for related commands, languages, or configuration examples instead of building a
-  parallel tab controller.
-- Use accessible names, native semantics, visible focus, keyboard paths, and meaningful empty,
-  loading, error, success, disabled, and destructive states.
-- Use Lucide names through web Lumen `Icon`; React Native accepts application-provided native icon
-  components, SwiftUI uses SF Symbols, and Compose accepts `ImageVector`. Do not substitute emoji
-  for interface icons.
-- Use only the public semantic color vocabulary. Do not hardcode a second palette into component
-  markup.
-- Keep glass surfaces selective and legible. Decorative styling must not obscure behavior.
-- Do not replace working app architecture or add dependencies unrelated to the requested interface.
+Read these only when the task needs them:
+[component-selection](references/component-selection.md) to choose components or work without the
+MCP, [design-system](references/design-system.md) for theming and visual polish,
+[data-visualization](references/data-visualization.md) for charts, and
+[verification](references/verification.md) for interaction and rendered checks.
 
-## Discovery Without MCP
+## Lean Workflow
 
-If Lumen is installed, inspect its exported types and package README. For the catalog, otherwise use:
+Each model request sends the whole context again. In one measured React build, 46 of 73 requests
+were single lookups made before any code was written.
 
-```bash
-pnpm exec lumen list
-pnpm exec lumen show Button
-```
+1. Plan the screens and list their components, recipes, and icons before any lookup.
+2. Send independent lookups together in one message, not one per turn.
+3. Get contracts in two or three MCP calls: `lumen_get_setup` with the target and no component
+   names for install, page base, and theme; then one `lumen_get_components` call with every
+   component for the target `framework`. It merges imports and styles and lists shared hooks once.
+   Request `deferred` names when you build the screen that needs them. Native targets get every
+   contract in one `lumen_get_native_components` call with up to 30 names;
+   `lumen_list_native_components` lists names by category unless you pass a query or
+   `detail: "descriptions"`. A missing `supportedPlatforms` list means unspecified, not every OS.
+4. When a recipe covers a screen, run `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`,
+   apply the imports and setup it prints, and edit the starter. Recipes are web-only.
+5. Collect icon names into one `lumen_search_icons` call with the `framework`.
+6. Write several files per turn when they don't depend on each other.
 
-Use the project's package-manager equivalent of `lumen show <name>` before relying on an unfamiliar
-web component. Component names also accept kebab-case aliases such as `data-table`. For a native
-component, use the MCP native list/get tools or inspect the matching adapter and documentation. If the CLI is
-not installed, use the public documentation or GitHub source below.
+Get the contract of every component before you write code with it, including when the app already
+uses it: existing code shows one use, not the API. When `lumen_check_compatibility` matches, treat
+those contracts as the installed API. Never read
+compiled package JS or CSS, and request MCP `source` detail only for one missing fact. React
+contracts include their parts' props and the Lumen types they reference; read a `typesFile` only for
+a type the contract still leaves out. Use `lumen_search` (`limit: 5`, the target, a `kind`) only for unknown names. Skip
+`lumen_get_rules`; this skill carries the rules. Without the MCP, read the installed Astro, React,
+Elements, or React Native package's `AGENTS.md`, not its README.
 
-Current public documentation:
+The local MCP server registers only the tools and default framework for the project it detects from
+`package.json` and other manifests; pass `--target` to override. On the hosted endpoint,
+`https://mcp.lumen.santi020k.com/mcp?target=<framework>` registers only that target's tools. With
+`--target all`, `lumen_diff_catalog` returns only the contracts changed since a cached
+`lumen://catalog-manifest`.
 
-- `https://lumen.santi020k.com/docs`
-- `https://lumen.santi020k.com/docs/components`
-- `https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md`
+## Rules
 
-## Completion Check
+- Never invent a component, prop, variant, event, icon name, or import path. Lumen 6 removed the
+  renamed Lucide aliases. Check the adapter's icon contract before using app graphics; never use
+  emoji as interface icons.
+- On a version mismatch, use a matching MCP version or the installed types and docs; don't upgrade
+  silently. Upgrades follow `lumen-migrate`; audits follow `lumen-review`.
+- Prefer the smallest existing Lumen primitive over a hand-built replacement.
+- On web, keep Tailwind optional. Use `Select` for option lists and `Combobox` for searchable
+  choices; use `NativeSelect` only when the product requires the native picker.
+- Use only public semantic tokens; don't hardcode a second palette.
+- Give every control an accessible name, native semantics, visible focus, and a keyboard path.
+  Cover loading, empty, error, success, disabled, and destructive states.
+- Let visible text name a link or button. Don't add an `aria-label` to an element that has
+  visible text; if it needs more context, the label must start with that text.
+- Keep state, navigation, data, and domain logic in the host app. Don't replace working
+  architecture or add unrelated dependencies.
 
-Before handing off, confirm that the chosen components and props exist, imports match the target,
-required providers or themes occur once, semantic tokens replace ad hoc colors, and the primary
-interaction works with the target's keyboard, focus, touch, pointer, and assistive-technology paths.
+## Keep Pages and Apps Consistent
+
+- On web, write the app's default appearance on `<html>` in the root document (`index.html` or the
+  root layout): `data-theme`, `data-lumen-preset`, `data-lumen-palette`, and `data-ui-density`. A
+  user preference may change them at runtime, but the defaults stay in source for the next page,
+  session, or app to read.
+- On web, an app's "Comfortable", "Default", or "Normal" density option means no `data-ui-density`
+  attribute (40px controls on desktop). `data-ui-density="comfortable"` is a step larger (44px);
+  use it only when the app asks for larger controls.
+- Before adding a page or a sibling app, call `lumen_get_project` on the existing app (or run
+  `lumen context`), then read the root document, the global stylesheet, and the closest existing
+  page. Copy its root attributes, including values it sets only at runtime, palette, page base, and
+  layout spacing variables.
+- Give the same meaning the same component, variant, tone, and size the app already uses. Don't
+  add a new badge variant, colored metric values, or another control size on a later page.
+
+## Before Handoff
+
+For Astro, React, and Elements, pass each generated file to `lumen_validate` with its framework, and
+`projectPath` when it joins an existing app; fix errors, and review warnings and `new-variant`
+infos. It is static and checks no other target. Follow the app's validation
+policy. Confirm imports match the target, providers or themes occur once, and the main interaction
+works with keyboard, focus, touch, and assistive technology. When the app runs, look at each changed
+page at phone and desktop widths in both themes and fix what the
+[rendered checks](references/verification.md#rendered-evidence) list.

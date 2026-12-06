@@ -11,17 +11,48 @@ import org.junit.Test
 
 class PrimitivesTest {
     @Test
-    fun studioPresetsRetainStatusRolesAndAllowAppearanceOverrides() {
+    fun solidSemanticInkRetainsContrastForCustomFills() {
+        assertEquals(Color.Black, lumenReadableButtonForeground(Color.White, Color.White))
+        assertEquals(Color.White, lumenReadableButtonForeground(Color.Black, Color.Black))
+        assertEquals(Color.White, lumenReadableButtonForeground(Color(0xFF004400), Color.White))
+        assertEquals(Color(0xFF182325), lumenReadableButtonForeground(Color.White, Color(0xFF182325)))
+    }
+
+    @Test
+    fun semanticButtonToneKeepsHierarchyAcrossColorSchemes() {
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            for (tone in LumenButtonTone.entries) {
+                val accent = if (tone == LumenButtonTone.Danger) colors.danger else colors.success
+                val toneText = lumenColorMix(accent, colors.ink, LumenToneTextMix)
+                val quiet = lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone)
+                assertEquals(Color.Transparent, quiet.background)
+                assertEquals(toneText, quiet.foreground)
+                val secondary = lumenToneButtonPalette(colors, LumenButtonIntent.Secondary, tone)
+                assertEquals(lumenColorMix(accent, colors.surface, LumenToneButtonSurfaceMix), secondary.background)
+                assertEquals(Color.Transparent, secondary.border)
+                assertEquals(toneText, secondary.foreground)
+                val primary = lumenToneButtonPalette(colors, LumenButtonIntent.Primary, tone)
+                assertEquals(accent, primary.background)
+                assertEquals(if (tone == LumenButtonTone.Danger) colors.onDanger else colors.onBrand, primary.foreground)
+                assertEquals(primary, lumenToneButtonPalette(colors, LumenButtonIntent.Danger, tone))
+                assertEquals(colors.ink, lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone, colors.ink).foreground)
+            }
+        }
+    }
+
+    @Test
+    fun glassPresetsRetainStatusRolesAndAllowAppearanceOverrides() {
         for (isDark in listOf(false, true)) {
-            val theme = LumenThemeValues.preset(LumenThemePreset.Studio, isDark)
+            val theme = LumenThemeValues.preset(LumenThemePreset.Glass, isDark)
             val defaults = if (isDark) LumenColors.Dark else LumenColors.Light
-            assertEquals(theme.colors.ink, theme.colors.brandSolid)
+            assertEquals(defaults.brandSolid, theme.colors.brandSolid)
             assertEquals(defaults.danger, theme.colors.danger)
-            assertEquals(0.6f, theme.appearance.radiusScale)
-            assertEquals(0f, theme.appearance.elevationScale)
+            assertEquals(1.4f, theme.appearance.radiusScale)
+            assertEquals(1f, theme.appearance.elevationScale)
+            assertEquals(LumenSurfaceMaterial.Glass, theme.appearance.material)
             assertEquals(isDark, theme.isDark)
         }
-        val custom = LumenThemeValues.preset(LumenThemePreset.Studio, false)
+        val custom = LumenThemeValues.preset(LumenThemePreset.Glass, false)
             .copy(appearance = LumenAppearance(radiusScale = 2f, borderWidth = 0f))
         assertEquals(2f, custom.appearance.radiusScale)
         assertEquals(0f, custom.appearance.borderWidth)
@@ -126,35 +157,28 @@ class PrimitivesTest {
     fun buttonMetricsPreserveNativeTouchTargets() {
         assertEquals(36.dp, LumenButtonMetrics.resolve(LumenControlSize.Sm).minHeight)
         assertEquals(44.dp, LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-        assertEquals(52.dp, LumenButtonMetrics.resolve(LumenControlSize.Lg).minHeight)
+        assertEquals(48.dp, LumenButtonMetrics.resolve(LumenControlSize.Lg).minHeight)
     }
 
     @Test
     fun disabledQuietButtonContainersStayTransparentAcrossThemes() {
-        assertEquals(Color.Transparent, lumenDisabledButtonContainerColor(Color.Transparent))
-        assertEquals(
-            Color.Transparent,
-            lumenDisabledButtonContainerColor(LumenColors.Light.canvas.copy(alpha = 0f))
-        )
-        assertEquals(
-            Color.Transparent,
-            lumenDisabledButtonContainerColor(LumenColors.Dark.canvas.copy(alpha = 0f))
-        )
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            val disabled = lumenDisabledButtonPalette(colors, LumenButtonIntent.Quiet)
+            assertEquals(Color.Transparent, disabled.background)
+            assertEquals(Color.Transparent, disabled.border)
+            assertEquals(colors.inkMuted, disabled.foreground)
+        }
     }
 
     @Test
-    fun disabledFilledButtonContainersKeepTheirSemanticColorAtReducedOpacity() {
-        listOf(
-            LumenColors.Light.brandSolid,
-            LumenColors.Light.surfaceMuted,
-            LumenColors.Light.danger,
-            LumenColors.Light.success,
-            LumenColors.Dark.brandSolid,
-            LumenColors.Dark.surfaceMuted,
-            LumenColors.Dark.danger,
-            LumenColors.Dark.success
-        ).forEach { background ->
-            assertEquals(background.copy(alpha = 0.52f), lumenDisabledButtonContainerColor(background))
+    fun disabledFilledButtonsUseOpaqueNeutralColors() {
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            for (intent in LumenButtonIntent.entries.filter { it != LumenButtonIntent.Quiet }) {
+                val disabled = lumenDisabledButtonPalette(colors, intent)
+                assertEquals(LumenButtonPalette(colors.surfaceMuted, colors.line, colors.inkMuted), disabled)
+                assertEquals(1f, disabled.background.alpha)
+                assertEquals(1f, disabled.foreground.alpha)
+            }
         }
     }
 
@@ -177,22 +201,23 @@ class PrimitivesTest {
         assertEquals(LumenIconSize.Sm, LumenIconButtonMetrics.resolve(LumenControlSize.Sm).iconSize)
         assertEquals(44.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Sm).touchTarget)
         assertEquals(44.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Md).touchTarget)
-        assertEquals(52.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Lg).touchTarget)
+        assertEquals(48.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Lg).touchTarget)
     }
 
     @Test
     fun sharedIconCatalogHasStableUniqueNames() {
         val icons = LumenIconName.entries
 
-        assertEquals(2_629, icons.size)
-        assertTrue(LumenIconName.Album in icons)
-        assertTrue(LumenIconName.Trash2 in icons)
+        assertEquals(2_723, icons.size)
+        assertTrue(LumenIconName.SquareBookmark in icons)
+        assertTrue(LumenIconName.Trash in icons)
+        assertTrue(icons.none { it.rawValue in setOf("album", "trash-2", "triangle-alert", "brand:x") })
         assertTrue(LumenIconName.BangladeshiTaka in icons)
         assertTrue(LumenIconName.LayoutGridCircles in icons)
         assertTrue(LumenIconName.Letters in icons)
         assertTrue(LumenIconName.Printer3d in icons)
         assertEquals(icons.size, icons.map { it.rawValue }.toSet().size)
-        assertEquals(573, icons.count { it.rawValue.startsWith("brand:") })
+        assertEquals(572, icons.count { it.rawValue.startsWith("brand:") })
         assertEquals(true, LumenIconName.Search in icons)
         assertEquals(true, LumenIconName.Settings in icons)
         assertEquals(true, LumenIconName.BrandGithub in icons)
@@ -408,11 +433,11 @@ class PrimitivesTest {
     @Test
     fun cardVariantsUseSemanticSurfaces() {
         assertEquals(
-            LumenCardPalette(LumenColors.Light.surfaceMuted, LumenColors.Light.line),
+            LumenCardPalette(LumenColors.Light.surfaceMuted, Color.Transparent),
             lumenCardPalette(LumenColors.Light, LumenCardVariant.Muted)
         )
         assertEquals(
-            LumenColors.Dark.warning.copy(alpha = 0.24f),
+            lumenColorMix(LumenColors.Dark.warning, LumenColors.Dark.line, LumenColorMix.WarningToneBorder),
             lumenCardPalette(LumenColors.Dark, LumenCardVariant.Warning).border
         )
     }

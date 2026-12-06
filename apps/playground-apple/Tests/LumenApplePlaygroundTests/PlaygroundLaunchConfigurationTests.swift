@@ -11,7 +11,7 @@ func themePresets() {
     let lumenLight = PlaygroundThemePreset.lumen.theme(for: .light)
     let lumenDark = PlaygroundThemePreset.lumen.theme(for: .dark)
 
-    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Normal", "Studio", "Glass", "santi020k", "Paper", "Field"])
+    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "Aura", "santi020k"])
     #expect(lumenLight.scheme == .light)
     #expect(lumenLight.colors.brand == LumenColors.light.brand)
     #expect(lumenLight.colors.canvas == LumenColors.light.canvas)
@@ -20,6 +20,21 @@ func themePresets() {
     #expect(lumenDark.colors.canvas == LumenColors.dark.canvas)
     #expect(PlaygroundThemePreset.santi020k.theme(for: .light).scheme == .light)
     #expect(PlaygroundThemePreset.santi020k.theme(for: .dark).scheme == .dark)
+    for scheme in [LumenColorScheme.light, .dark] {
+        let studio = PlaygroundThemePreset.studio.theme(for: scheme)
+        #expect(studio.scheme == scheme)
+        // Ink primary actions, one blue for links and selection, and a separate violet accent.
+        #expect(studio.colors.brandSolid == studio.colors.ink)
+        #expect(studio.colors.brand != studio.colors.ink)
+        #expect(studio.colors.accent != studio.colors.brand)
+
+        let aura = PlaygroundThemePreset.aura.theme(for: scheme)
+        #expect(aura.scheme == scheme)
+        // Gradient actions keep the solid brand as their fallback, and the coral accent stays separate.
+        #expect(aura.colors.brand == aura.colors.brandSolid)
+        #expect(aura.colors.accent != aura.colors.brandSolid)
+        #expect(aura.colors.canvas != PlaygroundThemePreset.lumen.theme(for: scheme).colors.canvas)
+    }
 }
 
 @Suite("Playground launch configuration")
@@ -30,6 +45,9 @@ struct PlaygroundLaunchConfigurationTests {
             #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", preset.rawValue]).themePreset == preset)
         }
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "retired"]).themePreset == .lumen)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "Studio"]).themePreset == .studio)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "Aura"]).themePreset == .aura)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "field"]).themePreset == .lumen)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme"]).themePreset == .lumen)
     }
 
@@ -72,6 +90,26 @@ struct PlaygroundLaunchConfigurationTests {
         #expect(configuration.destination == .settings)
         #expect(configuration.componentFilter == nil)
     }
+
+    @Test("opens wearable previews without changing deterministic component captures")
+    func catalogSection() {
+        let configuration = PlaygroundLaunchConfiguration(
+            arguments: ["--destination", "components", "--section", "Wearables"]
+        )
+        #expect(configuration.destination == .components)
+        #expect(configuration.catalogSection == .wearables)
+        #expect(configuration.componentFilter == nil)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section", "app-ui"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section", "unknown"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: []).catalogSection == .appUI)
+
+        let capture = PlaygroundLaunchConfiguration(
+            arguments: ["--section", "wearables", "--component", "Gauge"]
+        )
+        #expect(capture.componentFilter == "Gauge")
+        #expect(capture.catalogSection == .wearables)
+    }
 }
 
 @Suite("Playground catalog")
@@ -95,8 +133,9 @@ struct PlaygroundCatalogTests {
         #expect(PlaygroundComponentCategory.navigation.contains("Sheet"))
         #expect(PlaygroundComponentCategory.data.contains("Line chart"))
         #expect(PlaygroundComponentCategory.allCases.map(\.title) == [
-            "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "Navigation"
+            "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "AI", "Navigation"
         ])
+        #expect(PlaygroundComponentCategory.ai.contains("Prompt composer"))
     }
 }
 
@@ -114,6 +153,13 @@ func runtimeLocaleCopy() {
     #expect(!spanish.action.isEmpty)
 }
 
+@Test("example Spanish flags map onto the shared language control's options")
+func runtimeLocaleFromSpanishFlag() {
+    #expect(PlaygroundRuntimeLocale(spanish: true) == .spanish)
+    #expect(PlaygroundRuntimeLocale(spanish: false) == .english)
+    #expect(PlaygroundRuntimeLocale.allCases.map(\.title) == ["English", "Español"])
+}
+
 @Test("component search accepts IDs and preserves exact capture filters")
 func componentSearch() {
     #expect(PlaygroundComponentSearch.matches("Date range field", query: "  DATE-range_field  "))
@@ -125,18 +171,15 @@ func componentSearch() {
     #expect(!PlaygroundComponentSearch.matches("Button", query: "missing"))
 }
 
-@Test("Studio and Glass use the shared appearance in both schemes")
+@Test("Glass uses the shared appearance in both schemes")
 func sharedAppearancePresets() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let studio = PlaygroundThemePreset.studio.theme(for: scheme)
         let glass = PlaygroundThemePreset.glass.theme(for: scheme)
-        #expect(studio.scheme == scheme)
         #expect(glass.scheme == scheme)
-        #expect(studio.colors.canvas == LumenThemePreset.studio.colors(for: scheme).canvas)
-        #expect(studio.colors.brandSolid == LumenThemePreset.studio.colors(for: scheme).brandSolid)
-        #expect(studio.appearance.radiusScale == LumenThemePreset.studio.appearance.radiusScale)
-        #expect(studio.appearance.elevationScale == 0)
+        #expect(glass.colors.canvas == LumenThemePreset.glass.colors(for: scheme).canvas)
+        #expect(glass.colors.brandSolid == LumenThemePreset.glass.colors(for: scheme).brandSolid)
         #expect(glass.appearance.radiusScale == LumenThemePreset.glass.appearance.radiusScale)
+        #expect(glass.appearance.elevationScale == LumenThemePreset.glass.appearance.elevationScale)
         #expect(glass.appearance.material == .glass)
     }
 }
@@ -192,7 +235,7 @@ struct PlaygroundAppearanceTests {
 @MainActor
 @Test("Desktop columns use available width and stack in narrow windows")
 func desktopColumnLayout() {
-    for (width, expectedHeight) in [(500.0, 120.0 + LumenSpacing.md), (900.0, 80.0)] {
+    for (width, expectedHeight) in [(500.0, 120.0 + LumenSpacing.size2xl), (900.0, 80.0)] {
         let view = AdaptiveColumns {
             Color.clear.frame(height: 40)
         } secondary: {
@@ -202,3 +245,11 @@ func desktopColumnLayout() {
     }
 }
 #endif
+
+@Test("Page width uses the space remaining after the native sidebar")
+func availableContentWidth() {
+    #expect(playgroundContentWidth(availableWidth: 520, sizeClass: .regular) == 520 - LumenSpacing.xl * 2)
+    #expect(playgroundContentWidth(availableWidth: 390, sizeClass: .compact) == 390 - LumenSpacing.lg * 2)
+    #expect(playgroundContentWidth(availableWidth: 2000, sizeClass: .regular) == playgroundPageMaximumWidth)
+    #expect(playgroundContentWidth(availableWidth: 0, sizeClass: .regular) == 0)
+}

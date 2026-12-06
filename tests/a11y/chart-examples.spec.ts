@@ -20,7 +20,10 @@ for (const width of [390, 1440]) {
       await expect(chart.locator('.ui-chart__heading p')).not.toBeEmpty()
       await expect(chart.locator('figcaption')).toContainText('Illustrative')
       await expect(chart.locator('svg .ui-chart__axis-labels text').first()).toBeVisible()
-      expect(await plot.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+      // Narrow cards keep text readable inside a focusable scroll region.
+      await plot.focus()
+      await expect(plot).toBeFocused()
+      await expect(plot).toHaveCSS('overflow-x', 'auto')
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
 
       const disclosure = chart.locator('.ui-chart__data summary')
@@ -39,11 +42,13 @@ for (const width of [390, 1440]) {
     const chart = page.locator('.ui-scatter-chart')
 
     await expect(chart.locator('.ui-chart__legend li')).toHaveCount(3)
-    const bubbles = await chart.locator('.ui-scatter-chart__marks circle').evaluateAll(elements => elements.map(element => ({
-      x: Number(element.getAttribute('cx')),
-      y: Number(element.getAttribute('cy')),
-      radius: Number(element.getAttribute('r'))
-    })))
+    const bubbles = await chart.locator('.ui-scatter-chart__marks circle').evaluateAll(elements =>
+      elements.map(element => ({
+        x: Number(element.getAttribute('cx')),
+        y: Number(element.getAttribute('cy')),
+        radius: Number(element.getAttribute('r'))
+      }))
+    )
 
     expect(bubbles).toHaveLength(22)
     for (const bubble of bubbles) {

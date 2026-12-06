@@ -25,18 +25,23 @@
 
 <!-- cspell:words screencap Automator Pandroid keyboardqualification performancequalification -->
 
-A polished Jetpack Compose reference application for `lumen-compose`, plus a focused Wear
-application that compiles the separate `lumen-compose-wear` artifact. The phone experience has four
-adaptive destinations: Home, complete Examples, the searchable Components catalog, and Settings.
+A polished Jetpack Compose reference application for `lumen-compose`, plus a local Wear
+application that compiles the separate `lumen-compose-wear` artifact. Only the phone application
+is published; the Wear OS application stays available for local testing and captures. The phone
+experience has four adaptive destinations: Home, complete Examples, the searchable Components
+catalog, and Settings.
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
-Home presents the checked-in component and category totals as a release workspace. Examples includes
+Home opens with a small interactive project card: edit its name, toggle readiness, and watch the
+progress and status update. Theme swatches, category shortcuts, and example links follow the preview.
+Examples includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
 animation scale. Normal Components launches add category discovery, while Settings demonstrates
-Normal, Studio, Glass, santi020k, Paper and Field. Choose System, Light or Dark independently.
+Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k. Choose System,
+Light or Dark independently.
 Open **Open Harbor note** to edit a draft in an app-owned theme. The note follows the
 playground, or you can turn off **Match note to app appearance** to keep it light while
 changing the surrounding scheme. The draft survives closing the sheet and changing the selected theme.
@@ -44,17 +49,50 @@ An Android launch may select Settings with `--es destination settings`, choose a
 `--es theme paper`, and pin appearance with `--ez darkTheme true` or `false`. Omit the
 appearance extra to follow the system. Settings also groups accessibility, platform,
 privacy, and support information. Wide windows use paired panes alongside
-the adaptive navigation rail instead of stretching the phone layout.
+the adaptive navigation rail instead of stretching the phone layout. The app uses a bottom bar below
+600 dp and a rail at 600 dp or wider, including short desktop windows; the rail scrolls when needed.
+Paired Home, Examples, and Settings panes require enough usable width after the rail and gutters for
+two readable columns, including Android font scaling. Theme swatch columns adapt to the available
+width and Android font scale, including narrow settings panes.
 
-The Components destination preserves the complete basic and complex catalog: foundations, actions, forms,
+Destination selection, catalog filters and focus, Home inputs, example drafts, and Settings drafts
+survive switching destinations and window resizing. Explicit Home category shortcuts start a fresh
+catalog request. These are saved session states, not durable storage after removing the app task.
+
+The Components destination has **App UI** and **Wearables** sections. App UI starts with searchable
+component rows grouped by category. Select a row to open its interactive demo; Back restores the
+current search and category. Wide catalogs arrange
+component rows in two columns while keeping a bounded reading width. Deterministic component
+launches retain the direct capture layout. The catalog covers foundations, actions, forms,
 feedback, visual content, structured data, controlled overlays, Android sharing, bottom
-navigation, navigation accessories, and adaptive navigation within the same six discovery categories
-used by the other phone playgrounds. The Wear gallery renders every API
-in its intentionally smaller package, including the supported metric and list-row
-compositions.
+navigation, navigation accessories, and adaptive navigation within the same discovery categories
+used by the other phone playgrounds.
 
-> **Local candidate:** This checkout uses the Lumen 4 adapter. Search accepts component IDs and
-> supports filter reset. See the [v4 playground guide](../../docs/playgrounds.md#lumen-4-workspace)
+Wearables includes searchable Action, Progress, Status, Metric, List row, Action row, Toggle, and
+Value stepper previews. Select a row to open its focused example; **Back to wearables** restores the
+filtered directory. These use public phone components in compact layouts, with local interactive
+state and the same theme and appearance as the rest of the app. Previews expand with larger text,
+and the directory uses paired columns where space allows. Each section keeps its search, scroll
+position, and demo state when switching sections or destinations. The previews do not reproduce
+rotary input or establish watch accessibility behavior. The phone app does not depend on the
+Wear-only artifact.
+To open this section directly on a connected phone or emulator:
+
+```bash
+adb shell am start -n com.santi020k.lumen.playground.compose/.MainActivity \
+  --es destination components --es section wearables
+```
+
+The separate local Wear gallery renders every API
+in its intentionally smaller package. Its Home screen connects action, progress, status, and metric
+components in a local session example with start/pause, advance, and reset controls. The catalog
+opens focused examples, including loading and disabled actions; theme and light/dark controls let
+you compare the same state. Existing `component` intent routes remain available for captures, and
+`darkTheme` and `theme` extras select their appearance. Session state is local and does not schedule
+background work.
+
+> **Local candidate:** This checkout prepares Lumen 6 using the local Compose adapter. The catalog
+> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally
@@ -160,7 +198,11 @@ arguments still select a focused capture.
 
 Captures temporarily disable Android transition animations and restore the original settings on
 exit, including failures. CI retains capture PNGs with the Android test reports for visual failure
-diagnosis.
+diagnosis. Before each phone screenshot, the script inspects visible window headers for a
+not-responding dialog. It stops before saving that screenshot if a dialog is visible or the window
+inspection fails. Choose Wait on the emulator and retry after it recovers; check the device
+connection if inspection fails. Historical dialog titles in auxiliary diagnostic text do not block
+captures, and the script does not send Back or try to dismiss system dialogs.
 
 The script writes one phone PNG per public component and a Wear catalog PNG beneath
 `build/screenshots`. It starts the phone activity with the `component` intent extra, which filters
@@ -220,3 +262,22 @@ are constrained. The default scale of `2` preserves 2160×3840 output; both use 
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+Launch MainActivity with string extra `component=button-tone-audit-ready` and boolean
+extra `darkTheme=true` or `false`. Replace `ready` with `disabled` or `loading`.
+The fixture shows all three hierarchies and both semantic tones, including icon buttons.
+Use Android font scaling for enlarged text. Icon buttons are disabled during loading;
+the current public icon-button API has no loading indicator.
+
+### Documentation capture color scheme
+
+Use `LUMEN_CAPTURE_DARK=true` with `scripts/capture-component-screenshots.sh` to capture dark
+phone examples. The default is explicitly light. Set `LUMEN_CAPTURE_THEME=Classic` for a
+Classic comparison; theme selection defaults to the normal Lumen theme.
+`LUMEN_CAPTURE_SETTLE_SECONDS` adds a settling delay on a busy emulator (default: one second). Write dark evidence to a separate output directory,
+for example `build/screenshots-dark`, to preserve the light captures used by the docs sync. The
+capture script never writes Store screenshots unless that directory is explicitly passed.
+Copy the dark phone PNGs into `build/screenshots/phone/dark` before syncing the docs gallery;
+the sync command associates them with the matching light capture by component filename.

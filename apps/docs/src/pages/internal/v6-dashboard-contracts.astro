@@ -1,0 +1,125 @@
+---
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import '@santi020k/lumen/styles.css'
+
+import {
+  BarChart,
+  Button,
+  Card,
+  Container,
+  DataTable,
+  Grid,
+  LineChart,
+  SectionHeader,
+  Stack,
+  Table
+} from '@santi020k/lumen-astro'
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import {
+  BarChart as ReactBarChart,
+  LineChart as ReactLineChart,
+  SectionHeader as ReactSectionHeader
+} from '@santi020k/lumen-react'
+
+const series = [
+  {
+    id: 'orders',
+    label: 'Orders',
+    data: [
+      { x: 'Mon', y: 12 },
+      { x: 'Tue', y: 24 },
+      { x: 'Wed', y: 18 },
+      { x: 'Thu', y: 32 }
+    ]
+  }
+]
+const rows = [
+  { id: 'invoice-1', customer: 'North studio', total: '$1,240.00' },
+  { id: 'invoice-2', customer: 'Harbor shop', total: '$85.50' }
+]
+const columns = [
+  { key: 'customer', label: 'Customer' },
+  { key: 'total', label: 'Total', numeric: true }
+]
+const reactHeader = renderToStaticMarkup(
+  createElement(ReactSectionHeader, { title: 'React charts', size: 'sm', headingLevel: 2 })
+)
+const reactBar = renderToStaticMarkup(createElement(ReactBarChart, { heading: 'Orders by day', series }))
+const reactLine = renderToStaticMarkup(createElement(ReactLineChart, { heading: 'Order trend', series }))
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>V6 dashboard contracts</title>
+  </head>
+  <body>
+    <Container as="main" size="lg" class="dashboard-audit">
+      <Stack gap="section">
+        <SectionHeader title="Dashboard contracts" headingLevel={1} description="Compact headings, numeric records and aligned chart pairs across web adapters." />
+        <Card>
+          <Stack gap="group">
+            <SectionHeader id="astro-compact" title="Astro charts" size="sm" headingLevel={2} />
+            <Grid minItemWidth="18rem" data-chart-pair="astro">
+              <BarChart heading="Orders by day" {series} />
+              <LineChart heading="Order trend" {series} />
+            </Grid>
+            <DataTable aria-label="Invoices" {rows} {columns} layout="records" />
+          </Stack>
+        </Card>
+        <Card>
+          <Stack gap="group">
+            <Fragment set:html={reactHeader} />
+            <Grid minItemWidth="18rem" data-chart-pair="react">
+              <Fragment set:html={reactBar} />
+              <Fragment set:html={reactLine} />
+            </Grid>
+          </Stack>
+        </Card>
+        <Card>
+          <Stack gap="group">
+            <lumen-section-header heading="Web Components" size="sm" heading-level="2"></lumen-section-header>
+            <Grid minItemWidth="18rem" data-chart-pair="elements">
+              <lumen-bar-chart heading="Orders by day" series={JSON.stringify(series)}></lumen-bar-chart>
+              <lumen-line-chart heading="Order trend" series={JSON.stringify(series)}></lumen-line-chart>
+            </Grid>
+            <Grid>
+              <lumen-stat id="attribute-stat" label="Paid invoices" value="24"></lumen-stat>
+              <lumen-stat id="authored-stat" label="Attribute fallback" value="0"><p data-slot="stat-label">Authored label</p><strong data-slot="stat-value">42</strong></lumen-stat>
+            </Grid>
+            <Button id="update-stat" variant="secondary">Update paid invoices</Button>
+          </Stack>
+        </Card>
+        <Card dir="rtl">
+          <Stack gap="group">
+            <SectionHeader title="Numeric columns in RTL" size="sm" headingLevel={2} />
+            <Table>
+              <table aria-label="RTL invoices">
+                <thead><tr><th scope="col" data-numeric="false">Customer</th><th scope="col" data-numeric="true">Total</th></tr></thead>
+                <tbody>{rows.map(row => <tr><td data-numeric="false">{row.customer}</td><td data-numeric="true">{row.total}</td></tr>)}</tbody>
+              </table>
+            </Table>
+          </Stack>
+        </Card>
+      </Stack>
+    </Container>
+    <UIPrimitives />
+    <script>
+      import { defineLumenElements } from '@santi020k/lumen-elements'
+
+      defineLumenElements(['BarChart', 'LineChart', 'SectionHeader', 'Stat'])
+      document.getElementById('update-stat')?.addEventListener('click', () => {
+        document.getElementById('attribute-stat')?.setAttribute('value', '25')
+      })
+    </script>
+  </body>
+</html>
+
+<style>
+  .dashboard-audit { padding-block: var(--ui-space-section); }
+</style>

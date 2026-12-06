@@ -7,7 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 
 <BaseLayout
   description="Build accessible settings screens, forms, and articles with Lumen UI. Run the free Astro starter or follow an AI-assisted UI tutorial for Astro and React."
-  title="Astro & React UI Tutorials — Lumen UI"
+  title="Astro & React UI Tutorials - Lumen UI"
 >
   <main class="guides-page">
     <header class="guides-hero">
@@ -42,7 +42,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
         {guideDestinations.map(guide => (
           <Card as="article" class="guide-card" variant="interactive">
             <div class="guide-card__top">
-              <span><Icon decorative name={guide.icon} /></span>
+              <span class="guide-card__icon"><Icon decorative name={guide.icon} /></span>
               <Badge variant="outline">{guide.readingTime}</Badge>
             </div>
             <h3>{guide.title}</h3>
@@ -176,7 +176,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     gap: 1rem;
   }
 
-  .guide-card__top > span {
+  .guide-card__icon {
     display: grid;
     width: 2.75rem;
     height: 2.75rem;

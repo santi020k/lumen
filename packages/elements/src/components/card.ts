@@ -18,7 +18,6 @@ export const lumenCardElementConfig = {
       true: 'ui-card--glass'
     },
     variant: {
-      glass: 'ui-card--glass',
       interactive: 'ui-card--interactive',
       muted: 'ui-card--muted',
       unstyled: 'ui-card--unstyled'
@@ -29,12 +28,8 @@ export const lumenCardElementConfig = {
   tagName: 'lumen-card'
 } as const satisfies LumenElementConfig
 
-export const LumenCardElement = createLumenElementClass(
-  lumenCardElementConfig
-)
+export const LumenCardElement = createLumenElementClass(lumenCardElementConfig)
 
-export const defineLumenCard = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenCard = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenCardElementConfig, LumenCardElement, registry)
 }

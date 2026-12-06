@@ -1,12 +1,30 @@
 export type LumenRichTextFormat = 'bold' | 'italic' | 'underline'
 
-interface LumenRichTextSpan { start: number, end: number, format: LumenRichTextFormat }
+interface LumenRichTextSpan {
+  start: number
+  end: number
+  format: LumenRichTextFormat
+}
 
-export interface LumenRichTextDocument { text: string, spans: readonly LumenRichTextSpan[] }
-export interface LumenRichTextSelection { start: number, end: number }
+export interface LumenRichTextDocument {
+  text: string
+  spans: readonly LumenRichTextSpan[]
+}
+export interface LumenRichTextSelection {
+  start: number
+  end: number
+}
+
+const validSpan = (span: LumenRichTextSpan, length: number): boolean =>
+  Number.isSafeInteger(span.start) &&
+  Number.isSafeInteger(span.end) &&
+  span.start >= 0 &&
+  span.end > span.start &&
+  span.end <= length
 
 export const normalizeLumenRichTextSelection = (
-  text: string, selection: LumenRichTextSelection
+  text: string,
+  selection: LumenRichTextSelection
 ): LumenRichTextSelection => {
   const limit = (value: number): number => {
     if (!Number.isFinite(value)) return 0
@@ -21,23 +39,26 @@ export const normalizeLumenRichTextSelection = (
 }
 
 export const toggleLumenRichTextFormat = (
-  document: LumenRichTextDocument, selection: LumenRichTextSelection, format: LumenRichTextFormat
+  document: LumenRichTextDocument,
+  selection: LumenRichTextSelection,
+  format: LumenRichTextFormat
 ): LumenRichTextDocument => {
   const range = normalizeLumenRichTextSelection(document.text, selection)
 
   if (range.start === range.end) return document
 
   const coverage = new Uint8Array(document.text.length)
+  const validSpans = document.spans.filter(span => validSpan(span, document.text.length))
 
-  for (const span of document.spans) {
-    if (span.format === format) coverage.fill(1, Math.max(0, span.start), Math.min(document.text.length, span.end))
+  for (const span of validSpans) {
+    if (span.format === format) coverage.fill(1, span.start, span.end)
   }
 
   const active = coverage.subarray(range.start, range.end).every(value => value === 1)
 
   coverage.fill(active ? 0 : 1, range.start, range.end)
 
-  const spans: LumenRichTextSpan[] = document.spans.filter(span => span.format !== format)
+  const spans: LumenRichTextSpan[] = validSpans.filter(span => span.format !== format)
   let start = -1
 
   for (let index = 0; index <= coverage.length; index += 1) {
@@ -71,6 +92,8 @@ export const replaceLumenRichText = (document: LumenRichTextDocument, text: stri
   const delta = newEnd - oldEnd
 
   const spans = document.spans.flatMap(span => {
+    if (!validSpan(span, document.text.length)) return []
+
     let from = start
     let to = newEnd
 

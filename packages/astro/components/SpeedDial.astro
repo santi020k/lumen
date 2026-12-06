@@ -4,12 +4,15 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/speed-dial.css'
 
-import {
-  renderLumenIconSvg,
-  resolveLumenAstroProps
-} from '@santi020k/lumen-core'
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-interface SpeedDialAction { icon?: string, label: string, value?: string }
+import Icon from './Icon.astro'
+
+interface SpeedDialAction {
+  icon?: string
+  label: string
+  value?: string
+}
 
 interface Props extends HTMLAttributes<'div'> {
   actions?: SpeedDialAction[]
@@ -30,10 +33,12 @@ const {
   ...rest
 } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-speed-dial',
-  `ui-speed-dial--${direction}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-speed-dial', `ui-speed-dial--${direction}`],
+  classProp,
+  className
+)
 ---
 
 <div
@@ -64,13 +69,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
           role="menuitem"
           type="button"
         >
-          {action.icon && (
-            <span
-              aria-hidden="true"
-              class="ui-speed-dial__action-icon ui-icon"
-              set:html={renderLumenIconSvg(action.icon)}
-            />
-          )}
+          {action.icon && <Icon class="ui-speed-dial__action-icon" name={action.icon} />}
           <span class="ui-speed-dial__action-label">{action.label}</span>
         </button>
       </li>

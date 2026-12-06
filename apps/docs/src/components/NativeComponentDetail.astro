@@ -1,14 +1,8 @@
 ---
-import {
-  Badge,
-  Breadcrumb,
-  Card,
-  CodeTabs,
-  Icon,
-  Link,
-  Pagination
-} from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Card, CodeTabs, Descriptions, Icon, Link, Pagination } from '@santi020k/lumen-astro'
 
+import releaseManifest from '../../../../registry/release-manifest.json'
+import { componentDocs } from '../data/docs'
 import { getNativeComponentCapture } from '../data/native-component-captures'
 import {
   getNativeComponentsForPlatform,
@@ -17,6 +11,8 @@ import {
 } from '../data/native-components'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { getNativeComponentMetadata } from '../lib/component-seo'
+import { toSlug } from '../lib/routes'
 
 import CommunityFeedback from './CommunityFeedback.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
@@ -31,9 +27,8 @@ const { component, guide } = Astro.props
 const implementation = component.implementations[guide.id]
 const capture = getNativeComponentCapture(guide.id, component.slug)
 
-const captureClass = capture.width >= capture.height ?
-  'native-detail-capture native-detail-capture--compact' :
-  'native-detail-capture'
+const captureClass =
+  capture.width >= capture.height ? 'native-detail-capture native-detail-capture--compact' : 'native-detail-capture'
 
 if (!implementation) {
   throw new Error(`${component.name} is not available for ${guide.label}`)
@@ -44,8 +39,9 @@ const componentIndex = platformComponents.findIndex(item => item.slug === compon
 const previous = componentIndex > 0 ? platformComponents[componentIndex - 1] : undefined
 const next = componentIndex < platformComponents.length - 1 ? platformComponents[componentIndex + 1] : undefined
 
-const otherPlatforms = (['react-native', 'apple', 'android'] as const)
-  .filter(platform => platform !== guide.id && component.implementations[platform])
+const otherPlatforms = (['react-native', 'apple', 'android'] as const).filter(
+  platform => platform !== guide.id && component.implementations[platform]
+)
 
 const platformLabels: Record<NativePlatformId, string> = {
   android: 'Android / Compose',
@@ -53,17 +49,41 @@ const platformLabels: Record<NativePlatformId, string> = {
   'react-native': 'React Native'
 }
 
+// Web component pages are generated from componentDocs with the same slug helper.
+const hasWebComponentPage = componentDocs.some(doc => toSlug(doc.name) === component.slug)
+const hasSingleExample = implementation.examples.length === 1
+const exampleTabsLabel = `${component.name} ${guide.shortLabel} ${hasSingleExample ? 'example' : 'examples'}`
+
+// A lone example keeps the platform name as its tab label; several examples use their own names.
+const exampleLabel = (label: string) => (hasSingleExample ? guide.shortLabel : label)
+
+const exampleTabs = implementation.examples.map(example => ({
+  code: example.code,
+  label: exampleLabel(example.label),
+  language: implementation.language,
+  value: `${guide.id}-${example.id}`
+}))
+
+const exampleDescriptions = implementation.examples.flatMap(example =>
+  example.description ? [{ label: exampleLabel(example.label), value: example.description }] : []
+)
+
 const isIconComponent = component.slug === 'icon' || component.slug === 'icon-button'
+const isWearableComponent = component.slug.startsWith('wearable-')
+const isWearComponent = isWearableComponent && guide.id === 'android'
+const wearCoordinate = `com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}`
 
-const hasLivePreview = guide.id === 'react-native' &&
-  component.implementations['react-native'] !== undefined
+const hasLivePreview = guide.id === 'react-native' && component.implementations['react-native'] !== undefined
 
-const iconPlatformGuidance: Record<NativePlatformId, {
-  brandName: string
-  customSource: string
-  interfaceName: string
-  nameCollection: string
-}> = {
+const iconPlatformGuidance: Record<
+  NativePlatformId,
+  {
+    brandName: string
+    customSource: string
+    interfaceName: string
+    nameCollection: string
+  }
+> = {
   android: {
     brandName: 'LumenIconName.BrandGithub',
     customSource: 'imageVector = Icons.Default.Search',
@@ -86,11 +106,13 @@ const iconPlatformGuidance: Record<NativePlatformId, {
 
 const iconGuidance = iconPlatformGuidance[guide.id]
 const appleAvailability = implementation.appleAvailability
+const metadata = getNativeComponentMetadata(component, guide.id)
 ---
 
 <DocsLayout
-  description={`${component.name} for ${guide.label}: ${component.summary} Native examples, API reference, and accessibility guidance.`}
-  title={`${component.name} for ${guide.shortLabel} - Lumen UI`}
+  breadcrumbLabel={component.name}
+  description={metadata.description}
+  title={metadata.title}
 >
   <Breadcrumb class="native-detail-breadcrumb">
     <ol>
@@ -105,7 +127,7 @@ const appleAvailability = implementation.appleAvailability
     <div class="native-detail-hero__copy">
       <div class="native-detail-hero__badges">
         <Badge variant="secondary">{component.category}</Badge>
-        <Badge variant="outline">{guide.shortLabel}</Badge>
+        <Badge variant="outline">{isWearComponent ? 'Wear OS' : guide.shortLabel}</Badge>
         {implementation.maturity === 'Experimental' && (
           <Badge variant="destructive">Experimental API</Badge>
         )}
@@ -115,6 +137,9 @@ const appleAvailability = implementation.appleAvailability
       <div class="native-detail-hero__links">
         <Link href="#usage">Usage <Icon decorative name="arrow-down" size="sm" /></Link>
         <Link href="#api">API reference <Icon decorative name="arrow-down" size="sm" /></Link>
+        {isWearableComponent && (
+          <Link href="/docs/wearables">Watch and wearables setup <Icon decorative name="arrow-right" size="sm" /></Link>
+        )}
         {isIconComponent && (
           <Link href="#icon-names">Icon names <Icon decorative name="arrow-down" size="sm" /></Link>
         )}
@@ -123,7 +148,7 @@ const appleAvailability = implementation.appleAvailability
     <Card class="native-detail-hero__meta" variant="muted">
       <span>Public API</span>
       <code>{implementation.exportName}</code>
-      <small>{platformLabels[guide.id]}</small>
+      <small>{isWearComponent ? 'Wear OS / Compose' : platformLabels[guide.id]}</small>
       {implementation.packageName && <small>Swift product: {implementation.packageName}</small>}
     </Card>
   </header>
@@ -134,14 +159,36 @@ const appleAvailability = implementation.appleAvailability
         <p>Apple availability</p>
         <h2 id="apple-availability-title">Supported native targets</h2>
         <p>
-          Import <code>{implementation.packageName}</code> in the target that uses this component.
-          iPad support follows the iOS package baseline and uses native iPad layout behavior.
+          Import <code>{implementation.packageName}</code> in the target that uses this component.{' '}
+          {!isWearableComponent && 'iPad support follows the iOS package baseline and uses native iPad layout behavior.'}
         </p>
       </div>
       <div class="native-detail-apple__targets">
         {appleAvailability.map(target => (
           <Badge variant="outline">{target.label} · {target.minimumVersion}</Badge>
         ))}
+      </div>
+    </Card>
+  )}
+
+  {isWearComponent && (
+    <Card as="section" class="native-detail-wear" variant="muted" aria-labelledby="wear-availability-title">
+      <div>
+        <p>Wear OS availability</p>
+        <h2 id="wear-availability-title">Use the dedicated Wear artifact</h2>
+        <p>
+          Add <code>{wearCoordinate}</code> to your Wear OS module and import this component from{' '}
+          <code>com.santi020k.lumen</code>. Wrap content in <code>LumenWearTheme</code>, which defaults
+          to dark appearance and uses <code>LumenThemeScope</code> for tokens, named themes, typography,
+          shapes, and <code>androidx.compose.material3.MaterialTheme</code> roles. Your separate Wear
+          Material provider remains application-owned. Wear UI primitives accept a Compose{' '}
+          <code>modifier</code> with <code>Modifier</code> as its default.
+        </p>
+        <p>The release plan targets this version; confirm Maven Central availability before pinning it.</p>
+      </div>
+      <div class="native-detail-apple__targets" aria-label="Wear OS deployment target">
+        <Badge variant="outline">Wear OS · API 30+</Badge>
+        <Link href="/docs/wearables">Installation, themes, and complete examples</Link>
       </div>
     </Card>
   )}
@@ -157,25 +204,6 @@ const appleAvailability = implementation.appleAvailability
         <div class="native-detail-live-preview">
           <NativeLivePreview component={component} guide={guide} />
           <Link href={`/docs/react-native/demos/${component.slug}`}>Open the {component.name} demo</Link>
-          <details class="native-detail-capture-evidence">
-              <summary>View captured {guide.shortLabel} example</summary>
-              <figure class={captureClass}>
-                <div class="native-detail-capture__viewport">
-                  <img
-                    alt={capture.alt}
-                    decoding="async"
-                    height={capture.height}
-                    loading="lazy"
-                    src={capture.src}
-                    width={capture.width}
-                  />
-                </div>
-                <figcaption>
-                  <span><Icon decorative name="monitor" size="sm" /> Captured example</span>
-                  <small>{capture.device}</small>
-                </figcaption>
-              </figure>
-            </details>
         </div>
       )}
       {!hasLivePreview && (
@@ -193,19 +221,23 @@ const appleAvailability = implementation.appleAvailability
           <figcaption>
             <span><Icon decorative name="monitor" size="sm" /> Captured example</span>
             <small>{capture.device}</small>
+            {capture.dark && <Link href={capture.dark.src}>View dark appearance</Link>}
           </figcaption>
         </figure>
       )}
-      <CodeTabs
-        recoveryLabel="Select and copy the complete example"
-        ariaLabel={`${component.name} ${guide.shortLabel} example`}
-        items={[{
-          code: implementation.example,
-          label: guide.shortLabel,
-          language: implementation.language,
-          value: guide.id
-        }]}
-      />
+      <div class="native-detail-code">
+        <CodeTabs
+          recoveryLabel="Select and copy the complete example"
+          ariaLabel={exampleTabsLabel}
+          items={exampleTabs}
+        />
+        {exampleDescriptions.length > 0 && (
+          <Descriptions
+            aria-label={`${component.name} ${guide.shortLabel} example notes`}
+            items={exampleDescriptions}
+          />
+        )}
+      </div>
     </div>
   </section>
 
@@ -278,7 +310,7 @@ const appleAvailability = implementation.appleAvailability
     </div>
   </section>
 
-  {otherPlatforms.length > 0 && (
+  {(otherPlatforms.length > 0 || hasWebComponentPage) && (
     <Card as="section" class="native-detail-availability" variant="muted" aria-labelledby="availability-title">
       <div>
         <p>Shared component</p>
@@ -290,6 +322,11 @@ const appleAvailability = implementation.appleAvailability
             {platformLabels[platform]} <Icon decorative name="arrow-right" size="sm" />
           </Link>
         ))}
+        {hasWebComponentPage && (
+          <Link href={`/docs/components/${component.slug}`}>
+            Web <Icon decorative name="arrow-right" size="sm" />
+          </Link>
+        )}
       </div>
     </Card>
   )}
@@ -427,19 +464,22 @@ const appleAvailability = implementation.appleAvailability
     scroll-margin-top: 10rem;
   }
 
-  :global(.native-detail-apple) {
+  :global(.native-detail-apple),
+  :global(.native-detail-wear) {
     display: grid;
     gap: 1rem;
     margin-top: 1.5rem;
     padding: 1.5rem;
   }
 
-  .native-detail-apple > div:first-child {
+  .native-detail-apple > div:first-child,
+  .native-detail-wear > div:first-child {
     display: grid;
     gap: 0.45rem;
   }
 
-  .native-detail-apple > div:first-child > p:first-child {
+  .native-detail-apple > div:first-child > p:first-child,
+  .native-detail-wear > div:first-child > p:first-child {
     color: hsl(var(--brand));
     font-size: 0.72rem;
     font-weight: 900;
@@ -447,16 +487,22 @@ const appleAvailability = implementation.appleAvailability
     text-transform: uppercase;
   }
 
-  .native-detail-apple h2 {
+  .native-detail-apple h2,
+  .native-detail-wear h2 {
     color: hsl(var(--ink));
     font-size: 1.25rem;
     font-weight: 900;
   }
 
-  .native-detail-apple > div:first-child > p:last-child {
+  .native-detail-apple > div:first-child > p:last-child,
+  .native-detail-wear > div:first-child > p:last-child {
     max-width: 50rem;
     color: hsl(var(--ink-soft));
     line-height: 1.65;
+  }
+
+  .native-detail-wear code {
+    overflow-wrap: anywhere;
   }
 
   .native-detail-usage {
@@ -473,28 +519,23 @@ const appleAvailability = implementation.appleAvailability
     background: hsl(var(--surface));
   }
 
-  .native-detail-live-preview {
+  .native-detail-live-preview,
+  .native-detail-code {
     min-width: 0;
   }
 
-  .native-detail-capture-evidence {
-    margin-top: 0.75rem;
+  .native-detail-code {
+    display: grid;
+    gap: 1rem;
   }
 
-  .native-detail-capture-evidence > summary {
-    width: fit-content;
-    color: hsl(var(--ink-soft));
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 700;
+  .native-detail-live-preview {
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .native-detail-capture-evidence > summary:hover {
-    color: hsl(var(--brand));
-  }
-
-  .native-detail-capture-evidence .native-detail-capture {
-    margin-top: 0.75rem;
+  .native-detail-live-preview > :global(a) {
+    justify-self: start;
   }
 
   .native-detail-capture__viewport {

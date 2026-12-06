@@ -1,0 +1,177 @@
+---
+import '../styles/command-menu.css'
+
+import { Command, Dialog, DialogClose, Empty, Icon, Input, Kbd, VisuallyHidden } from '@santi020k/lumen-astro'
+
+import { formatPostDate, getPublishedPosts, postDateTime } from '../lib/posts'
+import { starterThemes } from '../scripts/themes'
+import { type StarterPageId, starterHref, starterPages } from '../site'
+
+interface Props {
+  /** Root-relative prefix of every starter link, without a trailing slash. */
+  basePath: string
+}
+
+const { basePath } = Astro.props
+
+const posts = await getPublishedPosts()
+
+const pageIcons: Record<StarterPageId, string> = {
+  landing: 'panels-top-left',
+  ecommerce: 'shopping-bag',
+  dashboard: 'layout-dashboard',
+  portfolio: 'briefcase',
+  blog: 'newspaper'
+}
+---
+
+<!--
+  The ⌘K command menu. A Lumen Dialog holds a Lumen Command, whose runtime filters the options as you
+  type. `src/scripts/command-menu.ts` adds the shortcut, arrow keys, group headings, and result count.
+  The header trigger in `StarterLayout.astro` stays hidden until that script runs.
+-->
+<Dialog id="starter-command" class="starter-command-dialog" aria-label="Search the starter">
+  <Command class="starter-command">
+    <div class="starter-command-search">
+      <Icon name="search" decorative />
+      <Input
+        id="starter-command-input"
+        class="starter-command-input"
+        type="text"
+        role="combobox"
+        aria-label="Search templates, posts, themes, and actions"
+        aria-autocomplete="list"
+        aria-controls="starter-command-list"
+        aria-expanded="true"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        placeholder="Search pages, posts, themes"
+      />
+    </div>
+    <!-- The arrow keys scroll the results from the field, so the scroller itself is not a tab stop. -->
+    <div class="starter-command-body" tabindex="-1" data-starter-command-body>
+      <div id="starter-command-list" class="starter-command-list" role="listbox" aria-label="Results">
+        <div class="starter-command-group" role="presentation" data-starter-command-group>
+          <div id="starter-command-heading-templates" class="starter-command-heading" aria-hidden="true">Templates</div>
+          <div role="group" aria-labelledby="starter-command-heading-templates">
+            {starterPages.map(page => (
+              <a
+                id={`starter-command-page-${page.id}`}
+                class="starter-command-option"
+                role="option"
+                aria-selected="false"
+                tabindex="-1"
+                href={starterHref(basePath, page.path)}
+              >
+                <Icon name={pageIcons[page.id]} decorative />
+                <span class="starter-command-label">
+                  {page.label}<VisuallyHidden> template</VisuallyHidden>
+                </span>
+                <span class="starter-command-meta starter-command-meta-wide">{page.title}</span>
+                <Icon name="check" class="starter-command-check" decorative />
+              </a>
+            ))}
+          </div>
+        </div>
+        {posts.length > 0 && (
+          <div class="starter-command-group" role="presentation" data-starter-command-group>
+            <div id="starter-command-heading-posts" class="starter-command-heading" aria-hidden="true">Blog posts</div>
+            <div role="group" aria-labelledby="starter-command-heading-posts">
+              {posts.map(post => (
+                <a
+                  id={`starter-command-post-${post.id}`}
+                  class="starter-command-option"
+                  role="option"
+                  aria-selected="false"
+                  tabindex="-1"
+                  href={starterHref(basePath, `blog/${post.id}`)}
+                >
+                  <Icon name="file-text" decorative />
+                  <span class="starter-command-label">{post.data.title}</span>
+                  <time class="starter-command-meta" datetime={postDateTime(post.data.pubDate)}>
+                    {formatPostDate(post.data.pubDate)}
+                  </time>
+                  <Icon name="check" class="starter-command-check" decorative />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+        <div class="starter-command-group" role="presentation" data-starter-command-group>
+          <div id="starter-command-heading-themes" class="starter-command-heading" aria-hidden="true">Themes</div>
+          <div role="group" aria-labelledby="starter-command-heading-themes">
+            {starterThemes.map(theme => (
+              <button
+                id={`starter-command-theme-${theme.value}`}
+                class="starter-command-option"
+                type="button"
+                role="option"
+                aria-selected="false"
+                tabindex="-1"
+                data-starter-command-theme={theme.value}
+              >
+                <Icon name="palette" decorative />
+                <span class="starter-command-label">
+                  {theme.label}<VisuallyHidden> theme</VisuallyHidden>
+                </span>
+                <Icon name="check" class="starter-command-check" decorative />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="starter-command-group" role="presentation" data-starter-command-group>
+          <div id="starter-command-heading-actions" class="starter-command-heading" aria-hidden="true">Actions</div>
+          <div role="group" aria-labelledby="starter-command-heading-actions">
+            <button
+              id="starter-command-action-mode"
+              class="starter-command-option"
+              type="button"
+              role="option"
+              aria-selected="false"
+              tabindex="-1"
+              data-starter-command-action="mode"
+            >
+              <Icon name="sun-moon" decorative />
+              <span class="starter-command-label" data-starter-command-mode-label>Switch color mode</span>
+            </button>
+            <button
+              id="starter-command-action-reset-palette"
+              class="starter-command-option"
+              type="button"
+              role="option"
+              aria-selected="false"
+              tabindex="-1"
+              data-starter-command-action="reset-palette"
+              hidden
+            >
+              <Icon name="rotate-ccw" decorative />
+              <span class="starter-command-label">Reset brand colors</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <Empty class="starter-command-empty" variant="compact" hidden data-starter-command-empty>
+        <Icon name="search-x" size="lg" decorative />
+        <h2>No results for “<span data-starter-command-query></span>”</h2>
+        <p>Try a template, post, or theme name.</p>
+      </Empty>
+    </div>
+  </Command>
+  <DialogClose class="starter-command-close" variant="ghost" size="icon" aria-label="Close search">
+    <Icon name="x" decorative />
+  </DialogClose>
+  <div class="starter-command-footer">
+    <p id="starter-command-status" class="starter-command-status" role="status"></p>
+    <p class="starter-command-hints" aria-hidden="true">
+      <span><Kbd>↑</Kbd><Kbd>↓</Kbd> to move</span>
+      <span><Kbd>↵</Kbd> to open</span>
+      <span><Kbd>Esc</Kbd> to close</span>
+    </p>
+  </div>
+</Dialog>
+
+<script>
+  import '../scripts/command-menu'
+</script>

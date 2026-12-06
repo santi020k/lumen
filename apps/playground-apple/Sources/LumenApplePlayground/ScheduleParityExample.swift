@@ -12,16 +12,17 @@ struct ScheduleParityExample: View {
     @State private var message = "Select an event to move it"
     var body: some View {
         VStack(alignment: .leading) {
+            if let day {
+                LumenSchedule("Launch schedule", selectedDay: Binding(get: { self.day ?? day }, set: { self.day = $0 }), events: empty ? [] : events,
+                    dayCount: dayView ? 1 : 7, onEventPress: { event, _ in message = "Selected \(event.event.label)" }, onEventMove: move,
+                    readOnly: readOnly, loading: loading, error: error ? "Schedule unavailable" : nil,
+                    formatDay: Self.dayHeading, now: .init(day: day, minute: 615, label: "Now, 10:15"))
+            }
             LumenCheckbox("Day view", isChecked: $dayView)
             LumenCheckbox("Read only", isChecked: $readOnly)
             LumenCheckbox("Loading", isChecked: $loading)
             LumenCheckbox("Error", isChecked: $error)
             LumenCheckbox("Empty", isChecked: $empty)
-            if let day {
-                LumenSchedule("Launch schedule", selectedDay: Binding(get: { self.day ?? day }, set: { self.day = $0 }), events: empty ? [] : events,
-                    dayCount: dayView ? 1 : 7, onEventPress: { event, _ in message = "Selected \(event.event.label)" }, onEventMove: move,
-                    readOnly: readOnly, loading: loading, error: error ? "Schedule unavailable" : nil)
-            }
             LumenText(.verbatim(message))
         }.onAppear {
             if events.isEmpty, let start = LumenCalendarDay(key: "2026-03-08") {
@@ -43,6 +44,13 @@ struct ScheduleParityExample: View {
             let event = LumenCalendarEvent(id: item.id, label: item.event.label, startDay: target, endDay: end, detail: item.event.detail, disabled: item.event.disabled)
             return LumenAgendaEvent(event: event, startMinute: item.startMinute, endMinute: item.endMinute)
         }
-        message = "Moved \(input.event.label) to \(target.key)"
+        message = "Moved \(input.event.label) to \(Self.dayHeading(target))"
+    }
+    /// A localized short weekday and day number, such as "Sun 8", in place of the ISO day key.
+    private static func dayHeading(_ day: LumenCalendarDay) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else { return day.key }
+        return date.formatted(Date.FormatStyle(timeZone: calendar.timeZone).weekday(.abbreviated).day())
     }
 }

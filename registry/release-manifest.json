@@ -2,11 +2,24 @@
   "schemaVersion": 1,
   "release": {
     "compose": {
-      "artifacts": [
-        "com.santi020k:lumen-compose",
-        "com.santi020k:lumen-compose-wear"
-      ],
-      "version": "4.1.1"
+      "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
+      "version": "6.0.0"
+    },
+    "dioxus": {
+      "crate": "lumen-dioxus",
+      "version": "6.0.0"
+    },
+    "gpui": {
+      "crate": "lumen-gpui",
+      "version": "6.0.0"
+    },
+    "gpuiCe": {
+      "crate": "lumen-gpui-ce",
+      "version": "6.0.0"
+    },
+    "gpuiTheme": {
+      "crate": "lumen-gpui-theme",
+      "version": "6.0.0"
     },
     "npm": {
       "packages": {
@@ -14,47 +27,47 @@
           "peerDependencies": {
             "astro": ">=5"
           },
-          "version": "5.3.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-core": {
           "peerDependencies": {
             "@rive-app/canvas": "^2.44.0"
           },
-          "version": "5.3.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-elements": {
           "peerDependencies": {},
-          "version": "5.3.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
-          "version": "4.0.1"
+          "version": "6.0.0"
         },
         "@santi020k/lumen": {
           "peerDependencies": {
             "react": ">=19",
             "vite": "*"
           },
-          "version": "5.4.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
-          "version": "5.4.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
-            "react": ">=19",
-            "motion": "^14.0.0"
+            "motion": "^14.0.0",
+            "react": ">=19"
           },
-          "version": "5.3.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-react-hook-form": {
           "peerDependencies": {
-            "@santi020k/lumen-react": "^4.0.0 || ^5.0.0",
+            "@santi020k/lumen-react": "^4.0.0 || ^5.0.0 || ^6.0.0",
             "react": ">=19",
             "react-hook-form": ">=7.76.0 <8"
           },
-          "version": "4.0.2"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-react-native": {
           "peerDependencies": {
@@ -63,20 +76,20 @@
             "react-native": ">=0.86.2",
             "react-native-svg": ">=12 <16"
           },
-          "version": "4.1.2"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-tokens": {
           "peerDependencies": {},
-          "version": "4.1.0"
+          "version": "6.0.0"
         }
       }
     },
     "swift": {
       "package": "https://github.com/santi020k/lumen.git",
       "revision": null,
-      "tag": "v5.4.0"
+      "tag": "v6.0.0"
     },
-    "version": "5.4.0"
+    "version": "6.0.0"
   },
   "migration": {
     "codemod": null,
@@ -85,8 +98,31 @@
       "elements": "@santi020k/lumen-elements/styles.css",
       "react": "@santi020k/lumen-react/styles.css"
     },
-    "deprecatedExports": [],
-    "removedExports": [],
+    "removedExports": [
+      "@santi020k/lumen#LumenV2MigrationFinding",
+      "@santi020k/lumen#LumenV2MigrationKind",
+      "@santi020k/lumen#LumenV2MigrationOptions",
+      "@santi020k/lumen#LumenV2MigrationReport",
+      "@santi020k/lumen#LumenV2SourceMigration",
+      "@santi020k/lumen#formatLumenV2Migration",
+      "@santi020k/lumen#lumenChart",
+      "@santi020k/lumen#lumenColors",
+      "@santi020k/lumen#lumenDarkColors",
+      "@santi020k/lumen#migrateLumenV2",
+      "@santi020k/lumen#migrateLumenV2Source",
+      "@santi020k/lumen#migrateLumenVersionSource",
+      "@santi020k/lumen-core#exportThemeFigmaVariables",
+      "@santi020k/lumen-core#lumenChart",
+      "@santi020k/lumen-core#lumenColors",
+      "@santi020k/lumen-core#lumenDarkColors",
+      "@santi020k/lumen-core#resolveLumenDateLocale",
+      "@santi020k/lumen-core#resolveLumenGlass",
+      "@santi020k/lumen-core/figma#exportThemeFigmaVariables",
+      "@santi020k/lumen-core/tokens#lumenChart",
+      "@santi020k/lumen-core/tokens#lumenColors",
+      "@santi020k/lumen-core/tokens#lumenDarkChart",
+      "@santi020k/lumen-core/tokens#lumenDarkColors"
+    ],
     "runtime": {
       "astro": "Mount UIPrimitives once when an imported component declares the ui-primitives runtime.",
       "elements": "Call defineLumenElements once before rendering lumen-* elements.",

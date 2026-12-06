@@ -1,0 +1,94 @@
+/* Team page. Toolbar, results summary, empty state and the base table styles
+   are shared with the Projects page (`.toolbar`, `.project-table`, …). */
+.team-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-member {
+  min-width: 200px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.member__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.member__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.member__email {
+  color: var(--c-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.cell-muted {
+  color: var(--c-text-muted);
+}
+
+.cell-projects {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline labels only shown in the stacked (card) layout, where column headers are hidden. */
+.team-cell__label {
+  display: none;
+}
+
+.badge--pending {
+  background: var(--c-warning-bg);
+  color: var(--c-warning-text);
+}
+
+/* Access level radio cards in dialogs: one per row. */
+.choice-grid.access-options {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 899.98px) {
+  .project-table.team-table tbody tr {
+    grid-template-areas:
+      'member actions'
+      'role role'
+      'access projects';
+  }
+
+  .team-table .cell-member {
+    grid-area: member;
+  }
+
+  .team-table .cell-role {
+    grid-area: role;
+    color: var(--c-text-muted);
+  }
+
+  .team-table .cell-access {
+    grid-area: access;
+  }
+
+  .team-table .cell-projects {
+    grid-area: projects;
+    text-align: right;
+  }
+
+  .team-cell__label {
+    display: inline;
+    color: var(--c-text-muted);
+  }
+}

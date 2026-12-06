@@ -5,33 +5,63 @@ import { getNativeComponentsForPlatform } from '../data/native-components'
 import { getNativeGuideTopics } from '../data/native-guide-topics'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { siteTitleSuffix } from '../lib/seo'
 
 import FoundationVisuals from './FoundationVisuals.astro'
 import NativePlatformPreview from './NativePlatformPreview.astro'
 
-interface Props { guide: PlatformGuide }
+interface Props {
+  guide: PlatformGuide
+}
 
 const { guide } = Astro.props
-const nativePlatform = guide.id === 'android' || guide.id === 'apple' || guide.id === 'react-native' ? guide.id : undefined
+const nativePlatform =
+  guide.id === 'android' || guide.id === 'apple' || guide.id === 'react-native' ? guide.id : undefined
 const hasNativeCatalog = nativePlatform !== undefined
 const components = nativePlatform ? getNativeComponentsForPlatform(nativePlatform) : []
-const featuredComponents = components.filter(component => ['button', 'text-field', 'card', 'alert', 'line-chart', 'calendar-heatmap'].includes(component.slug))
+const featuredComponents = components.filter(component =>
+  ['button', 'text-field', 'card', 'alert', 'line-chart', 'calendar-heatmap'].includes(component.slug)
+)
 const categories = [...new Set(components.map(component => component.category))]
 const nativeTopics = nativePlatform ? getNativeGuideTopics(nativePlatform) : []
 const topicLabels = { installation: 'Install and configure', theming: 'Theme and appearance', ai: 'Build with AI' }
 
 const nativeGuideLinks = [
-  ...nativeTopics.map(topic => ({ icon: topic.icon, label: topicLabels[topic.id], description: topic.description, href: topic.href, hash: topic.legacyHash })),
-  { icon: 'play', label: 'Try the playground', description: 'Explore the gallery, inspect its source, and run it on your device.', href: `${guide.href}/playground`, hash: '#playground' },
-  { icon: 'box', label: 'Component reference', description: `Explore ${components.length} primitives with native examples, APIs, and accessibility notes.`, href: `${guide.href}/components`, hash: '#components' },
-  { icon: 'landmark', label: 'Platform contract', description: `See how Lumen follows ${guide.shortLabel} conventions.`, href: '#principles', hash: '' }
+  ...nativeTopics.map(topic => ({
+    icon: topic.icon,
+    label: topicLabels[topic.id],
+    description: topic.summary,
+    href: topic.href,
+    hash: topic.legacyHash
+  })),
+  {
+    icon: 'play',
+    label: 'Try the playground',
+    description: 'Explore the gallery, inspect its source, and run it on your device.',
+    href: `${guide.href}/playground`,
+    hash: '#playground'
+  },
+  {
+    icon: 'box',
+    label: 'Component reference',
+    description: `Explore ${components.length} primitives with native examples, APIs, and accessibility notes.`,
+    href: `${guide.href}/components`,
+    hash: '#components'
+  },
+  {
+    icon: 'landmark',
+    label: 'Platform contract',
+    description: `See how Lumen follows ${guide.shortLabel} conventions.`,
+    href: '#principles',
+    hash: ''
+  }
 ]
 ---
 
 <DocsLayout
   breadcrumbs={[{ href: guide.href, label: guide.shortLabel }]}
-  description={guide.summary}
-  title={`${guide.title} - Lumen UI`}
+  description={guide.metaDescription ?? guide.summary}
+  title={`${guide.metaTitle ?? guide.title}${siteTitleSuffix}`}
 >
   <section class:list={['platform-hero', { 'platform-hero--native': hasNativeCatalog }]} aria-labelledby="platform-title">
     <div class="platform-hero__copy">
@@ -90,7 +120,7 @@ const nativeGuideLinks = [
         <div class="platform-featured-components">
           {featuredComponents.map(component => (
             <Link class="platform-featured-component" href={`${guide.href}/components/${component.slug}`} variant="inherit">
-              <strong>{component.name}<Icon decorative name="arrow-up-right" size="sm" /></strong>
+              <strong>{component.name}<Icon decorative name="arrow-right" size="sm" /></strong>
               <span>{component.summary}</span>
             </Link>
           ))}
@@ -100,7 +130,7 @@ const nativeGuideLinks = [
             <Link href={`${guide.href}/components#category-${category.replaceAll(' ', '-').toLowerCase()}`}>{category}</Link>
           ))}
         </nav>
-        <ButtonLink href={`${guide.href}/components`} showArrow>Explore all {components.length} components</ButtonLink>
+        <ButtonLink class="platform-all-components" href={`${guide.href}/components`} showArrow>Explore all {components.length} components</ButtonLink>
       </section>
     </div>
   )}
@@ -168,9 +198,9 @@ const nativeGuideLinks = [
   <section class="docs-section" id="principles" aria-labelledby="principles-title">
     <div class="docs-section-heading">
       <p>Platform contract</p>
-      <h2 id="principles-title">Designed for {guide.label}</h2>
+      <h2 id="principles-title">{guide.id === 'foundations' ? 'Shared contract, native implementation' : `Designed for ${guide.label}`}</h2>
     </div>
-    <div class="platform-principles">
+    <div class="platform-principles" data-count={guide.principles.length}>
       {guide.principles.map((principle, index) => (
         <Card as="article" class="platform-principle" variant="muted">
           <span aria-hidden="true">0{index + 1}</span>
@@ -253,7 +283,8 @@ const nativeGuideLinks = [
   .platform-hero h1 {
     max-width: 13ch;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    text-wrap: balance;
     font-weight: 900;
     letter-spacing: -0.045em;
     line-height: 0.98;
@@ -268,7 +299,8 @@ const nativeGuideLinks = [
 
   .platform-hero :global(.platform-hero__package) {
     display: grid;
-    align-content: end;
+    align-self: center;
+    align-content: start;
     gap: 0.8rem;
     min-width: 0;
     padding: 1.5rem;
@@ -494,7 +526,7 @@ const nativeGuideLinks = [
   .platform-principle > span {
     grid-row: 1 / span 2;
     color: hsl(var(--brand));
-    font-family: var(--font-mono);
+    font-family: var(--ui-font-mono);
     font-size: 0.75rem;
     font-weight: 900;
   }
@@ -521,6 +553,11 @@ const nativeGuideLinks = [
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    /* Four principles read as two rows of two instead of three and a stray card. */
+    .platform-principles[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .platform-prerequisites {
       grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.3fr);
     }
@@ -545,6 +582,10 @@ const nativeGuideLinks = [
   .platform-featured-component span { color: hsl(var(--ink-soft)); font-size: 0.875rem; line-height: 1.6; }
   .platform-featured-components :global(.platform-featured-component:hover) { border-color: hsl(var(--brand)); background: hsl(var(--brand-soft)); }
   .platform-featured-components :global(.platform-featured-component:focus-visible) { outline: 2px solid hsl(var(--brand)); outline-offset: 2px; }
+  .platform-featured-components ~ :global(.platform-all-components) {
+    width: fit-content;
+  }
+
   .platform-category-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-block: 1.25rem; }
   .platform-category-links :global(a) { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.875rem; }
   @media (min-width: 56rem) { .platform-hero--native { min-height: 0; } }

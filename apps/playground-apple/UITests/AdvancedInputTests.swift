@@ -1,11 +1,159 @@
-// cspell:words Capacidad
+// cspell:words BEGINSWITH Capacidad
 import XCTest
+import UIKit
 
 final class AdvancedInputTests: XCTestCase {
     @MainActor
+    func testTabletNavigationPreservesDraftAndFocusedExampleAcrossRotation() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("This regression exercises the iPad split navigation shell.")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        let name = app.textFields["Project name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.tabBars.count, 0)
+        name.tap()
+        name.typeText(" on iPad")
+        let draft = name.value as? String
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertEqual(name.value as? String, draft)
+        app.descendants(matching: .any)["destination-settings"].firstMatch.tap()
+        app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        XCTAssertEqual(name.value as? String, draft)
+        let components = app.descendants(matching: .any)["destination-components"].firstMatch
+        XCTAssertTrue(components.waitForExistence(timeout: 5))
+        components.tap()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        app.buttons["Activity"].tap()
+        app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        components.tap()
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+        app.buttons["Back to components"].tap()
+        XCTAssertEqual(search.value as? String, "Tabs")
+        XCTAssertTrue(app.buttons["component-entry-tabs"].exists)
+    }
+
+    @MainActor
+    func testTabletShortcutCannotHideAPresentedSheet() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("This regression exercises iPad hardware keyboard navigation.")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "settings"]
+        app.launch()
+        let openNote = app.buttons["Open Harbor note"]
+        reveal(openNote, in: app)
+        openNote.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+        XCTAssertTrue(openNote.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Project name"].exists)
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(app.textFields["Project name"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testRepeatedHomeCategoryShortcutStartsFreshCatalog() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        let forms = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Forms,")).firstMatch
+        reveal(forms, in: app)
+        forms.tap()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        } else {
+            app.tabBars.buttons["Home"].tap()
+        }
+        reveal(forms, in: app)
+        forms.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertEqual(search.value as? String, "Search components")
+        XCTAssertFalse(app.buttons["Back to components"].exists)
+        XCTAssertTrue(app.buttons["component-entry-textfield"].exists)
+    }
+
+    @MainActor
+    func testHomeProjectPreviewCreatesAndReopensAnEditedDraft() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Explore Lumen"].waitForExistence(timeout: 10))
+        let name = app.textFields["Project name"]
+        reveal(name, in: app)
+        XCTAssertEqual(name.value as? String, "My next great idea")
+        let create = app.buttons["Create"]
+        reveal(create, in: app)
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Project ready"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Created"].isEnabled)
+        name.tap()
+        name.typeText(" refined")
+        XCTAssertFalse(app.staticTexts["Project ready"].exists)
+        XCTAssertTrue(app.buttons["Create"].isEnabled)
+    }
+
+    @MainActor
+    func testComponentDirectoryPreservesSearchAfterFocusedExample() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "components"]
+        app.launch()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Button")
+        let entry = app.buttons["component-entry-button"]
+        reveal(entry, in: app)
+        entry.tap()
+        XCTAssertTrue(app.buttons["Back to components"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Primary"].exists)
+        app.buttons["Back to components"].tap()
+        XCTAssertEqual(search.value as? String, "Button")
+        XCTAssertTrue(app.buttons["component-entry-button"].exists)
+        XCTAssertFalse(app.buttons["component-entry-textfield"].exists)
+        app.buttons["Reset filters"].tap()
+        XCTAssertTrue(app.buttons["component-entry-theme"].exists)
+    }
+
+    @MainActor
+    func testFocusedTabsDoNotMountUnrelatedFormControls() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "components"]
+        app.launch()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        XCTAssertTrue(app.buttons["Overview"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Email address"].exists)
+        XCTAssertFalse(app.textFields["Project name"].exists)
+        app.buttons["Activity"].tap()
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+    }
+
+    @MainActor
     func testPinnedHarborSheetRetainsDraftWhenAppAppearanceChanges() {
         let app = XCUIApplication()
-        app.launchArguments = ["--destination", "settings", "--theme", "field", "--dark"]
+        app.launchArguments = ["--destination", "settings", "--theme", "paper", "--dark"]
         app.launch()
         let open = app.buttons["Open Harbor note"]
         for _ in 0..<6 where !open.isHittable { app.swipeUp() }
@@ -123,10 +271,12 @@ final class AdvancedInputTests: XCTestCase {
         reveal(increase, in: app)
         increase.tap()
         XCTAssertEqual(number.value as? String, "12.6")
-        let spanish = app.switches["Español"]
+        // The shared language control is a segmented choice, not a switch.
+        let spanish = app.buttons["Español"]
         reveal(spanish, in: app)
-        tapSwitch(spanish)
-        XCTAssertEqual(spanish.value as? String, "1")
+        XCTAssertEqual(spanish.value as? String, "Not selected")
+        spanish.tap()
+        XCTAssertEqual(spanish.value as? String, "Selected")
         let localized = app.textFields["Cantidad"]
         XCTAssertTrue(localized.waitForExistence(timeout: 5))
         let draft = expectation(for: NSPredicate(format: "value == %@", "12,5"), evaluatedWith: localized)

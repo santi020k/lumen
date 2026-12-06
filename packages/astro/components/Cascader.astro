@@ -6,6 +6,8 @@ import '../styles/components/cascader.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Icon from './Icon.astro'
+
 interface CascaderOption {
   children?: CascaderOption[]
   label: string
@@ -20,18 +22,11 @@ export interface Props extends HTMLAttributes<'div'> {
   placeholder?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  name,
-  options = [],
-  placeholder = 'Select…',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', name, options = [], placeholder = 'Select…', ...rest } = Astro.props
 
 interface RenderedColumn {
   id: string
-  options: { label: string, nextId?: string | undefined, value: string }[]
+  options: { label: string; nextId?: string | undefined; value: string }[]
   root: boolean
 }
 
@@ -67,9 +62,7 @@ if (options.length > 0) {
   buildColumn(options, true)
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-cascader'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-cascader'], classProp, className)
 ---
 
 <div class:list={classList} data-surface="default" data-ui-cascader data-ui-popover {...passthrough}>
@@ -106,7 +99,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
               type="button"
             >
               <span>{option.label}</span>
-              {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
+              {option.nextId && <Icon name="chevron-right" size="sm" />}
             </button>
           </li>
         ))}

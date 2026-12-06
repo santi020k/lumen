@@ -5,10 +5,7 @@ import { chartTopics } from '../data/chart-topics'
 import { componentCategories, componentDocs } from '../data/docs'
 import { sharedDocumentationLinks } from '../data/docs-context-navigation'
 import { mcpGuideTopics } from '../data/mcp-guides'
-import {
-  getNativeComponentsForPlatform,
-  nativeComponentCategories
-} from '../data/native-components'
+import { getNativeComponentsForPlatform, nativeComponentCategories } from '../data/native-components'
 import type { DocsPlatformId } from '../data/platforms'
 import { getPlatformGuide, productPlatformGuides } from '../data/platforms'
 import { visualGuideHref, visualGuides } from '../data/visual-guides'
@@ -23,14 +20,28 @@ const { currentPath, platform } = Astro.props
 const platformLinks = productPlatformGuides.map(guide => [guide.label, guide.href] as const)
 const sharedLinks = sharedDocumentationLinks
 
-const frameworkLinks = [
+const webLinks = [
   ['Web overview', '/docs/web'],
+  ['Create a project', '/create'],
+  ['Product workbenches', '/docs/web/workbenches'],
+  ['Accessibility evidence', '/docs/accessibility-evidence'],
+  ['Components', '/docs/components'],
+  ['Playground', '/docs/web/playground'],
+  ['Data visualization', '/docs/web/data-visualization'],
+  ['Consumer workflows', '/docs/web/consumer-workflows'],
+  ['Changelog and notifications', '/docs/web/changelog-and-notifications']
+] as const
+
+const frameworkLinks = [
   ['Date ranges and reporting', '/docs/web/reporting'],
   ['WorldMap guides', '/docs/web/world-map'],
   ['Astro', '/docs/frameworks/astro'],
   ['React', '/docs/frameworks/react'],
   ['React hooks', '/docs/frameworks/react/hooks'],
   ['Elements', '/docs/frameworks/elements'],
+  ['Dioxus', '/docs/frameworks/dioxus'],
+  ['GPUI', '/docs/frameworks/gpui'],
+  ['Tauri v2', '/docs/frameworks/tauri'],
   ['Tailwind CSS', '/docs/web/tailwind']
 ] as const
 
@@ -46,6 +57,8 @@ const webFoundationLinks = [
   ['Brand icons', '/docs/brand-icons'],
   ['Create and share a theme', '/docs/web/themes'],
   ['Theme playground', '/docs/theme-playground'],
+  ['Palette generator', '/docs/palettes'],
+  ['Portable theme packs', '/docs/theme-packs'],
   ['Visual guides', '/docs/visual-playground'],
   ...visualGuides.map(guide => [guide.label, visualGuideHref(guide.id)] as const),
   ['Motion playground', '/docs/motion-playground']
@@ -53,36 +66,42 @@ const webFoundationLinks = [
 
 const activeGuide = platform && platform !== 'web' ? getPlatformGuide(platform) : undefined
 
-const nativePlatform = platform === 'android' || platform === 'apple' || platform === 'react-native' ?
-  platform :
-  undefined
+const nativePlatform =
+  platform === 'android' || platform === 'apple' || platform === 'react-native' ? platform : undefined
 
 const nativeComponents = nativePlatform ? getNativeComponentsForPlatform(nativePlatform) : []
 
-const platformSectionLinks = activeGuide ?
-  [
-    [`${activeGuide.shortLabel} guide`, activeGuide.href],
-    ['Install and configure', nativePlatform ? `${activeGuide.href}/installation` : `${activeGuide.href}#installation`],
-    ...(nativePlatform ? [['Theme and appearance', `${activeGuide.href}/theming`] as const] : []),
-    ...(nativePlatform ? [['Run the playground', `${activeGuide.href}/playground`] as const] : []),
-    ...(nativePlatform ? [['Use with AI', `${activeGuide.href}/ai`] as const] : []),
-    ['Components', nativePlatform ? `${activeGuide.href}/components` : `${activeGuide.href}#components`],
-    ...(nativePlatform === 'react-native' ? [['Hooks', `${activeGuide.href}/hooks`] as const] : []),
-    ['Platform contract', `${activeGuide.href}#principles`]
-  ] as const :
-  []
+const platformSectionLinks = activeGuide
+  ? ([
+      [`${activeGuide.shortLabel} guide`, activeGuide.href],
+      [
+        'Install and configure',
+        nativePlatform ? `${activeGuide.href}/installation` : `${activeGuide.href}#installation`
+      ],
+      ...(nativePlatform ? [['Theme and appearance', `${activeGuide.href}/theming`] as const] : []),
+      ...(nativePlatform ? [['Run the playground', `${activeGuide.href}/playground`] as const] : []),
+      ...(nativePlatform ? [['Use with AI', `${activeGuide.href}/ai`] as const] : []),
+      ['Components', nativePlatform ? `${activeGuide.href}/components` : `${activeGuide.href}#components`],
+      ...(nativePlatform === 'apple' || nativePlatform === 'android'
+        ? [['Watch and wearables', '/docs/wearables'] as const]
+        : []),
+      ...(nativePlatform === 'react-native' ? [['Hooks', `${activeGuide.href}/hooks`] as const] : []),
+      ['Platform contract', `${activeGuide.href}#principles`]
+    ] as const)
+  : []
 
 const isCurrent = (href: string) => currentPath === href
-const nativeComponentsHref = activeGuide ? activeGuide.href + '/components' : ''
+const nativeComponentsHref = activeGuide ? `${activeGuide.href}/components` : ''
 
-const isNativeCategoryCurrent = (category: string) => nativeComponents.some(component => (
-  component.category === category && isCurrent(`${nativeComponentsHref}/${component.slug}`)
-))
+const isNativeCategoryCurrent = (category: string) =>
+  nativeComponents.some(
+    component => component.category === category && isCurrent(`${nativeComponentsHref}/${component.slug}`)
+  )
 
-const isWebCategoryCurrent = (category: string) => componentDocs.some(component => (
-  component.category === category && isCurrent(`/docs/components/${toSlug(component.name)}`)
-))
-
+const isWebCategoryCurrent = (category: string) =>
+  componentDocs.some(
+    component => component.category === category && isCurrent(`/docs/components/${toSlug(component.name)}`)
+  )
 ---
 
 <nav class="docs-sidebar__nav" data-docs-nav>
@@ -118,6 +137,21 @@ const isWebCategoryCurrent = (category: string) => componentDocs.some(component 
     <div class="docs-sidebar__group">
       <p>{activeGuide.shortLabel}</p>
       {platformSectionLinks.map(([label, href]) => (
+        <Link
+          aria-current={isCurrent(href) ? 'page' : undefined}
+          class:list={{ 'docs-sidebar__link': true, 'is-current': isCurrent(href) }}
+          href={href}
+        >
+          <span>{label}</span>
+          {isCurrent(href) && <Icon decorative name="arrow-right" size="sm" />}
+        </Link>
+      ))}
+    </div>
+  )}
+  {platform === 'web' && (
+    <div class="docs-sidebar__group">
+      <p>Web</p>
+      {webLinks.map(([label, href]) => (
         <Link
           aria-current={isCurrent(href) ? 'page' : undefined}
           class:list={{ 'docs-sidebar__link': true, 'is-current': isCurrent(href) }}

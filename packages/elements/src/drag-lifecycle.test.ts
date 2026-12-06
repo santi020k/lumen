@@ -45,11 +45,16 @@ test('schedule moves its actively dragged event without an explicit ID', () => {
   if (!article || !slot) throw new Error('Expected schedule fixture')
   enhanceLumenSchedules(document)
   let payload = ''
-  const transfer = { getData: () => payload,
+  const transfer = {
+    getData: () => payload,
     setData: (_type: string, value: string) => {
       payload = value
-    } }
-  for (const [target, type] of [[article, 'dragstart'], [slot, 'drop']] as const) {
+    }
+  }
+  for (const [target, type] of [
+    [article, 'dragstart'],
+    [slot, 'drop']
+  ] as const) {
     const event = new Event(type, { bubbles: true, cancelable: true })
     Object.defineProperty(event, 'dataTransfer', { value: transfer })
     target.dispatchEvent(event)

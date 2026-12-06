@@ -48,49 +48,342 @@
           },
           "serifHeadings": true
         },
-        "field": {
+        "luminous": {
           "light": {
-            "canvas": "104 18% 90%",
-            "surface": "92 30% 97%",
-            "surface-muted": "102 17% 87%",
-            "surface-strong": "110 15% 80%",
-            "line": "125 9% 45%",
-            "ink": "144 23% 15%",
-            "ink-soft": "134 15% 33%",
-            "ink-muted": "134 12% 37%",
-            "brand-solid": "148 38% 27%",
-            "brand-soft": "128 22% 87%",
+            "canvas": "210 33% 98%",
+            "surface": "0 0% 100%",
+            "surface-muted": "210 30% 96%",
+            "surface-strong": "212 26% 91%",
+            "line": "214 14% 56%",
+            "ink": "222 40% 11%",
+            "ink-soft": "220 16% 30%",
+            "ink-muted": "218 12% 40%",
+            "brand-solid": "186 94% 26%",
+            "brand-soft": "182 70% 93%",
             "on-brand": "0 0% 100%",
-            "accent": "26 58% 36%",
-            "danger": "3 75% 36%",
+            "accent": "258 60% 52%",
+            "danger": "2 70% 44%",
             "on-danger": "0 0% 100%",
-            "success": "175 57% 25%",
-            "warning": "32 82% 30%"
+            "success": "154 62% 26%",
+            "warning": "30 90% 32%"
           },
           "dark": {
-            "canvas": "152 18% 9%",
-            "surface": "147 20% 13%",
-            "surface-muted": "147 14% 19%",
-            "surface-strong": "145 13% 25%",
-            "line": "130 13% 50%",
-            "ink": "89 22% 91%",
-            "ink-soft": "102 18% 72%",
-            "ink-muted": "109 14% 65%",
-            "brand-solid": "132 34% 72%",
-            "brand-soft": "146 25% 23%",
-            "on-brand": "147 29% 13%",
-            "accent": "32 66% 72%",
-            "danger": "5 89% 75%",
-            "on-danger": "355 35% 12%",
-            "success": "172 44% 68%",
-            "warning": "39 80% 70%"
+            "canvas": "224 40% 6%",
+            "surface": "224 32% 9%",
+            "surface-muted": "224 26% 12%",
+            "surface-strong": "224 22% 17%",
+            "line": "222 14% 42%",
+            "ink": "210 40% 97%",
+            "ink-soft": "214 20% 80%",
+            "ink-muted": "216 14% 66%",
+            "brand-solid": "178 76% 56%",
+            "brand-soft": "184 60% 14%",
+            "on-brand": "190 70% 8%",
+            "accent": "258 90% 78%",
+            "danger": "4 85% 70%",
+            "on-danger": "2 50% 10%",
+            "success": "152 52% 58%",
+            "warning": "38 88% 62%"
           },
           "radii": {
-            "sm": 10.4,
-            "md": 13.6,
-            "lg": 16.8
+            "sm": 10,
+            "md": 14,
+            "lg": 20
           },
-          "serifHeadings": false
+          "serifHeadings": false,
+          "typography": {
+            "font": "manrope",
+            "headingWeight": 700,
+            "headingTracking": -0.03
+          },
+          "controlShape": "pill",
+          "elevation": "soft",
+          "borderWidth": 1,
+          "density": "comfortable"
+        },
+        "voltage": {
+          "light": {
+            "canvas": "220 14% 97%",
+            "surface": "0 0% 100%",
+            "surface-muted": "220 14% 95%",
+            "surface-strong": "220 12% 90%",
+            "line": "220 9% 56%",
+            "ink": "224 24% 8%",
+            "ink-soft": "222 10% 28%",
+            "ink-muted": "220 8% 40%",
+            "brand-solid": "236 80% 54%",
+            "brand-soft": "232 100% 96%",
+            "on-brand": "0 0% 100%",
+            "accent": "88 80% 24%",
+            "danger": "2 72% 44%",
+            "on-danger": "0 0% 100%",
+            "success": "152 66% 26%",
+            "warning": "30 92% 32%"
+          },
+          "dark": {
+            "canvas": "228 12% 5%",
+            "surface": "228 10% 8%",
+            "surface-muted": "228 9% 11%",
+            "surface-strong": "228 8% 15%",
+            "line": "228 7% 40%",
+            "ink": "220 20% 96%",
+            "ink-soft": "222 10% 76%",
+            "ink-muted": "222 8% 62%",
+            "brand-solid": "234 100% 76%",
+            "brand-soft": "236 40% 16%",
+            "on-brand": "236 60% 10%",
+            "accent": "84 85% 62%",
+            "danger": "4 88% 70%",
+            "on-danger": "2 50% 10%",
+            "success": "150 55% 56%",
+            "warning": "40 90% 60%"
+          },
+          "radii": {
+            "sm": 6,
+            "md": 8,
+            "lg": 12
+          },
+          "serifHeadings": false,
+          "typography": {
+            "font": "inter",
+            "headingWeight": 600,
+            "headingTracking": -0.025
+          },
+          "controlShape": "rounded",
+          "elevation": "ring",
+          "borderWidth": 1,
+          "density": "compact"
+        },
+        "signal": {
+          "light": {
+            "canvas": "40 50% 97%",
+            "surface": "0 0% 100%",
+            "surface-muted": "40 40% 94%",
+            "surface-strong": "38 30% 88%",
+            "line": "30 12% 16%",
+            "ink": "24 20% 8%",
+            "ink-soft": "24 10% 26%",
+            "ink-muted": "26 8% 36%",
+            "brand-solid": "12 88% 42%",
+            "brand-soft": "24 100% 95%",
+            "on-brand": "0 0% 100%",
+            "accent": "226 76% 46%",
+            "danger": "354 76% 40%",
+            "on-danger": "0 0% 100%",
+            "success": "152 66% 24%",
+            "warning": "30 92% 30%"
+          },
+          "dark": {
+            "canvas": "24 14% 7%",
+            "surface": "24 12% 10%",
+            "surface-muted": "24 10% 13%",
+            "surface-strong": "24 9% 18%",
+            "line": "36 30% 86%",
+            "ink": "40 40% 95%",
+            "ink-soft": "36 16% 80%",
+            "ink-muted": "32 10% 66%",
+            "brand-solid": "16 100% 64%",
+            "brand-soft": "16 50% 16%",
+            "on-brand": "16 60% 8%",
+            "accent": "222 100% 76%",
+            "danger": "354 90% 72%",
+            "on-danger": "354 50% 10%",
+            "success": "150 50% 58%",
+            "warning": "38 90% 62%"
+          },
+          "radii": {
+            "sm": 6,
+            "md": 10,
+            "lg": 14
+          },
+          "serifHeadings": false,
+          "typography": {
+            "font": "bricolage-grotesque",
+            "headingWeight": 800,
+            "headingTracking": -0.035
+          },
+          "controlShape": "rounded",
+          "elevation": "offset",
+          "borderWidth": 1.5,
+          "density": "comfortable"
+        },
+        "classic": {
+          "light": {
+            "canvas": "45 24% 95%",
+            "surface": "48 40% 99%",
+            "surface-muted": "42 17% 91%",
+            "surface-strong": "40 13% 85%",
+            "line": "39 11% 76%",
+            "ink": "190 22% 12%",
+            "ink-soft": "190 11% 29%",
+            "ink-muted": "189 8% 36%",
+            "brand": "193 79% 26%",
+            "brand-solid": "192 72% 24%",
+            "brand-soft": "179 28% 88%",
+            "on-brand": "0 0% 100%",
+            "accent": "160 48% 26%",
+            "success": "154 62% 27%",
+            "warning": "33 88% 35%",
+            "danger": "3 70% 44%",
+            "on-danger": "0 0% 100%"
+          },
+          "dark": {
+            "canvas": "190 14% 8%",
+            "surface": "188 11% 12%",
+            "surface-muted": "185 9% 16%",
+            "surface-strong": "182 8% 22%",
+            "line": "182 7% 32%",
+            "ink": "45 18% 94%",
+            "ink-soft": "160 8% 79%",
+            "ink-muted": "166 7% 68%",
+            "brand": "185 56% 72%",
+            "brand-solid": "189 66% 30%",
+            "brand-soft": "185 30% 17%",
+            "on-brand": "0 0% 100%",
+            "accent": "153 44% 68%",
+            "success": "152 48% 56%",
+            "warning": "38 85% 60%",
+            "danger": "4 82% 68%",
+            "on-danger": "190 14% 8%"
+          },
+          "radii": {
+            "sm": 6,
+            "md": 10,
+            "lg": 12
+          },
+          "serifHeadings": false,
+          "flatCards": true,
+          "chartBrand": {
+            "light": "193 79% 26%",
+            "dark": "185 56% 72%"
+          },
+          "onSuccess": {
+            "light": "0 0% 100%",
+            "dark": "190 14% 8%"
+          },
+          "typography": {
+            "font": "montserrat",
+            "headingWeight": 700,
+            "headingTracking": 0
+          }
+        },
+        "studio": {
+          "light": {
+            "canvas": "0 0% 98%",
+            "surface": "0 0% 100%",
+            "surface-muted": "0 0% 96%",
+            "surface-strong": "0 0% 91%",
+            "line": "0 0% 80%",
+            "ink": "0 0% 9%",
+            "ink-soft": "0 0% 30%",
+            "ink-muted": "0 0% 40%",
+            "brand": "214 84% 42%",
+            "brand-solid": "0 0% 9%",
+            "brand-soft": "214 90% 96%",
+            "on-brand": "0 0% 100%",
+            "accent": "262 48% 50%",
+            "danger": "0 72% 44%",
+            "on-danger": "0 0% 100%",
+            "success": "142 72% 26%",
+            "warning": "30 95% 32%"
+          },
+          "dark": {
+            "canvas": "0 0% 4%",
+            "surface": "0 0% 7%",
+            "surface-muted": "0 0% 10%",
+            "surface-strong": "0 0% 15%",
+            "line": "0 0% 26%",
+            "ink": "0 0% 95%",
+            "ink-soft": "0 0% 76%",
+            "ink-muted": "0 0% 64%",
+            "brand": "213 94% 70%",
+            "brand-solid": "0 0% 95%",
+            "brand-soft": "215 45% 15%",
+            "on-brand": "0 0% 9%",
+            "accent": "262 70% 76%",
+            "danger": "0 85% 70%",
+            "on-danger": "0 0% 9%",
+            "success": "142 60% 52%",
+            "warning": "38 92% 58%"
+          },
+          "radii": {
+            "sm": 4,
+            "md": 6,
+            "lg": 8
+          },
+          "serifHeadings": false,
+          "flatCards": true,
+          "chartBrand": {
+            "light": "214 84% 42%",
+            "dark": "213 94% 70%"
+          },
+          "typography": {
+            "font": "inter",
+            "headingWeight": 600,
+            "headingTracking": -0.02
+          },
+          "controlShape": "rounded",
+          "elevation": "ring",
+          "borderWidth": 1,
+          "density": "compact"
+        },
+        "aura": {
+          "light": {
+            "canvas": "248 33% 98%",
+            "surface": "0 0% 100%",
+            "surface-muted": "248 30% 96%",
+            "surface-strong": "248 24% 91%",
+            "line": "246 14% 56%",
+            "ink": "246 32% 12%",
+            "ink-soft": "246 16% 30%",
+            "ink-muted": "246 12% 40%",
+            "brand-solid": "245 67% 55%",
+            "brand-soft": "248 80% 95%",
+            "on-brand": "0 0% 100%",
+            "accent": "12 78% 44%",
+            "danger": "352 72% 44%",
+            "on-danger": "0 0% 100%",
+            "success": "152 62% 26%",
+            "warning": "30 90% 32%"
+          },
+          "dark": {
+            "canvas": "246 30% 6%",
+            "surface": "246 24% 9%",
+            "surface-muted": "246 20% 12%",
+            "surface-strong": "246 18% 17%",
+            "line": "246 12% 44%",
+            "ink": "246 40% 97%",
+            "ink-soft": "246 20% 80%",
+            "ink-muted": "246 14% 66%",
+            "brand-solid": "241 87% 77%",
+            "brand-soft": "246 50% 16%",
+            "on-brand": "248 50% 12%",
+            "accent": "12 85% 66%",
+            "danger": "354 85% 70%",
+            "on-danger": "354 50% 10%",
+            "success": "152 52% 58%",
+            "warning": "38 88% 62%"
+          },
+          "radii": {
+            "sm": 8,
+            "md": 12,
+            "lg": 20
+          },
+          "serifHeadings": false,
+          "typography": {
+            "font": "geist",
+            "headingWeight": 600,
+            "headingTracking": -0.03
+          },
+          "controlShape": "rounded",
+          "elevation": "glow",
+          "borderWidth": 1,
+          "density": "comfortable",
+          "brandGradient": {
+            "angle": 135,
+            "light": ["262 72% 52%", "245 67% 55%", "222 82% 46%"],
+            "dark": ["262 88% 76%", "241 87% 77%", "222 90% 70%"]
+          }
         }
       },
       "themePresets": {
@@ -99,12 +392,7 @@
           "spacingScale": 1,
           "borderWidth": 1,
           "elevationScale": 1,
-          "fontFamily": [
-            "Montserrat",
-            "Avenir Next",
-            "Segoe UI",
-            "sans-serif"
-          ],
+          "fontFamily": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
           "material": "solid",
           "colors": {
             "light": {},
@@ -112,9 +400,9 @@
           },
           "effects": {
             "light": {
-              "ui-shadow-sm": "0 1px 2px hsl(190 22% 12% / 0.05)",
-              "ui-shadow-md": "0 4px 12px -3px hsl(190 22% 12% / 0.14)",
-              "ui-shadow-lg": "0 16px 40px -10px hsl(190 22% 12% / 0.2)",
+              "ui-shadow-sm": "0 1px 2px hsl(240 16% 12% / 0.05),\n    0 1px 3px -1px hsl(240 16% 12% / 0.06)",
+              "ui-shadow-md": "0 1px 2px hsl(240 16% 12% / 0.04),\n    0 4px 8px -2px hsl(240 16% 12% / 0.06),\n    0 12px 24px -6px hsl(240 16% 12% / 0.1)",
+              "ui-shadow-lg": "0 2px 4px hsl(240 16% 12% / 0.04),\n    0 12px 24px -6px hsl(240 16% 12% / 0.08),\n    0 32px 64px -16px hsl(240 16% 12% / 0.2)",
               "glass-bg": "0 0% 100% / 0.55",
               "glass-bg-subtle": "0 0% 100% / 0.38",
               "glass-bg-strong": "0 0% 100% / 0.72",
@@ -130,9 +418,9 @@
               "glass-shadow": "0 1px 2px hsl(222 47% 11% / 0.08),\n    0 12px 32px hsl(222 47% 11% / 0.12),\n    0 32px 80px hsl(222 47% 11% / 0.14)"
             },
             "dark": {
-              "ui-shadow-sm": "0 1px 2px hsl(0 0% 0% / 0.24)",
-              "ui-shadow-md": "0 4px 14px -3px hsl(0 0% 0% / 0.36)",
-              "ui-shadow-lg": "0 18px 44px -10px hsl(0 0% 0% / 0.48)",
+              "ui-shadow-sm": "0 1px 2px hsl(0 0% 0% / 0.32),\n    inset 0 1px 0 hsl(0 0% 100% / 0.04)",
+              "ui-shadow-md": "0 2px 4px hsl(0 0% 0% / 0.2),\n    0 8px 20px -4px hsl(0 0% 0% / 0.4),\n    inset 0 1px 0 hsl(0 0% 100% / 0.05)",
+              "ui-shadow-lg": "0 4px 8px hsl(0 0% 0% / 0.24),\n    0 24px 56px -12px hsl(0 0% 0% / 0.56),\n    inset 0 1px 0 hsl(0 0% 100% / 0.06)",
               "glass-bg": "224 20% 13% / 0.78",
               "glass-bg-subtle": "224 20% 13% / 0.64",
               "glass-bg-strong": "224 20% 13% / 0.9",
@@ -147,177 +435,12 @@
             }
           }
         },
-        "studio": {
-          "radiusScale": 0.6,
-          "spacingScale": 1,
-          "borderWidth": 1,
-          "elevationScale": 0,
-          "fontFamily": [
-            "system-ui",
-            "-apple-system",
-            "BlinkMacSystemFont",
-            "Segoe UI",
-            "sans-serif"
-          ],
-          "material": "solid",
-          "colors": {
-            "light": {
-              "canvas": {
-                "hex": "#FFFFFF",
-                "css": "0 0% 100%"
-              },
-              "surface": {
-                "hex": "#FFFFFF",
-                "css": "0 0% 100%"
-              },
-              "surface-muted": {
-                "hex": "#F4F4F4",
-                "css": "0 0% 96%"
-              },
-              "surface-strong": {
-                "hex": "#E8E8E8",
-                "css": "0 0% 91%"
-              },
-              "line": {
-                "hex": "#E5E5E5",
-                "css": "0 0% 90%"
-              },
-              "ink": {
-                "hex": "#171717",
-                "css": "0 0% 9%"
-              },
-              "ink-soft": {
-                "hex": "#525252",
-                "css": "0 0% 32%"
-              },
-              "ink-muted": {
-                "hex": "#737373",
-                "css": "0 0% 45%"
-              },
-              "brand": {
-                "hex": "#171717",
-                "css": "0 0% 9%"
-              },
-              "brand-solid": {
-                "hex": "#171717",
-                "css": "0 0% 9%"
-              },
-              "brand-soft": {
-                "hex": "#EBEBEB",
-                "css": "0 0% 92%"
-              },
-              "on-brand": {
-                "hex": "#FFFFFF",
-                "css": "0 0% 100%"
-              },
-              "accent": {
-                "hex": "#171717",
-                "css": "0 0% 9%"
-              }
-            },
-            "dark": {
-              "canvas": {
-                "hex": "#111111",
-                "css": "0 0% 7%"
-              },
-              "surface": {
-                "hex": "#111111",
-                "css": "0 0% 7%"
-              },
-              "surface-muted": {
-                "hex": "#1C1C1C",
-                "css": "0 0% 11%"
-              },
-              "surface-strong": {
-                "hex": "#303030",
-                "css": "0 0% 19%"
-              },
-              "line": {
-                "hex": "#383838",
-                "css": "0 0% 22%"
-              },
-              "ink": {
-                "hex": "#F5F5F5",
-                "css": "0 0% 96%"
-              },
-              "ink-soft": {
-                "hex": "#CCCCCC",
-                "css": "0 0% 80%"
-              },
-              "ink-muted": {
-                "hex": "#A3A3A3",
-                "css": "0 0% 64%"
-              },
-              "brand": {
-                "hex": "#F5F5F5",
-                "css": "0 0% 96%"
-              },
-              "brand-solid": {
-                "hex": "#F5F5F5",
-                "css": "0 0% 96%"
-              },
-              "brand-soft": {
-                "hex": "#242424",
-                "css": "0 0% 14%"
-              },
-              "on-brand": {
-                "hex": "#111111",
-                "css": "0 0% 7%"
-              },
-              "accent": {
-                "hex": "#F5F5F5",
-                "css": "0 0% 96%"
-              }
-            }
-          },
-          "effects": {
-            "light": {
-              "ui-shadow-sm": "none",
-              "ui-shadow-md": "none",
-              "ui-shadow-lg": "none",
-              "glass-bg": "0 0% 100% / 0.55",
-              "glass-bg-subtle": "0 0% 100% / 0.38",
-              "glass-bg-strong": "0 0% 100% / 0.72",
-              "glass-border": "220 30% 100% / 0.55",
-              "glass-highlight": "0 0% 100% / 0.85",
-              "glass-blur": "22px",
-              "glass-saturate": "1.7",
-              "glass-brightness": "1.05",
-              "glass-edge": "0 0% 100% / 0.9",
-              "glass-edge-soft": "0 0% 100% / 0.34",
-              "glass-shade": "222 47% 11% / 0.07",
-              "glass-refraction": "0 0% 50% / 0.04",
-              "glass-shadow": "0 1px 2px hsl(222 47% 11% / 0.08),\n    0 12px 32px hsl(222 47% 11% / 0.12),\n    0 32px 80px hsl(222 47% 11% / 0.14)"
-            },
-            "dark": {
-              "ui-shadow-sm": "none",
-              "ui-shadow-md": "none",
-              "ui-shadow-lg": "none",
-              "glass-bg": "224 20% 13% / 0.78",
-              "glass-bg-subtle": "224 20% 13% / 0.64",
-              "glass-bg-strong": "224 20% 13% / 0.9",
-              "glass-border": "210 30% 92% / 0.24",
-              "glass-highlight": "210 30% 96% / 0.1",
-              "glass-brightness": "1",
-              "glass-edge": "210 40% 98% / 0.24",
-              "glass-edge-soft": "210 40% 98% / 0.08",
-              "glass-shade": "240 40% 3% / 0.3",
-              "glass-refraction": "0 0% 50% / 0.04",
-              "glass-shadow": "0 1px 2px hsl(0 0% 0% / 0.3),\n    0 16px 40px hsl(0 0% 0% / 0.34),\n    0 40px 96px hsl(0 0% 0% / 0.38)"
-            }
-          }
-        },
         "glass": {
           "radiusScale": 1.4,
           "spacingScale": 1,
           "borderWidth": 1,
           "elevationScale": 1,
-          "fontFamily": [
-            "Montserrat",
-            "Avenir Next",
-            "Segoe UI",
-            "sans-serif"
-          ],
+          "fontFamily": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
           "material": "glass",
           "colors": {
             "light": {},
@@ -366,92 +489,388 @@
   "color": {
     "light": {
       "$type": "color",
-      "canvas": { "$description": "Base app or page background.", "$extensions": { "com.santi020k.lumen": { "cssValue": "45 24% 95%" } }, "$value": "#F5F4EF" },
-      "surface": { "$description": "Default component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "48 40% 99%" } }, "$value": "#FDFDFB" },
-      "surface-muted": { "$description": "Subtle component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "42 17% 91%" } }, "$value": "#ECEAE4" },
-      "surface-strong": { "$description": "Raised or stronger component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "40 13% 85%" } }, "$value": "#DEDAD4" },
-      "line": { "$description": "Borders, dividers, and structural lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "39 11% 76%" } }, "$value": "#C9C4BB" },
-      "ink": { "$description": "Primary readable foreground color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 22% 12%" } }, "$value": "#182325" },
-      "ink-soft": { "$description": "Soft foreground color for tertiary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 11% 29%" } }, "$value": "#424F52" },
-      "ink-muted": { "$description": "Muted foreground color for secondary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "189 8% 36%" } }, "$value": "#546163" },
-      "brand": { "$description": "Primary brand color for accents and active states.", "$extensions": { "com.santi020k.lumen": { "cssValue": "193 79% 26%" } }, "$value": "#0E6077" },
-      "brand-solid": { "$description": "Solid brand fill for high-emphasis controls.", "$extensions": { "com.santi020k.lumen": { "cssValue": "192 72% 24%" } }, "$value": "#115869" },
-      "brand-soft": { "$description": "Soft brand tint for selected or decorative surfaces.", "$extensions": { "com.santi020k.lumen": { "cssValue": "179 28% 88%" } }, "$value": "#D8E9E9" },
-      "on-brand": { "$description": "Readable foreground placed on a solid brand fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } }, "$value": "#FFFFFF" },
-      "accent": { "$description": "Secondary action and emphasis color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "160 48% 26%" } }, "$value": "#22624D" },
-      "success": { "$description": "Positive or complete status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "142 76% 36%" } }, "$value": "#16A249" },
-      "warning": { "$description": "Cautionary status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "38 92% 50%" } }, "$value": "#F59F0A" },
-      "danger": { "$description": "Destructive, error, or critical status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 84% 60%" } }, "$value": "#EF4343" },
-      "on-danger": { "$description": "Readable foreground placed on a solid danger fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 0%" } }, "$value": "#000000" }
+      "canvas": {
+        "$description": "Base app or page background.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 20% 98%" } },
+        "$value": "#F9F9FB"
+      },
+      "surface": {
+        "$description": "Default component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      },
+      "surface-muted": {
+        "$description": "Subtle component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 14% 95%" } },
+        "$value": "#F0F0F4"
+      },
+      "surface-strong": {
+        "$description": "Raised or stronger component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } },
+        "$value": "#E3E3E8"
+      },
+      "line": {
+        "$description": "Borders, dividers, and structural lines.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 82%" } },
+        "$value": "#CDCDD5"
+      },
+      "ink": {
+        "$description": "Primary readable foreground color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "ink-soft": {
+        "$description": "Soft foreground color for tertiary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 32%" } },
+        "$value": "#4B4B58"
+      },
+      "ink-muted": {
+        "$description": "Muted foreground color for secondary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 41%" } },
+        "$value": "#636370"
+      },
+      "brand": {
+        "$description": "Primary brand color for accents and active states.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+        "$value": "#4A2CDD"
+      },
+      "brand-solid": {
+        "$description": "Solid brand fill for high-emphasis controls.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "brand-soft": {
+        "$description": "Soft brand tint for selected or decorative surfaces.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } },
+        "$value": "#EFEDFD"
+      },
+      "on-brand": {
+        "$description": "Readable foreground placed on a solid brand fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      },
+      "accent": {
+        "$description": "Secondary action and emphasis color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "265 65% 48%" } },
+        "$value": "#6D2BCA"
+      },
+      "success": {
+        "$description": "Positive or complete status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "154 62% 27%" } },
+        "$value": "#1A704B"
+      },
+      "warning": {
+        "$description": "Cautionary status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "33 88% 36%" } },
+        "$value": "#AD640B"
+      },
+      "danger": {
+        "$description": "Destructive, error, or critical status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } },
+        "$value": "#BF2A22"
+      },
+      "on-danger": {
+        "$description": "Readable foreground placed on a solid danger fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      }
     },
     "dark": {
       "$type": "color",
-      "canvas": { "$description": "Base app or page background.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 14% 8%" } }, "$value": "#121617" },
-      "surface": { "$description": "Default component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "188 11% 12%" } }, "$value": "#1B2122" },
-      "surface-muted": { "$description": "Subtle component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 9% 16%" } }, "$value": "#252C2C" },
-      "surface-strong": { "$description": "Raised or stronger component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "182 8% 22%" } }, "$value": "#343C3D" },
-      "line": { "$description": "Borders, dividers, and structural lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "182 7% 32%" } }, "$value": "#4C5757" },
-      "ink": { "$description": "Primary readable foreground color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "45 18% 94%" } }, "$value": "#F2F1ED" },
-      "ink-soft": { "$description": "Soft foreground color for tertiary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "160 8% 79%" } }, "$value": "#C5CECB" },
-      "ink-muted": { "$description": "Muted foreground color for secondary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "166 7% 68%" } }, "$value": "#A8B3B0" },
-      "brand": { "$description": "Primary brand color for accents and active states.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 56% 72%" } }, "$value": "#90D9E0" },
-      "brand-solid": { "$description": "Solid brand fill for high-emphasis controls.", "$extensions": { "com.santi020k.lumen": { "cssValue": "189 66% 30%" } }, "$value": "#1A707F" },
-      "brand-soft": { "$description": "Soft brand tint for selected or decorative surfaces.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 30% 17%" } }, "$value": "#1E3638" },
-      "on-brand": { "$description": "Readable foreground placed on a solid brand fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } }, "$value": "#FFFFFF" },
-      "accent": { "$description": "Secondary action and emphasis color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "153 44% 68%" } }, "$value": "#89D1B1" },
-      "success": { "$description": "Positive or complete status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "142 69% 45%" } }, "$value": "#24C25E" },
-      "warning": { "$description": "Cautionary status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "38 92% 55%" } }, "$value": "#F6A823" },
-      "danger": { "$description": "Destructive, error, or critical status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 84% 65%" } }, "$value": "#F15B5B" },
-      "on-danger": { "$description": "Readable foreground placed on a solid danger fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 14% 8%" } }, "$value": "#121617" }
+      "canvas": {
+        "$description": "Base app or page background.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 7%" } },
+        "$value": "#101014"
+      },
+      "surface": {
+        "$description": "Default component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 11%" } },
+        "$value": "#19191F"
+      },
+      "surface-muted": {
+        "$description": "Subtle component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 15%" } },
+        "$value": "#232329"
+      },
+      "surface-strong": {
+        "$description": "Raised or stronger component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } },
+        "$value": "#323239"
+      },
+      "line": {
+        "$description": "Borders, dividers, and structural lines.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 30%" } },
+        "$value": "#484851"
+      },
+      "ink": {
+        "$description": "Primary readable foreground color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } },
+        "$value": "#F4F4F6"
+      },
+      "ink-soft": {
+        "$description": "Soft foreground color for tertiary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 80%" } },
+        "$value": "#C8C8D0"
+      },
+      "ink-muted": {
+        "$description": "Muted foreground color for secondary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 66%" } },
+        "$value": "#A3A3AE"
+      },
+      "brand": {
+        "$description": "Primary brand color for accents and active states.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+        "$value": "#AA99FF"
+      },
+      "brand-solid": {
+        "$description": "Solid brand fill for high-emphasis controls.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } },
+        "$value": "#F4F4F6"
+      },
+      "brand-soft": {
+        "$description": "Soft brand tint for selected or decorative surfaces.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } },
+        "$value": "#292442"
+      },
+      "on-brand": {
+        "$description": "Readable foreground placed on a solid brand fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "accent": {
+        "$description": "Secondary action and emphasis color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "270 85% 80%" } },
+        "$value": "#CCA1F7"
+      },
+      "success": {
+        "$description": "Positive or complete status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "152 48% 56%" } },
+        "$value": "#59C592"
+      },
+      "warning": {
+        "$description": "Cautionary status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "38 85% 60%" } },
+        "$value": "#F0B042"
+      },
+      "danger": {
+        "$description": "Destructive, error, or critical status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } },
+        "$value": "#F0736A"
+      },
+      "on-danger": {
+        "$description": "Readable foreground placed on a solid danger fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "190 14% 8%" } },
+        "$value": "#121617"
+      }
     }
   },
   "visualization": {
     "color": {
       "light": {
         "$type": "color",
-        "axis": { "$description": "Axes and chart labels.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } }, "$value": "#546163" },
-        "grid": { "$description": "Non-data chart grid lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } }, "$value": "#C9C4BB" },
-        "reference": { "$description": "Reference lines, targets, and thresholds.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } }, "$value": "#424F52" },
-        "selection": { "$description": "Selected chart marks and focus indicators.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } }, "$value": "#0E6077" },
-        "tooltip-background": { "$description": "Chart tooltip surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } }, "$value": "#182325" },
-        "tooltip-foreground": { "$description": "Readable content on chart tooltips.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--surface)" } }, "$value": "#FDFDFB" },
-        "sequential-low": { "$description": "Low endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "179 28% 88%" } }, "$value": "#D8E9E9" },
-        "sequential-mid": { "$description": "Middle value of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "191 43% 54%" } }, "$value": "#57AABC" },
-        "sequential-high": { "$description": "High endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "193 71% 19%" } }, "$value": "#0E4453" },
-        "diverging-negative": { "$description": "Negative endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 84% 60%" } }, "$value": "#EF4343" },
-        "diverging-mid": { "$description": "Neutral midpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "40 13% 85%" } }, "$value": "#DEDAD4" },
-        "diverging-positive": { "$description": "Positive endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "193 79% 26%" } }, "$value": "#0E6077" },
-        "series-1": { "$description": "First categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "193 79% 26%" } }, "$value": "#0E6077" },
-        "series-2": { "$description": "Second categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "160 48% 26%" } }, "$value": "#22624D" },
-        "series-3": { "$description": "Third categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "280 72% 56%" } }, "$value": "#A43FDF" },
-        "series-4": { "$description": "Fourth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "25 95% 53%" } }, "$value": "#FA6A14" },
-        "series-5": { "$description": "Fifth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "340 82% 55%" } }, "$value": "#E73270" },
-        "series-6": { "$description": "Sixth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 82% 42%" } }, "$value": "#13A3C3" },
-        "series-7": { "$description": "Seventh categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "52 92% 45%" } }, "$value": "#DCBD09" },
-        "series-8": { "$description": "Eighth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "215 16% 47%" } }, "$value": "#657187" }
+        "axis": {
+          "$description": "Axes and chart labels.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } },
+          "$value": "#636370"
+        },
+        "grid": {
+          "$description": "Non-data chart grid lines.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } },
+          "$value": "#CDCDD5"
+        },
+        "reference": {
+          "$description": "Reference lines, targets, and thresholds.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } },
+          "$value": "#4B4B58"
+        },
+        "selection": {
+          "$description": "Selected chart marks and focus indicators.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } },
+          "$value": "#4A2CDD"
+        },
+        "tooltip-background": {
+          "$description": "Chart tooltip surface.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } },
+          "$value": "#1A1A23"
+        },
+        "tooltip-foreground": {
+          "$description": "Readable content on chart tooltips.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--surface)" } },
+          "$value": "#FFFFFF"
+        },
+        "sequential-low": {
+          "$description": "Low endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } },
+          "$value": "#EFEDFD"
+        },
+        "sequential-mid": {
+          "$description": "Middle value of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 64% 72%" } },
+          "$value": "#998AE5"
+        },
+        "sequential-high": {
+          "$description": "High endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "diverging-negative": {
+          "$description": "Negative endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } },
+          "$value": "#BF2A22"
+        },
+        "diverging-mid": {
+          "$description": "Neutral midpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } },
+          "$value": "#E3E3E8"
+        },
+        "diverging-positive": {
+          "$description": "Positive endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "series-1": {
+          "$description": "First categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "series-2": {
+          "$description": "Second categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "160 48% 26%" } },
+          "$value": "#22624D"
+        },
+        "series-3": {
+          "$description": "Third categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "44 80% 38%" } },
+          "$value": "#AE8513"
+        },
+        "series-4": {
+          "$description": "Fourth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "196 62% 38%" } },
+          "$value": "#257D9D"
+        },
+        "series-5": {
+          "$description": "Fifth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "338 58% 46%" } },
+          "$value": "#B93163"
+        },
+        "series-6": {
+          "$description": "Sixth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "278 45% 48%" } },
+          "$value": "#8943B1"
+        },
+        "series-7": {
+          "$description": "Seventh categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "24 78% 46%" } },
+          "$value": "#D1631A"
+        },
+        "series-8": {
+          "$description": "Eighth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "215 14% 46%" } },
+          "$value": "#657386"
+        }
       },
       "dark": {
         "$type": "color",
-        "axis": { "$description": "Axes and chart labels.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } }, "$value": "#A8B3B0" },
-        "grid": { "$description": "Non-data chart grid lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } }, "$value": "#4C5757" },
-        "reference": { "$description": "Reference lines, targets, and thresholds.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } }, "$value": "#C5CECB" },
-        "selection": { "$description": "Selected chart marks and focus indicators.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } }, "$value": "#90D9E0" },
-        "tooltip-background": { "$description": "Chart tooltip surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } }, "$value": "#F2F1ED" },
-        "tooltip-foreground": { "$description": "Readable content on chart tooltips.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--canvas)" } }, "$value": "#121617" },
-        "sequential-low": { "$description": "Low endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 30% 17%" } }, "$value": "#1E3638" },
-        "sequential-mid": { "$description": "Middle value of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "187 38% 43%" } }, "$value": "#448E97" },
-        "sequential-high": { "$description": "High endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "182 58% 82%" } }, "$value": "#B6EAEC" },
-        "diverging-negative": { "$description": "Negative endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 84% 65%" } }, "$value": "#F15B5B" },
-        "diverging-mid": { "$description": "Neutral midpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "182 8% 22%" } }, "$value": "#343C3D" },
-        "diverging-positive": { "$description": "Positive endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 56% 72%" } }, "$value": "#90D9E0" },
-        "series-1": { "$description": "First categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "185 56% 72%" } }, "$value": "#90D9E0" },
-        "series-2": { "$description": "Second categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "153 44% 68%" } }, "$value": "#89D1B1" },
-        "series-3": { "$description": "Third categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "285 82% 72%" } }, "$value": "#CE81ED" },
-        "series-4": { "$description": "Fourth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "31 96% 62%" } }, "$value": "#FD9A3F" },
-        "series-5": { "$description": "Fifth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "342 88% 68%" } }, "$value": "#F26A94" },
-        "series-6": { "$description": "Sixth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "188 86% 54%" } }, "$value": "#2DC9E7" },
-        "series-7": { "$description": "Seventh categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "52 94% 58%" } }, "$value": "#F7D832" },
-        "series-8": { "$description": "Eighth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "215 18% 68%" } }, "$value": "#A2AABD" }
+        "axis": {
+          "$description": "Axes and chart labels.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } },
+          "$value": "#A3A3AE"
+        },
+        "grid": {
+          "$description": "Non-data chart grid lines.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } },
+          "$value": "#484851"
+        },
+        "reference": {
+          "$description": "Reference lines, targets, and thresholds.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } },
+          "$value": "#C8C8D0"
+        },
+        "selection": {
+          "$description": "Selected chart marks and focus indicators.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } },
+          "$value": "#AA99FF"
+        },
+        "tooltip-background": {
+          "$description": "Chart tooltip surface.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } },
+          "$value": "#F4F4F6"
+        },
+        "tooltip-foreground": {
+          "$description": "Readable content on chart tooltips.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--canvas)" } },
+          "$value": "#101014"
+        },
+        "sequential-low": {
+          "$description": "Low endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } },
+          "$value": "#292442"
+        },
+        "sequential-mid": {
+          "$description": "Middle value of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 55% 55%" } },
+          "$value": "#624DCB"
+        },
+        "sequential-high": {
+          "$description": "High endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "diverging-negative": {
+          "$description": "Negative endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } },
+          "$value": "#F0736A"
+        },
+        "diverging-mid": {
+          "$description": "Neutral midpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } },
+          "$value": "#323239"
+        },
+        "diverging-positive": {
+          "$description": "Positive endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "series-1": {
+          "$description": "First categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "series-2": {
+          "$description": "Second categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "153 44% 68%" } },
+          "$value": "#89D1B1"
+        },
+        "series-3": {
+          "$description": "Third categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "48 80% 62%" } },
+          "$value": "#ECCD51"
+        },
+        "series-4": {
+          "$description": "Fourth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "190 65% 58%" } },
+          "$value": "#4EC2DA"
+        },
+        "series-5": {
+          "$description": "Fifth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "340 70% 72%" } },
+          "$value": "#EA86A7"
+        },
+        "series-6": {
+          "$description": "Sixth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "280 60% 74%" } },
+          "$value": "#CA95E4"
+        },
+        "series-7": {
+          "$description": "Seventh categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "28 85% 64%" } },
+          "$value": "#F19E55"
+        },
+        "series-8": {
+          "$description": "Eighth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "215 16% 68%" } },
+          "$value": "#A0ABBA"
+        }
       }
     },
     "stroke-width": {
@@ -499,7 +918,7 @@
   "typography": {
     "font-family": {
       "$type": "fontFamily",
-      "sans": { "$value": ["Montserrat", "Avenir Next", "Segoe UI", "sans-serif"] }
+      "sans": { "$value": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"] }
     },
     "font-size": {
       "$type": "dimension",
@@ -547,12 +966,44 @@
       "$type": "duration",
       "fast": { "$value": { "unit": "ms", "value": 120 } },
       "standard": { "$value": { "unit": "ms", "value": 160 } },
-      "slow": { "$value": { "unit": "ms", "value": 300 } }
+      "slow": { "$value": { "unit": "ms", "value": 300 } },
+      "entrance": {
+        "$description": "Editorial entrances such as reveals and split text.",
+        "$value": { "unit": "ms", "value": 700 }
+      },
+      "scene": {
+        "$description": "Large scene changes such as curtains and page-level transitions.",
+        "$value": { "unit": "ms", "value": 1000 }
+      }
     },
     "easing": {
       "$type": "cubicBezier",
       "standard": { "$value": [0.32, 0.72, 0, 1] },
-      "emphasized": { "$value": [0.22, 1, 0.36, 1] }
+      "emphasized": { "$value": [0.22, 1, 0.36, 1] },
+      "in-out": {
+        "$description": "Symmetric movement between two resting states, such as a lifting panel.",
+        "$value": [0.76, 0, 0.24, 1]
+      },
+      "accelerate": { "$description": "Exits that leave the screen and do not settle.", "$value": [0.4, 0, 1, 1] }
+    },
+    "spring": {
+      "$description": "Unit-mass physical springs for spatial movement such as position, scale and size. Color and opacity keep the cubic Bézier easings. Web adapters sample each spring into a CSS linear() easing and a settle duration; native adapters use the physical values.",
+      "fast": {
+        "$description": "Press feedback and small controls such as switch thumbs.",
+        "$value": { "dampingRatio": 0.9, "stiffness": 1400 }
+      },
+      "standard": {
+        "$description": "Menus, popovers and panels settling into place.",
+        "$value": { "dampingRatio": 0.9, "stiffness": 700 }
+      },
+      "slow": {
+        "$description": "Large surfaces such as sheets, drawers and dialogs.",
+        "$value": { "dampingRatio": 0.9, "stiffness": 300 }
+      },
+      "bouncy": {
+        "$description": "Expressive accents that overshoot slightly, such as a moving selection indicator. Use sparingly.",
+        "$value": { "dampingRatio": 0.6, "stiffness": 800 }
+      }
     }
   },
   "elevation": {
@@ -560,5 +1011,106 @@
     "resting": { "$value": 1 },
     "raised": { "$value": 3 },
     "overlay": { "$value": 6 }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Default surface depth for each color scheme, matching --ui-shadow-sm, -md and -lg. Cards, alerts and toasts rest on sm; menus, dialogs and sheets add lg. Named themes may replace it with their own elevation treatment.",
+    "light": {
+      "sm": {
+        "$value": {
+          "color": "#1A1A230D",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 1 },
+          "blur": { "unit": "px", "value": 2 },
+          "spread": { "unit": "px", "value": 0 }
+        }
+      },
+      "md": {
+        "$value": {
+          "color": "#1A1A2324",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 4 },
+          "blur": { "unit": "px", "value": 12 },
+          "spread": { "unit": "px", "value": -3 }
+        }
+      },
+      "lg": {
+        "$value": {
+          "color": "#1A1A2333",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 16 },
+          "blur": { "unit": "px", "value": 40 },
+          "spread": { "unit": "px", "value": -10 }
+        }
+      }
+    },
+    "dark": {
+      "sm": {
+        "$value": {
+          "color": "#0000003D",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 1 },
+          "blur": { "unit": "px", "value": 2 },
+          "spread": { "unit": "px", "value": 0 }
+        }
+      },
+      "md": {
+        "$value": {
+          "color": "#0000005C",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 4 },
+          "blur": { "unit": "px", "value": 14 },
+          "spread": { "unit": "px", "value": -3 }
+        }
+      },
+      "lg": {
+        "$value": {
+          "color": "#0000007A",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 18 },
+          "blur": { "unit": "px", "value": 44 },
+          "spread": { "unit": "px", "value": -10 }
+        }
+      }
+    }
+  },
+  "control": {
+    "$description": "Interactive control metrics shared by every adapter.",
+    "height": {
+      "$type": "dimension",
+      "$description": "Minimum control heights on touch platforms. The web uses 40px for md on fine pointers and these values on touch.",
+      "sm": { "$value": { "unit": "px", "value": 36 } },
+      "md": { "$value": { "unit": "px", "value": 44 } },
+      "lg": { "$value": { "unit": "px", "value": 48 } }
+    },
+    "focus": {
+      "$description": "Focused fields draw a brand edge of ring-width plus a halo of halo-width at halo-opacity, attached to the control.",
+      "ring-width": { "$type": "dimension", "$value": { "unit": "px", "value": 2 } },
+      "halo-width": { "$type": "dimension", "$value": { "unit": "px", "value": 3 } },
+      "halo-opacity": { "$type": "number", "$value": 0.18 }
+    },
+    "disabled-opacity": {
+      "$type": "number",
+      "$description": "Opacity for disabled selection controls. Disabled buttons and fields switch to a neutral surface instead.",
+      "$value": 0.55
+    }
+  },
+  "mix": {
+    "$type": "number",
+    "$description": "sRGB color-mix weights that derive v6 surfaces from theme colors at runtime, so custom themes stay consistent. Each weight is the share of the first color named in the description.",
+    "card-border": { "$description": "line mixed toward surface for resting card borders.", "$value": 0.55 },
+    "invalid-border": { "$description": "danger mixed into line for invalid fields at rest.", "$value": 0.7 },
+    "tone-surface": {
+      "$description": "A status tone mixed into surface for opaque alert, toast and banner fills.",
+      "danger": { "$value": 0.06 },
+      "success": { "$value": 0.06 },
+      "warning": { "$value": 0.08 }
+    },
+    "tone-border": {
+      "$description": "A status tone mixed into line for alert, toast, banner and badge borders.",
+      "danger": { "$value": 0.24 },
+      "success": { "$value": 0.24 },
+      "warning": { "$value": 0.3 }
+    }
   }
 }

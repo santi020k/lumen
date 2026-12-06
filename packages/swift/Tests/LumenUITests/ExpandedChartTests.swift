@@ -22,9 +22,12 @@ import Testing
     let row = LumenBoxPlotDatum(id: "a", label: "A", min: -8, q1: -3, median: 0, q3: 2, max: 8, outliers: [-20, 30])
     let model = lumenBoxPlotModel([row], domain: nil)
     #expect(model.valid)
+    // Omitted domains round outward to about five nice ticks, as on every value axis.
     #expect(model.domain == -20...30)
+    #expect(model.ticks == [-20, -10, 0, 10, 20, 30])
     #expect(model.position(-20) == 0)
     #expect(model.position(30) == 1)
+    #expect(lumenBoxPlotModel([row], domain: -20...30).domain == -20...30)
     #expect(!lumenBoxPlotModel([row], domain: -8...8).valid)
     #expect(lumenBoxPlotModel([], domain: nil).domain == 0...1)
     #expect(lumenBoxPlotModel([.init(id: "missing", label: "Missing", min: nil, q1: nil, median: nil, q3: nil, max: nil)], domain: nil).valid)
@@ -78,6 +81,25 @@ import Testing
     #expect(!lumenCalendarHeatmapModel([], startDate: "2024-01-01", endDate: "2024-01-01", weekStartsOn: 1, domain: nil, weekdayLabels: ["Mon"]).valid)
     #expect(!lumenCalendarHeatmapModel([.init(date: "2024-01-01", value: .infinity)], startDate: "2024-01-01", endDate: "2024-01-01", weekStartsOn: 1, domain: nil).valid)
 }
+@Test func calendarHeatmapRampStartsAtFifteenPercentAndSteppedLegendMatchesIt() {
+    #expect(lumenCalendarHeatmapOpacity(0) == 0.15)
+    #expect(lumenCalendarHeatmapOpacity(1) == 1)
+    #expect(lumenCalendarHeatmapOpacity(-1) == 0.15)
+    #expect(lumenCalendarHeatmapOpacity(.nan) == 0.15)
+    let legend = lumenCalendarHeatmapLegendOpacities()
+    #expect(legend.count == 5)
+    #expect(legend.first == 0.15)
+    #expect(legend.last == 1)
+    #expect(zip(legend, legend.dropFirst()).allSatisfy { abs(($1 - $0) - 0.2125) < 1e-12 })
+}
+@Test func boxPlotTicksComeFromTheSharedValueAxis() {
+    let model = lumenBoxPlotModel([
+        .init(id: "weekday", label: "Weekday", min: 12, q1: 28, median: 42, q3: 61, max: 82, outliers: [103]),
+        .init(id: "weekend", label: "Weekend", min: 8, q1: 18, median: 29, q3: 46, max: 70, outliers: [91])
+    ], domain: nil)
+    #expect(model.domain == 0...125)
+    #expect(model.ticks == [0, 25, 50, 75, 100, 125])
+}
 @Test func calendarSummaryCountsOnlyMeasuredDaysIncludingZero() {
     let model = lumenCalendarHeatmapModel([
         .init(date: "2024-01-01", value: 0),
@@ -106,4 +128,43 @@ import Testing
         .init(id: "a", label: "Team", min: 1, q1: 2, median: 3, q3: 4, max: 5),
         .init(id: "b", label: "Team", min: 1, q1: 2, median: 3, q3: 4, max: 5)
     ], domain: nil).valid)
+}
+
+@Test func boxPlotRoundsAutomaticRangeWithoutChangingExplicitBounds() {
+    let row = LumenBoxPlotDatum(id: "a", label: "A", min: 43, q1: 70, median: 100, q3: 130, max: 187)
+    let automatic = lumenBoxPlotModel([row], domain: nil)
+    #expect(automatic.domain == 0...200)
+    #expect(automatic.ticks == [0, 50, 100, 150, 200])
+    let exact = lumenBoxPlotModel([row], domain: 43...187)
+    #expect(exact.domain == 43...187)
+    #expect(exact.position(43) == 0)
+    #expect(exact.position(187) == 1)
+}
+
+@Test func calendarMonthLabelsNameEachMonthOnceAtItsFirstWeek() {
+    let english = Locale(identifier: "en_US")
+    let quarter = lumenCalendarHeatmapModel([], startDate: "2026-09-01", endDate: "2026-11-30", weekStartsOn: 0, domain: nil)
+    let months = lumenCalendarHeatmapMonthLabels(quarter, locale: english)
+
+    #expect(months.map(\.label) == ["Sep", "Oct", "Nov"])
+    #expect(months.map(\.week) == [0, 4, 9])
+    #expect(months.map(\.date) == ["2026-09-01", "2026-10-01", "2026-11-01"])
+    // A partial last month without two week columns of room gives way.
+    let partial = lumenCalendarHeatmapModel([], startDate: "2026-09-01", endDate: "2026-10-02", weekStartsOn: 0, domain: nil)
+    #expect(lumenCalendarHeatmapMonthLabels(partial, locale: english).map(\.label) == ["Sep"])
+    // A plot too narrow for any name keeps its first month.
+    let narrow = lumenCalendarHeatmapModel([], startDate: "2026-09-29", endDate: "2026-10-01", weekStartsOn: 0, domain: nil)
+    #expect(lumenCalendarHeatmapMonthLabels(narrow, locale: english).map(\.label) == ["Sep"])
+    let spanish = lumenCalendarHeatmapMonthLabels(quarter, locale: Locale(identifier: "es_ES"))
+    #expect(spanish.count == 3)
+    #expect(spanish.allSatisfy { !$0.label.isEmpty && !$0.label.contains("-") && !$0.label.contains("2026") })
+}
+
+@Test func calendarDatesReadAsLocalizedDaysInsteadOfIdentifiers() {
+    let english = Locale(identifier: "en_US")
+
+    #expect(lumenCalendarDateLabel("2026-09-01", locale: english) == "Sep 1, 2026")
+    #expect(lumenCalendarDateLabel("2026-12-31", locale: english) == "Dec 31, 2026")
+    #expect(lumenCalendarDateLabel("2026-13-01", locale: english) == "2026-13-01")
+    #expect(!lumenCalendarDateLabel("2026-09-01", locale: Locale(identifier: "es_ES")).contains("-"))
 }

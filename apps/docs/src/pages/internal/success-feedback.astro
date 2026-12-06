@@ -7,7 +7,14 @@ import '@santi020k/lumen/styles.css'
 import { Alert, Container, Stack, Toast } from '@santi020k/lumen-astro'
 import { Alert as ReactAlert, Toast as ReactToast } from '@santi020k/lumen-react'
 
-const reactFeedback = renderToStaticMarkup(createElement('section', { 'aria-label': 'React feedback' }, createElement(ReactAlert, { variant: 'success' }, 'React preferences saved.'), createElement(ReactToast, { variant: 'success' }, 'React changes saved.')))
+const reactFeedback = renderToStaticMarkup(
+  createElement(
+    'section',
+    { 'aria-label': 'React feedback' },
+    createElement(ReactAlert, { variant: 'success' }, 'React preferences saved.'),
+    createElement(ReactToast, { variant: 'success' }, 'React changes saved.')
+  )
+)
 ---
 
 <!doctype html>

@@ -10,14 +10,14 @@ its content and workflow, not by adding generic dashboard decoration.
 
 Use these public tokens:
 
-| Role | Tokens |
-| --- | --- |
-| Base | `canvas`, `surface`, `surface-muted`, `surface-strong` |
-| Text | `ink`, `ink-soft`, `ink-muted` |
-| Border | `line` |
-| Primary action | `brand`, `brand-solid`, `brand-soft` |
-| Secondary accent | `accent` |
-| Status | `success`, `warning`, `danger` |
+| Role             | Tokens                                                 |
+| ---------------- | ------------------------------------------------------ |
+| Base             | `canvas`, `surface`, `surface-muted`, `surface-strong` |
+| Text             | `ink`, `ink-soft`, `ink-muted`                         |
+| Border           | `line`                                                 |
+| Primary action   | `brand`, `brand-solid`, `brand-soft`                   |
+| Secondary accent | `accent`                                               |
+| Status           | `success`, `warning`, `danger`                         |
 
 In CSS, consume tokens through `hsl(var(--token))`, for example:
 
@@ -35,14 +35,34 @@ individually. Keep foreground/background contrast valid in both light and dark m
 ## Composition Principles
 
 - The v5 selective foundation provides Lumen light and dark. From your web adapter, import
-  `styles/themes/paper.css` or `styles/themes/field.css` for the optional web reading palettes,
-  `styles/themes/studio.css` for Studio, `styles/themes/santi020k.css` for the docs palette and
-  branded Code, or `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
+  `styles/themes/paper.css` for the optional web reading palette,
+  `styles/themes/luminous.css`, `styles/themes/voltage.css` or `styles/themes/signal.css` for the
+  Luminous, dense Voltage or expressive Signal product themes, which self-host their fonts,
+  `styles/themes/classic.css` for the opt-in Classic theme that keeps the Lumen 5 default look with
+  Montserrat, `styles/themes/studio.css` for the dense, quiet Studio theme for pro tools (pure grays,
+  ink actions, one blue for selection, flat bordered surfaces and 32px controls on fine pointers),
+  `styles/themes/aura.css` for the bright Aura theme for AI products, developer tools and launch pages
+  (Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces),
+  `styles/themes/santi020k.css` for the docs palette and branded Code, or
+  `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 
-- For v4, choose `default`, `studio`, or `glass` through `data-lumen-preset` on a web theme
-  boundary. Keep the light/dark scheme independent with `data-lumen-scheme`. Preset changes
-  preserve application state. Retrieve the matching installed contract before using these
-  attributes; native adapters use their documented theme APIs.
+- For product colors in Lumen 6, generate a palette with `createLumenPalette` from
+  `@santi020k/lumen-core`, emit it with `exportLumenPaletteCss`, and apply it with
+  `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay and KinJar themes and the color-only Studio preset; Studio returns as a product theme and Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
+  instead of recreating their colors by hand.
+
+- Don't paint gradients on controls by hand. The default look and every theme except Aura keep solid
+  fills. For a gradient brand, pass `brandGradient: { to, via?, angle? }` to `createLumenPalette`, or
+  set `--ui-brand-fill`, the one public gradient property, to a full `<image>`. Filled brand surfaces
+  (primary and default Button, default Badge, checked Switch, Progress, Meter, ScrollProgress,
+  RouteProgress, the SpeedDial trigger and selected Calendar days) layer it over `--brand-solid`;
+  high contrast and forced colors fall back to the solid fill. Keep `--on-brand` at 4.5:1 along the
+  whole gradient.
+
+- From v4, choose `default` or `glass` through `data-lumen-preset` on a web theme boundary. Lumen 4
+  and 5 also offered a color-only `studio` preset; in Lumen 6, `studio` selects the Studio product theme. Keep the light/dark scheme independent with `data-lumen-scheme`.
+  Preset changes preserve application state. Retrieve the matching installed contract before using
+  these attributes; native adapters use their documented theme APIs.
 
 - Establish hierarchy with spacing, alignment, weight, and content grouping before adding effects.
 - Keep primary actions visually dominant and destructive actions unmistakable.
@@ -56,12 +76,15 @@ individually. Keep foreground/background contrast valid in both light and dark m
 
 ## Content flow
 
-- Retrieve complete content-flow-header/settings/list/actions recipes with lumen_get_recipe.
+- For Astro, React, and Elements, retrieve complete content-flow-header/settings/list/actions
+  recipes with `lumen_get_recipe`. Recipe starters are not Rust or native examples; compose those
+  targets from their public component contracts.
   Container gutters grow from group to section spacing; avoid a second page padding.
   Reading blocks trim outer child margins. Card allows overlays and focus to extend beyond its
   border; use AspectRatio to clip media. Wire recipe actions and replace sample IDs for repeats.
 
-- Retrieve spacing and spacingRoles through `lumen_get_tokens` before choosing layout values.
+- Retrieve spacing and spacingRoles through `lumen_get_tokens` before choosing layout values; omit
+  its `theme` unless you are applying one.
 - Stack and Grid own sibling gaps; surfaces own padding; Field owns label/control/feedback spacing.
   Do not add child margins on top of a gap. Use related for closely related controls, group for
   separate groups and section for major sections. The default is group (16px).
@@ -69,6 +92,8 @@ individually. Keep foreground/background contrast valid in both light and dark m
   Web variables use rem. The inset role is a padding token, not a gap prop.
 - Use Card parts and nested Stack for body groups. Card owns part spacing, omits empty/hidden
   parts from layout and wraps footer actions. Choose compact, comfortable or spacious density.
+- Root `data-ui-density` is separate: unset is the default, and its "comfortable" is a step larger
+  (44px controls everywhere). Map an app's "Comfortable" or "Default" setting to unset.
 - Keep text rhythm inside Prose or Typography. Avoid another gap for the same text relationship.
 - Verify long translated labels, enlarged text, optional sections and error messages at phone and
   desktop widths in both themes. Keep page gutters in one outer Container.

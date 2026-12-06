@@ -58,7 +58,7 @@ public struct LumenColorPicker: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(label)
+            Text(verbatim: label).lumenFieldLabel()
             if color != nil {
                 SwiftUI.ColorPicker(labels.preview, selection: nativeBinding, supportsOpacity: allowAlpha)
                     .frame(minHeight: 44).disabled(!enabled)

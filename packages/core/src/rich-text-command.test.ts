@@ -27,7 +27,9 @@ test.each([true, false])('a canceled request returns %s without running browser 
     request.preventDefault()
     request.detail.executed = executed
   })
-  expect(executeLumenRichTextCommand(root, { command: 'createLink', value: 'https://santi020k.com' }, fallback, handler)).toBe(executed)
+  expect(
+    executeLumenRichTextCommand(root, { command: 'createLink', value: 'https://santi020k.com' }, fallback, handler)
+  ).toBe(executed)
   expect(fallback).not.toHaveBeenCalled()
   expect(handler).not.toHaveBeenCalled()
 })

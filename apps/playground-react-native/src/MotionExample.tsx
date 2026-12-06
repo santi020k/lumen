@@ -1,13 +1,20 @@
+import {
+  LumenButton,
+  LumenCard,
+  LumenDisclosure,
+  LumenSheet,
+  LumenStatusBar,
+  LumenText,
+  LumenToggle,
+  useLumenTheme
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useEffect, useState } from 'react'
 import { Animated, LayoutAnimation, Platform, View } from 'react-native'
-
-import {
-  LumenButton, LumenCard, LumenDisclosure, LumenSheet, LumenSpinner,
-  LumenStatusBar, LumenText, LumenToggle, useLumenTheme
-} from '@santi020k/lumen-react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): ReactElement => {
   const theme = useLumenTheme()
+  const insets = useSafeAreaInsets()
   const [reduceDemo, setReduceDemo] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -42,7 +49,9 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
     opacity.setValue(0)
 
     const animation = Animated.timing(opacity, {
-      duration: theme.durations.standard, toValue: 1, useNativeDriver: Platform.OS !== 'web'
+      duration: theme.durations.standard,
+      toValue: 1,
+      useNativeDriver: Platform.OS !== 'web'
     })
 
     animation.start()
@@ -63,22 +72,25 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
           title="Expandable details"
           expanded={expanded}
           onExpandedChange={value => {
-            if (!reduced) LayoutAnimation.configureNext({
-              duration: theme.durations.standard,
-              update: { type: LayoutAnimation.Types.easeInEaseOut }
-            })
+            if (!reduced)
+              LayoutAnimation.configureNext({
+                duration: theme.durations.standard,
+                update: { type: LayoutAnimation.Types.easeInEaseOut }
+              })
 
             setExpanded(value)
           }}
         >
           <LumenText>Content stays readable while its surrounding layout changes.</LumenText>
         </LumenDisclosure>
-        {saving && <LumenSpinner accessibilityLabel="Saving demonstration" />}
         <Animated.View style={{ opacity }} accessibilityLiveRegion="polite">
-          <LumenStatusBar message={saved ? 'Demonstration saved.' : 'Ready to preview.'} tone={saved ? 'success' : 'neutral'} />
+          <LumenStatusBar
+            message={saved ? 'Demonstration saved.' : 'Ready to preview.'}
+            tone={saved ? 'success' : 'neutral'}
+          />
         </Animated.View>
         <LumenButton
-          disabled={saving}
+          loading={saving}
           onPress={() => {
             setSaved(false)
 
@@ -102,14 +114,16 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
           onDismiss={() => {
             setSheet(false)
           }}
-          actions={(
-            <LumenButton onPress={() => {
-              setSheet(false)
-            }}
+          safeAreaInsets={insets}
+          actions={
+            <LumenButton
+              onPress={() => {
+                setSheet(false)
+              }}
             >
               Close sheet
             </LumenButton>
-          )}
+          }
         >
           <LumenText>Open, close, and reopen. The application owns state; the platform owns presentation.</LumenText>
         </LumenSheet>

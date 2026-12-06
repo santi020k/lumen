@@ -10,6 +10,7 @@ public enum LumenCardVariant: Sendable {
 }
 
 public struct LumenCard<Content: View>: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
     private let action: (() -> Void)?
@@ -21,24 +22,8 @@ public struct LumenCard<Content: View>: View {
 
     public init(
         variant: LumenCardVariant = .default,
-        action: (() -> Void)? = nil,
-        material: LumenSurfaceMaterial = .solid,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.init(
-            variant: variant,
-            padding: .xl,
-            radius: .lg,
-            action: action,
-            material: material,
-            content: content
-        )
-    }
-
-    public init(
-        variant: LumenCardVariant = .default,
-        padding: LumenSurfacePadding,
-        radius: LumenSurfaceRadius,
+        padding: LumenSurfacePadding = .xl,
+        radius: LumenSurfaceRadius = .lg,
         action: (() -> Void)? = nil,
         material: LumenSurfaceMaterial = .solid,
         @ViewBuilder content: () -> Content
@@ -57,54 +42,85 @@ public struct LumenCard<Content: View>: View {
                 Button(action: action) {
                     cardSurface
                 }
-                .buttonStyle(LumenCardButtonStyle())
+                .buttonStyle(LumenCardButtonStyle(cornerRadius: theme.surfaceRadius(radius)))
             } else {
                 cardSurface
             }
         }
     }
 
+    @ViewBuilder
     private var cardSurface: some View {
-        content
+        let cornerRadius = theme.surfaceRadius(radius)
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let resolvedMaterial = variant == .default ? material : .solid
+        let surface = LumenCardSurface.resolve(theme: theme, variant: variant, increasedContrast: contrast == .increased)
+        let card = content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding.value * theme.appearance.spacingScale)
-            .modifier(LumenSurfaceBackground(color: backgroundColor, material: variant == .default ? material : .solid))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous)
-                    .stroke(borderColor, lineWidth: theme.appearance.borderWidth)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous))
-    }
+            .modifier(LumenSurfaceBackground(color: surface.fill, material: resolvedMaterial))
+            .clipShape(shape)
+            // An inside border stays whole; a centered stroke lost its outer half to the clip.
+            .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
 
-    private var accentColor: Color? {
-        switch variant {
-        case .accent: theme.colors.accent
-        case .default, .muted: nil
-        case .destructive: theme.colors.danger
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
+        // Tonal groups have no floating edge, so muted cards skip elevation entirely.
+        if variant == .muted {
+            card
+        } else {
+            card.modifier(LumenElevationEffect(cornerRadius: cornerRadius,
+                                               shadowFill: resolvedMaterial == .glass ? nil : surface.fill))
         }
     }
+}
 
-    private var backgroundColor: Color {
+/// Card fill and border for a variant. Status variants use opaque tone surfaces.
+struct LumenCardSurface: Equatable {
+    let fill: Color
+    let border: Color
+
+    static func resolve(theme: LumenTheme, variant: LumenCardVariant, increasedContrast: Bool) -> Self {
+        let role: LumenToneRole
         switch variant {
-        case .default: theme.colors.surface
-        case .muted: theme.colors.surfaceMuted
-        case .accent, .destructive, .success, .warning:
-            accentColor?.opacity(0.06) ?? theme.colors.surface
+        case .default:
+            return Self(fill: theme.colors.surface, border: theme.cardBorder(increasedContrast: increasedContrast))
+        case .muted:
+            return Self(fill: theme.colors.surfaceMuted, border: increasedContrast ? theme.colors.line : .clear)
+        case .accent: role = .accent
+        case .destructive: role = .danger
+        case .success: role = .success
+        case .warning: role = .warning
         }
-    }
-
-    private var borderColor: Color {
-        accentColor?.opacity(0.24) ?? theme.colors.line
+        let surface = theme.toneSurface(role)
+        return Self(fill: surface.fill, border: surface.border)
     }
 }
 
 private struct LumenCardButtonStyle: ButtonStyle {
+    let cornerRadius: CGFloat
+
     func makeBody(configuration: Configuration) -> some View {
+        LumenCardButtonBody(configuration: configuration, cornerRadius: cornerRadius)
+    }
+}
+
+private struct LumenCardButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        let pressed = isEnabled && configuration.isPressed
+        let active = isEnabled && (hovering || pressed)
+        let border = pressed ? theme.colors.inkSoft : lumenColorMix(theme.colors.ink, 0.25, theme.colors.line)
         configuration.label
-            .opacity(configuration.isPressed ? 0.84 : 1)
-            .scaleEffect(configuration.isPressed ? 0.995 : 1)
+            // An inset edge signals interaction without dimming content or moving the card.
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(active ? border : .clear, lineWidth: theme.appearance.borderWidth)
+            }
+            .lumenHover($hovering)
     }
 }
 
@@ -130,38 +146,58 @@ public struct LumenAlert<Content: View>: View {
     }
 
     public var body: some View {
-        content
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+        let surface = LumenStatusSurface.resolve(theme: theme, role: role)
+
+        // Text stays in ink on every tone; the opaque tinted surface carries the status.
+        HStack(alignment: .top, spacing: LumenSpacing.md) {
+            LumenIcon(name: statusIcon, size: .md, color: theme.colors.ink)
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, LumenSpacing.lg)
             .padding(.vertical, LumenSpacing.md)
-            .foregroundStyle(foregroundColor)
-            .background(backgroundColor)
+            .foregroundStyle(theme.colors.ink)
+            .background { shape.fill(surface.fill).lumenShadow(surface.shadow) }
             .overlay {
-                RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
+                if role == nil { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
     }
 
-    private var accentColor: Color {
+    private var statusIcon: LumenIconName {
         switch variant {
-        case .default: theme.colors.ink
-        case .destructive: theme.colors.danger
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
+        case .default: .info
+        case .destructive: .octagonX
+        case .success: .circleCheck
+        case .warning: .triangleExclamationPoint
         }
     }
 
-    private var backgroundColor: Color {
-        variant == .default ? theme.colors.surface : accentColor.opacity(0.08)
+    private var role: LumenToneRole? {
+        switch variant {
+        case .default: nil
+        case .destructive: .danger
+        case .success: .success
+        case .warning: .warning
+        }
     }
+}
 
-    private var borderColor: Color {
-        variant == .default ? theme.colors.line : accentColor.opacity(0.36)
-    }
+/// The opaque surface of an alert, toast or banner. Neutral surfaces sit on the given depth;
+/// toned surfaces stay flat, except floating surfaces that request depth for every tone.
+struct LumenStatusSurface: Equatable {
+    let fill: Color
+    let border: Color
+    let shadow: LumenResolvedShadow?
 
-    private var foregroundColor: Color {
-        variant == .default ? theme.colors.ink : theme.statusText(accentColor)
+    static func resolve(theme: LumenTheme, role: LumenToneRole?, depth: LumenDepthLevel? = .sm,
+                        tonedDepth: Bool = false) -> Self {
+        let shadow = depth.flatMap { theme.depthShadow($0) }
+        guard let role else {
+            return Self(fill: theme.colors.surface, border: theme.colors.line, shadow: shadow)
+        }
+        let surface = theme.toneSurface(role)
+        return Self(fill: surface.fill, border: surface.border, shadow: tonedDepth ? shadow : nil)
     }
 }
 
@@ -199,8 +235,8 @@ public struct LumenProgress: View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Capsule().fill(theme.colors.surfaceStrong)
-                Capsule()
-                    .fill(theme.colors.brandSolid)
+                // The gradient spans the filled bar, as `.ui-progress__bar` sizes its background.
+                LumenBrandFill(shape: Capsule(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
                     .frame(width: geometry.size.width * progress.fraction)
             }
         }
@@ -221,6 +257,16 @@ public enum LumenAvatarSize: Sendable {
         case .lg: 56
         case .md: 40
         case .sm: 32
+        }
+    }
+
+    /// Initials size. The web avatar is the 2.5rem size with 0.875rem initials; the other sizes keep
+    /// that proportion on whole points.
+    var fallbackFontSize: CGFloat {
+        switch self {
+        case .lg: 20
+        case .md: 14
+        case .sm: 12
         }
     }
 }
@@ -254,22 +300,22 @@ public struct LumenAvatar: View {
                     .resizable()
                     .scaledToFill()
             } else {
+                // `.ui-avatar`: bold ink initials that shrink rather than spill out of the circle.
                 Text(fallback)
-                    .font(fallbackFont)
+                    .lumenFont(size: size.fallbackFontSize, weight: .bold, relativeTo: .callout)
                     .foregroundStyle(theme.colors.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, LumenSpacing.xs / 2)
             }
         }
         .frame(width: size.dimension, height: size.dimension)
         .clipShape(Circle())
         .overlay {
-            Circle().stroke(theme.colors.line, lineWidth: 1)
+            Circle().strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityHidden(label == nil)
         .accessibilityLabel(Text(label ?? ""))
-    }
-
-    private var fallbackFont: Font {
-        size == .lg ? .headline.weight(.bold) : .callout.weight(.bold)
     }
 }

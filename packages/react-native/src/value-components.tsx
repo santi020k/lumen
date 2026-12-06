@@ -1,16 +1,10 @@
-import {
-  type ReactElement,
-  type ReactNode,
-  useState
-} from 'react'
+import { type ReactElement, type ReactNode, useState } from 'react'
 import {
   type AccessibilityActionEvent,
-  type ColorValue,
   I18nManager,
   type LayoutChangeEvent,
   type NativeSyntheticEvent,
   type NativeTouchEvent,
-  Pressable,
   Text,
   type TextStyle,
   View,
@@ -19,18 +13,21 @@ import {
 import { Circle, Svg } from 'react-native-svg'
 
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import { resolveLumenGaugeArcs } from './gauge-recipes.js'
+import { LumenListBoxOptionRow, LumenListBoxPanel } from './list-box.js'
+import { lumenListBoxMetrics } from './list-box-recipes.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { LumenIcon } from './primitives.js'
 import { resolveLumenAriaInvalid, resolveLumenValidationHint } from './recipes.js'
 import { resolveLumenProgressValue } from './shared-recipes.js'
-import {
-  type LumenMetricTone,
-  resolveLumenMetricColor
-} from './structured-recipes.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
+import { type LumenMetricTone, resolveLumenMetricColor } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
+import { LumenTreeFieldTrigger } from './tree-select-components.js'
 import {
   resolveLumenRangeValue,
   resolveLumenSliderPosition,
+  resolveLumenSliderTicks,
   resolveLumenSliderValue,
   stepLumenSliderValue
 } from './value-recipes.js'
@@ -50,30 +47,14 @@ export interface LumenPickerProps<Value extends number | string> extends Omit<Vi
   value: Value
 }
 
-const resolveControlOpacity = (enabled: boolean, pressed: boolean): number => {
-  if (!enabled) return 0.5
-
-  return pressed ? 0.82 : 1
-}
-
 const resolvePickerFieldValidation = (
   field: LumenFieldContextValue | null
-): { hint: string | undefined, invalid: true | undefined } => ({
+): { hint: string | undefined; invalid: true | undefined } => ({
   hint: resolveLumenValidationHint(field?.errorMessage, field?.description),
   invalid: resolveLumenAriaInvalid(field?.errorMessage)
 })
 
-const resolvePickerBorderColor = (
-  open: boolean,
-  invalid: boolean,
-  colors: { brand: ColorValue, danger: ColorValue, line: ColorValue }
-): ColorValue => {
-  if (open) return colors.brand
-
-  return invalid ? colors.danger : colors.line
-}
-
-const LumenPickerControl = <Value extends number | string,>({
+const LumenPickerControl = <Value extends number | string>({
   enabled = true,
   label,
   onValueChange,
@@ -103,97 +84,59 @@ const LumenPickerControl = <Value extends number | string,>({
       >
         {label}
       </Text>
-      <Pressable
-        accessibilityHint={validation.hint}
-        accessibilityLabel={label}
-        accessibilityRole="combobox"
-        accessibilityState={{ disabled: !controlEnabled, expanded: menuVisible }}
-        accessibilityValue={{ text: selectedLabel }}
-        aria-invalid={validation.invalid}
-        disabled={!controlEnabled}
-        onPress={() => {
-          setExpanded(current => !current)
-        }}
-        style={({ pressed }) => ({
-          alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderColor: resolvePickerBorderColor(menuVisible, validation.invalid === true, theme.colors),
-          borderRadius: theme.radii.md,
-          borderWidth: 1,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          minHeight: 44,
-          opacity: resolveControlOpacity(controlEnabled, pressed),
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm
-        })}
-      >
-        <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{selectedLabel}</Text>
-        <LumenIcon
-          color={theme.colors.inkMuted}
-          decorative
-          name={menuVisible ? 'chevron-up' : 'chevron-down'}
-          size="sm"
+      <View style={{ gap: lumenListBoxMetrics.offset }}>
+        <LumenTreeFieldTrigger
+          accessibilityHint={validation.hint}
+          accessibilityLabel={label}
+          accessibilityRole="combobox"
+          accessibilityValue={{ text: selectedLabel }}
+          disabled={!controlEnabled}
+          expanded={menuVisible}
+          icon={LumenChevronDownIconGraphic}
+          iconRotation={menuVisible ? 180 : 0}
+          invalid={validation.invalid === true}
+          onPress={() => {
+            setExpanded(current => !current)
+          }}
+          placeholder={false}
+          readOnly={false}
+          text={selectedLabel}
         />
-      </Pressable>
-      {menuVisible ?
-        (
-          <View
-            accessibilityLabel={`${label} options`}
-            accessibilityRole="menu"
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.line,
-              borderRadius: theme.radii.md,
-              borderWidth: 1,
-              overflow: 'hidden'
-            }}
-          >
+        {menuVisible ? (
+          <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
             {options.map(option => {
               const optionDisabled = option.disabled ?? false
               const optionSelected = option.value === value
 
               return (
-                <Pressable
+                <LumenListBoxOptionRow
                   accessibilityRole="menuitem"
                   accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
                   disabled={optionDisabled}
                   key={`${typeof option.value}:${String(option.value)}`}
+                  label={option.label}
                   onPress={() => {
                     onValueChange(option.value)
 
                     setExpanded(false)
                   }}
-                  style={({ pressed }) => ({
-                    backgroundColor: optionSelected ? theme.colors.brandSoft : theme.colors.surface,
-                    justifyContent: 'center',
-                    minHeight: 44,
-                    opacity: resolveControlOpacity(!optionDisabled, pressed),
-                    paddingHorizontal: theme.spacing.md,
-                    paddingVertical: theme.spacing.sm
-                  })}
-                >
-                  <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>
-                    {option.label}
-                  </Text>
-                </Pressable>
+                  selected={optionSelected}
+                />
               )
             })}
-          </View>
-        ) :
-        null}
+          </LumenListBoxPanel>
+        ) : null}
+      </View>
     </View>
   )
 }
 
-export const LumenPicker = <Value extends number | string,>(
-  props: LumenPickerProps<Value>
-): ReactElement => (
-  <LumenPickerControl
-    key={String((props.enabled ?? true) && props.options.length > 0)}
-    {...props}
-  />
+export const LumenPicker = <Value extends number | string>(props: LumenPickerProps<Value>): ReactElement => (
+  <LumenPickerControl key={String((props.enabled ?? true) && props.options.length > 0)} {...props} />
 )
+
+const sliderTrackHeight = 6
+const sliderTickSize = 2
 
 export interface LumenSliderProps extends Omit<ViewProps, 'children'> {
   enabled?: boolean
@@ -224,6 +167,7 @@ export const LumenSlider = ({
   const [trackWidth, setTrackWidth] = useState(0)
   const resolved = resolveLumenSliderValue(value, min, max, step)
   const formattedValue = valueLabel ?? String(resolved.value)
+  const ticks = resolveLumenSliderTicks(resolved, step !== undefined)
 
   const updateFromTouch = (event: NativeSyntheticEvent<NativeTouchEvent>): void => {
     if (!enabled) return
@@ -259,9 +203,7 @@ export const LumenSlider = ({
         >
           {label}
         </Text>
-        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
-          {formattedValue}
-        </Text>
+        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{formattedValue}</Text>
       </View>
       <View
         accessible
@@ -289,7 +231,7 @@ export const LumenSlider = ({
         style={{
           height: 44,
           justifyContent: 'center',
-          opacity: enabled ? 1 : 0.5
+          opacity: enabled ? 1 : lumenControlMetrics.disabledOpacity
         }}
       >
         <View
@@ -297,21 +239,37 @@ export const LumenSlider = ({
           style={{
             backgroundColor: theme.colors.surfaceStrong,
             borderRadius: theme.radii.full,
-            height: 6,
+            height: sliderTrackHeight,
             overflow: 'visible'
           }}
         >
+          {/* The active range and thumb use the brand, like web `.ui-slider { accent-color: brand }`. */}
           <View
             style={{
-              backgroundColor: theme.colors.brandSolid,
+              backgroundColor: theme.colors.brand,
               borderRadius: theme.radii.full,
-              height: 6,
+              height: sliderTrackHeight,
               width: `${resolved.percentage}%`
             }}
           />
+          {ticks.map(tick => (
+            <View
+              key={tick}
+              style={{
+                backgroundColor: tick <= resolved.percentage ? theme.colors.onBrand : theme.colors.inkMuted,
+                borderRadius: theme.radii.full,
+                height: sliderTickSize,
+                marginStart: -sliderTickSize / 2,
+                position: 'absolute',
+                start: `${tick}%`,
+                top: (sliderTrackHeight - sliderTickSize) / 2,
+                width: sliderTickSize
+              }}
+            />
+          ))}
           <View
             style={{
-              backgroundColor: theme.colors.brandSolid,
+              backgroundColor: theme.colors.brand,
               borderColor: theme.colors.surface,
               borderRadius: 10,
               borderWidth: 2,
@@ -330,6 +288,8 @@ export const LumenSlider = ({
 }
 
 export interface LumenGaugeProps extends Omit<ViewProps, 'children'> {
+  /** Ring segments, matching web Meter: 2–24; other counts keep a continuous ring. */
+  segments?: number
   center?: ReactNode
   label: string
   max?: number
@@ -340,6 +300,7 @@ export interface LumenGaugeProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenGauge = ({
+  segments,
   center,
   label,
   max = 100,
@@ -353,7 +314,7 @@ export const LumenGauge = ({
   const theme = useLumenTheme()
   const progress = resolveLumenProgressValue(value, max)
   const circumference = 2 * Math.PI * 44
-  const strokeDashoffset = circumference * (1 - progress.percentage / 100)
+  const arcs = resolveLumenGaugeArcs(progress.percentage / 100, segments)
 
   return (
     <View
@@ -369,26 +330,37 @@ export const LumenGauge = ({
         style={{ alignItems: 'center', height: 108, justifyContent: 'center', width: 108 }}
       >
         <Svg height={108} style={{ position: 'absolute' }} viewBox="0 0 108 108" width={108}>
-          <Circle
-            cx={54}
-            cy={54}
-            fill="none"
-            r={44}
-            stroke={theme.colors.surfaceStrong}
-            strokeWidth={10}
-          />
-          <Circle
-            cx={54}
-            cy={54}
-            fill="none"
-            r={44}
-            stroke={resolveLumenMetricColor(theme.colors, tone)}
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={strokeDashoffset}
-            strokeLinecap="round"
-            strokeWidth={10}
-            transform="rotate(-90 54 54)"
-          />
+          {arcs.map(arc => (
+            <Circle
+              key={`track:${arc.start}`}
+              cx={54}
+              cy={54}
+              fill="none"
+              r={44}
+              stroke={theme.colors.surfaceStrong}
+              strokeWidth={10}
+              strokeDasharray={`${(arc.end - arc.start) * circumference} ${circumference}`}
+              strokeDashoffset={-arc.start * circumference}
+              transform="rotate(-90 54 54)"
+            />
+          ))}
+          {arcs.map(arc =>
+            arc.filledEnd > arc.start ? (
+              <Circle
+                key={`fill:${arc.start}`}
+                cx={54}
+                cy={54}
+                fill="none"
+                r={44}
+                stroke={resolveLumenMetricColor(theme.colors, tone)}
+                strokeDasharray={`${(arc.filledEnd - arc.start) * circumference} ${circumference}`}
+                strokeDashoffset={-arc.start * circumference}
+                strokeLinecap={arcs.length === 1 ? 'round' : 'butt'}
+                strokeWidth={10}
+                transform="rotate(-90 54 54)"
+              />
+            ) : null
+          )}
         </Svg>
         {center ?? (
           <Text

@@ -1,11 +1,9 @@
-import type {
-  LumenColorTokenName,
-  LumenGlassEffectTokenName,
-  LumenStructureTokenName,
-  LumenThemeTokenName,
-  LumenThemeTokens
-} from './theme.js'
+import { lumenTokenDescriptions } from './figma-token-descriptions.js'
 import {
+  type LumenColorTokenName,
+  type LumenGlassEffectTokenName,
+  type LumenStructureTokenName,
+  type LumenThemeTokens,
   lumenColorTokenNames,
   lumenGlassEffectTokenNames,
   lumenStructureTokenNames
@@ -43,13 +41,13 @@ export interface LumenFigmaVariableExportOptions {
 }
 
 export type LumenDesignTokenType =
-  | 'color' |
-  'cubicBezier' |
-  'dimension' |
-  'duration' |
-  'fontFamily' |
-  'number' |
-  'shadow'
+  | 'color'
+  | 'cubicBezier'
+  | 'dimension'
+  | 'duration'
+  | 'fontFamily'
+  | 'number'
+  | 'shadow'
 
 export interface LumenDesignToken {
   $description: string
@@ -75,66 +73,12 @@ export interface LumenDesignTokenExport {
   structure?: Partial<Record<LumenStructureTokenName, LumenStructureDesignToken>>
 }
 
-const lumenTokenDescriptions = {
-  accent: 'Secondary action and emphasis color.',
-  brand: 'Primary brand color for accents and active states.',
-  'brand-soft': 'Soft brand tint for selected or decorative surfaces.',
-  'brand-solid': 'Solid brand fill for high-emphasis controls.',
-  canvas: 'Base app or page background.',
-  danger: 'Destructive, error, or critical status color.',
-  'glass-bg': 'Default translucent glass fill.',
-  'glass-bg-strong': 'Stronger translucent glass fill for floating surfaces.',
-  'glass-bg-subtle': 'Subtle translucent glass fill for nested surfaces.',
-  'glass-blur': 'Backdrop blur amount for glass surfaces.',
-  'glass-border': 'Translucent glass border color.',
-  'glass-brightness': 'Backdrop brightness multiplier for glass surfaces.',
-  'glass-edge': 'Specular top edge color for glass surfaces.',
-  'glass-edge-soft': 'Soft inner edge color for glass surfaces.',
-  'glass-highlight': 'Glass highlight overlay color.',
-  'glass-refraction': 'Tint used for glass refraction glow.',
-  'glass-saturate': 'Backdrop saturation multiplier for glass surfaces.',
-  'glass-shade': 'Inner glass shade color.',
-  'glass-shadow': 'Layered depth shadow for glass surfaces.',
-  ink: 'Primary readable foreground color.',
-  'ink-muted': 'Muted foreground color for secondary content.',
-  'ink-soft': 'Soft foreground color for tertiary content.',
-  line: 'Borders, dividers, and structural lines.',
-  'on-brand': 'Readable foreground placed on a solid brand fill.',
-  'on-danger': 'Readable foreground placed on a solid danger fill.',
-  success: 'Positive or complete status color.',
-  surface: 'Default component surface.',
-  'surface-muted': 'Subtle component surface.',
-  'surface-strong': 'Raised or stronger component surface.',
-  'ui-duration': 'Base transition duration for interactive states.',
-  'ui-border-width': 'Structural border width; focus indicators remain independent.',
-  'ui-space-zero': 'Zero spacing.',
-  'ui-space-xs': 'Extra small spacing.',
-  'ui-space-sm': 'Small spacing.',
-  'ui-space-md': 'Medium spacing.',
-  'ui-space-lg': 'Large spacing.',
-  'ui-space-xl': 'Extra large spacing.',
-  'ui-space-2xl': 'Section spacing.',
-  'ui-space-3xl': 'Large section spacing.',
-  'ui-duration-fast': 'Fast transition duration for small state changes.',
-  'ui-duration-slow': 'Slow transition duration for larger movements.',
-  'ui-ease': 'Standard easing curve for interface motion.',
-  'ui-ease-emphasized': 'Emphasized easing curve for entrances and overlays.',
-  'ui-font': 'Default interface font family stack.',
-  'ui-radius': 'Base corner radius for controls and surfaces.',
-  'ui-radius-lg': 'Large corner radius for cards and floating surfaces.',
-  'ui-radius-sm': 'Small corner radius for compact controls.',
-  'ui-shadow-lg': 'High-elevation shadow for overlays and popovers.',
-  'ui-shadow-md': 'Medium-elevation shadow for raised surfaces.',
-  'ui-shadow-sm': 'Low-elevation shadow for resting surfaces.',
-  warning: 'Cautionary status color.'
-} as const satisfies Record<LumenThemeTokenName, string>
-
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max)
 
 const parseHslNumber = (value: string, allowPercent = false): number => {
   const number = allowPercent && value.endsWith('%') ? value.slice(0, -1) : value
 
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(number) ? Number(number) : NaN
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(number) ? Number(number) : Number.NaN
 }
 
 const parseHslToken = (value: string) => {
@@ -142,15 +86,13 @@ const parseHslToken = (value: string) => {
   const [color = '', alpha = '1'] = parts
   const channels = color.split(/\s+/)
 
-  const [hue = NaN, saturation = NaN, lightness = NaN] = channels
-    .map((channel, index) => parseHslNumber(channel, index > 0))
+  const [hue = Number.NaN, saturation = Number.NaN, lightness = Number.NaN] = channels.map((channel, index) =>
+    parseHslNumber(channel, index > 0)
+  )
 
   const opacity = parseHslNumber(alpha)
 
-  if (
-    parts.length > 2 || channels.length !== 3 ||
-    ![hue, saturation, lightness, opacity].every(Number.isFinite)
-  ) {
+  if (parts.length > 2 || channels.length !== 3 || ![hue, saturation, lightness, opacity].every(Number.isFinite)) {
     throw new Error(`Expected an HSL token value, received "${value}".`)
   }
 
@@ -208,43 +150,10 @@ export const hslTokenToHexColor = (value: string): string => {
   return alpha < 1 ? `${hex}${channelToHex(alpha * 255)}` : hex
 }
 
-export const createFigmaVariableName = (
-  token: LumenColorTokenName,
-  prefix = 'color'
-): string => `${prefix}/${token.replaceAll('-', '/')}`
+export const createFigmaVariableName = (token: LumenColorTokenName, prefix = 'color'): string =>
+  `${prefix}/${token.replaceAll('-', '/')}`
 
-export const exportThemeFigmaVariables = (
-  tokens: LumenThemeTokens,
-  options: LumenFigmaVariableExportOptions = {}
-): LumenFigmaVariableCollection => {
-  const collectionName = options.collectionName ?? 'Lumen theme'
-  const modeName = options.modeName ?? 'Light'
-  const variablePrefix = options.variablePrefix ?? 'color'
-  const variables: LumenFigmaVariable[] = []
-
-  for (const token of lumenColorTokenNames) {
-    const value = tokens[token]
-
-    if (!value) continue
-
-    variables.push({
-      cssValue: `hsl(${value})`,
-      description: lumenTokenDescriptions[token],
-      name: createFigmaVariableName(token, variablePrefix),
-      type: 'COLOR' as const,
-      value: hslTokenToFigmaColor(value)
-    })
-  }
-
-  return {
-    collectionName,
-    modes: [{ name: modeName, variables }]
-  }
-}
-
-const getEffectDesignTokenType = (
-  token: LumenGlassEffectTokenName
-): Exclude<LumenDesignTokenType, 'color'> => {
+const getEffectDesignTokenType = (token: LumenGlassEffectTokenName): Exclude<LumenDesignTokenType, 'color'> => {
   if (token === 'glass-blur') return 'dimension'
 
   if (token === 'glass-shadow') return 'shadow'
@@ -252,10 +161,7 @@ const getEffectDesignTokenType = (
   return 'number'
 }
 
-const getEffectDesignTokenValue = (
-  token: LumenGlassEffectTokenName,
-  value: string
-): number | string => {
+const getEffectDesignTokenValue = (token: LumenGlassEffectTokenName, value: string): number | string => {
   if (token === 'glass-saturate' || token === 'glass-brightness') {
     const number = Number(value)
 
@@ -265,9 +171,7 @@ const getEffectDesignTokenValue = (
   return value
 }
 
-const getStructureDesignTokenType = (
-  token: LumenStructureTokenName
-): Exclude<LumenDesignTokenType, 'color'> => {
+const getStructureDesignTokenType = (token: LumenStructureTokenName): Exclude<LumenDesignTokenType, 'color'> => {
   if (token === 'ui-font') return 'fontFamily'
 
   if (token.startsWith('ui-radius') || token.startsWith('ui-space') || token === 'ui-border-width') return 'dimension'
@@ -279,9 +183,7 @@ const getStructureDesignTokenType = (
   return 'cubicBezier'
 }
 
-export const exportThemeDesignTokens = (
-  tokens: LumenThemeTokens
-): LumenDesignTokenExport => ({
+export const exportThemeDesignTokens = (tokens: LumenThemeTokens): LumenDesignTokenExport => ({
   color: Object.fromEntries(
     lumenColorTokenNames
       .filter(token => tokens[token])

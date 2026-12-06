@@ -1,0 +1,495 @@
+{
+ "app": "grow",
+ "checks": {
+  "nav-Dashboard-1440": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Projects-1440": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Settings-1440": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Team-1440": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "theme-toggle": {
+   "ok": true,
+   "note": "rgb(243, 245, 249) -> rgb(14, 18, 23)"
+  },
+  "dialog-focus-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-escape-closes": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-focus-restored": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-validation": {
+   "ok": true,
+   "note": "open=true aria-invalid=2"
+  },
+  "create-project": {
+   "ok": true,
+   "note": "rows 8->9 toast=true"
+  },
+  "search-empty-clear": {
+   "ok": true,
+   "note": "clear=true rows=9/9"
+  },
+  "row-actions-menu": {
+   "ok": true,
+   "note": "menuitems=2"
+  },
+  "settings-tabs-keyboard": {
+   "ok": true,
+   "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+  },
+  "notification-switches": {
+   "ok": true,
+   "note": "switches=4"
+  },
+  "team-invite-dialog": {
+   "ok": true,
+   "note": "trapped=true closed=true restored=true"
+  },
+  "team-invite-create": {
+   "ok": true,
+   "note": "aria-invalid=1 rows 6->7 toast=true"
+  },
+  "team-remove": {
+   "ok": true,
+   "note": "menuitems=2 rows 7->6 toast=true"
+  },
+  "nav-Dashboard-390": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Projects-390": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Settings-390": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "nav-Team-390": {
+   "ok": true,
+   "note": "via=a"
+  },
+  "mobile-drawer-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "mobile-drawer-restore": {
+   "ok": true,
+   "note": ""
+  }
+ },
+ "axe": {
+  "1440-Dashboard-light": [],
+  "1440-Projects-light": [],
+  "1440-Settings-light": [],
+  "1440-Team-light": [],
+  "1440-Dashboard-dark": [],
+  "1440-Projects-dark": [],
+  "390-Dashboard-light": [],
+  "390-Projects-light": [],
+  "390-Settings-light": [],
+  "390-Team-light": []
+ },
+ "overflow": {
+  "1440-Dashboard": 0,
+  "1440-Projects": 1271,
+  "1440-Settings": 0,
+  "1440-Team": 1271,
+  "390-Dashboard": 0,
+  "390-Projects": 369,
+  "390-Settings": 0,
+  "390-Team": 369
+ },
+ "errors": [],
+ "build": "pass",
+ "code": {
+  "files": 11,
+  "tsLines": 1751,
+  "cssLines": 22,
+  "totalLines": 1773
+ },
+ "bundle": {
+  "jsGzipBytes": 179326,
+  "cssGzipBytes": 16910
+ },
+ "consistency": {
+  "colors": 7,
+  "backgrounds": 8,
+  "fontSizes": 8,
+  "fontWeights": 4,
+  "radii": 4,
+  "shadows": 1,
+  "spacing": 14,
+  "buttons": 6,
+  "fields": 2
+ },
+ "consistencyValues": {
+  "colors": [
+   "rgb(26, 86, 176)",
+   "rgb(255, 255, 255)",
+   "rgba(0, 0, 0, 0.87)",
+   "rgb(64, 44, 20)",
+   "rgba(0, 0, 0, 0.6)",
+   "rgb(37, 107, 42)",
+   "rgb(179, 38, 30)"
+  ],
+  "backgrounds": [
+   "rgb(255, 255, 255)",
+   "rgb(26, 86, 176)",
+   "rgb(245, 240, 234)",
+   "rgb(167, 190, 224)",
+   "rgb(226, 172, 169)",
+   "rgb(179, 38, 30)",
+   "rgb(172, 198, 174)",
+   "rgb(37, 107, 42)"
+  ],
+  "fontSizes": [
+   "16px",
+   "20px",
+   "14px",
+   "28px",
+   "34px",
+   "12px",
+   "13.6px",
+   "13px"
+  ],
+  "fontWeights": [
+   "400",
+   "700",
+   "500",
+   "600"
+  ],
+  "radii": [
+   "10px",
+   "50%",
+   "40px",
+   "16px"
+  ],
+  "shadows": [
+   "rgba(0, 0, 0, 0.2) 0px 3px 1px -2px, rgba(0, 0, 0, 0.14) 0px 2px 2px 0px, rgba(0, 0, 0, 0.12) 0px 1px 5px 0px"
+  ],
+  "spacing": [
+   "8px",
+   "16px",
+   "24px",
+   "4px",
+   "6px",
+   "32px",
+   "7px",
+   "20px",
+   "12px",
+   "14px",
+   "16.5px",
+   "5px",
+   "1px",
+   "2px"
+  ],
+  "buttons": [
+   "rgba(0, 0, 0, 0)|rgb(255, 255, 255)|50%|40|24px|400|8px",
+   "rgb(26, 86, 176)|rgb(255, 255, 255)|10px|37|14px|500|16px",
+   "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.87)|0px|24|14px|500|0px",
+   "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.54)|50%|40|24px|400|8px",
+   "rgba(0, 0, 0, 0)|rgb(26, 86, 176)|0px|48|14px|500|16px",
+   "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.6)|0px|48|14px|500|16px"
+  ],
+  "fields": [
+   "0px|56|16px|rgba(0, 0, 0, 0.87)|rgba(0, 0, 0, 0)",
+   "0px|21|13.3333px|rgb(118, 118, 118)|rgb(255, 255, 255)"
+  ]
+ },
+ "viewValues": {
+  "Dashboard": {
+   "colors": [
+    "rgb(26, 86, 176)",
+    "rgb(255, 255, 255)",
+    "rgba(0, 0, 0, 0.87)",
+    "rgb(64, 44, 20)",
+    "rgba(0, 0, 0, 0.6)"
+   ],
+   "backgrounds": [
+    "rgb(255, 255, 255)",
+    "rgb(26, 86, 176)",
+    "rgb(245, 240, 234)",
+    "rgb(167, 190, 224)",
+    "rgb(226, 172, 169)",
+    "rgb(179, 38, 30)",
+    "rgb(172, 198, 174)",
+    "rgb(37, 107, 42)"
+   ],
+   "fontSizes": [
+    "16px",
+    "20px",
+    "14px",
+    "28px",
+    "34px",
+    "12px",
+    "13.6px"
+   ],
+   "fontWeights": [
+    "400",
+    "700",
+    "500",
+    "600"
+   ],
+   "radii": [
+    "10px",
+    "50%",
+    "40px"
+   ],
+   "spacing": [
+    "8px",
+    "16px",
+    "24px",
+    "4px",
+    "6px",
+    "32px",
+    "7px",
+    "20px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|rgb(255, 255, 255)|50%|40|24px|400|8px"
+   ]
+  },
+  "Projects": {
+   "colors": [
+    "rgb(26, 86, 176)",
+    "rgb(255, 255, 255)",
+    "rgba(0, 0, 0, 0.87)",
+    "rgba(0, 0, 0, 0.6)",
+    "rgb(37, 107, 42)",
+    "rgb(179, 38, 30)"
+   ],
+   "backgrounds": [
+    "rgb(255, 255, 255)",
+    "rgb(26, 86, 176)",
+    "rgb(167, 190, 224)"
+   ],
+   "fontSizes": [
+    "16px",
+    "20px",
+    "14px",
+    "28px",
+    "12px",
+    "13px"
+   ],
+   "fontWeights": [
+    "400",
+    "700",
+    "500",
+    "600"
+   ],
+   "radii": [
+    "10px",
+    "50%",
+    "16px",
+    "40px"
+   ],
+   "shadows": [
+    "rgba(0, 0, 0, 0.2) 0px 3px 1px -2px, rgba(0, 0, 0, 0.14) 0px 2px 2px 0px, rgba(0, 0, 0, 0.12) 0px 1px 5px 0px"
+   ],
+   "spacing": [
+    "8px",
+    "16px",
+    "24px",
+    "4px",
+    "6px",
+    "32px",
+    "12px",
+    "14px",
+    "16.5px",
+    "5px",
+    "1px",
+    "2px",
+    "7px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|rgb(255, 255, 255)|50%|40|24px|400|8px",
+    "rgb(26, 86, 176)|rgb(255, 255, 255)|10px|37|14px|500|16px",
+    "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.87)|0px|24|14px|500|0px",
+    "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.54)|50%|40|24px|400|8px"
+   ],
+   "fields": [
+    "0px|56|16px|rgba(0, 0, 0, 0.87)|rgba(0, 0, 0, 0)",
+    "0px|21|13.3333px|rgb(118, 118, 118)|rgb(255, 255, 255)"
+   ]
+  },
+  "Settings": {
+   "colors": [
+    "rgb(26, 86, 176)",
+    "rgb(255, 255, 255)",
+    "rgba(0, 0, 0, 0.87)",
+    "rgba(0, 0, 0, 0.6)"
+   ],
+   "backgrounds": [
+    "rgb(255, 255, 255)",
+    "rgb(26, 86, 176)"
+   ],
+   "fontSizes": [
+    "16px",
+    "20px",
+    "14px",
+    "28px",
+    "12px"
+   ],
+   "fontWeights": [
+    "400",
+    "700",
+    "500"
+   ],
+   "radii": [
+    "10px",
+    "50%"
+   ],
+   "shadows": [
+    "rgba(0, 0, 0, 0.2) 0px 3px 1px -2px, rgba(0, 0, 0, 0.14) 0px 2px 2px 0px, rgba(0, 0, 0, 0.12) 0px 1px 5px 0px"
+   ],
+   "spacing": [
+    "8px",
+    "16px",
+    "24px",
+    "4px",
+    "6px",
+    "32px",
+    "12px",
+    "16.5px",
+    "14px",
+    "5px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|rgb(255, 255, 255)|50%|40|24px|400|8px",
+    "rgba(0, 0, 0, 0)|rgb(26, 86, 176)|0px|48|14px|500|16px",
+    "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.6)|0px|48|14px|500|16px",
+    "rgb(26, 86, 176)|rgb(255, 255, 255)|10px|37|14px|500|16px"
+   ],
+   "fields": [
+    "0px|56|16px|rgba(0, 0, 0, 0.87)|rgba(0, 0, 0, 0)"
+   ]
+  },
+  "Team": {
+   "colors": [
+    "rgb(26, 86, 176)",
+    "rgb(255, 255, 255)",
+    "rgba(0, 0, 0, 0.87)",
+    "rgba(0, 0, 0, 0.6)"
+   ],
+   "backgrounds": [
+    "rgb(255, 255, 255)",
+    "rgb(26, 86, 176)"
+   ],
+   "fontSizes": [
+    "16px",
+    "20px",
+    "14px",
+    "28px",
+    "12px",
+    "13.6px"
+   ],
+   "fontWeights": [
+    "400",
+    "700",
+    "500",
+    "600"
+   ],
+   "radii": [
+    "10px",
+    "50%"
+   ],
+   "shadows": [
+    "rgba(0, 0, 0, 0.2) 0px 3px 1px -2px, rgba(0, 0, 0, 0.14) 0px 2px 2px 0px, rgba(0, 0, 0, 0.12) 0px 1px 5px 0px"
+   ],
+   "spacing": [
+    "8px",
+    "16px",
+    "24px",
+    "4px",
+    "6px",
+    "32px",
+    "12px",
+    "14px",
+    "16.5px",
+    "5px",
+    "1px",
+    "2px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|rgb(255, 255, 255)|50%|40|24px|400|8px",
+    "rgb(26, 86, 176)|rgb(255, 255, 255)|10px|37|14px|500|16px",
+    "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.54)|50%|40|24px|400|8px"
+   ],
+   "fields": [
+    "0px|56|16px|rgba(0, 0, 0, 0.87)|rgba(0, 0, 0, 0)",
+    "0px|21|13.3333px|rgb(118, 118, 118)|rgb(255, 255, 255)"
+   ]
+  }
+ },
+ "drift": {
+  "Dashboard": {
+   "colors": 1,
+   "backgrounds": 5,
+   "fontSizes": 1,
+   "fontWeights": 0,
+   "radii": 0,
+   "shadows": 0,
+   "spacing": 1,
+   "buttons": 0,
+   "fields": 0
+  },
+  "Projects": {
+   "colors": 2,
+   "backgrounds": 0,
+   "fontSizes": 1,
+   "fontWeights": 0,
+   "radii": 1,
+   "shadows": 0,
+   "spacing": 0,
+   "buttons": 1,
+   "fields": 0
+  },
+  "Settings": {
+   "colors": 0,
+   "backgrounds": 0,
+   "fontSizes": 0,
+   "fontWeights": 0,
+   "radii": 0,
+   "shadows": 0,
+   "spacing": 0,
+   "buttons": 2,
+   "fields": 0
+  },
+  "Team": {
+   "colors": 0,
+   "backgrounds": 0,
+   "fontSizes": 0,
+   "fontWeights": 0,
+   "radii": 0,
+   "shadows": 0,
+   "spacing": 0,
+   "buttons": 0,
+   "fields": 0
+  }
+ },
+ "summary": {
+  "checksPassed": 23,
+  "checksTotal": 23,
+  "axeViolationRules": [],
+  "axeViolationNodes": 0,
+  "maxOverflowPx": 1271,
+  "runtimeErrors": 0
+ }
+}

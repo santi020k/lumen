@@ -87,3 +87,30 @@ final class WorkspacePerformanceTests: XCTestCase {
         return list
     }
 }
+
+// SCRATCH: temporary capture helper, never committed.
+final class ScratchCaptureTests: XCTestCase {
+    @MainActor
+    func testScratchCapture() {
+        let raw = ProcessInfo.processInfo.environment["SCRATCH_SPECS"] ?? "home:--destination home"
+        for spec in raw.split(separator: ";") {
+            let parts = spec.split(separator: ":", maxSplits: 1)
+            let name = String(parts[0])
+            let args = parts.count > 1 ? parts[1].split(separator: " ").map(String.init) : []
+            let pages = Int(ProcessInfo.processInfo.environment["SCRATCH_PAGES"] ?? "4") ?? 4
+            let app = XCUIApplication()
+            app.launchArguments = args
+            app.launch()
+            sleep(3)
+            for page in 0..<pages {
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "\(name)-\(page)"
+                shot.lifetime = .keepAlways
+                add(shot)
+                app.swipeUp(velocity: 600)
+                sleep(2)
+            }
+            app.terminate()
+        }
+    }
+}

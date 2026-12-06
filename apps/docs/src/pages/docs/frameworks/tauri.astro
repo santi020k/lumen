@@ -1,0 +1,222 @@
+---
+import { Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DocsActionLink from '../../../components/DocsActionLink.astro'
+import DocsPageHero from '../../../components/DocsPageHero.astro'
+import {
+  rustDesktopComparison,
+  tauriDioxusSetup,
+  tauriElementsSetup,
+  tauriReactUsage,
+  tauriRecipeInstallCommand,
+  tauriRustSetup,
+  tauriStackOptions,
+  tauriSummary
+} from '../../../data/tauri'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+
+<DocsLayout
+  breadcrumbs={[
+    { href: '/docs', label: 'Docs' },
+    { href: '/docs/web', label: 'Web' },
+    { href: '/docs/frameworks/tauri', label: 'Tauri v2' }
+  ]}
+  description="Use Lumen UI in Rust desktop apps with Tauri v2 (React, Elements, or Dioxus) and install the tauri-ai-workbench recipe."
+  pageNavigation={[
+    { id: 'stacks-title', label: 'Tauri v2 frontends' },
+    { id: 'workbench-title', label: 'AI workbench playground' },
+    { id: 'elements-dioxus-title', label: 'Elements & Dioxus' },
+    { id: 'comparison-title', label: 'Choosing a Rust UI stack' }
+  ]}
+  title="Tauri v2 (Rust Desktop): Installation & AI Workbench - Lumen UI"
+>
+  <div class="framework-page tauri-page">
+    <Breadcrumb class="docs-breadcrumb">
+      <ol>
+        <li><a href="/docs">Docs</a></li>
+        <li><span aria-current="page">Tauri v2</span></li>
+      </ol>
+    </Breadcrumb>
+
+    <DocsPageHero
+      compact
+      description={tauriSummary}
+      eyebrow="Rust desktop guide"
+      stats={[
+        { label: 'Backend', value: 'Rust' },
+        { label: 'Recipe', value: 'tauri-ai-workbench' },
+        { label: 'Frontends', value: 'React · Elements · Dioxus' }
+      ]}
+      title="Tauri v2"
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#workbench-title">
+          Install Tauri AI workbench
+        </DocsActionLink>
+        <DocsActionLink href="/docs/frameworks/gpui" variant="outline">
+          GPUI native theme crate
+        </DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <Note>
+      <p>
+        Lumen works inside <strong>Tauri v2</strong> today with your existing React, Web Components, or
+        Dioxus packages. Building a GPU-rendered native desktop app with Zed’s GPUI instead? See the
+        dedicated <Link href="/docs/frameworks/gpui">GPUI guide</Link> for <code>lumen-gpui-theme</code>.
+      </p>
+    </Note>
+
+    <section class="docs-section space-y-4" aria-labelledby="stacks-title">
+      <div class="docs-section-heading">
+        <h2 id="stacks-title" class="text-xl font-bold text-ink">Tauri v2 frontend options</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Keep local models, vector indexes, and filesystem operations in Rust while rendering Lumen’s
+          accessible UI in Tauri’s system webview. Pair desktop tools with <code>data-lumen-preset="studio"</code>{' '}
+          for dense layouts and hairline borders.
+        </p>
+      </div>
+      <Table>
+        <table>
+          <thead>
+            <tr>
+              <th>Frontend</th>
+              <th>Lumen adapter</th>
+              <th>Install</th>
+              <th>Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tauriStackOptions.map(option => (
+              <tr>
+                <td>{option.frontend}</td>
+                <td><code>{option.adapter}</code></td>
+                <td><code>{option.install}</code></td>
+                <td>{option.bestFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="workbench-title">
+      <div class="docs-section-heading">
+        <h2 id="workbench-title" class="text-xl font-bold text-ink">Installable Tauri v2 AI workbench</h2>
+        <p class="text-sm/6 text-ink-soft">
+          The <code>tauri-ai-workbench</code> recipe installs a Studio-themed React workbench, a typed{' '}
+          <code>tauri::ipc::Channel</code> streaming bridge with <code>AbortSignal</code> cancellation, a
+          copy-ready Rust command module, and a least-privilege Tauri v2 capability file. Try the live
+          local preview below before wiring it to a Tauri desktop window.
+        </p>
+      </div>
+      <div data-tauri-ai-workbench><p class="text-sm text-ink-muted">Loading Tauri AI workbench preview…</p></div>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Install the recipe</p>
+          <CodeBlock code={tauriRecipeInstallCommand} lang="bash" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Mount in your Tauri React app</p>
+          <CodeBlock code={tauriReactUsage} lang="tsx" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Register commands in src-tauri/src/lib.rs</p>
+          <CodeBlock code={tauriRustSetup} lang="rust" />
+        </Card>
+      </div>
+      <p class="text-sm/6 text-ink-soft">
+        Streaming stays read-only; filesystem writes and external side effects remain gated behind{' '}
+        <code>ApprovalCard</code> and your Rust <code>lumen_resolve_approval</code> handler. See{' '}
+        <Link href="/docs/web/workbenches">Product workbenches</Link> for the shared conversation contract.
+      </p>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="elements-dioxus-title">
+      <div class="docs-section-heading">
+        <h2 id="elements-dioxus-title" class="text-xl font-bold text-ink">Web Components and Dioxus inside Tauri v2</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Prefer minimal JavaScript or pure Rust in the webview? Both <code>@santi020k/lumen-elements</code>{' '}
+          and <code>lumen-dioxus</code> work directly inside Tauri v2 without extra bridges.
+        </p>
+      </div>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Tauri v2 + Lumen Elements</p>
+          <CodeBlock code={tauriElementsSetup} lang="ts" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Tauri v2 + Dioxus WASM</p>
+          <CodeBlock code={tauriDioxusSetup} lang="toml" />
+        </Card>
+      </div>
+      <p class="text-sm/6 text-ink-soft">
+        Need full Dioxus renderer details (web, desktop, mobile, or Blitz Native)? Read the{' '}
+        <Link href="/docs/frameworks/dioxus">Dioxus guide</Link>. Looking for native GPU themes in
+        Zed’s GPUI? Read the <Link href="/docs/frameworks/gpui">GPUI guide</Link>.
+      </p>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="comparison-title">
+      <div class="docs-section-heading">
+        <h2 id="comparison-title" class="text-xl font-bold text-ink">Choosing a Rust desktop UI stack</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Pick the rendering model that matches your performance budget and catalog needs.
+        </p>
+      </div>
+      <Table>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Renderer</th>
+              <th>Strengths</th>
+              <th>Trade-offs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rustDesktopComparison.map(row => (
+              <tr>
+                <td>{row.approach}</td>
+                <td>{row.renderer}</td>
+                <td>{row.strengths}</td>
+                <td>{row.tradeoffs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+  </div>
+</DocsLayout>
+
+<script>
+  import { createElement } from 'react'
+  import { createRoot, type Root } from 'react-dom/client'
+
+  import { TauriAIWorkbenchDemo } from '../../../../../../packages/lumen/templates/react/tauri-ai-workbench/src/lumen/tauri-ai-workbench'
+
+  const roots: Root[] = []
+
+  const mount = () => {
+    const container = document.querySelector<HTMLElement>('[data-tauri-ai-workbench]')
+
+    if (!container || container.dataset.mounted) return
+
+    container.dataset.mounted = 'true'
+
+    const root = createRoot(container)
+
+    roots.push(root)
+    root.render(createElement(TauriAIWorkbenchDemo))
+  }
+
+  mount()
+
+  document.addEventListener('astro:page-load', mount)
+  document.addEventListener('astro:before-swap', () => {
+    for (const root of roots.splice(0)) root.unmount()
+  })
+</script>

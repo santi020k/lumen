@@ -1,26 +1,19 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { getLumenLocalePair, type LumenLocaleOption, normalizeLumenLocales } from '@santi020k/lumen-core/language'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
-
-import {
-  getLumenLocalePair,
-  type LumenLocaleOption,
-  normalizeLumenLocales
-} from '@santi020k/lumen-core/language'
 
 import {
   createLumenHookToast,
   getNextLumenThemeScheme,
   type LumenHookSelectionOption,
+  type LumenHookToastAction,
   type LumenHookToastDetail,
   type LumenHookToastRecord,
+  lumenMaxTimerDelay,
+  nextLumenHookToastId,
   normalizeLumenHookSelectionOptions,
+  queueLumenHookToast,
+  resolveLumenHookToastRemaining,
   updateLumenHookToast
 } from './hook-recipes.js'
 
@@ -40,11 +33,14 @@ const useLumenControllableValue = <Value>({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const currentValue = value ?? uncontrolledValue
 
-  const setValue = useCallback((nextValue: Value) => {
-    if (value === undefined) setUncontrolledValue(nextValue)
+  const setValue = useCallback(
+    (nextValue: Value) => {
+      if (value === undefined) setUncontrolledValue(nextValue)
 
-    onChange?.(nextValue)
-  }, [onChange, value])
+      onChange?.(nextValue)
+    },
+    [onChange, value]
+  )
 
   return [currentValue, setValue]
 }
@@ -92,21 +88,22 @@ export const useDisclosure = ({
     setOpen(!open)
   }, [open, setOpen])
 
-  return useMemo(() => ({
-    close,
-    dialogProps: { onDismiss: close, visible: open },
-    open,
-    setOpen,
-    show,
-    toggle,
-    visible: open
-  }), [close, open, setOpen, show, toggle])
+  return useMemo(
+    () => ({
+      close,
+      dialogProps: { onDismiss: close, visible: open },
+      open,
+      setOpen,
+      show,
+      toggle,
+      visible: open
+    }),
+    [close, open, setOpen, show, toggle]
+  )
 }
 
 /** React Native adaptation of the web useDialog state contract. */
-export const useDialog = (options: LumenDisclosureOptions = {}): LumenDisclosureController => (
-  useDisclosure(options)
-)
+export const useDialog = (options: LumenDisclosureOptions = {}): LumenDisclosureController => useDisclosure(options)
 
 export interface LumenTabsHookOptions {
   defaultValue?: string
@@ -140,14 +137,17 @@ export const useTabs = ({
 
   const isSelected = useCallback((candidate: string) => candidate === value, [value])
 
-  return useMemo(() => ({
-    isSelected,
-    onValueChange: setValue,
-    select: setValue,
-    setValue,
-    tabsProps: { onValueChange: setValue, value },
-    value
-  }), [isSelected, setValue, value])
+  return useMemo(
+    () => ({
+      isSelected,
+      onValueChange: setValue,
+      select: setValue,
+      setValue,
+      tabsProps: { onValueChange: setValue, value },
+      value
+    }),
+    [isSelected, setValue, value]
+  )
 }
 
 export type LumenSelectOption<Value extends number | string = string> = LumenHookSelectionOption<Value>
@@ -180,10 +180,7 @@ export const useSelect = <Value extends number | string = string>({
   options = [],
   value: controlledValue
 }: LumenSelectHookOptions<Value>): LumenSelectHookController<Value> => {
-  const normalizedOptions = useMemo(
-    () => normalizeLumenHookSelectionOptions(options),
-    [options]
-  )
+  const normalizedOptions = useMemo(() => normalizeLumenHookSelectionOptions(options), [options])
 
   const [value, setValue] = useLumenControllableValue({
     defaultValue,
@@ -193,15 +190,18 @@ export const useSelect = <Value extends number | string = string>({
 
   const selectedOption = normalizedOptions.find(option => option.value === value)
 
-  return useMemo(() => ({
-    onValueChange: setValue,
-    options: normalizedOptions,
-    pickerProps: { onValueChange: setValue, options: normalizedOptions, value },
-    selectOption: setValue,
-    selectedOption,
-    setValue,
-    value
-  }), [normalizedOptions, selectedOption, setValue, value])
+  return useMemo(
+    () => ({
+      onValueChange: setValue,
+      options: normalizedOptions,
+      pickerProps: { onValueChange: setValue, options: normalizedOptions, value },
+      selectOption: setValue,
+      selectedOption,
+      setValue,
+      value
+    }),
+    [normalizedOptions, selectedOption, setValue, value]
+  )
 }
 
 export interface LumenLanguageToggleOptions {
@@ -279,14 +279,18 @@ export const useThemeToggle = ({
     setScheme(getNextLumenThemeScheme(scheme))
   }, [scheme, setScheme])
 
-  return useMemo(() => ({
-    providerProps: { scheme },
-    scheme,
-    setScheme,
-    toggleTheme
-  }), [scheme, setScheme, toggleTheme])
+  return useMemo(
+    () => ({
+      providerProps: { scheme },
+      scheme,
+      setScheme,
+      toggleTheme
+    }),
+    [scheme, setScheme, toggleTheme]
+  )
 }
 
+export type LumenToastAction = LumenHookToastAction
 export type LumenToastDetail = LumenHookToastDetail
 export type LumenToastRecord = LumenHookToastRecord
 
@@ -297,6 +301,7 @@ export interface LumenToastHookOptions {
 
 export interface LumenToastHookController {
   clear: () => void
+  /** Queues a toast and returns its id. Passing the id of a queued toast updates and reopens it. */
   create: (detail: LumenToastDetail) => string
   dismiss: (id: string) => void
   getToastProps: (toast: LumenToastRecord) => {
@@ -305,8 +310,17 @@ export interface LumenToastHookController {
     title: string
     variant: 'default' | 'destructive' | 'success' | 'warning'
   }
+  /** Stops a toast's dismiss timer, for example while it is touched or focused. Repeated calls are ignored. */
+  pause: (id: string) => void
+  /** Restarts a paused toast's timer with the time it had left. */
+  resume: (id: string) => void
   toasts: readonly LumenToastRecord[]
   update: (id: string, detail: Partial<LumenToastDetail>) => void
+}
+
+/** A paused toast; `remaining` is unknown while its timer is persistent or still being resolved. */
+interface LumenPausedToast {
+  remaining: number | undefined
 }
 
 /** Owns a native toast queue while LumenToast remains responsible for rendering. */
@@ -318,7 +332,17 @@ export const useToast = ({
   const nextIdRef = useRef(0)
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const timeoutRequestsRef = useRef(new Map<string, symbol>())
+  const deadlinesRef = useRef(new Map<string, number>())
+  const pausedRef = useRef(new Map<string, LumenPausedToast>())
   const [toasts, setToasts] = useState<LumenToastRecord[]>([])
+  // The queue as of the latest change, so a generated id can be checked against ids queued in the same tick.
+  const queueRef = useRef<LumenToastRecord[]>([])
+
+  const commit = useCallback((next: LumenToastRecord[]) => {
+    queueRef.current = next
+
+    setToasts(next)
+  }, [])
 
   const clearTimer = useCallback((id: string) => {
     const timer = timersRef.current.get(id)
@@ -328,80 +352,164 @@ export const useToast = ({
     timersRef.current.delete(id)
 
     timeoutRequestsRef.current.delete(id)
+
+    deadlinesRef.current.delete(id)
   }, [])
 
-  const dismiss = useCallback((id: string) => {
-    clearTimer(id)
+  const dismiss = useCallback(
+    (id: string) => {
+      clearTimer(id)
 
-    setToasts(current => current.filter(toast => toast.id !== id))
-  }, [clearTimer])
+      pausedRef.current.delete(id)
 
-  const scheduleDismiss = useCallback((id: string, duration: number | undefined) => {
-    const resolvedDuration = duration ?? defaultDuration
+      commit(queueRef.current.filter(toast => toast.id !== id))
+    },
+    [clearTimer, commit]
+  )
 
-    clearTimer(id)
+  const runTimer = useCallback(
+    (id: string, duration: number) => {
+      const delay = Math.min(duration, lumenMaxTimerDelay)
 
-    if (!Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
+      deadlinesRef.current.set(id, Date.now() + delay)
 
-    const request = Symbol(id)
+      timersRef.current.set(
+        id,
+        setTimeout(() => {
+          dismiss(id)
+        }, delay)
+      )
+    },
+    [dismiss]
+  )
 
-    timeoutRequestsRef.current.set(id, request)
+  const scheduleDismiss = useCallback(
+    (id: string, duration: number | undefined) => {
+      const resolvedDuration = duration ?? defaultDuration
 
-    const startTimer = (recommendedDuration: number) => {
-      if (timeoutRequestsRef.current.get(id) !== request) return
+      clearTimer(id)
 
-      const accessibleDuration = Number.isSafeInteger(recommendedDuration) && recommendedDuration <= 2_147_483_647 ?
-        Math.max(resolvedDuration, recommendedDuration) :
-        resolvedDuration
+      // A paused toast stays paused; the new timer starts when it resumes.
+      if (pausedRef.current.has(id)) pausedRef.current.set(id, { remaining: undefined })
 
-      timersRef.current.set(id, setTimeout(() => {
-        dismiss(id)
-      }, accessibleDuration))
-    }
+      if (!Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
 
-    if (Platform.OS === 'android') {
-      void AccessibilityInfo.getRecommendedTimeoutMillis(resolvedDuration).then(startTimer, () => {
+      const request = Symbol(id)
+
+      timeoutRequestsRef.current.set(id, request)
+
+      const startTimer = (recommendedDuration: number) => {
+        if (timeoutRequestsRef.current.get(id) !== request) return
+
+        const accessibleDuration =
+          Number.isSafeInteger(recommendedDuration) && recommendedDuration <= lumenMaxTimerDelay
+            ? Math.max(resolvedDuration, recommendedDuration)
+            : resolvedDuration
+
+        if (pausedRef.current.has(id)) pausedRef.current.set(id, { remaining: accessibleDuration })
+        else runTimer(id, accessibleDuration)
+      }
+
+      if (Platform.OS === 'android') {
+        AccessibilityInfo.getRecommendedTimeoutMillis(resolvedDuration)
+          .then(startTimer)
+          .catch(() => {
+            startTimer(resolvedDuration)
+          })
+      } else {
         startTimer(resolvedDuration)
-      })
-    } else {
-      startTimer(resolvedDuration)
+      }
+    },
+    [clearTimer, defaultDuration, runTimer]
+  )
+
+  const create = useCallback(
+    (detail: LumenToastDetail): string => {
+      let id = detail.id
+
+      if (id === undefined) {
+        const generated = nextLumenHookToastId(`lumen-native-toast-${instanceId}`, nextIdRef.current, queueRef.current)
+
+        nextIdRef.current = generated.counter
+
+        id = generated.id
+      }
+
+      commit(queueLumenHookToast(queueRef.current, createLumenHookToast(id, detail), maxCount))
+
+      scheduleDismiss(id, detail.duration)
+
+      return id
+    },
+    [commit, instanceId, maxCount, scheduleDismiss]
+  )
+
+  const update = useCallback(
+    (id: string, detail: Partial<LumenToastDetail>) => {
+      commit(queueRef.current.map(toast => (toast.id === id ? updateLumenHookToast(toast, detail) : toast)))
+
+      if (detail.duration !== undefined) scheduleDismiss(id, detail.duration)
+    },
+    [commit, scheduleDismiss]
+  )
+
+  const pause = useCallback((id: string) => {
+    // Only a queued toast can pause, so an early pause can't hold a toast created later with that id.
+    if (pausedRef.current.has(id) || !queueRef.current.some(toast => toast.id === id)) return
+
+    const timer = timersRef.current.get(id)
+    const deadline = deadlinesRef.current.get(id)
+    let remaining: number | undefined
+
+    if (timer !== undefined && deadline !== undefined) {
+      clearTimeout(timer)
+
+      timersRef.current.delete(id)
+
+      deadlinesRef.current.delete(id)
+
+      remaining = resolveLumenHookToastRemaining(deadline, Date.now())
     }
-  }, [clearTimer, defaultDuration, dismiss])
 
-  const create = useCallback((detail: LumenToastDetail): string => {
-    nextIdRef.current += 1
+    pausedRef.current.set(id, { remaining })
+  }, [])
 
-    const id = `lumen-native-toast-${instanceId}-${nextIdRef.current}`
-    const toast = createLumenHookToast(id, detail)
+  const resume = useCallback(
+    (id: string) => {
+      const paused = pausedRef.current.get(id)
 
-    setToasts(current => [...current, toast].slice(-Math.max(1, maxCount)))
+      if (!paused) return
 
-    scheduleDismiss(id, detail.duration)
+      pausedRef.current.delete(id)
 
-    return id
-  }, [instanceId, maxCount, scheduleDismiss])
-
-  const update = useCallback((id: string, detail: Partial<LumenToastDetail>) => {
-    setToasts(current => current.map(toast => (
-      toast.id === id ? updateLumenHookToast(toast, detail) : toast
-    )))
-
-    if (detail.duration !== undefined) scheduleDismiss(id, detail.duration)
-  }, [scheduleDismiss])
+      // A timer that was still being resolved starts by itself once it resolves.
+      if (paused.remaining !== undefined && timeoutRequestsRef.current.has(id)) runTimer(id, paused.remaining)
+    },
+    [runTimer]
+  )
 
   const clear = useCallback(() => {
     for (const id of timeoutRequestsRef.current.keys()) clearTimer(id)
 
-    setToasts([])
-  }, [clearTimer])
+    pausedRef.current.clear()
 
-  useEffect(() => () => {
-    for (const timer of timersRef.current.values()) clearTimeout(timer)
+    commit([])
+  }, [clearTimer, commit])
 
-    timersRef.current.clear()
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current.values()) clearTimeout(timer)
 
-    timeoutRequestsRef.current.clear()
-  }, [])
+      timersRef.current.clear()
+
+      timeoutRequestsRef.current.clear()
+
+      deadlinesRef.current.clear()
+
+      pausedRef.current.clear()
+    },
+    []
+  )
 
   useEffect(() => {
     const activeIds = new Set(toasts.map(toast => toast.id))
@@ -409,23 +517,35 @@ export const useToast = ({
     for (const id of timeoutRequestsRef.current.keys()) {
       if (!activeIds.has(id)) clearTimer(id)
     }
+
+    for (const id of pausedRef.current.keys()) {
+      if (!activeIds.has(id)) pausedRef.current.delete(id)
+    }
   }, [clearTimer, toasts])
 
-  const getToastProps = useCallback((toast: LumenToastRecord) => ({
-    ...(toast.description === undefined ? {} : { description: toast.description }),
-    onDismiss: () => {
-      dismiss(toast.id)
-    },
-    title: toast.title,
-    variant: toast.variant ?? 'default'
-  }), [dismiss])
+  const getToastProps = useCallback(
+    (toast: LumenToastRecord) => ({
+      ...(toast.description === undefined ? {} : { description: toast.description }),
+      onDismiss: () => {
+        dismiss(toast.id)
+      },
+      title: toast.title,
+      variant: toast.variant ?? 'default'
+    }),
+    [dismiss]
+  )
 
-  return useMemo(() => ({
-    clear,
-    create,
-    dismiss,
-    getToastProps,
-    toasts,
-    update
-  }), [clear, create, dismiss, getToastProps, toasts, update])
+  return useMemo(
+    () => ({
+      clear,
+      create,
+      dismiss,
+      getToastProps,
+      pause,
+      resume,
+      toasts,
+      update
+    }),
+    [clear, create, dismiss, getToastProps, pause, resume, toasts, update]
+  )
 }

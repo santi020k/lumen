@@ -1,13 +1,23 @@
-import type { LumenBoxPlotDatum, LumenCalendarHeatmapDatum, LumenChartSeries, LumenFunnelDatum, LumenHeatmapDatum, LumenHistogramBin, LumenWaterfallDatum } from '@santi020k/lumen-core'
+import type {
+  LumenBoxPlotDatum,
+  LumenCalendarHeatmapDatum,
+  LumenChartSeries,
+  LumenFunnelDatum,
+  LumenHeatmapDatum,
+  LumenHistogramBin,
+  LumenWaterfallDatum
+} from '@santi020k/lumen-core'
 
-const timeline = (values: readonly (number | null)[]) => values.map((y, index) => {
-  const x = index < 2 ? index : Math.round((index - 1) * 180 / (values.length - 2))
+const timeline = (values: readonly (number | null)[]) =>
+  values.map((y, index) => {
+    const x = index < 2 ? index : Math.round(((index - 1) * 180) / (values.length - 2))
 
-  return { x, xLabel: `${String(9 + Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`, y }
-})
+    return { x, xLabel: `${String(9 + Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`, y }
+  })
 
 export const chartDemoSeries: readonly LumenChartSeries[] = [
-  { id: 'requests',
+  {
+    id: 'requests',
     label: 'Requests',
     data: timeline([
       48,
@@ -36,16 +46,20 @@ export const chartDemoSeries: readonly LumenChartSeries[] = [
       176,
       169,
       188
-    ]) },
-  { id: 'completed',
+    ])
+  },
+  {
+    id: 'completed',
     label: 'Completed',
     data: timeline([
       34, 38, 36, 43, 42, 51, 55, 53, 66, 61, 76, 82, 79, 89, 74, 71, 83, 96, 92, 106, 103, 119, 112, 125, 122, 136
-    ]) }
+    ])
+  }
 ]
 
-export const chartDemoBins: readonly LumenHistogramBin[] = [3, 8, 18, 34, 48, 57, 51, 37, 26, 15, 8, 3]
-  .map((count, index) => ({ start: index * 25, end: (index + 1) * 25, count }))
+export const chartDemoBins: readonly LumenHistogramBin[] = [3, 8, 18, 34, 48, 57, 51, 37, 26, 15, 8, 3].map(
+  (count, index) => ({ start: index * 25, end: (index + 1) * 25, count })
+)
 
 export const chartDemoWaterfall: readonly LumenWaterfallDatum[] = [
   { id: 'opening', label: 'Opening', kind: 'total', value: 120 },
@@ -56,12 +70,16 @@ export const chartDemoWaterfall: readonly LumenWaterfallDatum[] = [
   { id: 'closing', label: 'Closing', kind: 'total', value: 185 }
 ]
 
-export const chartDemoHeatmap: readonly LumenHeatmapDatum[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap((y, day) => Array.from({ length: 12 }, (_, hour) => ({
-  x: hour * 2,
-  xLabel: `${String(hour * 2).padStart(2, '0')}:00`,
-  y,
-  value: day === 5 && hour === 8 ? null : Math.round(Math.sin(hour * 0.55 - day * 0.7) * 7 + Math.cos(day * 1.8) * 2)
-})))
+export const chartDemoHeatmap: readonly LumenHeatmapDatum[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap(
+  (y, day) =>
+    Array.from({ length: 12 }, (_, hour) => ({
+      x: hour * 2,
+      xLabel: `${String(hour * 2).padStart(2, '0')}:00`,
+      y,
+      value:
+        day === 5 && hour === 8 ? null : Math.round(Math.sin(hour * 0.55 - day * 0.7) * 7 + Math.cos(day * 1.8) * 2)
+    }))
+)
 
 export const chartDemoChannels: LumenChartSeries = {
   id: 'channels',
@@ -77,7 +95,7 @@ export const chartDemoChannels: LumenChartSeries = {
 export const chartDemoMetrics = chartDemoSeries.map(series => ({
   label: series.label,
   value: series.data.reduce((total, point) => total + (point.y ?? 0), 0).toLocaleString('en-US'),
-  values: series.data.flatMap(point => point.y === null ? [] : [point.y])
+  values: series.data.flatMap(point => (point.y === null ? [] : [point.y]))
 }))
 
 export const chartDemoBulletRanges = [

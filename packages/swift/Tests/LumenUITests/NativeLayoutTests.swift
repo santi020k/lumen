@@ -97,7 +97,10 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
 }
 
 @MainActor
-@Test func loadingButtonsPreserveTheSameLabelGeometry() {
+@Test func loadingButtonsKeepTheirLabelBesideALeadingSpinner() {
+    // As web `.ui-button--loading`: a labelled action keeps its label and gains a leading 1rem spinner
+    // at the 0.5rem button gap, while an icon-only action swaps its icon for the spinner in place.
+    let spinnerWidth: CGFloat = 16
     for size: LumenControlSize in [.sm, .md, .lg] {
         let idle = measuredSize(of: LumenButton(size: size, action: {}) {
             Label("Connect workspace", systemImage: "link")
@@ -107,8 +110,14 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
         })
 
         #expect(idle.width > 0)
-        #expect(loading.width == idle.width)
+        #expect(loading.width == idle.width + spinnerWidth + LumenSpacing.sm)
         #expect(loading.height == idle.height)
+
+        let icon = measuredSize(of: LumenIconButton(name: .link, label: "Connect", size: size, action: {}))
+        let iconLoading = measuredSize(of: LumenIconButton(name: .link, label: "Connect", size: size,
+                                                           loading: true, action: {}))
+        #expect(icon.width > 0)
+        #expect(iconLoading == icon)
     }
 }
 

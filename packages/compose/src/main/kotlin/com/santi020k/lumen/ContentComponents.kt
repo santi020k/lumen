@@ -1,9 +1,20 @@
 // cspell:ignore drawscope
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,11 +27,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +50,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,9 +59,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -60,6 +78,37 @@ fun resolveLumenSkeletonHeight(height: Dp): Dp = if (height.value.isFinite() && 
     16.dp
 }
 
+/** How a skeleton pulses: whether it animates, its lowest opacity, and each half of the cycle. */
+@Immutable
+internal data class LumenSkeletonMotion(
+    val animated: Boolean,
+    val minAlpha: Float,
+    val halfCycleMillis: Int
+)
+
+/** The lowest opacity of the skeleton pulse, as the web's 0.55. */
+internal const val LumenSkeletonPulseMinAlpha: Float = 0.55f
+
+/** The skeleton pulse curve: CSS `ease-in-out`, as the web's `ui-skeleton-pulse`. */
+internal val LumenSkeletonPulseEasing: CubicBezierEasing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+
+/** One full skeleton pulse, from full opacity to [LumenSkeletonPulseMinAlpha] and back. */
+internal const val LumenSkeletonPulseCycleMillis: Int = 1_600
+
+/**
+ * Skeletons pulse slowly between full opacity and [LumenSkeletonPulseMinAlpha]. With reduced
+ * motion they stay static at full opacity.
+ */
+internal fun lumenSkeletonMotion(reducedMotion: Boolean): LumenSkeletonMotion = if (reducedMotion) {
+    LumenSkeletonMotion(animated = false, minAlpha = 1f, halfCycleMillis = 0)
+} else {
+    LumenSkeletonMotion(animated = true, minAlpha = LumenSkeletonPulseMinAlpha, halfCycleMillis = LumenSkeletonPulseCycleMillis / 2)
+}
+
+/**
+ * A loading placeholder in surface strong with the small radius (the medium radius for
+ * rectangles). It pulses slowly unless the system removes animations.
+ */
 @Composable
 fun LumenSkeleton(
     modifier: Modifier = Modifier,
@@ -77,8 +126,8 @@ fun LumenSkeleton(
     }
     val cornerShape = when (shape) {
         LumenSkeletonShape.Circle -> CircleShape
-        LumenSkeletonShape.Rectangle -> RoundedCornerShape(LumenRadius.Md)
-        LumenSkeletonShape.Text -> RoundedCornerShape(LumenRadius.Sm)
+        LumenSkeletonShape.Rectangle -> lumenScopedShape(LumenSurfaceRadius.Md)
+        LumenSkeletonShape.Text -> lumenScopedShape(LumenSurfaceRadius.Sm)
     }
     val semanticsModifier = if (label == null) {
         Modifier.clearAndSetSemantics {}
@@ -88,13 +137,29 @@ fun LumenSkeleton(
             progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
         }
     }
+    val motion = lumenSkeletonMotion(lumenReducedMotion())
+    val pulse: State<Float>? = if (motion.animated) {
+        rememberInfiniteTransition(label = "Lumen skeleton pulse").animateFloat(
+            initialValue = 1f,
+            targetValue = motion.minAlpha,
+            animationSpec = infiniteRepeatable(
+                animation = tween(motion.halfCycleMillis, easing = LumenSkeletonPulseEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "Lumen skeleton opacity"
+        )
+    } else {
+        null
+    }
 
     Box(
         modifier = modifier
             .then(shapeModifier)
             .then(semanticsModifier)
+            // Reading the pulse while drawing keeps it from recomposing every frame.
+            .graphicsLayer { alpha = pulse?.value ?: 1f }
             .clip(cornerShape)
-            .background(colors.surfaceStrong.copy(alpha = 0.72f))
+            .background(colors.surfaceStrong)
     )
 }
 
@@ -216,6 +281,30 @@ enum class LumenBackdropVariant {
     Rays
 }
 
+/**
+ * One aurora glow: a center as fractions of the backdrop, the peak opacity, and the share of the
+ * farthest-corner ellipse at which it fades out, as a CSS `radial-gradient(ellipse at x y, …)`.
+ */
+internal data class LumenAuroraGlow(
+    val x: Float,
+    val y: Float,
+    val alpha: Float,
+    val fadeStop: Float,
+    val secondary: Boolean
+)
+
+/** The aurora's two radial glows, the tone at the top start and the secondary tone at the bottom end. */
+internal fun lumenAuroraGlows(intensity: LumenBackdropIntensity): List<LumenAuroraGlow> = listOf(
+    LumenAuroraGlow(x = 0.18f, y = 0.08f, alpha = 0.28f * intensity.opacity, fadeStop = 0.46f, secondary = false),
+    LumenAuroraGlow(x = 0.86f, y = 0.92f, alpha = 0.2f * intensity.opacity, fadeStop = 0.48f, secondary = true)
+)
+
+/** The radii of a CSS farthest-corner ellipse centered at ([x], [y]) in a [width] by [height] box. */
+internal fun lumenFarthestCornerEllipse(x: Float, y: Float, width: Float, height: Float): Pair<Float, Float> {
+    val sqrt2 = 1.4142135f
+    return maxOf(x, width - x) * sqrt2 to maxOf(y, height - y) * sqrt2
+}
+
 @Composable
 fun LumenBackdrop(
     modifier: Modifier = Modifier,
@@ -236,16 +325,25 @@ fun LumenBackdrop(
         Canvas(modifier = Modifier.matchParentSize()) {
             when (variant) {
                 LumenBackdropVariant.Aurora -> {
-                    drawCircle(
-                        color = color.copy(alpha = 0.22f * intensity.opacity),
-                        radius = size.width * 0.36f,
-                        center = Offset(size.width * 0.12f, size.height * 0.04f)
-                    )
-                    drawCircle(
-                        color = secondaryColor.copy(alpha = 0.18f * intensity.opacity),
-                        radius = size.width * 0.31f,
-                        center = Offset(size.width * 0.9f, size.height * 0.92f)
-                    )
+                    // Soft elliptical glows that fade to transparent, as the web aurora's radial gradients.
+                    for (glow in lumenAuroraGlows(intensity)) {
+                        val glowColor = if (glow.secondary) secondaryColor else color
+                        val glowCenter = Offset(size.width * glow.x, size.height * glow.y)
+                        val (radiusX, radiusY) = lumenFarthestCornerEllipse(glowCenter.x, glowCenter.y, size.width, size.height)
+                        val radius = radiusY * glow.fadeStop
+                        if (radius <= 0f || radiusY <= 0f) continue
+                        withTransform({ scale(radiusX / radiusY, 1f, pivot = glowCenter) }) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(glowColor.copy(alpha = glow.alpha), glowColor.copy(alpha = 0f)),
+                                    center = glowCenter,
+                                    radius = radius
+                                ),
+                                radius = radius,
+                                center = glowCenter
+                            )
+                        }
+                    }
                 }
                 LumenBackdropVariant.Dots -> {
                     for (row in 0 until 6) {
@@ -327,6 +425,9 @@ internal fun lumenIllustrationColor(
     }
 }
 
+/** The illustration stroke: the standard graphic stroke at every size, never scaled by the artwork. */
+internal fun lumenIllustrationStrokeWidth(): Dp = LumenGraphics.StandardStrokeWidth
+
 @Composable
 fun LumenIllustration(
     modifier: Modifier = Modifier,
@@ -345,7 +446,8 @@ fun LumenIllustration(
 
     Canvas(modifier = modifier.size(size.dimension).then(semanticsModifier)) {
         val scale = this.size.minDimension / 120f
-        val strokeWidth = maxOf(2.dp.toPx(), LumenGraphics.StandardStrokeWidth.toPx() * scale)
+        // The stroke does not scale with the artwork, as the web's non-scaling 3 px stroke.
+        val strokeWidth = lumenIllustrationStrokeWidth().toPx()
         val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
         drawCircle(
             color.copy(alpha = LumenGraphics.WashOpacity),
@@ -405,6 +507,44 @@ private fun illustrationPointPath(
     if (closesPath) close()
 }
 
+/** The web accordion header: at least 56 dp tall, with a 32 dp neutral circle holding the chevron. */
+internal val LumenDisclosureHeaderMinHeight: Dp = 56.dp
+internal val LumenDisclosureIndicatorSize: Dp = 32.dp
+
+/** The disclosure chevron points down when collapsed and turns over when expanded. */
+internal fun lumenDisclosureIndicatorRotation(expanded: Boolean): Float = if (expanded) 180f else 0f
+
+/** The header fill: surface muted while pressed, else none. */
+internal fun lumenDisclosureHeaderFill(colors: LumenColorPalette, pressed: Boolean): Color =
+    if (pressed) colors.surfaceMuted else Color.Transparent
+
+enum class LumenDisclosureVariant {
+    /** A framed surface panel, as the web accordion item. */
+    Default,
+
+    /**
+     * No surface, border or radius, as the web flush accordion item, so the disclosure can sit inside
+     * a card or another panel without nesting one frame in another.
+     */
+    Unframed
+}
+
+/** The header and body inset: the framed panel's 16 dp, or the web flush item's 4 dp. */
+internal fun lumenDisclosureInset(variant: LumenDisclosureVariant): Dp = when (variant) {
+    LumenDisclosureVariant.Default -> LumenSpacing.Lg
+    LumenDisclosureVariant.Unframed -> LumenSpacing.Xs
+}
+
+/** The header's pressed fill and focus ring shape: the panel's large radius, or the row radius unframed. */
+internal fun lumenDisclosureHeaderRadius(variant: LumenDisclosureVariant): LumenSurfaceRadius = when (variant) {
+    LumenDisclosureVariant.Default -> LumenSurfaceRadius.Lg
+    LumenDisclosureVariant.Unframed -> LumenSurfaceRadius.Md
+}
+
+/**
+ * A header button that shows or hides [content]. The default variant is a framed panel; use
+ * [LumenDisclosureVariant.Unframed] inside a card so the disclosure doesn't draw a second frame.
+ */
 @Composable
 fun LumenDisclosure(
     title: String,
@@ -414,23 +554,34 @@ fun LumenDisclosure(
     description: String? = null,
     enabled: Boolean = true,
     graphic: (@Composable () -> Unit)? = null,
+    variant: LumenDisclosureVariant = LumenDisclosureVariant.Default,
     content: @Composable () -> Unit
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val named = LocalLumenNamedTheme.current
+    val framed = variant == LumenDisclosureVariant.Default
+    val shape = lumenScopedShape(lumenDisclosureHeaderRadius(variant))
+    val inset = lumenDisclosureInset(variant)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val rotation by animateFloatAsState(
+        lumenDisclosureIndicatorRotation(expanded),
+        lumenTween(LumenMotion.StandardDurationMillis),
+        label = "disclosure indicator"
+    )
+    val headerFill = lumenDisclosureHeaderFill(colors, pressed && enabled)
 
-    Surface(
-        modifier = modifier,
-        color = colors.surface,
-        contentColor = colors.ink,
-        shape = RoundedCornerShape(LumenRadius.Md),
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.line)
-    ) {
+    val disclosure: @Composable () -> Unit = {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = LumenDisclosureHeaderMinHeight)
                     .clickable(
+                        interactionSource = interaction,
+                        indication = null,
                         enabled = enabled,
                         role = Role.Button,
                         onClick = { onExpandedChange(!expanded) }
@@ -439,7 +590,10 @@ fun LumenDisclosure(
                         contentDescription = title
                         stateDescription = if (expanded) "Expanded" else "Collapsed"
                     }
-                    .padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md),
+                    // The framed panel clips the fill; an unframed header rounds its own.
+                    .then(if (framed) Modifier.background(headerFill) else Modifier.background(headerFill, shape))
+                    .lumenFocusRing(focused && enabled, colors.brand, shape)
+                    .padding(horizontal = inset, vertical = LumenSpacing.Lg),
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -451,29 +605,58 @@ fun LumenDisclosure(
                     Text(
                         text = title,
                         color = colors.ink,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 22.5.sp)
                     )
                     if (description != null) {
-                        Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = description,
+                            color = colors.inkMuted,
+                            style = lumenTextStyle(13.sp, lineHeight = 19.5.sp)
+                        )
                     }
                 }
-                Text(
-                    text = if (expanded) "−" else "+",
-                    modifier = Modifier.clearAndSetSemantics {},
-                    color = colors.inkSoft,
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Box(
+                    modifier = Modifier
+                        .size(LumenDisclosureIndicatorSize)
+                        .clearAndSetSemantics {}
+                        .background(colors.surfaceMuted, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LumenGlyph(LumenIconName.ChevronDown, 16.dp, colors.inkSoft, rotation = rotation)
+                }
             }
             if (expanded) {
-                LumenDivider()
+                // The body continues the panel without a divider, like the web accordion.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(LumenSpacing.Lg)
+                        .padding(start = inset, end = inset, bottom = LumenSpacing.Lg)
                 ) {
-                    content()
+                    CompositionLocalProvider(LocalContentColor provides colors.inkSoft) {
+                        ProvideTextStyle(lumenTextStyle(14.sp, lineHeight = 21.sp)) {
+                            content()
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    if (framed) {
+        Surface(
+            modifier = modifier,
+            color = colors.surface,
+            contentColor = colors.ink,
+            shape = shape,
+            border = BorderStroke(
+                lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+                lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
+            ),
+            content = disclosure
+        )
+    } else {
+        Box(modifier = modifier) {
+            CompositionLocalProvider(LocalContentColor provides colors.ink, content = disclosure)
         }
     }
 }

@@ -1,25 +1,42 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { evaluatePawl, pilotFiles, runPawl } from './check-pawl.mjs'
+import {
+  buildRepositoryWorkspaceImports,
+  evaluatePawl,
+  repositoryFiles,
+  repositoryWorkspaceImports,
+  requiredEngines,
+  runPawl
+} from './check-pawl.mjs'
 
 // cspell:words baselined
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const sampleFile = 'scripts/sample.mjs'
 
 const clean = () => ({
-  findings: [], setup: [], engines: ['biome'], hasBaseline: false,
-  baselined: 0, nothingToCheck: false, maxWarnings: 0
+  findings: [],
+  setup: [],
+  engines: [...requiredEngines],
+  hasBaseline: false,
+  baselined: 0,
+  nothingToCheck: false,
+  maxWarnings: 0
 })
 
 const finding = severity => ({
-  file: pilotFiles[0], line: 7, column: 13, rule: 'no-console',
-  message: 'Do not use console.', severity
+  file: sampleFile,
+  line: 7,
+  column: 13,
+  rule: 'no-console',
+  message: 'Do not use console.',
+  severity
 })
 
 test('Pawl diagnostics retain severity, location, message and rule for Quality', () => {
@@ -27,19 +44,23 @@ test('Pawl diagnostics retain severity, location, message and rule for Quality',
 
   assert.equal(result.code, 1)
 
-  assert.deepEqual(result.reports, [{
-    filePath: pilotFiles[0],
-    messages: [
-      { ruleId: 'no-console', message: 'Do not use console.', severity: 2, line: 7, column: 13 },
-      { ruleId: 'no-console', message: 'Do not use console.', severity: 1, line: 7, column: 13 }
-    ],
-    errorCount: 1,
-    warningCount: 1
-  }])
+  assert.deepEqual(result.reports, [
+    {
+      filePath: sampleFile,
+      messages: [
+        { ruleId: 'no-console', message: 'Do not use console.', severity: 2, line: 7, column: 13 },
+        { ruleId: 'no-console', message: 'Do not use console.', severity: 1, line: 7, column: 13 }
+      ],
+      errorCount: 1,
+      warningCount: 1
+    }
+  ])
 
   assert.equal(evaluatePawl({ ...clean(), findings: [finding('warn')] }).code, 1)
 
   assert.deepEqual(evaluatePawl(clean()), { reports: [], code: 0 })
+
+  assert.deepEqual(evaluatePawl({ ...clean(), engines: ['eslint', 'biome'] }), { reports: [], code: 0 })
 })
 
 test('Pawl setup failures remain exit 2 and structured error diagnostics', () => {
@@ -52,15 +73,34 @@ test('Pawl setup failures remain exit 2 and structured error diagnostics', () =>
   assert.equal(result.reports[0].messages[0].severity, 2)
 })
 
-test('malformed reports, empty scope, baseline and warning-policy drift cannot pass', () => {
+test('malformed reports, empty scope, baseline, engine and warning-policy drift cannot pass', () => {
   for (const result of [
-    null, {}, { ...clean(), findings: null }, { ...clean(), findings: [null] },
+    null,
+    {},
+    { ...clean(), findings: null },
+    { ...clean(), findings: [null] },
     { ...clean(), findings: [{ ...finding('warn'), line: 0 }] },
     { ...clean(), findings: [{ ...finding('warn'), severity: 'info' }] },
-    { ...clean(), setup: [null] }, { ...clean(), hasBaseline: true },
-    { ...clean(), baselined: 1 }, { ...clean(), nothingToCheck: true },
-    { ...clean(), engines: ['eslint'] }, { ...clean(), maxWarnings: 1 }
-  ]) assert.throws(() => evaluatePawl(result))
+    { ...clean(), setup: [null] },
+    { ...clean(), hasBaseline: true },
+    { ...clean(), baselined: 1 },
+    { ...clean(), nothingToCheck: true },
+    { ...clean(), engines: ['biome'] },
+    { ...clean(), engines: ['eslint'] },
+    { ...clean(), engines: null },
+    { ...clean(), maxWarnings: 1 }
+  ])
+    assert.throws(() => evaluatePawl(result))
+})
+
+test('the repository scope excludes workspace packages and keeps root tooling', () => {
+  const files = repositoryFiles(root)
+
+  assert.ok(files.includes('scripts/check-pawl.mjs'))
+
+  assert.ok(files.includes('pawl.config.ts'))
+
+  assert.ok(files.every(file => !file.startsWith('apps/') && !file.startsWith('packages/')))
 })
 
 const withFixture = async callback => {
@@ -71,11 +111,29 @@ const withFixture = async callback => {
 
     await writeFile(join(directory, '.gitignore'), 'node_modules\n')
 
-    for (const file of ['pawl.config.ts', 'biome.json', '.pawl/rules/zod.grit', ...pilotFiles]) {
+    for (const file of [
+      'pawl.config.ts',
+      'biome.json',
+      '.pawl/biome-overrides.json',
+      'eslint.config.js',
+      '.pawl/rules/zod.grit',
+      'tsconfig.base.json'
+    ]) {
       await mkdir(dirname(join(directory, file)), { recursive: true })
 
       await copyFile(join(root, file), join(directory, file))
     }
+
+    await writeFile(join(directory, 'package.json'), '{ "name": "pawl-fixture", "private": true, "type": "module" }\n')
+
+    await mkdir(join(directory, 'scripts'), { recursive: true })
+
+    await writeFile(join(directory, sampleFile), `export const greeting = name => \`Hello, \${name}\`\n`)
+
+    execFileSync('git', ['init', '--quiet'], { cwd: directory })
+
+    // The fixture uses fewer technologies than the repository, so its generated Biome config differs.
+    execFileSync(join(root, 'node_modules/.bin/pawl'), ['sync'], { cwd: directory, encoding: 'utf8' })
 
     await callback(directory)
   } finally {
@@ -83,70 +141,92 @@ const withFixture = async callback => {
   }
 }
 
-test('installed Pawl and Biome check actual pilot files and report introduced violations', async () => {
+test('installed Pawl checks real files with both engines and reports introduced violations', async () => {
   await withFixture(async directory => {
-    const passing = await runPawl(directory)
+    const passing = await runPawl(directory, [sampleFile])
 
     assert.equal(passing.code, 0, JSON.stringify(passing.reports))
 
-    await writeFile(join(directory, pilotFiles[0]), 'console.log("pilot violation");\n')
+    await writeFile(join(directory, sampleFile), 'console.log("violation");\n')
 
-    const failed = await runPawl(directory)
+    const failed = await runPawl(directory, [sampleFile])
     const messages = failed.reports.flatMap(report => report.messages)
 
     assert.equal(failed.code, 1, JSON.stringify(failed.reports))
 
-    assert.ok(messages.some(message => message.ruleId === 'no-console' && message.severity === 1))
+    assert.ok(messages.some(message => message.ruleId.endsWith('no-console')))
 
-    assert.ok(messages.some(message => message.ruleId === 'pawl/format'))
+    assert.ok(messages.some(message => message.ruleId === 'pawl/format' || message.ruleId === 'biome:format'))
   })
 })
 
-test('runner rejects missing pilot files, scope drift and even an empty baseline', async () => {
+test('runner rejects a baseline, even an empty one, and an empty file scope', async () => {
   await withFixture(async directory => {
     const baseline = join(directory, '.pawl/baseline.json')
 
     await writeFile(baseline, '{}')
 
-    assert.equal((await runPawl(directory)).code, 2)
+    assert.equal((await runPawl(directory, [sampleFile])).code, 2)
 
     await rm(baseline)
 
-    const configFile = join(directory, 'biome.json')
-    const original = await readFile(configFile, 'utf8')
-    const config = JSON.parse(original)
-
-    config.formatter.includes = ['**']
-
-    await writeFile(configFile, JSON.stringify(config))
-
-    assert.equal((await runPawl(directory)).code, 2)
-
-    await writeFile(configFile, original)
-
-    await rm(join(directory, pilotFiles[0]))
-
-    assert.equal((await runPawl(directory)).code, 2)
+    assert.equal((await runPawl(directory, [])).code, 2)
   })
 })
 
-test('an unscoped Biome fix leaves files outside the pilot unchanged', async () => {
-  await withFixture(async directory => {
-    const outside = join(directory, 'outside.mjs')
-    const source = 'console.log("outside pilot");\n'
+test('builds every workspace package that repository TypeScript imports', async () => {
+  const workspaceNames = new Set()
 
-    await writeFile(outside, source)
+  for (const entry of await readdir(join(root, 'packages'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
 
-    execFileSync(join(root, 'node_modules/.bin/biome'), ['check', '--write', '.'], {
-      cwd: directory,
-      encoding: 'utf8'
-    })
+    const manifest = join(root, 'packages', entry.name, 'package.json')
 
-    assert.equal(await readFile(outside, 'utf8'), source)
-  })
+    try {
+      workspaceNames.add(JSON.parse(await readFile(manifest, 'utf8')).name)
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+    }
+  }
+
+  const imported = new Set()
+
+  // pawl.config.ts ignores the recorded benchmark apps and harness, so their imports aren't linted.
+  const linted = repositoryFiles(root).filter(
+    file => /\.(?:[cm]?ts|tsx)$/u.test(file) && !/^examples\/ai-benchmark\/(?:apps|harness)\//u.test(file)
+  )
+
+  for (const file of linted) {
+    const source = await readFile(join(root, file), 'utf8')
+
+    for (const [, name] of source.matchAll(/(?:from |import\(|import )'(@santi020k\/[a-z0-9-]+)(?:\/[^']*)?'/gu))
+      if (workspaceNames.has(name)) imported.add(name)
+  }
+
+  assert.ok(imported.size > 0, 'Expected the Astro starter to import a workspace package')
+
+  assert.deepEqual([...imported].sort(), [...repositoryWorkspaceImports].sort())
 })
 
-test('canonical validation and Quality preserve the original repository gate', async () => {
+test('reports a failed workspace build as a setup failure', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-pawl-build-'))
+
+  try {
+    const result = buildRepositoryWorkspaceImports(directory, ['@santi020k/missing-package'])
+
+    assert.equal(result?.code, 2)
+
+    assert.equal(result.reports[0]?.messages[0]?.ruleId, 'pawl/setup')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('skips the workspace build when no package needs it', () => {
+  assert.equal(buildRepositoryWorkspaceImports(root, []), undefined)
+})
+
+test('canonical validation and Quality run the Pawl gate', async () => {
   const { scripts } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   const quality = await readFile(join(root, 'quality.yml'), 'utf8')
   const pawlTask = quality.split('  pawl:\n')[1]?.split('\n  repository-check:')[0]
@@ -156,9 +236,19 @@ test('canonical validation and Quality preserve the original repository gate', a
 
   assert.equal(scripts['test:pawl'], 'node --test scripts/check-pawl.test.mjs')
 
+  // One ESLint run type-checks every workspace project; it outgrew an 8 GB heap in December 2026.
+  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=12288 pawl check')
+
+  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
+
   assert.equal(scripts.validate, 'pnpm run check:pawl && pnpm run validate:repo')
 
   assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && '))
+
+  assert.ok(
+    scripts['validate:repo'].indexOf('pnpm run build') < scripts['validate:repo'].indexOf('pnpm run lint &&'),
+    'Typed lint rules need the built workspace packages'
+  )
 
   for (const command of ['lint', 'typecheck', 'test', 'build'])
     assert.ok(scripts['validate:repo'].includes(`pnpm run ${command}`), `Missing canonical ${command}`)
@@ -167,7 +257,12 @@ test('canonical validation and Quality preserve the original repository gate', a
 
   assert.match(scripts['ci:preflight'], /pnpm run check:pawl/u)
 
-  assert.match(pawlTask, /command: node\n\s+args: \[scripts\/check-pawl\.mjs\]\n\s+required: true\n\s+parser: eslint-json/u)
+  for (const script of Object.values(scripts)) assert.doesNotMatch(script, /(?:^|\s)eslint\s/u)
+
+  assert.match(
+    pawlTask,
+    /command: node\n\s+args: \[scripts\/check-pawl\.mjs\]\n\s+required: true\n\s+parser: eslint-json/u
+  )
 
   assert.match(repositoryTask, /command: pnpm\n\s+args:\n\s+- run\n\s+- validate:repo/u)
 })

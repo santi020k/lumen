@@ -1,0 +1,46 @@
+---
+import { Link, Typography } from '@santi020k/lumen-astro'
+
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import DocsReferenceTable from '../../components/DocsReferenceTable.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+const rows = [
+  [
+    'Web automation',
+    'Interaction, axe accessibility, responsive conformance, visual and reduced-motion suites',
+    'Results apply to the recorded revision and configured browser; source coverage alone is not a passing run.'
+  ],
+  [
+    'Assistive technology',
+    'Keyboard, VoiceOver/Safari, NVDA/Firefox or Chrome, TalkBack/Chrome',
+    'Verify the complete consumer workflow with the actual assistive technology. Automated semantics do not establish spoken usability.'
+  ],
+  [
+    'Appearance',
+    'Light/dark, zoom, enlarged text, forced colors, reduced motion and RTL',
+    'Check labels, focus, overflow, overlays and error recovery together.'
+  ],
+  [
+    'Native history',
+    'Dated partial device observations retained in the repository',
+    'Historical records are not qualification of the current release or current release gates.'
+  ]
+]
+---
+<DocsLayout
+  breadcrumbLabel="Accessibility evidence"
+  title="Accessibility Evidence and Verification Scope - Lumen UI"
+  description="The scope of Lumen's automated accessibility checks and assistive technology observations, and how to record a reproducible VoiceOver, NVDA, or TalkBack result."
+>
+  <Typography>
+  <DocsPageHero compact title="Accessibility evidence" description="Understand the scope of automated checks and assistive technology observations." eyebrow="Quality" />
+  <p>Lumen provides semantic components, keyboard interactions and accessible composition guidance. Application labels, content, contrast overrides and connected workflows also affect accessibility.</p>
+  <h2 class="text-2xl font-bold" id="evidence-title">Verification scope</h2>
+    <DocsReferenceTable labelledBy="evidence-title" columns={['Surface', 'Verification', 'Scope']} rows={rows} />
+  <h2 class="text-2xl font-bold">Record an observation</h2>
+  <p>Include the exact commit or package version, date, component and state, operating system, browser and assistive technology version, input method, expected behavior, actual behavior and reproducible steps. Mark a result verified, partial or unverified; describe the observed scope and any remaining work.</p>
+  <p>A successful automated check is evidence for its assertions. A visual screenshot is evidence for appearance. Spoken announcements require a human assistive-technology observation. Keep these results distinguishable.</p>
+  <p><Link href="https://github.com/santi020k/lumen/blob/main/docs/rendered-audit.md">Rendered audit workflow</Link> · <Link href="https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md">Historical native observations</Link> · <Link href="/support">Report an accessibility issue</Link></p>
+  </Typography>
+</DocsLayout>

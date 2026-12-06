@@ -6,7 +6,7 @@ import '../styles/components/segmented.css'
 
 import { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-type SegmentedOption = string | { disabled?: boolean, label: string, value: string }
+type SegmentedOption = string | { disabled?: boolean; label: string; value: string }
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
@@ -30,13 +30,16 @@ const {
   ...rest
 } = Astro.props
 
-const normalized = options.map(option => typeof option === 'string' ? { disabled: false, label: option, value: option } : option)
+const normalized = options.map(option =>
+  typeof option === 'string' ? { disabled: false, label: option, value: option } : option
+)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-segmented',
-  visualSize === 'sm' && 'ui-segmented--sm',
-  visualSize === 'lg' && 'ui-segmented--lg'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-segmented', visualSize === 'sm' && 'ui-segmented--sm', visualSize === 'lg' && 'ui-segmented--lg'],
+  classProp,
+  className
+)
 ---
 
 <div aria-label={ariaLabel} class:list={classList} role="group" {...passthrough}>

@@ -17,7 +17,7 @@
 
 A private workspace for reusable Lumen product animations. The first pilot, **One interface,
 four appearances**, shows the same sample workspace in Lumen Light, Lumen Dark, Glass, and Studio. Studio is
-an appearance preset; light/dark are color schemes. It uses public Astro components, existing logo
+the studio starter palette on flat surfaces; light/dark are color schemes. It uses public Astro components, existing logo
 artwork, and the documentation site's locally shipped Montserrat font.
 
 ## Run locally

@@ -52,7 +52,8 @@ class TimelineParityInteractionTest {
         assertTrue("Connector color must differ from its background", abs(delta) > 0.01f)
         var matches = 0
         // Inspect the marker rail below the dot, using dp rather than fixed screenshot pixels.
-        for (y in (12 * density).toInt() until pixels.height) for (x in 0 until minOf((20 * density).toInt(), pixels.width)) {
+        val belowDot = ((LumenTimelineMetrics.DotTop + LumenTimelineMetrics.DotSize).value * density).toInt() + 1
+        for (y in belowDot until pixels.height) for (x in 0 until minOf((20 * density).toInt(), pixels.width)) {
             val pixel = pixels[x, y]
             val actual = floatArrayOf(pixel.red, pixel.green, pixel.blue)
             val coverage = (actual[channel] - base[channel]) / delta

@@ -81,12 +81,26 @@ on blur. The adapters use this helper; most applications should use `Anchor`.
 
 Most consumers should install a framework package such as `@santi020k/lumen-astro`, `@santi020k/lumen-react`, or `@santi020k/lumen-elements`.
 
-The package exports `lumenColors` and `lumenGlass` for consumers that need to mirror Lumen theme
-tokens outside the shared stylesheet.
+The package exports `lumenCssColorTokens`, `lumenChartCssColorTokens`, and `lumenGlass` for
+consumers that need to mirror Lumen theme tokens outside the shared stylesheet.
 
 It also publishes shared web behavior contracts such as `LumenTabsChangeDetail` and
 `LumenTabsChangeEvent`. Import them from the root or `@santi020k/lumen-core/tabs` when application
 code listens for `ui:tabs-change`.
+
+`bindLumenFormBlurValidation(form, validate)` coordinates native blur validation for Astro and
+Elements. It holds feedback during a submit pointer press, then lets submission validate current
+values or completes the field callback after an abandoned press. The first registered adapter
+owns the callback. Rebind after adopting a form into another document to observe its new owner.
+Applications should use their framework's `Form` API.
+
+`LumenDataTableSort` and `LumenDataTableSortChangeDetail` describe ordered web table criteria and
+the `ui:data-table-sort-change` payload. `createLumenDataTableSortingController(root, table)`
+provides the shared Astro/Elements DOM enhancement, including stable ordering, localized priority
+labels, manual mode, and detail-row cohesion. Its `sorting` getter returns a copy, `setSorting`
+updates silently, and `destroy` releases listeners and attribute observation. Most consumers
+should use their adapter's `DataTable` API. `parseLumenDataTableSorting` validates an array or
+serialized JSON, retaining the first valid occurrence of each key and discarding malformed input.
 
 Loading helpers are available from the root export for custom web adapters:
 `normalizeLumenProgress(max, value)` produces finite, clamped progress values;
@@ -95,10 +109,44 @@ normalize placeholder options. Numeric sizes become pixels, and bounded CSS size
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 
+`setLumenButtonLoading(button, loading)` toggles Button's loading state on rendered `.ui-button`
+markup from a plain script, such as an Astro Button. It sets `aria-busy`, `aria-disabled`, the
+loading class, and the spinner instead of the native `disabled` attribute, so a focused button keeps
+keyboard focus. The Astro runtime blocks activation of an `aria-disabled` button; elsewhere, ignore
+activation in your own handler. `isLumenFieldErrorShown(control)` reports whether a control's field
+already shows a Lumen error message, so a form workflow can skip `reportValidity()` and the
+browser's duplicate bubble.
+
 Cross-platform foundations originate in `tokens/lumen.tokens.json` and are published as
 `@santi020k/lumen-tokens`. Core also exports generated hexadecimal light/dark palettes and native
-numeric spacing, radius, typography, duration, easing, and elevation values. The legacy
-`lumenColors` export retains CSS-ready HSL values.
+numeric spacing, radius, typography, duration, easing, and elevation values. The `/tokens` entry
+also exports the native surface foundations `lumenShadows`, `lumenControlHeights`,
+`lumenControlMetrics`, and `lumenColorMix`.
+`lumenCssColorTokens.light` and `lumenCssColorTokens.dark` carry CSS-ready HSL values.
+
+### Bundled fonts
+
+The web foundation includes variable Inter. Named-theme stylesheets select their matching bundled
+font automatically. Core also exposes the same font assets independently of component styles:
+
+```css
+@import "@santi020k/lumen-core/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+}
+```
+
+Use `inter`, `manrope`, `bricolage-grotesque`, `montserrat`, or `geist` for the face stylesheet. Each registers
+normal-style variable faces with `font-display: swap` and Latin/Latin Extended subsets; it does not
+select a family or change the palette. The browser fetches a face when text uses it. Importing the
+JavaScript root or `/tokens` does not load fonts or CSS.
+
+For an optional Vite/Astro preload, import a public asset such as
+`@santi020k/lumen-core/fonts/inter-latin.woff2?url`, then use the URL in a font preload with
+`crossorigin`. Preload only the subset needed above the fold. Other bundlers should use their asset
+pipeline. See the [font guide](https://lumen.santi020k.com/docs/fonts) and
+[FONT_NOTICES.md](FONT_NOTICES.md).
 
 ## Install
 
@@ -115,10 +163,15 @@ heatmap, histogram, and waterfall helpers. `/native-input` provides decimal, num
 selection helpers without loading the root catalog.
 Image-comparison helpers use `/image-comparison`; DOM windowing uses
 `/virtual-list`, and data-renderer window calculations use `/virtual-window`.
+Countdown and elapsed-time math, formatting, completion transitions, and announcement policies
+use `/timer`; native adapters own their platform clock and application lifecycle.
+Bounded metric normalization and segmented-meter rules use `/status-display`.
+The DialogForm submit controller, its validation summary helpers, and the dialog dismissal lock use
+`/dialog-form`; `/text` trims optional author text such as labels and titles.
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -130,12 +183,13 @@ then run `pnpm run generate:component-css`; generated files are never edited dir
 Read semantic foundations through the focused token entry:
 
 ```ts
-import { lumenColors } from '@santi020k/lumen-core/tokens'
+import { lumenCssColorTokens } from '@santi020k/lumen-core/tokens'
 
-const brandChannels = lumenColors.brand
+const brandChannels = lumenCssColorTokens.light.brand
 ```
 
-`lumenColors` contains CSS-ready HSL channels. For portable JSON and native generated palettes,
+`lumenCssColorTokens` contains CSS-ready HSL channels for the `light` and `dark` schemes, and
+`lumenChartCssColorTokens` does the same for chart series. For portable JSON and native generated palettes,
 use the [design tokens package](https://github.com/santi020k/lumen/blob/main/packages/tokens/README.md).
 
 ## Data view state
@@ -166,7 +220,44 @@ date-times so applications can repair the original data; these helpers do not re
 
 ## Appearance presets
 
-Use `createThemePreset('studio', { scheme: 'dark', overrides: { 'ui-radius': '0.75rem' } })` for a named starting point. Default, Studio and Glass share the [appearance contract](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md).
+Use `createThemePreset('glass', { scheme: 'dark', overrides: { 'ui-radius': '0.75rem' } })` for a named starting point. Default and Glass share the [appearance contract](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md).
+
+## Palettes
+
+A palette changes only colors, so it works on its own or on top of any style preset. `createLumenPalette`
+builds light and dark semantic colors from a brand color and meets the contrast target for every text and
+action pair in both schemes:
+
+```ts
+import { createLumenPalette, exportLumenPaletteCss, lumenPaletteToThemePack } from '@santi020k/lumen-core'
+
+const palette = createLumenPalette({
+  brand: '#0f766e', // #rrggbb, #rgb or "H S% L%"
+  accent: '#b45309', // optional; defaults to the brand hue rotated 150 degrees
+  neutralHue: 40, // optional; defaults to the brand hue
+  neutralTint: 0.4, // 0 is pure grey, 1 is strongly tinted
+  actions: 'brand', // or 'ink' for monochrome actions
+  contrast: 'AA' // or 'AAA'
+})
+
+// Load after the Lumen stylesheet and set data-lumen-palette="brand", with or without data-lumen-preset.
+const css = exportLumenPaletteCss('brand', palette)
+// Feed the Figma and native exporters below.
+const pack = lumenPaletteToThemePack('Brand', palette)
+```
+
+- Validate seeds or palettes from forms or storage with `parseLumenPaletteSeeds` and `parseLumenPalette`.
+- `auditLumenPalette` reports contrast findings for both schemes, including any point along a gradient where
+  `on-brand` falls below the target.
+- Pass `brandGradient: { to, via?, angle? }` for a [brand gradient](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+  `brand` is the first stop, the middle stop is the Oklab midpoint unless `via` is given, and the angle defaults to
+  135. The 17 colors don't change; the result gains `gradient` with `light` and `dark` stops, and
+  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`, and theme
+  packs use the solid brand.
+- `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
+  retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. For the dense Lumen 6 Studio
+  look, use the Studio product theme instead.
+- Palettes don't change chart, typography, shape or elevation tokens.
 
 ## Language Helpers
 
@@ -190,11 +281,7 @@ const locales: readonly LumenLocaleOption[] = normalizeLumenLocales([
 ])
 
 const { current, next } = getLumenLocalePair(locales, 'en')
-const label = formatLumenLanguageLabel(
-  'Change language from {current} to {next}',
-  current,
-  next
-)
+const label = formatLumenLanguageLabel('Change language from {current} to {next}', current, next)
 ```
 
 ## Date Helpers
@@ -202,16 +289,55 @@ const label = formatLumenLanguageLabel(
 Calendar adapters share `parseLumenDate`, `isLumenDateBoundsValid`, and
 `isLumenDateRangeValid` from the core root entry. They accept complete Gregorian
 `YYYY-MM-DD` dates in years 0001–9999, reject overflow dates, and require ordered,
-inclusive bounds. `resolveLumenDateLocale` normalizes an explicit locale or the
+inclusive bounds. `resolveLumenLocale` normalizes an explicit locale or the
 browser locale, falling back to English for invalid locale tags.
-`resolveLumenDateLabels` supplies English and Spanish navigation, picker, and
-invalid-range defaults through the `LumenDateLabels` contract. Components allow
-label overrides for other languages; pass an explicit locale during SSR.
+`resolveLumenDateLabels` supplies English, Spanish, French, Portuguese and Arabic navigation,
+picker, and invalid-range defaults through the `LumenDateLabels` contract. Regional locale tags
+select their language pack; unsupported languages fall back to English. `lumenLocales` lists
+the bundled languages. Pass an optional second argument with nonempty product-specific label
+overrides, or use each component's existing `labels` API. Returned labels are independent copies.
+Pass an explicit locale during SSR and set `dir="rtl"` on Arabic interfaces. These message packs
+do not change Gregorian date storage, week-start rules or the application's calendar policy.
 
 `isLumenDateRangeValid` accepts unknown restored data and returns `false` for a missing record
 or non-string range fields instead of dereferencing malformed input.
 
+### Shared state and validation messages
+
+`resolveLumenMessages(locale, overrides?)` provides opt-in loading, empty, error, retry, required,
+invalid, saving, saved and cancelled messages in English, Spanish, French, Portuguese and Arabic.
+Pass them to public component props or application-owned status text; no global locale replaces
+consumer copy. Regional tags select their base language, unknown languages use English, and
+nonempty explicit overrides take precedence. `lumenLocales` lists the supported message packs.
+
+```astro
+---
+import { Button, ErrorState, FieldError, Spinner } from '@santi020k/lumen-astro'
+import { resolveLumenMessages } from '@santi020k/lumen-core'
+
+const messages = resolveLumenMessages('fr-CA')
+---
+<Spinner aria-label={messages.loading} />
+<ErrorState kind="empty" title={messages.empty} />
+<ErrorState title={messages.error} announce="polite">
+  <Button type="button">{messages.retry}</Button>
+</ErrorState>
+<FieldError>{messages.required}</FieldError>
+<p role="status">{messages.saved}</p>
+```
+
+Show each state only when it describes the current operation, associate validation with its
+control, and connect retry actions in the application. The application owns detailed domain errors,
+pluralization, translation review, direction and date/number formatting. Set `dir="rtl"` for Arabic
+layouts; messages alone do not change layout direction.
+
 ## Chart Helpers
+
+The package root exports `LumenChartSizeOptions`, `LumenChartSize`, and `resolveLumenChartSize`
+for adapter sizing. The resolver defaults to 640 × 240, clamps finite dimensions to at least 240,
+and falls back for non-finite values. A second options argument supplies family defaults, such as
+`resolveLumenChartSize(options, { height: 320 })` for range and combo charts. This shares the
+existing line-chart minimum and leaves low-level geometry helpers' defaults unchanged.
 
 The package root also exports `createLumenLineChartModel`, `createLumenWaterfallGeometry`,
 `createLumenHistogramGeometry`, and `createLumenHeatmapModel`. These pure models share web geometry,
@@ -235,21 +361,37 @@ domain, tick, scaling, line/area, grouped/stacked bar, and pie/donut geometry he
 no DOM and perform no statistical analysis; framework packages use them to keep chart output
 aligned. Linear x coordinates ignore blank strings rather than treating them as zero.
 `getLumenChartTicks` caps the requested tick count at 4,096 and falls back to five for non-finite
-counts. Tick spacing may produce a different number of ticks. For finite, increasing domains,
-returned ticks remain finite, distinct, and increasing even when floating-point precision cannot
-represent the requested spacing.
+counts. Ticks use 1, 2, 2.5, or 5 × 10ⁿ steps and land within one of the requested count; a
+fractional 2.5 step (such as 2.5 or 0.25) is used only when no whole step fits. For finite,
+increasing domains, returned ticks remain finite, distinct, and increasing even when floating-point
+precision cannot represent the requested spacing.
+
+Automatic value axes are nice: `getLumenChartNiceDomain(domain)` extends a domain outward to the
+nearest ticks, and `getLumenChartAxisDomain(values, includeZero)` does the same for data, using
+0–1 for empty or all-zero data. `resolveLumenChartAxisDomain(values, requested)` keeps finite
+requested bounds exact and rounds only the automatic side. The line, bar, range, scatter
+(linear axes), waterfall, histogram, comparison, bullet, and box-plot geometry use them, so the data
+never rises past the last labelled gridline and both automatic domain ends are ticks. Small-chart
+explicit domains remain exact, and labels use numeric positions rather than assuming three evenly
+spaced labels.
+
+`formatLumenChartTicks(ticks, { formatValue, locale })` formats one value axis with a single rule:
+grouped standard notation (`1,500`) unless the longest label would exceed five characters, in
+which case the whole axis switches to compact notation (`5K`, `20K`, `1.25M`) with just enough
+significant digits to keep every tick exact. A supplied `formatValue` is used unchanged, and
+the locale defaults to `en-US` so server and client renders match. Web adapters pass the chart
+element's `lang` attribute as the locale.
 
 ```ts
-import {
-  createLumenLineGeometry,
-  getLumenChartAxisPadding,
-  type LumenChartSeries
-} from '@santi020k/lumen-core/charts'
+import { createLumenLineGeometry, getLumenChartAxisPadding, type LumenChartSeries } from '@santi020k/lumen-core/charts'
 
 const series: LumenChartSeries = {
   id: 'views',
   label: 'Views',
-  data: [{ x: 'Mon', y: 42 }, { x: 'Tue', y: 68 }]
+  data: [
+    { x: 'Mon', y: 42 },
+    { x: 'Tue', y: 68 }
+  ]
 }
 
 const valueLabels = ['$0', '$68,000']
@@ -288,6 +430,16 @@ const phone = resolveLumenPhoneNumber(colombia, '6015550123')
 It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
 `renderLumenIconSvg` so framework adapters can render icons by name.
 
+Client code that draws a few known icons can skip the full map: `createLumenIconElement` builds the
+same decorative `<svg>` with DOM APIs from one definition in `@santi020k/lumen-core/icon-data`.
+
+```ts
+import { createLumenIconElement } from '@santi020k/lumen-core'
+import { ChevronDown } from '@santi020k/lumen-core/icon-data'
+
+button.append(createLumenIconElement(document, ChevronDown, { className: 'my-hook__icon' }))
+```
+
 Icon resolution only accepts dictionary-owned names; inherited object properties are rejected.
 
 ## Icon Credits
@@ -302,10 +454,7 @@ Use the ThemeBuilder helpers when an adapter or app needs the same token generat
 contract as the Astro runtime.
 
 ```ts
-import {
-  createThemeBuilderTokens,
-  exportThemeBuilderValue
-} from '@santi020k/lumen-core'
+import { createThemeBuilderTokens, exportThemeBuilderValue } from '@santi020k/lumen-core'
 
 const theme = createThemeBuilderTokens({
   accentHue: 140,
@@ -321,30 +470,115 @@ exportThemeBuilderValue(theme.tokens, theme.scheme, 'css')
 Use the Figma helpers when a design workflow needs the same semantic colors as Lumen's CSS tokens.
 
 ```ts
-import {
-  createThemePalette,
-  exportThemeDesignTokens,
-  exportThemeFigmaVariables
-} from '@santi020k/lumen-core'
+import { createThemePalette, exportThemeDesignTokens, hslTokenToFigmaColor } from '@santi020k/lumen-core'
 
 const theme = createThemePalette('221 83% 53%', '168 76% 36%')
 
-exportThemeFigmaVariables(theme, {
-  collectionName: 'Acme theme',
-  modeName: 'Light'
-})
-
+hslTokenToFigmaColor(theme.brand ?? '0 0% 0%')
 exportThemeDesignTokens(theme)
 ```
 
-`exportThemeFigmaVariables` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`) and
-hierarchical names such as `color/surface/muted`. `exportThemeDesignTokens` returns standard design
-token JSON that importers can map into Figma variables or other design tools.
+`hslTokenToFigmaColor` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`), and
+`createFigmaVariableName` produces hierarchical names such as `color/surface/muted`.
+`exportThemeDesignTokens` returns standard design token JSON that importers can map into Figma
+variables or other design tools. For a complete Figma variable collection, export a theme pack with
+`exportLumenThemePackFigma`; the single-mode `exportThemeFigmaVariables` helper was removed in 6.0.
 
 Color export accepts three finite HSL channels, with optional percent suffixes on saturation and
 lightness, and an optional finite numeric alpha after `/`. Hue wraps, saturation/lightness clamp
 to 0–100, and alpha clamps to 0–1. Malformed channels, missing alpha after `/`, and extra channels
 or slash segments throw the existing HSL parsing error instead of producing invalid color values.
+
+### Springs and OKLCH values
+
+`lumenSprings` exposes the canonical motion springs (`fast`, `standard`, `slow` and `bouncy`).
+Each one carries its unit-mass `stiffness`, `dampingRatio` and physical `damping`, plus a CSS
+`linear()` `easing` and the `durationMs` that easing needs. `lumenMotion` also has `springFast`,
+`springFastDuration` and the other spring pairs as CSS strings, matching `--ui-spring-<name>` and
+`--ui-spring-<name>-duration` in the shared stylesheet. Use springs for movement and keep the
+cubic Bézier easings for color and opacity.
+
+```ts
+import { lumenMotion, lumenOklchColorTokens, lumenSprings } from '@santi020k/lumen-core'
+
+element.style.transition = `transform ${lumenMotion.springStandardDuration} ${lumenMotion.springStandard}`
+lumenSprings.standard.stiffness // 700, for a native or JS spring
+lumenOklchColorTokens.light.brand // 'oklch(0.4666 0.2456 278.73)'
+```
+
+`lumenOklchColorTokens` and `lumenChartOklchColorTokens` are generated from the same canonical
+sRGB colors as `lumenColorTokens`. In CSS, each semantic color also has a `--ui-color-<name>`
+alias derived in OKLCH from its HSL channel token, so `color-mix(in oklch, var(--ui-color-brand)
+20%, transparent)` and relative colors such as `oklch(from var(--ui-color-brand) calc(l - 0.05) c
+h)` work in every Lumen theme. The aliases recompute on elements that set `data-theme`,
+`data-lumen-preset` or `data-lumen-scheme`. When you override a channel token such as `--brand`
+on another element, use `hsl(var(--brand))` there or set the theme attribute on it too.
+
+### Portable light and dark theme packs
+
+Use a pack to retain both palettes and their appearance values through an editable JSON file:
+
+```ts
+import {
+  createLumenThemePack,
+  createThemeBuilderTokens,
+  exportLumenThemePackCss,
+  exportLumenThemePackFigma,
+  exportLumenThemePackNative,
+  parseLumenThemePack,
+  serializeLumenThemePack
+} from '@santi020k/lumen-core'
+
+const pack = createLumenThemePack({
+  name: 'Harbor',
+  rootFontSize: 16,
+  modes: {
+    light: createThemeBuilderTokens({ hue: 215, scheme: 'light' }).tokens,
+    dark: createThemeBuilderTokens({ hue: 215, scheme: 'dark' }).tokens
+  }
+})
+const serialized = serializeLumenThemePack(pack)
+const decoded: unknown = JSON.parse(serialized)
+const restored = parseLumenThemePack(decoded)
+const css = exportLumenThemePackCss(restored)
+const figma = exportLumenThemePackFigma(restored)
+const native = exportLumenThemePackNative(restored, 'react-native')
+```
+
+The versioned parser validates both semantic palettes and matching known token names. It rejects malformed,
+unresolved color values, rule injection and external-resource values instead of substituting a
+palette. JSON retains original CSS units and values. The CSS uses `data-lumen-theme-pack="light"`
+and `data-lumen-theme-pack="dark"` boundaries; the application selects the scheme.
+
+Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
+using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
+still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
+
+Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
+collection retains `rootFontSize` and original `cssValue` metadata. Unchanged values preserve the
+original HSL channels, CSS units and effects; edited COLOR, FLOAT and STRING values take precedence.
+An edited numeric dimension becomes an explicit pixel value, so the changed value reaches both
+web CSS and native output. Colors edited in Figma are converted to HSL; the design export rounds
+RGB channels to 8-bit values. If a design-tool adapter omits collection metadata, supply
+`{ name: 'Reviewed theme', rootFontSize: 16 }` as the second argument. The importer validates both
+modes, known names, matching variable types, channel/dimension bounds and safe CSS. This API
+imports Lumen's collection format; it does not fetch or publish a live Figma file.
+
+Native output returns `{ target, filename, source, unsupportedTokens }`. Save and review the source
+in the consumer application. React Native maps semantic colors, numeric radii, spacing and border
+width through `createLumenTheme`; SwiftUI and Compose map paired semantic palettes and all three
+numeric radii through their public named-theme APIs. CSS effects, typography and other unmapped
+values stay in the pack and appear in `unsupportedTokens`. SwiftUI and Compose spacing and border
+overrides require app-owned appearance configuration. No platform silently approximates those
+values. A rem conversion uses the explicit root size; native accessibility text scaling remains
+platform-owned. Native output is editable configuration, not a visual equivalence guarantee.
+
+Maintainers can compile generated source against the current adapters after building Core and
+React Native with `node scripts/check-theme-pack-native.mjs react-native`, `swiftui`, or `compose`.
+The latter two require the repository's documented Swift/Android toolchains. Consumers should
+also verify their generated themes with real components in the target application.
+After building the umbrella package, add `--include-create` to the Compose command to compile
+every named Create theme in both color schemes alongside the portable theme fixture.
 
 ## Static interface icon data
 
@@ -447,6 +681,7 @@ Applications own units, currency policy, required validation and submission seri
 into ASCII, rejects unrelated text and excess digits, and bounds input to 128 characters. Length must
 be 1–12. `LumenTimeSelection`, `isLumenTimeSelection` and `isLumenTimeInBounds` describe wall-clock
 hours/minutes with inclusive same-day bounds, leaving dates and time zones to the application.
+
 ## Attachment preview state
 
 `resolveLumenAttachmentPreviewState` resolves explicit fallback states, unsupported MIME types,
@@ -474,6 +709,18 @@ Applications own navigation, filtering, detail views, and server authorization.
 
 ## Dashboard contracts
 
+Kanban feedback uses `LumenKanbanLabels` templates (`requested`, `completed`, `failed`) with
+`{column}` and `{item}` placeholders. `resolveLumenKanbanLabels(locale, overrides)` supports the
+shared English, Spanish, French, Portuguese and Arabic locales, with English fallback;
+`formatLumenKanbanMessage` substitutes values as text in one pass.
+
+`LumenKanbanMoveResultDetail` extends the move request with explicit `status: 'completed' | 'failed'`
+and optional `columnLabel`/`itemLabel`. `createLumenKanbanMoveResultDetail` narrows unknown event
+payloads. `reportLumenKanbanMoveResult(board, result)` reports that outcome to Astro/Elements using
+`ui:kanban-move-result`; its boolean indicates valid connected-board dispatch, not persistence.
+React hosts use `useKanban().reportMoveResult`. The application owns saving, rollback and deciding
+which out-of-order responses are still relevant. See [Kanban](../../docs/kanban.md).
+
 `LumenChangeSummaryItem` carries explicit display values and caller-owned changed state;
 `LumenActiveFilter` identifies an active criterion. `readLumenChangeSummaryItems` and
 `readLumenActiveFilters` validate unknown input, reject duplicate/empty IDs, and copy records.
@@ -493,6 +740,11 @@ observations; invalid datasets return no plotted rows or cells.
 See [data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md) for date-only identities, ordered
 stages, precomputed quartiles, missing values, and domain rules.
 
+`resolveLumenCalendarHeatmapMonthLabels(model, { locale })` names the months on a calendar heatmap
+axis: one short Gregorian month name per month, at the week column of its first day in the range.
+Names that would overlap the next one or run past the plot are dropped. Omitted, malformed, or
+unsupported locales use English (`Jan`…`Dec`).
+
 `isLumenTimeSelection` narrows unknown decoded values to valid same-day wall-clock selections.
 `isLumenTimeInBounds` returns false for malformed selections and preserves explicit bounds validation.
 
@@ -502,6 +754,7 @@ Coordinated DOM motion, chart continuity, safe citation URLs, and prompt/approva
 exported from the main package without an animation SDK. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
+
 ## Presence motion
 
 `animateLumenPresence(element, options)` animates a mounted DOM reference using the browser's Web
@@ -528,8 +781,9 @@ if (result !== 'cancelled') element.remove()
 else element.inert = false
 ```
 
-Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, and `slow`; the helper
-reads the matching `--ui-duration-fast`, `--ui-duration`, or `--ui-duration-slow` and
+Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, `slow`, `entrance`,
+and `scene`; the helper reads the matching `--ui-duration-fast`, `--ui-duration`, `--ui-duration-slow`,
+`--ui-duration-entrance`, or `--ui-duration-scene` and
 `--ui-ease-emphasized` CSS tokens, with shared-token fallbacks. Existing transforms and opacity are
 preserved. Use a wrapper when another animation already owns those properties.
 
@@ -549,6 +803,11 @@ Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt
 disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
 with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
 helper's system and local reduced-motion checks work without this CSS import.
+
+Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
+presets. They act only while the document root carries `data-ui-route-motion`, which
+`runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
+sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 
 When using Tailwind, import Lumen's layer order before either stylesheet:
 
@@ -582,13 +841,13 @@ The `@santi020k/lumen-core/component-delivery` entry provides `componentDelivery
 adapter imports. The CLI and Figma exporter share this metadata. Entries describe verified exports
 in this release. A missing selective entry requires a catalog fallback.
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                              | What you will find                                         |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [Cross-platform architecture](https://github.com/santi020k/lumen/blob/main/docs/cross-platform.md) | Shared foundations, adapter boundaries, and support tiers. |
-| [Data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md) | Data visualization guidance and examples. |
-| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md) | Variables, token export, and Code Connect workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md)      | Data visualization guidance and examples.                  |
+| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md)                   | Variables, token export, and Code Connect workflows.       |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                       | Setup, checks, and contribution workflow.                  |
+| [Release history](https://github.com/santi020k/lumen/releases)                                     | Published releases and version notes.                      |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -600,4 +859,43 @@ outside the root entry so native consumers do not traverse browser behavior.
 
 ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system font stacks and
 `elevation: 'flat' | 'default'` to remove shadows or preserve the preset. Omit either to retain
-existing typography and elevation. Both are included in CSS and design-token JSON exports. Figma variable exports remain color-only.
+existing typography and elevation. Both are included in CSS and design-token JSON exports.
+`exportLumenThemePackFigma` also preserves typography and elevation as appearance variables for paired round trips.
+
+### Responsive chart category labels
+
+`getLumenChartCategoryTicks(labels, { start, end, positions, fontSize })` selects axis labels
+without changing source observations. `fontSize` is the rendered SVG font size in user units
+(default `11`); use it when a responsive chart increases label size. Long labels are bounded,
+and invalid font sizes use the default. Every label is centred on its point or band. Labels are
+culled only when centred labels would collide (`minimumGap`, default `8`), keeping an even stride
+plus the first and last labels. Pass `bounds` (usually the SVG viewport) to keep edge labels
+inside it, and `maximumFontSize` when a compact container draws labels larger; labels then move
+inward only as far as needed at that size. Geometry gives edge points a small inline inset
+(`inset`, 8 units for line and range charts) instead of shifting labels away from their data.
+Range and scatter geometry report their plotting area as `plot` (`top`, `right`, `bottom`,
+`left`), and the line-chart model reports `paddingTop`, `paddingRight`, `paddingBottom`, and a
+`clip` rectangle that leaves room for markers on the top and bottom gridlines. Preserve full category labels in chart descriptions,
+mark titles, and the accessible data table even when the visible axis abbreviates or omits labels.
+
+The web BarChart adapters render regular and compact category-label groups. Container queries
+select the compact group below 480px, matching the larger mobile label style without JavaScript.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
+## Dashboard presentation contracts
+
+`LumenSectionHeaderSize` is `'sm' | 'md'`; `resolveLumenSectionHeaderSize` defaults unknown input
+to `'md'` independently of `resolveLumenHeadingLevel`. `resolveLumenTableNumeric(numeric, sort)`
+honors an explicit boolean and otherwise follows `sort === 'number'`. Adapters use its result for
+the public `data-numeric` cell marker without changing sorting behavior.

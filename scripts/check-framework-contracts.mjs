@@ -1,16 +1,15 @@
 import { readFile } from 'node:fs/promises'
 
-const componentSource = await readFile(
-  new URL('../packages/core/src/components.ts', import.meta.url),
-  'utf8'
-)
+import ts from 'typescript'
 
-const componentCatalogSource = componentSource.match(
-  /export const lumenComponentNames = \[([\s\S]*?)\] as const/
-)?.[1] ?? ''
+import { resolveLumenSidebarCollapse } from '../packages/core/src/sidebar.ts'
 
-const componentNames = [...componentCatalogSource.matchAll(/^ {2}'([^']+)',?$/gm)]
-  .map(match => match[1])
+const componentSource = await readFile(new URL('../packages/core/src/components.ts', import.meta.url), 'utf8')
+
+const componentCatalogSource =
+  componentSource.match(/export const lumenComponentNames = \[([\s\S]*?)\] as const/)?.[1] ?? ''
+
+const componentNames = [...componentCatalogSource.matchAll(/^ {2}'([^']+)',?$/gm)].map(match => match[1])
 
 const [
   elementsDefineSource,
@@ -19,35 +18,116 @@ const [
   reactHooksSource,
   reactServerComponentsSource
 ] = await Promise.all([
-  Promise.all(['define', 'consumer-behaviors', 'editorial-behaviors'].map(name => readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8'))).then(sources => sources.join('\n')),
+  Promise.all(
+    ['define', 'consumer-behaviors', 'editorial-behaviors'].map(name =>
+      readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8')
+    )
+  ).then(sources => sources.join('\n')),
+  Promise.all(
+    [
+      'ai-surfaces',
+      'badge',
+      'button',
+      'button-link',
+      'card',
+      'character-count',
+      'combobox',
+      'content-lists',
+      'foundations',
+      'dashboard',
+      'headers',
+      'heading-anchor',
+      'device-frame',
+      'dialog-form',
+      'image-comparison',
+      'inline-edit',
+      'media-viewport',
+      'media-selection',
+      'load-more',
+      'page-nav',
+      'reorderable-list',
+      'route-progress',
+      'search-dialog',
+      'secret-value',
+      'selection-bar',
+      'selection-card',
+      'settings-row',
+      'sidebar',
+      'sidebar-item',
+      'site-chrome',
+      'split-text',
+      'status-display',
+      'status-dot',
+      'timer',
+      'swipe-card',
+      'install-command',
+      'terminal',
+      'world-map',
+      'timeline',
+      'virtual-list',
+      'visual-interactions',
+      'marquee',
+      'share-links',
+      'testimonial',
+      'text-roll',
+      'scroll-motion'
+    ].map(name => readFile(new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url), 'utf8'))
+  ).then(sources => sources.join('\n')),
+  Promise.all(
+    [
+      'selection-card',
+      'editorial-controls',
+      'dialog',
+      'reading-navigation',
+      'label',
+      'card',
+      'input',
+      'ai-surfaces',
+      'device-frame',
+      'amount-field',
+      'attachments',
+      'bullet-chart',
+      'comparison-chart',
+      'combobox',
+      'components',
+      'data-table',
+      'expanded-charts',
+      'dashboard',
+      'change-summary',
+      'character-count',
+      'image-comparison',
+      'inline-edit',
+      'media-viewport',
+      'media-selection',
+      'search-dialog',
+      'secret-value',
+      'sidebar',
+      'site-header',
+      'split-text',
+      'timer',
+      'world-map',
+      'interval-charts',
+      'virtual-list',
+      'visual-interactions',
+      'marquee',
+      'share-links',
+      'testimonial',
+      'text-roll',
+      'install-command',
+      'terminal',
+      'reorderable-list',
+      'selection-bar',
+      'swipe-card',
+      'heading-anchor',
+      'load-more',
+      'route-progress',
+      'scroll-motion'
+    ].map(name => readFile(new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'))
+  ).then(sources => sources.join('\n')),
   Promise.all([
-    'ai-surfaces',
-    'badge',
-    'button',
-    'card',
-    'combobox',
-    'foundations',
-    'dashboard',
-    'device-frame',
-    'image-comparison',
-    'media-viewport',
-    'media-selection',
-    'selection-card',
-    'world-map',
-    'timeline',
-    'virtual-list',
-    'visual-interactions'
-  ].map(name => readFile(
-    new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
-    'utf8'
-  ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions'].map(name => readFile(
-    new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
-  ))).then(sources => sources.join('\n')),
-  Promise.all([
-    ...['hooks', 'rich-text-editor'].map(name => readFile(
-      new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
-    )),
+    ...['hooks', 'rich-text-editor'].map(name =>
+      readFile(new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8')
+    ),
     readFile(new URL('../packages/react/src/dialog-controller.ts', import.meta.url), 'utf8')
   ]).then(sources => sources.join('\n')),
   readFile(new URL('../packages/react/src/server-components.tsx', import.meta.url), 'utf8')
@@ -65,7 +145,7 @@ const exceptions = {
   NativeSelect: 'ui-select'
 }
 
-const slug = (name) =>
+const slug = name =>
   name
     .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
     .toLowerCase()
@@ -74,10 +154,7 @@ const slug = (name) =>
 const failures = []
 
 for (const name of componentNames) {
-  const astroSource = await readFile(
-    new URL(`../packages/astro/components/${name}.astro`, import.meta.url),
-    'utf8'
-  )
+  const astroSource = await readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8')
 
   const rootClass = exceptions[name] ?? `ui-${slug(name)}`
 
@@ -98,19 +175,24 @@ const sharedBehaviorAttributes = [
   'data-ui-calendar',
   'data-ui-carousel',
   'data-ui-cascader',
+  'data-ui-character-count',
   'data-ui-combobox',
   'data-ui-command',
   'data-ui-context-menu',
   'data-ui-date-picker',
   'data-ui-date-range-picker',
   'data-ui-dialog',
+  'data-ui-dialog-form',
   'data-ui-drawer',
   'data-ui-dropdown-menu',
   'data-ui-field',
   'data-ui-file-upload',
+  'data-ui-heading-anchor',
   'data-ui-hover-card',
+  'data-ui-inline-edit',
   'data-ui-input-otp',
   'data-ui-list-box',
+  'data-ui-load-more',
   'data-ui-menubar',
   'data-ui-mentions',
   'data-ui-navigation-menu',
@@ -118,14 +200,21 @@ const sharedBehaviorAttributes = [
   'data-ui-popconfirm',
   'data-ui-password-field',
   'data-ui-radio-group',
+  'data-ui-reorderable-list',
   'data-ui-resizable',
   'data-ui-rich-text-editor',
+  'data-ui-route-progress',
   'data-ui-schedule',
   'data-ui-select',
+  'data-ui-selection-bar',
   'data-ui-sheet',
+  'data-ui-sidebar',
+  'data-ui-site-header',
   'data-ui-speed-dial',
+  'data-ui-swipe-card',
   'data-ui-tabs',
   'data-ui-theme-builder',
+  'data-ui-timer',
   'data-ui-toast',
   'data-ui-toggle',
   'data-ui-toggle-group',
@@ -138,10 +227,52 @@ const sharedBehaviorAttributes = [
 ]
 
 const allAstroSource = (
-  await Promise.all(componentNames.map(name =>
-    readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8')
-  ))
+  await Promise.all(
+    componentNames.map(name => readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8'))
+  )
 ).join('\n')
+
+// Sidebar supplies its conditional runtime attributes through the core resolver. Follow only
+// that explicit import and root spread; an unused helper import or a type declaration is not
+// evidence that the rendered component supplies the behavior contract.
+const astroSidebarSource = await readFile(
+  new URL('../packages/astro/components/Sidebar.astro', import.meta.url),
+  'utf8'
+)
+const sidebarFrontmatterEnd = astroSidebarSource.indexOf('\n---', 3)
+const sidebarFrontmatter = ts.createSourceFile(
+  'Sidebar.ts',
+  astroSidebarSource.slice(3, sidebarFrontmatterEnd),
+  ts.ScriptTarget.Latest,
+  true
+)
+const importsSidebarResolver = sidebarFrontmatter.statements.some(statement => {
+  if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+  if (statement.moduleSpecifier.text !== '@santi020k/lumen-core' || statement.importClause?.isTypeOnly) return false
+
+  const bindings = statement.importClause?.namedBindings
+
+  return (
+    bindings &&
+    ts.isNamedImports(bindings) &&
+    bindings.elements.some(
+      binding =>
+        !binding.isTypeOnly &&
+        binding.name.text === 'resolveLumenSidebarCollapse' &&
+        (binding.propertyName?.text ?? binding.name.text) === 'resolveLumenSidebarCollapse'
+    )
+  )
+})
+const sidebarMarkup = astroSidebarSource.slice(sidebarFrontmatterEnd + 4).replaceAll(/<!--[\s\S]*?-->/gu, '')
+const sidebarRootStart = sidebarMarkup.indexOf('<aside')
+const sidebarRoot = sidebarMarkup.slice(sidebarRootStart, sidebarMarkup.indexOf('>', sidebarRootStart) + 1)
+const spreadsSidebarResolver = /\{\s*\.\.\.resolveLumenSidebarCollapse\(\s*collapse\s*\)\s*\}/u.test(sidebarRoot)
+const helperSuppliesSidebarBehavior =
+  importsSidebarResolver &&
+  spreadsSidebarResolver &&
+  resolveLumenSidebarCollapse('sheet')['data-ui-sidebar'] === '' &&
+  !Object.hasOwn(resolveLumenSidebarCollapse('none'), 'data-ui-sidebar') &&
+  !Object.hasOwn(resolveLumenSidebarCollapse(undefined), 'data-ui-sidebar')
 
 for (const attribute of sharedBehaviorAttributes) {
   for (const [framework, source] of [
@@ -149,7 +280,9 @@ for (const attribute of sharedBehaviorAttributes) {
     ['React', reactSource],
     ['Elements', elementsSource]
   ]) {
-    if (!source.includes(attribute)) {
+    const suppliedByHelper = framework === 'Astro' && attribute === 'data-ui-sidebar' && helperSuppliesSidebarBehavior
+
+    if (!source.includes(attribute) && !suppliedByHelper) {
       failures.push(`${framework} is missing the shared ${attribute} behavior contract`)
     }
   }

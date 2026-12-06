@@ -4,19 +4,36 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/motion-group.css'
 
-import { type LumenWorkflowDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenWorkflowDuration,
+  resolveLumenAstroProps,
+  resolveLumenMotionGroupStagger
+} from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
   duration?: LumenWorkflowDuration
   enterExit?: boolean
+  /** Longest delay in milliseconds an entering item waits; later items enter together. */
+  maxDelay?: number
+  /** Milliseconds between entering items, in document order; 0 enters them together. */
+  stagger?: number
 }
 
-const { class: classProp, className, duration = 'standard', enterExit = true, ...rest } = Astro.props
+const { class: classProp, className, duration = 'standard', enterExit = true, maxDelay, stagger, ...rest } = Astro.props
+const timing = resolveLumenMotionGroupStagger(stagger, maxDelay)
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-motion-group'], classProp, className)
 ---
 
-<div class:list={classList} data-ui-motion-group data-ui-motion-duration={duration} data-ui-motion-enter-exit={String(enterExit)} {...passthrough}>
+<div
+  class:list={classList}
+  data-ui-motion-duration={duration}
+  data-ui-motion-enter-exit={String(enterExit)}
+  data-ui-motion-group
+  data-ui-motion-max-delay={maxDelay === undefined ? undefined : timing.maxDelay}
+  data-ui-motion-stagger={timing.stagger > 0 ? timing.stagger : undefined}
+  {...passthrough}
+>
   <slot />
 </div>

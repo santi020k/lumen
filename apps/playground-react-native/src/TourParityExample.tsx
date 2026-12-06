@@ -1,12 +1,18 @@
+import { LumenButton, LumenTour, type LumenTourRect, type LumenTourStep } from '@santi020k/lumen-react-native'
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenCheckbox, LumenText, LumenTour, type LumenTourRect, type LumenTourStep } from '@santi020k/lumen-react-native'
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const steps: readonly LumenTourStep[] = [
   { id: 'preview-step', targetId: 'preview', title: 'Preview', content: 'This control toggles the local preview.' },
   { id: 'save-step', targetId: 'save', title: 'Save', content: 'This control records a local example action.' },
-  { id: 'missing-step', targetId: 'missing', title: 'Optional control', content: 'This target is intentionally absent. Guidance remains dismissible.' }
+  {
+    id: 'missing-step',
+    targetId: 'missing',
+    title: 'Optional control',
+    content: 'This target is intentionally absent. Guidance remains dismissible.'
+  }
 ]
 
 export const TourParityExample = (): ReactElement => {
@@ -41,9 +47,6 @@ export const TourParityExample = (): ReactElement => {
       }}
     >
       <View style={{ minHeight: 520, gap: 12, padding: 12 }}>
-        <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-        <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-        <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
         <LumenButton
           ref={triggerRef}
           onPress={() => {
@@ -51,36 +54,48 @@ export const TourParityExample = (): ReactElement => {
 
             setOpen(true)
           }}
+          style={{ alignSelf: 'flex-start' }}
         >
-          <LumenText>Start tour</LumenText>
+          Start tour
         </LumenButton>
-        <View onLayout={event => {
-          const { x, y, width, height } = event.nativeEvent.layout
+        <View
+          onLayout={event => {
+            const { x, y, width, height } = event.nativeEvent.layout
 
-          setAnchors(current => ({ ...current, preview: { x, y, width, height } }))
-        }}
-        >
-          <LumenButton onPress={() => {
-            setPreview(current => !current)
+            setAnchors(current => ({ ...current, preview: { x, y, width, height } }))
           }}
+        >
+          <LumenButton
+            intent="outline"
+            onPress={() => {
+              setPreview(current => !current)
+            }}
           >
-            <LumenText>{preview ? 'Preview enabled' : 'Preview disabled'}</LumenText>
+            {preview ? 'Preview enabled' : 'Preview disabled'}
           </LumenButton>
         </View>
-        <View onLayout={event => {
-          const { x, y, width, height } = event.nativeEvent.layout
+        <View
+          onLayout={event => {
+            const { x, y, width, height } = event.nativeEvent.layout
 
-          setAnchors(current => ({ ...current, save: { x, y, width, height } }))
-        }}
-        >
-          <LumenButton onPress={() => {
-            setMessage('Local example saved')
+            setAnchors(current => ({ ...current, save: { x, y, width, height } }))
           }}
+        >
+          <LumenButton
+            intent="secondary"
+            onPress={() => {
+              setMessage('Local example saved')
+            }}
           >
-            <LumenText>Save example</LumenText>
+            Save example
           </LumenButton>
         </View>
-        <LumenText>{message}</LumenText>
+        <DemoReadout text={message} />
+        <DemoControls>
+          <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+          <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+          <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        </DemoControls>
       </View>
     </LumenTour>
   )

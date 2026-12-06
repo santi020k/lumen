@@ -12,11 +12,7 @@ import {
 export const planVersionPackageCommands = names => {
   const classification = classifyReleasePackages(names)
   const includesUmbrella = names.includes('@santi020k/lumen')
-
-  const commands = [
-    ['pnpm', ['changeset', 'version']],
-    ['pnpm', ['run', 'sync:coordinated-v2-versions']]
-  ]
+  const commands = [['pnpm', ['changeset', 'version']]]
 
   if (classification.native) commands.push(['pnpm', ['run', 'sync:compose-version']])
 
@@ -27,7 +23,8 @@ export const planVersionPackageCommands = names => {
   if (classification.mcp) commands.push(['pnpm', ['--filter', '@santi020k/lumen-mcp', 'run', 'generate']])
 
   // Generated native catalogs show each adapter's release coordinate; the plugin pins MCP.
-  if (includesUmbrella || classification.native || names.includes('@santi020k/lumen-core')) commands.push(['pnpm', ['run', 'generate:native-playground-catalogs']])
+  if (includesUmbrella || classification.native || names.includes('@santi020k/lumen-core'))
+    commands.push(['pnpm', ['run', 'generate:native-playground-catalogs']])
 
   if (classification.mcpPackage) {
     commands.push(['pnpm', ['run', 'sync:plugin-mcp-version']], ['pnpm', ['run', 'generate:plugin-package']])

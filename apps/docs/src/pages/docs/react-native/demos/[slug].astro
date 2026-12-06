@@ -6,10 +6,11 @@ import { getNativeComponentsForPlatform, type NativeComponentDoc } from '../../.
 import { getPlatformGuide } from '../../../../data/platforms'
 import DocsLayout from '../../../../layouts/DocsLayout.astro'
 
-export const getStaticPaths = () => getNativeComponentsForPlatform('react-native').map(component => ({
-  params: { slug: component.slug },
-  props: { component }
-}))
+export const getStaticPaths = () =>
+  getNativeComponentsForPlatform('react-native').map(component => ({
+    params: { slug: component.slug },
+    props: { component }
+  }))
 
 interface Props {
   component: NativeComponentDoc
@@ -45,7 +46,7 @@ const title = `${component.name} React Native demo`
       }
     </script>
 
-    <NativeLivePreview component={component} guide={guide} />
+    <NativeLivePreview autoload component={component} guide={guide} />
     <p class="mt-4 text-ink-soft">{component.guidance}</p>
   </section>
 </DocsLayout>

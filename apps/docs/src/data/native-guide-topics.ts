@@ -1,3 +1,5 @@
+import { nativePlatformSearchLabels } from '../lib/seo.ts'
+
 import type { NativePlatformId } from './native-components'
 import { getPlatformGuide } from './platforms.ts'
 
@@ -8,14 +10,21 @@ export interface NativeGuideTopic {
   readonly id: NativeGuideTopicId
   readonly href: string
   readonly title: string
+  /** Document title before the site suffix, naming the UI toolkit people search for when it helps. */
+  readonly metaTitle: string
+  /** Page description, naming the platform. */
   readonly description: string
+  /** Search-result description that leads with the UI toolkit people search for. */
+  readonly metaDescription: string
+  /** Platform-neutral sentence for lists that already name the platform. */
+  readonly summary: string
   readonly icon: string
   readonly legacyHash: string
 }
 
 export const nativeGuidePlatforms: readonly NativePlatformId[] = ['react-native', 'apple', 'android']
 
-const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href'>[] = [
+const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href' | 'metaDescription' | 'metaTitle' | 'summary'>[] = [
   {
     id: 'installation',
     title: 'Installation',
@@ -39,21 +48,47 @@ const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href'>[] = [
   }
 ]
 
+interface NativeGuideTopicMetadata {
+  readonly description: string
+  readonly title: string
+}
+
+const topicMetadata: Record<NativeGuideTopicId, (framework: string) => NativeGuideTopicMetadata> = {
+  ai: framework => ({
+    description: `Build ${framework} interfaces with AI coding agents: give your agent the Lumen workflow, platform prompts, package context, and accessibility rules.`,
+    title: `Build ${framework} Apps with AI Coding Agents`
+  }),
+  installation: framework => ({
+    description: `Install Lumen UI for ${framework}: check the requirements, add the package, apply the theme, and run your first accessible native screen.`,
+    title: `${framework} Components: Installation & Setup`
+  }),
+  theming: framework => ({
+    description: `Theme ${framework} apps with Lumen semantic roles: choose and change the theme, follow the system light or dark appearance, and verify both appearances.`,
+    title: `${framework} Theming and Dark Mode`
+  })
+}
+
 export const nativeGuideTopics: readonly NativeGuideTopic[] = nativeGuidePlatforms.flatMap(platform => {
   const guide = getPlatformGuide(platform)
 
-  return topics.map(topic => ({
-    ...topic,
-    platform,
-    href: `${guide.href}/${topic.id}`,
-    title: `${guide.shortLabel} ${topic.title}`,
-    description: `${topic.description} Learn how with Lumen for ${guide.label}.`
-  }))
+  return topics.map(topic => {
+    const metadata = topicMetadata[topic.id](nativePlatformSearchLabels[platform])
+
+    return {
+      ...topic,
+      platform,
+      href: `${guide.href}/${topic.id}`,
+      title: `${guide.shortLabel} ${topic.title}`,
+      metaTitle: metadata.title,
+      description: `${topic.description} Learn how with Lumen for ${guide.label}.`,
+      metaDescription: metadata.description,
+      summary: topic.description
+    }
+  })
 })
 
-export const getNativeGuideTopics = (platform: NativePlatformId): readonly NativeGuideTopic[] => (
+export const getNativeGuideTopics = (platform: NativePlatformId): readonly NativeGuideTopic[] =>
   nativeGuideTopics.filter(topic => topic.platform === platform)
-)
 
 export const getNativeGuideTopic = (platform: NativePlatformId, id: NativeGuideTopicId): NativeGuideTopic => {
   const topic = nativeGuideTopics.find(candidate => candidate.platform === platform && candidate.id === id)

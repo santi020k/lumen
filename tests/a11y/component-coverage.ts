@@ -1,11 +1,7 @@
-import {
-  type LumenComponentName,
-  lumenComponentNames} from '../../packages/core/src/components.js'
+import { type LumenComponentName, lumenComponentNames } from '../../packages/core/src/components.js'
 
 export const componentNameToSlug = (name: LumenComponentName): string =>
-  name
-    .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .toLowerCase()
+  name.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
 export const componentPageNames = lumenComponentNames
 
@@ -20,6 +16,7 @@ export const runtimeBehaviorComponentNames = [
   'AnimatedNumber',
   'AttachmentPreview',
   'BackToTop',
+  'ShareLinks',
   'BarChart',
   'ComboChart',
   'Heatmap',
@@ -41,32 +38,43 @@ export const runtimeBehaviorComponentNames = [
   'DateRangePicker',
   'Dialog',
   'DialogClose',
+  'DialogForm',
   'Drawer',
   'DropdownMenu',
   'Field',
   'FileUpload',
   'Form',
   'HoverCard',
+  'InlineEdit',
   'InputOTP',
   'KanbanBoard',
   'LanguageToggle',
   'ListBox',
   'Menubar',
   'Mentions',
+  'MessageActions',
   'NavigationMenu',
   'Popover',
   'Popconfirm',
   'PasswordField',
   'Progress',
+  'PromptSuggestions',
   'RadioGroup',
+  'Reasoning',
   'Resizable',
   'RevealGroup',
   'RichTextEditor',
   'Schedule',
   'ScrollProgress',
   'ScrollReveal',
+  'SearchDialog',
+  'SearchDialogTrigger',
+  'SecretValue',
   'Select',
   'Sheet',
+  'Sidebar',
+  'SidebarTrigger',
+  'SiteHeader',
   'SpeedDial',
   'Tabs',
   'TagGroup',

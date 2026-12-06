@@ -1,22 +1,9 @@
-import {
-  existsSync
-} from 'node:fs'
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  symlink,
-  writeFile
-} from 'node:fs/promises'
-import {
-  tmpdir
-} from 'node:os'
-import {
-  join
-} from 'node:path'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import {
   addLumenRegistryItem,
@@ -28,24 +15,30 @@ import {
   lumenComponentNames,
   lumenGlass,
   lumenPackages,
-  lumenRegistry } from './index.js'
+  lumenRegistry
+} from './index.js'
 
 describe('@santi020k/lumen umbrella package', () => {
-  test('audits semantic token declarations that use complete CSS colors', () => {
-    expect(auditLumenTokenCss(`
+  it('audits semantic token declarations that use complete CSS colors', () => {
+    expect(
+      auditLumenTokenCss(
+        `
       :root {
         --surface: #fff;
         --ink: hsl(220 20% 10%);
         --line: 220 13% 86%;
         --brand: var(--legacy-brand-channels);
       }
-    `, 'theme.css')).toEqual([
+    `,
+        'theme.css'
+      )
+    ).toEqual([
       expect.objectContaining({ file: 'theme.css', token: 'surface', value: '#fff' }),
       expect.objectContaining({ file: 'theme.css', token: 'ink', value: 'hsl(220 20% 10%)' })
     ])
   })
 
-  test('audits declarations after long malformed custom-property names without repeated scans', () => {
+  it('audits declarations after long malformed custom-property names without repeated scans', () => {
     const malformedDeclaration = '--a'.repeat(50_000)
 
     expect(auditLumenTokenCss(`${malformedDeclaration}\n  --surface: #fff;`, 'theme.css')).toEqual([
@@ -59,7 +52,7 @@ describe('@santi020k/lumen umbrella package', () => {
     ])
   })
 
-  test('exports umbrella metadata and shared package metadata', () => {
+  it('exports umbrella metadata and shared package metadata', () => {
     expect(lumen).toEqual({
       name: 'Lumen',
       packageName: '@santi020k/lumen',
@@ -72,12 +65,13 @@ describe('@santi020k/lumen umbrella package', () => {
     expect(lumenPackages.some(pkg => pkg.packageName === lumen.packageName)).toBe(true)
   })
 
-  test('keeps web adapters independent of CLI tooling', async () => {
+  it('keeps web adapters independent of CLI tooling', async () => {
     for (const adapter of ['astro', 'elements', 'react']) {
       const adapterRoot = new URL(`../../${adapter}/`, import.meta.url)
-      const packageJson = JSON.parse(
-        await readFile(new URL('package.json', adapterRoot), 'utf8')
-      ) as { bin?: Record<string, string>, dependencies: Record<string, string> }
+      const packageJson = JSON.parse(await readFile(new URL('package.json', adapterRoot), 'utf8')) as {
+        bin?: Record<string, string>
+        dependencies: Record<string, string>
+      }
 
       expect(packageJson.bin).toBeUndefined()
       expect(packageJson.dependencies['@santi020k/lumen']).toBeUndefined()
@@ -86,8 +80,10 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('exports registry recipes and components for product surfaces', () => {
+  it('exports registry recipes and components for product surfaces', () => {
     expect(lumenRegistry.items.map(item => item.name)).toEqual([
+      'notification-bell',
+      'changelog',
       'editorial',
       'share',
       'code-example',
@@ -118,6 +114,9 @@ describe('@santi020k/lumen umbrella package', () => {
       'marketing-shell',
       'dashboard-shell',
       'validated-form',
+      'schema-form',
+      'form-dialog',
+      'captcha-field',
       'operational-records',
       'review-workflow',
       'import-review',
@@ -134,19 +133,20 @@ describe('@santi020k/lumen umbrella package', () => {
       'editable-ticket',
       'card-detail',
       'metric-card',
-      'task-progress'
+      'task-progress',
+      'records-workbench',
+      'ai-workbench',
+      'collection-movement',
+      'adaptive-overlay',
+      'tauri-ai-workbench',
+      'hosted-payment-fields'
     ])
 
     expect(getLumenRegistryItem('scheduler')).toMatchObject({
-      components: [
-        'Schedule',
-        'Agenda',
-        'Calendar',
-        'DatePicker'
-      ]
+      components: ['Schedule', 'Agenda', 'Calendar', 'DatePicker']
     })
     expect(getLumenRegistryItem('context-navigation')).toMatchObject({
-      components: ['ContextNavigation', 'NavigationMenu', 'NativeSelect', 'Link']
+      components: ['ContextNavigation', 'NavigationMenu', 'NativeSelect', 'Button']
     })
 
     expect(lumenRegistry.components.map(component => component.name)).toEqual(lumenComponentNames)
@@ -164,7 +164,7 @@ describe('@santi020k/lumen umbrella package', () => {
     expect(dataTable?.files).toContain('packages/astro/runtime/UIPrimitives.astro')
   })
 
-  test('installs registry recipes into a target directory', async () => {
+  it('installs registry recipes into a target directory', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-add-'))
 
     try {
@@ -191,14 +191,18 @@ describe('@santi020k/lumen umbrella package', () => {
       const forced = await addLumenRegistryItem('scheduler', { cwd, force: true })
 
       expect(forced.added).toEqual(['src/lumen/scheduler.astro'])
-      await expect(readFile(join(cwd, 'src/lumen/scheduler.astro'), 'utf8')).resolves.toContain('data-ui-schedule-event')
-      await expect(addLumenRegistryItem('scheduler', { conflict: 'error', cwd })).rejects.toThrow('Refusing to overwrite')
+      await expect(readFile(join(cwd, 'src/lumen/scheduler.astro'), 'utf8')).resolves.toContain(
+        'data-ui-schedule-event'
+      )
+      await expect(addLumenRegistryItem('scheduler', { conflict: 'error', cwd })).rejects.toThrow(
+        'Refusing to overwrite'
+      )
     } finally {
       await rm(cwd, { force: true, recursive: true })
     }
   })
 
-  test('installs registry components into a target directory', async () => {
+  it('installs registry components into a target directory', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-component-add-'))
 
     try {
@@ -212,7 +216,7 @@ describe('@santi020k/lumen umbrella package', () => {
       const source = await readFile(join(cwd, 'src/lumen/data-table.astro'), 'utf8')
 
       expect(result.added).toEqual(['src/lumen/data-table.astro'])
-      expect(source).toContain('import LumenDataTable from \'@santi020k/lumen-astro/components/DataTable.astro\'')
+      expect(source).toContain("import LumenDataTable from '@santi020k/lumen-astro/components/DataTable.astro'")
       expect(source).toContain('<LumenDataTable {...props}>')
 
       await writeFile(join(cwd, 'src/lumen/data-table.astro'), 'custom', 'utf8')
@@ -227,7 +231,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs framework-targeted component wrappers', async () => {
+  it('installs framework-targeted component wrappers', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-component-targets-'))
 
     try {
@@ -237,20 +241,22 @@ describe('@santi020k/lumen umbrella package', () => {
       const elementsSource = await readFile(join(cwd, 'src/lumen/button.ts'), 'utf8')
 
       expect(react.added).toEqual(['src/lumen/button.tsx'])
-      expect(reactSource).toContain('import { Button as LumenButton } from \'@santi020k/lumen-react/components/button\'')
+      expect(reactSource).toContain("import { Button as LumenButton } from '@santi020k/lumen-react/components/button'")
       expect(reactSource).toContain('export type ButtonProps = ComponentPropsWithoutRef<typeof LumenButton>')
       expect(reactSource).toContain('export const Button = (props: ButtonProps) => <LumenButton {...props} />')
 
       expect(elements.added).toEqual(['src/lumen/button.ts'])
-      expect(elementsSource).toContain('import { LumenButtonElement } from \'@santi020k/lumen-elements/components/button\'')
-      expect(elementsSource).toContain('export const buttonTagName = \'lumen-button\' as const')
-      expect(elementsSource).toContain('\'lumen-button\': InstanceType<typeof LumenButtonElement>')
+      expect(elementsSource).toContain(
+        "import { LumenButtonElement } from '@santi020k/lumen-elements/components/button'"
+      )
+      expect(elementsSource).toContain("export const buttonTagName = 'lumen-button' as const")
+      expect(elementsSource).toContain("'lumen-button': InstanceType<typeof LumenButtonElement>")
     } finally {
       await rm(cwd, { force: true, recursive: true })
     }
   })
 
-  test('installs recipe starter files for each framework target', async () => {
+  it('installs recipe starter files for each framework target', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-recipe-target-'))
 
     try {
@@ -260,18 +266,27 @@ describe('@santi020k/lumen umbrella package', () => {
       const elementsSource = await readFile(join(cwd, 'src/lumen/theme-builder.html'), 'utf8')
 
       expect(react.added).toEqual(['src/lumen/scheduler.tsx'])
-      expect(reactSource).toContain('from \'@santi020k/lumen-react\'')
+      expect(reactSource).toContain("from '@santi020k/lumen-react'")
       expect(reactSource).toContain('export const SchedulerRecipe')
       expect(reactSource).toContain('useSchedule')
-      expect(reactSource).toContain('schedule.getSlotProps(\'monday\')')
-      expect(reactSource).toContain('schedule.getEventProps(\'schedule-planning\')')
+      expect(reactSource).toContain("schedule.getSlotProps('monday')")
+      expect(reactSource).toContain("schedule.getEventProps('schedule-planning')")
 
       expect(elements.added).toEqual(['src/lumen/theme-builder.html'])
       expect(elementsSource).toContain('defineLumenElements()')
       expect(elementsSource).toContain('<lumen-theme-builder')
       expect(elementsSource).toContain('data-lumen-theme-builder-recipe')
 
-      for (const name of ['validated-form', 'operational-records', 'review-workflow', 'import-review', 'record-workspace']) {
+      for (const name of [
+        'validated-form',
+        'schema-form',
+        'form-dialog',
+        'captcha-field',
+        'operational-records',
+        'review-workflow',
+        'import-review',
+        'record-workspace'
+      ]) {
         const recipe = await addLumenRegistryItem(name, { cwd, target: 'react' })
 
         expect(recipe.added).toEqual([`src/lumen/${name}.tsx`])
@@ -282,7 +297,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs content-flow compositions for all web adapters', async () => {
+  it('installs content-flow compositions for all web adapters', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-content-flow-'))
 
     try {
@@ -304,7 +319,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs complete page and section header recipes for all web adapters', async () => {
+  it('installs complete page and section header recipes for all web adapters', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-dashboard-headers-'))
     try {
       for (const target of ['astro', 'react', 'elements'] as const) {
@@ -315,9 +330,15 @@ describe('@santi020k/lumen umbrella package', () => {
           const source = await readFile(join(cwd, target, path), 'utf8')
           expect(result.added).toEqual([path])
           expect(source).toContain(`@santi020k/lumen-${target}`)
-          expect(source).toContain('aria-labelledby')
-          expect(source).toContain('wrap')
-          expect(source).toContain(name === 'page-header' ? 'Breadcrumb' : 'Badge')
+          expect(source).not.toMatch(/<header[^>]*aria-labelledby/)
+          // The recipes pass the title to PageHeader or SectionHeader, which render the heading around it.
+          expect(source).toMatch(/ id=(?:\{headingId\}|"(?:page|section)-heading")/)
+          // PageHeader and SectionHeader wrap their title and actions on narrow screens.
+          expect(source).toMatch(
+            name === 'page-header' ? /PageHeader|lumen-page-header/ : /SectionHeader|lumen-section-header/
+          )
+          // SectionHeader renders the count badge from its `count` property.
+          expect(source).toContain(name === 'page-header' ? 'Breadcrumb' : 'count')
         }
       }
     } finally {
@@ -325,7 +346,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs every product template for every framework target', async () => {
+  it('installs every product template for every framework target', async () => {
     const templateNames = [
       'analytics-dashboard',
       'saas-admin',
@@ -337,7 +358,7 @@ describe('@santi020k/lumen umbrella package', () => {
     const sourceMarkers = {
       'analytics-dashboard': 'Growth overview',
       'auth-onboarding': 'Create your workspace',
-      'commerce-dashboard': 'Commerce command center',
+      'commerce-dashboard': 'Your store, in focus.',
       'project-workspace': 'Team workspace',
       'saas-admin': 'Good morning, Maya'
     } as const
@@ -359,17 +380,19 @@ describe('@santi020k/lumen umbrella package', () => {
           const source = await readFile(templatePath, 'utf8')
           const stylesheet = await readFile(stylesheetPath, 'utf8')
 
-          expect(result.added).toEqual([
-            'src/lumen/lumen-template.css',
-            `src/lumen/${templateName}.${extension}`
-          ].sort())
+          expect(result.added).toEqual(
+            ['src/lumen/lumen-template.css', `src/lumen/${templateName}.${extension}`].sort()
+          )
           expect(source).toContain(sourceMarkers[templateName])
-          const loginMarkers = templateName === 'auth-onboarding' ?
-            ['Welcome back',
-              'Check your inbox',
-              'Try another way',
-              'These visual examples do not send codes or sign you in.'] :
-            []
+          const loginMarkers =
+            templateName === 'auth-onboarding'
+              ? [
+                  'Welcome back',
+                  'Check your inbox',
+                  'Try another way',
+                  'These visual examples do not send codes or sign you in.'
+                ]
+              : []
           for (const marker of loginMarkers) {
             expect(source).toContain(marker)
           }
@@ -390,7 +413,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs an auth-onboarding Elements stepper with complete light-DOM steps', async () => {
+  it('installs an auth-onboarding Elements stepper with complete light-DOM steps', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-auth-onboarding-stepper-'))
 
     try {
@@ -414,30 +437,36 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('rejects unknown install items', async () => {
+  it('rejects unknown install items', async () => {
     await expect(addLumenRegistryItem('missing')).rejects.toThrow('Unknown Lumen registry item')
   })
 
-  test('loads external registry manifests', async () => {
+  it('loads external registry manifests', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-registry-'))
     const registryPath = join(cwd, 'registry.json')
 
     try {
-      await writeFile(registryPath, JSON.stringify({
-        description: 'Test registry',
-        components: [{
-          category: 'Actions',
-          dependencies: ['styles'],
-          description: 'Custom button wrapper.',
-          files: ['packages/astro/components/Button.astro', 'packages/astro/styles/lumen.css'],
-          name: 'Button',
-          type: 'component'
-        }],
-        items: [{ name: 'custom', type: 'recipe', components: ['Button'] }],
-        name: 'test',
-        packages: ['@santi020k/lumen-astro'],
-        version: 1
-      }), 'utf8')
+      await writeFile(
+        registryPath,
+        JSON.stringify({
+          description: 'Test registry',
+          components: [
+            {
+              category: 'Actions',
+              dependencies: ['styles'],
+              description: 'Custom button wrapper.',
+              files: ['packages/astro/components/Button.astro', 'packages/astro/styles/lumen.css'],
+              name: 'Button',
+              type: 'component'
+            }
+          ],
+          items: [{ name: 'custom', type: 'recipe', components: ['Button'] }],
+          name: 'test',
+          packages: ['@santi020k/lumen-astro'],
+          version: 1
+        }),
+        'utf8'
+      )
 
       const registry = await loadLumenRegistry(registryPath)
 
@@ -449,21 +478,23 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs components from external registry manifests', async () => {
+  it('installs components from external registry manifests', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-external-component-'))
 
     try {
       const result = await addLumenRegistryItem('custom-card', {
         cwd,
         registry: {
-          components: [{
-            category: 'Layout',
-            dependencies: ['styles'],
-            description: 'Custom card wrapper.',
-            files: ['packages/astro/components/Card.astro', 'packages/astro/styles/lumen.css'],
-            name: 'CustomCard',
-            type: 'component'
-          }],
+          components: [
+            {
+              category: 'Layout',
+              dependencies: ['styles'],
+              description: 'Custom card wrapper.',
+              files: ['packages/astro/components/Card.astro', 'packages/astro/styles/lumen.css'],
+              name: 'CustomCard',
+              type: 'component'
+            }
+          ],
           description: 'Test registry',
           items: [],
           name: 'test',
@@ -480,30 +511,49 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test.each(['astro', 'react', 'elements'] as const)('rejects unsafe component names before any %s installation writes', async target => {
-    const cwd = await mkdtemp(join(tmpdir(), 'lumen-unsafe-component-'))
-    try {
-      for (const name of ['Unsafe`Name', 'Unsafe\'Name', 'Unsafe\nName', 'Card\n', 'Card\r', 'Card\u2028', 'Unsafe/Name', 'Unsafe.Name', '1Unsafe', 'class', 'await', 'eval', 'Card$Name']) {
-        const registry = {
-          components: [{ category: 'Layout', description: 'Untrusted wrapper', files: [], name, type: 'component' as const }],
-          description: 'Test registry',
-          items: [],
-          name: 'test',
-          packages: [],
-          version: 1
+  it.each(['astro', 'react', 'elements'] as const)(
+    'rejects unsafe component names before any %s installation writes',
+    async target => {
+      const cwd = await mkdtemp(join(tmpdir(), 'lumen-unsafe-component-'))
+      try {
+        for (const name of [
+          'Unsafe`Name',
+          "Unsafe'Name",
+          'Unsafe\nName',
+          'Card\n',
+          'Card\r',
+          'Card\u2028',
+          'Unsafe/Name',
+          'Unsafe.Name',
+          '1Unsafe',
+          'class',
+          'await',
+          'eval',
+          'Card$Name'
+        ]) {
+          const registry = {
+            components: [
+              { category: 'Layout', description: 'Untrusted wrapper', files: [], name, type: 'component' as const }
+            ],
+            description: 'Test registry',
+            items: [],
+            name: 'test',
+            packages: [],
+            version: 1
+          }
+          await expect(addLumenRegistryItem(name, { cwd, registry, target })).rejects.toThrow('safe identifiers')
+          expect(existsSync(join(cwd, 'src'))).toBe(false)
+          const registryPath = join(cwd, 'registry.json')
+          await writeFile(registryPath, JSON.stringify(registry), 'utf8')
+          await expect(loadLumenRegistry(registryPath)).rejects.toThrow()
         }
-        await expect(addLumenRegistryItem(name, { cwd, registry, target })).rejects.toThrow('safe identifiers')
-        expect(existsSync(join(cwd, 'src'))).toBe(false)
-        const registryPath = join(cwd, 'registry.json')
-        await writeFile(registryPath, JSON.stringify(registry), 'utf8')
-        await expect(loadLumenRegistry(registryPath)).rejects.toThrow()
+      } finally {
+        await rm(cwd, { force: true, recursive: true })
       }
-    } finally {
-      await rm(cwd, { force: true, recursive: true })
     }
-  })
+  )
 
-  test.each(['Custom_Card', '_CustomCard', 'customCard'])('retains safe external component identifier %s', async name => {
+  it.each(['Custom_Card', '_CustomCard', 'customCard'])('retains safe external component identifier %s', async name => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-safe-component-'))
     try {
       const result = await addLumenRegistryItem(name, {
@@ -523,25 +573,33 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('installs inline files from external registry manifests', async () => {
+  it('installs inline files from external registry manifests', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-external-'))
     const registryPath = join(cwd, 'registry.json')
 
     try {
-      await writeFile(registryPath, JSON.stringify({
-        description: 'Test registry',
-        items: [{
-          files: [{
-            path: 'src/lumen/custom.astro',
-            source: '<section>Custom recipe</section>\n'
-          }],
-          name: 'custom',
-          type: 'recipe'
-        }],
-        name: 'test',
-        packages: ['@santi020k/lumen-astro'],
-        version: 1
-      }), 'utf8')
+      await writeFile(
+        registryPath,
+        JSON.stringify({
+          description: 'Test registry',
+          items: [
+            {
+              files: [
+                {
+                  path: 'src/lumen/custom.astro',
+                  source: '<section>Custom recipe</section>\n'
+                }
+              ],
+              name: 'custom',
+              type: 'recipe'
+            }
+          ],
+          name: 'test',
+          packages: ['@santi020k/lumen-astro'],
+          version: 1
+        }),
+        'utf8'
+      )
 
       const registry = await loadLumenRegistry(registryPath)
       const result = await addLumenRegistryItem('custom', { cwd, registry })
@@ -553,26 +611,33 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('rejects known multi-file conflicts before writing the first recipe file', async () => {
+  it('rejects known multi-file conflicts before writing the first recipe file', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-external-conflict-'))
 
     try {
       await writeFile(join(cwd, 'existing.txt'), 'Keep this file')
-      await expect(addLumenRegistryItem('custom', {
-        conflict: 'error',
-        cwd,
-        registry: {
-          description: 'Test registry',
-          items: [{
-            files: [{ path: 'first.txt', source: 'First file' }, { path: 'existing.txt', source: 'Replacement' }],
-            name: 'custom',
-            type: 'recipe'
-          }],
-          name: 'test',
-          packages: ['@santi020k/lumen-astro'],
-          version: 1
-        }
-      })).rejects.toThrow('Refusing to overwrite existing file: existing.txt')
+      await expect(
+        addLumenRegistryItem('custom', {
+          conflict: 'error',
+          cwd,
+          registry: {
+            description: 'Test registry',
+            items: [
+              {
+                files: [
+                  { path: 'first.txt', source: 'First file' },
+                  { path: 'existing.txt', source: 'Replacement' }
+                ],
+                name: 'custom',
+                type: 'recipe'
+              }
+            ],
+            name: 'test',
+            packages: ['@santi020k/lumen-astro'],
+            version: 1
+          }
+        })
+      ).rejects.toThrow('Refusing to overwrite existing file: existing.txt')
       expect(existsSync(join(cwd, 'first.txt'))).toBe(false)
       expect(await readFile(join(cwd, 'existing.txt'), 'utf8')).toBe('Keep this file')
     } finally {
@@ -580,28 +645,32 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('rejects external registry paths that escape the consumer root before writing', async () => {
+  it('rejects external registry paths that escape the consumer root before writing', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-external-escape-'))
     const outsidePath = join(cwd, '..', 'lumen-registry-escape.txt')
 
     try {
-      await expect(addLumenRegistryItem('unsafe', {
-        cwd,
-        registry: {
-          description: 'Unsafe registry',
-          items: [{
-            files: [
-              { path: 'src/lumen/safe.astro', source: '<p>Safe</p>' },
-              { path: '../lumen-registry-escape.txt', source: 'escaped' }
+      await expect(
+        addLumenRegistryItem('unsafe', {
+          cwd,
+          registry: {
+            description: 'Unsafe registry',
+            items: [
+              {
+                files: [
+                  { path: 'src/lumen/safe.astro', source: '<p>Safe</p>' },
+                  { path: '../lumen-registry-escape.txt', source: 'escaped' }
+                ],
+                name: 'unsafe',
+                type: 'recipe'
+              }
             ],
             name: 'unsafe',
-            type: 'recipe'
-          }],
-          name: 'unsafe',
-          packages: ['@santi020k/lumen-astro'],
-          version: 1
-        }
-      })).rejects.toThrow('Unsafe Lumen registry file path')
+            packages: ['@santi020k/lumen-astro'],
+            version: 1
+          }
+        })
+      ).rejects.toThrow('Unsafe Lumen registry file path')
 
       expect(existsSync(join(cwd, 'src/lumen/safe.astro'))).toBe(false)
       expect(existsSync(outsidePath)).toBe(false)
@@ -611,27 +680,31 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('rejects registry writes through symbolic-link path segments', async () => {
+  it('rejects registry writes through symbolic-link path segments', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-external-link-'))
     const outside = await mkdtemp(join(tmpdir(), 'lumen-external-target-'))
 
     try {
       await symlink(outside, join(cwd, 'linked'))
 
-      await expect(addLumenRegistryItem('unsafe-link', {
-        cwd,
-        registry: {
-          description: 'Unsafe registry',
-          items: [{
-            files: [{ path: 'linked/escape.astro', source: '<p>Escaped</p>' }],
-            name: 'unsafe-link',
-            type: 'recipe'
-          }],
-          name: 'unsafe',
-          packages: ['@santi020k/lumen-astro'],
-          version: 1
-        }
-      })).rejects.toThrow('Refusing to write through a symbolic link')
+      await expect(
+        addLumenRegistryItem('unsafe-link', {
+          cwd,
+          registry: {
+            description: 'Unsafe registry',
+            items: [
+              {
+                files: [{ path: 'linked/escape.astro', source: '<p>Escaped</p>' }],
+                name: 'unsafe-link',
+                type: 'recipe'
+              }
+            ],
+            name: 'unsafe',
+            packages: ['@santi020k/lumen-astro'],
+            version: 1
+          }
+        })
+      ).rejects.toThrow('Refusing to write through a symbolic link')
 
       expect(existsSync(join(outside, 'escape.astro'))).toBe(false)
     } finally {
@@ -640,7 +713,7 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('supports a caller-supplied merge resolver', async () => {
+  it('supports a caller-supplied merge resolver', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-merge-'))
 
     try {
@@ -655,14 +728,18 @@ describe('@santi020k/lumen umbrella package', () => {
         cwd,
         registry: {
           description: 'Test registry',
-          items: [{
-            files: [{
-              path: 'src/lumen/custom.astro',
-              source: '<section>Incoming</section>\n'
-            }],
-            name: 'custom',
-            type: 'recipe'
-          }],
+          items: [
+            {
+              files: [
+                {
+                  path: 'src/lumen/custom.astro',
+                  source: '<section>Incoming</section>\n'
+                }
+              ],
+              name: 'custom',
+              type: 'recipe'
+            }
+          ],
           name: 'test',
           packages: ['@santi020k/lumen-astro'],
           version: 1
@@ -679,17 +756,19 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
-  test('loads authenticated remote registry manifests', async () => {
+  it('loads authenticated remote registry manifests', async () => {
     const registry = JSON.stringify({
       description: 'Private registry',
-      components: [{
-        category: 'Actions',
-        dependencies: ['styles'],
-        description: 'Private button.',
-        files: ['packages/astro/components/Button.astro'],
-        name: 'PrivateButton',
-        type: 'component'
-      }],
+      components: [
+        {
+          category: 'Actions',
+          dependencies: ['styles'],
+          description: 'Private button.',
+          files: ['packages/astro/components/Button.astro'],
+          name: 'PrivateButton',
+          type: 'component'
+        }
+      ],
       items: [{ name: 'private', type: 'recipe' }],
       name: 'private',
       packages: ['@santi020k/lumen-astro'],
@@ -699,9 +778,11 @@ describe('@santi020k/lumen umbrella package', () => {
       expect(_url).toBe('https://registry.example/lumen.json')
       expect(new Headers(init?.headers).get('authorization')).toBe('Bearer secret')
 
-      return Promise.resolve(new Response(registry, {
-        headers: { 'content-type': 'application/json' }
-      }))
+      return Promise.resolve(
+        new Response(registry, {
+          headers: { 'content-type': 'application/json' }
+        })
+      )
     })
     const loaded = await loadLumenRegistry('https://registry.example/lumen.json', {
       token: 'secret'
@@ -713,42 +794,47 @@ describe('@santi020k/lumen umbrella package', () => {
     expect(loaded.items[0]?.name).toBe('private')
   })
 
-  test('bounds remote registry responses and validates load limits', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response('x'.repeat(64))
-    )
+  it('bounds remote registry responses and validates load limits', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('x'.repeat(64)))
 
-    await expect(loadLumenRegistry('https://registry.example/large.json', {
-      maxBytes: 32
-    })).rejects.toThrow('exceeds the 32 byte limit')
+    await expect(
+      loadLumenRegistry('https://registry.example/large.json', {
+        maxBytes: 32
+      })
+    ).rejects.toThrow('exceeds the 32 byte limit')
 
-    await expect(loadLumenRegistry('https://registry.example/large.json', {
-      maxBytes: 0
-    })).rejects.toThrow('maxBytes must be a positive integer')
+    await expect(
+      loadLumenRegistry('https://registry.example/large.json', {
+        maxBytes: 0
+      })
+    ).rejects.toThrow('maxBytes must be a positive integer')
 
     expect(fetch).toHaveBeenCalledOnce()
   })
 
-  test('rejects unsafe inline paths while loading a registry manifest', async () => {
+  it('rejects unsafe inline paths while loading a registry manifest', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-registry-invalid-'))
     const registryPath = join(cwd, 'registry.json')
 
     try {
-      await writeFile(registryPath, JSON.stringify({
-        description: 'Unsafe registry',
-        items: [{
-          files: [{ path: '../../outside.ts', source: 'unsafe' }],
+      await writeFile(
+        registryPath,
+        JSON.stringify({
+          description: 'Unsafe registry',
+          items: [
+            {
+              files: [{ path: '../../outside.ts', source: 'unsafe' }],
+              name: 'unsafe',
+              type: 'recipe'
+            }
+          ],
           name: 'unsafe',
-          type: 'recipe'
-        }],
-        name: 'unsafe',
-        packages: ['@santi020k/lumen'],
-        version: 1
-      }))
-
-      await expect(loadLumenRegistry(registryPath)).rejects.toThrow(
-        'Invalid Lumen registry manifest'
+          packages: ['@santi020k/lumen'],
+          version: 1
+        })
       )
+
+      await expect(loadLumenRegistry(registryPath)).rejects.toThrow('Invalid Lumen registry manifest')
     } finally {
       await rm(cwd, { force: true, recursive: true })
     }

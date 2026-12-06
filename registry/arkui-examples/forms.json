@@ -1,0 +1,166 @@
+[
+  {
+    "id": "field-group",
+    "imports": ["LumenFieldGroup", "LumenTextField"],
+    "state": ["@State name: string = ''"],
+    "body": "LumenFieldGroup({ label: 'Contact details', description: 'Used for delivery updates', required: true }) {\n  LumenTextField({ label: 'Full name', value: this.name, onValueChange: (value: string) => { this.name = value } })\n}"
+  },
+  {
+    "id": "settings-row",
+    "imports": ["LumenSettingsRow", "LumenToggle"],
+    "state": [
+      "@State enabledValue: boolean = true",
+      "@Builder\nnotificationsControl() {\n  LumenToggle({ label: 'Allow notifications', value: this.enabledValue, onValueChange: (value: boolean) => { this.enabledValue = value } })\n}"
+    ],
+    "body": "LumenSettingsRow({ title: 'Notifications', description: 'Receive delivery updates', control: this.notificationsControl })"
+  },
+  {
+    "id": "search-field",
+    "imports": ["LumenSearchField", "LumenText"],
+    "state": ["@State query: string = ''", "@State submitted: string = ''"],
+    "body": "LumenSearchField({ label: 'Search library', value: this.query, placeholder: 'Search components',\n  onValueChange: (value: string) => { this.query = value }, onSubmit: (value: string) => { this.submitted = value } })\nLumenText({ text: this.submitted.length > 0 ? `Last search: ${this.submitted}` : 'Enter a search and submit.' })"
+  },
+  {
+    "id": "segmented-control",
+    "imports": ["LumenSegmentedControl", "LumenFormOption"],
+    "state": [
+      "@State value: string = 'weekly'",
+      "private options: LumenFormOption[] = [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly', disabled: true }]"
+    ],
+    "body": "LumenSegmentedControl({ label: 'Digest frequency', value: this.value, options: this.options, onValueChange: (value: string) => { this.value = value } })"
+  },
+  {
+    "id": "picker",
+    "imports": ["LumenPicker", "LumenFormOption"],
+    "state": [
+      "@State value: string = 'weekly'",
+      "private options: LumenFormOption[] = [{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly', disabled: true }]"
+    ],
+    "body": "LumenPicker({ label: 'Digest frequency', value: this.value, options: this.options, onValueChange: (value: string) => { this.value = value } })"
+  },
+  {
+    "id": "slider",
+    "imports": ["LumenSlider"],
+    "state": ["@State value: number = 30"],
+    "body": "LumenSlider({ label: 'Volume', value: this.value, min: 0, max: 100, step: 5, onValueChange: (value: number) => { this.value = value } })"
+  },
+  {
+    "id": "range-slider",
+    "imports": ["LumenRangeSlider", "LumenRangeValue"],
+    "state": ["@State lower: number = 20", "@State upper: number = 80"],
+    "body": "LumenRangeSlider({ label: 'Price range', lowerLabel: 'Minimum price', upperLabel: 'Maximum price', lower: this.lower, upper: this.upper,\n  min: 0, max: 100, step: 5, onValueChange: (value: LumenRangeValue) => { this.lower = value.lower; this.upper = value.upper } })"
+  },
+  {
+    "id": "password-field",
+    "imports": ["LumenPasswordField"],
+    "state": ["@State password: string = ''"],
+    "body": "LumenPasswordField({ label: 'New password', value: this.password, newPassword: true, description: 'Use a unique password', onValueChange: (value: string) => { this.password = value } })"
+  },
+  {
+    "id": "input-otp",
+    "imports": ["LumenInputOTP", "LumenText"],
+    "state": ["@State code: string = ''", "@State complete: boolean = false"],
+    "body": "LumenInputOTP({ label: 'Verification code', value: this.code, codeLength: 6,\n  onValueChange: (value: string) => { this.code = value; this.complete = false }, onComplete: (_value: string) => { this.complete = true } })\nLumenText({ text: this.complete ? 'Code is ready to submit.' : 'Enter the six-digit code.' })"
+  },
+  {
+    "id": "rating",
+    "imports": ["LumenRating"],
+    "state": ["@State rating: number = 3"],
+    "body": "LumenRating({ label: 'Rate your experience', value: this.rating, max: 5, onValueChange: (value: number) => { this.rating = value } })"
+  },
+  {
+    "id": "number-field",
+    "imports": ["LumenNumberField"],
+    "state": ["@State amount: string = '0.1'"],
+    "body": "LumenNumberField({ label: 'Quantity', value: this.amount, min: '0', max: '10', step: '0.2', description: 'Adjusts in exact 0.2 increments', onValueChange: (value: string) => { this.amount = value } })"
+  },
+  {
+    "id": "autocomplete",
+    "imports": ["LumenAutocomplete", "LumenFormOption"],
+    "state": [
+      "@State query: string = ''",
+      "@State city: string = ''",
+      "private options: LumenFormOption[] = [{ value: 'bogota', label: 'Bogotá' }, { value: 'medellin', label: 'Medellín' }, { value: 'cali', label: 'Cali' }]",
+      "private filteredOptions(): LumenFormOption[] { return this.options.filter((option: LumenFormOption): boolean => option.label.toLocaleLowerCase().includes(this.query.toLocaleLowerCase())) }"
+    ],
+    "body": "LumenAutocomplete({ label: 'City', query: this.query, value: this.city, options: this.filteredOptions(),\n  onQueryChange: (query: string) => { this.query = query }, onValueChange: (value: string) => {\n    this.city = value\n    this.query = this.options.find((option: LumenFormOption): boolean => option.value === value)?.label ?? value\n  } })"
+  },
+  {
+    "id": "multi-select",
+    "imports": ["LumenMultiSelect", "LumenFormOption"],
+    "state": [
+      "@State query: string = ''",
+      "@State cities: string[] = ['medellin']",
+      "private options: LumenFormOption[] = [{ value: 'bogota', label: 'Bogotá' }, { value: 'medellin', label: 'Medellín' }, { value: 'cali', label: 'Cali' }]",
+      "private filteredOptions(): LumenFormOption[] { return this.options.filter((option: LumenFormOption): boolean => option.label.toLocaleLowerCase().includes(this.query.toLocaleLowerCase())) }"
+    ],
+    "body": "LumenMultiSelect({ label: 'Delivery cities', query: this.query, values: this.cities, options: this.filteredOptions(),\n  onQueryChange: (query: string) => { this.query = query }, onValuesChange: (values: string[]) => { this.cities = values } })"
+  },
+  {
+    "id": "date-field",
+    "imports": ["LumenDateField", "LumenCalendarDay"],
+    "state": ["@State date: LumenCalendarDay = { year: 2026, month: 12, day: 3 }"],
+    "body": "LumenDateField({ label: 'Delivery date', value: this.date, min: { year: 2026, month: 12, day: 1 }, max: { year: 2026, month: 12, day: 31 }, onValueChange: (value: LumenCalendarDay) => { this.date = value } })"
+  },
+  {
+    "id": "date-range-field",
+    "imports": ["LumenDateRangeField", "LumenCalendarDay", "LumenDateRangeValue"],
+    "state": [
+      "@State start: LumenCalendarDay | undefined = { year: 2026, month: 12, day: 3 }",
+      "@State end: LumenCalendarDay | undefined = { year: 2026, month: 12, day: 8 }"
+    ],
+    "body": "LumenDateRangeField({ label: 'Travel dates', start: this.start, end: this.end,\n  onValueChange: (value: LumenDateRangeValue) => { this.start = value.start; this.end = value.end } })"
+  },
+  {
+    "id": "time-field",
+    "imports": ["LumenTimeField", "LumenTimeSelection"],
+    "state": ["@State time: LumenTimeSelection = { hour: 9, minute: 30 }"],
+    "body": "LumenTimeField({ label: 'Appointment time', value: this.time, min: { hour: 8, minute: 0 }, max: { hour: 18, minute: 0 }, onValueChange: (value: LumenTimeSelection) => { this.time = value } })"
+  },
+  {
+    "id": "phone-input",
+    "imports": ["LumenPhoneInput", "LumenPhoneNumber", "lumenEmptyPhoneNumber", "LumenText"],
+    "state": ["@State phone: LumenPhoneNumber = lumenEmptyPhoneNumber('CO')"],
+    "body": "LumenPhoneInput({ label: 'Contact number', value: this.phone, countries: ['CO', 'US', 'GB'],\n  onValueChange: (value: LumenPhoneNumber) => { this.phone = value } })\nLumenText({ text: this.phone.e164 ?? 'Enter a complete phone number.' })"
+  },
+  {
+    "id": "color-picker",
+    "imports": ["LumenColorPicker", "LumenColorSwatch"],
+    "state": [
+      "@State color: string = '#6750a4'",
+      "private palette: LumenColorSwatch[] = [{ id: 'violet', label: 'Violet', value: '#6750a4' }, { id: 'teal', label: 'Teal', value: '#007c78' }]"
+    ],
+    "body": "LumenColorPicker({ label: 'Accent color', value: this.color, palette: this.palette, onValueChange: (value: string) => { this.color = value } })"
+  },
+  {
+    "id": "calendar",
+    "imports": ["LumenCalendar", "LumenCalendarDay", "LumenCalendarEvent"],
+    "state": [
+      "@State month: LumenCalendarDay = { year: 2026, month: 12, day: 3 }",
+      "@State selected: LumenCalendarDay = { year: 2026, month: 12, day: 3 }",
+      "private events: LumenCalendarEvent[] = [{ id: 'delivery', label: 'Delivery', startDay: { year: 2026, month: 12, day: 3 } }]"
+    ],
+    "body": "LumenCalendar({ label: 'Delivery calendar', visibleMonth: this.month, selectedDay: this.selected, events: this.events,\n  onVisibleMonthChange: (value: LumenCalendarDay) => { this.month = value },\n  onSelectedDayChange: (value: LumenCalendarDay) => { this.selected = value } })"
+  },
+  {
+    "id": "agenda",
+    "imports": ["LumenAgenda", "LumenAgendaEvent", "LumenCalendarDay", "LumenText"],
+    "state": [
+      "@State selected: LumenCalendarDay = { year: 2026, month: 12, day: 3 }",
+      "@State detail: string = 'Select an event.'",
+      "@State events: LumenAgendaEvent[] = [{ event: { id: 'planning', label: 'Planning', startDay: { year: 2026, month: 12, day: 3 } }, startMinute: 540, endMinute: 600 }, { event: { id: 'launch', label: 'Launch day', startDay: { year: 2026, month: 12, day: 4 } } }]"
+    ],
+    "body": "LumenAgenda({ label: 'Upcoming events', selectedDay: this.selected, dayCount: 3, events: this.events,\n  onSelectedDayChange: (value: LumenCalendarDay) => { this.selected = value },\n  onEventPress: (event: LumenAgendaEvent, _day: LumenCalendarDay) => { this.detail = event.event.label } })\nLumenText({ text: this.detail })"
+  },
+  {
+    "id": "schedule",
+    "imports": ["LumenSchedule", "LumenAgendaEvent", "LumenCalendarDay", "LumenText"],
+    "state": [
+      "@State selected: LumenCalendarDay = { year: 2026, month: 12, day: 3 }",
+      "@State detail: string = 'Select an event.'",
+      "@State events: LumenAgendaEvent[] = [{ event: { id: 'planning', label: 'Planning', startDay: { year: 2026, month: 12, day: 3 } }, startMinute: 540, endMinute: 600 }, { event: { id: 'launch', label: 'Launch day', startDay: { year: 2026, month: 12, day: 4 } } }]",
+      "private moveEvent(event: LumenAgendaEvent, target: LumenCalendarDay): void {\n  this.events = this.events.map((item: LumenAgendaEvent): LumenAgendaEvent => {\n    if (item.event.id !== event.event.id) return item\n    const moved: LumenAgendaEvent = { event: { id: item.event.id, label: item.event.label, startDay: target } }\n    if (item.startMinute !== undefined) moved.startMinute = item.startMinute\n    if (item.endMinute !== undefined) moved.endMinute = item.endMinute\n    return moved\n  })\n}"
+    ],
+    "body": "LumenSchedule({ label: 'Team schedule', selectedDay: this.selected, dayCount: 3, startHour: 8, endHour: 12, events: this.events,\n  onSelectedDayChange: (value: LumenCalendarDay) => { this.selected = value },\n  onEventPress: (event: LumenAgendaEvent, _day: LumenCalendarDay) => { this.detail = event.event.label },\n  onEventMove: (event: LumenAgendaEvent, target: LumenCalendarDay) => this.moveEvent(event, target) })\nLumenText({ text: this.detail })"
+  }
+]

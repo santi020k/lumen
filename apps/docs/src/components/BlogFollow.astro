@@ -1,0 +1,86 @@
+---
+import { Badge, ButtonLink, CopyButton, Icon, ScrollReveal } from '@santi020k/lumen-astro'
+
+import { blogFeedHref } from '../data/blog'
+import DocsActionLink from './DocsActionLink.astro'
+
+interface Props {
+  /** Offer a button that copies the absolute feed URL for feed readers that ask for one. */
+  copyFeed?: boolean
+  secondaryHref: string
+  secondaryLabel: string
+}
+
+const { copyFeed = false, secondaryHref, secondaryLabel } = Astro.props
+const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com').href
+---
+
+<ScrollReveal animation="slide-up" aria-labelledby="blog-follow-title" as="section" class="blog-follow blog-shell" id="follow">
+  <div class="blog-follow__copy">
+    <Badge variant="secondary">Follow along</Badge>
+    <h2 id="blog-follow-title">New writing, once a month.</h2>
+    <p>Design, accessibility, and component notes from the work on Lumen. Subscribe in any feed reader.</p>
+  </div>
+  <div class="blog-follow__actions">
+    <DocsActionLink href={blogFeedHref}>
+      <Icon decorative name="rss" size="sm" />
+      Subscribe via RSS
+    </DocsActionLink>
+    {copyFeed && (
+      <CopyButton copiedLabel="Feed URL copied" label="Copy feed URL" value={feedUrl} variant="outline">
+        Copy feed URL
+      </CopyButton>
+    )}
+    <ButtonLink href={secondaryHref} showArrow variant="inline">{secondaryLabel}</ButtonLink>
+  </div>
+</ScrollReveal>
+
+<style>
+  :global(.blog-follow) {
+    display: grid;
+    gap: 1.75rem 2rem;
+    align-items: center;
+    margin-block: clamp(4.5rem, 9vw, 7rem) 0;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(circle at 8% 0%, hsl(var(--brand) / 0.1), transparent 34%),
+      hsl(var(--surface-muted));
+    scroll-margin-top: 6rem;
+  }
+
+  .blog-follow__copy h2 {
+    margin-top: 0.85rem;
+    color: hsl(var(--ink));
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .blog-follow__copy p {
+    max-width: 38rem;
+    margin-top: 0.75rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.7;
+  }
+
+  .blog-follow__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+  }
+
+  @media (min-width: 64rem) {
+    :global(.blog-follow) {
+      grid-template-columns: minmax(0, 1.2fr) auto;
+    }
+
+    .blog-follow__actions {
+      justify-content: flex-end;
+      max-width: 24rem;
+    }
+  }
+</style>

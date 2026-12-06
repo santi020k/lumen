@@ -1,0 +1,63 @@
+---
+import { Avatar, Badge, Card, FormattedDate, Icon, Link, Marker } from '@santi020k/lumen-astro'
+
+import { authorInitials, type BlogPost, formatPostDate, postDateTime, readingMinutes } from '../../lib/posts'
+import PostCover from './PostCover.astro'
+
+interface Props {
+  post: BlogPost
+  href: string
+  /** The index lead: a wide two-column card with the author and an `h2` title. */
+  featured?: boolean
+}
+
+const { featured = false, href, post } = Astro.props
+const { author, cover, coverTone, description, pubDate, tags, title } = post.data
+const Heading = featured ? 'h2' : 'h3'
+---
+
+<!--
+  One link per card, stretched over it, gives the card a single target and accessible name. The motion data
+  lets the cover and title morph into the post page (see src/scripts/route-motion.ts).
+-->
+<Card
+  as="article"
+  class:list={['starter-post-card', featured && 'starter-post-card-featured']}
+  data-starter-motion-key={post.id}
+  data-starter-motion-pair={href}
+  variant="interactive"
+>
+  <PostCover
+    class="starter-post-card-cover"
+    cover={cover}
+    data-starter-motion-part="cover"
+    size={featured ? 'feature' : 'card'}
+    tone={coverTone}
+  />
+  <div class="starter-post-card-body">
+    <p class="starter-post-card-tags">
+      {featured && <Marker variant="success">Featured</Marker>}
+      {tags.map(tag => <Badge variant="outline">{tag}</Badge>)}
+    </p>
+    <Heading class="starter-post-card-title" data-starter-motion-part="title">
+      <Link class="starter-post-card-link" href={href} variant="inherit">{title}</Link>
+    </Heading>
+    <p class="starter-post-card-summary">{description}</p>
+    <div class="starter-post-card-footer">
+      {featured && (
+        <span class="starter-post-card-author">
+          <Avatar aria-hidden="true" fallback={authorInitials(author)} />
+          <span>{author}</span>
+        </span>
+      )}
+      <p class="starter-post-card-meta">
+        <FormattedDate datetime={postDateTime(pubDate)}>{formatPostDate(pubDate)}</FormattedDate>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes(post)} min read</span>
+      </p>
+      <span aria-hidden="true" class="starter-post-card-go">
+        <Icon name="arrow-right" size="sm" />
+      </span>
+    </div>
+  </div>
+</Card>

@@ -4,8 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.horizontalScroll
@@ -35,11 +36,22 @@ data class LumenCarouselLabels(
     val invalid: String = "Invalid carousel selection", val loading: String = "Loading slides", val error: String = "Unable to load slides",
     val position: (LumenCarouselSlide, Int, Int) -> String = { slide, index, count -> "${slide.label}, slide ${index + 1} of $count" }
 )
+/** The default width of the next slide that peeks in at the end edge, as the web carousel's partial card. */
+internal val LumenCarouselPeek: Dp = 40.dp
+
+/** The gap between neighboring slides. */
+internal val LumenCarouselSlideGap: Dp = LumenSpacing.Md
+
+/**
+ * A controlled slide carousel. The next slide peeks in by [peek] at the end edge (0 dp shows one
+ * full-width slide), and outline chevron buttons end-align below the slides as on the web.
+ */
 @Composable
 fun LumenCarousel(
     label: String, slides: List<LumenCarouselSlide>, index: Int, onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier, height: Dp = 200.dp, disabled: Boolean = false,
     status: LumenCarouselStatus = LumenCarouselStatus.Ready, labels: LumenCarouselLabels = LumenCarouselLabels(),
+    peek: Dp = LumenCarouselPeek,
     content: @Composable (LumenCarouselSlide, Int) -> Unit
 ) {
     val state = resolveLumenCarousel(slides, index)
@@ -53,13 +65,13 @@ fun LumenCarousel(
     }
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
         if (announcement != null) LumenText(announcement)
-        else CarouselReady(slides, index, onIndexChange, height, disabled, labels, content)
+        else CarouselReady(slides, index, onIndexChange, height, disabled, labels, peek, content)
     }
 }
 @Composable
 private fun CarouselReady(
     slides: List<LumenCarouselSlide>, index: Int, onIndexChange: (Int) -> Unit,
-    height: Dp, disabled: Boolean, labels: LumenCarouselLabels,
+    height: Dp, disabled: Boolean, labels: LumenCarouselLabels, peek: Dp,
     content: @Composable (LumenCarouselSlide, Int) -> Unit
 ) {
     val theme = LocalLumenTheme.current
@@ -80,14 +92,29 @@ private fun CarouselReady(
             settledAttempt++
         }
     }
-    HorizontalPager(pager, Modifier.height(height), key = { slides[it].id }, userScrollEnabled = !disabled) { page ->
+    val shownPeek = if (slides.size > 1 && peek.value.isFinite() && peek > 0.dp) peek else 0.dp
+    HorizontalPager(
+        pager, Modifier.height(height), key = { slides[it].id }, userScrollEnabled = !disabled,
+        contentPadding = PaddingValues(end = shownPeek),
+        pageSpacing = if (shownPeek > 0.dp) LumenCarouselSlideGap else 0.dp
+    ) { page ->
         Box(Modifier.semantics { contentDescription = labels.position(slides[page], page, slides.size) }) {
             content(slides[page], page)
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenButton(onClick = { navigate(index - 1) }, enabled = !disabled && index > 0) { LumenText(labels.previous) }
-        LumenButton(onClick = { navigate(index + 1) }, enabled = !disabled && index < slides.size - 1) { LumenText(labels.next) }
+    // Outline chevrons end-align like the web carousel footer and keep 44 dp hit slots.
+    val rtl = lumenIsRtl()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End)) {
+        LumenIconButton(
+            name = if (rtl) LumenIconName.ChevronRight else LumenIconName.ChevronLeft, contentDescription = labels.previous,
+            onClick = { navigate(index - 1) }, enabled = !disabled && index > 0,
+            intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm
+        )
+        LumenIconButton(
+            name = if (rtl) LumenIconName.ChevronLeft else LumenIconName.ChevronRight, contentDescription = labels.next,
+            onClick = { navigate(index + 1) }, enabled = !disabled && index < slides.size - 1,
+            intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm
+        )
     }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         slides.forEachIndexed { offset, slide ->

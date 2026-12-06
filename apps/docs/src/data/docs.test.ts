@@ -1,20 +1,13 @@
-import {
-  existsSync,
-  readdirSync,
-  readFileSync
-} from 'node:fs'
-import {
-  dirname,
-  extname,
-  join
-} from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { lumenComponentBehavior, lumenComponentNames } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { buildSnippets } from '../lib/snippets'
 
+import { componentExampleVariantNames, componentExampleVariants } from './component-example-variants'
 import {
   componentCollections,
   componentDocs,
@@ -50,21 +43,36 @@ const sortByName = (names: readonly string[]) => [...names].sort((a, b) => a.loc
 const documentedComponentNames = lumenComponentNames
 
 describe('component docs snippets', () => {
-  test('document every user-facing component exactly once', () => {
+  it('document every user-facing component exactly once', () => {
     expect(componentDocs.map(component => component.name)).toEqual(documentedComponentNames)
   })
 
-  test('include a live example file for every documented component', () => {
-    expect(sortByName(exampleFileNames)).toEqual(sortByName([...documentedComponentNames, 'WorldMapSolid', 'WorldMapRegions']))
+  it('include a live example file for every documented component', () => {
+    expect(sortByName(exampleFileNames)).toEqual(
+      sortByName([...documentedComponentNames, 'WorldMapSolid', 'WorldMapRegions', ...componentExampleVariantNames])
+    )
   })
 
-  test('distinguish commonly confused component families', () => {
+  it('attach variant examples to documented components with unique headings', () => {
+    const documented = new Set<string>(documentedComponentNames)
+    const variants = Object.entries(componentExampleVariants).flatMap(([name, entries]) =>
+      (entries ?? []).map(entry => ({ ...entry, name }))
+    )
+
+    expect(variants.length).toBeGreaterThan(0)
+    expect(variants.every(variant => documented.has(variant.name))).toBe(true)
+    expect(new Set(variants.map(variant => variant.id)).size).toBe(variants.length)
+    expect(new Set(componentExampleVariantNames).size).toBe(componentExampleVariantNames.length)
+  })
+
+  it('distinguish commonly confused component families', () => {
     const overlappingComponents = [
       'Alert',
       'Badge',
       'Callout',
       'Combobox',
       'Dialog',
+      'DialogForm',
       'Eyebrow',
       'FloatingBadge',
       'Item',
@@ -91,54 +99,141 @@ describe('component docs snippets', () => {
     }
   })
 
-  test('documents adapter differences beside their examples', () => {
-    for (const name of ['AnimatedPortrait', 'ButtonLink', 'Combobox', 'CoverImage', 'Dialog', 'PhoneInput', 'Tabs', 'Textarea', 'ThemeToggle', 'Toast']) {
+  it('documents adapter differences beside their examples', () => {
+    for (const name of [
+      'AnimatedPortrait',
+      'ButtonLink',
+      'Combobox',
+      'CoverImage',
+      'Dialog',
+      'DialogForm',
+      'Parallax',
+      'PhoneInput',
+      'Tabs',
+      'Textarea',
+      'ThemeToggle',
+      'Toast',
+      'ViewProgress'
+    ]) {
       const component = componentDocs.find(entry => entry.name === name)
 
       expect(component?.adapterNotes?.some(note => note.framework === 'React')).toBe(true)
     }
 
-    expect(componentDocs.find(entry => entry.name === 'PieChart')?.adapterNotes?.[0]?.text)
-      .toContain('array containing its series')
+    expect(componentDocs.find(entry => entry.name === 'PieChart')?.adapterNotes?.[0]?.text).toContain(
+      'array containing its series'
+    )
   })
 
-  test('group similar components into valid comparison collections', () => {
+  it('keeps clipped Parallax examples covered at every offset', () => {
+    const source = readFileSync(join(examplesDirectory, 'Parallax.astro'), 'utf8')
+
+    const clippedTags = [...source.matchAll(/<Parallax\b[^>]*>/g)]
+      .map(match => match[0])
+      .filter(tag => /\sclip[\s>]/.test(tag))
+
+    expect(clippedTags.length).toBeGreaterThan(0)
+
+    for (const tag of clippedTags) {
+      const matches = [...tag.matchAll(/\s(from|to|zoom)=\{(-?\d+(?:\.\d+)?)\}/g)]
+      const props = new Map(matches.map(match => [match[1], Number(match[2])] as const))
+      // Zoom scales around the center, so each edge gains (zoom - 1) / 2 of the height to cover the travel.
+      const travel = Math.max(Math.abs(props.get('from') ?? -6), Math.abs(props.get('to') ?? 6)) / 100
+
+      expect(props.get('zoom') ?? 1).toBeGreaterThanOrEqual(1 + 2 * travel)
+    }
+  })
+
+  it('points React ErrorState readers at ErrorBoundary', () => {
+    const errorState = componentDocs.find(entry => entry.name === 'ErrorState')
+
+    expect(errorState?.adapterNotes?.find(note => note.framework === 'React')?.text).toContain('ErrorBoundary')
+    expect(errorState?.guidance?.distinction).toContain('ErrorBoundary')
+  })
+
+  it('group similar components into valid comparison collections', () => {
     const documentedNames = new Set(componentDocs.map(component => component.name))
 
     for (const collection of componentCollections) {
-      expect(collection.names.length, `${collection.title} should compare multiple components`)
-        .toBeGreaterThan(1)
+      expect(collection.names.length, `${collection.title} should compare multiple components`).toBeGreaterThan(1)
 
       for (const name of collection.names) {
-        expect(documentedNames.has(name), `${collection.title} references unknown component ${name}`)
-          .toBe(true)
+        expect(documentedNames.has(name), `${collection.title} references unknown component ${name}`).toBe(true)
       }
     }
   })
 
-  test('documents native keyboard interactions without requiring the Astro runtime for selection cards', () => {
+  it('documents native keyboard interactions without requiring the Astro runtime for selection cards', () => {
     for (const name of ['CheckboxCard', 'RadioCard'] as const) {
       expect(lumenComponentBehavior[name].astro).toBe('none')
       expect(componentDocs.find(component => component.name === name)?.keyboardInteractions?.length).toBeGreaterThan(0)
     }
   })
 
-  test('link documented Figma components to their exact design nodes', () => {
+  it('link documented Figma components to their exact design nodes', () => {
     expect(getFigmaComponentUrl()).toBe(figmaLibraryUrl)
     expect(new Set(componentDocs.map(component => component.name))).toEqual(new Set(lumenComponentNames))
     const mappedComponents = componentDocs.filter(component => component.figmaNodeId !== undefined)
     expect(new Set(mappedComponents.map(component => component.figmaNodeId)).size).toBe(mappedComponents.length)
-    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['CheckboxCard', 'RadioCard'])
+    expect(
+      componentDocs
+        .filter(component => component.figmaNodeId === undefined)
+        .map(component => component.name)
+        .sort()
+    ).toEqual([
+      'AppHeader',
+      'CharacterCount',
+      'CheckboxCard',
+      'DialogForm',
+      'FeatureGrid',
+      'FormattedNumber',
+      'HeadingAnchor',
+      'Hero',
+      'InlineEdit',
+      'InstallCommand',
+      'LoadMore',
+      'Marquee',
+      'MessageActions',
+      'PageHeader',
+      'PageNav',
+      'Parallax',
+      'PromptSuggestions',
+      'RadioCard',
+      'Reasoning',
+      'ReorderableList',
+      'RouteProgress',
+      'SearchDialog',
+      'SearchDialogTrigger',
+      'SecretValue',
+      'SectionHeader',
+      'SelectionBar',
+      'SettingsRow',
+      'ShareLinks',
+      'SidebarItem',
+      'SidebarTrigger',
+      'SiteFooter',
+      'SiteHeader',
+      'SplitText',
+      'StatGroup',
+      'StatusDot',
+      'Steps',
+      'SwipeCard',
+      'Terminal',
+      'Testimonial',
+      'TestimonialGroup',
+      'TextRoll',
+      'Timer',
+      'ViewProgress'
+    ])
 
     for (const { figmaNodeId } of mappedComponents) {
       if (figmaNodeId === undefined) throw new Error('Expected a mapped Figma component')
       expect(figmaNodeId).toMatch(/^\d+:\d+$/)
-      expect(getFigmaComponentUrl(figmaNodeId))
-        .toBe(`${figmaLibraryUrl}?node-id=${figmaNodeId.replace(':', '-')}`)
+      expect(getFigmaComponentUrl(figmaNodeId)).toBe(`${figmaLibraryUrl}?node-id=${figmaNodeId.replace(':', '-')}`)
     }
   })
 
-  test('only link to existing public assets from examples', () => {
+  it('only link to existing public assets from examples', () => {
     const localAssetPattern = /\b(?:href|src)="([^"]+)"/g
 
     for (const fileName of readdirSync(examplesDirectory).filter(file => file.endsWith('.astro'))) {
@@ -158,7 +253,7 @@ describe('component docs snippets', () => {
     }
   })
 
-  test('keeps native media and navigation examples usable', () => {
+  it('keeps native media and navigation examples usable', () => {
     const imageExample = readFileSync(join(examplesDirectory, 'Image.astro'), 'utf8')
     const linkExample = readFileSync(join(examplesDirectory, 'Link.astro'), 'utf8')
     const skipLinkExample = readFileSync(join(examplesDirectory, 'SkipLink.astro'), 'utf8')
@@ -168,47 +263,155 @@ describe('component docs snippets', () => {
     expect(imageExample).toContain('alt="Lumen UI logo"')
     expect(imageExample).not.toContain('invertOnDark')
     expect(imageExample).toContain('layout="fixed"')
-    expect(imageExample).toContain('width="310"')
+    expect(imageExample).toContain('width="268"')
     expect(linkExample).toContain('href="/docs"')
     expect(skipLinkExample).toContain('href="#skip-link-demo-target"')
     expect(skipLinkExample).toContain('id="skip-link-demo-target"')
     expect(skipLinkExample).toContain('tabindex="-1"')
-    expect(componentDocs.find(component => component.name === 'SkipLink')?.guidance?.when)
-      .toContain('first focusable element')
-    expect(componentDocs.find(component => component.name === 'SkipLink')?.guidance?.distinction)
-      .toContain('main content target')
+    expect(componentDocs.find(component => component.name === 'SkipLink')?.guidance?.when).toContain(
+      'first focusable element'
+    )
+    expect(componentDocs.find(component => component.name === 'SkipLink')?.guidance?.distinction).toContain(
+      'main content target'
+    )
     expect(formattedDateExample).toContain('datetime="2026-07-23"')
   })
 
-  test('keeps the canonical logo path-based and consistent across surfaces', () => {
-    const logoSources = [
-      'favicon.svg',
-      'icon.svg',
-      'logo.svg'
-    ].map(fileName => readFileSync(join(publicDirectory, fileName), 'utf8'))
-    const componentSource = readFileSync(
-      join(dataDirectory, '..', 'components', 'LumenLogo.astro'),
-      'utf8'
+  it('documents the collapsible Sidebar with public triggers instead of a copied Sheet', () => {
+    const source = readFileSync(join(examplesDirectory, 'SidebarTrigger.astro'), 'utf8')
+    const sidebarIds = [...source.matchAll(/<Sidebar\b[^>]*\sid="([^"]+)"/g)].map(match => match[1])
+    const targets = [...source.matchAll(/<SidebarTrigger\b[^>]*\starget="([^"]+)"/g)].map(match => match[1])
+
+    expect(source).toContain('collapse="sheet"')
+    expect(source).toContain('slot="leading"')
+    expect(source).toContain('action="close"')
+    expect(sidebarIds).toHaveLength(1)
+    expect(targets).toHaveLength(2)
+    expect(new Set(targets)).toEqual(new Set(sidebarIds))
+
+    const reactSnippet = buildSnippets('SidebarTrigger', source).find(snippet => snippet.label === 'React')?.code ?? ''
+
+    expect(reactSnippet).toContain('leading={<SidebarTrigger target="app-nav" />}')
+    expect(reactSnippet).toContain('collapse="sheet" id="app-nav"')
+    expect(reactSnippet).toContain('<SidebarTrigger action="close" target="app-nav" />')
+
+    for (const name of ['SidebarItem', 'SidebarTrigger']) {
+      expect(readFileSync(join(examplesDirectory, `${name}.astro`), 'utf8')).not.toContain('<Sheet')
+    }
+
+    const sidebarCollapse = componentDocs
+      .find(component => component.name === 'Sidebar')
+      ?.apiReference.find(row => row.attribute === 'collapse')
+
+    expect(sidebarCollapse?.values).toBe('"none" | "sheet"')
+    expect(sidebarCollapse?.defaultValue).toBe('"none"')
+    expect(componentDocs.find(component => component.name === 'SidebarItem')?.guidance?.distinction).toContain(
+      'SidebarTrigger'
     )
-    const monogramPath = 'M305 0L21 0L21 38Q54 38'
+  })
+
+  it('documents SearchDialog with a fallback link trigger and a provider bound to the same id', () => {
+    for (const name of ['SearchDialog', 'SearchDialogTrigger']) {
+      const source = readFileSync(join(examplesDirectory, `${name}.astro`), 'utf8')
+      const dialogIds = [...source.matchAll(/<SearchDialog\b[^>]*\sid="([^"]+)"/g)].map(match => match[1])
+      const targets = [...source.matchAll(/<SearchDialogTrigger\b[^>]*\starget="([^"]+)"/g)].map(match => match[1])
+      const boundIds = [...source.matchAll(/bindLumenSearchDialog\('([^']+)'/g)].map(match => match[1])
+
+      expect(dialogIds).toHaveLength(1)
+      expect(targets.length).toBeGreaterThan(0)
+      expect(boundIds).toHaveLength(1)
+      expect(new Set([...targets, ...boundIds])).toEqual(new Set(dialogIds))
+      expect(source).toContain('fallbackHref="/')
+      expect(source).toContain("from '@santi020k/lumen-astro/search-dialog'")
+
+      const reactSnippet = buildSnippets(name, source).find(snippet => snippet.label === 'React')?.code ?? ''
+
+      expect(reactSnippet).toContain("'use client'")
+      expect(reactSnippet).toMatch(/<SearchDialog id="[^"]+" labels=\{[^}]+\}\} search=\{\w+\} \/>/)
+    }
+
+    const searchDialog = componentDocs.find(component => component.name === 'SearchDialog')
+
+    expect(searchDialog?.runtimeEvents?.map(event => event.name)).toEqual(['ui:search-dialog-request'])
+    expect(searchDialog?.apiReference.find(row => row.attribute === 'shortcut')?.defaultValue).toBe('true')
+    expect(searchDialog?.guidance?.distinction).toContain('SearchDialogTrigger')
+  })
+
+  it('documents the supported Grid minimum-width contract for each web adapter', () => {
+    const grid = componentDocs.find(component => component.name === 'Grid')
+    const minimumWidth = grid?.apiReference.find(row => row.attribute === 'minItemWidth')
+    const elementsMinimumWidth = grid?.apiReference.find(row => row.attribute === '--ui-grid-min')
+
+    expect(minimumWidth?.frameworks).toEqual(['astro', 'react'])
+    expect(minimumWidth?.defaultValue).toBe('16rem')
+    expect(minimumWidth?.description).toContain('Astro and React:')
+    expect(minimumWidth?.description).toContain('auto mode')
+    expect(elementsMinimumWidth?.frameworks).toEqual(['elements'])
+    expect(elementsMinimumWidth?.description).toContain('style="--ui-grid-min: 12rem"')
+    expect(grid?.adapterNotes?.find(note => note.framework === 'Elements')?.text).toContain(
+      '<lumen-grid columns="auto" style="--ui-grid-min: 12rem">'
+    )
+  })
+
+  it('distinguishes fixed Grid columns from intrinsic responsive columns', () => {
+    const grid = componentDocs.find(component => component.name === 'Grid')
+    const columns = grid?.apiReference.find(row => row.attribute === 'columns')
+
+    expect(columns?.description).toContain('Numeric counts stay fixed at every width')
+    expect(grid?.guidance?.when).toContain('columns="auto"')
+    expect(grid?.guidance?.distinction).toContain('grid-template-columns media or container query')
+  })
+
+  it('keeps the canonical logo path-based and consistent across surfaces', () => {
+    const logoSources = ['favicon.svg', 'icon.svg', 'logo.svg'].map(fileName =>
+      readFileSync(join(publicDirectory, fileName), 'utf8')
+    )
+    const componentSource = readFileSync(join(dataDirectory, '..', 'components', 'LumenLogo.astro'), 'utf8')
+    const monogramPath = 'M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28'
 
     for (const source of [...logoSources, componentSource]) {
       expect(source).toContain(monogramPath)
-      expect(source).toContain('cx="50.5"')
+      expect(source).toContain('cx="51"')
+      expect(source).toContain('stroke-width="6.5"')
+      expect(source).toContain('stroke-linecap="round"')
+      expect(source).not.toContain('M305 0L21 0L21 38Q54 38')
       expect(source).not.toContain('<text')
       expect(source).not.toContain('font-family=')
     }
+
+    // The brand guide keeps the tile free of an inner border in every theme.
+    expect(componentSource).toContain('<rect width="64" height="64" rx="14"')
+    expect(componentSource.match(/<rect /g)).toHaveLength(1)
+
+    expect(
+      readFileSync(join(publicDirectory, '../../../examples/astro-starter/src/assets/lumen-icon.svg'), 'utf8')
+    ).toBe(logoSources[1])
   })
 
-  test('keeps Toast as the single documented notification entry point', () => {
+  it.each([
+    'apps/store-assets/lumen-playground-icon.svg',
+    'apps/store-assets/lumen-playground-mark.svg',
+    'apps/playground-android/app/src/main/res/drawable/app_icon_foreground.xml',
+    'apps/playground-android/wear/src/main/res/drawable/app_icon.xml',
+    'apps/playground-android/Store/feature-graphic.svg',
+    'apps/playground-arkui/harmony/AppScope/resources/base/media/app_icon.svg',
+    'packages/dioxus/examples/shared/sections/motion.rs'
+  ])('draws the canonical monogram in hand-maintained mark %s', file => {
+    const source = readFileSync(join(publicDirectory, '../../..', file), 'utf8')
+
+    expect(source).toContain('M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28')
+    expect(source).not.toMatch(/M305[ ,]0L21[ ,]0/)
+  })
+
+  it('keeps Toast as the single documented notification entry point', () => {
     const toastExample = readFileSync(join(examplesDirectory, 'Toast.astro'), 'utf8')
 
     expect(toastExample).toContain('LumenToast?.create(detail)')
     expect(toastExample).not.toContain('Sonner')
-    expect(toastExample).not.toContain('new CustomEvent(\'ui:toast\'')
+    expect(toastExample).not.toContain("new CustomEvent('ui:toast'")
   })
 
-  test('use the public data-ui runtime attribute contract', () => {
+  it('use the public data-ui runtime attribute contract', () => {
     const examples = componentDocs.map(component => component.example).join('\n')
 
     for (const attribute of staleAttributePatterns) {
@@ -216,7 +419,7 @@ describe('component docs snippets', () => {
     }
   })
 
-  test('include API reference rows for every component', () => {
+  it('include API reference rows for every component', () => {
     for (const component of componentDocs) {
       expect(component.apiReference.length).toBeGreaterThan(0)
       expect(component.apiReference.map(row => row.attribute)).toContain('class, className')
@@ -225,14 +428,13 @@ describe('component docs snippets', () => {
 
     const buttonAttributes = componentDocs
       .find(component => component.name === 'Button')
-      ?.apiReference
-      .map(row => row.attribute)
+      ?.apiReference.map(row => row.attribute)
 
     expect(buttonAttributes).toContain('variant')
     expect(buttonAttributes).toContain('size')
   })
 
-  test('document installation and usage for each framework target', () => {
+  it('document installation and usage for each framework target', () => {
     expect(frameworkSetups.map(setup => setup.id)).toEqual(['astro', 'react', 'elements'])
 
     for (const setup of frameworkSetups) {
@@ -240,17 +442,21 @@ describe('component docs snippets', () => {
       expect(setup.usage).toContain(setup.packageName)
     }
 
-    expect(frameworkSetups.find(setup => setup.id === 'react')?.installCommands[0]?.command)
-      .toBe('pnpm add @santi020k/lumen-react')
-    expect(frameworkSetups.find(setup => setup.id === 'elements')?.installCommands[0]?.command)
-      .toBe('pnpm add @santi020k/lumen-elements')
-    expect(frameworkSetups.find(setup => setup.id === 'astro')?.installCommands[0]?.command)
-      .toBe('pnpm add @santi020k/lumen-astro')
-    expect(frameworkSetups.find(setup => setup.id === 'astro')?.note)
-      .toContain('Mount UIPrimitives once in your root layout')
+    expect(frameworkSetups.find(setup => setup.id === 'react')?.installCommands[0]?.command).toBe(
+      'pnpm add @santi020k/lumen-react'
+    )
+    expect(frameworkSetups.find(setup => setup.id === 'elements')?.installCommands[0]?.command).toBe(
+      'pnpm add @santi020k/lumen-elements'
+    )
+    expect(frameworkSetups.find(setup => setup.id === 'astro')?.installCommands[0]?.command).toBe(
+      'pnpm add @santi020k/lumen-astro'
+    )
+    expect(frameworkSetups.find(setup => setup.id === 'astro')?.note).toContain(
+      'Mount UIPrimitives once in your root layout'
+    )
   })
 
-  test('document framework-specific behavior and wrapper guidance', () => {
+  it('document framework-specific behavior and wrapper guidance', () => {
     expect(frameworkGuides.map(guide => guide.id)).toEqual(['astro', 'react', 'elements'])
 
     const guideText = frameworkGuides
@@ -283,8 +489,10 @@ describe('component docs snippets', () => {
     expect(guideText).toContain('lumen add recipe-name --target elements')
   })
 
-  test('keep component snippets focused on component usage instead of runtime mounting', () => {
-    const snippets = buildSnippets('Dialog', `---
+  it('keep component snippets focused on component usage instead of runtime mounting', () => {
+    const snippets = buildSnippets(
+      'Dialog',
+      `---
 import { Button, Dialog } from '@santi020k/lumen-astro'
 ---
 
@@ -292,16 +500,21 @@ import { Button, Dialog } from '@santi020k/lumen-astro'
 <Dialog id="settings">
   <Button data-ui-dialog-close>Close</Button>
 </Dialog>
-`)
+`
+    )
 
     const astroSnippet = snippets.find(snippet => snippet.label === 'Astro')?.code ?? ''
 
-    expect(astroSnippet).toContain('import { Button, Dialog } from \'@santi020k/lumen-astro\'')
+    expect(astroSnippet).toContain("import { Button, Dialog } from '@santi020k/lumen-astro'")
     expect(astroSnippet).not.toContain('UIPrimitives')
   })
 
-  test('documents automatic Astro CSS, selective styles and the full CSS alternative', () => {
-    expect(globalStyleSetups.map(setup => setup.label)).toEqual(['Astro + Tailwind', 'Selective component CSS', 'Full CSS alternative'])
+  it('documents automatic Astro CSS, selective styles and the full CSS alternative', () => {
+    expect(globalStyleSetups.map(setup => setup.label)).toEqual([
+      'Astro + Tailwind',
+      'Selective component CSS',
+      'Full CSS alternative'
+    ])
     const styleSetupCode = globalStyleSetups.map(setup => setup.code).join('\n')
 
     expect(styleSetupCode).toContain('@santi020k/lumen-react/styles/foundation.css')
@@ -310,10 +523,14 @@ import { Button, Dialog } from '@santi020k/lumen-astro'
     expect(styleSetupCode).toContain('@santi020k/lumen-react/styles.css')
   })
 
-  test('documents built-in and example theme setup', () => {
+  it('documents built-in and example theme setup', () => {
     const themeExamples = themeSetups.map(setup => `${setup.description}\n${setup.code}`).join('\n')
 
-    expect(themeSetups.map(setup => setup.label)).toEqual(['Default themes', 'Runtime switch', 'santi020k website theme'])
+    expect(themeSetups.map(setup => setup.label)).toEqual([
+      'Default themes',
+      'Runtime switch',
+      'santi020k website theme'
+    ])
     expect(themeExamples).toContain('data-theme')
     expect(themeExamples).toContain('light')
     expect(themeExamples).toContain('dark')
@@ -322,7 +539,7 @@ import { Button, Dialog } from '@santi020k/lumen-astro'
     expect(themeExamples).toContain('santi020k-dark')
   })
 
-  test('documents glass support without making it a theme', () => {
+  it('documents glass support without making it a theme', () => {
     const glassDocs = componentDocs.filter(component => component.glass)
     const glassExampleCode = glassSurfaceExamples.map(example => example.code).join('\n')
 

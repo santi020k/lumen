@@ -1,8 +1,8 @@
 declare module 'figma' {
   export type FigmaResultSection =
-    | { type: 'CODE', code: string }
-    | { type: 'INSTANCE', guid: string, symbolId: string }
-    | { type: 'ERROR', message: string, errorObject?: unknown }
+    | { type: 'CODE'; code: string }
+    | { type: 'INSTANCE'; guid: string; symbolId: string }
+    | { type: 'ERROR'; message: string; errorObject?: unknown }
 
   export interface FigmaInstanceSwap {
     type: string
@@ -17,6 +17,16 @@ declare module 'figma' {
     getBoolean(name: string): boolean
 
     getInstanceSwap(name: string): FigmaInstanceSwap | undefined
+
+    findConnectedInstance(id: string): FigmaInstanceHandle | FigmaErrorHandle
+  }
+
+  export interface FigmaInstanceHandle extends FigmaInstance, FigmaInstanceSwap {
+    type: 'INSTANCE'
+  }
+
+  export interface FigmaErrorHandle {
+    type: 'ERROR'
   }
 
   export interface FigmaStatic {

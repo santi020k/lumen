@@ -7,6 +7,11 @@ enum PlaygroundRuntimeLocale: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Examples keep a Spanish flag; this maps it onto the shared language control.
+    init(spanish: Bool) {
+        self = spanish ? .spanish : .english
+    }
+
     var title: String {
         switch self {
         case .english: "English"
@@ -50,16 +55,41 @@ struct PlaygroundLocalizedCopy: Equatable {
     let success: String
 }
 
+/// The one English and Spanish switch shared by Settings and every bilingual example.
+struct PlaygroundLanguageControl: View {
+    @Binding private var locale: PlaygroundRuntimeLocale
+
+    init(selection: Binding<PlaygroundRuntimeLocale>) {
+        _locale = selection
+    }
+
+    init(spanish: Binding<Bool>) {
+        _locale = Binding(
+            get: { PlaygroundRuntimeLocale(spanish: spanish.wrappedValue) },
+            set: { spanish.wrappedValue = $0 == .spanish }
+        )
+    }
+
+    var body: some View {
+        LumenSegmentedControl(
+            "Language",
+            selection: $locale,
+            options: PlaygroundRuntimeLocale.allCases.map { LumenSelectionOption($0.title, value: $0) }
+        )
+    }
+}
+
 struct PlaygroundSettingsView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.openURL) private var openURL
     @Binding var themePreference: PlaygroundThemePreference
     @Binding var themePreset: PlaygroundThemePreset
     @State private var locale = PlaygroundRuntimeLocale.english
     @State private var releaseNote = ""
     @State private var releaseNoteWasValidated = false
-    @State private var showThemeFeedback = false
     @FocusState private var noteFocused: Bool
     @State private var showNote = false
     @State private var note = ""
@@ -68,204 +98,147 @@ struct PlaygroundSettingsView: View {
     var body: some View {
         PlaygroundPage(
             "Settings",
-            subtitle: "Choose your look, preview each surface, and make the playground feel at home."
+            subtitle: "Make the playground feel at home."
         ) {
-            #if os(macOS)
             appearanceSection
             AdaptiveColumns {
                 accessibilitySection
             } secondary: {
-                appSection
-            }
-            AdaptiveColumns {
                 localizationSection
-            } secondary: {
-                resourcesSection
             }
-            #else
-            AdaptiveColumns {
-                appearanceSection
-            } secondary: {
-                accessibilitySection
-            }
-            localizationSection
             AdaptiveColumns {
                 appSection
             } secondary: {
                 resourcesSection
             }
-            #endif
         }
     }
 
     private var appearanceSection: some View {
         PlaygroundSection(
             "Appearance",
-            description: "Choose a theme and preview the semantic surface hierarchy immediately."
+            description: "Choose a theme for the whole playground."
         ) {
-            #if os(macOS)
             AdaptiveColumns {
-                appearanceControls
+                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                    PlaygroundThemeSwatchGrid(selection: $themePreset, scheme: theme.scheme)
+                    VStack(alignment: .leading, spacing: 2) {
+                        LumenText(.verbatim(themePreset.title), variant: .label)
+                        LumenText(.verbatim(themePreset.summary), variant: .caption, tone: .muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                        LumenSegmentedControl(
+                            "Appearance",
+                            selection: $themePreference,
+                            options: PlaygroundThemePreference.allCases.map { LumenSelectionOption($0.title, value: $0) },
+                            showsLabel: false
+                        )
+                        LumenText(
+                            "System follows your device’s appearance. Light and Dark keep a fixed appearance in this playground.",
+                            variant: .caption,
+                            tone: .muted
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             } secondary: {
                 themePreview
             }
-            #else
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                appearanceControls
-                themePreview
-            }
-            #endif
-        }
-    }
-
-    private var appearanceControls: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenPicker("Theme", selection: $themePreset, style: .menu) {
-                ForEach(PlaygroundThemePreset.allCases) { preset in
-                    Text(preset.title).tag(preset)
-                }
-            }
-            LumenPicker("Appearance", selection: $themePreference, style: .segmented) {
-                ForEach(PlaygroundThemePreference.allCases) { preference in
-                    Text(preference.title).tag(preference)
-                }
-            }
-            .onChange(of: themePreference) { _ in showThemeFeedback = true }
-            .onChange(of: themePreset) { _ in showThemeFeedback = true }
-            LumenText(LocalizedStringKey(themePresetDescription), variant: .caption, tone: .soft)
-            LumenText(
-                "System follows your device’s appearance. Light and Dark keep a fixed appearance in this playground.",
-                variant: .caption, tone: .muted
-            )
-            if showThemeFeedback {
-                LumenToast(
-                    "Appearance updated",
-                    description: "Applied across every playground destination.",
-                    variant: .success,
-                    onDismiss: { showThemeFeedback = false }
-                )
-            }
-        }
-    }
-
-    private var themePresetDescription: String {
-        switch themePreset {
-        case .lumen: "Normal · The classic Lumen palette, with crisp surfaces and expressive accents."
-        case .studio: "Studio · Neutral surfaces for focused photo and creative workspaces."
-        case .glass: "Glass · Rounded supporting surfaces, with accessible material fallbacks."
-        case .santi020k: "santi020k · Ink actions and violet accents."
-        case .paper: "Paper · Ivory surfaces, burgundy actions and serif titles."
-        case .field: "Field · Sage surfaces, pine actions and rounded controls."
         }
     }
 
     private var themePreview: some View {
-        LumenCard(variant: .accent) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    LumenText("Theme preview", variant: .title)
-                    LumenText(
-                        "\(themePreset.title) semantic roles preserve hierarchy in \(themePreference.title.lowercased()) appearance.",
-                        variant: .caption,
-                        tone: .muted
-                    )
-                    LumenBadge("\(themePreset.title) · \(themePreference.title)", tone: .accent)
-                }
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText("Theme preview", variant: .label)
+                LumenText(
+                    "Try your theme on everyday controls.",
+                    variant: .caption,
+                    tone: .muted
+                )
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            LumenSurface(tone: .strong, padding: .sm) {
                 HStack(spacing: LumenSpacing.sm) {
                     previewSurface("Canvas", tone: .canvas)
                     previewSurface("Surface", tone: .surface)
                     previewSurface("Muted", tone: .muted)
                 }
-                FlowLayout {
-                    LumenBadge("Ready", tone: .success)
-                    LumenBadge("Review", tone: .warning)
-                    LumenBadge("Blocked", tone: .danger)
-                }
-                LumenTextField("Note draft", text: $note)
-                    .focused($noteFocused)
-                LumenToggle("Match note to app appearance", isOn: $followApp)
-                LumenButton(action: { showNote = true }) { Text("Open Harbor note") }
-                    .lumenSheet(isPresented: $showNote, title: "Harbor note",
-                                onDismiss: { noteFocused = true }, actions: {
-                        LumenButton(action: { showNote = false }) { Text("Done") }
-                    }) {
-                        PlaygroundNoteEditor(note: $note, preference: $themePreference)
-                    }
-                    .lumenThemeScope(Self.harbor, scheme: followApp ? nil : .light)
             }
+            FlowLayout {
+                LumenBadge("Ready", tone: .success)
+                LumenBadge("Review", tone: .warning)
+                LumenBadge("Blocked", tone: .danger)
+            }
+            LumenTextField("Note draft", text: $note)
+                .focused($noteFocused)
+            LumenToggle("Match note to app appearance", isOn: $followApp)
+            LumenButton(intent: .secondary, action: { showNote = true }) { Text("Open Harbor note") }
+                .lumenSheet(isPresented: $showNote, title: "Harbor note",
+                            onDismiss: { noteFocused = true }, actions: {
+                    LumenButton(action: { showNote = false }) { Text("Done") }
+                }) {
+                    PlaygroundNoteEditor(note: $note, preference: $themePreference)
+                }
+                .lumenThemeScope(Self.harbor, scheme: followApp ? nil : .light)
         }
     }
 
     // An application can own a theme without adding it to Lumen's built-in catalog.
-    private static let harbor = LumenNamedTheme.field.overridingColors { palette, scheme in
+    private static let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
         palette.overriding(accent: scheme == .dark ? LumenColors.dark.brand : LumenColors.light.brand)
     }
 
     private func previewSurface(_ label: LocalizedStringKey, tone: LumenSurfaceTone) -> some View {
-        LumenSurface(tone: tone, padding: .md, material: themePreset == .glass && tone == .surface ? .glass : .solid) {
+        LumenSurface(tone: tone, padding: .md, radius: .sm, material: themePreset == .glass && tone == .surface ? .glass : .solid) {
             LumenText(label, variant: .caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
     }
 
     private var accessibilitySection: some View {
-        PlaygroundSection(
+        PlaygroundSettingsSection(
             "Accessibility",
-            description: "Read-only values reflect current Apple settings; Lumen responds through SwiftUI environments."
+            description: "Your current device preferences.",
+            footer: "VoiceOver, focus, Dynamic Type, contrast, and reduced motion remain platform-owned."
         ) {
-            VStack(spacing: LumenSpacing.md) {
-                preferenceRow(
-                    "Reduce motion",
-                    detail: reduceMotion ? "On" : "Off",
-                    systemName: "figure.walk.motion"
-                )
-                LumenDivider()
-                preferenceRow(
-                    "Differentiate without color",
-                    detail: differentiateWithoutColor ? "On" : "Off",
-                    systemName: "circle.lefthalf.filled"
-                )
-                LumenDivider()
-                preferenceRow(
-                    "Dynamic Type",
-                    detail: dynamicTypeDescription,
-                    systemName: "textformat.size"
-                )
-                LumenAlert(variant: .success) {
-                    VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                        LumenText("Native preferences active", variant: .label, tone: .success)
-                        LumenText(
-                            "VoiceOver, focus, Dynamic Type, contrast, and reduced motion remain platform-owned.",
-                            tone: .soft
-                        )
-                    }
-                }
-            }
+            preferenceRow(
+                "Reduce motion",
+                detail: reduceMotion ? "On" : "Off",
+                icon: .zapOff
+            )
+            preferenceRow(
+                "Differentiate without color",
+                detail: differentiateWithoutColor ? "On" : "Off",
+                icon: .contrast
+            )
+            preferenceRow(
+                "Dynamic Type",
+                detail: dynamicTypeDescription,
+                icon: .aLargeSmall
+            )
         }
     }
 
     private var appSection: some View {
-        PlaygroundSection(
+        PlaygroundSettingsSection(
             "App and platform",
-            description: "Reference build details are grouped for quick support and review checks."
+            description: "Version, platform, and privacy details.",
+            footer: "A local reference app. It works offline and needs no account."
         ) {
-            VStack(spacing: LumenSpacing.md) {
-                detailRow("Version", value: appVersion, systemName: "number")
-                LumenDivider()
-                detailRow("Platform", value: platformName, systemName: "apple.logo")
-                LumenDivider()
-                detailRow(
-                    "Catalog",
-                    value: "\(PlaygroundCatalog.componentNames.count) entries",
-                    systemName: "square.grid.2x2"
-                )
-                LumenDivider()
-                detailRow("Data collection", value: "None", systemName: "hand.raised")
-                LumenStatusBar("Local reference app", tone: .success) {
-                    LumenBadge("Offline", tone: .success)
-                }
-            }
+            detailRow("Version", value: appVersion, icon: .hash)
+            detailRow("Platform", value: platformName, icon: platformIcon)
+            detailRow(
+                "Catalog",
+                value: "\(PlaygroundCatalog.componentNames.count) entries",
+                icon: .blocks
+            )
+            detailRow("Data collection", value: "None", icon: .shieldCheck)
         }
     }
 
@@ -279,27 +252,24 @@ struct PlaygroundSettingsView: View {
             "Runtime localization",
             description: "Switch application-owned English and Spanish copy while the controls remain mounted."
         ) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenPicker("Language", selection: $locale, style: .segmented) {
-                    ForEach(PlaygroundRuntimeLocale.allCases) { option in
-                        Text(verbatim: option.title).tag(option)
-                    }
-                }
+            PlaygroundLanguageControl(selection: $locale)
+            VStack(alignment: .leading, spacing: 2) {
                 LumenText(.verbatim(copy.title), variant: .label)
                 LumenText(.verbatim(copy.description), variant: .caption, tone: .muted)
-                LumenTextarea(
-                    .verbatim(copy.fieldLabel),
-                    text: $releaseNote,
-                    description: .verbatim(copy.fieldDescription),
-                    errorMessage: validation
-                )
-                LumenButton(.verbatim(copy.action)) {
-                    releaseNoteWasValidated = true
-                }
-                if releaseNoteWasValidated && validation == nil {
-                    LumenAlert(variant: .success) {
-                        LumenText(.verbatim(copy.success), variant: .label, tone: .success)
-                    }
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            LumenTextarea(
+                .verbatim(copy.fieldLabel),
+                text: $releaseNote,
+                description: .verbatim(copy.fieldDescription),
+                errorMessage: validation
+            )
+            LumenButton(.verbatim(copy.action)) {
+                releaseNoteWasValidated = true
+            }
+            if releaseNoteWasValidated && validation == nil {
+                LumenAlert(variant: .success) {
+                    LumenText(.verbatim(copy.success), variant: .label, tone: .success)
                 }
             }
         }
@@ -307,82 +277,70 @@ struct PlaygroundSettingsView: View {
     }
 
     private var resourcesSection: some View {
-        PlaygroundSection(
+        PlaygroundSettingsSection(
             "Privacy and resources",
             description: "The playground requires no account and links directly to canonical project information."
         ) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenCard(variant: .muted) {
-                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                        HStack {
-                            LumenIcon(systemName: "hand.raised.fill", label: "Privacy")
-                            LumenText("Private by default", variant: .label)
-                            Spacer()
-                            LumenBadge("No analytics", tone: .success)
-                        }
-                        LumenText(
-                            "Example preferences stay in memory and no profile, notification, or release data leaves the device.",
-                            variant: .caption,
-                            tone: .muted
-                        )
-                    }
-                }
-                resourceRow(
-                    "Apple documentation",
-                    detail: "Components, installation, and platform guidance",
-                    destination: safeURL("https://lumen.santi020k.com/docs/apple")
-                )
-                LumenDivider()
-                resourceRow(
-                    "Privacy",
-                    detail: "Data handling and playground expectations",
-                    destination: safeURL("https://lumen.santi020k.com/privacy")
-                )
-                LumenDivider()
-                resourceRow(
-                    "Feedback & support",
-                    detail: "Ideas, questions, bug reports, and the public roadmap",
-                    destination: safeURL("https://lumen.santi020k.com/support")
-                )
-                LumenDivider()
-                resourceRow(
-                    "Santiago Molina",
-                    detail: "Author and maintainer",
-                    destination: safeURL("https://santi020k.com")
-                )
+            LumenSettingsRow(
+                "Private by default",
+                description: "Example preferences stay in memory and no profile, notification, or release data leaves the device.",
+                icon: .lockKeyhole
+            ) {
+                LumenBadge("No analytics", tone: .success)
             }
+            resourceRow(
+                "Apple documentation",
+                detail: "Components, installation, and platform guidance",
+                icon: .bookOpen,
+                destination: PlaygroundLinks.documentation
+            )
+            resourceRow(
+                "Privacy",
+                detail: "Data handling and playground expectations",
+                icon: .shieldCheck,
+                destination: PlaygroundLinks.privacy
+            )
+            resourceRow(
+                "Feedback & support",
+                detail: "Ideas, questions, bug reports, and the public roadmap",
+                icon: .lifeBuoy,
+                destination: PlaygroundLinks.support
+            )
+            resourceRow(
+                "Santiago Molina",
+                detail: "Author and maintainer",
+                icon: .globe,
+                destination: PlaygroundLinks.author
+            )
         }
     }
 
     private func preferenceRow(
         _ title: LocalizedStringKey,
         detail: String,
-        systemName: String
+        icon: LumenIconName
     ) -> some View {
-        LumenSettingsRow(title, description: "System preference", systemName: systemName) {
+        LumenSettingsRow(title, description: "System preference", icon: icon) {
             LumenBadge(LocalizedStringKey(detail), tone: detail == "On" ? .accent : .neutral)
         }
     }
 
-    private func detailRow(_ title: LocalizedStringKey, value: String, systemName: String) -> some View {
-        LumenSettingsRow(title, systemName: systemName) {
-            LumenBadge(LocalizedStringKey(value), tone: .neutral)
+    private func detailRow(_ title: LocalizedStringKey, value: String, icon: LumenIconName) -> some View {
+        LumenSettingsRow(title, icon: icon) {
+            LumenText(.verbatim(value), variant: .caption, tone: .soft)
         }
     }
 
+    /// Each resource is a navigation row that opens its page in the browser.
     private func resourceRow(
-        _ title: LocalizedStringKey,
+        _ title: String,
         detail: LocalizedStringKey,
+        icon: LumenIconName,
         destination: URL
     ) -> some View {
-        LumenListRow {
-            LumenIcon(systemName: "link", label: title)
-        } content: {
-            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                LumenLink(title, destination: destination, showsExternalIndicator: true)
-                LumenText(detail, variant: .caption, tone: .muted)
-            }
-        }
+        LumenSettingsRow(LocalizedStringKey(title), description: detail, icon: icon,
+                         action: { openURL(destination) })
+            .accessibilityHint("Opens in your browser")
     }
 
     private var appVersion: String {
@@ -402,11 +360,47 @@ struct PlaygroundSettingsView: View {
         #endif
     }
 
-    private func safeURL(_ value: String) -> URL {
-        URL(string: value) ?? URL(fileURLWithPath: "/")
+    /// The running device class, so the platform row never pairs a phone with macOS.
+    private var platformIcon: LumenIconName {
+        #if os(macOS)
+        .laptop
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? .tablet : .smartphone
+        #endif
     }
 }
 
+/// An open section header above one Lumen settings group, with an optional muted note below.
+struct PlaygroundSettingsSection<Rows: View>: View {
+    private let description: LocalizedStringKey
+    private let footer: LocalizedStringKey?
+    private let rows: Rows
+    private let title: LocalizedStringKey
+
+    init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey,
+        footer: LocalizedStringKey? = nil,
+        @ViewBuilder rows: () -> Rows
+    ) {
+        self.title = title
+        self.description = description
+        self.footer = footer
+        self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenSectionHeader(title, subtitle: description)
+            LumenSettingsGroup { rows }
+            if let footer {
+                LumenText(footer, variant: .caption, tone: .muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+}
 
 private struct PlaygroundNoteEditor: View {
     @Environment(\.colorScheme) private var scheme
@@ -417,9 +411,11 @@ private struct PlaygroundNoteEditor: View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             LumenBadge(scheme == .light ? "Harbor Light" : "Harbor Dark", tone: .accent)
             LumenTextField("Note", text: $note)
-            LumenPicker("App appearance", selection: $preference, style: .segmented) {
-                ForEach(PlaygroundThemePreference.allCases) { Text($0.title).tag($0) }
-            }
+            LumenSegmentedControl(
+                "App appearance",
+                selection: $preference,
+                options: PlaygroundThemePreference.allCases.map { LumenSelectionOption($0.title, value: $0) }
+            )
         }
     }
 }

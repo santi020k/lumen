@@ -24,9 +24,9 @@ const LumenFolderInputIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
-      <Path d="M2 13h10" />
-      <Path d="m9 16 3-3-3-3" />
+      <Path d="M2 13h8" />
+      <Path d="M2 9V5a2 2 0 012-2h3.9a2 2 0 011.69.9l.81 1.2a2 2 0 001.67.9H20a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2v-1" />
+      <Path d="m7 16 3-3-3-3" />
   </Svg>
 )
 

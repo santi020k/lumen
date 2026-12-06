@@ -17,6 +17,6 @@ fun CalendarParityExample() {
             events = listOf(LumenCalendarEvent("review", "Design review", LumenCalendarDay(2026, 3, 10))),
             min = LumenCalendarDay(2026, 3, 5), max = LumenCalendarDay(2026, 4, 20),
             readOnly = readOnly, loading = loading, error = if (error) "Calendar unavailable" else null)
-        LumenText("Selected: ${day?.key ?: "None"}")
+        LumenText("Selected: ${day?.key ?: "None"}", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
     }
 }

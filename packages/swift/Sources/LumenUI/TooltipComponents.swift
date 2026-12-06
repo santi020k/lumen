@@ -38,6 +38,7 @@ public struct LumenTooltip: View {
                         LumenButton(action: { isPresented = false }) { Text(dismissLabel) }
                     }.padding(LumenSpacing.md).frame(maxWidth: 320)
                         .accessibilityElement(children: .contain)
+                        .lumenOutsideToolbar()
             }
         }
     }

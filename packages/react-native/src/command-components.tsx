@@ -1,8 +1,21 @@
 import type { ReactElement } from 'react'
-import { ScrollView, type TextInputKeyPressEvent, View, type ViewProps } from 'react-native'
+import { Pressable, ScrollView, type TextInputKeyPressEvent, type TextStyle, View, type ViewProps } from 'react-native'
 
-import { type LumenCommandGroup, lumenCommandGroups, type LumenCommandItem, type LumenCommandNavigation, moveLumenCommandActive, resolveLumenCommandActive } from './command-recipes.js'
+import {
+  type LumenCommandGroup,
+  type LumenCommandItem,
+  type LumenCommandNavigation,
+  lumenCommandGroups,
+  moveLumenCommandActive,
+  resolveLumenCommandActive
+} from './command-recipes.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenButton, LumenText, LumenTextField } from './primitives.js'
+import { resolveLumenBorderWidth, resolveLumenButtonOpacity, resolveLumenShadowStyle } from './recipes.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
+import { LumenChevronUpIconGraphic } from './static-icons/chevron-up.generated.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenCommandProps extends Pick<ViewProps, 'style' | 'testID'> {
@@ -32,6 +45,10 @@ export interface LumenCommandProps extends Pick<ViewProps, 'style' | 'testID'> {
   formatCount?: (count: number) => string
   formatActive?: (item: LumenCommandItem) => string
 }
+
+// Web `.ui-command` rows: a 36pt row with 10pt inline padding and gap inside a 6pt panel inset. The
+// 4pt vertical hit slop keeps the 44pt touch target without drawing a taller highlight.
+const commandRow = { gap: 10, hitSlop: { bottom: 4, top: 4 }, inset: 6, minHeight: 36, paddingHorizontal: 10 } as const
 
 const commandStatus = (props: LumenCommandProps, invalid: boolean): string | null => {
   if (props.error != null) return props.error
@@ -63,6 +80,67 @@ const commandLocked = (props: LumenCommandProps, status: string | null): boolean
   return interaction || status !== null || !props.open
 }
 
+const rowLabelStyle = (theme: LumenTheme): TextStyle => ({
+  fontSize: theme.fontSizes.sm,
+  lineHeight: (theme.fontSizes.sm * 10) / 7
+})
+
+interface CommandRowProps {
+  item: LumenCommandItem
+  active: boolean
+  locked: boolean
+  onActivate: (id: string) => void
+  onSelect: (id: string) => void
+}
+
+/** A quiet palette row: a neutral highlight for the active and pressed row instead of a filled button. */
+const CommandRow = ({ item, active, locked, onActivate, onSelect }: CommandRowProps): ReactElement => {
+  const theme = useLumenTheme()
+  const disabled = locked || item.disabled === true
+  const label = item.label || item.id
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[label, item.detail, item.shortcut].filter(Boolean).join(', ')}
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
+      hitSlop={commandRow.hitSlop}
+      onFocus={() => {
+        if (!locked && !item.disabled) onActivate(item.id)
+      }}
+      onPress={() => {
+        onSelect(item.id)
+      }}
+      style={({ pressed }) => ({
+        alignItems: 'center',
+        backgroundColor: active || pressed ? theme.colors.surfaceMuted : 'transparent',
+        borderRadius: theme.radii.sm,
+        flexDirection: 'row',
+        gap: commandRow.gap,
+        minHeight: commandRow.minHeight,
+        opacity: resolveLumenButtonOpacity(disabled, false),
+        paddingHorizontal: commandRow.paddingHorizontal,
+        paddingVertical: theme.spacing.sm
+      })}
+    >
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <LumenText style={rowLabelStyle(theme)}>{label}</LumenText>
+        {item.detail ? (
+          <LumenText tone="muted" variant="caption">
+            {item.detail}
+          </LumenText>
+        ) : null}
+      </View>
+      {item.shortcut ? (
+        <LumenText tone="muted" variant="caption" style={{ flexShrink: 0 }}>
+          {item.shortcut}
+        </LumenText>
+      ) : null}
+    </Pressable>
+  )
+}
+
 export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
   const props = {
     autoFocus: true,
@@ -84,6 +162,8 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
   const locked = commandLocked(props, status)
   const active = resolveLumenCommandActive(props.groups, props.query, props.activeId)
   const count = groups?.reduce((total, group) => total + group.items.length, 0) ?? 0
+  const borderWidth = resolveLumenBorderWidth(theme)
+  const hairline = { borderBottomColor: theme.colors.line, borderBottomWidth: borderWidth }
 
   const navigate = (direction: LumenCommandNavigation): void => {
     if (locked) return
@@ -117,24 +197,52 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
     if (direction) navigate(direction)
   }
 
+  const activate = (id: string): void => {
+    props.onActiveIdChange(id)
+  }
+
   if (!props.open) return null
 
   return (
-    <View style={props.style} testID={props.testID} accessibilityLabel={props.label}>
-      <LumenText accessibilityRole="header">{props.label}</LumenText>
-      <LumenButton
-        intent="quiet"
-        accessibilityLabel={props.closeLabel}
-        onPress={() => {
-          props.onOpenChange(false)
-        }}
-      >
-        <LumenText>{props.closeLabel}</LumenText>
-      </LumenButton>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <View style={{ gap: theme.spacing.sm }}>
+    <View
+      style={[
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.line,
+          borderRadius: theme.radii.lg,
+          borderWidth,
+          overflow: 'hidden'
+        },
+        resolveLumenShadowStyle(theme, 'md'),
+        props.style
+      ]}
+      testID={props.testID}
+      accessibilityLabel={props.label}
+    >
+      <View style={[hairline, { gap: theme.spacing.xs, paddingBottom: status === null ? theme.spacing.sm : 0 }]}>
+        <View
+          style={{
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: theme.spacing.sm,
+            paddingEnd: commandRow.inset,
+            paddingStart: commandRow.inset + commandRow.paddingHorizontal
+          }}
+        >
+          <LumenText accessibilityRole="header" variant="label" style={{ flex: 1 }}>
+            {props.label}
+          </LumenText>
+          <LumenStaticIconButton
+            icon={LumenXIconGraphic}
+            label={props.closeLabel}
+            size="sm"
+            onPress={() => {
+              props.onOpenChange(false)
+            }}
+          />
+        </View>
+        {status === null && (
+          <View style={{ paddingHorizontal: commandRow.inset }}>
             <LumenTextField
               value={props.query}
               accessibilityLabel={props.searchLabel}
@@ -152,69 +260,121 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
                 if (!locked) props.onQueryChange(query)
               }}
             />
-            <LumenText accessibilityLiveRegion="polite">{props.formatCount(count)}</LumenText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          </View>
+        )}
+      </View>
+      {status === null ? (
+        <>
+          <View style={{ gap: 2, padding: commandRow.inset }}>
+            <View
+              style={{
+                alignItems: 'center',
+                flexDirection: 'row',
+                gap: theme.spacing.xs,
+                paddingStart: commandRow.paddingHorizontal
+              }}
+            >
+              <View style={{ alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.sm, minWidth: 0 }}>
+                <LumenText
+                  accessibilityLiveRegion="polite"
+                  tone="muted"
+                  variant="caption"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {props.formatCount(count)}
+                </LumenText>
+                <LumenText
+                  accessibilityLiveRegion="polite"
+                  tone="muted"
+                  variant="caption"
+                  numberOfLines={1}
+                  style={{ flexShrink: 1 }}
+                >
+                  {active ? props.formatActive(active) : props.noActiveLabel}
+                </LumenText>
+              </View>
               {(['previous', 'next'] as const).map(direction => (
-                <LumenButton
+                <LumenStaticIconButton
                   key={direction}
-                  intent="secondary"
-                  accessibilityLabel={direction === 'previous' ? props.previousLabel : props.nextLabel}
-                  disabled={locked ||
-                    moveLumenCommandActive(props.groups, props.query, props.activeId, direction) === null}
+                  icon={direction === 'previous' ? LumenChevronUpIconGraphic : LumenChevronDownIconGraphic}
+                  label={direction === 'previous' ? props.previousLabel : props.nextLabel}
+                  size="sm"
+                  disabled={
+                    locked || moveLumenCommandActive(props.groups, props.query, props.activeId, direction) === null
+                  }
                   onPress={() => {
                     navigate(direction)
                   }}
-                >
-                  <LumenText>{direction === 'previous' ? props.previousLabel : props.nextLabel}</LumenText>
-                </LumenButton>
+                />
               ))}
             </View>
-            <LumenText accessibilityLiveRegion="polite">{active ? props.formatActive(active) : props.noActiveLabel}</LumenText>
-            {count === 0 && <LumenText>{props.emptyLabel}</LumenText>}
+            {count === 0 && (
+              <LumenText
+                tone="muted"
+                style={[rowLabelStyle(theme), { paddingVertical: theme.spacing.lg, textAlign: 'center' }]}
+              >
+                {props.emptyLabel}
+              </LumenText>
+            )}
             <ScrollView style={{ maxHeight: 240 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
               {groups?.map(group => (
-                <View key={group.id} style={{ gap: theme.spacing.xs, marginBottom: theme.spacing.sm }}>
-                  <LumenText accessibilityRole="header">{group.label || group.id}</LumenText>
+                <View key={group.id} style={{ gap: 2, paddingBottom: theme.spacing.xs }}>
+                  <LumenText
+                    accessibilityRole="header"
+                    tone="muted"
+                    variant="caption"
+                    style={{
+                      fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
+                      paddingBottom: 2,
+                      paddingHorizontal: commandRow.paddingHorizontal,
+                      paddingTop: commandRow.inset
+                    }}
+                  >
+                    {group.label || group.id}
+                  </LumenText>
                   {group.items.map(item => (
-                    <LumenButton
+                    <CommandRow
                       key={item.id}
-                      intent="quiet"
-                      accessibilityLabel={[item.label || item.id, item.detail, item.shortcut].filter(Boolean).join(', ')}
-                      accessibilityState={{ selected: item.id === active?.id }}
-                      disabled={locked || item.disabled === true}
-                      style={{
-                        minWidth: 44,
-                        minHeight: 44,
-                        backgroundColor: item.id === active?.id ? theme.colors.brandSoft : theme.colors.surface
-                      }}
-                      onFocus={() => {
-                        if (!locked && !item.disabled) props.onActiveIdChange(item.id)
-                      }}
-                      onPress={() => {
-                        select(item.id)
-                      }}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <LumenText>{item.label || item.id}</LumenText>
-                        {item.detail && <LumenText>{item.detail}</LumenText>}
-                        {item.shortcut && <LumenText>{item.shortcut}</LumenText>}
-                      </View>
-                    </LumenButton>
+                      item={item}
+                      active={item.id === active?.id}
+                      locked={locked}
+                      onActivate={activate}
+                      onSelect={select}
+                    />
                   ))}
                 </View>
               ))}
             </ScrollView>
+          </View>
+          <View
+            style={{
+              alignItems: 'flex-end',
+              borderTopColor: theme.colors.line,
+              borderTopWidth: borderWidth,
+              padding: theme.spacing.xs
+            }}
+          >
             <LumenButton
+              intent="quiet"
               accessibilityLabel={props.selectLabel}
               disabled={locked || !active}
               onPress={() => {
                 select(props.activeId)
               }}
             >
-              <LumenText>{props.selectLabel}</LumenText>
+              {props.selectLabel}
             </LumenButton>
           </View>
-        )}
+        </>
+      ) : (
+        <LumenText
+          accessibilityLiveRegion="polite"
+          tone="muted"
+          style={[rowLabelStyle(theme), { padding: theme.spacing.md }]}
+        >
+          {status}
+        </LumenText>
+      )}
     </View>
   )
 }

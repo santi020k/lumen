@@ -26,6 +26,11 @@
   <a href="https://github.com/santi020k/lumen/issues">Issues</a>
 </p>
 
+> **For AI agents:** don't read this whole README. Read the short [AGENTS.md](AGENTS.md) for setup,
+> then each component's `Props` interface in the front matter of `components/<PascalName>.astro`
+> (`ls components` lists them). The Lumen MCP server (`npx -y @santi020k/lumen-mcp`) and the
+> `lumen-ui` skill give usage contracts.
+
 **Package:** `@santi020k/lumen-astro`
 
 **On this page:** [Install](#install) · [Appearance presets](#appearance-presets) · [Resources](#resources)
@@ -45,6 +50,7 @@
 - [Optimized images](#optimized-images)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
+- [Scroll-linked motion](#scroll-linked-motion)
 - [Glass surfaces](#glass-surfaces)
 - [Semantic stat roots](#semantic-stat-roots)
 - [Consumer composition recipes](#consumer-composition-recipes)
@@ -75,8 +81,9 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires Astro 5 or newer in the consuming application.
@@ -85,7 +92,7 @@ Requires Astro 5 or newer in the consuming application.
 pnpm add @santi020k/lumen-astro
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -94,7 +101,7 @@ pnpm exec lumen show Tabs
 pnpm exec lumen doctor
 ```
 
-Astro components import their own styles and shared foundations automatically in v5. Mount
+Astro components import their own styles and shared foundations automatically. Mount
 `UIPrimitives` once in the app shell if you
 use interactive components such as dialogs, menus, popovers, tabs, carousels, toggles, command
 lists, or toasts. Do not add `UIPrimitives` beside each component instance; one root include
@@ -105,7 +112,7 @@ it. The loader shares in-flight module requests, initializes controllers in depe
 cleans up navigation-sensitive controllers before an Astro page swap. Cold button clicks and
 navigation keys wait for the required feature; native inputs and links retain their browser fallback.
 
-Enhancement is asynchronous in v5. After inserting new markup, await
+Enhancement is asynchronous. After inserting new markup, await
 `window.LumenInitUiPrimitives(container)` in browser code before reading enhanced state. A successful
 initialization also dispatches `ui:ready` on `document`, with the initialized `scope` in its detail.
 The scope includes a matching root and its descendants. It can be an element, document fragment,
@@ -124,8 +131,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -138,9 +144,17 @@ can instead load `@santi020k/lumen-astro/styles/critical.css`. The generated ent
 switch to `styles.css` when using components outside that set. Measure the built route rather than
 assuming source stylesheet size equals transferred bytes.
 
-The stylesheet defaults `--ui-font` to `"Montserrat", "Avenir Next", "Segoe UI", sans-serif`.
-It declares the family stack but does not bundle or load font files. Load Montserrat once through
-your preferred delivery path, or override `--ui-font` in application CSS.
+The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
+required for these appearances.
+
+To choose a family independently of its theme, use the public face stylesheets from
+`@santi020k/lumen` or `@santi020k/lumen-core`, then override `--ui-font`. Those packages also export
+WOFF2 URLs for optional preloads. For a custom font, keep your application's font loader and set
+`--ui-font` at the desired theme boundary. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
 
 With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The optional
 `tailwind.css` bridge (Lumen 4.3+) maps semantic colors to utilities such as `bg-surface` and
@@ -149,7 +163,7 @@ With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The o
 ```css
 @import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen-astro/styles.css";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";
 ```
 
@@ -182,8 +196,8 @@ import { Button, Card, Input, Label } from '@santi020k/lumen-astro'
 <NativeSelect size={8} visualSize="lg" />
 ```
 
-`PhoneInput` generates localized country names, supplementary flags, and calling codes when custom
-`countries` are not provided. Mount `UIPrimitives` once to enable as-you-type formatting,
+`PhoneInput` generates localized country names, supplementary flags, and calling codes for every
+supported country, or for the `LumenPhoneCountry[]` passed as `countryOptions`. Mount `UIPrimitives` once to enable as-you-type formatting,
 metadata-backed validation, automatic country detection for pasted international numbers, and the
 `ui:phone-change` event with a `LumenPhoneNumber` detail. Validation messages and inherited locale
 resolve in the phone control's owning document, including after iframe adoption. Repeated runtime
@@ -201,18 +215,48 @@ contains `PhoneInput`; pages without the component do not evaluate or download t
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
-ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size.
+ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size, and
+`--ui-theme-toggle-glow-color` sets the hover border highlight, which defaults to `--accent`.
 
 ## Appearance presets
 
 Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance. Card, Eyebrow and ButtonLink then use the shared editorial styling.
 
-Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"` on the application root. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Studio, Glass and scoped customization.
+Set `data-lumen-preset="glass"` and an optional `data-lumen-scheme="light|dark"` on the application root. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Glass, custom palettes and scoped customization.
+
+## Theme toggle
+
+`ThemeToggle` switches `data-theme` on `html` between a light and a dark theme and keeps the `dark`
+class in step. It shares one contract with the React `useThemeToggle` hook and `lumen-theme-toggle`,
+and the page root is the source of truth, so toggles from any adapter on one page stay in sync.
+
+- **Light and dark themes:** `lightTheme` and `darkTheme` default to `light` and `dark`. A press
+  switches from any dark theme to `lightTheme`, and from anything else to `darkTheme`. A dark theme is
+  the toggle's `darkTheme`, `dark`, or any theme ending in `-dark`, so `paper-dark` switches to the
+  light theme.
+- **Saved choice:** a press saves the theme in `localStorage` under `lumen-theme`. Pass `storageKey`
+  to use another key, and give toggles that should share a choice the same key.
+- **On load:** a toggle only puts a saved choice back. When nothing was saved, the theme your page
+  rendered with stays as it is; the toggle never writes a default or changes the `dark` class.
+- **Event:** each press dispatches `ui:theme-change` from the toggle. It bubbles to `window` with
+  `{ previousTheme, storageKey, theme }` in `event.detail`. Restoring a saved choice doesn't dispatch it.
+- **Pressed state:** `aria-pressed` is `true` while the page shows a dark theme. It follows the root,
+  so it also updates when React, Elements or your own script changes the theme.
+- **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
+  press and set the theme yourself; the toggle still reflects it.
+
+```astro
+<ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
+```
 
 ## Compound interactive components
 
 DatePicker, Calendar, and InputOTP enhancement skips markup marked `data-ui-owner`, such as the
 matching React controls, so those islands keep their ids, labels, and state before and after hydration.
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 
 Popover, dropdown menu, tabs, and tooltip parts expose the DOM and ARIA contracts consumed by the
 shared progressive-enhancement runtime. Prefer these parts over recreating roles and `data-ui-*`
@@ -286,6 +330,16 @@ import {
 </Tooltip>
 ```
 
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Separators are decorative CSS. Slotted `<ol>` children keep working when `items` is omitted.
+
+```astro
+<Breadcrumb items={[{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Breadcrumb' }]} />
+```
+
 ## Context navigation
 
 Use `ContextNavigation` below a primary header when the available links change with a selected
@@ -317,6 +371,10 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
 `ErrorSummary`.
 
+With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
+`ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
+control whose `FieldError` shows no message, so the two never repeat each other.
+
 Astro Actions remain application-owned. Use `accept: 'form'`, read the result with
 `Astro.getActionResult()`, and pass `ActionInputError` to `normalizeAstroActionErrors()` so field
 errors receive stable control IDs.
@@ -339,6 +397,40 @@ const errors = result?.error && isInputError(result.error)
 ```
 
 See the [Astro Actions form guide](https://lumen.santi020k.com/docs/forms/astro-actions).
+
+## Pending buttons
+
+`Button loading` renders a spinner, `aria-busy`, and `aria-disabled` instead of the native
+`disabled` attribute, so a focused button keeps keyboard focus while its request runs. The
+`UIPrimitives` runtime cancels clicks on a `.ui-button` with `aria-disabled="true"`, which also
+blocks form submission, including Enter in a text field. The markup alone doesn't block
+activation, so without the runtime guard your own handler. Use `disabled` for an action that is
+unavailable; it also removes the button from the tab order.
+
+In a client script, toggle the same state with `setLumenButtonLoading` from `@santi020k/lumen-core`.
+Add that package to your dependencies to import it.
+
+```astro
+<Button data-save>Save</Button>
+
+<script>
+  import { setLumenButtonLoading } from '@santi020k/lumen-core'
+
+  const button = document.querySelector<HTMLButtonElement>('[data-save]')
+
+  if (button) {
+    button.addEventListener('click', async () => {
+      setLumenButtonLoading(button, true)
+
+      try {
+        await saveView()
+      } finally {
+        setLumenButtonLoading(button, false)
+      }
+    })
+  }
+</script>
+```
 
 ## Error states
 
@@ -384,6 +476,9 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 
 `ScrollProgress` derives reading progress from the document and pins the indicator to the top or
 bottom viewport edge. Both use the single root `UIPrimitives` runtime.
+Set `tone` to `brand` (default), `accent`, `success`, `warning`, `danger` or `ink`, or set the
+public `--ui-scroll-progress-color` custom property on the root for any other color instead of
+styling the bar part with descendant selectors.
 
 ```astro
 ---
@@ -416,7 +511,10 @@ wrap a group in one named status region with `VisuallyHidden` text.
 ```
 
 `Progress` can be updated after hydration by dispatching `ui:progress-change` from its root with
-`{ value, max? }`. Use `CopyButton` to copy arbitrary text or a referenced element without giving
+`{ value, max? }`. Set `showValue` to print the rounded percentage beside the bar, or pass
+`valueLabel` to show and announce your own text, such as “3 of 5 files”. With `showValue`, add
+`valueLabel` to the event detail to replace that text; an update without one falls back to the
+percentage. Use `CopyButton` to copy arbitrary text or a referenced element without giving
 non-code content `Code` semantics.
 
 ```astro
@@ -436,6 +534,12 @@ Manual recovery renders beside the trigger in DOM order. Use a vertical Lumen `S
 sync with the accessible label; free-form default children remain the idle presentation.
 
 ## Data visualization
+
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
 
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
@@ -527,6 +631,20 @@ import hero from '../assets/hero.jpg'
 For monochrome artwork whose pixels were authored for a light background, add `invertOnDark`.
 Colorful photography should keep the default so its colors remain unchanged.
 
+`CoverImage` and `AnimatedPortrait` also take a URL string. Astro optimizes it when it can, for
+example a remote host listed in `image.domains`. A file in `public/` or on an unlisted host renders
+as a plain `img` and is served unchanged, which keeps embedded metadata such as C2PA provenance.
+`CoverImage` needs the file's intrinsic size for a string source:
+
+```astro
+<CoverImage
+  alt="A desk with an open notebook in soft daylight"
+  image="/media/workspace.webp"
+  imageHeight={960}
+  imageWidth={1440}
+/>
+```
+
 `AnimatedLogo` accepts your own inline SVG rather than imposing brand artwork. Put the accessible
 name on the SVG itself.
 
@@ -556,12 +674,57 @@ the cancellable `ui:kanban-move-request` event for keyboard, mouse, and touch mo
 changing the DOM. Keep persistence, pending state, rollback, and status rules in the application.
 Use `Empty variant="compact"` inside empty columns and `Skeleton` cards while loading.
 
+Pass `locale` and optional `labels={{ requested, completed, failed }}` to localize feedback;
+templates accept `{column}` and `{item}`. Without `locale`, the board inherits its nearest `lang`.
+An accepted request announces only that a move was requested. After the application determines the
+outcome, call `reportLumenKanbanMoveResult(board, { ...move, status: 'completed' })` or use `'failed'`
+from `@santi020k/lumen-core`. This dispatches the validated `ui:kanban-move-result` event on the board.
+Optional `columnLabel` and `itemLabel` preserve labels when records are no longer rendered.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```astro
+<Accordion icon="plus" variant="hairline">
+  <Collapsible>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </Collapsible>
+</Accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
 ## Motion
 
-Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
-`ScrollReveal` handles one entrance, `RevealGroup` staggers direct children, and `AnimatedNumber`
-animates a formatted metric while preserving a stable accessible value. All three keep their final
-content readable without JavaScript and honor reduced-motion preferences.
+Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and
+`entrance` or `scene` for editorial entrances. `ScrollReveal` handles one entrance, `RevealGroup`
+staggers direct children, and `AnimatedNumber` animates a formatted metric while preserving a stable
+accessible value. All three keep their final content readable without JavaScript and honor
+reduced-motion preferences.
+
+Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule"`. A curtain
+uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
+settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
+animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
+`distance="sm" | "md" | "lg"` sets slide-up travel. `AnimatedNumber variant="odometer"` puts each
+digit on a reel that rolls a full turn into place the first time the number is seen, over the
+`scene` duration unless `duration` is set; separators and affixes stay plain text, and the reels
+rest on the final value without JavaScript, with reduced motion, and in print. Pass
+`grouping={false}` for years and identifiers.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -575,6 +738,39 @@ content readable without JavaScript and honor reduced-motion preferences.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+
+<AnimatedNumber grouping={false} value={2026} variant="odometer" />
+
+<ScrollReveal animation="curtain" duration="scene">
+  <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />
+</ScrollReveal>
+```
+
+`SplitText` splits a string during render into masked word or character spans for a staggered
+rise-in. The split spans are `aria-hidden` and one visually hidden copy carries the text, so it is
+announced once. Decorative fragments use generated content, so DOM text contains the phrase only
+once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
+reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
+`ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
+`maxDelay` caps the last item's delay in milliseconds, so a long heading shortens its stagger
+instead of dragging on; it applies to each run on its own. `by="line"` renders words, and the
+runtime staggers each rendered line as one step and regroups after resizes; without JavaScript the
+words rise one by one. Pair line mode with `trigger="visible"` or `"none"`, because a load
+animation can start before the lines are grouped. Keep a count or
+badge outside `SplitText` as a sibling so it is not split. Text is fully visible without
+JavaScript and with reduced motion.
+
+```astro
+<h1>
+  <SplitText text="Ship calm interfaces" trigger="load" />
+  <SplitText offset={3} text="faster." trigger="load" />
+</h1>
+
+<ScrollReveal>
+  <h2><SplitText by="char" maxDelay={500} text="Release highlights" trigger="none" /></h2>
+</ScrollReveal>
+
+<p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
@@ -588,11 +784,122 @@ reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
 
+## Scroll-linked motion
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations only, so
+they do not need `UIPrimitives`. Both stay static where scroll-driven animations are unsupported,
+under the system reduced-motion preference, and inside a `data-ui-motion="reduce"` ancestor. They
+are decorative: content order, reading order, and focus never change.
+
+`Parallax` moves its direct children while the root crosses the viewport. The root names a view
+timeline and never moves; each child uses the individual `translate` and `scale` properties and an
+animation, so wrap a child that already sets them or runs its own animation, such as a
+`ScrollReveal`. A `figcaption` or a nested `Parallax` root stays put. `from` and `to` (defaults `-6`
+and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
+(1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
+zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
+offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
+cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
+and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
+accepts `div`, `figure`, or `section`.
+
+```astro
+<Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" src={cover} />
+</Parallax>
+
+<Parallax from={0} to={-20}>
+  <Card>Notes that drift past the copy</Card>
+</Parallax>
+```
+
+`ViewProgress` exposes a registered, non-inherited `<number>` custom property,
+`--ui-view-progress`, that runs from 0 to 1 on its own root while the root crosses the viewport.
+Style the root through `class` with `calc()`; a descendant opts in with
+`--ui-view-progress: inherit`. `range` (`cover`, `contain`, `entry`, or `exit`) selects the part of
+the pass that maps to 0–1. The property rests at 1 without scroll-driven animations or with reduced
+motion, so make 1 the intended static appearance.
+
+```astro
+<ViewProgress as="section" class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
+```
+
+```css
+.arc-sheet {
+  border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+  border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+}
+```
+
+## Route motion
+
+Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
+bind the router hook once, and mark the navigation's section links in order:
+
+```astro
+---
+import '@santi020k/lumen/styles/route-motion.css'
+---
+
+<nav>
+  <a data-ui-route-section href="/">Home</a>
+  <a data-ui-route-section href="/work/">Work</a>
+  <a data-ui-route-section href="/blog/">Blog</a>
+</nav>
+
+<script>
+  import { bindLumenRouteMotion } from '@santi020k/lumen-astro/route-motion'
+
+  bindLumenRouteMotion()
+</script>
+```
+
+Choosing a section pans the way the navigation reads, opening a page rises over the one it left, returning settles back, and a history step back
+replays the move in reverse. Pass `normalizePath` to strip a locale prefix so translated pages only
+fade, and `archivePages: true` to pan through numbered archive pages such as `/blog/2/`. The hook sets `data-ui-route-motion` (and `data-ui-route-glide` when the section changes) on
+the incoming root and clears both once the transition settles; reduced motion keeps pages still.
+
+## Marquee
+
+`Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text
+`items` for a decorative band (the default), or author `<li>` children in the default slot. Children
+render once in a visible list, named by `label`, and again in an `aria-hidden`, `inert` loop clone
+with `id` attributes removed, so assistive technology and the tab order see each item once.
+
+```astro
+<Marquee items={['Build', 'Lead', 'Ship']} outline="alternate" />
+
+<Marquee fade gap="sm" label="Partner organizations" speed="slow">
+  <li><a href="/partners/north">North Studio</a></li>
+  <li><a href="/partners/harbor">Harbor Labs</a></li>
+</Marquee>
+```
+
+`direction` is `start` (default), `end`, `up` or `down`; vertical loops use
+`--ui-marquee-block-size` (16rem). `gap` (`sm`, `md`, `lg`, `xl`) replaces the responsive default,
+`fade` masks the travel edges, and `duration` sets seconds per loop (clamped to 2–600) over `speed`.
+The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through the native
+`pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
+`separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
+for children, so always pass `label` with children.
+
+`velocity="boost"` speeds the loop up with window scroll speed and eases it back;
+`velocity="follow"` also reverses it while the page scrolls up. These bands require
+`<UIPrimitives />`, which loads a small controller only for them; it changes the CSS animation's
+playback rate, so a paused loop stays paused and reduced motion stays still. Inner scroll
+containers do not drive it.
+
+```astro
+<Marquee items={['Design systems', 'Native apps', 'Developer experience']} velocity="follow" />
+```
+
 ## Glass surfaces
 
 Lumen includes glassmorphism tokens and reusable classes in the shared stylesheet. Cards use a
 boolean prop, and overlays or navigation primitives use the same prop while preserving semantic
-variants. The older `variant="glass"` form remains supported for cards.
+variants. Use `glass="subtle"` or `glass="strong"` to adjust the fill intensity.
 
 ```astro
 <Card glass>Glass card</Card>
@@ -616,6 +923,10 @@ form a standalone item, or `as="section"` when it is a labeled region in a large
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -628,9 +939,17 @@ remains owned by the application.
 `AmountField` formats an ASCII decimal-string `value` in the requested locale and submits a
 complete ungrouped value through its named hidden input. Include `UIPrimitives` for editing,
 validity and reset behavior. Domain validation and monetary units remain application-owned.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
+`rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
+the edited digit while grouping changes. A bound such as `"1,000"` or `"1e3"` fails the render with
+a `RangeError`; the runtime reports invalid hand-authored markup with `reportError` and still
+enhances the other fields. Because an invalid `min` or `max` fails the render, validate bounds that
+come from request data before passing them in.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required
+  rangeUnderflowMessage="El mínimo es {min}." aria-label="Deposit" />
 <UIPrimitives />
 ```
 
@@ -654,8 +973,9 @@ For keyboard scrolling before JavaScript loads, give that `pre` `tabindex="0"`,
 Wrapped blocks do not add an extra tab stop.
 
 Opt into `scrollCue` on an unwrapped block `Code` or a `Table` with the default
-`layout="scroll"`. The default messages are “Scroll horizontally to read more” and
-“Scroll horizontally to compare”; pass a string to localize either message. Inline
+`layout="scroll"` or with `layout="condensed"`. The default messages are “Scroll
+horizontally to read more” and “Scroll horizontally to compare”; pass a string to
+localize either message. Inline
 or wrapped Code and records-layout Table ignore the option. Import `styles.css` and
 mount `UIPrimitives` once in the root layout; it includes the cue stylesheet. The cue is hidden without JavaScript.
 It appears only when content overflows, stays outside the scrolling viewport, and
@@ -681,11 +1001,9 @@ also finds Code's `pre` automatically, assigns a unique message ID if omitted, a
 adds only its own description token while the message is visible. Keep the viewport
 named and focusable in server HTML, and provide a decorative icon and localized text.
 
-
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
-keyboard behavior. A `ThemeToggle` with `controlled` respects the host theme at
-initialization and leaves persistence and theme changes to its owner.
+keyboard behavior. For `ThemeToggle` ownership, see [Theme toggle](#theme-toggle).
 
 ### Virtual list and editor ownership
 
@@ -735,7 +1053,8 @@ Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (defaul
 or canonical `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` sizes. Card owns the inset and gap
 between its visible parts; use `density="compact"`, `"comfortable"` (default) or `"spacious"`.
 Elements uses the same names as attributes. Use a nested Stack for CardContent groups and Field
-for label/control/feedback. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
+for label/control/feedback. Render Grid as a list with `as="ul"` or `as="ol"` and
+`role="list"`: Lumen removes the bullets and indent, and the role keeps the list announced in Safari. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
 [v4 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) for ownership and changed explicit gaps.
 
 ### Reading and complete compositions
@@ -759,6 +1078,24 @@ Action-error normalization ignores malformed fields and non-string messages. Enh
 externally associated native controls. Reinitialize with `LumenInitUiPrimitives(destination)` after
 adopting an enhanced form into another document so blur validation follows its owner, including
 controls created in another document. Timed toasts stay paused while hovered or focused.
+
+Use `<Toast announce="off">` or `LumenToast.create({ title: 'Saved', announce: 'off' })` when
+another status region already announces that result. `announce` also accepts `polite` and
+`assertive`; omitting it keeps the variant default. An explicit `aria-live` or `role` on a static
+Toast takes precedence. ToastViewport defaults to `aria-live="off"` because each toast owns its
+announcement. Application-authored live viewports remain an explicit override.
+
+RevealGroup leaves groups already in the viewport stationary when the runtime initializes, so
+late enhancement cannot move an available control away from an early click. Groups initially
+below the viewport keep their entrance animation. ScrollProgress keeps its track hidden until
+the runtime measures its first value.
+
+Astro form blur validation waits while an enabled submit button is being pressed, including a
+button associated through `form`, so an error cannot move the button before its click completes.
+Submission validates current values once; canceled clicks still finish field validation afterward.
+Keyboard blur remains immediate. `ui:valid` with `detail.control` describes one field; the
+form-level event instead supplies `detail.controls`. Submit application data only from the native
+`submit` event or the form-level result, not every field-valid event.
 
 ### Compound dialog tasks
 
@@ -786,6 +1123,55 @@ when the trigger matches `:disabled` or `[aria-disabled="true"]`, matching close
 Register cancellation listeners before the runtime binds the trigger. Activating a trigger for an
 already open dialog preserves its mode and original focus-return target.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form with `method="dialog"`, so place the header, body, and footer inside it.
+`UIPrimitives` adds the behavior below. Without JavaScript, the form still submits natively.
+
+```astro
+<Dialog id="rename-dialog" aria-labelledby="rename-title">
+  <DialogForm id="rename-form" failureMessage="The project was not renamed. Try again.">
+    <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+    <DialogBody>
+      <ErrorSummary heading="Check these fields" id="rename-errors" />
+      <Field>
+        <Label for="project-name">Project name</Label>
+        <Input id="project-name" name="name" required />
+        <FieldError />
+      </Field>
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose variant="outline">Cancel</DialogClose>
+      <Button type="submit">Rename</Button>
+    </DialogFooter>
+  </DialogForm>
+</Dialog>
+
+<script>
+  import { lumenDialogFormSubmitEventName, readLumenDialogFormSubmitDetail } from '@santi020k/lumen-core'
+
+  document.getElementById('rename-form')?.addEventListener(lumenDialogFormSubmitEventName, event => {
+    const detail = readLumenDialogFormSubmitDetail(event)
+
+    // Resolve with field or form errors, or undefined to close the dialog.
+    detail?.waitUntil(renameProject(detail.values))
+  })
+</script>
+```
+
+- On submit, invalid fields fill the `ErrorSummary`, and focus moves to the first one.
+- A valid submit dispatches the cancelable `ui:dialog-form-submit` event with `form`, `submitter`,
+  `values`, and `waitUntil(promise)`. Call `waitUntil` before the listener returns. If no listener
+  calls it, the form submits natively; `preventDefault()` cancels that.
+- While the promise is pending, Escape, outside presses, and `DialogClose` can't close the dialog.
+  The dialog has `data-dismiss-locked`, the form has `data-status="submitting"` and
+  `aria-busy="true"`, close controls are disabled, and submit buttons show loading.
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A field error
+  also marks its control `aria-invalid` and shows in the field's `FieldError` until the field
+  validates again. A rejection shows `failureMessage` and keeps every value. Success closes the dialog and returns focus to the
+  opener. Closing the dialog clears the errors.
+
 ### Rich description rows
 
 Use `Descriptions` with `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail`
@@ -810,6 +1196,159 @@ than nesting controls inside a linked Attachment. The application retains file v
 authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
+
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps them for a labelled field with
+Save and Cancel in the same place. Save trims the text and checks the field's native constraints;
+an invalid value keeps the editor open with the message under the field. A valid change dispatches
+the cancelable, bubbling `ui:inline-edit-change` event with `{ name, previousValue, value, revert }`.
+Unless a listener calls `preventDefault()`, the new value shows, focus returns to Edit, and a polite
+status announces `{label} saved.` Escape or Cancel restores the saved value and returns focus to
+Edit. Persistence stays in your application.
+
+Include `UIPrimitives` (`@santi020k/lumen-astro/runtime`). The Edit button and the editor render
+`hidden` and appear only after runtime enhancement, so a page without JavaScript shows the value as
+plain text without a control that does nothing.
+
+```astro
+<InlineEdit
+  id="project-name"
+  label="Project name"
+  name="projectName"
+  value="Atlas"
+  required
+  maxLength={80}
+  data-error-required="Enter a project name."
+/>
+<script>
+  import type { LumenInlineEditChangeDetail } from '@santi020k/lumen-core'
+
+  const isProjectChange = (event: Event): event is CustomEvent<LumenInlineEditChangeDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'project-name'
+  )
+
+  // Reject failures so the previous value comes back.
+  const saveField = async (name: string, value: string): Promise<void> => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [name]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error(`Saving ${name} failed with ${response.status}`)
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    if (!isProjectChange(event)) return
+
+    const { name, revert, value } = event.detail
+
+    // The editor already closed with the new value; show the previous one again if the request fails.
+    saveField(name, value).catch(revert)
+  })
+</script>
+```
+
+Call `event.preventDefault()` in the listener to keep the editor open with focus in the field, for
+example for a value the page can reject right away. Call `event.detail.revert()` later, when the
+request that saves the value fails; it does nothing once a newer save replaced the value.
+
+`label` names the field, the Edit button, and the saved announcement. `name`, `required`,
+`maxLength`, `pattern`, and `placeholder` go to the native field, and the placeholder also shows,
+muted, while the value is empty. `multiline` edits with a `Textarea`, where Enter adds a line and
+Control or Command with Enter saves. `headingLevel` (1-6) renders the value as a heading, for
+example an editable page title. `labels` localizes `edit` (default `Edit {label}`), `save`,
+`cancel`, and `saved` (default `{label} saved.`), with `{label}` replaced by the label. A
+`data-error-*` attribute on the root, such as `data-error-required`, replaces the browser's
+validation message for that constraint.
+
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. The reveal toggle is a
+disclosure (`aria-expanded` with `aria-controls`) because it shows and hides content and its
+visible text changes between Show and Hide. While hidden, the value is removed from the DOM and
+the accessibility tree; the Copy action appears only after reveal and never copies the mask.
+
+Include `UIPrimitives`: the Show and Copy actions render `hidden` and appear only after runtime
+enhancement, so a page without JavaScript shows the label and mask without a control that does
+nothing. Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
+Call `event.detail.respondWith()` synchronously with a string or a Promise; call
+`preventDefault()` to cancel the reveal. A missing response or rejection shows a retryable alert.
+
+```astro
+<SecretValue id="api-key" label="API key" autoHideAfter={30000} />
+<script>
+  import type { LumenSecretValueRequestDetail } from '@santi020k/lumen-core'
+
+  const isKeyRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'api-key'
+  )
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async (): Promise<string> => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
+  document.addEventListener('ui:secret-value-request', event => {
+    if (isKeyRequest(event)) event.detail.respondWith(loadKey())
+  })
+</script>
+```
+
+`value` requires `embedValue`, which writes the value into page source inside an inert template;
+use it only for values every viewer may read. Loaded values are discarded on hide unless
+`cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. The trigger renders a link to `fallbackHref`, so your search page still works without
+JavaScript and with a modified click such as Ctrl+click. Once `UIPrimitives` enhances the dialog,
+the link becomes a button with a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens the dialog
+outside text fields. Set `shortcut={false}` when the page already uses that shortcut.
+
+Supply results from a page script with `bindLumenSearchDialog` from
+`@santi020k/lumen-astro/search-dialog`. The provider receives the trimmed query and an
+`AbortSignal`, and returns `{ href, title, description? }` results, directly or as a promise. A
+newer query, closing the dialog, or removing it aborts the signal, and late responses are ignored.
+Pass the signal to `fetch` and validate the response before returning it. Only http and https links
+render, and duplicate links are dropped. A thrown error or rejected promise shows a Retry search
+button.
+
+```astro
+---
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-astro'
+---
+
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" labels={{ title: 'Search the guides' }} />
+
+<script>
+  import { bindLumenSearchDialog, type LumenSearchResult } from '@santi020k/lumen-astro/search-dialog'
+
+  const pages: LumenSearchResult[] = [
+    { description: 'Add Lumen to an Astro project.', href: '/guides/install/', title: 'Install' },
+    { href: '/guides/themes/', title: 'Themes' }
+  ]
+
+  bindLumenSearchDialog('site-search', query =>
+    pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+  )
+</script>
+```
+
+The binding listens on `document`, so it also answers a dialog rendered after a client-side
+navigation. It returns a function that removes the listener; call it before binding a new provider
+for the same id. In the dialog, ArrowDown and ArrowUp move from the field to the results and between
+them, Enter in the field follows the first result, following a result closes the dialog, and Escape
+returns focus to the trigger. `labels` localizes the title, field, close, status, and retry text;
+keep `{count}` in `labels.results`. The `site-search-dialog` recipe wraps both components.
 
 ## Chart datum actions
 
@@ -930,12 +1469,12 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                     | What you will find                                        |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md) | Stable styling parts, component variables, and overrides. |
-| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md)     | Field feedback, summaries, alerts, and recovery surfaces. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)              | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                            | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -984,6 +1523,46 @@ containers narrower than 12rem, in records layouts, and when printing, so enlarg
 printed data retain the available width. Keep column widths suitable for the content; avoid
 pinning an unusually wide description column.
 
+## Responsive table layouts
+
+`Table` and `DataTable` accept `layout="scroll"` (default), `"records"` or `"condensed"`. Below a
+48rem container width, `records` stacks each row into a card and `condensed` keeps the table but
+hides secondary columns. Set `stickyHeader` to keep column headers visible while rows scroll; the
+height cap comes from `--ui-table-max-height` (32rem by default), which you can set with `style`.
+The capped wrapper scrolls, so it becomes a focusable region named "Table"; pass `aria-label` or
+`aria-labelledby` to name it, or your own `role` and `tabindex`.
+
+In a plain `Table`, mark cells with `ui-table__cell--title`, `--trailing`, `--meta`, `--actions`,
+`--wide` and `--secondary`. Repeat a secondary value inside the title cell as
+`<span class="ui-table__meta ui-table__narrow">` so it stays readable when its column hides.
+`DataTable` does this for you: give a column `record: 'title' | 'meta' | 'trailing' | 'actions' |
+'wide'` and `secondary: true`. Only the first `record: 'title'` column is the title. Without one,
+the first column that is not secondary and has no slot becomes the title. Without any title,
+nothing repeats secondary values, so secondary columns stay visible.
+
+```astro
+<DataTable
+  layout="records"
+  stickyHeader
+  columns={[
+    { key: 'name', header: 'Name' },
+    { key: 'email', header: 'Email', secondary: true },
+    { key: 'amount', header: 'Amount', numeric: true, record: 'trailing' }
+  ]}
+  rows={rows}
+  loading={pending}
+  emptyLabel="No invoices yet"
+/>
+```
+
+`loading` sets `aria-busy` and a visually hidden status (`loadingLabel`, default
+“Loading rows”). With no rows it also renders `loadingRows` placeholder rows (default 3). An
+empty, settled table shows one full-width row with `emptyLabel` (default “No records”); use the
+`empty` slot for richer content. Placeholder and empty rows never get selection checkboxes.
+
+Inside rows, `Avatar` accepts `size="sm" | "md" | "lg"`, and `Badge` adds the soft brand
+`variant="info"` and `dot` for a leading status dot.
+
 ## Editorial prose
 
 Use `appearance="editorial"` on `Prose` (or `<lumen-prose>`) for long-form reading with
@@ -1027,3 +1606,95 @@ Associate an external error with `aria-describedby`. The `class`/`className` sty
 hidden from assistive technology, and the default slot contains non-interactive metadata.
 Keep links, buttons and other controls outside the card label. New selection cards currently
 link to the Figma library overview; exact component design nodes are not yet published.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
+## Dashboard composition
+
+`SectionHeader size="sm"` fits headings inside cards; `size="md"` keeps the default section
+scale. Choose `headingLevel` for the document outline independently of visual size.
+
+Set `numeric: true` on a `DataTable` column to end-align its header and cells and use tabular
+figures without enabling sorting. When omitted, numeric presentation follows `sort: 'number'`;
+`numeric: false` explicitly opts out without changing the comparison or sort controls.
+
+The native child contract of `Table` also supports `data-numeric="true"` on matching `th` and
+`td` elements. Use semantic table children, keep `scope="col"` on column headers, and apply the
+marker to each numeric cell. Alignment follows the writing direction, including RTL. The compact
+records layout retains its start-aligned labels and values.
+
+```astro
+<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<DataTable
+  columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
+  rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
+/>
+```
+
+### Ordered table sorting
+
+Set `multiSort` on `DataTable` to let Shift+click or Shift+Enter append or reverse a secondary
+sort without changing its priority. A plain activation replaces the criteria with one column.
+Multi-sort alternates ascending and descending; tables without `multiSort` keep the existing
+ascending, descending, unsorted cycle. Explicit criteria may contain multiple columns even when
+the Shift gesture is disabled, matching React's `sorting` contract.
+
+```astro
+<DataTable
+  multiSort
+  defaultSorting={[
+    { key: 'status', direction: 'ascending' },
+    { key: 'amount', direction: 'descending' }
+  ]}
+  columns={[
+    { key: 'status', header: 'Status', sortable: true },
+    { key: 'amount', header: 'Amount', sortable: true, sort: 'number' }
+  ]}
+  rows={rows}
+  sortPriorityLabel="Orden {priority}, {direction}"
+  sortAscendingLabel="ascendente"
+  sortDescendingLabel="descendente"
+/>
+```
+
+Mount `UIPrimitives` to enhance sorting. `defaultSorting` takes effect during enhancement; render
+rows in the desired fallback order when JavaScript is unavailable. Only the primary header has
+an active `aria-sort`; additional criteria have numbered badges and accessible priority names.
+`sortPriorityLabel` is a serializable template, unlike React's callback, and supports `{priority}`
+and `{direction}`. Its default is `Sort priority {priority}, {direction}`; direction labels default
+to `ascending` and `descending`. Localization strings render as text.
+
+The bubbling `ui:data-table-sort-change` event retains `key`, `columnIndex`, and `direction`
+for the activated column and adds `sorting`, the complete ordered array of `{ key, direction }`.
+Import `LumenDataTableSort` and `LumenDataTableSortChangeDetail` from this package for application
+types. Set `sortMode="manual"` for server sorting: controls update and report the full array,
+while supplied row order stays unchanged. A request does not imply server completion.
+
+The root's `data-ui-datatable-sorting` attribute reflects current criteria. Replace it with a JSON
+array to synchronize state without emitting another event; `[]` clears criteria and restores
+the original client order. Attribute changes apply on the next mutation delivery. Manual mode
+never reorders rows. Unknown keys, nonsortable columns, malformed entries and duplicate keys are
+ignored; invalid JSON clears criteria. Stable ties retain original record order, including any
+expanded detail rows, and selection stays attached to each record.

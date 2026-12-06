@@ -10,14 +10,14 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 const categories = [...new Set(chartGuides.map(guide => guide.category))]
 const guideAnchors = ['chart-setup', 'chart-gallery', 'chart-data', 'chart-accessibility', 'native-charts']
 ---
-<DocsLayout title="Chart guides & data visualization — Lumen UI" description="Choose from 16 accessible chart types. Explore visual examples, copy Astro, React, and Web Component code, and learn each chart's data contract." breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/web', label: 'Web' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }]}>
+<DocsLayout title="Accessible Chart Guides & Data Visualization - Lumen UI" description="Choose from 16 accessible chart types. Explore visual examples, copy Astro, React, and Web Component code, and learn each chart's data contract." breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/web', label: 'Web' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }]}>
   <div class="chart-directory">
     <header class="chart-directory-hero">
       <p class="chart-directory-eyebrow">Lumen / Data visualization</p>
       <h1>A chart for<br /><em>every question.</em></h1>
       <p>Choose a visual, then explore its live example, code, data shape, and API on a dedicated page.</p>
       <div class="chart-directory-actions">
-        <ButtonLink href="/docs/web/data-visualization/gallery" variant="primary">Open interactive gallery <Icon name="arrow-up-right" decorative size="sm" /></ButtonLink>
+        <ButtonLink href="/docs/web/data-visualization/gallery" variant="primary">Open interactive gallery <Icon name="arrow-right" decorative size="sm" /></ButtonLink>
         <Link href="/docs/web/data-visualization/setup">Set up your framework</Link>
       </div>
     </header>
@@ -34,7 +34,7 @@ const guideAnchors = ['chart-setup', 'chart-gallery', 'chart-data', 'chart-acces
     <section aria-labelledby="chart-guides-title">
       <div class="chart-directory-heading"><h2 id="chart-guides-title">Build with confidence.</h2><p>Focused guides for the details.</p></div>
       <div class="chart-guide-links">
-        {chartTopics.slice(1).map((topic, index) => <Card id={guideAnchors[index]} variant="muted"><h3><Link href={topic.href}>{topic.label} <Icon name="arrow-up-right" decorative size="sm" /></Link></h3><p>{topic.description}</p></Card>)}
+        {chartTopics.slice(1).map((topic, index) => <Card id={guideAnchors[index]} variant="muted"><h3><Link href={topic.href}>{topic.label} <Icon name="arrow-right" decorative size="sm" /></Link></h3><p>{topic.description}</p></Card>)}
       </div>
     </section>
     <p class="chart-directory-support">Need a compact metric or a custom figure? Explore <Link href="/docs/components/stat">Stat</Link>, <Link href="/docs/components/meter">Meter</Link>, and <Link href="/docs/components/chart">Chart</Link>.</p>
@@ -123,7 +123,7 @@ const guideAnchors = ['chart-setup', 'chart-gallery', 'chart-data', 'chart-acces
   .chart-directory-hero .chart-directory-eyebrow { color: hsl(var(--brand)); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; }
   .chart-directory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; font-size: .8125rem; }
   .chart-directory-heading { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: baseline; }
-  .chart-directory h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.035em; }
+  .chart-directory h2 { margin: 0; color: hsl(var(--ink)); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 850; letter-spacing: -.025em; }
   .chart-directory-heading p, .chart-directory-support, .chart-directory-empty { margin: 0; color: hsl(var(--ink-soft)); font-size: .8125rem; line-height: 1.75; }
   .chart-directory-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(12rem,.45fr); gap: 1rem; }
   .chart-directory-filters > div { display: grid; gap: .5rem; }

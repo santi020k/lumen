@@ -35,6 +35,7 @@
 
 - [Install and connect](#install-and-connect)
 - [Tools](#tools)
+- [Prompts](#prompts)
 - [Resources](#resources)
 - [AI plugin package](#ai-plugin-package)
 - [Recommended agent workflow](#recommended-agent-workflow)
@@ -127,6 +128,12 @@ Add this server to `.cursor/mcp.json`:
 }
 ```
 
+### VS Code, Devin Desktop, Zed, Gemini CLI, Cline, and Continue
+
+Each client wraps the same `npx -y @santi020k/lumen-mcp` command in its own configuration file.
+Copy the ready-made configuration for your client, or the hosted-endpoint variant that needs no
+local Node.js, from [Connect a client](https://lumen.santi020k.com/docs/mcp/clients).
+
 ### Any stdio MCP client
 
 Use the equivalent of this generic configuration:
@@ -142,6 +149,40 @@ Use the equivalent of this generic configuration:
 
 Client configuration envelopes differ, but the command and arguments remain
 the same.
+
+### Tools for your kind of project
+
+Every tool definition goes out with every model request, so the stdio server registers only the
+tools the project in its working directory uses. It reads `package.json` (Lumen adapters first, then
+`react`, `astro`, `react-native` or `expo`), `Cargo.toml` (Dioxus), `Package.swift` or an Xcode
+project (SwiftUI), Gradle files that use Compose, and `oh-package.json5` (ArkUI). A React project gets
+12 of the 20 tools, and `framework` defaults to `react` wherever a tool takes one. The catalog
+manifest, diff, metadata and diagnostics tools stay out of a scoped server, and
+`lumen_get_migration` stays only while a Lumen package is on an older major or `package.json` is
+missing. A range without a version, such as `workspace:*` or `catalog:`, uses the installed package's
+version.
+
+Choose the targets yourself with `--target`, or `LUMEN_MCP_TARGET`, as a comma-separated list of
+`lumen_get_setup` targets such as `react` or `react,swiftui`. `--target all`, or a directory with
+no recognized manifest, keeps every tool:
+
+```json
+{
+  "command": "npx",
+  "args": ["-y", "@santi020k/lumen-mcp", "--target", "react"]
+}
+```
+
+The hosted server and the Streamable HTTP transport read the same targets from the URL:
+`https://mcp.lumen.santi020k.com/mcp?target=react`, or a list such as `?target=react,swiftui`. Without
+`?target`, or with `?target=all`, they register every tool, and an unknown target returns `400` with the
+valid names. An HTTP server can't read your `package.json`, so a URL scope always keeps
+`lumen_get_migration`.
+
+Only the stdio server reads your project: it adds `lumen_get_project` and the `projectPath` argument
+of `lumen_validate`, which resolve paths from its working directory. The hosted server and the
+Streamable HTTP transport never read their own filesystem, so they register neither and reject
+`projectPath`.
 
 ### Streamable HTTP
 
@@ -175,43 +216,84 @@ catalog does not require user authentication.
 
 ## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `lumen_list_components` | List components with descriptions, categories, framework availability, collections, and recipe membership. Filter by `framework`, `recipe`, or natural-language `query`. |
-| `lumen_get_component` | Get a component for `astro`, `react`, or `elements` at `summary`, `usage`, or `source` detail. Usage includes imports, styles, props or attributes, examples, keyboard interactions, guidance, and events. |
-| `lumen_list_native_components` | List native components and filter them by `react-native`, `swiftui`, `compose`, or `harmonyos`. The `harmonyos` platform is the unpublished ArkUI pilot and covers part of the catalog. |
-| `lumen_get_native_component` | Get native installation, setup, import, API, example, accessibility guidance, and optional adapter source for one platform. |
-| `lumen_get_recipe` | Get a recipe or component set with its purpose, components, files, categories, and framework-specific install command. Recipes with starter source expose `frameworks`; unsupported framework requests return a domain error and are excluded from filtered searches. The legacy `install` map retains its keys for compatibility. |
-| `lumen_search` | Rank natural-language matches across web contracts, recipes, tokens, and agent rules. Supply `platform` to search native contracts; optionally filter web results by `framework` and matches by `kind`. |
-| `lumen_get_meta` | Return deterministic snapshot provenance, package versions, schema version, component count, and catalog hash. |
-| `lumen_get_catalog_manifest` | Return stable web component, native component, and recipe fingerprints that clients can retain between upgrades. |
-| `lumen_diff_catalog` | Compare a retained manifest with the current snapshot and report added, changed, removed, and unchanged entries. |
-| `lumen_diagnose` | Verify snapshot integrity and report web framework plus native platform coverage when testing a connection. |
-| `lumen_get_tokens` | Return canonical spacing dimensions and role aliases, semantic colors, glass tokens, and the theme attribute. |
-| `lumen_check_compatibility` | Compare resolved installed Lumen versions with the catalog; report mismatches without upgrading. |
-| `lumen_get_migration` | Read the bundled release's migration contract by default (v5 here), or explicitly select `targetVersion: "4.0.0"` or `"5.0.0"`. Separate compatibility reviews from optional adoption without changing files. |
-| `lumen_get_rules` | Return the Lumen agent rules from `llms.txt`. |
+| Tool                           | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lumen_list_components`        | List component names grouped by category, about 3 KB for one framework. A `query`, a `recipe`, or `detail: "descriptions"` adds one-line descriptions; those entries list `frameworks` only when the component is missing from a target. Filter by `framework` (`astro`, `react`, `elements`, or `dioxus` for the `lumen-dioxus` crate), then read contracts with `lumen_get_components`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `lumen_get_component`          | Get a component for `astro`, `react`, `elements`, or `dioxus` at `summary`, `usage`, or `source` detail. Usage includes complete imports, styles, props or attributes, examples, keyboard interactions, guidance, and events. React and Elements usage returns the component stylesheet plus a note to import the foundation once, and `relatedComponents` lists compound parts such as `DialogHeader`. React usage adds `parts`, each public compound part with its props, such as `DropdownMenuItem`; Astro usage and `source` add reference `files`. Dioxus returns crate setup, Rust props, an example, and renderer notes; `source` adds the declaring crate file. A name from another library, such as `Modal`, resolves to the Lumen component (`Dialog`) and says so in `requested`; an unknown name returns up to three close Lumen names in `suggestions`.                                                                                                                                                                                                                                       |
+| `lumen_get_components`         | Read up to 30 components in one call for `astro`, `react`, `elements`, or `dioxus` at `summary` or `usage` detail. Returns each contract scoped to that framework, one merged `imports` block limited to the requested components, their parts and hooks, `styles` with the foundation first, each shared hook in `hooks` and repeated attribute row in `sharedApiReference` once, names from other libraries resolved in `resolved`, unknown names in `missing` with up to three `suggestions` each, names that did not fit in about 40,000 characters in `deferred`, and `recipes` that already compose several of them, with their `lumen add` command. Prefer it to repeated `lumen_get_component` calls.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `lumen_list_native_components` | List native component names grouped by category, about 2.5 KB for one platform, and filter them by `react-native`, `swiftui`, `compose`, or `harmonyos`. A `query` or `detail: "descriptions"` adds descriptions, availability, accessibility, and contract tier. The `harmonyos` platform is the unpublished ArkUI pilot for the phone/tablet catalog; widget and wearable products use their own adapters.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `lumen_get_native_component`   | Get native installation, setup, import, API, example, supported operating systems, accessibility guidance, and optional adapter source for one component on one platform.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `lumen_get_native_components`  | Read up to 30 native components for one platform in one call at `summary` or `usage` detail. Each package's install and setup, the imports, and API rows several components share are listed once; unknown names are in `missing`, and names that did not fit in about 40,000 characters in `deferred`. Prefer it to repeated `lumen_get_native_component` calls.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `lumen_get_recipe`             | Get a recipe or component set with its purpose, components, files, categories, and framework-specific install command. Recipes with starter source expose `frameworks`; unsupported framework requests, including `dioxus`, return a domain error and are excluded from filtered searches. The legacy `install` map retains its keys for compatibility.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `lumen_get_setup`              | Get setup for `astro`, `react`, `elements`, `dioxus`, `react-native`, `swiftui`, `compose`, `widgetkit`, `wearos`, or `harmonyos`: install commands at exact catalog versions for pnpm, npm, Yarn, or Bun, optional `lumen` CLI commands, style imports, one-time runtime setup, theme steps, and a verification checklist. React and Elements add `styles.pageBase`, the body rule for canvas, ink, and `--ui-font`. Web targets add `appearance`: light by default, dark mode through `data-theme="dark"`, theme toggle wiring, preset attributes, and `data-ui-density`. Optional `components`, `recipe`, and `theme` (an id from `lumen_get_tokens`); unknown names return suggestions.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `lumen_search`                 | Rank natural-language matches across web and Dioxus contracts, recipes, tokens, and agent rules. Supply `platform` to search native contracts; optionally filter web results by `framework` (a `dioxus` search excludes recipes) and matches by `kind`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `lumen_get_meta`               | Return deterministic snapshot provenance, package versions, schema version, component count, and catalog hash.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `lumen_get_catalog_manifest`   | Return stable web component, native component, and recipe fingerprints that clients can retain between upgrades.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `lumen_diff_catalog`           | Compare a retained manifest with the current snapshot and report added, changed, removed, and unchanged entries.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `lumen_diagnose`               | Verify snapshot integrity and report web framework, Dioxus, and native platform coverage when testing a connection.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `lumen_get_tokens`             | Return canonical spacing dimensions and role aliases, semantic colors, glass tokens, the theme attribute, and compact `themes` summaries: the core presets and the optional Lumen 6 stylesheet themes (Classic, Paper, Luminous, Voltage, Signal, Studio, Aura, and santi020k) with their attributes and stylesheets. Pass `theme` (an id or label) for that theme's stylesheet imports, fonts, key colors, and native APIs; an unknown id returns the valid ids.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `lumen_search_icons`           | Find canonical Lucide and brand icon names by name or keyword. Pass `framework` for one snippet per match, such as the static React import from `@santi020k/lumen-react/icons`; without it each match carries usage for every web and native target. Returns the replacement for names Lumen 6 removed, such as `trash-2` or `brand:x`. A list of names, such as `menu, plus, folder`, returns an exact match for each name first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `lumen_check_compatibility`    | Compare resolved installed Lumen versions with the catalog; report mismatches without upgrading.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `lumen_get_migration`          | Read the latest migration contract by default (v6 here), or explicitly select `targetVersion: "5.0.0"` or `"6.0.0"`. Separate compatibility reviews from optional adoption without changing files. The v4 contract is retired; use `npx @santi020k/lumen@5 migrate v4` for older projects.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `lumen_get_project`            | Local stdio server only. Summarize an existing app before adding a page or a sibling app: Lumen packages and installed versions, adapters, the `data-theme`, `data-lumen-preset`, `data-lumen-palette` and `data-ui-density` attributes on `<html>` with their file, the code that sets them at runtime (with a note when a value exists only at runtime), Lumen stylesheet imports and the page base rule, global custom properties and `ui-*` override counts, and each component with its count, files, and `variant`, `tone`, `size`, `density`, `layout` and `appearance` values. `path` defaults to the server's working directory. The directory needs a `package.json` at its root; the file system root and the home directory are refused. Reads at most 500 source files of up to 256 KB each, skips `node_modules`, build output and dot folders, and never follows symbolic links.                                                                                                                                                                                                            |
+| `lumen_validate`               | Statically check an Astro, React, or Elements snippet against the bundled contracts. Reports recreated `ui-*` components, unsupported literal prop values, missing required props, alt text and accessible names, an `aria-label` that doesn't start with the visible text (`label-content-mismatch`), palette classes and raw colors, wrong-framework imports, native controls with a Lumen equivalent (React compound parts and the native `<table>` or `<dialog>` a Lumen wrapper requires are accepted), missing Astro runtime or Elements registration, Lumen 6 removals (removed icon names, `Card variant="glass"`, PhoneInput `countries`, and removed exports), and unknown icon names. On the local stdio server, `projectPath` compares the snippet with an existing app and reports a `variant`, `tone`, `size`, `density`, `layout` or `appearance` value that app never uses as `new-variant`, with the values it does use. Returns line and column positions with suggestions; `valid` is false only when errors are found. It reads files only for `projectPath` and never renders markup. |
+| `lumen_get_rules`              | Return the full Lumen agent rules and documentation index from `llms.txt`. A loaded Lumen skill already carries these rules.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Every tool returns both readable text and validated `structuredContent`.
 Record keys must match the canonical catalog or package names without surrounding whitespace.
 Malformed keys are rejected instead of trimmed, so distinct entries cannot silently collide.
 
+`lumen_get_setup` includes the selected recipe's components in its runtime, registration, and
+stylesheet requirements. Explicit component selections extend those requirements; overlapping
+components appear only once.
+
+WidgetKit setup links the `LumenWidgetUI` Swift product to the widget extension; Wear OS setup
+uses `com.santi020k:lumen-compose-wear` and `LumenWearTheme`. Their component lookups use
+`platform: "swiftui"` and `platform: "compose"`, respectively. Wear's `availableThemes` follows
+its source API: a theme-enabled `LumenWearTheme` exposes the exported named themes, while older
+catalogs retain default-only setup. Explicit theme values override a named theme's palette.
+Native summaries and usage responses
+expose known `supportedPlatforms`; a missing or empty list means OS availability is unspecified,
+so consult the installed adapter. Apple app code retains the public component's availability limits
+across iOS, macOS, tvOS, visionOS and watchOS.
+
+`harmonyos` setup and native lookup select the unpublished ArkUI pilot, with local source
+integration and its actual theme/icon boundaries. The separate React Native Harmony preview
+uses React Native guidance and the repository's pinned Harmony consumer; it is not the ArkUI
+adapter. Neither path implies device qualification or a stable published package.
+
+Static validation and editable recipe starters are scoped to Astro, React and Elements. Dioxus and
+native setup/prompts guide the installed compiler, renderer, accessibility and platform checks.
+Catalog coverage does not mean every adapter offers identical APIs or has physical-device evidence.
+
+## Prompts
+
+Clients that support MCP prompts list these as commands. Each mirrors one of the Lumen agent skills,
+so clients without Agent Skills still follow the same workflows.
+
+| Prompt          | Arguments                                                  | Workflow                                                                                          |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `lumen-build`   | `request` (required), `target`                             | Check versions, set up, search, read usage contracts, apply tokens and icons, then validate.      |
+| `lumen-review`  | `scope` (required), `target`                               | Check versions, validate web files, then review setup, contracts, accessibility, and v6 removals. |
+| `lumen-migrate` | `targetVersion` (`6.0.0` by default, or `5.0.0`), `target` | Read the migration contract, run the doctor and consumer audit or the v5 preview, then verify.    |
+
+`target` accepts `astro`, `react`, `elements`, `dioxus`, `react-native`, `swiftui`, `compose`,
+`widgetkit`, `wearos`, or `harmonyos` and completes from those values. Free-text arguments are limited to 4,000 characters.
+
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| Resource | Contents |
-| --- | --- |
-| `lumen://meta` | Snapshot provenance, package versions, and deterministic catalog hash. |
-| `lumen://catalog-manifest` | Stable component and recipe fingerprints for change detection. |
-| `lumen://diagnostics` | Snapshot integrity results and framework coverage. |
-| `lumen://rules` | Agent rules as Markdown. |
-| `lumen://tokens` | Structured design tokens. |
-| `lumen://components` | Compact component catalog. |
-| `lumen://components/{name}` | Component metadata and default Astro usage. |
-| `lumen://native-components` | Compact native component catalog with platform availability. |
-| `lumen://native-components/{name}` | Native component metadata and usage for an available platform. |
-| `lumen://recipes/{name}` | Recipe metadata and install commands. |
+| Resource                           | Contents                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `lumen://meta`                     | Snapshot provenance, package versions, and deterministic catalog hash. |
+| `lumen://catalog-manifest`         | Stable component and recipe fingerprints for change detection.         |
+| `lumen://diagnostics`              | Snapshot integrity results and framework coverage.                     |
+| `lumen://rules`                    | Full agent rules and docs index; not needed with a Lumen skill loaded. |
+| `lumen://tokens`                   | Structured design tokens with compact theme summaries.                 |
+| `lumen://components`               | Compact component catalog.                                             |
+| `lumen://components/{name}`        | Component metadata and default Astro usage.                            |
+| `lumen://native-components`        | Compact native component catalog with platform availability.           |
+| `lumen://native-components/{name}` | Native component metadata and usage for an available platform.         |
+| `lumen://recipes/{name}`           | Recipe metadata and install commands.                                  |
 
 ## AI plugin package
 
@@ -235,14 +317,15 @@ Claude Code uses the package's stdio configuration and the repository marketplac
 ## Recommended agent workflow
 
 1. Read `lumen://meta` and call `lumen_diagnose` to identify and verify the bundled snapshot.
-2. Call `lumen_check_compatibility` with exact installed versions (not manifest ranges). Use matching installed types and README when any version differs. Read `lumen://rules`.
+2. Call `lumen_check_compatibility` with exact installed versions (not manifest ranges). Use matching installed types and README when any version differs. Read `lumen://rules` only when no Lumen skill is loaded or you need the full docs index.
 3. Call `lumen_search` with the requested use case, target framework or platform, `limit: 5`, and a focused `kind` when appropriate. Widen discovery only when needed.
-4. For web, call `lumen_get_component`; for native, call `lumen_get_native_component` with `detail: "usage"`.
+4. For web, call `lumen_get_components` once with every component the screen needs (or `lumen_get_component` for one), and request any `deferred` names when you build the screen that uses them; for native, call `lumen_get_native_components` once with every name and `detail: "usage"`. Web lookups resolve names from other libraries, such as `Modal`, to the Lumen component, and return up to three close Lumen names for an unknown one. React batches also return the props of related parts you didn't request (`parts`) and one shared map of the Lumen types the contracts reference (`types`); each React contract still names a `typesFile` to read for a type it leaves out.
 5. Follow the returned framework behavior section: mount Astro `UIPrimitives` once, use the named React hook/controller, or register custom elements once.
 6. Inspect a related recipe with `lumen_get_recipe` when the UI needs multiple primitives.
 7. Request `detail: "source"` only when the usage contract is insufficient.
-8. Use `lumen_get_tokens` before adding custom styling.
+8. Use `lumen_get_tokens` before adding custom styling, passing `theme` only to apply one, and `lumen_search_icons` with `framework` for icon names and snippets.
 9. Cache `lumen://catalog-manifest`; after an upgrade, pass it to `lumen_diff_catalog` to refresh only changed contracts.
+10. Before adding a page or a sibling app to an existing one, call `lumen_get_project` on it, copy its `<html>` attributes and the values its runtime setters apply, reuse the variants it lists, and pass `projectPath` to `lumen_validate`.
 
 Example calls:
 
@@ -273,9 +356,9 @@ Example calls:
 
 ```json
 {
-  "name": "lumen_get_native_component",
+  "name": "lumen_get_native_components",
   "arguments": {
-    "name": "Settings row",
+    "names": ["Settings row", "Button", "Toggle"],
     "platform": "swiftui",
     "detail": "usage"
   }
@@ -292,7 +375,8 @@ pnpm --filter @santi020k/lumen-mcp local
 
 The local launcher builds the MCP package when `dist` is missing or older than
 the TypeScript source, then starts the server without writing build logs to the
-MCP stdout channel.
+MCP stdout channel. It keeps every tool, because the repository root installs several adapters;
+set `LUMEN_MCP_TARGET` to try a scoped server.
 
 Useful development commands:
 
@@ -311,13 +395,7 @@ pnpm --filter @santi020k/lumen-mcp smoke:package
 The reusable handlers return readable text plus typed data:
 
 ```ts
-import {
-  getComponent,
-  getMeta,
-  getNativeComponent,
-  getRecipe,
-  search
-} from '@santi020k/lumen-mcp/tools'
+import { getComponent, getMeta, getNativeComponent, getRecipe, search } from '@santi020k/lumen-mcp/tools'
 
 const matches = search({ limit: 5, query: 'date input' }).data.results
 const snapshot = getMeta().data.meta
@@ -340,15 +418,29 @@ const recipe = getRecipe({
 }).data.recipe
 ```
 
+The project scanner behind `lumen_get_project` and `lumen context` is exported separately and reads
+only the directory you pass, which needs a `package.json` at its root:
+
+```ts
+import { getProject, scanLumenProject } from '@santi020k/lumen-mcp/project'
+
+const summary = await scanLumenProject('apps/web', { cwd: process.cwd() })
+const { text } = await getProject({ path: 'apps/web' }, process.cwd())
+```
+
 You can also embed the server:
 
 ```ts
-import { createLumenServer } from '@santi020k/lumen-mcp'
+import { createLumenServer, parseScopeTargets } from '@santi020k/lumen-mcp'
 
 const server = createLumenServer()
+// Only the tools a React project uses, with framework defaulting to react.
+const reactServer = createLumenServer({ scope: parseScopeTargets('react') })
+// Add lumen_get_project and projectPath only for a local server that may read this directory.
+const localServer = createLumenServer({ project: { cwd: process.cwd() } })
 ```
 
-Lumen 4 uses the stable MCP TypeScript SDK v2. The embedded server is an
+Since Lumen 4, the server uses the stable MCP TypeScript SDK v2. The embedded server is an
 `McpServer` from `@modelcontextprotocol/server`; use v2 transports from that
 package (or `@modelcontextprotocol/server/stdio`) when connecting it. Rebuild
 programmatic integrations that previously imported SDK objects from
@@ -386,7 +478,7 @@ the built React package. A generated example that is syntactically valid but
 uses an unsupported React prop therefore fails before release.
 
 Actual Codex and Claude fixture runs are an opt-in authenticated benchmark, separate from deterministic
-CI. See [v4 AI verification](https://github.com/santi020k/lumen/blob/main/docs/lumen-4-ai.md) for commands, evidence, and limitations.
+CI. See [agent benchmarks](https://github.com/santi020k/lumen/blob/main/docs/agent-benchmarks.md) for commands, evidence, and limitations.
 
 ## License
 
@@ -397,6 +489,7 @@ MIT © Santiago Molina
 `lumen_get_tokens` returns `spacing` (canonical numeric pixel dimensions) and `spacingRoles`
 (aliases such as `related: "sm"`, `group: "lg"`, `section: "2xl"`, `inset: "xl"`). CSS uses rem.
 The readable result explains ownership and CSS variables; `lumen_search` also finds spacing roles.
+Its `themes` are summaries; pass `theme` for one theme's fonts, key colors, imports, and native APIs.
 Snapshot schema 8 includes these fields and complete framework recipe examples. Read component contracts for supported gap and density
 props; the inset token is for padding and is not a Stack/Grid gap prop.
 

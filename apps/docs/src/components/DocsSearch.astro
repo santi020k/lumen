@@ -1,5 +1,7 @@
 ---
-import { Button, Icon, Kbd, Label, SearchField } from '@santi020k/lumen-astro'
+import { Button, Icon, Image, Kbd, Label, SearchField } from '@santi020k/lumen-astro'
+
+import luThinking from '../assets/lu/lu-thinking.webp'
 
 interface Props {
   class?: string
@@ -73,6 +75,12 @@ const searchIndexHref = '/docs-search.json'
     hidden
   >
   </div>
+  <template data-docs-search-empty>
+    <div class="docs-search__empty">
+      <Image class="docs-search__empty-lu" src={luThinking} alt="" width={80} height={88} fit="contain" radius="none" />
+      <p data-docs-search-empty-text></p>
+    </div>
+  </template>
 </div>
 
 <script>
@@ -83,6 +91,7 @@ const searchIndexHref = '/docs-search.json'
   interface DocsSearchState {
     activeIndex: number
     clearButton: HTMLButtonElement
+    emptyTemplate: HTMLTemplateElement | null
     input: HTMLInputElement
     optionIdPrefix: string
     requestId: number
@@ -126,6 +135,13 @@ const searchIndexHref = '/docs-search.json'
       href: '/docs/theme-playground',
       keywords: 'theme colors tokens playground customize',
       title: 'Theme playground'
+    },
+    {
+      command: '/palette',
+      description: 'Generate light and dark colors from a brand seed.',
+      href: '/docs/palettes',
+      keywords: 'palette generator brand seed monochrome colors',
+      title: 'Palette generator'
     },
     {
       command: '/icons',
@@ -409,13 +425,24 @@ const searchIndexHref = '/docs-search.json'
   }
 
   const renderEmptySearchResults = (state: DocsSearchState): void => {
-    const empty = document.createElement('p')
+    const message = `No results for “${state.input.value.trim()}”. Try a component, prop, or task.`
+    // Lu's thinking pose sits beside the message; the text alone carries the result.
+    const empty = state.emptyTemplate?.content.firstElementChild?.cloneNode(true)
+    const emptyText = empty instanceof HTMLElement ? empty.querySelector('[data-docs-search-empty-text]') : null
 
-    empty.className = 'px-3 py-2 text-sm text-ink-soft'
+    if (empty instanceof HTMLElement && emptyText) {
+      emptyText.textContent = message
 
-    empty.textContent = `No results for “${state.input.value.trim()}”. Try a component, prop, or task.`
+      state.results.append(empty)
+    } else {
+      const fallback = document.createElement('p')
 
-    state.results.append(empty)
+      fallback.className = 'px-3 py-2 text-sm text-ink-soft'
+
+      fallback.textContent = message
+
+      state.results.append(fallback)
+    }
 
     state.status.textContent = 'No search results found.'
 
@@ -566,6 +593,7 @@ const searchIndexHref = '/docs-search.json'
       const state: DocsSearchState = {
         activeIndex: -1,
         clearButton,
+        emptyTemplate: root.querySelector<HTMLTemplateElement>('template[data-docs-search-empty]'),
         input,
         optionIdPrefix,
         requestId: 0,

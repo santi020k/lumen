@@ -1,15 +1,16 @@
 ---
-import {
-  Button,
-  Checkbox,
-  Drawer,
-  Label
-} from '@santi020k/lumen-astro'
+import { Button, Checkbox, Drawer, Label, Stack } from '@santi020k/lumen-astro'
 ---
 
 <Button variant="outline" data-ui-drawer-trigger="ex-drawer">Open filters</Button>
-<Drawer id="ex-drawer">
-  <h2>Filters</h2>
-  <Label><Checkbox name="stable" /> Stable packages only</Label>
-  <Button variant="ghost" data-ui-drawer-close>Close</Button>
+<Drawer id="ex-drawer" aria-labelledby="ex-drawer-title" aria-describedby="ex-drawer-description">
+  <h2 id="ex-drawer-title">Filters</h2>
+  <p id="ex-drawer-description">Narrow the package list to the releases you can adopt today.</p>
+  <Stack gap="sm">
+    <Label><Checkbox name="stable" /> Stable packages only</Label>
+    <Label><Checkbox name="native" /> Include native adapters</Label>
+  </Stack>
+  <footer>
+    <Button variant="ghost" data-ui-drawer-close>Close</Button>
+  </footer>
 </Drawer>

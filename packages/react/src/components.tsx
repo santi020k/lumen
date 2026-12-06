@@ -1,36 +1,8 @@
 'use client'
 
-import type {
-  ChangeEvent,
-  ComponentPropsWithoutRef,
-  ComponentPropsWithRef,
-  CSSProperties,
-  ElementType,
-  HTMLAttributes,
-  KeyboardEvent,
-  ReactNode,
-  Ref,
-  RefObject
-} from 'react'
-import {
-  Children,
-  cloneElement,
-  createContext,
-  createElement,
-  Fragment,
-  isValidElement,
-  use,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
-
 import {
   alignLumenChartSeries,
+  bindLumenRecordTable,
   bindLumenTabIndicator,
   composeClassName,
   createLumenBarGeometry,
@@ -40,18 +12,21 @@ import {
   createLumenLineChartModel,
   createLumenLineGeometry,
   createLumenMessageScrollerController,
+  createLumenPaginationModel,
   createLumenPieGeometry,
   createLumenRangeDatumActivation,
   createLumenRangeGeometry,
   createLumenScatterGeometry,
   createLumenScatterReferences,
   formatLumenChartSummary,
+  formatLumenChartTicks,
   formatLumenLanguageLabel,
   formatLumenPhoneNumber,
+  resolveLumenLocale as getCalendarLocale,
+  getLumenChartAxisDomain,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
-  getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
   getLumenChartToneClassName,
@@ -60,18 +35,22 @@ import {
   getLumenPhoneCountries,
   getLumenPhoneFlagSource,
   getLumenPieChartVariantClassName,
+  getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
+  type LumenAnimatedNumberVariant,
   type LumenBarChartLayout,
+  type LumenBreadcrumbItem,
   type LumenChartDatum,
   type LumenChartDatumActivationDetail,
   type LumenChartDomain,
   type LumenChartLabels,
   type LumenChartOrientation,
+  type LumenChartPlotFrame,
   type LumenChartSeries,
+  type LumenChartSizeOptions,
   type LumenChartTone,
   type LumenCodeToken,
-  lumenCodeTokenClassNames,
   type LumenComboSeries,
   type LumenControlVisualSize,
   type LumenErrorStateAnnouncement,
@@ -83,34 +62,120 @@ import {
   type LumenHeatmapOptions,
   type LumenIconName,
   type LumenIllustrationElement,
-  lumenIllustrations,
   type LumenLineChartOptions,
+  type LumenMotionDuration,
+  type LumenPaginationLabels,
+  type LumenPaginationStep,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
   type LumenPieChartVariant,
   type LumenRangeDatum,
+  type LumenResolvedBreadcrumbItem,
   type LumenScatterReference,
   type LumenScatterScaleType,
+  type LumenStatTone,
   type LumenTabsChangeDetail,
+  lumenCodeTokenClassNames,
+  lumenDataTableDefaults,
+  lumenIllustrations,
+  normalizeLumenAnimatedNumberVariant,
+  normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
+  parseLumenDate as parseCalendarDate,
+  resolveLumenDateLabels as resolveDateControlLabels,
+  resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
+  splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
-import { parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
-import { createLumenRevealController, normalizeLumenRevealThreshold } from '@santi020k/lumen-core/reveal'
+import {
+  Calendar as CalendarIcon,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  Eye,
+  EyeOff,
+  Moon,
+  MoveHorizontal,
+  Star,
+  Sun,
+  Upload
+} from '@santi020k/lumen-core/icon-data'
+import {
+  createLumenRevealController,
+  type LumenRevealAnimation,
+  type LumenRevealDistance,
+  normalizeLumenRevealThreshold
+} from '@santi020k/lumen-core/reveal'
+import {
+  type ChangeEvent,
+  Children,
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type CSSProperties,
+  cloneElement,
+  createContext,
+  createElement,
+  type ElementType,
+  Fragment,
+  type HTMLAttributes,
+  isValidElement,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { renderSVG } from 'uqr'
 
+import {
+  buildCascaderColumns,
+  type CascaderColumn,
+  type CascaderLeafMatch,
+  type CascaderOption,
+  type CascaderRenderedOption,
+  findCascaderColumnById,
+  findCascaderLeafMatch,
+  focusCascaderInitialOption,
+  focusCascaderOptionInColumn,
+  getCascaderColumnOptions,
+  getCascaderDataLabel,
+  getLoopedCascaderIndex,
+  ignoreCascaderKey,
+  isCascaderColumnVisible,
+  resolveCascaderOptionTarget,
+  restoreCascaderFocus,
+  useCascaderReset
+} from './cascader-helpers.js'
 import { ChartInspection } from './chart-inspection.js'
 import { ChartInteraction, type ChartInteractionProps } from './chart-interaction.js'
 import { getChartPlotLabel } from './chart-label.js'
-import { createReactChartDatumAction, formatReactChartTableValue, type ReactChartDatumAction, readReactChartDatumActivation } from './chart-recipes.js'
+import { chartPlotStyle } from './chart-plot-style.js'
+import {
+  createReactChartDatumAction,
+  formatReactChartTableValue,
+  type ReactChartDatumAction,
+  readReactChartDatumActivation
+} from './chart-recipes.js'
+import { DataTableViewTableContext } from './data-table-view-context.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
-import { Field, FieldError } from './form-primitives.js'
+import { Checkbox, Field, FieldError } from './form-primitives.js'
 import {
   type DialogOptions,
   type DropdownMenuController,
@@ -136,25 +201,77 @@ import {
   useTabs,
   useTooltip
 } from './hooks.js'
-import { renderIconSvg } from './icon-svg.js'
+import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
+import { resolveReactPhoneInputCountry, resolveReactPhoneInputValue } from './phone-recipes.js'
 import {
-  resolveReactPhoneInputCountry,
-  resolveReactPhoneInputValue
-} from './phone-recipes.js'
-import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+  composeHandlers,
+  composeRefs,
+  glassClass,
+  glassSurfaceClass,
+  resolveSurface,
+  type SurfaceProps
+} from './primitive-surface.js'
+import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
+import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { stickyTableRegionProps } from './table-region.js'
+import { useRovingGroup } from './toggle-group-roving.js'
 import {
-  Input,
-  type InputProps,
-  Label,
-  Textarea
-} from './server-components.js'
+  clampTourStep,
+  getTourActiveElement,
+  positionAndFocusTourStep,
+  resolveTourStepEntries,
+  restoreTourFocus,
+  type TourStep,
+  useTourEscapeListener,
+  useTourOpenerListener
+} from './tour-helpers.js'
 import { useCopyFeedback } from './use-copy-feedback.js'
 
-export { Dialog, DialogBody, type DialogBodyProps, DialogClose, type DialogCloseProps, DialogFooter, type DialogFooterProps, DialogHeader, type DialogHeaderProps, type DialogProps, DialogTitle, type DialogTitleProps } from './dialog.js'
-export { Button, type ButtonProps, Collapsible, type CollapsibleProps, Empty, type EmptyProps, Kbd, type KbdProps, Link, type LinkProps, type LumenGlassProp, SearchField, type SearchFieldProps, SkipLink, type SkipLinkProps } from './editorial-controls.js'
-export { Anchor, type AnchorLink, type AnchorProps, ScrollProgress, type ScrollProgressProps } from './reading-navigation.js'
 export {
+  Dialog,
+  DialogBody,
+  type DialogBodyProps,
+  DialogClose,
+  type DialogCloseProps,
+  DialogFooter,
+  type DialogFooterProps,
+  DialogForm,
+  type DialogFormProps,
+  type DialogFormState,
+  DialogHeader,
+  type DialogHeaderProps,
+  type DialogProps,
+  DialogTitle,
+  type DialogTitleProps
+} from './dialog.js'
+export {
+  Button,
+  type ButtonProps,
+  Collapsible,
+  type CollapsibleProps,
+  Empty,
+  type EmptyProps,
+  Kbd,
+  type KbdProps,
+  Link,
+  type LinkProps,
+  type LumenGlassProp,
+  SearchField,
+  type SearchFieldProps,
+  SkipLink,
+  type SkipLinkProps
+} from './editorial-controls.js'
+export {
+  Anchor,
+  type AnchorLink,
+  type AnchorProps,
+  ScrollProgress,
+  type ScrollProgressProps
+} from './reading-navigation.js'
+export {
+  AppHeader,
+  type AppHeaderProps,
   Badge,
   type BadgeProps,
   Card,
@@ -173,22 +290,54 @@ export {
   type ContainerProps,
   Direction,
   type DirectionProps,
+  FeatureGrid,
+  FeatureGridItem,
+  type FeatureGridItemProps,
+  type FeatureGridProps,
+  FormattedNumber,
+  type FormattedNumberProps,
   Grid,
   type GridProps,
+  Hero,
+  type HeroProps,
   Input,
   type InputProps,
   Label,
   type LabelProps,
+  Meter,
+  type MeterProps,
+  PageHeader,
+  type PageHeaderProps,
+  PageNav,
+  type PageNavProps,
   Progress,
   type ProgressProps,
+  SectionHeader,
+  type SectionHeaderProps,
   Separator,
   type SeparatorProps,
+  SettingsRow,
+  type SettingsRowControlProps,
+  type SettingsRowProps,
+  SidebarItem,
+  type SidebarItemProps,
+  SiteFooter,
+  type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
   Spinner,
   type SpinnerProps,
   Stack,
   type StackProps,
+  StatGroup,
+  type StatGroupProps,
+  StatusDot,
+  type StatusDotProps,
+  type StatusDotTone,
+  Steps,
+  StepsItem,
+  type StepsItemProps,
+  type StepsProps,
   Textarea,
   type TextareaProps,
   Typography,
@@ -199,7 +348,7 @@ export {
 
 type AlertVariant = 'default' | 'destructive' | 'success' | 'warning'
 
-type AccordionVariant = 'default' | 'flush'
+type AccordionVariant = 'default' | 'flush' | 'hairline'
 
 type CodeTheme = 'auto' | 'lumen' | 'santi020k'
 
@@ -209,16 +358,17 @@ type IconSize = 'default' | 'lg' | 'sm' | 'xl'
 
 const getChartCategoryKey = (value: number | string): string => `${typeof value}:${String(value)}`
 
+/** A chart's `lang` attribute localizes its automatically formatted ticks, as in the Astro adapter. */
+const getChartLocale = (lang: string | undefined): string | undefined =>
+  lang === undefined || lang === '' ? undefined : lang
+
 type MessageFrom = 'assistant' | 'user'
 
 type MarkerVariant = 'danger' | 'default' | 'success' | 'warning'
 
 type Orientation = 'horizontal' | 'vertical'
 
-const setRefValue = <Value,>(
-  ref: Ref<Value> | undefined,
-  value: Value | null
-): void => {
+const setRefValue = <Value,>(ref: Ref<Value> | undefined, value: Value | null): void => {
   if (typeof ref === 'function') {
     ref(value)
   } else if (ref) {
@@ -249,23 +399,13 @@ const emptyPieSeries: LumenChartSeries = {
 
 const emptyChartValues: number[] = []
 
-const variantClass = (
-  base: string,
-  variant: string,
-  defaultVariant = 'default'
-) => (variant === defaultVariant ? false : `${base}--${variant}`)
+const variantClass = (base: string, variant: string, defaultVariant = 'default') =>
+  variant === defaultVariant ? false : `${base}--${variant}`
 
-const renderLucideIcon = (name: string, className: string) => {
-  const icon = getLumenIcon(name)
+const normalizeOption = (option: SelectOption): Option =>
+  typeof option === 'string' ? { label: option, value: option } : option
 
-  return icon ? renderIconSvg(icon, className) : null
-}
-
-const normalizeOption = (option: SelectOption): Option => typeof option === 'string' ? { label: option, value: option } : option
-
-const toInputValue = (
-  value: ComponentPropsWithoutRef<'input'>['value']
-): string | undefined => {
+const toInputValue = (value: ComponentPropsWithoutRef<'input'>['value']): string | undefined => {
   if (value === undefined) return undefined
 
   return String(value)
@@ -280,18 +420,11 @@ export type LumenPrimitiveProps<T extends ElementType = 'div'> = {
   as?: T
 } & Omit<ComponentPropsWithRef<T>, 'as'>
 
-const Primitive = ({
-  as,
-  className,
-  uiClassName,
-  ...props
-}: PrimitiveProps & { uiClassName: string }) => {
+const Primitive = ({ as, className, uiClassName, ...props }: PrimitiveProps & { uiClassName: string }) => {
   const Tag = as ?? 'div'
   const safeClassName = typeof className === 'string' ? className : undefined
 
-  return (
-    <Tag className={composeClassName(uiClassName, safeClassName)} {...props} />
-  )
+  return <Tag className={composeClassName(uiClassName, safeClassName)} {...props} />
 }
 
 const DropdownMenuContext = createContext<DropdownMenuController | null>(null)
@@ -299,63 +432,55 @@ const PopoverContext = createContext<PopoverController | null>(null)
 const TabsContext = createContext<TabsController | null>(null)
 const TooltipContext = createContext<TooltipController | null>(null)
 
-const requireContext = <Value,>(
-  context: Value | null,
-  componentName: string
-): Value => {
+const requireContext = <Value,>(context: Value | null, componentName: string): Value => {
   if (!context) {
-    throw new Error(
-      `${componentName} must be used inside its matching Lumen root component.`
-    )
+    throw new Error(`${componentName} must be used inside its matching Lumen root component.`)
   }
 
   return context
 }
 
 export interface AccordionProps extends ComponentPropsWithoutRef<'div'> {
+  /** Disclosure indicator inherited by every item that does not set its own icon. */
+  icon?: 'chevron' | 'none' | 'plus'
   variant?: AccordionVariant
 }
 
-export const Accordion = ({
-  className,
-  variant = 'default',
-  ...props
-}: AccordionProps) => (
+export const Accordion = ({ className, icon = 'chevron', variant = 'default', ...props }: AccordionProps) => (
   <div
     className={composeClassName(
-      'ui-accordion', variant === 'flush' && 'ui-accordion--flush', className
+      'ui-accordion',
+      variant === 'flush' && 'ui-accordion--flush',
+      variant === 'hairline' && 'ui-accordion--hairline',
+      icon !== 'chevron' && `ui-accordion--icon-${icon}`,
+      className
     )}
     data-variant={variant}
     {...props}
   />
 )
 
-export interface AlertProps extends ComponentPropsWithoutRef<'aside'> {
+export interface AlertProps extends ComponentPropsWithRef<'aside'> {
   glass?: LumenGlassProp
   variant?: AlertVariant
 }
 
-export const Alert = ({
-  className,
-  glass = false,
-  variant = 'default',
-  ...props
-}: AlertProps) => (
+export const Alert = ({ className, glass = false, variant = 'default', ...props }: AlertProps) => (
   <aside
     className={composeClassName(
-      'ui-alert', variantClass('ui-alert', variant), glassClass('ui-alert', glass), className
+      'ui-alert',
+      variantClass('ui-alert', variant),
+      glassClass('ui-alert', glass),
+      className
     )}
     data-variant={variant}
     {...props}
   />
 )
 
-export type AlertDialogProps = Omit<
-  ComponentPropsWithoutRef<'dialog'>,
-  'open'
-> &
-SurfaceProps &
-Omit<DialogOptions, 'id'>
+export type AlertDialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &
+  SurfaceProps &
+  Omit<DialogOptions, 'id'>
 
 export const AlertDialog = ({
   className,
@@ -366,6 +491,7 @@ export const AlertDialog = ({
   onCancel,
   onClick,
   onClose,
+  onKeyDown,
   onOpenChange,
   onPointerDown,
   open,
@@ -377,14 +503,13 @@ export const AlertDialog = ({
     <dialog
       {...dialog.dialogProps}
       {...props}
-      className={composeClassName(
-        'ui-dialog ui-alert-dialog', glassSurfaceClass('ui-dialog', glass), className
-      )}
+      className={composeClassName('ui-dialog ui-alert-dialog', glassSurfaceClass('ui-dialog', glass), className)}
       data-surface={resolveSurface(glass)}
       onCancel={composeHandlers(onCancel, dialog.dialogProps.onCancel)}
       onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}
       onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}
       onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}
+      onKeyDown={composeHandlers(onKeyDown, dialog.dialogProps.onKeyDown)}
     />
   )
 }
@@ -393,29 +518,15 @@ export interface AgendaProps extends ComponentPropsWithoutRef<'section'> {
   glass?: LumenGlassProp
 }
 export const Agenda = ({ className, glass = false, ...props }: AgendaProps) => (
-  <section
-    className={composeClassName(
-      'ui-agenda', glassClass('ui-agenda', glass), className
-    )}
-    {...props}
-  />
+  <section className={composeClassName('ui-agenda', glassClass('ui-agenda', glass), className)} {...props} />
 )
 
 export interface AspectRatioProps extends ComponentPropsWithoutRef<'div'> {
   ratio?: string
 }
 
-export const AspectRatio = ({
-  className,
-  ratio = '16 / 9',
-  style,
-  ...props
-}: AspectRatioProps) => (
-  <div
-    className={composeClassName('ui-aspect-ratio', className)}
-    style={{ aspectRatio: ratio, ...style }}
-    {...props}
-  />
+export const AspectRatio = ({ className, ratio = '16 / 9', style, ...props }: AspectRatioProps) => (
+  <div className={composeClassName('ui-aspect-ratio', className)} style={{ aspectRatio: ratio, ...style }} {...props} />
 )
 
 export interface AttachmentProps extends ComponentPropsWithoutRef<'article'> {
@@ -427,70 +538,101 @@ export interface AutocompleteProps extends ComponentPropsWithoutRef<'input'> {
   list: string
 }
 
-export const Autocomplete = ({
-  className,
-  type = 'search',
-  ...props
-}: AutocompleteProps) => (
+export const Autocomplete = ({ className, type = 'search', ...props }: AutocompleteProps) => (
+  // No explicit role: an input with a `list` attribute already has native combobox semantics, and the browser
+  // manages aria-expanded for the datalist popup.
   <input
     aria-autocomplete="list"
     className={composeClassName('ui-input ui-autocomplete', className)}
-    role="combobox"
     type={type}
     {...props}
   />
 )
 
-export const Attachment = ({
-  className,
-  glass = false,
-  href,
-  ...props
-}: AttachmentProps) => {
-  const nextClassName = composeClassName(
-    'ui-attachment', glassClass('ui-attachment', glass), className
-  )
+export const Attachment = ({ className, glass = false, href, ...props }: AttachmentProps) => {
+  const nextClassName = composeClassName('ui-attachment', glassClass('ui-attachment', glass), className)
 
-  return href ?
-    (
-      <a className={nextClassName} href={href} {...props} />
-    ) :
-    (
-      <article className={nextClassName} {...props} />
-    )
+  return href ? (
+    <a className={nextClassName} href={href} {...props} />
+  ) : (
+    <article className={nextClassName} {...props} />
+  )
 }
 
 export interface AvatarProps extends ComponentPropsWithRef<'span'> {
   alt?: string
+  /** Text shown when there is no image, usually initials. */
   fallback?: ReactNode
+  /**
+   * `md` is the default size. Inside a table, `md`, set or by default, shrinks to 2rem; `sm` and
+   * `lg` keep their sizes.
+   */
+  size?: 'lg' | 'md' | 'sm'
   src?: string
 }
 
-export const Avatar = ({
-  alt = '',
-  children,
-  className,
-  fallback,
-  src,
-  ...props
-}: AvatarProps) => (
-  <span className={composeClassName('ui-avatar', className)} {...props}>
-    {src ? <img alt={alt} src={src} /> : <span>{fallback}</span>}
-    {children}
-  </span>
-)
+const hasAvatarFallback = (fallback: ReactNode): boolean =>
+  fallback !== undefined && fallback !== null && fallback !== false && fallback !== ''
 
-export type BreadcrumbProps = ComponentPropsWithoutRef<'nav'>
+/**
+ * Without a fallback, text children such as initials render as the avatar's only, centered content.
+ * Without `src`, a non-empty `alt` names the avatar as an image, as it does in Astro.
+ */
+export const Avatar = ({ alt = '', children, className, fallback, size = 'md', src, ...props }: AvatarProps) => {
+  const classes = composeClassName(
+    'ui-avatar',
+    size === 'sm' && 'ui-avatar--sm',
+    size === 'lg' && 'ui-avatar--lg',
+    className
+  )
+  const fallbackContent = hasAvatarFallback(fallback) && <span>{fallback}</span>
+
+  if (!src && alt)
+    return (
+      <span aria-label={alt} className={classes} role="img" {...props}>
+        {fallbackContent}
+        {children}
+      </span>
+    )
+
+  return (
+    <span className={classes} {...props}>
+      {src ? <img alt={alt} src={src} /> : fallbackContent}
+      {children}
+    </span>
+  )
+}
+
+const BreadcrumbItemContent = ({ item }: { item: LumenResolvedBreadcrumbItem<ReactNode> }) => {
+  if (item.current) return <span aria-current="page">{item.label}</span>
+
+  return item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>
+}
+
+export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
+  /** Renders an ordered trail; the last item, or the first marked `current`, becomes the current page. Replaces children. */
+  items?: readonly LumenBreadcrumbItem<ReactNode>[]
+}
 export const Breadcrumb = ({
   'aria-label': ariaLabel = 'Breadcrumb',
   className,
+  children,
+  items,
   ...props
 }: BreadcrumbProps) => (
-  <nav
-    aria-label={ariaLabel}
-    className={composeClassName('ui-breadcrumb', className)}
-    {...props}
-  />
+  <nav aria-label={ariaLabel} className={composeClassName('ui-breadcrumb', className)} {...props}>
+    {items
+      ? items.length > 0 && (
+          <ol>
+            {resolveLumenBreadcrumbItems(items).map((item, index) => (
+              <li key={`${String(index)}:${item.href ?? ''}`}>
+                <BreadcrumbItemContent item={item} />
+              </li>
+            ))}
+          </ol>
+        )
+      : children}
+  </nav>
 )
 
 export interface BubbleProps extends ComponentPropsWithoutRef<'article'> {
@@ -498,15 +640,13 @@ export interface BubbleProps extends ComponentPropsWithoutRef<'article'> {
   glass?: LumenGlassProp
 }
 
-export const Bubble = ({
-  className,
-  from = 'assistant',
-  glass = false,
-  ...props
-}: BubbleProps) => (
+export const Bubble = ({ className, from = 'assistant', glass = false, ...props }: BubbleProps) => (
   <article
     className={composeClassName(
-      'ui-bubble', from === 'user' && 'ui-bubble--user', glassClass('ui-bubble', glass), className
+      'ui-bubble',
+      from === 'user' && 'ui-bubble--user',
+      glassClass('ui-bubble', glass),
+      className
     )}
     data-from={from}
     {...props}
@@ -522,7 +662,7 @@ export interface CalendarProps extends ComponentPropsWithoutRef<'div'> {
   defaultValue?: string | undefined
   disabled?: boolean | undefined
   glass?: LumenGlassProp
-  labels?: { previousMonth?: string, nextMonth?: string } | undefined
+  labels?: { previousMonth?: string; nextMonth?: string } | undefined
   locale?: string | undefined
   max?: string | undefined
   min?: string | undefined
@@ -566,26 +706,24 @@ export const Calendar = ({
     <div
       {...props}
       {...calendar.rootProps}
-      className={composeClassName(
-        calendar.rootProps.className, glassClass('ui-calendar', glass), className
-      )}
+      className={composeClassName(calendar.rootProps.className, glassClass('ui-calendar', glass), className)}
       data-ui-glass-track={glass ? true : undefined}
     >
       <input {...calendar.inputProps} />
       <div className="ui-calendar__header">
         <button {...calendar.previousProps} type="button">
-          <span aria-hidden="true">&lsaquo;</span>
+          <IconView icon={ChevronLeft} />
         </button>
         <strong {...calendar.labelProps}>{calendar.label}</strong>
         <button {...calendar.nextProps} type="button">
-          <span aria-hidden="true">&rsaquo;</span>
+          <IconView icon={ChevronRight} />
         </button>
       </div>
       <table {...calendar.gridProps}>
         <thead>
-          <tr role="row">
+          <tr>
             {calendar.weekdays.map(weekday => (
-              <th key={weekday} role="columnheader" scope="col">
+              <th key={weekday} scope="col">
                 {weekday}
               </th>
             ))}
@@ -593,7 +731,7 @@ export const Calendar = ({
         </thead>
         <tbody>
           {calendar.weeks.map(week => (
-            <tr key={week[0]?.date ?? 'week'} role="row">
+            <tr key={week[0]?.date ?? 'week'}>
               {week.map(day => (
                 <td key={day.date} {...calendar.getDayProps(day)}>
                   {day.day}
@@ -610,15 +748,9 @@ export const Calendar = ({
 export interface CarouselProps extends ComponentPropsWithoutRef<'section'> {
   glass?: LumenGlassProp
 }
-export const Carousel = ({
-  className,
-  glass = false,
-  ...props
-}: CarouselProps) => (
+export const Carousel = ({ className, glass = false, ...props }: CarouselProps) => (
   <section
-    className={composeClassName(
-      'ui-carousel', glassClass('ui-carousel', glass), className
-    )}
+    className={composeClassName('ui-carousel', glassClass('ui-carousel', glass), className)}
     data-ui-carousel
     {...props}
   />
@@ -634,11 +766,7 @@ export interface ChartProps extends ComponentPropsWithoutRef<'figure'> {
   value?: ReactNode
 }
 
-const ChartHeader = ({
-  description,
-  heading,
-  value
-}: Pick<ChartProps, 'description' | 'heading' | 'value'>) => {
+const ChartHeader = ({ description, heading, value }: Pick<ChartProps, 'description' | 'heading' | 'value'>) => {
   if (!heading && !description && !value) return null
 
   return (
@@ -666,12 +794,19 @@ export const Chart = ({
 }: ChartProps) => (
   <figure
     className={composeClassName(
-      'ui-chart', presentation === 'bare' && 'ui-chart--bare', glassClass('ui-chart', glass), className
+      'ui-chart',
+      presentation === 'bare' && 'ui-chart--bare',
+      glassClass('ui-chart', glass),
+      className
     )}
     {...props}
   >
     <ChartHeader description={description} heading={heading} value={value} />
-    {summary && <p className="ui-sr-only" data-ui-chart-summary>{summary}</p>}
+    {summary && (
+      <p className="ui-sr-only" data-ui-chart-summary>
+        {summary}
+      </p>
+    )}
     {children}
     {caption && <figcaption>{caption}</figcaption>}
   </figure>
@@ -698,7 +833,10 @@ const DatumChart = ({ onClick, onDatumActivate, ...props }: DatumChartProps) => 
   />
 )
 
-const ChartDatumActions = ({ actions, label }: {
+const ChartDatumActions = ({
+  actions,
+  label
+}: {
   actions: readonly (ReactChartDatumAction | null)[]
   label: string
 }) => {
@@ -711,7 +849,11 @@ const ChartDatumActions = ({ actions, label }: {
       <summary>{label}</summary>
       <ul>
         {available.map(action => (
-          <li key={action.key}><Button variant="ghost" data-ui-chart-datum={action.serialized}>{action.label}</Button></li>
+          <li key={action.key}>
+            <Button variant="ghost" data-ui-chart-datum={action.serialized}>
+              {action.label}
+            </Button>
+          </li>
         ))}
       </ul>
     </details>
@@ -726,10 +868,7 @@ interface ChartLegendProps {
 const ChartLegend = ({ label = 'Chart legend', series }: ChartLegendProps) => (
   <ul aria-label={label} className="ui-chart__legend">
     {series.map((item, index) => (
-      <li
-        className={getLumenChartToneClassName(item.tone, index)}
-        key={item.id}
-      >
+      <li className={getLumenChartToneClassName(item.tone, index)} key={item.id}>
         <span aria-hidden="true" />
         {item.label}
       </li>
@@ -745,19 +884,14 @@ interface ChartDataTableProps {
   series: readonly LumenChartSeries[]
 }
 
-const ChartDataTable = ({
-  categories,
-  formatCategory,
-  formatValue = String,
-  labels,
-  series
-}: ChartDataTableProps) => {
+const ChartDataTable = ({ categories, formatCategory, formatValue = String, labels, series }: ChartDataTableProps) => {
   const resolvedLabels = resolveLumenChartLabels(labels)
   const alignedSeries = series.map(item => alignLumenChartSeries(item, categories))
 
   return (
     <details className="ui-chart__data">
       <summary>{resolvedLabels.viewData}</summary>
+      {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the scrollable data table stays keyboard reachable (WCAG 2.1.1); this group is not a form fieldset. */}
       <div aria-label={resolvedLabels.chartData} role="group" tabIndex={0}>
         <table>
           <thead>
@@ -773,13 +907,9 @@ const ChartDataTable = ({
           <tbody>
             {categories.map(category => (
               <tr key={getChartCategoryKey(category)}>
-                <th scope="row">
-                  {getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')}
-                </th>
+                <th scope="row">{getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')}</th>
                 {alignedSeries.map(item => {
-                  const datum = item.data.find(
-                    candidate => candidate.x === category
-                  )
+                  const datum = item.data.find(candidate => candidate.x === category)
 
                   return (
                     <td key={item.id}>
@@ -796,15 +926,13 @@ const ChartDataTable = ({
   )
 }
 
-const formatChartPercentage = (percentage: number) => new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: percentage < 0.01 ? 1 : 0,
-  style: 'percent'
-}).format(percentage)
+const formatChartPercentage = (percentage: number) =>
+  new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: percentage < 0.01 ? 1 : 0,
+    style: 'percent'
+  }).format(percentage)
 
-export interface SparklineProps extends Omit<
-  ComponentPropsWithoutRef<'span'>,
-  'children'
-> {
+export interface SparklineProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {
   area?: boolean
   label?: string
   showEndpoint?: boolean
@@ -822,7 +950,8 @@ export const Sparkline = ({
   ...props
 }: SparklineProps) => {
   const geometry = createLumenLineGeometry(
-    values.map((value, index) => ({ x: index, y: value })), { height: 40, padding: 3, width: 120 }
+    values.map((value, index) => ({ x: index, y: value })),
+    { height: 40, padding: 3, width: 120 }
   )
 
   const resolvedTone = resolveLumenChartTone(tone)
@@ -831,24 +960,19 @@ export const Sparkline = ({
   return (
     <span
       aria-label={label}
-      className={composeClassName(
-        'ui-sparkline', `ui-chart-tone--${resolvedTone}`, className
-      )}
+      className={composeClassName('ui-sparkline', `ui-chart-tone--${resolvedTone}`, className)}
       role="img"
       {...props}
     >
       <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 120 40">
-        {area &&
-          geometry.areaPaths.map(path => (
-            <path className="ui-sparkline__area" d={path} key={path} />
-          ))}
+        {area && geometry.areaPaths.map(path => <path className="ui-sparkline__area" d={path} key={path} />)}
         <path className="ui-sparkline__line" d={geometry.path} />
       </svg>
       {showEndpoint && endpoint && (
         <span
           aria-hidden="true"
           className="ui-sparkline__endpoint"
-          style={{ left: `${endpoint.xCoordinate / 120 * 100}%`, top: `${endpoint.yCoordinate / 40 * 100}%` }}
+          style={{ left: `${(endpoint.xCoordinate / 120) * 100}%`, top: `${(endpoint.yCoordinate / 40) * 100}%` }}
         />
       )}
       <span className="ui-sr-only">{label}</span>
@@ -856,7 +980,7 @@ export const Sparkline = ({
   )
 }
 
-export interface BarChartProps extends Omit<ChartProps, 'children'> {
+export interface BarChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   categoryWidth?: number
   emptyLabel?: ReactNode
@@ -870,14 +994,15 @@ export interface BarChartProps extends Omit<ChartProps, 'children'> {
   showTable?: boolean
 }
 
-/* eslint-disable complexity -- Chart renderers keep optional semantic and SVG layers colocated. */
 export const BarChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   categoryWidth,
   className,
   onDatumActivate,
   emptyLabel,
   formatCategory,
-  formatValue = String,
+  formatValue: formatValueProp,
   layout = 'grouped',
   labels,
   orientation = 'vertical',
@@ -887,57 +1012,80 @@ export const BarChart = ({
   summary,
   ...props
 }: BarChartProps) => {
+  const formatValue = formatValueProp ?? String
+  const locale = getChartLocale(props.lang)
   const resolvedLabels = resolveLumenChartLabels(labels)
   const categories = getLumenChartCategories(series)
   const alignedSeries = series.map(item => alignLumenChartSeries(item, categories))
 
-  const motionKeys = new Map(alignedSeries.flatMap(item => item.data.map(point => [
-    JSON.stringify([item.id, point.x]), getLumenChartMotionKey(item.id, point)
-  ] as const)))
+  const motionKeys = new Map(
+    alignedSeries.flatMap(item =>
+      item.data.map(point => [JSON.stringify([item.id, point.x]), getLumenChartMotionKey(item.id, point)] as const)
+    )
+  )
 
   const geometry = createLumenBarGeometry(alignedSeries, {
-    width: 480,
-    height: 240,
+    axisFontSize: 22,
+    ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
     categoryWidth: categoryWidth ?? 160,
     ...(formatCategory === undefined ? {} : { formatCategory }),
-    formatValue,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {}),
     layout,
     orientation
   })
 
   const hasData = hasLumenChartData(alignedSeries)
-  const ticks = getLumenChartTicks(geometry.domain)
+  const { tickLabels, ticks } = geometry
   const margin = geometry.margin
+  const labelBounds = { end: geometry.width, start: 0 }
 
-  const categoryTicks = getLumenChartCategoryTicks(geometry.categories.map(category => String(category.label)), {
+  const categoryTicks = getLumenChartCategoryTicks(
+    geometry.categories.map(category => String(category.label)),
+    {
+      bounds: labelBounds,
+      end: geometry.width - margin.right,
+      positions: geometry.categories.map(category => category.x),
+      start: margin.left
+    }
+  )
+
+  const compactCategoryTicks = getLumenChartCategoryTicks(
+    geometry.categories.map(category => String(category.label)),
+    {
+      bounds: labelBounds,
+      end: geometry.width - margin.right,
+      fontSize: 22,
+      positions: geometry.categories.map(category => category.x),
+      start: margin.left
+    }
+  )
+
+  // Value labels are culled at the larger compact label size so no width needs a second pass.
+  const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
+    bounds: labelBounds,
     end: geometry.width - margin.right,
-    positions: geometry.categories.map(category => category.x),
+    fontSize: 22,
+    positions: ticks.map(tick =>
+      scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
+    ),
     start: margin.left
   })
 
-  const valueTicks = getLumenChartCategoryTicks(ticks.map(tick => formatValue(tick)), {
-    end: geometry.width - margin.right,
-    minimumGap: 48,
-    positions: ticks.map(tick => scaleLumenChartValue(
-      tick, geometry.domain, margin.left, geometry.width - margin.right
-    )),
-    start: margin.left
-  })
+  const datumActions = onDatumActivate
+    ? geometry.marks.map(mark => {
+        const item = alignedSeries.find(candidate => candidate.id === mark.seriesId)
+        const datum = item?.data.find(candidate => candidate.x === mark.category)
 
-  const datumActions = onDatumActivate ?
-    geometry.marks.map(mark => {
-      const item = alignedSeries.find(candidate => candidate.id === mark.seriesId)
-      const datum = item?.data.find(candidate => candidate.x === mark.category)
-
-      return item && datum ?
-        createReactChartDatumAction(
-          createLumenChartDatumActivation(item.id, datum),
-          `${getLumenChartCategoryLabel(alignedSeries, mark.category, formatCategory, 'detail')} · ${mark.seriesLabel}: ${formatValue(mark.value)}`,
-          resolvedLabels
-        ) :
-        null
-    }) :
-    []
+        return item && datum
+          ? createReactChartDatumAction(
+              createLumenChartDatumActivation(item.id, datum),
+              `${getLumenChartCategoryLabel(alignedSeries, mark.category, formatCategory, 'detail')} · ${mark.seriesLabel}: ${formatValue(mark.value)}`,
+              resolvedLabels
+            )
+          : null
+      })
+    : []
 
   return (
     <DatumChart
@@ -952,43 +1100,42 @@ export const BarChart = ({
           {emptyLabel ?? resolvedLabels.empty}
         </p>
       )}
-      <div aria-label={resolvedLabels.chartData} className="ui-chart__plot" role="region" tabIndex={0} hidden={!hasData}>
+      {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
+      <div
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
+        className="ui-chart__plot"
+        role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
+        tabIndex={0}
+        hidden={!hasData}
+      >
         <svg
           aria-hidden="true"
           preserveAspectRatio="xMidYMid meet"
+          style={chartPlotStyle(geometry.width)}
           viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         >
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
+            {ticks.map((tick, index) => {
               const coordinate =
-                orientation === 'horizontal' ?
-                  scaleLumenChartValue(
-                    tick, geometry.domain, margin.left, geometry.width - margin.right
-                  ) :
-                  scaleLumenChartValue(
-                    tick, geometry.domain, geometry.height - margin.bottom, margin.top
-                  )
+                orientation === 'horizontal'
+                  ? scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
+                  : scaleLumenChartValue(tick, geometry.domain, geometry.height - margin.bottom, margin.top)
 
-              return orientation === 'horizontal' ?
-                (
-                  <line
-                    key={tick}
-                    x1={coordinate}
-                    x2={coordinate}
-                    y1={margin.top}
-                    y2={geometry.height - margin.bottom}
-                  />
-                ) :
-                (
-                  <Fragment key={tick}>
-                    <line x1={margin.left} x2={geometry.width - margin.right} y1={coordinate} y2={coordinate} />
-                    <text x={margin.left - 8} y={coordinate}>{formatValue(tick)}</text>
-                  </Fragment>
-                )
+              return orientation === 'horizontal' ? (
+                <line key={tick} x1={coordinate} x2={coordinate} y1={margin.top} y2={geometry.height - margin.bottom} />
+              ) : (
+                <Fragment key={tick}>
+                  <line x1={margin.left} x2={geometry.width - margin.right} y1={coordinate} y2={coordinate} />
+                  <text x={margin.left - 8} y={coordinate}>
+                    {tickLabels[index]}
+                  </text>
+                </Fragment>
+              )
             })}
           </g>
           <g className="ui-chart__axis-labels">
-            {orientation === 'horizontal' ?
+            {orientation === 'horizontal' ? (
               geometry.categories.map(category => (
                 <text
                   dominantBaseline="middle"
@@ -999,12 +1146,25 @@ export const BarChart = ({
                 >
                   {getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label}
                 </text>
-              )) :
-              categoryTicks.map(tick => (
-                <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
-                  {tick.label}
-                </text>
-              ))}
+              ))
+            ) : (
+              <>
+                <g className="ui-chart__category-labels--regular">
+                  {categoryTicks.map(tick => (
+                    <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                      {tick.label}
+                    </text>
+                  ))}
+                </g>
+                <g className="ui-chart__category-labels--compact">
+                  {compactCategoryTicks.map(tick => (
+                    <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                      {tick.label}
+                    </text>
+                  ))}
+                </g>
+              </>
+            )}
           </g>
           {orientation === 'horizontal' && (
             <g className="ui-chart__axis-labels">
@@ -1033,17 +1193,18 @@ export const BarChart = ({
                 </title>
               </rect>
             ))}
-            {onDatumActivate && geometry.marks.map((mark, index) => (
-              <rect
-                className="ui-chart__datum-hit"
-                key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`}
-                width={Math.max(12, mark.width)}
-                height={Math.max(12, mark.height)}
-                x={mark.x - Math.max(0, 12 - mark.width) / 2}
-                y={mark.y - Math.max(0, 12 - mark.height) / 2}
-                data-ui-chart-datum={datumActions[index]?.serialized}
-              />
-            ))}
+            {onDatumActivate &&
+              geometry.marks.map((mark, index) => (
+                <rect
+                  className="ui-chart__datum-hit"
+                  key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`}
+                  width={Math.max(12, mark.width)}
+                  height={Math.max(12, mark.height)}
+                  x={mark.x - Math.max(0, 12 - mark.width) / 2}
+                  y={mark.y - Math.max(0, 12 - mark.height) / 2}
+                  data-ui-chart-datum={datumActions[index]?.serialized}
+                />
+              ))}
           </g>
         </svg>
       </div>
@@ -1075,10 +1236,7 @@ export interface LineChartProps extends Omit<ChartProps, 'children'>, LumenLineC
   showTable?: boolean
 }
 
-const getLineChartMarkerStep = (
-  markers: LineChartProps['markers'],
-  categoryCount: number
-): number => {
+const getLineChartMarkerStep = (markers: LineChartProps['markers'], categoryCount: number): number => {
   if (markers === false || markers === 'none') return Number.POSITIVE_INFINITY
 
   if (typeof markers === 'number') return Math.max(1, Math.round(markers))
@@ -1104,7 +1262,7 @@ export const LineChart = ({
   className,
   emptyLabel,
   formatCategory,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   markers = 'auto',
   referenceValue,
@@ -1114,11 +1272,14 @@ export const LineChart = ({
   summary,
   ...props
 }: LineChartProps) => {
+  const formatValue = formatValueProp ?? String
+  const locale = getChartLocale(props.lang)
   const resolvedLabels = resolveLumenChartLabels(labels)
 
   const model = createLumenLineChartModel(series, {
     xScale,
-    formatValue,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {}),
     ...(annotations ? { annotations } : {}),
     ...(requestedDomain ? { domain: requestedDomain } : {}),
     ...(requestedHeight === undefined ? {} : { height: requestedHeight }),
@@ -1129,32 +1290,47 @@ export const LineChart = ({
   })
 
   const {
-    width, height, padding, paddingLeft, categories, categoryTicks, domain, geometries, ticks, series: alignedSeries
+    width,
+    height,
+    clip,
+    paddingBottom,
+    paddingLeft,
+    paddingRight,
+    paddingTop,
+    categories,
+    categoryTicks,
+    domain,
+    geometries,
+    tickLabels,
+    ticks,
+    series: alignedSeries
   } = model
 
+  const plotBottom = height - paddingBottom
+  const plotRight = width - paddingRight
   const hasData = hasLumenChartData(alignedSeries)
   const markerStep = getLineChartMarkerStep(markers, categories.length)
 
-  const pointActions = onDatumActivate ?
-    geometries.map((geometry, index) => {
-      const item = alignedSeries[index]
+  const pointActions = onDatumActivate
+    ? geometries.map((geometry, index) => {
+        const item = alignedSeries[index]
 
-      if (!item) return []
+        if (!item) return []
 
-      return geometry.points.map(point => createReactChartDatumAction(
-        createLumenChartDatumActivation(item.id, point),
-        `${getLumenChartCategoryLabel(alignedSeries, point.x, formatCategory, 'detail')} · ${item.label}: ${formatValue(point.y ?? 0)}`,
-        resolvedLabels
-      ))
-    }) :
-    []
+        return geometry.points.map(point =>
+          createReactChartDatumAction(
+            createLumenChartDatumActivation(item.id, point),
+            `${getLumenChartCategoryLabel(alignedSeries, point.x, formatCategory, 'detail')} · ${item.label}: ${formatValue(point.y ?? 0)}`,
+            resolvedLabels
+          )
+        )
+      })
+    : []
 
   const datumActions = pointActions.flat()
 
   const referenceY =
-    referenceValue === undefined ?
-      undefined :
-      scaleLumenChartValue(referenceValue, domain, height - padding, padding)
+    referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, plotBottom, paddingTop)
 
   return (
     <DatumChart
@@ -1171,45 +1347,51 @@ export const LineChart = ({
         {...(cursor === undefined ? {} : { cursor })}
         {...(onCursorChange ? { onCursorChange } : {})}
       >
-        {showLegend && hasData && (interactive ?
-          (
-            <ul
-              className="ui-chart__legend"
-              aria-label={resolvedLabels.chartLegend}
-            >
-              {series.map((item, index) => <li key={item.id} className={getLumenChartToneClassName(item.tone, index)}><Button aria-pressed="true" data-ui-chart-toggle={item.id} disabled size="sm" variant="ghost">{item.label}</Button></li>)}
+        {showLegend &&
+          hasData &&
+          (interactive ? (
+            <ul className="ui-chart__legend" aria-label={resolvedLabels.chartLegend}>
+              {series.map((item, index) => (
+                <li key={item.id} className={getLumenChartToneClassName(item.tone, index)}>
+                  <Button aria-pressed="true" data-ui-chart-toggle={item.id} disabled size="sm" variant="ghost">
+                    {item.label}
+                  </Button>
+                </li>
+              ))}
             </ul>
-          ) :
-          <ChartLegend label={resolvedLabels.chartLegend} series={series} />)}
+          ) : (
+            <ChartLegend label={resolvedLabels.chartLegend} series={series} />
+          ))}
         {!hasData && (
           <p className="ui-chart__empty" role="status">
             {emptyLabel ?? resolvedLabels.empty}
           </p>
         )}
+        {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
         <div
           aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
           className="ui-chart__plot"
           data-ui-chart-interaction-plot={interactive || undefined}
           role="region"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
           tabIndex={0}
           hidden={!hasData}
         >
           <svg
             aria-hidden="true"
             preserveAspectRatio="xMidYMid meet"
+            style={chartPlotStyle(width)}
             viewBox={`0 0 ${width} ${height}`}
           >
             <g className="ui-chart__grid">
-              {ticks.map(tick => {
-                const y = scaleLumenChartValue(
-                  tick, domain, height - padding, padding
-                )
+              {ticks.map((tick, index) => {
+                const y = scaleLumenChartValue(tick, domain, plotBottom, paddingTop)
 
                 return (
                   <Fragment key={tick}>
-                    <line x1={paddingLeft} x2={width - padding} y1={y} y2={y} />
+                    <line x1={paddingLeft} x2={plotRight} y1={y} y2={y} />
                     <text x={paddingLeft - 8} y={y}>
-                      {formatValue(tick)}
+                      {tickLabels[index]}
                     </text>
                   </Fragment>
                 )
@@ -1223,21 +1405,16 @@ export const LineChart = ({
               ))}
             </g>
             <svg
-              x={paddingLeft}
-              y={padding}
-              width={width - padding - paddingLeft}
-              height={height - 2 * padding}
-              viewBox={`${paddingLeft} ${padding} ${width - padding - paddingLeft} ${height - 2 * padding}`}
+              aria-hidden="true"
+              x={clip.x}
+              y={clip.y}
+              width={clip.width}
+              height={clip.height}
+              viewBox={`${clip.x} ${clip.y} ${clip.width} ${clip.height}`}
               overflow="hidden"
             >
               {referenceY !== undefined && (
-                <line
-                  className="ui-chart__reference"
-                  x1={paddingLeft}
-                  x2={width - padding}
-                  y1={referenceY}
-                  y2={referenceY}
-                />
+                <line className="ui-chart__reference" x1={paddingLeft} x2={plotRight} y1={referenceY} y2={referenceY} />
               )}
               {geometries.map((geometry, index) => {
                 const item = series[index]
@@ -1248,9 +1425,7 @@ export const LineChart = ({
 
                 return (
                   <g
-                    className={composeClassName(
-                      'ui-line-chart__series', getLumenChartToneClassName(tone)
-                    )}
+                    className={composeClassName('ui-line-chart__series', getLumenChartToneClassName(tone))}
                     key={item.id}
                     data-ui-chart-series={item.id}
                   >
@@ -1264,68 +1439,84 @@ export const LineChart = ({
                     <path
                       data-ui-chart-motion-key={JSON.stringify(['path', item.id])}
                       className="ui-line-chart__line"
+                      data-ui-chart-dash={item.dash}
                       d={geometry.path}
                     />
                     {Number.isFinite(markerStep) &&
                       geometry.points.map(
-                        (point, pointIndex) => pointIndex % markerStep === 0 && (
-                          <circle
-                            data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
-                            data-ui-chart-motion-key={getLumenChartMotionKey(item.id, point)}
-                            className="ui-line-chart__point"
-                            cx={point.xCoordinate}
-                            cy={point.yCoordinate}
-                            key={point.id ?? getChartCategoryKey(point.x)}
-                            r="3"
-                          >
-                            <title>
-                              {`${getLumenChartCategoryLabel(alignedSeries, point.x, formatCategory, 'detail')} · ${item.label}: ${formatValue(point.y ?? 0)}`}
-                            </title>
-                          </circle>
-                        )
+                        (point, pointIndex) =>
+                          pointIndex % markerStep === 0 && (
+                            <circle
+                              data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
+                              data-ui-chart-motion-key={getLumenChartMotionKey(item.id, point)}
+                              className="ui-line-chart__point"
+                              cx={point.xCoordinate}
+                              cy={point.yCoordinate}
+                              key={point.id ?? getChartCategoryKey(point.x)}
+                              r="3"
+                            >
+                              <title>
+                                {`${getLumenChartCategoryLabel(alignedSeries, point.x, formatCategory, 'detail')} · ${item.label}: ${formatValue(point.y ?? 0)}`}
+                              </title>
+                            </circle>
+                          )
                       )}
-                    {onDatumActivate && geometry.points.map((point, pointIndex) => (
-                      <circle
-                        className="ui-chart__datum-hit"
-                        key={point.id ?? getChartCategoryKey(point.x)}
-                        cx={point.xCoordinate}
-                        cy={point.yCoordinate}
-                        r="10"
-                        data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
-                      />
-                    ))}
+                    {onDatumActivate &&
+                      geometry.points.map((point, pointIndex) => (
+                        <circle
+                          className="ui-chart__datum-hit"
+                          key={point.id ?? getChartCategoryKey(point.x)}
+                          cx={point.xCoordinate}
+                          cy={point.yCoordinate}
+                          r="10"
+                          data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
+                        />
+                      ))}
                   </g>
                 )
               })}
             </svg>
             {model.annotationMarks.map(mark => (
-              <g key={mark.id} className={composeClassName('ui-chart__annotation', getLumenChartToneClassName(mark.tone))}>
-                {mark.axis === 'x' ?
-                  (
-                    <>
-                      <line x1={mark.coordinate} x2={mark.coordinate} y1={padding} y2={height - padding} />
-                      <text x={mark.coordinate + 4} y={padding - 8}>{mark.label}</text>
-                    </>
-                  ) :
-                  (
-                    <>
-                      <line x1={paddingLeft} x2={width - padding} y1={mark.coordinate} y2={mark.coordinate} />
-                      <text textAnchor="end" x={width - padding} y={mark.coordinate - 8}>{mark.label}</text>
-                    </>
-                  )}
+              <g
+                key={mark.id}
+                className={composeClassName('ui-chart__annotation', getLumenChartToneClassName(mark.tone))}
+              >
+                {mark.axis === 'x' ? (
+                  <>
+                    <line x1={mark.coordinate} x2={mark.coordinate} y1={paddingTop} y2={plotBottom} />
+                    <text x={mark.coordinate + 4} y={paddingTop - 8}>
+                      {mark.label}
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <line x1={paddingLeft} x2={plotRight} y1={mark.coordinate} y2={mark.coordinate} />
+                    <text textAnchor="end" x={plotRight} y={mark.coordinate - 8}>
+                      {mark.label}
+                    </text>
+                  </>
+                )}
               </g>
             ))}
-            {interactive && <line className="ui-chart__crosshair" data-ui-chart-crosshair style={{ display: 'none' }} y1={padding} y2={height - padding} />}
+            {interactive && (
+              <line
+                className="ui-chart__crosshair"
+                data-ui-chart-crosshair
+                style={{ display: 'none' }}
+                y1={paddingTop}
+                y2={plotBottom}
+              />
+            )}
           </svg>
         </div>
         {model.annotationMarks.length > 0 && (
           <ul className="ui-sr-only">
             {model.annotationMarks.map(mark => (
               <li key={mark.id}>
-                {mark.label}
-                :
-                {' '}
-                {mark.axis === 'x' ? getLumenChartCategoryLabel(alignedSeries, mark.value, formatCategory, 'detail') : formatValue(Number(mark.value))}
+                {mark.label}:{' '}
+                {mark.axis === 'x'
+                  ? getLumenChartCategoryLabel(alignedSeries, mark.value, formatCategory, 'detail')
+                  : formatValue(Number(mark.value))}
               </li>
             ))}
           </ul>
@@ -1391,36 +1582,31 @@ export const PieChart = ({
   const hasCenterLabel = centerLabel !== null && centerLabel !== undefined
   const hasCenterValue = centerValue !== null && centerValue !== undefined
 
-  const datumActions = onDatumActivate ?
-    geometry.slices.map((slice, index) => {
-      const datum = renderedSeries.data[index]
+  const datumActions = onDatumActivate
+    ? geometry.slices.map((slice, index) => {
+        const datum = renderedSeries.data[index]
 
-      return datum ?
-        createReactChartDatumAction(
-          createLumenChartDatumActivation(series.id, datum),
-          `${slice.label} · ${series.label}: ${valueFormatter(slice.value)}`,
-          resolvedLabels
-        ) :
-        null
-    }) :
-    []
+        return datum
+          ? createReactChartDatumAction(
+              createLumenChartDatumActivation(series.id, datum),
+              `${slice.label} · ${series.label}: ${valueFormatter(slice.value)}`,
+              resolvedLabels
+            )
+          : null
+      })
+    : []
 
   return (
     <DatumChart
       onDatumActivate={onDatumActivate}
-      className={composeClassName(
-        'ui-pie-chart', getLumenPieChartVariantClassName(variant), className
-      )}
+      className={composeClassName('ui-pie-chart', getLumenPieChartVariantClassName(variant), className)}
       summary={summary ?? formatLumenChartSummary([renderedSeries], valueFormatter, resolvedLabels)}
       {...props}
     >
       {showLegend && hasData && (
         <ul aria-label={resolvedLabels.chartLegend} className="ui-chart__legend">
           {geometry.slices.map(slice => (
-            <li
-              className={getLumenChartToneClassName(slice.tone)}
-              key={`${typeof slice.x}:${String(slice.x)}`}
-            >
+            <li className={getLumenChartToneClassName(slice.tone)} key={`${typeof slice.x}:${String(slice.x)}`}>
               <span aria-hidden="true" />
               {slice.label}
             </li>
@@ -1433,11 +1619,7 @@ export const PieChart = ({
         </p>
       )}
       <div className="ui-chart__plot ui-pie-chart__plot" hidden={!hasData}>
-        <svg
-          aria-hidden="true"
-          preserveAspectRatio="xMidYMid meet"
-          viewBox={`0 0 ${geometry.size} ${geometry.size}`}
-        >
+        <svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" viewBox={`0 0 ${geometry.size} ${geometry.size}`}>
           <g className="ui-pie-chart__slices">
             {geometry.slices.map((slice, index) => (
               <path
@@ -1461,9 +1643,7 @@ export const PieChart = ({
               {hasCenterLabel && <span>{centerLabel}</span>}
             </div>
             <div className="ui-sr-only">
-              {centerValue}
-              {' '}
-              {centerLabel}
+              {centerValue} {centerLabel}
             </div>
           </>
         )}
@@ -1471,6 +1651,7 @@ export const PieChart = ({
       {showTable && hasData && (
         <details className="ui-chart__data">
           <summary>{resolvedLabels.viewData}</summary>
+          {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the scrollable data table stays keyboard reachable (WCAG 2.1.1); this group is not a form fieldset. */}
           <div aria-label={resolvedLabels.chartData} role="group" tabIndex={0}>
             <table>
               <thead>
@@ -1515,12 +1696,16 @@ export interface ScatterChartProps extends Omit<ChartProps, 'children'> {
   xScale?: LumenScatterScaleType
 }
 
-const ScatterPlotClip = ({ children, width, height }: { children: ReactNode, width: number, height: number }) => {
+const ScatterPlotClip = ({ children, plot }: { children: ReactNode; plot: LumenChartPlotFrame }) => {
   const plotId = useId()
 
   return (
     <>
-      <defs><clipPath id={plotId}><rect x="44" y="44" width={width - 88} height={height - 88} /></clipPath></defs>
+      <defs>
+        <clipPath id={plotId}>
+          <rect x={plot.left} y={plot.top} width={plot.right - plot.left} height={plot.bottom - plot.top} />
+        </clipPath>
+      </defs>
       <g clipPath={`url(#${plotId})`}>{children}</g>
     </>
   )
@@ -1546,36 +1731,68 @@ export const ScatterChart = ({
   const resolvedLabels = resolveLumenChartLabels(labels)
 
   const geometry = createLumenScatterGeometry(series, {
-    xScale, ...(xDomain ? { xDomain } : {}), ...(domain ? { domain } : {})
+    axisFontSize: 22,
+    formatValue: formatY,
+    paddingRight: 24,
+    paddingTop: 16,
+    xScale,
+    ...(xDomain ? { xDomain } : {}),
+    ...(domain ? { domain } : {})
   })
 
+  const { plot } = geometry
   const referenceGeometry = createLumenScatterReferences(references, geometry, xScale)
 
-  const renderedSeries = series.map(item => ({
-    ...item,
-    data: geometry.points.filter(point => point.seriesId === item.id)
-  })).filter(item => item.data.length > 0)
+  const renderedSeries = series
+    .map(item => ({
+      ...item,
+      data: geometry.points.filter(point => point.seriesId === item.id)
+    }))
+    .filter(item => item.data.length > 0)
 
   const hasData = geometry.points.length > 0
 
-  const datumActions = onDatumActivate ?
-    geometry.points.map(point => createReactChartDatumAction(
-      createLumenChartDatumActivation(point.seriesId, point),
-      `${point.xLabel ?? formatX(point.x)} · ${point.seriesLabel}: ${point.label ?? formatY(point.y ?? 0)}`,
-      resolvedLabels
-    )) :
-    []
+  const datumActions = onDatumActivate
+    ? geometry.points.map(point =>
+        createReactChartDatumAction(
+          createLumenChartDatumActivation(point.seriesId, point),
+          `${point.xLabel ?? formatX(point.x)} · ${point.seriesLabel}: ${point.label ?? formatY(point.y ?? 0)}`,
+          resolvedLabels
+        )
+      )
+    : []
 
   return (
-    <DatumChart onDatumActivate={onDatumActivate} className={composeClassName('ui-scatter-chart', className)} summary={summary ?? formatLumenChartSummary(renderedSeries, formatY, resolvedLabels)} {...props}>
+    <DatumChart
+      onDatumActivate={onDatumActivate}
+      className={composeClassName('ui-scatter-chart', className)}
+      summary={summary ?? formatLumenChartSummary(renderedSeries, formatY, resolvedLabels)}
+      {...props}
+    >
       {showLegend && hasData && <ChartLegend label={resolvedLabels.chartLegend} series={series} />}
-      {!hasData && <p className="ui-chart__empty" role="status">{resolvedLabels.empty}</p>}
-      <div aria-label={resolvedLabels.chartData} className="ui-chart__plot" role="region" tabIndex={0} hidden={!hasData}>
-        <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
-          <ScatterPlotClip width={geometry.width} height={geometry.height}>
+      {!hasData && (
+        <p className="ui-chart__empty" role="status">
+          {resolvedLabels.empty}
+        </p>
+      )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
+      <div
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
+        className="ui-chart__plot"
+        role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
+        tabIndex={0}
+        hidden={!hasData}
+      >
+        <svg
+          aria-hidden="true"
+          style={chartPlotStyle(geometry.width)}
+          viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        >
+          <ScatterPlotClip plot={plot}>
             <g className="ui-scatter-chart__references">
-              {referenceGeometry.map(reference => reference.region ?
-                (
+              {referenceGeometry.map(reference =>
+                reference.region ? (
                   <rect
                     key={reference.id}
                     x={Math.min(reference.x1, reference.x2)}
@@ -1585,27 +1802,37 @@ export const ScatterChart = ({
                   >
                     <title>{reference.label}</title>
                   </rect>
-                ) :
-                (
+                ) : (
                   <line key={reference.id} x1={reference.x1} x2={reference.x2} y1={reference.y1} y2={reference.y2}>
                     <title>{reference.label}</title>
                   </line>
-                ))}
+                )
+              )}
             </g>
             <g className="ui-scatter-chart__marks">
               {geometry.points.map((point, pointIndex) => (
-                <circle data-ui-chart-datum={datumActions[pointIndex]?.serialized} className={getLumenChartToneClassName(point.tone)} cx={point.xCoordinate} cy={point.yCoordinate} key={`${point.seriesId}:${point.id ?? `${getChartCategoryKey(point.x)}:${pointIndex}`}`} r={point.radius}>
+                <circle
+                  data-ui-chart-datum={datumActions[pointIndex]?.serialized}
+                  className={getLumenChartToneClassName(point.tone)}
+                  cx={point.xCoordinate}
+                  cy={point.yCoordinate}
+                  key={`${point.seriesId}:${point.id ?? `${getChartCategoryKey(point.x)}:${pointIndex}`}`}
+                  r={point.radius}
+                >
                   <title>{`${point.xLabel ?? formatX(point.x)} · ${point.seriesLabel}: ${point.label ?? formatY(point.y ?? 0)}`}</title>
                 </circle>
               ))}
             </g>
           </ScatterPlotClip>
-          {onDatumActivate && geometry.points.map((point, index) => {
-            const visible = point.xCoordinate >= 44 && point.xCoordinate <= geometry.width - 44 &&
-              point.yCoordinate >= 44 && point.yCoordinate <= geometry.height - 44
+          {onDatumActivate &&
+            geometry.points.map((point, index) => {
+              const visible =
+                point.xCoordinate >= plot.left &&
+                point.xCoordinate <= plot.right &&
+                point.yCoordinate >= plot.top &&
+                point.yCoordinate <= plot.bottom
 
-            return visible ?
-              (
+              return visible ? (
                 <circle
                   className="ui-chart__datum-hit"
                   key={`${point.seriesId}:${point.id ?? getChartCategoryKey(point.x)}`}
@@ -1614,19 +1841,21 @@ export const ScatterChart = ({
                   r={Math.max(10, point.radius)}
                   data-ui-chart-datum={datumActions[index]?.serialized}
                 />
-              ) :
-              null
-          })}
+              ) : null
+            })}
         </svg>
       </div>
       {referenceGeometry.length > 0 && (
         <ul className="ui-scatter-chart__reference-labels">
-          {referenceGeometry.map(reference => <li key={reference.id}>{reference.label}</li>)}
+          {referenceGeometry.map(reference => (
+            <li key={reference.id}>{reference.label}</li>
+          ))}
         </ul>
       )}
       {showTable && hasData && (
         <details className="ui-chart__data">
           <summary>{resolvedLabels.viewData}</summary>
+          {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the scrollable data table stays keyboard reachable (WCAG 2.1.1); this group is not a form fieldset. */}
           <div aria-label={resolvedLabels.chartData} role="group" tabIndex={0}>
             <table>
               <thead>
@@ -1643,9 +1872,7 @@ export const ScatterChart = ({
                     <th scope="row">{point.xLabel ?? formatX(point.x)}</th>
                     <td>{point.seriesLabel}</td>
                     <td>{point.label ?? formatY(point.y ?? 0)}</td>
-                    <td>
-                      {formatReactChartTableValue(point.size, formatValue, resolvedLabels.notAvailable)}
-                    </td>
+                    <td>{formatReactChartTableValue(point.size, formatValue, resolvedLabels.notAvailable)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1686,30 +1913,62 @@ export const Heatmap = ({
   const availableCells = geometry.cells.filter(cell => cell.value !== null && Number.isFinite(cell.value))
   const hasData = availableCells.length > 0
 
-  const datumActions = onDatumActivate ?
-    availableCells.map(cell => createReactChartDatumAction(
-      createLumenHeatmapDatumActivation(cell),
-      `${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${cell.label ?? formatValue(cell.value ?? 0)}`,
-      resolvedLabels
-    )) :
-    []
+  const datumActions = onDatumActivate
+    ? availableCells.map(cell =>
+        createReactChartDatumAction(
+          createLumenHeatmapDatumActivation(cell),
+          `${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${cell.label ?? formatValue(cell.value ?? 0)}`,
+          resolvedLabels
+        )
+      )
+    : []
 
   const datumActionByCell = new Map(availableCells.map((cell, index) => [cell, datumActions[index]]))
 
   return (
-    <DatumChart onDatumActivate={onDatumActivate} className={composeClassName('ui-heatmap', className)} summary={summary ?? resolvedLabels.formatHeatmapSummary(availableCells.length)} {...props}>
-      {!hasData && <p className="ui-chart__empty" role="status">{resolvedLabels.empty}</p>}
+    <DatumChart
+      onDatumActivate={onDatumActivate}
+      className={composeClassName('ui-heatmap', className)}
+      summary={summary ?? resolvedLabels.formatHeatmapSummary(availableCells.length)}
+      {...props}
+    >
+      {!hasData && (
+        <p className="ui-chart__empty" role="status">
+          {resolvedLabels.empty}
+        </p>
+      )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
         aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
         tabIndex={0}
         hidden={geometry.cells.length === 0}
       >
-        <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
+        <svg
+          aria-hidden="true"
+          style={chartPlotStyle(geometry.width)}
+          viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        >
           <g className="ui-chart__axis-labels">
-            {geometry.xTicks.map(tick => <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y="298">{tick.label}</text>)}
-            {geometry.yTicks.map(tick => <text className="ui-heatmap__row-label" key={getChartCategoryKey(tick.value)} textAnchor="end" dominantBaseline="middle" x="108" y={tick.position}>{tick.label}</text>)}
+            {geometry.xTicks.map(tick => (
+              <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y="298">
+                {tick.label}
+              </text>
+            ))}
+            {geometry.yTicks.map(tick => (
+              <text
+                className="ui-heatmap__row-label"
+                key={getChartCategoryKey(tick.value)}
+                textAnchor="end"
+                dominantBaseline="middle"
+                x="108"
+                y={tick.position}
+              >
+                {tick.label}
+              </text>
+            ))}
           </g>
           <g className="ui-heatmap__cells">
             {geometry.cells.map(cell => {
@@ -1725,10 +1984,19 @@ export const Heatmap = ({
                     y={cell.yCoordinate + 1}
                     style={{ fill: getLumenHeatmapColor(cell.value, geometry.domain, colorScale, geometry.midpoint) }}
                   >
-
-                    <title>{`${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${missing ? resolvedLabels.notAvailable : cell.label ?? formatValue(cell.value ?? 0)}`}</title>
+                    <title>{`${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${missing ? resolvedLabels.notAvailable : (cell.label ?? formatValue(cell.value ?? 0))}`}</title>
                   </rect>
-                  {missing && <text className="ui-heatmap__missing" textAnchor="middle" dominantBaseline="middle" x={cell.xCoordinate + cell.width / 2} y={cell.yCoordinate + cell.height / 2}>×</text>}
+                  {missing && (
+                    <text
+                      className="ui-heatmap__missing"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      x={cell.xCoordinate + cell.width / 2}
+                      y={cell.yCoordinate + cell.height / 2}
+                    >
+                      ×
+                    </text>
+                  )}
                 </g>
               )
             })}
@@ -1736,24 +2004,24 @@ export const Heatmap = ({
         </svg>
       </div>
       {showLegend && geometry.cells.length > 0 && (
-        <div className="ui-heatmap__legend" aria-label={resolvedLabels.chartLegend}>
+        // biome-ignore lint/a11y/useSemanticElements: the legend is a labelled group of text, not form controls.
+        <div className="ui-heatmap__legend" aria-label={resolvedLabels.chartLegend} role="group">
           <span>{formatValue(geometry.domain.min)}</span>
-          <span
-            style={{ background: geometry.legendBackground }}
-            className="ui-heatmap__scale"
-          >
-            {colorScale === 'diverging' && <span style={{ left: `${geometry.midpointPercent}%` }}>{formatValue(geometry.midpoint)}</span>}
+          <span style={{ background: geometry.legendBackground }} className="ui-heatmap__scale">
+            {colorScale === 'diverging' && (
+              <span style={{ left: `${geometry.midpointPercent}%` }}>{formatValue(geometry.midpoint)}</span>
+            )}
           </span>
           <span>{formatValue(geometry.domain.max)}</span>
           <span>
-            ×
-            {resolvedLabels.notAvailable}
+            <span aria-hidden="true">×</span> {resolvedLabels.notAvailable}
           </span>
         </div>
       )}
       {showTable && (
         <details className="ui-chart__data">
           <summary>{resolvedLabels.viewData}</summary>
+          {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the scrollable data table stays keyboard reachable (WCAG 2.1.1); this group is not a form fieldset. */}
           <div aria-label={resolvedLabels.chartData} role="group" tabIndex={0}>
             <table>
               <thead>
@@ -1769,11 +2037,10 @@ export const Heatmap = ({
                     <th scope="row">{cell.xLabel ?? cell.x}</th>
                     <td>{cell.yLabel ?? cell.y}</td>
                     <td>
-                      {cell.label ?? (
-                        cell.value === null || !Number.isFinite(cell.value) ?
-                          resolvedLabels.notAvailable :
-                          formatValue(cell.value)
-                      )}
+                      {cell.label ??
+                        (cell.value === null || !Number.isFinite(cell.value)
+                          ? resolvedLabels.notAvailable
+                          : formatValue(cell.value))}
                     </td>
                   </tr>
                 ))}
@@ -1787,7 +2054,7 @@ export const Heatmap = ({
   )
 }
 
-export interface RangeChartProps extends Omit<ChartProps, 'children'> {
+export interface RangeChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   data?: readonly LumenRangeDatum[]
   formatValue?: (value: number) => string
@@ -1797,56 +2064,101 @@ export interface RangeChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const RangeChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
   data = emptyRangeData,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   showTable = true,
   summary,
   tone = 'series-1',
   ...props
 }: RangeChartProps) => {
+  const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
-  const geometry = createLumenRangeGeometry(data, { height, padding, width })
-
-  const categoryTicks = getLumenChartCategoryTicks(geometry.points.map(point => String(point.xLabel ?? point.x)), {
-    start: padding,
-    end: width - padding,
-    positions: geometry.points.map(point => point.xCoordinate)
+  const axisLocale = getChartLocale(props.lang)
+  const geometry = createLumenRangeGeometry(data, {
+    height,
+    padding,
+    paddingRight: 24,
+    paddingTop: 16,
+    width,
+    axisFontSize: 22,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(axisLocale ? { locale: axisLocale } : {})
   })
+  const { plot, ticks } = geometry
 
-  const ticks = getLumenChartTicks(geometry.domain)
+  const categoryTicks = getLumenChartCategoryTicks(
+    geometry.points.map(point => String(point.xLabel ?? point.x)),
+    {
+      bounds: { end: width, start: 0 },
+      maximumFontSize: 22,
+      start: plot.left,
+      end: plot.right,
+      positions: geometry.points.map(point => point.xCoordinate)
+    }
+  )
 
-  const datumActions = onDatumActivate ?
-    geometry.points.map(point => createReactChartDatumAction(
-      createLumenRangeDatumActivation(point),
-      `${point.xLabel ?? point.x}: ${point.label ?? `${formatValue(point.low ?? 0)}–${formatValue(point.high ?? 0)}`}`,
-      resolvedLabels
-    )) :
-    []
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: formatValueProp, locale: getChartLocale(props.lang) })
+
+  const datumActions = onDatumActivate
+    ? geometry.points.map(point =>
+        createReactChartDatumAction(
+          createLumenRangeDatumActivation(point),
+          `${point.xLabel ?? point.x}: ${point.label ?? `${formatValue(point.low ?? 0)}–${formatValue(point.high ?? 0)}`}`,
+          resolvedLabels
+        )
+      )
+    : []
 
   return (
-    <DatumChart onDatumActivate={onDatumActivate} className={composeClassName('ui-range-chart', getLumenChartToneClassName(tone), className)} summary={summary ?? resolvedLabels.formatRangeSummary(geometry.points.length)} {...props}>
-      {geometry.points.length === 0 && <p className="ui-chart__empty" role="status">{resolvedLabels.empty}</p>}
-      <div aria-label={resolvedLabels.chartData} className="ui-chart__plot" role="region" tabIndex={0} hidden={geometry.points.length === 0}>
-        <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
+    <DatumChart
+      onDatumActivate={onDatumActivate}
+      className={composeClassName('ui-range-chart', getLumenChartToneClassName(tone), className)}
+      summary={summary ?? resolvedLabels.formatRangeSummary(geometry.points.length)}
+      {...props}
+    >
+      {geometry.points.length === 0 && (
+        <p className="ui-chart__empty" role="status">
+          {resolvedLabels.empty}
+        </p>
+      )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
+      <div
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
+        className="ui-chart__plot"
+        role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
+        tabIndex={0}
+        hidden={geometry.points.length === 0}
+      >
+        <svg aria-hidden="true" style={chartPlotStyle(width)} viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
-              const y = scaleLumenChartValue(tick, geometry.domain, height - padding, padding)
+            {ticks.map((tick, index) => {
+              const y = scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
 
               return (
                 <g key={tick}>
-                  <line x1={padding} x2={width - padding} y1={y} y2={y} />
-                  <text x={padding - 8} y={y}>{formatValue(tick)}</text>
+                  <line x1={plot.left} x2={plot.right} y1={y} y2={y} />
+                  <text x={plot.left - 8} y={y}>
+                    {tickLabels[index]}
+                  </text>
                 </g>
               )
             })}
           </g>
-          <g className="ui-chart__axis-labels">{categoryTicks.map(tick => <text key={tick.index} x={tick.position} y={height - 12} textAnchor={tick.textAnchor}>{tick.label}</text>)}</g>
+          <g className="ui-chart__axis-labels">
+            {categoryTicks.map(tick => (
+              <text key={tick.index} x={tick.position} y={height - 12} textAnchor={tick.textAnchor}>
+                {tick.label}
+              </text>
+            ))}
+          </g>
           <path className="ui-range-chart__area" d={geometry.areaPath} />
           {geometry.points.map((point, index) => (
             <line
@@ -1861,23 +2173,27 @@ export const RangeChart = ({
               <title>{`${point.xLabel ?? point.x}: ${point.label ?? `${formatValue(point.low ?? 0)}–${formatValue(point.high ?? 0)}`}`}</title>
             </line>
           ))}
-          {onDatumActivate && geometry.points.map((point, index) => (
-            <rect
-              className="ui-chart__datum-hit"
-              key={point.id ?? getChartCategoryKey(point.x)}
-              x={point.xCoordinate - 10}
-              y={Math.min(point.highCoordinate, point.lowCoordinate) -
-                Math.max(0, 20 - Math.abs(point.highCoordinate - point.lowCoordinate)) / 2}
-              width="20"
-              height={Math.max(20, Math.abs(point.highCoordinate - point.lowCoordinate))}
-              data-ui-chart-datum={datumActions[index]?.serialized}
-            />
-          ))}
+          {onDatumActivate &&
+            geometry.points.map((point, index) => (
+              <rect
+                className="ui-chart__datum-hit"
+                key={point.id ?? getChartCategoryKey(point.x)}
+                x={point.xCoordinate - 10}
+                y={
+                  Math.min(point.highCoordinate, point.lowCoordinate) -
+                  Math.max(0, 20 - Math.abs(point.highCoordinate - point.lowCoordinate)) / 2
+                }
+                width="20"
+                height={Math.max(20, Math.abs(point.highCoordinate - point.lowCoordinate))}
+                data-ui-chart-datum={datumActions[index]?.serialized}
+              />
+            ))}
         </svg>
       </div>
       {showTable && (
         <details className="ui-chart__data">
           <summary>{resolvedLabels.viewData}</summary>
+          {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the scrollable data table stays keyboard reachable (WCAG 2.1.1); this group is not a form fieldset. */}
           <div aria-label={resolvedLabels.chartData} role="group" tabIndex={0}>
             <table>
               <thead>
@@ -1892,14 +2208,14 @@ export const RangeChart = ({
                   <tr key={item.id ?? getChartCategoryKey(item.x)}>
                     <th scope="row">{item.xLabel ?? item.x}</th>
                     <td>
-                      {item.low === null || !Number.isFinite(item.low) ?
-                        resolvedLabels.notAvailable :
-                        formatValue(item.low)}
+                      {item.low === null || !Number.isFinite(item.low)
+                        ? resolvedLabels.notAvailable
+                        : formatValue(item.low)}
                     </td>
                     <td>
-                      {item.high === null || !Number.isFinite(item.high) ?
-                        resolvedLabels.notAvailable :
-                        formatValue(item.high)}
+                      {item.high === null || !Number.isFinite(item.high)
+                        ? resolvedLabels.notAvailable
+                        : formatValue(item.high)}
                     </td>
                   </tr>
                 ))}
@@ -1913,7 +2229,7 @@ export const RangeChart = ({
   )
 }
 
-export interface ComboChartProps extends Omit<ChartProps, 'children'> {
+export interface ComboChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   formatValue?: (value: number) => string
   labels?: Partial<LumenChartLabels>
@@ -1923,9 +2239,11 @@ export interface ComboChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const ComboChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   series = emptyComboSeries,
   showLegend = true,
@@ -1933,9 +2251,9 @@ export const ComboChart = ({
   summary,
   ...props
 }: ComboChartProps) => {
+  const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
   const categories = getLumenChartCategories(series)
 
@@ -1944,10 +2262,20 @@ export const ComboChart = ({
     data: alignLumenChartSeries(item, categories).data
   }))
 
-  const domain = getLumenChartDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
+  const domain = getLumenChartAxisDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
   const barSeries = alignedSeries.filter(item => item.mark === 'bar')
   const lineSeries = alignedSeries.filter(item => item.mark !== 'bar')
-  const bars = createLumenBarGeometry(barSeries, { domain, height, width })
+  const axisLocale = getChartLocale(props.lang)
+  const bars = createLumenBarGeometry(barSeries.length > 0 ? barSeries : alignedSeries, {
+    domain,
+    height,
+    width,
+    axisFontSize: 22,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(axisLocale ? { locale: axisLocale } : {})
+  })
+  const barIds = new Set(barSeries.map(item => item.id))
+  bars.marks = bars.marks.filter(mark => barIds.has(mark.seriesId))
 
   const categoryPositions = new Map(
     bars.categories.map(category => [getChartCategoryKey(category.category), category.x])
@@ -1969,64 +2297,69 @@ export const ComboChart = ({
     height,
     padding,
     width,
-    ...(barSeries.length === 0 ?
-      {} :
-      {
-        paddingBottom: bars.margin.bottom,
-        paddingTop: bars.margin.top,
-        xDomain: { max: 1, min: 0 },
-        xScale: 'linear' as const
-      })
+    ...(barSeries.length === 0
+      ? {
+          paddingLeft: bars.margin.left,
+          paddingRight: bars.margin.right,
+          paddingTop: bars.margin.top,
+          paddingBottom: bars.margin.bottom
+        }
+      : {
+          paddingBottom: bars.margin.bottom,
+          paddingTop: bars.margin.top,
+          xDomain: { max: 1, min: 0 },
+          xScale: 'linear' as const
+        })
   }
 
-  const lines = lineSeries.map(item => createLumenLineGeometry(
-    item.data.map(alignComboLineDatum),
-    lineGeometryOptions
-  ))
+  const lines = lineSeries.map(item => createLumenLineGeometry(item.data.map(alignComboLineDatum), lineGeometryOptions))
 
   const hasData = hasLumenChartData(series)
 
-  const barActions = onDatumActivate ?
-    bars.marks.map(mark => {
-      const item = barSeries.find(candidate => candidate.id === mark.seriesId)
-      const datum = item?.data.find(candidate => candidate.x === mark.category)
+  const barActions = onDatumActivate
+    ? bars.marks.map(mark => {
+        const item = barSeries.find(candidate => candidate.id === mark.seriesId)
+        const datum = item?.data.find(candidate => candidate.x === mark.category)
 
-      return item && datum ?
-        createReactChartDatumAction(
-          createLumenChartDatumActivation(item.id, datum),
-          `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(mark.value)}`,
-          resolvedLabels
-        ) :
-        null
-    }) :
-    []
-
-  const pointActions = onDatumActivate ?
-    lines.map((geometry, index) => {
-      const item = lineSeries[index]
-
-      return geometry.points.map(point => {
-        const datum = item?.data.find(candidate => alignComboLineDatum(candidate).x === point.x)
-
-        return item && datum ?
-          createReactChartDatumAction(
-            createLumenChartDatumActivation(item.id, datum),
-            `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(point.y ?? 0)}`,
-            resolvedLabels
-          ) :
-          null
+        return item && datum
+          ? createReactChartDatumAction(
+              createLumenChartDatumActivation(item.id, datum),
+              `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(mark.value)}`,
+              resolvedLabels
+            )
+          : null
       })
-    }) :
-    []
+    : []
 
-  const plotTop = barSeries.length > 0 ? bars.margin.top : padding
-  const plotBottom = height - (barSeries.length > 0 ? bars.margin.bottom : padding)
-  const plotLeft = barSeries.length > 0 ? bars.margin.left : padding
-  const plotRight = width - (barSeries.length > 0 ? bars.margin.right : padding)
+  const pointActions = onDatumActivate
+    ? lines.map((geometry, index) => {
+        const item = lineSeries[index]
+
+        return geometry.points.map(point => {
+          const datum = item?.data.find(candidate => alignComboLineDatum(candidate).x === point.x)
+
+          return item && datum
+            ? createReactChartDatumAction(
+                createLumenChartDatumActivation(item.id, datum),
+                `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(point.y ?? 0)}`,
+                resolvedLabels
+              )
+            : null
+        })
+      })
+    : []
+
+  const plotTop = bars.margin.top
+  const plotBottom = height - bars.margin.bottom
+  const plotLeft = bars.margin.left
+  const plotRight = width - bars.margin.right
   const ticks = getLumenChartTicks(domain)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: formatValueProp, locale: getChartLocale(props.lang) })
   const categoryLabels = categories.map(category => getLumenChartCategoryLabel(series, category))
 
   const categoryTicks = getLumenChartCategoryTicks(categoryLabels, {
+    bounds: { end: width, start: 0 },
+    maximumFontSize: 22,
     start: plotLeft,
     end: plotRight,
     ...(barSeries.length > 0 ? { positions: bars.categories.map(category => category.x) } : {})
@@ -2035,37 +2368,76 @@ export const ComboChart = ({
   const datumActions = [...barActions, ...pointActions.flat()]
 
   return (
-    <DatumChart onDatumActivate={onDatumActivate} className={composeClassName('ui-combo-chart', className)} summary={summary ?? formatLumenChartSummary(series, formatValue, resolvedLabels)} {...props}>
+    <DatumChart
+      onDatumActivate={onDatumActivate}
+      className={composeClassName('ui-combo-chart', className)}
+      summary={summary ?? formatLumenChartSummary(series, formatValue, resolvedLabels)}
+      {...props}
+    >
       {showLegend && hasData && <ChartLegend label={resolvedLabels.chartLegend} series={series} />}
-      {!hasData && <p className="ui-chart__empty" role="status">{resolvedLabels.empty}</p>}
-      <div aria-label={resolvedLabels.chartData} className="ui-chart__plot" role="region" tabIndex={0} hidden={!hasData}>
-        <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
+      {!hasData && (
+        <p className="ui-chart__empty" role="status">
+          {resolvedLabels.empty}
+        </p>
+      )}
+      {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
+      <div
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
+        className="ui-chart__plot"
+        role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
+        tabIndex={0}
+        hidden={!hasData}
+      >
+        <svg aria-hidden="true" style={chartPlotStyle(width)} viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
+            {ticks.map((tick, index) => {
               const y = scaleLumenChartValue(tick, domain, plotBottom, plotTop)
 
               return (
                 <g key={tick}>
                   <line x1={plotLeft} x2={plotRight} y1={y} y2={y} />
-                  <text x={plotLeft - 8} y={y}>{formatValue(tick)}</text>
+                  <text x={plotLeft - 8} y={y}>
+                    {tickLabels[index]}
+                  </text>
                 </g>
               )
             })}
           </g>
-          <g className="ui-chart__axis-labels">{categoryTicks.map(tick => <text key={tick.index} x={tick.position} y={height - 12} textAnchor={tick.textAnchor}>{tick.label}</text>)}</g>
-          <g className="ui-bar-chart__marks">
-            {bars.marks.map((mark, index) => <rect data-ui-chart-datum={barActions[index]?.serialized} className={getLumenChartToneClassName(mark.tone)} height={mark.height} key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`} rx="4" width={mark.width} x={mark.x} y={mark.y}><title>{`${mark.seriesLabel}: ${formatValue(mark.value)}`}</title></rect>)}
-            {onDatumActivate && bars.marks.map((mark, index) => (
-              <rect
-                className="ui-chart__datum-hit"
-                key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`}
-                width={Math.max(12, mark.width)}
-                height={Math.max(12, mark.height)}
-                x={mark.x - Math.max(0, 12 - mark.width) / 2}
-                y={mark.y - Math.max(0, 12 - mark.height) / 2}
-                data-ui-chart-datum={barActions[index]?.serialized}
-              />
+          <g className="ui-chart__axis-labels">
+            {categoryTicks.map(tick => (
+              <text key={tick.index} x={tick.position} y={height - 12} textAnchor={tick.textAnchor}>
+                {tick.label}
+              </text>
             ))}
+          </g>
+          <g className="ui-bar-chart__marks">
+            {bars.marks.map((mark, index) => (
+              <rect
+                data-ui-chart-datum={barActions[index]?.serialized}
+                className={getLumenChartToneClassName(mark.tone)}
+                height={mark.height}
+                key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`}
+                rx="4"
+                width={mark.width}
+                x={mark.x}
+                y={mark.y}
+              >
+                <title>{`${mark.seriesLabel}: ${formatValue(mark.value)}`}</title>
+              </rect>
+            ))}
+            {onDatumActivate &&
+              bars.marks.map((mark, index) => (
+                <rect
+                  className="ui-chart__datum-hit"
+                  key={`${mark.seriesId}:${getChartCategoryKey(mark.category)}`}
+                  width={Math.max(12, mark.width)}
+                  height={Math.max(12, mark.height)}
+                  x={mark.x - Math.max(0, 12 - mark.width) / 2}
+                  y={mark.y - Math.max(0, 12 - mark.height) / 2}
+                  data-ui-chart-datum={barActions[index]?.serialized}
+                />
+              ))}
           </g>
           {lines.map((geometry, index) => {
             const item = lineSeries[index]
@@ -2076,17 +2448,9 @@ export const ComboChart = ({
 
             return (
               <g className={composeClassName('ui-line-chart__series', getLumenChartToneClassName(tone))} key={item.id}>
-                {item.mark === 'area' && geometry.areaPaths.map(path => (
-                  <path
-                    className="ui-line-chart__area"
-                    d={path}
-                    key={path}
-                  />
-                ))}
-                <path
-                  className="ui-line-chart__line"
-                  d={geometry.path}
-                />
+                {item.mark === 'area' &&
+                  geometry.areaPaths.map(path => <path className="ui-line-chart__area" d={path} key={path} />)}
+                <path className="ui-line-chart__line" data-ui-chart-dash={item.dash} d={geometry.path} />
                 {geometry.points.map(point => (
                   <circle
                     key={point.id ?? getChartCategoryKey(point.x)}
@@ -2096,34 +2460,29 @@ export const ComboChart = ({
                     r="3.5"
                   />
                 ))}
-                {onDatumActivate && geometry.points.map((point, pointIndex) => (
-                  <circle
-                    className="ui-chart__datum-hit"
-                    key={point.id ?? getChartCategoryKey(point.x)}
-                    cx={point.xCoordinate}
-                    cy={point.yCoordinate}
-                    r="10"
-                    data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
-                  />
-                ))}
+                {onDatumActivate &&
+                  geometry.points.map((point, pointIndex) => (
+                    <circle
+                      className="ui-chart__datum-hit"
+                      key={point.id ?? getChartCategoryKey(point.x)}
+                      cx={point.xCoordinate}
+                      cy={point.yCoordinate}
+                      r="10"
+                      data-ui-chart-datum={pointActions[index]?.[pointIndex]?.serialized}
+                    />
+                  ))}
               </g>
             )
           })}
         </svg>
       </div>
       {showTable && hasData && (
-        <ChartDataTable
-          categories={categories}
-          formatValue={formatValue}
-          labels={resolvedLabels}
-          series={series}
-        />
+        <ChartDataTable categories={categories} formatValue={formatValue} labels={resolvedLabels} series={series} />
       )}
       {onDatumActivate && <ChartDatumActions actions={datumActions} label={resolvedLabels.exploreData} />}
     </DatumChart>
   )
 }
-/* eslint-enable complexity */
 
 export interface CheckboxGroupProps extends ComponentPropsWithRef<'fieldset'> {
   invalid?: boolean
@@ -2141,9 +2500,7 @@ export const CheckboxGroup = ({
 }: CheckboxGroupProps) => (
   <fieldset
     aria-invalid={invalid || undefined}
-    className={composeClassName(
-      'ui-checkbox-group', `ui-checkbox-group--${orientation}`, className
-    )}
+    className={composeClassName('ui-checkbox-group', `ui-checkbox-group--${orientation}`, className)}
     data-invalid={invalid ? 'true' : undefined}
     data-orientation={orientation}
     data-ui-checkbox-group
@@ -2175,22 +2532,14 @@ const renderCodeToken = (token: LumenCodeToken) => {
   if (!token.kind) return token.value
 
   return (
-    <span
-      className={lumenCodeTokenClassNames[token.kind]}
-      key={`${token.start}-${token.kind}`}
-    >
+    <span className={lumenCodeTokenClassNames[token.kind]} key={`${token.start}-${token.kind}`}>
       {token.value}
     </span>
   )
 }
 
-const renderCodeChildren = (
-  code: string | undefined,
-  children: ReactNode,
-  language?: string
-) => code === undefined ?
-  children :
-  tokenizeLumenCode(code, language).map(renderCodeToken)
+const renderCodeChildren = (code: string | undefined, children: ReactNode, language?: string) =>
+  code === undefined ? children : tokenizeLumenCode(code, language).map(renderCodeToken)
 
 interface CodeCopyLabels {
   appearance: 'default' | 'editorial'
@@ -2203,9 +2552,16 @@ interface CodeCopyLabels {
 }
 
 const CodeCopyButton = ({
-  appearance, code, copyLabel, copiedLabel, errorLabel, recoveryLabel, source
+  appearance,
+  code,
+  copyLabel,
+  copiedLabel,
+  errorLabel,
+  recoveryLabel,
+  source
 }: CodeCopyLabels) => {
   const tabs = use(TabsContext)
+  const recoveryId = useId()
   const recoveryKey = useMemo(() => [code, source, tabs?.value], [code, source, tabs?.value])
 
   const { accessibleLabel, handleClick, recoveryValue, state } = useCopyFeedback({
@@ -2218,6 +2574,7 @@ const CodeCopyButton = ({
 
       const content = button.closest('[data-ui-code]')?.querySelector<HTMLElement>('pre code, code')
 
+      // biome-ignore lint/performance/useDomNodeTextContent: copy the rendered text users see; textContent would include hidden markup.
       return content?.innerText ?? content?.textContent ?? undefined
     },
     label: copyLabel
@@ -2234,18 +2591,21 @@ const CodeCopyButton = ({
         title={accessibleLabel}
         type="button"
       >
-        {renderLucideIcon('copy', 'ui-code__copy-icon')}
-        {renderLucideIcon('check', 'ui-code__check-icon')}
+        {renderIconSvg(Copy, 'ui-code__copy-icon')}
+        {renderIconSvg(Check, 'ui-code__check-icon')}
         {appearance === 'editorial' && <span className="ui-code__copy-text">{accessibleLabel}</span>}
       </button>
       <span aria-live="polite" className="ui-sr-only" role="status">
-        {state === 'idle' ? '' : `${accessibleLabel}${state === 'error' && recoveryValue !== undefined && recoveryLabel ? ` ${recoveryLabel}` : ''}`}
+        {state === 'idle'
+          ? ''
+          : `${accessibleLabel}${state === 'error' && recoveryValue !== undefined && recoveryLabel ? ` ${recoveryLabel}` : ''}`}
       </span>
       {recoveryLabel && recoveryValue !== undefined && (
-        <label className="ui-code__recovery">
+        <label className="ui-code__recovery" htmlFor={recoveryId}>
           <span>{recoveryLabel}</span>
           <Textarea
             aria-label={recoveryLabel}
+            id={recoveryId}
             onClick={event => {
               event.currentTarget.select()
             }}
@@ -2262,13 +2622,14 @@ const CodeCopyButton = ({
   )
 }
 
-const codeRegionProps = (wrap: boolean, codeLabel: string) => wrap ?
-  {} :
-  {
-    'aria-label': codeLabel,
-    role: 'region',
-    tabIndex: 0
-  }
+const codeRegionProps = (wrap: boolean, codeLabel: string) =>
+  wrap
+    ? {}
+    : {
+        'aria-label': codeLabel,
+        role: 'region',
+        tabIndex: 0
+      }
 
 const decorateCodeRegion = (pre: HTMLPreElement, codeLabel: string): (() => void) => {
   const generated = new Map<string, string>()
@@ -2307,9 +2668,10 @@ const decorateCodeRegion = (pre: HTMLPreElement, codeLabel: string): (() => void
   }
 }
 
-const HighlightedCode = ({ children, codeLabel, wrap }: { children: ReactNode, codeLabel: string, wrap: boolean }) => {
+const HighlightedCode = ({ children, codeLabel, wrap }: { children: ReactNode; codeLabel: string; wrap: boolean }) => {
   const containerRef = useRef<HTMLDivElement>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: code regions are decorated again after the highlighted children render.
   useLayoutEffect(() => {
     if (wrap || !containerRef.current) return
 
@@ -2323,7 +2685,12 @@ const HighlightedCode = ({ children, codeLabel, wrap }: { children: ReactNode, c
   return <div ref={containerRef}>{children}</div>
 }
 
-const resolveCodeLabels = ({ codeLabel, copyLabel, copiedLabel, errorLabel }: Record<'codeLabel' | 'copyLabel' | 'copiedLabel' | 'errorLabel', string | undefined>) => ({
+const resolveCodeLabels = ({
+  codeLabel,
+  copyLabel,
+  copiedLabel,
+  errorLabel
+}: Record<'codeLabel' | 'copyLabel' | 'copiedLabel' | 'errorLabel', string | undefined>) => ({
   codeLabel: codeLabel ?? 'Code example',
   copyLabel: copyLabel ?? 'Copy code to clipboard',
   copiedLabel: copiedLabel ?? 'Code copied to clipboard',
@@ -2337,27 +2704,31 @@ interface CodeHeaderOptions extends CodeCopyLabels {
 }
 
 const renderCodeHeader = ({
-  appearance, code, copy, copyLabel, copiedLabel, errorLabel, recoveryLabel, label, language, source
+  appearance,
+  code,
+  copy,
+  copyLabel,
+  copiedLabel,
+  errorLabel,
+  recoveryLabel,
+  label,
+  language,
+  source
 }: CodeHeaderOptions) => {
   if (!copy && !label && !language) return null
 
   return (
     <figcaption className="ui-code__header">
-      <span
-        aria-hidden="true"
-        className={appearance === 'editorial' ?
-          'ui-code__symbol' :
-          'ui-code__dots'}
-      >
-        {appearance === 'editorial' ?
-          renderLucideIcon('code-xml', 'ui-code__symbol-icon') :
-          (
-            <>
-              <span className="ui-code__dot ui-code__dot--red" />
-              <span className="ui-code__dot ui-code__dot--yellow" />
-              <span className="ui-code__dot ui-code__dot--green" />
-            </>
-          )}
+      <span aria-hidden="true" className={appearance === 'editorial' ? 'ui-code__symbol' : 'ui-code__dots'}>
+        {appearance === 'editorial' ? (
+          renderIconSvg(CodeXml, 'ui-code__symbol-icon')
+        ) : (
+          <>
+            <span className="ui-code__dot ui-code__dot--red" />
+            <span className="ui-code__dot ui-code__dot--yellow" />
+            <span className="ui-code__dot ui-code__dot--green" />
+          </>
+        )}
       </span>
       <span className="ui-code__meta">
         {language && <span className="ui-code__language">{language}</span>}
@@ -2378,9 +2749,13 @@ const renderCodeHeader = ({
   )
 }
 
-const codeBlockClassName = (appearance: CodeProps['appearance'], wrap: boolean, className?: string) => composeClassName(
-  'ui-code ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap', className
-)
+const codeBlockClassName = (appearance: CodeProps['appearance'], wrap: boolean, className?: string) =>
+  composeClassName(
+    'ui-code ui-code--block',
+    appearance === 'editorial' && 'ui-code--editorial',
+    wrap && 'ui-code--wrap',
+    className
+  )
 
 export const Code = ({
   appearance = 'default',
@@ -2416,15 +2791,15 @@ export const Code = ({
         {...props}
       >
         {renderCodeHeader({ appearance, code, copy, ...labels, recoveryLabel, label, language, source: children })}
-        {highlighted ?
-          (
-            <HighlightedCode codeLabel={labels.codeLabel} wrap={wrap}>{children}</HighlightedCode>
-          ) :
-          (
-            <pre {...codeRegionProps(wrap, labels.codeLabel)}>
-              <code>{codeChildren}</code>
-            </pre>
-          )}
+        {highlighted ? (
+          <HighlightedCode codeLabel={labels.codeLabel} wrap={wrap}>
+            {children}
+          </HighlightedCode>
+        ) : (
+          <pre {...codeRegionProps(wrap, labels.codeLabel)}>
+            <code>{codeChildren}</code>
+          </pre>
+        )}
       </figure>
     )
   }
@@ -2464,11 +2839,14 @@ const readCopyTarget = (target: HTMLElement | null): string | undefined => {
     return target.value
   }
 
+  // biome-ignore lint/performance/useDomNodeTextContent: copy the rendered text users see; textContent would include hidden markup.
   return target?.innerText ?? target?.textContent ?? undefined
 }
 
 const resolveCopyText = (
-  button: HTMLButtonElement, target: string | undefined, value: string | undefined
+  button: HTMLButtonElement,
+  target: string | undefined,
+  value: string | undefined
 ): string | undefined => {
   if (value !== undefined) return value
 
@@ -2479,9 +2857,7 @@ const resolveCopyText = (
   return readCopyTarget(targetElement)
 }
 
-const resolveCopyFeedback = (content: ReactNode | undefined, fallback: string): ReactNode => (
-  content ?? fallback
-)
+const resolveCopyFeedback = (content: ReactNode | undefined, fallback: string): ReactNode => content ?? fallback
 
 interface CopyButtonRecoveryProps {
   accessibleLabel: string
@@ -2491,18 +2867,21 @@ interface CopyButtonRecoveryProps {
 }
 
 const CopyButtonRecovery = ({ accessibleLabel, recoveryLabel, recoveryValue, state }: CopyButtonRecoveryProps) => {
+  const recoveryId = useId()
+
   if (!recoveryLabel) return null
 
   return (
     <>
       <span aria-live="polite" className="ui-sr-only" role="status">
-        {state === 'idle' ? '' : `${accessibleLabel}${recoveryValue !== undefined ? ` ${recoveryLabel}` : ''}`}
+        {state === 'idle' ? '' : `${accessibleLabel}${recoveryValue === undefined ? '' : ` ${recoveryLabel}`}`}
       </span>
       {recoveryValue !== undefined && (
-        <label className="ui-copy-button__recovery">
+        <label className="ui-copy-button__recovery" htmlFor={recoveryId}>
           <span>{recoveryLabel}</span>
           <Textarea
             aria-label={recoveryLabel}
+            id={recoveryId}
             onClick={event => {
               event.currentTarget.select()
             }}
@@ -2565,7 +2944,9 @@ export const CopyButton = ({
         variant={variant}
         {...props}
       >
-        <span aria-hidden="true" data-slot="copy-idle" hidden={state !== 'idle'}>{children}</span>
+        <span aria-hidden="true" data-slot="copy-idle" hidden={state !== 'idle'}>
+          {children}
+        </span>
         <span aria-hidden="true" data-slot="copy-copied" hidden={state !== 'copied'}>
           {resolveCopyFeedback(copiedContent, copiedLabel)}
         </span>
@@ -2590,10 +2971,7 @@ export interface CodeTabItem {
   value: string
 }
 
-export interface CodeTabsProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'children' | 'defaultValue'
-> {
+export interface CodeTabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'defaultValue'> {
   ariaLabel?: string
   copy?: boolean
   codeLabel?: string
@@ -2613,32 +2991,19 @@ export { Combobox, type ComboboxProps } from './combobox.js'
 export interface CommandProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp
 }
-export const Command = ({
-  className,
-  glass = false,
-  ...props
-}: CommandProps) => (
+export const Command = ({ className, glass = false, ...props }: CommandProps) => (
   <div
-    className={composeClassName(
-      'ui-command', glassClass('ui-command', glass), className
-    )}
+    className={composeClassName('ui-command', glassClass('ui-command', glass), className)}
     data-ui-command
     {...props}
   />
 )
 
-export interface ContextMenuProps
-  extends ComponentPropsWithoutRef<'menu'>, SurfaceProps {}
+export interface ContextMenuProps extends ComponentPropsWithoutRef<'menu'>, SurfaceProps {}
 
-export const ContextMenu = ({
-  className,
-  glass = false,
-  ...props
-}: ContextMenuProps) => (
+export const ContextMenu = ({ className, glass = false, ...props }: ContextMenuProps) => (
   <menu
-    className={composeClassName(
-      'ui-menu', glassSurfaceClass('ui-menu', glass), className
-    )}
+    className={composeClassName('ui-menu', glassSurfaceClass('ui-menu', glass), className)}
     data-surface={resolveSurface(glass)}
     data-ui-context-menu
     role={props.role ?? 'menu'}
@@ -2647,32 +3012,21 @@ export const ContextMenu = ({
 )
 
 export type ColorPickerProps = ComponentPropsWithoutRef<'input'>
-export const ColorPicker = ({
-  className,
-  type = 'color',
-  ...props
-}: ColorPickerProps) => (
-  <input
-    className={composeClassName('ui-color-picker', className)}
-    type={type}
-    {...props}
-  />
+export const ColorPicker = ({ className, type = 'color', ...props }: ColorPickerProps) => (
+  <input className={composeClassName('ui-color-picker', className)} type={type} {...props} />
 )
 
-export type DatePickerProps = Omit<
-  ComponentPropsWithoutRef<'input'>,
-  'defaultValue' | 'type' | 'value'
-> &
-SurfaceProps & {
-  defaultValue?: string
-  formatDate?: (value: string) => string
-  inputRef?: Ref<HTMLInputElement>
-  labels?: { chooseDate?: string, previousMonth?: string, nextMonth?: string }
-  locale?: string
-  onValueChange?: (value: string) => void
-  placeholder?: string
-  value?: string
-}
+export type DatePickerProps = Omit<ComponentPropsWithoutRef<'input'>, 'defaultValue' | 'type' | 'value'> &
+  SurfaceProps & {
+    defaultValue?: string
+    formatDate?: (value: string) => string
+    inputRef?: Ref<HTMLInputElement>
+    labels?: { chooseDate?: string; previousMonth?: string; nextMonth?: string }
+    locale?: string
+    onValueChange?: (value: string) => void
+    placeholder?: string
+    value?: string
+  }
 
 const formatDatePickerDisplayValue = (
   value: string | undefined,
@@ -2686,7 +3040,7 @@ const formatDatePickerDisplayValue = (
 
   if (formatDate) return formatDate(value)
 
-  return new Intl.DateTimeFormat(getCalendarLocale(locale || 'en'), {
+  return new Intl.DateTimeFormat(getCalendarLocale(locale === undefined || locale === '' ? 'en' : locale), {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
@@ -2694,9 +3048,8 @@ const formatDatePickerDisplayValue = (
   }).format(date)
 }
 
-const stringifyDatePickerConstraint = (
-  value: number | string | undefined
-): string | undefined => (value === undefined ? undefined : String(value))
+const stringifyDatePickerConstraint = (value: number | string | undefined): string | undefined =>
+  value === undefined ? undefined : String(value)
 
 const useDatePickerDisclosure = (unavailable: boolean) => {
   const [state, setState] = useState({ unavailable, open: false })
@@ -2705,14 +3058,16 @@ const useDatePickerDisclosure = (unavailable: boolean) => {
     setState({ unavailable, open: false })
   }
 
-  const setOpen = useCallback((open: boolean) => {
-    setState({ unavailable, open: open && !unavailable })
-  }, [unavailable])
+  const setOpen = useCallback(
+    (open: boolean) => {
+      setState({ unavailable, open: open && !unavailable })
+    },
+    [unavailable]
+  )
 
   return { open: state.open && !unavailable, setOpen }
 }
 
-/* eslint-disable complexity -- DatePicker coordinates controlled input, disclosure, Calendar, and native form contracts. */
 export const DatePicker = ({
   className,
   defaultValue,
@@ -2747,7 +3102,7 @@ export const DatePicker = ({
   const { open: isOpen, setOpen } = useDatePickerDisclosure(disabled === true || readOnly === true)
   const selectedValue = value ?? internalValue
   const hasSelectedValue = selectedValue !== ''
-  const dateLabels = { ...resolveDateControlLabels(locale || 'en'), ...labels }
+  const dateLabels = { ...resolveDateControlLabels(locale === undefined || locale === '' ? 'en' : locale), ...labels }
   const placeholderText = placeholder ?? dateLabels.chooseDate
   const maxStr = stringifyDatePickerConstraint(max)
   const minStr = stringifyDatePickerConstraint(min)
@@ -2782,8 +3137,10 @@ export const DatePicker = ({
     else trigger.setAttribute('aria-invalid', String(invalid))
   }, [consumerInvalid])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: validity is synced again after the native constraints or value render.
   useLayoutEffect(syncValidity, [disabled, max, min, readOnly, required, selectedValue, syncValidity])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
   useEffect(() => {
     const owner = nativeInputRef.current?.form
     let active = true
@@ -2816,9 +3173,12 @@ export const DatePicker = ({
     }
   }, [defaultValue, props.form, value, setOpen, syncValidity])
 
-  useEffect(() => () => {
-    globalThis.clearTimeout(focusTimerRef.current)
-  }, [])
+  useEffect(
+    () => () => {
+      globalThis.clearTimeout(focusTimerRef.current)
+    },
+    []
+  )
 
   useEffect(() => {
     if (disabled || readOnly) globalThis.clearTimeout(focusTimerRef.current)
@@ -2893,12 +3253,7 @@ export const DatePicker = ({
     const active = getActiveFocus(root)
     const ownerBody = root.ownerDocument.body
 
-    return Boolean(
-      active &&
-      active !== activeBefore &&
-      active !== ownerBody &&
-      !root.contains(active)
-    )
+    return Boolean(active && active !== activeBefore && active !== ownerBody && !root.contains(active))
   }
 
   const selectDate = (nextValue: string) => {
@@ -2916,13 +3271,9 @@ export const DatePicker = ({
 
       descriptor?.set?.call(nativeInputRef.current, nextValue)
 
-      nativeInputRef.current.dispatchEvent(
-        new Event('input', { bubbles: true })
-      )
+      nativeInputRef.current.dispatchEvent(new Event('input', { bubbles: true }))
 
-      nativeInputRef.current.dispatchEvent(
-        new Event('change', { bubbles: true })
-      )
+      nativeInputRef.current.dispatchEvent(new Event('change', { bubbles: true }))
     }
 
     setOpen(false)
@@ -2942,16 +3293,22 @@ export const DatePicker = ({
         trigger.matches(':disabled') ||
         trigger.getAttribute('aria-disabled') === 'true' ||
         hasMovedFocusOutside(activeBefore)
-      ) return
+      )
+        return
 
       trigger.focus()
     })
   }
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the wrapper handles Escape bubbling from the trigger and popover; it is not itself interactive.
     <div
       className={composeClassName(
-        'ui-date-picker-field', glass && 'ui-date-picker-field--glass', glass === 'subtle' && 'ui-glass-subtle', glass === 'strong' && 'ui-glass-strong', className
+        'ui-date-picker-field',
+        glass && 'ui-date-picker-field--glass',
+        glass === 'subtle' && 'ui-glass-subtle',
+        glass === 'strong' && 'ui-glass-strong',
+        className
       )}
       data-placeholder={hasSelectedValue ? undefined : 'true'}
       data-ui-date-picker
@@ -3011,6 +3368,7 @@ export const DatePicker = ({
         {...props}
       />
       <div className="ui-date-picker__control" data-ui-date-picker-control>
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the trigger stands in for the hidden required input, matching the Astro date picker. */}
         <button
           aria-controls={popoverId}
           aria-expanded={isOpen}
@@ -3044,14 +3402,7 @@ export const DatePicker = ({
           <span data-ui-date-picker-value>
             {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
           </span>
-          <svg
-            aria-hidden="true"
-            className="ui-date-picker__icon"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <path d="M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-          </svg>
+          {renderIconSvg(CalendarIcon, 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
         </button>
         <div
           aria-label={dateLabels.chooseDate}
@@ -3079,17 +3430,12 @@ export const DatePicker = ({
     </div>
   )
 }
-/* eslint-enable complexity */
 
 export type DateRangePickerProps = ComponentPropsWithoutRef<'div'> & {
-  onRangeChange?: (range: { end?: string, start?: string }) => void
+  onRangeChange?: (range: { end?: string; start?: string }) => void
 }
 
-const setDateRangeConstraint = (
-  input: HTMLInputElement,
-  property: 'max' | 'min',
-  value: string
-): void => {
+const setDateRangeConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
   if (value) input[property] = value
   else input.removeAttribute(property)
 }
@@ -3100,21 +3446,15 @@ const getDateRangeState = (start: string, end: string): string => {
   return end ? 'complete' : 'selecting-end'
 }
 
-const syncDateRangePickerElement = (
-  root: HTMLDivElement
-): { end?: string, start?: string } => {
-  const inputs = [
-    ...root.querySelectorAll<HTMLInputElement>('[data-ui-date-picker-native]')
-  ]
+const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } => {
+  const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-ui-date-picker-native]')]
 
   const start = inputs[0]
   const end = inputs.at(-1)
 
   if (!(start && end) || start === end) return {}
 
-  const datePickers = root.querySelectorAll<HTMLElement>(
-    '[data-ui-date-picker]'
-  )
+  const datePickers = root.querySelectorAll<HTMLElement>('[data-ui-date-picker]')
 
   datePickers[0]?.setAttribute('data-range-part', 'start')
 
@@ -3126,7 +3466,7 @@ const syncDateRangePickerElement = (
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
 
-  const range: { end?: string, start?: string } = {}
+  const range: { end?: string; start?: string } = {}
 
   if (end.value) range.end = end.value
 
@@ -3135,12 +3475,7 @@ const syncDateRangePickerElement = (
   return range
 }
 
-export const DateRangePicker = ({
-  className,
-  onInput,
-  onRangeChange,
-  ...props
-}: DateRangePickerProps) => {
+export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }: DateRangePickerProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -3162,27 +3497,18 @@ export const DateRangePicker = ({
   )
 }
 
-export interface DrawerProps
-  extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {}
+export interface DrawerProps extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {}
 
-export const Drawer = ({
-  className,
-  glass = false,
-  ...props
-}: DrawerProps) => (
+export const Drawer = ({ className, glass = false, ...props }: DrawerProps) => (
   <dialog
-    className={composeClassName(
-      'ui-drawer', glassSurfaceClass('ui-drawer', glass), className
-    )}
+    className={composeClassName('ui-drawer', glassSurfaceClass('ui-drawer', glass), className)}
     data-surface={resolveSurface(glass)}
     data-ui-drawer
     {...props}
   />
 )
 
-export type DropdownMenuProps = ComponentPropsWithoutRef<'menu'> &
-  SurfaceProps &
-  Omit<DropdownMenuOptions, 'id'>
+export type DropdownMenuProps = ComponentPropsWithoutRef<'menu'> & SurfaceProps & Omit<DropdownMenuOptions, 'id'>
 
 export const DropdownMenu = ({
   children,
@@ -3204,9 +3530,7 @@ export const DropdownMenu = ({
       <menu
         {...menu.rootProps}
         {...props}
-        className={composeClassName(
-          'ui-menu', glassSurfaceClass('ui-menu', glass), className
-        )}
+        className={composeClassName('ui-menu', glassSurfaceClass('ui-menu', glass), className)}
         data-surface={resolveSurface(glass)}
         data-ui-dropdown-menu
       >
@@ -3217,14 +3541,8 @@ export const DropdownMenu = ({
 }
 
 export type DropdownMenuTriggerProps = ComponentPropsWithoutRef<'button'>
-export const DropdownMenuTrigger = ({
-  onClick,
-  onKeyDown,
-  ...props
-}: DropdownMenuTriggerProps) => {
-  const menu = requireContext(
-    use(DropdownMenuContext), 'DropdownMenuTrigger'
-  )
+export const DropdownMenuTrigger = ({ onClick, onKeyDown, ...props }: DropdownMenuTriggerProps) => {
+  const menu = requireContext(use(DropdownMenuContext), 'DropdownMenuTrigger')
 
   return (
     <button
@@ -3238,16 +3556,11 @@ export const DropdownMenuTrigger = ({
 }
 
 export type DropdownMenuContentProps = ComponentPropsWithoutRef<'div'>
-export const DropdownMenuContent = ({
-  className,
-  onKeyDown,
-  ...props
-}: DropdownMenuContentProps) => {
-  const menu = requireContext(
-    use(DropdownMenuContext), 'DropdownMenuContent'
-  )
+export const DropdownMenuContent = ({ className, onKeyDown, ...props }: DropdownMenuContentProps) => {
+  const menu = requireContext(use(DropdownMenuContext), 'DropdownMenuContent')
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: menu.panelProps and the role fallback make this a menu, which this rule can't resolve.
     <div
       {...menu.panelProps}
       {...props}
@@ -3270,9 +3583,7 @@ export const DropdownMenuItem = ({
   status,
   ...props
 }: DropdownMenuItemProps) => {
-  const menu = requireContext(
-    use(DropdownMenuContext), 'DropdownMenuItem'
-  )
+  const menu = requireContext(use(DropdownMenuContext), 'DropdownMenuItem')
 
   return (
     <button
@@ -3295,15 +3606,8 @@ export const DropdownMenuItem = ({
 }
 
 export type DropdownMenuSeparatorProps = ComponentPropsWithoutRef<'div'>
-export const DropdownMenuSeparator = ({
-  className,
-  ...props
-}: DropdownMenuSeparatorProps) => (
-  <div
-    className={composeClassName('ui-menu__separator', className)}
-    role={props.role ?? 'separator'}
-    {...props}
-  />
+export const DropdownMenuSeparator = ({ className, ...props }: DropdownMenuSeparatorProps) => (
+  <div className={composeClassName('ui-menu__separator', className)} role={props.role ?? 'separator'} {...props} />
 )
 
 export interface IllustrationProps extends ComponentPropsWithoutRef<'span'> {
@@ -3313,24 +3617,14 @@ export interface IllustrationProps extends ComponentPropsWithoutRef<'span'> {
   variant?: 'empty' | 'error' | 'offline' | 'success'
 }
 
-const renderIllustrationElement = (
-  element: LumenIllustrationElement,
-  index: number
-): ReactNode => {
+const renderIllustrationElement = (element: LumenIllustrationElement, index: number): ReactNode => {
   if (element.kind === 'circle') {
     return <circle key={index} cx={element.cx} cy={element.cy} r={element.r} />
   }
 
   if (element.kind === 'rounded-rect') {
     return (
-      <rect
-        key={index}
-        height={element.height}
-        rx={element.radius}
-        width={element.width}
-        x={element.x}
-        y={element.y}
-      />
+      <rect key={index} height={element.height} rx={element.radius} width={element.width} x={element.x} y={element.y} />
     )
   }
 
@@ -3362,6 +3656,7 @@ export const Illustration = ({
   variant = 'empty',
   ...props
 }: IllustrationProps) => (
+  // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when labelled from a conditional role, which this rule can't resolve.
   <span
     aria-hidden={label ? undefined : true}
     aria-label={label}
@@ -3384,8 +3679,7 @@ export const Illustration = ({
 
 type ErrorStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
-export interface ErrorStateProps
-  extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
+export interface ErrorStateProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   actions?: ReactNode
   announce?: LumenErrorStateAnnouncement
   description?: string
@@ -3432,14 +3726,8 @@ const ErrorStateGraphic = ({ graphic, kind, layout }: ErrorStateGraphicProps) =>
   if (graphic === false) return null
 
   return (
-    <div
-      aria-hidden="true"
-      className="ui-error-state__graphic"
-      data-slot="error-state-graphic"
-    >
-      {graphic ?? (
-        <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />
-      )}
+    <div aria-hidden="true" className="ui-error-state__graphic" data-slot="error-state-graphic">
+      {graphic ?? <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />}
     </div>
   )
 }
@@ -3485,24 +3773,18 @@ const ErrorStateContent = ({
     )}
     {reference && (
       <p className="ui-error-state__reference" data-slot="error-state-reference">
-        <span>
-          {referenceLabel}
-          :
-        </span>
-        {' '}
-        <code>{reference}</code>
+        <span>{referenceLabel}:</span> <code>{reference}</code>
       </p>
     )}
   </div>
 )
 
-const ErrorStateActions = ({ actions }: Pick<ErrorStateProps, 'actions'>) => actions ?
-  (
+const ErrorStateActions = ({ actions }: Pick<ErrorStateProps, 'actions'>) =>
+  actions ? (
     <div className="ui-error-state__actions" data-slot="error-state-actions">
       {actions}
     </div>
-  ) :
-  null
+  ) : null
 
 export const ErrorState = ({
   'aria-live': ariaLive,
@@ -3529,11 +3811,7 @@ export const ErrorState = ({
   const resolvedReferenceLabel = referenceLabel ?? 'Reference'
   const titleId = id ? `${id}-title` : undefined
 
-  const announcementProps = resolveErrorStateAnnouncement(
-    resolvedAnnounce,
-    ariaLive,
-    role
-  )
+  const announcementProps = resolveErrorStateAnnouncement(resolvedAnnounce, ariaLive, role)
 
   return (
     <section
@@ -3570,6 +3848,7 @@ export const ErrorState = ({
 
 export type KanbanBoardProps = ComponentPropsWithoutRef<'section'>
 export const KanbanBoard = ({ className, tabIndex = 0, ...props }: KanbanBoardProps) => (
+  // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the board keeps the orientation hint shared with the Astro Kanban markup.
   <section
     aria-orientation="horizontal"
     className={composeClassName('ui-kanban-board ui-kanban', className)}
@@ -3582,19 +3861,11 @@ export const KanbanBoard = ({ className, tabIndex = 0, ...props }: KanbanBoardPr
 export interface KanbanColumnProps extends ComponentPropsWithoutRef<'section'> {
   value: string
 }
-export const KanbanColumn = ({
-  className,
-  value,
-  ...props
-}: KanbanColumnProps) => (
-  <section
-    className={composeClassName('ui-kanban__column', className)}
-    data-ui-kanban-column={value}
-    {...props}
-  />
+export const KanbanColumn = ({ className, value, ...props }: KanbanColumnProps) => (
+  <section className={composeClassName('ui-kanban__column', className)} data-ui-kanban-column={value} {...props} />
 )
 
-export interface ErrorSummaryProps extends ComponentPropsWithoutRef<'section'> {
+export interface ErrorSummaryProps extends ComponentPropsWithRef<'section'> {
   errors?: LumenFormErrorInput
   heading?: ReactNode
 }
@@ -3608,7 +3879,7 @@ export const ErrorSummary = ({
 }: ErrorSummaryProps) => {
   const normalizedErrors = normalizeLumenFormErrors(errors)
 
-  const allErrors: { controlId?: string, message: string, name?: string }[] = [
+  const allErrors: { controlId?: string; message: string; name?: string }[] = [
     ...normalizedErrors.form.map(message => ({ message })),
     ...normalizedErrors.fields
   ]
@@ -3628,16 +3899,8 @@ export const ErrorSummary = ({
       <h2 id={headingId}>{heading}</h2>
       <ul>
         {allErrors.map(error => (
-          <li
-            key={`${error.name ?? 'form'}:${error.controlId ?? ''}:${error.message}`}
-          >
-            {error.controlId ?
-              (
-                <a href={`#${error.controlId}`}>{error.message}</a>
-              ) :
-              (
-                error.message
-              )}
+          <li key={`${error.name ?? 'form'}:${error.controlId ?? ''}:${error.message}`}>
+            {error.controlId ? <a href={`#${error.controlId}`}>{error.message}</a> : error.message}
           </li>
         ))}
       </ul>
@@ -3650,13 +3913,7 @@ export interface FormProps extends ComponentPropsWithRef<'form'> {
   status?: LumenFormStatus
 }
 
-export const Form = ({
-  'aria-busy': ariaBusy,
-  className,
-  enhance = false,
-  status = 'idle',
-  ...props
-}: FormProps) => (
+export const Form = ({ 'aria-busy': ariaBusy, className, enhance = false, status = 'idle', ...props }: FormProps) => (
   <form
     aria-busy={ariaBusy ?? (status === 'submitting' ? true : undefined)}
     className={composeClassName('ui-form', className)}
@@ -3666,23 +3923,124 @@ export const Form = ({
   />
 )
 
-export interface HoverCardProps
-  extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {}
+export interface HoverCardProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps, Omit<PopoverOptions, 'id'> {}
+
+const containsHoverCardTarget = (
+  root: HTMLElement | null,
+  panel: HTMLElement | null,
+  target: EventTarget | null
+): boolean => {
+  const NodeType = root?.ownerDocument.defaultView?.Node
+
+  if (!NodeType || !(target instanceof NodeType)) return false
+
+  return root.contains(target) || (panel?.contains(target) ?? false)
+}
 
 export const HoverCard = ({
+  children,
   className,
+  collisionPadding,
+  defaultOpen,
   glass = false,
+  offset,
+  onBlur,
+  onFocus,
+  onMouseEnter,
+  onMouseLeave,
+  onOpenChange,
+  open,
+  placement,
+  positioning,
   ...props
-}: HoverCardProps) => (
-  <aside
-    className={composeClassName(
-      'ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className
-    )}
-    data-surface={resolveSurface(glass)}
-    data-ui-hover-card
-    {...props}
-  />
-)
+}: HoverCardProps) => {
+  const popover = usePopover({ collisionPadding, defaultOpen, offset, onOpenChange, open, placement, positioning })
+  const { rootRef, panelRef, triggerRef } = popover
+  const latestCloseRef = useRef<(() => void) | undefined>(undefined)
+  const closeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined)
+
+  const clearCloseTimer = useCallback((): void => {
+    if (closeTimerRef.current !== undefined) globalThis.clearTimeout(closeTimerRef.current)
+
+    closeTimerRef.current = undefined
+  }, [])
+
+  useLayoutEffect(() => {
+    latestCloseRef.current = () => {
+      popover.close()
+    }
+  })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: popover.open is a trigger; a pending close timer is cleared whenever the card opens or closes.
+  useEffect(() => clearCloseTimer, [clearCloseTimer, popover.open])
+
+  const openPreview = (): void => {
+    clearCloseTimer()
+
+    const trigger = triggerRef.current
+
+    if (!trigger || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
+    popover.setOpen(true)
+  }
+
+  return (
+    <PopoverContext value={popover}>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the wrapper tracks hover and focus from the trigger and panel inside; it is not itself interactive. */}
+      <aside
+        {...props}
+        className={composeClassName('ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className)}
+        data-surface={resolveSurface(glass)}
+        data-ui-hover-card
+        onBlur={event => {
+          onBlur?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          clearCloseTimer()
+
+          popover.close()
+        }}
+        onFocus={event => {
+          onFocus?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (!containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) openPreview()
+        }}
+        onMouseEnter={event => {
+          onMouseEnter?.(event)
+
+          if (!event.defaultPrevented) openPreview()
+        }}
+        onMouseLeave={event => {
+          onMouseLeave?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          const owner = event.currentTarget.ownerDocument
+
+          clearCloseTimer()
+
+          closeTimerRef.current = globalThis.setTimeout(() => {
+            closeTimerRef.current = undefined
+
+            if (!containsHoverCardTarget(rootRef.current, panelRef.current, owner.activeElement)) {
+              latestCloseRef.current?.()
+            }
+          }, 150)
+        }}
+        ref={rootRef}
+      >
+        {children}
+      </aside>
+    </PopoverContext>
+  )
+}
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
@@ -3695,10 +4053,7 @@ export const Icon = ({ name, ...props }: IconProps) => (
   <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />
 )
 
-export interface PasswordFieldProps extends Omit<
-  InputProps,
-  'type' | 'visualSize'
-> {
+export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode
   hideLabel?: string
   hint?: ReactNode
@@ -3712,9 +4067,7 @@ const getPasswordFieldDescribedBy = (
   errorId: string | undefined
 ): string | undefined => [ariaDescribedBy, hintId, errorId].filter(Boolean).join(' ') || undefined
 
-const usePasswordVisibility = (
-  inputRef: RefObject<HTMLInputElement | null>
-) => {
+const usePasswordVisibility = (inputRef: RefObject<HTMLInputElement | null>) => {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -3761,10 +4114,7 @@ interface PasswordFieldControlProps {
   error: ReactNode
   forwardedRef: Ref<HTMLInputElement> | undefined
   hideLabel: string
-  inputProps: Omit<
-    InputProps,
-    'aria-describedby' | 'className' | 'id' | 'name' | 'ref' | 'type'
-  >
+  inputProps: Omit<InputProps, 'aria-describedby' | 'className' | 'id' | 'name' | 'ref' | 'type'>
   inputRef: RefObject<HTMLInputElement | null>
   name: string | undefined
   showLabel: string
@@ -3809,7 +4159,12 @@ const PasswordFieldControl = ({
       type="button"
       variant="ghost"
     >
-      <span aria-hidden="true">{visible ? 'Hide' : 'Show'}</span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="show">
+        {renderIconSvg(Eye, 'ui-icon__svg lucide-eye')}
+      </span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="hide">
+        {renderIconSvg(EyeOff, 'ui-icon__svg lucide-eye-off')}
+      </span>
     </Button>
   </div>
 )
@@ -3821,12 +4176,7 @@ interface PasswordFieldMessagesProps {
   hintId: string | undefined
 }
 
-const PasswordFieldMessages = ({
-  error,
-  errorId,
-  hint,
-  hintId
-}: PasswordFieldMessagesProps) => (
+const PasswordFieldMessages = ({ error, errorId, hint, hintId }: PasswordFieldMessagesProps) => (
   <>
     {hint && (
       <p className="ui-field__hint" data-ui-field-hint id={hintId}>
@@ -3855,9 +4205,7 @@ export const PasswordField = ({
   const hintId = hint ? `${controlId}-hint` : undefined
   const errorId = `${controlId}-error`
 
-  const describedBy = getPasswordFieldDescribedBy(
-    ariaDescribedby, hintId, error ? errorId : undefined
-  )
+  const describedBy = getPasswordFieldDescribedBy(ariaDescribedby, hintId, error ? errorId : undefined)
 
   const inputRef = useRef<HTMLInputElement | null>(null)
   const { toggleVisibility, visible } = usePasswordVisibility(inputRef)
@@ -3883,12 +4231,7 @@ export const PasswordField = ({
         toggleVisibility={toggleVisibility}
         visible={visible}
       />
-      <PasswordFieldMessages
-        error={error}
-        errorId={errorId}
-        hint={hint}
-        hintId={hintId}
-      />
+      <PasswordFieldMessages error={error} errorId={errorId} hint={hint} hintId={hintId} />
     </Field>
   )
 }
@@ -3898,10 +4241,7 @@ export const InputGroup = ({ className, ...props }: InputGroupProps) => (
   <div className={composeClassName('ui-input-group', className)} {...props} />
 )
 
-export interface InputOTPProps extends Omit<
-  ComponentPropsWithRef<'input'>,
-  'className' | 'maxLength' | 'type'
-> {
+export interface InputOTPProps extends Omit<ComponentPropsWithRef<'input'>, 'className' | 'maxLength' | 'type'> {
   className?: string | undefined
   inputClassName?: string | undefined
   length?: number
@@ -3934,10 +4274,7 @@ export const InputOTP = ({
   })
 
   return (
-    <div
-      {...otp.rootProps}
-      className={composeClassName(otp.rootProps.className, className)}
-    >
+    <div {...otp.rootProps} className={composeClassName(otp.rootProps.className, className)}>
       <input
         {...otp.getInputProps({
           ...props,
@@ -3961,82 +4298,55 @@ export const InputOTP = ({
 }
 
 export type NumberFieldProps = ComponentPropsWithRef<'input'>
-export const NumberField = ({
-  className,
-  ref,
-  type = 'number',
-  ...props
-}: NumberFieldProps) => (
-  <input
-    className={composeClassName('ui-input ui-number-field', className)}
-    ref={ref}
-    type={type}
-    {...props}
-  />
+export const NumberField = ({ className, ref, type = 'number', ...props }: NumberFieldProps) => (
+  <input className={composeClassName('ui-input ui-number-field', className)} ref={ref} type={type} {...props} />
 )
 
 export interface ItemProps extends HTMLAttributes<HTMLElement> {
   as?: 'article' | 'div' | 'li' | 'section'
   glass?: LumenGlassProp
 }
-export const Item = ({ as = 'div', className, glass = false, ...props }: ItemProps) => createElement(as, {
-  className: composeClassName(
-    'ui-item', glassClass('ui-item', glass), className
-  ),
-  'data-slot': 'item',
-  ...props
-})
+export const Item = ({ as = 'div', className, glass = false, ...props }: ItemProps) =>
+  createElement(as, {
+    className: composeClassName('ui-item', glassClass('ui-item', glass), className),
+    'data-slot': 'item',
+    ...props
+  })
 
 export interface MarkerProps extends ComponentPropsWithoutRef<'span'> {
   variant?: MarkerVariant
 }
 
-export const Marker = ({
-  className,
-  variant = 'default',
-  ...props
-}: MarkerProps) => (
+export const Marker = ({ className, variant = 'default', ...props }: MarkerProps) => (
   <span
-    className={composeClassName(
-      'ui-marker', variantClass('ui-marker', variant), className
-    )}
+    className={composeClassName('ui-marker', variantClass('ui-marker', variant), className)}
     data-variant={variant}
     {...props}
   />
 )
 
-export interface MenubarProps
-  extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {}
+export interface MenubarProps extends ComponentPropsWithRef<'nav'>, SurfaceProps {}
 
-export const Menubar = ({
-  className,
-  glass = false,
-  ...props
-}: MenubarProps) => (
-  <nav
-    className={composeClassName(
-      'ui-menubar', glassSurfaceClass('ui-menubar', glass), className
-    )}
-    data-surface={resolveSurface(glass)}
-    data-ui-menubar
-    {...props}
-  />
-)
+export const Menubar = ({ className, glass = false, onFocus, onKeyDown, ref, ...props }: MenubarProps) => {
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
+
+  return (
+    <nav
+      className={composeClassName('ui-menubar', glassSurfaceClass('ui-menubar', glass), className)}
+      data-surface={resolveSurface(glass)}
+      data-ui-menubar
+      {...props}
+      {...rovingProps}
+    />
+  )
+}
 
 export interface MessageProps extends ComponentPropsWithoutRef<'article'> {
   from?: MessageFrom
 }
 
-export const Message = ({
-  className,
-  from = 'assistant',
-  ...props
-}: MessageProps) => (
-  <article
-    className={composeClassName('ui-message', `ui-message--${from}`, className)}
-    data-from={from}
-    {...props}
-  />
+export const Message = ({ className, from = 'assistant', ...props }: MessageProps) => (
+  <article className={composeClassName('ui-message', `ui-message--${from}`, className)} data-from={from} {...props} />
 )
 
 export interface MessageScrollerProps extends ComponentPropsWithoutRef<'div'> {
@@ -4066,9 +4376,7 @@ export const MessageScroller = ({
   return (
     <div
       ref={rootRef}
-      className={composeClassName(
-        'ui-message-scroller', glassClass('ui-message-scroller', glass), className
-      )}
+      className={composeClassName('ui-message-scroller', glassClass('ui-message-scroller', glass), className)}
       {...props}
     />
   )
@@ -4091,15 +4399,15 @@ export const NativeSelect = ({
   visualSize = 'default',
   ...props
 }: NativeSelectProps) => {
-  const placeholderDefaultValue =
-    placeholder && value === undefined && defaultValue === undefined ?
-      '' :
-      undefined
+  const placeholderDefaultValue = placeholder && value === undefined && defaultValue === undefined ? '' : undefined
 
   return (
     <select
       className={composeClassName(
-        'ui-select', visualSize === 'sm' && 'ui-select--sm', visualSize === 'lg' && 'ui-select--lg', className
+        'ui-select',
+        visualSize === 'sm' && 'ui-select--sm',
+        visualSize === 'lg' && 'ui-select--lg',
+        className
       )}
       defaultValue={defaultValue ?? placeholderDefaultValue}
       ref={ref}
@@ -4113,11 +4421,7 @@ export const NativeSelect = ({
       )}
       {children}
       {options.map(normalizeOption).map(option => (
-        <option
-          disabled={option.disabled}
-          key={option.value}
-          value={option.value}
-        >
+        <option disabled={option.disabled} key={option.value} value={option.value}>
           {option.label}
         </option>
       ))}
@@ -4125,11 +4429,7 @@ export const NativeSelect = ({
   )
 }
 
-export interface PhoneInputProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'defaultValue'
-> {
-  countries?: SelectOption[]
+export interface PhoneInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
   countryOptions?: readonly LumenPhoneCountry[]
   disabled?: boolean
   readOnly?: boolean
@@ -4165,7 +4465,7 @@ const phoneInputSizeModifiers = (visualSize: LumenControlVisualSize) => {
   return { inputClass: undefined, selectClass: undefined }
 }
 
-interface ResolvedMetadataPhoneInputProps extends Omit<PhoneInputProps, 'countries'> {
+interface ResolvedMetadataPhoneInputProps extends PhoneInputProps {
   countryLabel: string
   countryName: string
   defaultCountryValue: string
@@ -4176,11 +4476,10 @@ interface ResolvedMetadataPhoneInputProps extends Omit<PhoneInputProps, 'countri
   visualSize: LumenControlVisualSize
 }
 
-const getPhoneInputOptions = (
-  locale: LumenPhoneCountryOptions['locale']
-): LumenPhoneCountryOptions => locale === undefined ? {} : { locale }
+const getPhoneInputOptions = (locale: LumenPhoneCountryOptions['locale']): LumenPhoneCountryOptions =>
+  locale === undefined ? {} : { locale }
 
-const getBooleanAttribute = (value: boolean): true | undefined => value ? true : undefined
+const getBooleanAttribute = (value: boolean): true | undefined => (value ? true : undefined)
 
 export interface CountryFlagProps extends ComponentPropsWithoutRef<'span'> {
   regionCode: string
@@ -4191,7 +4490,15 @@ export const CountryFlag = ({ regionCode, decorative = false, className, ...prop
   const source = getLumenPhoneFlagSource(regionCode)
 
   return (
-    <span {...props} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : props['aria-label'] ?? regionCode.toUpperCase()} className={composeClassName('ui-country-flag', className)} data-slot="country-flag" role={decorative ? undefined : 'img'}>
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when not decorative from a conditional role, which this rule can't resolve.
+    <span
+      {...props}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : (props['aria-label'] ?? regionCode.toUpperCase())}
+      className={composeClassName('ui-country-flag', className)}
+      data-slot="country-flag"
+      role={decorative ? undefined : 'img'}
+    >
       {source ? <img alt="" height={18} src={source} width={24} /> : regionCode.toUpperCase().slice(0, 2)}
     </span>
   )
@@ -4212,7 +4519,15 @@ export const PhoneNumber = ({ value, link = false, className, ...props }: PhoneN
 
   const classes = composeClassName('ui-phone-number', className)
 
-  return link && value.isValid && value.e164 ? <a {...props} className={classes} href={`tel:${value.e164}`} title={value.country.displayName}>{content}</a> : <span {...props} className={classes} title={value.country.displayName}>{content}</span>
+  return link && value.isValid && value.e164 ? (
+    <a {...props} className={classes} href={`tel:${value.e164}`} title={value.country.displayName}>
+      {content}
+    </a>
+  ) : (
+    <span {...props} className={classes} title={value.country.displayName}>
+      {content}
+    </span>
+  )
 }
 
 const resolvePhoneError = (
@@ -4246,15 +4561,33 @@ interface PhoneNumberInputProps {
   required: boolean | undefined
 }
 
-const resolvePhoneAria = (inputProps: NonNullable<PhoneInputProps['inputProps']>, invalid: boolean, errorId: string) => ({
-  'aria-describedby': [inputProps['aria-describedby'], invalid ? errorId : undefined].filter(Boolean).join(' ') || undefined,
+const resolvePhoneAria = (
+  inputProps: NonNullable<PhoneInputProps['inputProps']>,
+  invalid: boolean,
+  errorId: string
+) => ({
+  'aria-describedby':
+    [inputProps['aria-describedby'], invalid ? errorId : undefined].filter(Boolean).join(' ') || undefined,
   'aria-errormessage': invalid ? errorId : inputProps['aria-errormessage'],
   'aria-invalid': invalid ? true : inputProps['aria-invalid']
 })
 
 const PhoneNumberInput = ({
-  controlId, errorId, hasExplicitId, inputClass, inputProps, inputRef, invalid,
-  isDisabled, isReadOnly, name, numberRef, onChange, phoneValue, placeholder, required
+  controlId,
+  errorId,
+  hasExplicitId,
+  inputClass,
+  inputProps,
+  inputRef,
+  invalid,
+  isDisabled,
+  isReadOnly,
+  name,
+  numberRef,
+  onChange,
+  phoneValue,
+  placeholder,
+  required
 }: PhoneNumberInputProps) => (
   <input
     {...inputProps}
@@ -4280,13 +4613,54 @@ const PhoneNumberInput = ({
   />
 )
 
-const PhoneCountryValue = ({ disabled, readOnly, form, name, value }: {
+const PhoneCountryValue = ({
+  disabled,
+  readOnly,
+  form,
+  name,
+  value
+}: {
   disabled: boolean
   readOnly: boolean
   form?: string | undefined
   name: string
   value: string
-}) => readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null
+}) => (readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null)
+
+interface OfferedPhoneValueInput {
+  countries: readonly LumenPhoneCountry[]
+  defaultCountryValue: string
+  initialCountry: LumenPhoneCountry
+  locale: LumenPhoneCountryOptions['locale']
+  phoneOptions: LumenPhoneCountryOptions
+  sourceValue: LumenPhoneNumber
+  value: LumenPhoneNumber | undefined
+}
+
+const resolveOfferedPhoneValue = ({
+  countries,
+  defaultCountryValue,
+  initialCountry,
+  locale,
+  phoneOptions,
+  sourceValue,
+  value
+}: OfferedPhoneValueInput): LumenPhoneNumber => {
+  if (value !== undefined) {
+    return value.country.regionCode === initialCountry.regionCode
+      ? value
+      : resolveReactPhoneInputValue(countries, initialCountry, value.nationalNumber, phoneOptions)
+  }
+
+  const isOffered = countries.some(country => country.regionCode === sourceValue.country.regionCode)
+
+  if (isOffered || countries.length === 0) return sourceValue
+
+  // The selected country left countryOptions: prefer the default country, else the first option.
+  const fallbackCountry = resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
+
+  return resolveReactPhoneInputValue(countries, fallbackCountry, sourceValue.nationalNumber, phoneOptions)
+}
 
 const MetadataPhoneInput = ({
   className,
@@ -4332,25 +4706,25 @@ const MetadataPhoneInput = ({
     [defaultCountryValue, locale, metadataCountries, value]
   )
 
-  const [internalValue, setInternalValue] = useState<LumenPhoneNumber>(() => (
-    defaultValue ?
-      resolveReactPhoneInputValue(
-        metadataCountries,
-        initialCountry,
-        defaultValue,
-        phoneOptions
-      ) :
-      { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
-  ))
+  const [internalValue, setInternalValue] = useState<LumenPhoneNumber>(() =>
+    defaultValue
+      ? resolveReactPhoneInputValue(metadataCountries, initialCountry, defaultValue, phoneOptions)
+      : { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
+  )
 
-  const phoneValue = value === undefined || value.country.regionCode === initialCountry.regionCode ?
-    value ?? internalValue :
-    resolveReactPhoneInputValue(
-      metadataCountries,
-      initialCountry,
-      value.nationalNumber,
-      phoneOptions
-    )
+  const sourceValue = value ?? internalValue
+
+  const phoneValue = resolveOfferedPhoneValue({
+    countries: metadataCountries,
+    defaultCountryValue,
+    initialCountry,
+    locale,
+    phoneOptions,
+    sourceValue,
+    value
+  })
+
+  const notifiedFallbackRef = useRef<string | undefined>(undefined)
 
   const resolvedOptions = metadataCountries.map(country => ({
     disabled: false,
@@ -4365,27 +4739,19 @@ const MetadataPhoneInput = ({
   }
 
   const handleCountryChange = (event: ChangeEvent<HTMLSelectElement>): void => {
-    const selectedCountry = metadataCountries.find(country => (
-      country.regionCode === event.currentTarget.value ||
-      country.callingCode === event.currentTarget.value
-    ))
+    const selectedCountry = metadataCountries.find(
+      country => country.regionCode === event.currentTarget.value || country.callingCode === event.currentTarget.value
+    )
 
     if (selectedCountry) {
-      commitValue(resolveLumenPhoneNumber(
-        selectedCountry,
-        phoneValue.nationalNumber,
-        phoneOptions
-      ))
+      commitValue(resolveLumenPhoneNumber(selectedCountry, phoneValue.nationalNumber, phoneOptions))
     }
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(resolveReactPhoneInputValue(
-      metadataCountries,
-      phoneValue.country,
-      event.currentTarget.value,
-      phoneOptions
-    ))
+    commitValue(
+      resolveReactPhoneInputValue(metadataCountries, phoneValue.country, event.currentTarget.value, phoneOptions)
+    )
   }
 
   const effectiveError = resolvePhoneError(errorMessage, showValidationError, phoneValue, invalidNumberMessage)
@@ -4395,6 +4761,29 @@ const MetadataPhoneInput = ({
     numberRef.current?.setCustomValidity(effectiveError ?? '')
   }, [effectiveError])
 
+  // When countryOptions no longer offers the selected country, the picker shows a fallback. Persist it
+  // for uncontrolled usage and report it through onValueChange once per transition, so a controlled
+  // consumer can adopt it without the component overriding application-owned state.
+  useEffect(() => {
+    if (phoneValue.country.regionCode === sourceValue.country.regionCode) {
+      notifiedFallbackRef.current = undefined
+
+      return
+    }
+
+    const fallbackKey = `${sourceValue.country.regionCode}>${phoneValue.country.regionCode}`
+
+    if (notifiedFallbackRef.current === fallbackKey) return
+
+    notifiedFallbackRef.current = fallbackKey
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fallback is persisted with its onValueChange notice, which must not run during render.
+    if (value === undefined) setInternalValue(phoneValue)
+
+    onValueChange?.(phoneValue)
+  }, [onValueChange, phoneValue, sourceValue, value])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
   useEffect(() => {
     const form = numberRef.current?.form
     let active = true
@@ -4465,7 +4854,9 @@ const MetadataPhoneInput = ({
             value={phoneValue.country.regionCode}
           >
             {resolvedOptions.map(option => (
-              <option disabled={option.disabled} key={option.value} value={option.value}>{option.label}</option>
+              <option disabled={option.disabled} key={option.value} value={option.value}>
+                {option.label}
+              </option>
             ))}
           </select>
         </span>
@@ -4494,183 +4885,40 @@ const MetadataPhoneInput = ({
           value={phoneValue.country.regionCode}
         />
       </div>
-      {effectiveError && <span className="ui-phone-input__error" id={errorId} role="alert">{effectiveError}</span>}
+      {effectiveError && (
+        <span className="ui-phone-input__error" id={errorId} role="alert">
+          {effectiveError}
+        </span>
+      )}
     </>
   )
 }
 
-const resolveLegacyPhoneAttributes = (
-  inputProps: NonNullable<PhoneInputProps['inputProps']>,
-  props: {
-    disabled: boolean | undefined
-    readOnly: boolean | undefined
-    required: boolean | undefined
-    id: string | undefined
-  }
-) => ({
-  autoComplete: inputProps.autoComplete ?? 'tel-national',
-  disabled: props.disabled ?? inputProps.disabled,
-  id: props.id ?? inputProps.id,
-  readOnly: props.readOnly ?? inputProps.readOnly,
-  required: props.required ?? inputProps.required
-})
+export const PhoneInput = (props: PhoneInputProps) => (
+  <MetadataPhoneInput
+    {...props}
+    countryLabel={props.countryLabel ?? 'Country code'}
+    countryName={props.countryName ?? 'country'}
+    defaultCountryValue={props.defaultCountryValue ?? 'US'}
+    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
+    name={props.name ?? 'phone'}
+    placeholder={props.placeholder ?? 'Phone number'}
+    showValidationError={props.showValidationError ?? true}
+    visualSize={props.visualSize ?? 'default'}
+  />
+)
 
-const resolveLegacyPhoneCountry = (
-  options: ReturnType<typeof normalizeOption>[], value: string | undefined
-): string => options.find(option => option.value === value)?.value ??
-  options.find(option => !option.disabled)?.value ?? ''
-
-const useLegacyPhoneCountry = (
-  countries: SelectOption[], defaultCountryValue: string | undefined, form: string | undefined
-) => {
-  const options = countries.map(normalizeOption)
-  const [countryValue, setCountryValue] = useState(() => resolveLegacyPhoneCountry(options, defaultCountryValue))
-  const submissionCountry = resolveLegacyPhoneCountry(options, countryValue)
-  const countryRef = useRef<HTMLSelectElement>(null)
-
-  useEffect(() => {
-    const form = countryRef.current?.form
-    let active = true
-
-    queueMicrotask(() => {
-      if (active) setCountryValue(countryRef.current?.value ?? '')
-    })
-
-    const reset = (event: Event): void => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) setCountryValue(countryRef.current?.value ?? '')
-      })
-    }
-
-    form?.addEventListener('reset', reset)
-
-    return () => {
-      active = false
-
-      form?.removeEventListener('reset', reset)
-    }
-  }, [countries, defaultCountryValue, form])
-
-  return { countryRef, options, setCountryValue, submissionCountry }
-}
-
-const LegacyPhoneInput = ({
-  className,
-  countries,
-  countryOptions: _countryOptions,
-  disabled,
-  readOnly,
-  required,
-  errorMessage: _errorMessage,
-  id,
-  inputProps = emptyPhoneInputProps,
-  inputRef,
-  countryLabel = 'Country code',
-  countryName = 'country',
-  defaultCountryValue,
-  defaultValue,
-  invalidNumberMessage: _invalidNumberMessage,
-  locale: _locale,
-  name = 'phone',
-  onValueChange: _onValueChange,
-  placeholder = 'Phone number',
-  showValidationError: _showValidationError,
-  visualSize = 'default',
-  value: _value,
-  ...props
-}: PhoneInputProps & { countries: SelectOption[] }) => {
-  const { inputClass, selectClass } = phoneInputSizeModifiers(visualSize)
-  const numberAttributes = resolveLegacyPhoneAttributes(inputProps, { disabled, readOnly, required, id })
-
-  const { countryRef, options, setCountryValue, submissionCountry } = useLegacyPhoneCountry(
-    countries, defaultCountryValue, inputProps.form
-  )
-
-  return (
-    <div
-      className={composeClassName('ui-phone-input ui-input-group', className)}
-      {...props}
-      data-disabled={getBooleanAttribute([disabled, inputProps.disabled].some(Boolean))}
-      data-readonly={getBooleanAttribute([readOnly, inputProps.readOnly].some(Boolean))}
-      data-size={visualSize}
-      data-slot="phone-input"
-    >
-      <span className="ui-phone-input__picker">
-        <select
-          aria-label={countryLabel}
-          className={composeClassName('ui-select ui-phone-input__country', selectClass)}
-          defaultValue={defaultCountryValue}
-          disabled={[disabled, readOnly, inputProps.disabled, inputProps.readOnly].some(Boolean)}
-          form={inputProps.form}
-          name={countryName}
-          onChange={event => {
-            setCountryValue(event.currentTarget.value)
-          }}
-          ref={countryRef}
-        >
-          {options.map(option => (
-            <option disabled={option.disabled} key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </span>
-      <input
-        {...inputProps}
-        {...numberAttributes}
-        ref={inputRef}
-        className={composeClassName('ui-input ui-phone-input__number', inputClass)}
-        defaultValue={defaultValue}
-        inputMode="tel"
-        name={name}
-        placeholder={placeholder}
-        type="tel"
-      />
-      <PhoneCountryValue
-        disabled={[disabled, inputProps.disabled].some(Boolean)}
-        form={inputProps.form}
-        name={countryName}
-        readOnly={[readOnly, inputProps.readOnly].some(Boolean)}
-        value={submissionCountry}
-      />
-    </div>
-  )
-}
-
-export const PhoneInput = (props: PhoneInputProps) => {
-  if (props.countries) {
-    return <LegacyPhoneInput {...props} countries={props.countries} />
-  }
-
-  return (
-    <MetadataPhoneInput
-      {...props}
-      countryLabel={props.countryLabel ?? 'Country code'}
-      countryName={props.countryName ?? 'country'}
-      defaultCountryValue={props.defaultCountryValue ?? 'US'}
-      invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
-      name={props.name ?? 'phone'}
-      placeholder={props.placeholder ?? 'Phone number'}
-      showValidationError={props.showValidationError ?? true}
-      visualSize={props.visualSize ?? 'default'}
-    />
-  )
-}
-
-export interface NavigationMenuProps
-  extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {
+export interface NavigationMenuProps extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {
   variant?: 'default' | 'unstyled'
 }
 
-export const NavigationMenu = ({
-  className,
-  glass = false,
-  variant = 'default',
-  ...props
-}: NavigationMenuProps) => (
+export const NavigationMenu = ({ className, glass = false, variant = 'default', ...props }: NavigationMenuProps) => (
   <nav
     className={composeClassName(
-      'ui-navigation-menu', variant === 'unstyled' && 'ui-navigation-menu--unstyled', glassSurfaceClass('ui-navigation-menu', glass), className
+      'ui-navigation-menu',
+      variant === 'unstyled' && 'ui-navigation-menu--unstyled',
+      glassSurfaceClass('ui-navigation-menu', glass),
+      className
     )}
     data-slot="navigation-menu"
     data-surface={resolveSurface(glass)}
@@ -4680,8 +4928,7 @@ export const NavigationMenu = ({
   />
 )
 
-export interface ContextNavigationProps
-  extends ComponentPropsWithoutRef<'div'> {
+export interface ContextNavigationProps extends ComponentPropsWithoutRef<'div'> {
   context?: ReactNode
   variant?: 'default' | 'unstyled'
 }
@@ -4704,10 +4951,7 @@ export const ContextNavigation = ({
     {...props}
   >
     {context && (
-      <div
-        className="ui-context-navigation__context"
-        data-slot="context-navigation-context"
-      >
+      <div className="ui-context-navigation__context" data-slot="context-navigation-context">
         {context}
       </div>
     )}
@@ -4715,22 +4959,133 @@ export const ContextNavigation = ({
   </div>
 )
 
-export type PaginationProps = ComponentPropsWithoutRef<'nav'>
-export const Pagination = ({
-  'aria-label': ariaLabel = 'Pagination',
-  className,
-  ...props
-}: PaginationProps) => (
-  <nav
-    aria-label={ariaLabel}
-    className={composeClassName('ui-pagination', className)}
-    {...props}
-  />
+export interface PaginationDataOptions {
+  /** Pages pinned at each end. Defaults to 1. */
+  boundaries?: number
+  /** One-based current page. */
+  current: number
+  /** Build each page destination; unsafe results render as disabled, non-link entries. */
+  href: (page: number) => string
+  /** Localized names for the landmark, steps, and page links. */
+  labels?: LumenPaginationLabels
+  /** Pages shown on each side of the current page. Defaults to 1. */
+  siblings?: number
+  /** Total page count. */
+  total: number
+}
+
+type PaginationSlotProps = ComponentPropsWithoutRef<'nav'> & { [Key in keyof PaginationDataOptions]?: never }
+
+type PaginationDataProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> &
+  PaginationDataOptions & { children?: never }
+
+/** Slot mode renders `children`; data mode (`current`, `total`, `href`) renders the page list. */
+export type PaginationProps = PaginationSlotProps | PaginationDataProps
+
+const PaginationStep = ({ step }: { step: LumenPaginationStep }) => (
+  <li className="ui-pagination__item">
+    {step.href === undefined ? (
+      <span
+        aria-disabled="true"
+        className="ui-pagination__link ui-pagination__step"
+        data-step={step.rel === 'prev' ? 'previous' : 'next'}
+      >
+        {step.label}
+      </span>
+    ) : (
+      <a
+        className="ui-pagination__link ui-pagination__step"
+        data-step={step.rel === 'prev' ? 'previous' : 'next'}
+        href={step.href}
+        rel={step.rel}
+      >
+        {step.label}
+      </a>
+    )}
+  </li>
 )
 
-export type PopoverProps = ComponentPropsWithoutRef<'div'> &
-  SurfaceProps &
-  Omit<PopoverOptions, 'id'>
+export const Pagination = ({
+  'aria-label': ariaLabel,
+  boundaries,
+  className,
+  current,
+  href,
+  labels,
+  siblings,
+  total,
+  ...props
+}: PaginationProps) => {
+  // Like the Astro and Elements adapters, data mode needs current, total, and a destination builder;
+  // untyped callers that pass only some of them keep slot mode.
+  const runtimeTotal: unknown = total
+  const runtimeHref: unknown = href
+
+  if (current === undefined || typeof runtimeTotal !== 'number' || typeof runtimeHref !== 'function') {
+    return (
+      <nav aria-label={ariaLabel ?? 'Pagination'} className={composeClassName('ui-pagination', className)} {...props} />
+    )
+  }
+
+  const model = createLumenPaginationModel({
+    current,
+    href,
+    total,
+    ...(boundaries === undefined ? {} : { boundaries }),
+    ...(labels === undefined ? {} : { labels }),
+    ...(siblings === undefined ? {} : { siblings })
+  })
+
+  return (
+    <nav
+      aria-label={ariaLabel ?? model.label}
+      className={composeClassName('ui-pagination', className)}
+      data-ui-pagination-mode="data"
+      {...props}
+    >
+      {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none. */}
+      <ul className="ui-pagination__list" role="list">
+        <PaginationStep step={model.previous} />
+        {model.items.map(item => {
+          if (item.type === 'ellipsis') {
+            return (
+              <li aria-hidden="true" className="ui-pagination__item" data-key={item.key} key={item.key}>
+                <span className="ui-pagination__ellipsis">…</span>
+              </li>
+            )
+          }
+
+          return (
+            <li className="ui-pagination__item" key={item.page}>
+              {item.href === undefined ? (
+                <span
+                  aria-current={item.current ? 'page' : undefined}
+                  aria-disabled={item.current ? undefined : 'true'}
+                  className="ui-pagination__link"
+                >
+                  <span className="ui-sr-only">{item.label}</span>
+                  <span aria-hidden="true">{item.page}</span>
+                </span>
+              ) : (
+                <a
+                  aria-current={item.current ? 'page' : undefined}
+                  aria-label={item.label}
+                  className="ui-pagination__link"
+                  href={item.href}
+                >
+                  {item.page}
+                </a>
+              )}
+            </li>
+          )
+        })}
+        <PaginationStep step={model.next} />
+      </ul>
+    </nav>
+  )
+}
+
+export type PopoverProps = ComponentPropsWithoutRef<'div'> & SurfaceProps & Omit<PopoverOptions, 'id'>
 
 export const Popover = ({
   children,
@@ -4752,9 +5107,7 @@ export const Popover = ({
       <div
         {...popover.rootProps}
         {...props}
-        className={composeClassName(
-          'ui-popover', glassSurfaceClass('ui-popover', glass), className
-        )}
+        className={composeClassName('ui-popover', glassSurfaceClass('ui-popover', glass), className)}
         data-surface={resolveSurface(glass)}
         data-ui-popover
       >
@@ -4765,11 +5118,7 @@ export const Popover = ({
 }
 
 export type PopoverTriggerProps = ButtonProps
-export const PopoverTrigger = ({
-  onClick,
-  onKeyDown,
-  ...props
-}: PopoverTriggerProps) => {
+export const PopoverTrigger = ({ onClick, onKeyDown, ref, ...props }: PopoverTriggerProps) => {
   const popover = requireContext(use(PopoverContext), 'PopoverTrigger')
 
   return (
@@ -4778,6 +5127,7 @@ export const PopoverTrigger = ({
       {...props}
       onClick={composeHandlers(onClick, popover.triggerProps.onClick)}
       onKeyDown={composeHandlers(onKeyDown, popover.triggerProps.onKeyDown)}
+      ref={composeRefs(popover.triggerProps.ref, ref)}
       type={props.type ?? 'button'}
     />
   )
@@ -4788,6 +5138,7 @@ export const PopoverPanel = ({ className, onKeyDown, ...props }: PopoverPanelPro
   const popover = requireContext(use(PopoverContext), 'PopoverPanel')
 
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: popover.panelProps supplies the panel role, which this rule can't resolve.
     <div
       {...popover.panelProps}
       {...props}
@@ -4799,15 +5150,9 @@ export const PopoverPanel = ({ className, onKeyDown, ...props }: PopoverPanelPro
 
 export type RadioGroupProps = ComponentPropsWithoutRef<'fieldset'>
 export const RadioGroup = ({ className, ...props }: RadioGroupProps) => (
-  <fieldset
-    className={composeClassName('ui-radio-group', className)}
-    data-ui-radio-group
-    {...props}
-  />
+  <fieldset className={composeClassName('ui-radio-group', className)} data-ui-radio-group {...props} />
 )
 
-/* eslint-disable @eslint-react/no-array-index-key */
-/* eslint-disable @eslint-react/no-children-to-array, @eslint-react/no-clone-element */
 /* Resizable preserves pane element tags while injecting pane sizing props and handles. */
 interface ResizablePaneProps {
   className?: string | undefined
@@ -4822,11 +5167,7 @@ export interface ResizableProps extends ComponentPropsWithoutRef<'div'> {
   resetOnDoubleClick?: boolean | undefined
 }
 
-const renderResizablePane = (
-  child: ReactNode,
-  index: number,
-  panelProps: ComponentPropsWithoutRef<'div'>
-) => {
+const renderResizablePane = (child: ReactNode, panelProps: ComponentPropsWithoutRef<'div'>) => {
   if (isValidElement<ResizablePaneProps>(child)) {
     const childProps = child.props
 
@@ -4865,36 +5206,24 @@ export const Resizable = ({
   })
 
   return (
-    <div
-      {...props}
-      {...resizable.rootProps}
-      className={composeClassName(resizable.rootProps.className, className)}
-    >
+    <div {...props} {...resizable.rootProps} className={composeClassName(resizable.rootProps.className, className)}>
       {panes.map((child, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: panes are positional; sizes and handles are tracked by index.
         <Fragment key={index}>
-          {renderResizablePane(child, index, resizable.getPanelProps(index))}
-          {index < panes.length - 1 && (
-            <button {...resizable.getHandleProps(index)} type="button" />
-          )}
+          {renderResizablePane(child, resizable.getPanelProps(index))}
+          {index < panes.length - 1 && <button {...resizable.getHandleProps(index)} type="button" />}
         </Fragment>
       ))}
     </div>
   )
 }
-/* eslint-enable @eslint-react/no-array-index-key, @eslint-react/no-children-to-array, @eslint-react/no-clone-element */
 
 export interface RichTextEditorProps extends ComponentPropsWithoutRef<'section'> {
   glass?: LumenGlassProp
 }
-export const RichTextEditor = ({
-  className,
-  glass = false,
-  ...props
-}: RichTextEditorProps) => (
+export const RichTextEditor = ({ className, glass = false, ...props }: RichTextEditorProps) => (
   <section
-    className={composeClassName(
-      'ui-rich-text-editor', glassClass('ui-rich-text-editor', glass), className
-    )}
+    className={composeClassName('ui-rich-text-editor', glassClass('ui-rich-text-editor', glass), className)}
     data-ui-rich-text-editor
     {...props}
   />
@@ -4903,51 +5232,29 @@ export const RichTextEditor = ({
 export interface ScrollAreaProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp
 }
-export const ScrollArea = ({
-  className,
-  glass = false,
-  ...props
-}: ScrollAreaProps) => (
-  <div
-    className={composeClassName(
-      'ui-scroll-area', glassClass('ui-scroll-area', glass), className
-    )}
-    {...props}
-  />
+export const ScrollArea = ({ className, glass = false, ...props }: ScrollAreaProps) => (
+  <div className={composeClassName('ui-scroll-area', glassClass('ui-scroll-area', glass), className)} {...props} />
 )
 
 export interface ScheduleProps extends ComponentPropsWithoutRef<'section'> {
   glass?: LumenGlassProp
 }
-export const Schedule = ({
-  className,
-  glass = false,
-  ...props
-}: ScheduleProps) => (
+export const Schedule = ({ className, glass = false, ...props }: ScheduleProps) => (
   <section
-    className={composeClassName(
-      'ui-schedule', glassClass('ui-schedule', glass), className
-    )}
+    className={composeClassName('ui-schedule', glassClass('ui-schedule', glass), className)}
     data-ui-schedule
     {...props}
   />
 )
 
 export interface SelectProps
-  extends
-  Omit<
-    NativeSelectProps,
-    | 'defaultValue' |
-    'disabled' |
-    'id' |
-    'name' |
-    'onChange' |
-    'options' |
-    'placeholder' |
-    'required' |
-    'value'
-  >,
-  SelectOptions {
+  extends Omit<
+      NativeSelectProps,
+      'defaultValue' | 'disabled' | 'id' | 'name' | 'onChange' | 'options' | 'placeholder' | 'required' | 'value'
+    >,
+    SelectOptions {
+  /** Shown in the open listbox when there are no options. Localize it with the surrounding copy. */
+  emptyMessage?: ReactNode
   glass?: LumenGlassProp
   inputRef?: Ref<HTMLSelectElement>
   onChange?: ComponentPropsWithoutRef<'select'>['onChange']
@@ -4962,44 +5269,131 @@ const getSelectSizeClass = (size: SelectProps['visualSize']) => {
   return false
 }
 
+interface SelectSourceOptions {
+  /** True when the first native option already is an empty-value placeholder label option. */
+  hasPlaceholderOption: boolean
+  options: Option[]
+}
+
+/**
+ * Declarative children describe the options only when the `options` prop is absent. A first, direct
+ * empty-value option is the native placeholder label option: it replaces the generated placeholder
+ * option and takes the placeholder as its label when it has no text of its own. Children render
+ * before generated options, so they decide the first native option when they contain any.
+ */
+const useSelectSourceOptions = (
+  children: ReactNode,
+  options: SelectProps['options'],
+  placeholder: string | undefined
+): SelectSourceOptions =>
+  useMemo(() => {
+    const childOptions = parseSelectChildren(children)
+    const source: Option[] = (options ?? childOptions).map(option =>
+      typeof option === 'string' ? { label: option, value: option } : option
+    )
+
+    const hasPlaceholderOption =
+      childOptions.length > 0 ? hasSelectPlaceholderLabelChild(children) : source[0]?.value === ''
+
+    // Only the placeholder label option is relabelled; it is the first entry in either source.
+    const [first] = source
+    const firstFromSource = options === undefined || childOptions.length === 0
+
+    if (hasPlaceholderOption && placeholder && first && !first.label && firstFromSource) {
+      source[0] = { ...first, label: placeholder }
+    }
+
+    return { hasPlaceholderOption, options: source }
+  }, [children, options, placeholder])
+
+// Explicit names win; otherwise the trigger reuses labels associated with the native control.
+const resolveSelectName = (
+  label: string | undefined,
+  labelledBy: string | undefined,
+  inferred: string | undefined
+): string | undefined => label ?? (labelledBy ? undefined : inferred)
+
+// Children already render natively, so only the `options` prop adds generated native options.
+const emptyNativeOptions: Option[] = []
+
+const getSelectNativeOptions = (options: SelectProps['options'], resolved: Option[]): Option[] =>
+  options === undefined ? emptyNativeOptions : resolved
+
+/**
+ * Keeps the native value empty while the trigger shows placeholder text, so forms never submit an
+ * option the person did not choose and `required` reports a missing value.
+ */
+const SelectPlaceholderOption = ({
+  placeholder,
+  unmatched
+}: {
+  placeholder: string | undefined
+  unmatched: boolean
+}) => {
+  if (placeholder) {
+    return (
+      <option data-ui-select-placeholder disabled value="">
+        {placeholder}
+      </option>
+    )
+  }
+
+  return unmatched ? <option data-ui-select-placeholder disabled hidden value="" /> : null
+}
+
+const SelectEmptyOption = ({ message = 'No options available', visible }: { message?: ReactNode; visible: boolean }) =>
+  visible ? (
+    // biome-ignore lint/a11y/useFocusableInteractive: listbox options are reached with aria-activedescendant, so they are not focusable themselves.
+    <div aria-disabled="true" className="ui-select__empty" data-ui-select-empty role="option">
+      {message}
+    </div>
+  ) : null
+
 export const Select = ({
   children,
   className,
   defaultValue,
   disabled = false,
+  emptyMessage,
   glass = false,
   id,
   inputRef,
   name,
   onChange,
+  onFocus,
   onValueChange,
-  options = emptyOptions,
+  options,
   placeholder,
   required = false,
   visualSize = 'default',
   value,
   ...props
 }: SelectProps) => {
+  const sourceOptions = useSelectSourceOptions(children, options, placeholder)
+
   const select = useSelect({
     defaultValue,
     disabled,
     id,
     name,
     onValueChange,
-    options,
+    options: sourceOptions.options,
     placeholder,
     required,
     value
   })
 
   const sizeClass = getSelectSizeClass(visualSize)
+  const accessibleName = resolveSelectName(
+    props['aria-label'],
+    props['aria-labelledby'],
+    select.triggerProps['aria-label']
+  )
 
   return (
     <div
       {...select.rootProps}
-      className={composeClassName(
-        'ui-select-field', glassClass('ui-select-field', glass), className
-      )}
+      className={composeClassName('ui-select-field', glassClass('ui-select-field', glass), className)}
       data-ui-glass-track={glass ? true : undefined}
     >
       <select
@@ -5007,20 +5401,16 @@ export const Select = ({
         {...props}
         className={composeClassName('ui-select ui-select__native', sizeClass)}
         onChange={composeHandlers(onChange, select.nativeSelectProps.onChange)}
+        onFocus={composeHandlers(onFocus, select.nativeSelectProps.onFocus)}
         ref={inputRef}
+        value={select.selectedOption ? select.value : ''}
       >
-        {placeholder && (
-          <option data-ui-select-placeholder disabled value="">
-            {placeholder}
-          </option>
+        {!sourceOptions.hasPlaceholderOption && (
+          <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
         )}
         {children}
-        {select.options.map(option => (
-          <option
-            disabled={option.disabled}
-            key={option.value}
-            value={option.value}
-          >
+        {getSelectNativeOptions(options, select.options).map(option => (
+          <option disabled={option.disabled} key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
@@ -5029,34 +5419,30 @@ export const Select = ({
       <div {...select.controlProps} className="ui-select__control">
         <button
           {...select.triggerProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
           aria-invalid={props['aria-invalid']}
           aria-errormessage={props['aria-errormessage']}
-          className={composeClassName(
-            'ui-select ui-select__trigger', sizeClass
-          )}
+          className={composeClassName('ui-select ui-select__trigger', sizeClass)}
           type={select.triggerProps.type ?? 'button'}
         >
           <span data-ui-select-value>{select.triggerText}</span>
         </button>
 
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: select.listProps supplies the listbox role, which this rule can't resolve. */}
         <div
           {...select.listProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           className="ui-select__list"
         >
+          <SelectEmptyOption message={emptyMessage} visible={!select.options.length} />
           {select.options.map(option => {
             const optionProps = select.getOptionProps(option)
 
             return (
-              <button
-                key={option.value}
-                {...optionProps}
-                type={optionProps.type ?? 'button'}
-              >
+              <button key={option.value} {...optionProps} type={optionProps.type ?? 'button'}>
                 {option.label}
               </button>
             )
@@ -5067,10 +5453,8 @@ export const Select = ({
   )
 }
 
-export interface ListBoxProps extends Omit<
-  ComponentPropsWithRef<'select'>,
-  'children' | 'defaultValue' | 'onChange' | 'size' | 'value'
-> {
+export interface ListBoxProps
+  extends Omit<ComponentPropsWithRef<'select'>, 'children' | 'defaultValue' | 'onChange' | 'size' | 'value'> {
   defaultValue?: string | string[]
   emptyMessage?: ReactNode
   label?: ReactNode
@@ -5114,29 +5498,24 @@ const getListBoxGroupKey = (group: ListBoxOptionGroup): string => {
   return group.label ? `${group.label}:${values}` : values
 }
 
-const optionalTrue = (value: boolean | undefined): true | undefined => value ? true : undefined
+const optionalTrue = (value: boolean | undefined): true | undefined => (value ? true : undefined)
 
-const ListBoxNativeOptions = ({
-  groups
-}: {
-  groups: ListBoxOptionGroup[]
-}) => groups.map(group => {
-  const options = group.options.map(option => (
-    <option disabled={option.disabled} key={option.value} value={option.value}>
-      {option.label}
-    </option>
-  ))
+const ListBoxNativeOptions = ({ groups }: { groups: ListBoxOptionGroup[] }) =>
+  groups.map(group => {
+    const options = group.options.map(option => (
+      <option disabled={option.disabled} key={option.value} value={option.value}>
+        {option.label}
+      </option>
+    ))
 
-  return group.label ?
-    (
+    return group.label ? (
       <optgroup key={getListBoxGroupKey(group)} label={group.label}>
         {options}
       </optgroup>
-    ) :
-    (
+    ) : (
       <Fragment key={getListBoxGroupKey(group)}>{options}</Fragment>
     )
-})
+  })
 
 interface ListBoxVisibleOptionsProps {
   activeIndex: number
@@ -5161,6 +5540,7 @@ const ListBoxVisibleOptions = ({
 
   if (!groups.length) {
     return (
+      // biome-ignore lint/a11y/useFocusableInteractive: listbox options are reached with aria-activedescendant, so they are not focusable themselves.
       <div aria-disabled="true" className="ui-list-box__empty" role="option">
         {emptyMessage}
       </div>
@@ -5173,12 +5553,14 @@ const ListBoxVisibleOptions = ({
     const groupLabelId = group.label ? `${controlId}-group-${safeGroupKey}` : undefined
 
     const options = group.options.map(option => (
+      // biome-ignore lint/a11y/useFocusableInteractive lint/a11y/useKeyWithClickEvents: listbox options are reached with aria-activedescendant; the listbox handles keyboard selection.
       <div
         aria-disabled={option.disabled ? true : undefined}
         id={`${controlId}-option-${option.index}`}
         aria-selected={selectedValues.has(option.value)}
         className={composeClassName(
-          'ui-list-box__option', option.index === activeIndex && 'ui-list-box__option--active'
+          'ui-list-box__option',
+          option.index === activeIndex && 'ui-list-box__option--active'
         )}
         data-active={option.index === activeIndex ? 'true' : undefined}
         data-ui-list-box-option
@@ -5196,6 +5578,7 @@ const ListBoxVisibleOptions = ({
     if (!group.label) return <Fragment key={groupKey}>{options}</Fragment>
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: option groups inside a listbox use the ARIA group role; a fieldset is not allowed there.
       <div aria-labelledby={groupLabelId} key={groupKey} role="group">
         <div className="ui-list-box__section" id={groupLabelId}>
           {group.label}
@@ -5206,9 +5589,7 @@ const ListBoxVisibleOptions = ({
   })
 }
 
-const normalizeListBoxValues = (
-  value: unknown
-): string[] => {
+const normalizeListBoxValues = (value: unknown): string[] => {
   if (typeof value === 'string') return [value]
 
   return Array.isArray(value) ? value.filter((entry: unknown): entry is string => typeof entry === 'string') : []
@@ -5227,31 +5608,21 @@ const findLastEnabledOptionIndex = (options: readonly Option[]): number => {
 const getListBoxSelectedValues = (
   controlledValue: string | string[] | undefined,
   internalValues: string[]
-): string[] => controlledValue === undefined ?
-  internalValues :
-  normalizeListBoxValues(controlledValue)
+): string[] => (controlledValue === undefined ? internalValues : normalizeListBoxValues(controlledValue))
 
-const getListBoxSelectValue = (
-  multiple: boolean,
-  selectedValues: string[]
-): string | string[] => (multiple ? selectedValues : (selectedValues[0] ?? ''))
+const getListBoxSelectValue = (multiple: boolean, selectedValues: string[]): string | string[] =>
+  multiple ? selectedValues : (selectedValues[0] ?? '')
 
-const ListBoxLabel = ({
-  controlId,
-  label
-}: {
-  controlId: string
-  label: ReactNode
-}) => label ?
-  (
+const ListBoxLabel = ({ controlId, label }: { controlId: string; label: ReactNode }) =>
+  label ? (
     <label className="ui-label" htmlFor={controlId} id={`${controlId}-label`}>
       {label}
     </label>
-  ) :
-  null
+  ) : null
 
 type ListBoxAriaProps = Pick<
-  ListBoxProps, 'aria-describedby' | 'aria-errormessage' | 'aria-invalid' | 'aria-label' | 'aria-labelledby'
+  ListBoxProps,
+  'aria-describedby' | 'aria-errormessage' | 'aria-invalid' | 'aria-label' | 'aria-labelledby'
 >
 
 interface ListBoxListState {
@@ -5270,23 +5641,20 @@ interface ListBoxListState {
 const readExternalListBoxLabels = (root: HTMLElement): HTMLLabelElement[] => {
   const select = root.querySelector<HTMLSelectElement>('[data-ui-list-box-native]')
 
-  return [...select?.labels ?? []].filter(label => !root.contains(label))
+  return [...(select?.labels ?? [])].filter(label => !root.contains(label))
 }
 
-const mayHoldListBoxLabel = (node: Node, root: HTMLElement): boolean => (
+const mayHoldListBoxLabel = (node: Node, root: HTMLElement): boolean =>
   node.nodeType === 1 &&
   (node.nodeName === 'LABEL' || node.contains(root) || (node as Element).querySelector('label') !== null)
-)
 
 // Only label insertions, removals, `for` or `id` changes, or moving the list itself can change its labels.
-const affectsListBoxLabels = (
-  records: readonly MutationRecord[],
-  root: HTMLElement
-): boolean => records.some(record => (
-  record.type === 'attributes' ?
-    record.target.nodeName === 'LABEL' :
-    [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root))
-))
+const affectsListBoxLabels = (records: readonly MutationRecord[], root: HTMLElement): boolean =>
+  records.some(record =>
+    record.type === 'attributes'
+      ? record.target.nodeName === 'LABEL'
+      : [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root))
+  )
 
 // Keeps external label ids current, generating ids only for unnamed labels and releasing them afterwards.
 const observeExternalListBoxLabels = (
@@ -5333,15 +5701,15 @@ const observeExternalListBoxLabels = (
 
     const view = observedDocument.defaultView
 
-    observer = view ?
-      new view.MutationObserver(records => {
-        if (root.ownerDocument !== observedDocument) {
-          observeDocument()
+    observer = view
+      ? new view.MutationObserver(records => {
+          if (root.ownerDocument !== observedDocument) {
+            observeDocument()
 
-          sync()
-        } else if (affectsListBoxLabels(records, root)) sync()
-      }) :
-      undefined
+            sync()
+          } else if (affectsListBoxLabels(records, root)) sync()
+        })
+      : undefined
 
     observer?.observe(observedDocument, { attributeFilter: ['for', 'id'], childList: true, subtree: true })
   }
@@ -5389,7 +5757,9 @@ const isEnabledListBoxOption = (options: readonly Option[], index: number): bool
 // Options can change after render, so the active option falls back to the first selected enabled option,
 // then the first enabled one, and never rests on a missing or disabled entry.
 const resolveListBoxActiveIndex = (
-  options: readonly Option[], activeIndex: number, selectedValues: ReadonlySet<string>
+  options: readonly Option[],
+  activeIndex: number,
+  selectedValues: ReadonlySet<string>
 ): number => {
   if (isEnabledListBoxOption(options, activeIndex)) return activeIndex
 
@@ -5463,8 +5833,8 @@ export const ListBox = (inputProps: ListBoxProps) => {
   const generatedId = useId()
   const controlId = id ?? `ui-list-box-${generatedId}`
 
-  const normalizedOptions = options.map(
-    option => typeof option === 'string' ? { label: option, value: option } : option
+  const normalizedOptions = options.map(option =>
+    typeof option === 'string' ? { label: option, value: option } : option
   )
 
   const optionGroups = groupListBoxOptions(normalizedOptions)
@@ -5497,9 +5867,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
   const selectedKey = JSON.stringify(selectedValues)
   const typeaheadRef = useRef('')
 
-  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  )
+  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const commitValues = (nextValues: string[]) => {
     if (value === undefined) {
@@ -5521,9 +5889,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
     select.dispatchEvent(new Event('change', { bubbles: true }))
   }
 
-  const isListBoxUnavailable = (): boolean => Boolean(
-    disabled || loading || selectRef.current?.matches(':disabled')
-  )
+  const isListBoxUnavailable = (): boolean => Boolean(disabled || loading || selectRef.current?.matches(':disabled'))
 
   const selectOption = (index: number) => {
     const option = normalizedOptions[index]
@@ -5536,9 +5902,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
     if (!multiple) {
       nextValues = [optionValue]
     } else if (selectedSet.has(optionValue)) {
-      nextValues = selectedValues.filter(
-        selectedValue => selectedValue !== optionValue
-      )
+      nextValues = selectedValues.filter(selectedValue => selectedValue !== optionValue)
     } else {
       nextValues = [...selectedValues, optionValue]
     }
@@ -5552,9 +5916,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
     let nextIndex = Math.max(0, resolvedActiveIndex)
 
     for (const _option of normalizedOptions) {
-      nextIndex =
-        (nextIndex + direction + normalizedOptions.length) %
-        normalizedOptions.length
+      nextIndex = (nextIndex + direction + normalizedOptions.length) % normalizedOptions.length
 
       if (!normalizedOptions[nextIndex]?.disabled) {
         setActiveIndex(nextIndex)
@@ -5569,9 +5931,11 @@ export const ListBox = (inputProps: ListBoxProps) => {
   useEffect(
     () => () => {
       if (typeaheadTimerRef.current) clearTimeout(typeaheadTimerRef.current)
-    }, []
+    },
+    []
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: validity is checked again after the native constraints or value render.
   useEffect(() => {
     const select = selectRef.current
 
@@ -5584,6 +5948,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
     resetSourceRef.current = { defaultValue, value }
   })
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
   useEffect(() => {
     const select = selectRef.current
     const form = select?.form
@@ -5641,12 +6006,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
   }
 
   const handleTypeaheadKey = (event: KeyboardEvent<HTMLDivElement>): boolean => {
-    if (
-      event.key.length !== 1 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
-    ) return false
+    if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return false
 
     typeaheadRef.current += event.key.toLowerCase()
 
@@ -5657,8 +6017,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
     }, 700)
 
     const nextIndex = normalizedOptions.findIndex(
-      option => !option.disabled &&
-        option.label.toLowerCase().startsWith(typeaheadRef.current)
+      option => !option.disabled && option.label.toLowerCase().startsWith(typeaheadRef.current)
     )
 
     if (nextIndex >= 0) {
@@ -5671,11 +6030,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
   }
 
   const handleListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (
-      isListBoxUnavailable() ||
-      event.defaultPrevented ||
-      event.nativeEvent.isComposing
-    ) return
+    if (isListBoxUnavailable() || event.defaultPrevented || event.nativeEvent.isComposing) return
 
     if (handleNavigationKey(event.key) || handleTypeaheadKey(event)) event.preventDefault()
   }
@@ -5760,12 +6115,16 @@ export const ListBox = (inputProps: ListBoxProps) => {
         onBlur={event => {
           if (isInsideListBox(rootRef.current, event.relatedTarget)) return
 
-          selectRef.current?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: event.relatedTarget }))
+          selectRef.current?.dispatchEvent(
+            new FocusEvent('focusout', { bubbles: true, relatedTarget: event.relatedTarget })
+          )
         }}
         onFocus={event => {
           if (focusWithinRef.current) return
 
-          selectRef.current?.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: event.relatedTarget }))
+          selectRef.current?.dispatchEvent(
+            new FocusEvent('focusin', { bubbles: true, relatedTarget: event.relatedTarget })
+          )
         }}
         onKeyDown={handleListKeyDown}
         ref={listRef}
@@ -5788,28 +6147,27 @@ export const ListBox = (inputProps: ListBoxProps) => {
           selectedValues={selectedSet}
         />
       </div>
-      {loading ?
-        (
-          <p className="ui-list-box__status" role="status">
-            {loadingMessage}
-          </p>
-        ) :
-        null}
+      {loading ? (
+        <p className="ui-list-box__status" role="status">
+          {loadingMessage}
+        </p>
+      ) : null}
     </div>
   )
 }
 
-export interface SheetProps
-  extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {}
+export interface SheetProps extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {
+  /** Inline edge the sheet docks to and slides in from. `start` suits start-edge panels such as filters; RTL pages mirror both. */
+  side?: 'start' | 'end'
+}
 
-export const Sheet = ({
-  className,
-  glass = false,
-  ...props
-}: SheetProps) => (
+export const Sheet = ({ className, glass = false, side = 'end', ...props }: SheetProps) => (
   <dialog
     className={composeClassName(
-      'ui-sheet', glassSurfaceClass('ui-sheet', glass), className
+      'ui-sheet',
+      side === 'start' && 'ui-sheet--start',
+      glassSurfaceClass('ui-sheet', glass),
+      className
     )}
     data-surface={resolveSurface(glass)}
     data-ui-sheet
@@ -5817,41 +6175,17 @@ export const Sheet = ({
   />
 )
 
-export interface SidebarProps
-  extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
-  variant?: 'default' | 'unstyled'
-}
-
-export const Sidebar = ({
-  className,
-  glass = false,
-  variant = 'default',
-  ...props
-}: SidebarProps) => (
-  <aside
-    className={composeClassName(
-      'ui-sidebar', variant === 'unstyled' && 'ui-sidebar--unstyled', glassSurfaceClass('ui-sidebar', glass), className
-    )}
-    data-slot="sidebar"
-    data-surface={resolveSurface(glass)}
-    data-variant={variant}
-    {...props}
-  />
-)
+export {
+  SearchDialog,
+  type SearchDialogProps,
+  SearchDialogTrigger,
+  type SearchDialogTriggerProps
+} from './search-dialog.js'
+export { Sidebar, type SidebarProps, SidebarTrigger, type SidebarTriggerProps } from './sidebar.js'
 
 export type SliderProps = ComponentPropsWithRef<'input'>
-export const Slider = ({
-  className,
-  ref,
-  type = 'range',
-  ...props
-}: SliderProps) => (
-  <input
-    className={composeClassName('ui-slider', className)}
-    ref={ref}
-    type={type}
-    {...props}
-  />
+export const Slider = ({ className, ref, type = 'range', ...props }: SliderProps) => (
+  <input className={composeClassName('ui-slider', className)} ref={ref} type={type} {...props} />
 )
 
 export interface ToastViewportProps extends ComponentPropsWithoutRef<'div'> {
@@ -5862,12 +6196,13 @@ export interface ToastViewportProps extends ComponentPropsWithoutRef<'div'> {
 export const ToastViewport = ({
   'aria-atomic': ariaAtomic = 'false',
   'aria-label': ariaLabel = 'Notifications',
-  'aria-live': ariaLive = 'polite',
+  'aria-live': ariaLive = 'off',
   className,
   maxCount = 3,
   placement = 'bottom-right',
   ...props
 }: ToastViewportProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: a named notification region; the div keeps the public HTMLDivElement prop contract.
   <div
     aria-atomic={ariaAtomic}
     aria-label={ariaLabel}
@@ -5876,45 +6211,204 @@ export const ToastViewport = ({
     data-placement={placement}
     data-ui-toast-viewport
     data-ui-toast-max={maxCount}
+    role="region"
     {...props}
   />
 )
 
 export type SwitchProps = Omit<ComponentPropsWithRef<'input'>, 'type'>
-export const Switch = ({
-  className,
-  ref,
-  role = 'switch',
-  ...props
-}: SwitchProps) => (
-  <input
-    className={composeClassName('ui-switch', className)}
-    ref={ref}
-    role={role}
-    type="checkbox"
-    {...props}
-  />
+export const Switch = ({ className, ref, role = 'switch', ...props }: SwitchProps) => (
+  <input className={composeClassName('ui-switch', className)} ref={ref} role={role} type="checkbox" {...props} />
 )
+
+/** Binds the records semantics while the wrapper is mounted; React runs the returned cleanup on detach. */
+const bindRecordTableRef = (node: HTMLDivElement | null) => (node ? bindLumenRecordTable(node) : undefined)
 
 export interface TableProps extends ComponentPropsWithoutRef<'div'> {
   stickyFirstColumn?: boolean
+  /**
+   * Keeps the header row visible while rows scroll inside the table; cap the height with
+   * `--ui-table-max-height`. The scrolling wrapper becomes a focusable region named "Table" unless
+   * you pass `role`, `tabIndex`, `aria-label` or `aria-labelledby`. Tables inside a DataTableView
+   * default to `true`.
+   */
+  stickyHeader?: boolean
   glass?: LumenGlassProp
-  layout?: 'records' | 'scroll'
+  /**
+   * While the table is narrower than 48rem, `records` stacks rows into labelled cards and
+   * `condensed` hides secondary columns. A records Table restores the table, row group, row, header
+   * and cell roles the stacked display drops, and labels each body cell with its column header's
+   * text after it mounts. Roles, `data-label` attributes and `.ui-table__label` children you write
+   * yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record and
+   * `ui-table__cell--actions` to the cell that holds row actions.
+   * @default "scroll"
+   */
+  layout?: 'condensed' | 'records' | 'scroll'
+  /**
+   * With the `scroll` and `condensed` layouts, shows a hint while the table overflows horizontally
+   * and makes the wrapper a focusable, named region. A string replaces the default label.
+   */
+  scrollCue?: boolean | string
 }
-export const Table = ({ className, glass = false, layout = 'scroll', stickyFirstColumn = false, ...props }: TableProps) => (
-  <div
-    className={composeClassName(
-      'ui-table-wrap', glassClass('ui-table-wrap', glass), layout === 'records' && 'ui-table-wrap--records', stickyFirstColumn && 'ui-table-wrap--sticky-column', className
-    )}
-    data-slot="table"
-    {...props}
-  />
-)
+
+const hasHorizontalOverflow = (viewport: HTMLElement): boolean => {
+  const width = viewport.clientWidth
+
+  return width > 0 && viewport.scrollWidth > width + 1
+}
+
+/** Shows the cue only while the viewport overflows, measured like the Astro scroll-cue controller. */
+const useScrollCueVisibility = () => {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    const view = viewport?.ownerDocument.defaultView
+
+    if (!viewport || !view) return
+
+    let frame: number | undefined
+
+    const measure = () => {
+      frame = undefined
+
+      setVisible(viewport.isConnected && hasHorizontalOverflow(viewport))
+    }
+
+    const schedule = () => {
+      frame ??= view.requestAnimationFrame(measure)
+    }
+
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : undefined
+    let content: HTMLTableElement | null = null
+
+    // A table can grow, or be replaced, without the viewport resizing: follow the current one.
+    const observeContent = () => {
+      const next = viewport.querySelector('table')
+
+      if (next !== content) {
+        if (content) observer?.unobserve(content)
+
+        if (next) observer?.observe(next)
+
+        content = next
+      }
+
+      schedule()
+    }
+
+    const mutations = typeof MutationObserver === 'function' ? new MutationObserver(observeContent) : undefined
+
+    observer?.observe(viewport)
+
+    mutations?.observe(viewport, { childList: true, subtree: true })
+
+    observeContent()
+
+    return () => {
+      observer?.disconnect()
+
+      mutations?.disconnect()
+
+      if (frame !== undefined) view.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return { viewportRef, visible }
+}
+
+interface TableScrollFrameProps extends ComponentPropsWithoutRef<'div'> {
+  cueLabel: string
+}
+
+/** The scrolling viewport is a named region that takes keyboard focus, in the Astro attribute order. */
+const tableViewportProps = (label: string | undefined, labelledBy: string | undefined) => ({
+  'aria-label': label ?? (labelledBy ? undefined : 'Table'),
+  'aria-labelledby': labelledBy,
+  'data-scroll-cue-viewport': '',
+  role: 'region',
+  tabIndex: 0
+})
+
+/** The Astro Table scroll-cue markup: the cue sits before a keyboard-scrollable, named region. */
+const TableScrollFrame = ({
+  'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  cueLabel,
+  ...props
+}: TableScrollFrameProps) => {
+  const messageId = useId()
+  const { viewportRef, visible } = useScrollCueVisibility()
+
+  return (
+    <div className="ui-table-scroll" data-ui-scroll-cue="">
+      <div className="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden={!visible} id={messageId}>
+        {renderCatalogIconSvg(MoveHorizontal)}
+        <span>{cueLabel}</span>
+      </div>
+      <div
+        aria-describedby={[ariaDescribedBy, visible && messageId].filter(Boolean).join(' ') || undefined}
+        {...tableViewportProps(ariaLabel, ariaLabelledBy)}
+        {...props}
+        ref={viewportRef}
+      />
+    </div>
+  )
+}
+
+/** Styles the native `<table>` it wraps: `caption`, `thead`, `tbody` and `tfoot` children. */
+export const Table = ({
+  children,
+  className,
+  glass = false,
+  layout = 'scroll',
+  scrollCue = false,
+  stickyFirstColumn = false,
+  stickyHeader,
+  ...props
+}: TableProps) => {
+  const viewDefaults = use(DataTableViewTableContext)
+  const sticky = (stickyHeader ?? viewDefaults?.stickyHeader) === true
+  const wrapClassName = composeClassName(
+    'ui-table-wrap',
+    glassClass('ui-table-wrap', glass),
+    layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
+    stickyFirstColumn && 'ui-table-wrap--sticky-column',
+    sticky && 'ui-table-wrap--sticky-header',
+    className
+  )
+  // The view's defaults are this table's; a table nested in a cell starts fresh.
+  const content = <DataTableViewTableContext value={undefined}>{children}</DataTableViewTableContext>
+
+  if (scrollCue !== false && scrollCue !== '' && (layout === 'scroll' || layout === 'condensed')) {
+    const cueLabel = typeof scrollCue === 'string' ? scrollCue : lumenDataTableDefaults.scrollCueLabel
+
+    return (
+      <TableScrollFrame className={wrapClassName} cueLabel={cueLabel} data-slot="table" {...props}>
+        {content}
+      </TableScrollFrame>
+    )
+  }
+
+  return (
+    <div
+      className={wrapClassName}
+      data-slot="table"
+      ref={layout === 'records' ? bindRecordTableRef : undefined}
+      {...props}
+      {...(sticky ? stickyTableRegionProps(props) : undefined)}
+    >
+      {content}
+    </div>
+  )
+}
 
 export interface TabsProps
-  extends
-  Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,
-  Omit<TabsOptions, 'id'> {
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,
+    Omit<TabsOptions, 'id'> {
   indicator?: boolean
   glass?: LumenGlassProp
 }
@@ -5930,21 +6424,18 @@ export const Tabs = ({
   ...props
 }: TabsProps) => {
   const tabs = useTabs({ defaultValue, onValueChange, orientation, value })
-  const indicatorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (indicator && indicatorRef.current) return bindLumenTabIndicator(indicatorRef.current)
-  }, [indicator])
+    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
+  }, [indicator, tabs.rootRef])
 
   return (
     <TabsContext value={tabs}>
       <div
-        ref={indicatorRef}
         {...tabs.rootProps}
         {...props}
-        className={composeClassName(
-          'ui-tabs', glassClass('ui-tabs', glass), className
-        )}
+        className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}
+        data-ui-tab-indicator={indicator || undefined}
       >
         {children}
       </div>
@@ -5962,21 +6453,14 @@ export const TabsList = ({ ...props }: TabsListProps) => {
 export interface TabsTriggerProps extends ComponentPropsWithoutRef<'button'> {
   value: string
 }
-export const TabsTrigger = ({
-  onClick,
-  onKeyDown,
-  value,
-  ...props
-}: TabsTriggerProps) => {
+export const TabsTrigger = ({ onClick, onKeyDown, value, ...props }: TabsTriggerProps) => {
   const tabs = requireContext(use(TabsContext), 'TabsTrigger')
 
   return (
     <button
       {...tabs.getTriggerProps(value, props)}
       onClick={composeHandlers(onClick, tabs.getTriggerProps(value).onClick)}
-      onKeyDown={composeHandlers(
-        onKeyDown, tabs.getTriggerProps(value).onKeyDown
-      )}
+      onKeyDown={composeHandlers(onKeyDown, tabs.getTriggerProps(value).onKeyDown)}
       type={props.type ?? 'button'}
     />
   )
@@ -6023,16 +6507,12 @@ export const CodeTabs = ({
       }
     }
 
-    return storedValue && items.some(item => item.value === storedValue) ?
-      storedValue :
-      (selectedValue ?? '')
+    return storedValue && items.some(item => item.value === storedValue) ? storedValue : (selectedValue ?? '')
   })
 
   useEffect(() => {
     const synchronize = (event: Event) => {
-      const detail = (
-        event as CustomEvent<LumenTabsChangeDetail>
-      ).detail
+      const detail = (event as CustomEvent<LumenTabsChangeDetail>).detail
 
       if (
         storageKey &&
@@ -6080,29 +6560,19 @@ export const CodeTabs = ({
     >
       <TabsList aria-label={ariaLabel} className="ui-code-tabs__list">
         {items.map(item => (
-          <TabsTrigger
-            className="ui-code-tabs__tab"
-            key={item.value}
-            value={item.value}
-          >
+          <TabsTrigger className="ui-code-tabs__tab" key={item.value} value={item.value}>
             {item.label}
           </TabsTrigger>
         ))}
       </TabsList>
       {items.map(item => (
-        <TabsPanel
-          className="ui-code-tabs__panel"
-          key={item.value}
-          value={item.value}
-        >
+        <TabsPanel className="ui-code-tabs__panel" key={item.value} value={item.value}>
           <Code
             code={item.code}
             copy={copy}
             {...(recoveryLabel === undefined ? {} : { recoveryLabel })}
             {...labels}
-            {...(item.language === undefined ?
-              {} :
-              { language: item.language })}
+            {...(item.language === undefined ? {} : { language: item.language })}
             theme={theme}
             variant="block"
             wrap={wrap}
@@ -6114,114 +6584,190 @@ export const CodeTabs = ({
 }
 
 export type TagGroupProps = ComponentPropsWithoutRef<'div'>
-export const TagGroup = ({
-  className,
-  role = 'list',
-  ...props
-}: TagGroupProps) => (
-  <div
-    className={composeClassName('ui-tag-group', className)}
-    role={role}
-    {...props}
-  />
+export const TagGroup = ({ className, role = 'list', ...props }: TagGroupProps) => (
+  <div className={composeClassName('ui-tag-group', className)} role={role} {...props} />
 )
 
 export interface ThemeBuilderProps extends ComponentPropsWithoutRef<'section'> {
   glass?: LumenGlassProp
 }
-export const ThemeBuilder = ({
-  className,
-  glass = false,
-  ...props
-}: ThemeBuilderProps) => (
+export const ThemeBuilder = ({ className, glass = false, ...props }: ThemeBuilderProps) => (
   <section
-    className={composeClassName(
-      'ui-theme-builder', glassClass('ui-theme-builder', glass), className
-    )}
+    className={composeClassName('ui-theme-builder', glassClass('ui-theme-builder', glass), className)}
     data-ui-theme-builder
     {...props}
   />
 )
 
 export type TimeFieldProps = ComponentPropsWithRef<'input'>
-export const TimeField = ({
-  className,
-  ref,
-  type = 'time',
-  ...props
-}: TimeFieldProps) => (
-  <input
-    className={composeClassName('ui-input ui-time-field', className)}
-    ref={ref}
-    type={type}
-    {...props}
-  />
+export const TimeField = ({ className, ref, type = 'time', ...props }: TimeFieldProps) => (
+  <input className={composeClassName('ui-input ui-time-field', className)} ref={ref} type={type} {...props} />
 )
 
-export interface ToastProps
-  extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
+export interface ToastProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
+  /** Use off when another status region already announces the same result. */
+  announce?: 'assertive' | 'off' | 'polite'
   variant?: AlertVariant
 }
 
 export const Toast = ({
   'aria-live': ariaLive,
+  announce,
   className,
   glass = false,
   role,
   variant = 'default',
   ...props
-}: ToastProps) => (
-  <aside
-    aria-live={ariaLive ?? (variant === 'destructive' ? 'assertive' : 'polite')}
-    className={composeClassName(
-      'ui-toast', variantClass('ui-toast', variant), glassSurfaceClass('ui-toast', glass), className
-    )}
-    data-surface={resolveSurface(glass)}
-    data-ui-toast
-    data-variant={variant}
-    role={role ?? (variant === 'destructive' ? 'alert' : 'status')}
-    {...props}
-  />
-)
+}: ToastProps) => {
+  const announcement = ariaLive ?? announce ?? (variant === 'destructive' ? 'assertive' : 'polite')
+  let announcementRole: 'alert' | 'group' | 'status' = 'status'
+
+  if (announcement === 'off') announcementRole = 'group'
+  else if (announcement === 'assertive') announcementRole = 'alert'
+
+  return (
+    <aside
+      aria-live={announcement}
+      className={composeClassName(
+        'ui-toast',
+        variantClass('ui-toast', variant),
+        glassSurfaceClass('ui-toast', glass),
+        className
+      )}
+      data-surface={resolveSurface(glass)}
+      data-ui-toast
+      data-variant={variant}
+      role={role ?? announcementRole}
+      {...props}
+    />
+  )
+}
 
 export interface ToggleProps extends ComponentPropsWithoutRef<'button'> {
   controlled?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
   pressed?: boolean
 }
 
+interface TogglePressedState {
+  currentPressed: boolean
+  isExternallyControlled: boolean
+  renderedPressed: ToggleProps['aria-pressed']
+}
+
+const resolveTogglePressed = (
+  pressed: boolean | undefined,
+  ariaPressed: ToggleProps['aria-pressed'],
+  uncontrolledPressed: boolean
+): TogglePressedState => {
+  if (pressed !== undefined) {
+    return {
+      currentPressed: pressed,
+      isExternallyControlled: true,
+      renderedPressed: pressed
+    }
+  }
+
+  if (ariaPressed !== undefined) {
+    return {
+      currentPressed: ariaPressed === true || ariaPressed === 'true',
+      isExternallyControlled: true,
+      renderedPressed: ariaPressed
+    }
+  }
+
+  return {
+    currentPressed: uncontrolledPressed,
+    isExternallyControlled: false,
+    renderedPressed: uncontrolledPressed
+  }
+}
+
+const isToggleDisabled = (
+  button: HTMLButtonElement,
+  disabled: boolean | undefined,
+  ariaDisabled: ToggleProps['aria-disabled']
+): boolean =>
+  disabled === true ||
+  ariaDisabled === true ||
+  ariaDisabled === 'true' ||
+  button.matches(':disabled, [aria-disabled="true"]')
+
+const isToggleControlled = (button: HTMLButtonElement, controlled: boolean, isExternallyControlled: boolean): boolean =>
+  isExternallyControlled || controlled || button.hasAttribute('data-ui-controlled')
+
 export const Toggle = ({
+  'aria-pressed': ariaPressed,
   className,
   controlled = false,
-  pressed = false,
+  defaultPressed = false,
+  onClick,
+  onPressedChange,
+  pressed,
   type = 'button',
   ...props
-}: ToggleProps) => (
-  <button
-    aria-pressed={pressed}
-    className={composeClassName('ui-toggle', className)}
-    data-ui-controlled={controlled || undefined}
-    data-ui-toggle
-    type={type}
-    {...props}
-  />
-)
+}: ToggleProps) => {
+  const [uncontrolledPressed, setUncontrolledPressed] = useState(defaultPressed)
+  const { currentPressed, isExternallyControlled, renderedPressed } = resolveTogglePressed(
+    pressed,
+    ariaPressed,
+    uncontrolledPressed
+  )
 
-export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>
-export const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (
-  <div
-    className={composeClassName('ui-toggle-group', className)}
-    data-ui-toggle-group
-    {...props}
-  />
-)
+  const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
 
-export type TooltipProps = ComponentPropsWithoutRef<'span'> &
-  Omit<TooltipOptions, 'id'>
+    onClick?.(event)
+
+    if (event.defaultPrevented || isToggleDisabled(button, props.disabled, props['aria-disabled'])) return
+
+    const nextPressed = !currentPressed
+    const intent = new CustomEvent<{ pressed: boolean }>('ui:toggle-intent', {
+      bubbles: true,
+      cancelable: true,
+      detail: { pressed: nextPressed }
+    })
+
+    button.dispatchEvent(intent)
+
+    if (intent.defaultPrevented) return
+
+    onPressedChange?.(nextPressed)
+
+    if (!isToggleControlled(button, controlled, isExternallyControlled)) setUncontrolledPressed(nextPressed)
+  }
+
+  return (
+    <button
+      aria-pressed={renderedPressed}
+      className={composeClassName('ui-toggle', className)}
+      data-ui-controlled={controlled || undefined}
+      data-ui-toggle
+      onClick={handleClick}
+      type={type}
+      {...props}
+    />
+  )
+}
+
+export type ToggleGroupProps = ComponentPropsWithRef<'div'>
+export const ToggleGroup = ({ className, onFocus, onKeyDown, ref, ...props }: ToggleGroupProps) => {
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
+
+  return (
+    <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} {...rovingProps} />
+  )
+}
+
+export type TooltipProps = ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>
 export const Tooltip = ({
   children,
   className,
   defaultOpen,
   delay,
+  onBlur,
+  onFocus,
   onKeyDown,
   onMouseEnter,
   onMouseLeave,
@@ -6233,17 +6779,16 @@ export const Tooltip = ({
 
   return (
     <TooltipContext value={tooltip}>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: tooltip.rootProps tracks focus and Escape from the trigger inside; the wrapper is not interactive. */}
       <span
         {...tooltip.rootProps}
         {...props}
         className={composeClassName('ui-tooltip', className)}
+        onBlur={composeHandlers(onBlur, tooltip.rootProps.onBlur)}
+        onFocus={composeHandlers(onFocus, tooltip.rootProps.onFocus)}
         onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}
-        onMouseEnter={composeHandlers(
-          onMouseEnter, tooltip.rootProps.onMouseEnter
-        )}
-        onMouseLeave={composeHandlers(
-          onMouseLeave, tooltip.rootProps.onMouseLeave
-        )}
+        onMouseEnter={composeHandlers(onMouseEnter, tooltip.rootProps.onMouseEnter)}
+        onMouseLeave={composeHandlers(onMouseLeave, tooltip.rootProps.onMouseLeave)}
       >
         {children}
       </span>
@@ -6261,34 +6806,16 @@ export const TooltipContent = ({ ...props }: TooltipContentProps) => {
 export interface TreeProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp
 }
-export const Tree = ({
-  className,
-  glass = false,
-  role = 'tree',
-  ...props
-}: TreeProps) => (
-  <div
-    className={composeClassName(
-      'ui-tree', glassClass('ui-tree', glass), className
-    )}
-    role={role}
-    {...props}
-  />
+export const Tree = ({ className, glass = false, role = 'tree', ...props }: TreeProps) => (
+  <div className={composeClassName('ui-tree', glassClass('ui-tree', glass), className)} role={role} {...props} />
 )
 
 export interface TreeGridProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp
 }
-export const TreeGrid = ({
-  className,
-  glass = false,
-  role = 'treegrid',
-  ...props
-}: TreeGridProps) => (
+export const TreeGrid = ({ className, glass = false, role = 'treegrid', ...props }: TreeGridProps) => (
   <div
-    className={composeClassName(
-      'ui-tree-grid', glassClass('ui-tree-grid', glass), className
-    )}
+    className={composeClassName('ui-tree-grid', glassClass('ui-tree-grid', glass), className)}
     role={role}
     {...props}
   />
@@ -6296,18 +6823,149 @@ export const TreeGrid = ({
 
 export { VirtualList, type VirtualListDataProps, type VirtualListProps } from './virtual-list.js'
 
-export type BackToTopProps = ComponentPropsWithoutRef<'button'>
+export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {
+  /**
+   * CSS selector focused after activation, and before a focused button hides (for example `#main`).
+   * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.
+   */
+  focusTarget?: string
+  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  revealAfter?: number
+}
+
+const backToTopFocusableSelector =
+  'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
+
+const findBackToTopTarget = (selector: string | undefined): HTMLElement | undefined => {
+  if (!selector) return undefined
+
+  try {
+    const target = document.querySelector(selector)
+
+    return target instanceof HTMLElement ? target : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const focusBackToTopTarget = (target: HTMLElement): void => {
+  if (!target.matches(backToTopFocusableSelector)) {
+    target.setAttribute('tabindex', '-1')
+
+    target.addEventListener(
+      'blur',
+      () => {
+        if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+      },
+      { once: true }
+    )
+  }
+
+  target.focus({ preventScroll: true })
+}
+
+const normalizeRevealAfter = (value: number | undefined): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+
 export const BackToTop = ({
   className,
+  focusTarget,
+  onClick,
+  revealAfter,
   type = 'button',
   ...props
-}: BackToTopProps) => (
-  <button
-    className={composeClassName('ui-back-to-top', className)}
-    type={type}
-    {...props}
-  />
-)
+}: BackToTopProps) => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const reveal = normalizeRevealAfter(revealAfter)
+  const focus = focusTarget?.trim() ? focusTarget : undefined
+  const scrolls = reveal !== undefined || focus !== undefined
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (reveal === undefined) return
+
+    let frame: number | undefined
+
+    const update = (): void => {
+      frame = undefined
+
+      const button = buttonRef.current
+      const shouldShow = window.scrollY > reveal
+
+      if (!shouldShow && button?.ownerDocument.activeElement === button) {
+        const target = findBackToTopTarget(focus)
+
+        // Without a focus target, keep a focused control visible until keyboard focus moves on.
+        if (!target) return
+
+        focusBackToTopTarget(target)
+      }
+
+      setVisible(shouldShow)
+    }
+
+    const schedule = (): void => {
+      frame ??= window.requestAnimationFrame(update)
+    }
+
+    const button = buttonRef.current
+    const listenerOptions: AddEventListenerOptions = { passive: true }
+
+    window.addEventListener('scroll', schedule, listenerOptions)
+
+    window.addEventListener('resize', schedule, listenerOptions)
+
+    button?.addEventListener('blur', schedule)
+
+    schedule()
+
+    return () => {
+      window.removeEventListener('scroll', schedule, listenerOptions)
+
+      window.removeEventListener('resize', schedule, listenerOptions)
+
+      button?.removeEventListener('blur', schedule)
+
+      if (frame !== undefined) window.cancelAnimationFrame(frame)
+    }
+  }, [focus, reveal])
+
+  const handleClick: NonNullable<ComponentPropsWithoutRef<'button'>['onClick']> = event => {
+    onClick?.(event)
+
+    if (!scrolls || event.defaultPrevented) return
+
+    window.scrollTo({
+      behavior:
+        typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      top: 0
+    })
+
+    const target = findBackToTopTarget(focus)
+
+    if (target) focusBackToTopTarget(target)
+  }
+
+  const hidden = reveal !== undefined && !visible
+  let state: 'hidden' | 'visible' | undefined
+
+  if (reveal !== undefined) state = hidden ? 'hidden' : 'visible'
+
+  return (
+    <button
+      className={composeClassName('ui-back-to-top', className)}
+      data-state={state}
+      data-ui-back-to-top-reveal={reveal}
+      inert={hidden || undefined}
+      onClick={scrolls ? handleClick : onClick}
+      ref={buttonRef}
+      type={type}
+      {...props}
+    />
+  )
+}
 
 export type CalloutProps = ComponentPropsWithoutRef<'aside'>
 export const Callout = ({ className, ...props }: CalloutProps) => (
@@ -6321,18 +6979,12 @@ export const Eyebrow = ({ className, ...props }: EyebrowProps) => (
 
 export type FloatingBadgeProps = ComponentPropsWithoutRef<'span'>
 export const FloatingBadge = ({ className, ...props }: FloatingBadgeProps) => (
-  <span
-    className={composeClassName('ui-floating-badge', className)}
-    {...props}
-  />
+  <span className={composeClassName('ui-floating-badge', className)} {...props} />
 )
 
 export type FormattedDateProps = ComponentPropsWithoutRef<'time'>
 export const FormattedDate = ({ className, ...props }: FormattedDateProps) => (
-  <time
-    className={composeClassName('ui-formatted-date', className)}
-    {...props}
-  />
+  <time className={composeClassName('ui-formatted-date', className)} {...props} />
 )
 
 export type ImageProps<T extends ElementType = 'img'> = {
@@ -6374,14 +7026,7 @@ export type PillProps = ComponentPropsWithoutRef<'span'> & {
   href?: string
   variant?: 'brand' | 'neutral' | 'outline'
 }
-export const Pill = ({
-  className,
-  count,
-  children,
-  href,
-  variant = 'neutral',
-  ...props
-}: PillProps) => {
+export const Pill = ({ className, count, children, href, variant = 'neutral', ...props }: PillProps) => {
   const content = (
     <>
       {children}
@@ -6389,30 +7034,24 @@ export const Pill = ({
     </>
   )
 
-  return href ?
-    (
-      <a
-        className={composeClassName(
-          'ui-pill', variantClass('ui-pill', variant, 'neutral'), className
-        )}
-        data-variant={variant}
-        href={href}
-        {...props}
-      >
-        {content}
-      </a>
-    ) :
-    (
-      <span
-        className={composeClassName(
-          'ui-pill', variantClass('ui-pill', variant, 'neutral'), className
-        )}
-        data-variant={variant}
-        {...props}
-      >
-        {content}
-      </span>
-    )
+  return href ? (
+    <a
+      className={composeClassName('ui-pill', variantClass('ui-pill', variant, 'neutral'), className)}
+      data-variant={variant}
+      href={href}
+      {...props}
+    >
+      {content}
+    </a>
+  ) : (
+    <span
+      className={composeClassName('ui-pill', variantClass('ui-pill', variant, 'neutral'), className)}
+      data-variant={variant}
+      {...props}
+    >
+      {content}
+    </span>
+  )
 }
 
 export interface ProseProps extends ComponentPropsWithoutRef<'div'> {
@@ -6427,26 +7066,17 @@ export const Prose = ({ appearance = 'default', className, ...props }: ProseProp
 )
 
 export type ThemeToggleProps = ComponentPropsWithoutRef<'button'>
-export const ThemeToggle = ({
-  className,
-  type = 'button',
-  ...props
-}: ThemeToggleProps) => (
-  <button
-    className={composeClassName('ui-theme-toggle', className)}
-    data-slot="theme-toggle"
-    type={type}
-    {...props}
-  >
+export const ThemeToggle = ({ className, type = 'button', ...props }: ThemeToggleProps) => (
+  <button className={composeClassName('ui-theme-toggle', className)} data-slot="theme-toggle" type={type} {...props}>
     <span className="ui-sr-only">Toggle color theme</span>
-    <Icon data-slot="theme-toggle-sun" className="ui-theme-toggle__sun" name="sun" />
-    <Icon data-slot="theme-toggle-moon" className="ui-theme-toggle__moon" name="moon" />
+    <IconView data-slot="theme-toggle-sun" className="ui-theme-toggle__sun" icon={Sun} />
+    <IconView data-slot="theme-toggle-moon" className="ui-theme-toggle__moon" icon={Moon} />
   </button>
 )
 
 export interface LanguageToggleProps
   extends Omit<ComponentPropsWithoutRef<'button'>, 'defaultValue' | 'value'>,
-  LanguageToggleOptions {
+    LanguageToggleOptions {
   labelTemplate?: string | undefined
 }
 
@@ -6471,11 +7101,7 @@ export const LanguageToggle = ({
     value
   })
 
-  const accessibleLabel = formatLumenLanguageLabel(
-    labelTemplate,
-    language.currentLocale,
-    language.nextLocale
-  )
+  const accessibleLabel = formatLumenLanguageLabel(labelTemplate, language.currentLocale, language.nextLocale)
 
   return (
     <button
@@ -6491,22 +7117,20 @@ export const LanguageToggle = ({
 
         language.selectNext()
 
-        event.currentTarget.dispatchEvent(new CustomEvent('ui:language-change', {
-          bubbles: true,
-          detail: {
-            previousValue: language.currentLocale.value,
-            value: language.nextLocale.value
-          }
-        }))
+        event.currentTarget.dispatchEvent(
+          new CustomEvent('ui:language-change', {
+            bubbles: true,
+            detail: {
+              previousValue: language.currentLocale.value,
+              value: language.nextLocale.value
+            }
+          })
+        )
       }}
       type={type}
       {...props}
     >
-      {children ?? (
-        <span lang={language.nextLocale.value}>
-          {language.nextLocale.label}
-        </span>
-      )}
+      {children ?? <span lang={language.nextLocale.value}>{language.nextLocale.label}</span>}
     </button>
   )
 }
@@ -6522,46 +7146,35 @@ interface ParticleItem {
 
 const particleDensityConfig = { high: 40, low: 15, medium: 25 } as const
 
-const particleTones = [
-  'var(--brand)',
-  'var(--accent)',
-  'var(--glow, var(--brand))'
-]
+const particleTones = ['var(--brand)', 'var(--accent)', 'var(--glow, var(--brand))']
 
-const createParticles = (
-  density: NonNullable<ParticlesProps['density']>
-): ParticleItem[] => Array.from({ length: particleDensityConfig[density] }, (_, index) => {
-  const size = Math.random() * 12 + 8
-  const left = Math.random() * 100
-  const top = Math.random() * 100
+const createParticles = (density: NonNullable<ParticlesProps['density']>): ParticleItem[] =>
+  Array.from({ length: particleDensityConfig[density] }, (_, index) => {
+    const size = Math.random() * 12 + 8
+    const left = Math.random() * 100
+    const top = Math.random() * 100
 
-  return {
-    id: `${index}-${left}-${top}`,
-    style: {
-      '--ui-particle-delay': `${Math.random() * 8}s`,
-      '--ui-particle-duration': `${20 + Math.random() * 15}s`,
-      '--ui-particle-left': `${left}%`,
-      '--ui-particle-size': `${size}px`,
-      '--ui-particle-tone':
-          particleTones[Math.floor(Math.random() * particleTones.length)],
-      '--ui-particle-top': `${top}%`
-    } as CSSProperties
-  }
-})
+    return {
+      id: `${index}-${left}-${top}`,
+      style: {
+        '--ui-particle-delay': `${Math.random() * 8}s`,
+        '--ui-particle-duration': `${20 + Math.random() * 15}s`,
+        '--ui-particle-left': `${left}%`,
+        '--ui-particle-size': `${size}px`,
+        '--ui-particle-tone': particleTones[Math.floor(Math.random() * particleTones.length)],
+        '--ui-particle-top': `${top}%`
+      } as CSSProperties
+    }
+  })
 
-export const Particles = ({
-  children,
-  className,
-  density = 'medium',
-  ...props
-}: ParticlesProps) => {
+export const Particles = ({ children, className, density = 'medium', ...props }: ParticlesProps) => {
   const [particles, setParticles] = useState<ParticleItem[]>([])
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     // Particle geometry is client-only to keep SSR output stable while retaining per-load variation.
-    // eslint-disable-next-line @eslint-react/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- random geometry must not render during SSR or hydration.
     setParticles(createParticles(density))
   }, [density])
 
@@ -6574,19 +7187,15 @@ export const Particles = ({
     >
       {children}
       {particles.map(particle => (
-        <span
-          className="ui-particles__particle"
-          key={particle.id}
-          style={particle.style}
-        />
+        <span className="ui-particles__particle" key={particle.id} style={particle.style} />
       ))}
     </div>
   )
 }
 
-type MotionAnimation = 'fade' | 'scale' | 'slide-up'
+type MotionAnimation = LumenRevealAnimation
 
-type MotionDuration = 'fast' | 'slow' | 'standard'
+type MotionDuration = LumenMotionDuration
 
 const parseMotionDuration = (value: string): number => {
   const parsedDuration = Number.parseFloat(value)
@@ -6599,6 +7208,8 @@ const parseMotionDuration = (value: string): number => {
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   threshold?: number
@@ -6607,6 +7218,7 @@ export const ScrollReveal = ({
   animation = 'fade',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   style,
@@ -6626,7 +7238,11 @@ export const ScrollReveal = ({
   return (
     <div
       className={composeClassName(
-        'ui-scroll-reveal', `ui-scroll-reveal-${animation}`, `ui-motion-duration-${duration}`, className
+        'ui-scroll-reveal',
+        `ui-scroll-reveal-${animation}`,
+        `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
+        className
       )}
       data-ui-reveal-once={String(once)}
       data-ui-reveal-threshold={normalizeLumenRevealThreshold(threshold)}
@@ -6646,6 +7262,8 @@ export const ScrollReveal = ({
 export interface RevealGroupProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   stagger?: number
@@ -6655,6 +7273,7 @@ export const RevealGroup = ({
   animation = 'slide-up',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   stagger = 80,
@@ -6681,7 +7300,11 @@ export const RevealGroup = ({
   return (
     <div
       className={composeClassName(
-        'ui-reveal-group', `ui-reveal-group-${animation}`, `ui-motion-duration-${duration}`, className
+        'ui-reveal-group',
+        `ui-reveal-group-${animation}`,
+        `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
+        className
       )}
       data-ui-reveal-group
       data-ui-reveal-once={String(once)}
@@ -6699,52 +7322,114 @@ export const RevealGroup = ({
   )
 }
 
-export interface AnimatedNumberProps extends Omit<
-  ComponentPropsWithoutRef<'span'>,
-  'prefix'
-> {
+export interface AnimatedNumberProps extends Omit<ComponentPropsWithoutRef<'span'>, 'prefix'> {
   decimals?: number
   duration?: MotionDuration
   from?: number
+  /** Groups thousands with the locale separator; turn it off for years and identifiers. */
+  grouping?: boolean
   locale?: string
   prefix?: string
   suffix?: string
   value: number
+  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */
+  variant?: LumenAnimatedNumberVariant
 }
+
+type OdometerReelStyle = CSSProperties & Record<'--ui-odometer-digit' | '--ui-odometer-index', number>
+
+const reelStyle = (digit: number, index: number): OdometerReelStyle => ({
+  '--ui-odometer-digit': digit,
+  '--ui-odometer-index': index
+})
+
+/** The odometer rolls over the longer scene duration unless one is given. */
+const resolveAnimatedNumberDuration = (
+  duration: MotionDuration | undefined,
+  variant: LumenAnimatedNumberVariant
+): MotionDuration => duration ?? (variant === 'odometer' ? 'scene' : 'slow')
+
+const animatedNumberClassName = (
+  variant: LumenAnimatedNumberVariant,
+  duration: MotionDuration,
+  className: string | undefined
+): string =>
+  composeClassName(
+    'ui-animated-number',
+    variant === 'odometer' && 'ui-animated-number--odometer',
+    `ui-motion-duration-${duration}`,
+    className
+  )
+
+const OdometerOutput = ({ formatted }: { formatted: string }) => (
+  <>
+    {splitLumenOdometer(formatted).map((part, position) =>
+      part.kind === 'text' ? (
+        part.value
+      ) : (
+        <span
+          className="ui-animated-number__digit"
+          key={`digit-${String(position)}`}
+          style={reelStyle(part.digit, part.index)}
+        >
+          <span className="ui-animated-number__placeholder">{part.digit}</span>
+          <span className="ui-animated-number__reel" />
+        </span>
+      )
+    )}
+  </>
+)
+
 export const AnimatedNumber = ({
   className,
   decimals = 0,
-  duration = 'slow',
+  duration,
   from = 0,
+  grouping = true,
   locale,
   prefix = '',
   suffix = '',
   value,
+  variant,
   ...props
 }: AnimatedNumberProps) => {
   const outputRef = useRef<HTMLSpanElement>(null)
+  const safeVariant = normalizeLumenAnimatedNumberVariant(variant)
+  const safeDuration = resolveAnimatedNumberDuration(duration, safeVariant)
   const safeDecimals = Math.max(0, Math.min(20, Math.floor(decimals)))
 
   const formatter = useMemo(
-    () => new Intl.NumberFormat(locale, {
-      maximumFractionDigits: safeDecimals,
-      minimumFractionDigits: safeDecimals
-    }), [locale, safeDecimals]
+    () =>
+      new Intl.NumberFormat(locale, {
+        maximumFractionDigits: safeDecimals,
+        minimumFractionDigits: safeDecimals,
+        useGrouping: grouping
+      }),
+    [grouping, locale, safeDecimals]
   )
 
   const formattedValue = `${prefix}${formatter.format(value)}${suffix}`
+  const rootClassName = animatedNumberClassName(safeVariant, safeDuration, className)
+
+  // Odometer reels roll in CSS once the shared reveal controller sees the number. React rewrites
+  // the class attribute when it changes, dropping the revealed state, so rebind then.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a changed class attribute drops the revealed state, so the controller binds again.
+  useEffect(() => {
+    const root = outputRef.current?.parentElement
+
+    if (!root || safeVariant !== 'odometer') return
+
+    return createLumenRevealController(root).destroy
+  }, [rootClassName, safeVariant])
 
   useEffect(() => {
     const output = outputRef.current
 
-    if (!output) return
+    if (!output || safeVariant === 'odometer') return
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined'
-    ) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
       output.textContent = format(value)
 
       return
@@ -6756,83 +7441,89 @@ export const AnimatedNumber = ({
 
     if (!root) return
 
+    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
+    let frame: number | undefined
+
     const observer = new IntersectionObserver(
       entries => {
         if (!entries.some(entry => entry.isIntersecting)) return
 
         observer.disconnect()
 
-        const durationValue = getComputedStyle(root)
-          .getPropertyValue('--ui-motion-duration')
-          .trim()
+        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
 
         const durationMs = parseMotionDuration(durationValue)
         const startedAt = performance.now()
 
         const update = (now: number) => {
-          const progress = Math.min(
-            1, (now - startedAt) / Math.max(1, durationMs)
-          )
+          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
 
-          const eased = 1 - Math.pow(1 - progress, 3)
+          const eased = 1 - (1 - progress) ** 3
 
           output.textContent = format(from + (value - from) * eased)
 
           if (progress < 1) {
-            requestAnimationFrame(update)
+            frame = requestAnimationFrame(update)
           } else {
             output.textContent = format(value)
           }
         }
 
-        requestAnimationFrame(update)
-      }, { threshold: 0.15 }
+        frame = requestAnimationFrame(update)
+      },
+      { threshold: 0.15 }
     )
 
     observer.observe(root)
 
     return () => {
       observer.disconnect()
+
+      if (frame !== undefined) cancelAnimationFrame(frame)
     }
-  }, [formatter, from, prefix, suffix, value])
+  }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
     <span
-      className={composeClassName(
-        'ui-animated-number', `ui-motion-duration-${duration}`, className
-      )}
+      className={rootClassName}
       data-ui-animated-number
+      data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}
       {...props}
     >
       <span aria-hidden="true" data-ui-animated-number-output ref={outputRef}>
-        {formattedValue}
+        {safeVariant === 'odometer' ? <OdometerOutput formatted={formattedValue} /> : formattedValue}
       </span>
       <span className="ui-sr-only">{formattedValue}</span>
     </span>
   )
 }
 
-export type StatProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T> & {
-    label?: string
-    value?: string
-    variant?: 'accent' | 'bare' | 'default' | 'glass'
-  }
+export type StatProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T> & {
+  label?: string
+  value?: string
+  variant?: 'accent' | 'bare' | 'default' | 'glass'
+  /** Colors StatValue and StatIcon parts with an AA-contrast semantic tone. */
+  tone?: LumenStatTone
+}
 export const Stat = <T extends ElementType = 'div'>({
   as,
   className,
   label,
   value,
   variant = 'default',
+  tone = 'default',
   children,
   ...props
 }: StatProps<T>) => (
   <Primitive
     {...(as ? { as } : {})}
     className={composeClassName(
-      variant !== 'default' && `ui-stat--${variant}`, className
+      variant !== 'default' && `ui-stat--${variant}`,
+      getLumenStatToneClassName(tone),
+      className
     )}
     data-slot="stat"
+    data-tone={tone === 'default' ? undefined : tone}
     data-variant={variant}
     {...props}
     uiClassName="ui-stat"
@@ -6851,55 +7542,24 @@ export const Stat = <T extends ElementType = 'div'>({
   </Primitive>
 )
 
-export type StatLabelProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T>
-export const StatLabel = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: StatLabelProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="stat-label"
-    {...props}
-    uiClassName="ui-stat-label"
-  />
+export type StatLabelProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
+export const StatLabel = <T extends ElementType = 'div'>({ as, ...props }: StatLabelProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="stat-label" {...props} uiClassName="ui-stat-label" />
 )
 
-export type StatValueProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T>
-export const StatValue = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: StatValueProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="stat-value"
-    {...props}
-    uiClassName="ui-stat-value"
-  />
+export type StatValueProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
+export const StatValue = <T extends ElementType = 'div'>({ as, ...props }: StatValueProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="stat-value" {...props} uiClassName="ui-stat-value" />
 )
 
-export type StatDescriptionProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T>
-export const StatDescription = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: StatDescriptionProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="stat-description"
-    {...props}
-    uiClassName="ui-stat-description"
-  />
+export type StatDescriptionProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
+export const StatDescription = <T extends ElementType = 'div'>({ as, ...props }: StatDescriptionProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="stat-description" {...props} uiClassName="ui-stat-description" />
 )
 
 export type StatIconProps = ComponentPropsWithRef<'span'>
 export const StatIcon = ({ className, ...props }: StatIconProps) => (
-  <span
-    className={composeClassName('ui-stat-icon', className)}
-    data-slot="stat-icon"
-    {...props}
-  />
+  <span className={composeClassName('ui-stat-icon', className)} data-slot="stat-icon" {...props} />
 )
 
 type StatTrendTone = 'danger' | 'neutral' | 'success' | 'warning'
@@ -6907,43 +7567,21 @@ type StatTrendTone = 'danger' | 'neutral' | 'success' | 'warning'
 export type StatTrendProps = ComponentPropsWithRef<'span'> & {
   tone?: StatTrendTone
 }
-export const StatTrend = ({
-  className,
-  tone = 'neutral',
-  ...props
-}: StatTrendProps) => (
+export const StatTrend = ({ className, tone = 'neutral', ...props }: StatTrendProps) => (
   <span
-    className={composeClassName(
-      'ui-stat-trend', `ui-stat-trend--${tone}`, className
-    )}
+    className={composeClassName('ui-stat-trend', `ui-stat-trend--${tone}`, className)}
     data-slot="stat-trend"
     data-tone={tone}
     {...props}
   />
 )
 
-export type MeterProps = ComponentPropsWithoutRef<'meter'>
-export const Meter = ({ className, ...props }: MeterProps) => (
-  <meter className={composeClassName('ui-meter', className)} {...props} />
-)
-
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {
   label?: string
   borderPosition?: 'left' | 'right' | 'none'
 }
-export const Note = ({
-  className,
-  label,
-  borderPosition = 'left',
-  children,
-  ...props
-}: NoteProps) => (
-  <div
-    className={composeClassName(
-      'ui-note', `ui-note--border-${borderPosition}`, className
-    )}
-    {...props}
-  >
+export const Note = ({ className, label, borderPosition = 'left', children, ...props }: NoteProps) => (
+  <div className={composeClassName('ui-note', `ui-note--border-${borderPosition}`, className)} {...props}>
     {label && <p className="ui-note__label">{label}</p>}
     <div className="ui-note__content">{children}</div>
   </div>
@@ -6954,20 +7592,12 @@ export interface RatingProps extends ComponentPropsWithoutRef<'div'> {
   max?: number
   readonly?: boolean
 }
-export const Rating = ({
-  className,
-  value = 0,
-  max = 5,
-  readonly = false,
-  ...props
-}: RatingProps) => {
+export const Rating = ({ className, value = 0, max = 5, readonly = false, ...props }: RatingProps) => {
   const stars = Array.from({ length: max }, (_, i) => i + 1)
 
   return (
     <div
-      className={composeClassName(
-        'ui-rating', readonly && 'ui-rating--readonly', className
-      )}
+      className={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}
       data-ui-rating
       data-value={value}
       data-max={max}
@@ -6983,19 +7613,7 @@ export const Rating = ({
           disabled={readonly}
           aria-label={`Rate ${star} out of ${max}`}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="ui-icon"
-          >
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-          </svg>
+          <IconView icon={Star} />
         </button>
       ))}
     </div>
@@ -7010,27 +7628,22 @@ export const Timeline = ({ className, ...props }: TimelineProps) => (
 export type TimelineItemProps = ComponentPropsWithoutRef<'li'> & {
   dot?: React.ReactNode
 }
-export const TimelineItem = ({
-  className,
-  children,
-  dot,
-  ...props
-}: TimelineItemProps) => (
+export const TimelineItem = ({ className, children, dot, ...props }: TimelineItemProps) => (
   <li data-slot="timeline-item" className={composeClassName('ui-timeline-item', className)} {...props}>
     <div data-slot="timeline-item-tail" className="ui-timeline-item__tail" />
-    <div data-slot="timeline-item-dot" className="ui-timeline-item__dot">{dot}</div>
-    <div data-slot="timeline-item-content" className="ui-timeline-item__content">{children}</div>
+    <div data-slot="timeline-item-dot" className="ui-timeline-item__dot">
+      {dot}
+    </div>
+    <div data-slot="timeline-item-content" className="ui-timeline-item__content">
+      {children}
+    </div>
   </li>
 )
 
 export type AnimatedLogoProps = ComponentPropsWithoutRef<'span'> & {
   animation?: 'reveal' | 'sequence'
 }
-export const AnimatedLogo = ({
-  animation = 'reveal',
-  className,
-  ...props
-}: AnimatedLogoProps) => (
+export const AnimatedLogo = ({ animation = 'reveal', className, ...props }: AnimatedLogoProps) => (
   <span
     className={composeClassName('ui-animated-logo', className)}
     data-animation={animation}
@@ -7055,6 +7668,7 @@ export const Graphic = ({
   variant = 'orbit',
   ...props
 }: GraphicProps) => (
+  // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when labelled from a conditional role, which this rule can't resolve.
   <div
     aria-hidden={label ? undefined : true}
     aria-label={label}
@@ -7101,13 +7715,11 @@ export const Backdrop = ({
 )
 
 export type AnimatedPortraitProps = ComponentPropsWithoutRef<'div'>
-export const AnimatedPortrait = ({
-  className,
-  ...props
-}: AnimatedPortraitProps) => (
+export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps) => (
   <div
     className={composeClassName(
-      'ui-animated-portrait relative isolate w-full animate-reveal-lcp motion-reduce:animate-none', className
+      'ui-animated-portrait relative isolate w-full animate-reveal-lcp motion-reduce:animate-none',
+      className
     )}
     {...props}
   />
@@ -7116,17 +7728,15 @@ export const AnimatedPortrait = ({
 export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {
   asChild?: boolean
   shape?: 'default' | 'icon'
-  variant?: 'ghost' | 'inline' | 'primary' | 'secondary' | 'unstyled'
+  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
 
-const getButtonLinkVariantClass = (
-  variant: NonNullable<ButtonLinkProps['variant']>
-): string => {
+const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant']>): string => {
   if (variant === 'unstyled') return 'ui-button-link--unstyled'
 
   if (variant === 'inline') return 'ui-button ui-button--inline'
 
-  return `ui-button ui-button--${variant} min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border`
+  return `ui-button ui-button--${variant} rounded-[var(--ui-button-link-radius,9999px)] border`
 }
 
 export const ButtonLink = ({
@@ -7135,28 +7745,29 @@ export const ButtonLink = ({
   className,
   ref,
   shape = 'default',
-  variant = 'primary',
+  variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
+  // Untyped callers can pass a Button-only variant such as `destructive`; render the default style instead.
+  const variant = normalizeLumenButtonLinkVariant(variantProp)
   const variantClass = getButtonLinkVariantClass(variant)
 
-  const shapeClass =
-    shape === 'icon' && variant !== 'inline' ?
-      'ui-button-link--icon' :
-      undefined
+  const shapeClass = shape === 'icon' && variant !== 'inline' ? 'ui-button-link--icon' : undefined
 
   const buttonLinkClassName = composeClassName(
-    'ui-button-link', variant !== 'unstyled' &&
-    'group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold tracking-[0.01em]', variantClass, shapeClass, className
+    'ui-button-link',
+    variant !== 'unstyled' &&
+      'group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold tracking-[0.01em]',
+    variantClass,
+    shapeClass,
+    className
   )
 
   if (asChild) {
     const child = children
 
     if (!isValidElement<ButtonChildProps>(child)) {
-      throw new Error(
-        'ButtonLink with asChild requires exactly one valid React element child.'
-      )
+      throw new Error('ButtonLink with asChild requires exactly one valid React element child.')
     }
 
     const ChildComponent = child.type
@@ -7175,12 +7786,7 @@ export const ButtonLink = ({
   }
 
   return (
-    <a
-      className={buttonLinkClassName}
-      data-slot="button-link"
-      ref={ref}
-      {...props}
-    >
+    <a className={buttonLinkClassName} data-slot="button-link" ref={ref} {...props}>
       {children}
     </a>
   )
@@ -7199,27 +7805,22 @@ export const CoverImage = ({
 }: CoverImageProps) => (
   <div
     className={composeClassName(
-      'ui-cover-image relative overflow-hidden bg-surface-muted', hover && 'ui-cover-image--hover', className
+      'ui-cover-image relative overflow-hidden bg-surface-muted',
+      hover && 'ui-cover-image--hover',
+      className
     )}
     {...props}
   >
     {children}
-    {showBottomGradient && (
-      <div aria-hidden="true" className="ui-cover-image__bottom-gradient" />
-    )}
+    {showBottomGradient && <div aria-hidden="true" className="ui-cover-image__bottom-gradient" />}
   </div>
 )
 
 export type GradientDividerProps = ComponentPropsWithoutRef<'div'>
-export const GradientDivider = ({
-  className,
-  ...props
-}: GradientDividerProps) => (
+export const GradientDivider = ({ className, ...props }: GradientDividerProps) => (
   <div
     aria-hidden="true"
-    className={composeClassName(
-      'ui-gradient-divider pointer-events-none flex justify-center', className
-    )}
+    className={composeClassName('ui-gradient-divider pointer-events-none flex justify-center', className)}
     {...props}
   >
     <div
@@ -7227,12 +7828,11 @@ export const GradientDivider = ({
         via-brand/40 h-px w-full max-w-5xl bg-linear-to-r from-transparent
         to-transparent
       "
-    >
-    </div>
+    />
   </div>
 )
 
-export type StepItem = string | { description?: string, title: string }
+export type StepItem = string | { description?: string; title: string }
 export interface StepperProps extends ComponentPropsWithoutRef<'ol'> {
   currentStep?: number
   orientation?: Orientation
@@ -7240,7 +7840,7 @@ export interface StepperProps extends ComponentPropsWithoutRef<'ol'> {
 }
 
 const emptySteps: StepItem[] = []
-const normalizeStep = (step: StepItem) => typeof step === 'string' ? { description: undefined, title: step } : step
+const normalizeStep = (step: StepItem) => (typeof step === 'string' ? { description: undefined, title: step } : step)
 
 export const Stepper = ({
   children,
@@ -7251,9 +7851,7 @@ export const Stepper = ({
   ...props
 }: StepperProps) => (
   <ol
-    className={composeClassName(
-      'ui-stepper', orientation === 'vertical' && 'ui-stepper--vertical', className
-    )}
+    className={composeClassName('ui-stepper', orientation === 'vertical' && 'ui-stepper--vertical', className)}
     data-orientation={orientation}
     {...props}
   >
@@ -7276,11 +7874,7 @@ export const Stepper = ({
           <span className="ui-stepper__marker">{index + 1}</span>
           <span className="ui-stepper__content">
             <span className="ui-stepper__title">{step.title}</span>
-            {step.description && (
-              <span className="ui-stepper__description">
-                {step.description}
-              </span>
-            )}
+            {step.description && <span className="ui-stepper__description">{step.description}</span>}
           </span>
         </li>
       )
@@ -7289,10 +7883,8 @@ export const Stepper = ({
   </ol>
 )
 
-export interface FileUploadProps extends Omit<
-  ComponentPropsWithRef<'input'>,
-  'type' | 'size' | 'value' | 'defaultValue'
-> {
+export interface FileUploadProps
+  extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'size' | 'value' | 'defaultValue'> {
   hint?: ReactNode
   inputClassName?: string
   label?: ReactNode
@@ -7315,6 +7907,7 @@ export const FileUpload = ({
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const inputRef = useRef<HTMLInputElement | null>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
   useEffect(() => {
     const owner = inputRef.current?.ownerDocument
     let active = true
@@ -7337,9 +7930,9 @@ export const FileUpload = ({
   }, [props.form])
 
   const selectedFileText =
-    selectedFiles.length > 1 ?
-      selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length)) :
-      (selectedFiles[0] ?? '')
+    selectedFiles.length > 1
+      ? selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length))
+      : (selectedFiles[0] ?? '')
 
   return (
     <label
@@ -7353,9 +7946,7 @@ export const FileUpload = ({
         data-ui-file-upload-input
         id={inputId}
         onChange={event => {
-          setSelectedFiles(
-            [...(event.currentTarget.files ?? [])].map(file => file.name)
-          )
+          setSelectedFiles([...(event.currentTarget.files ?? [])].map(file => file.name))
 
           onChange?.(event)
         }}
@@ -7371,102 +7962,215 @@ export const FileUpload = ({
         defaultValue={undefined}
         value={undefined}
       />
-      <svg
-        aria-hidden="true"
-        className="ui-file-upload__icon"
-        fill="none"
-        focusable="false"
-        viewBox="0 0 24 24"
-      >
-        <path d="M12 16V4m0 0L8 8m4-4 4 4" />
-        <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-      </svg>
+      {renderIconSvg(Upload, 'ui-icon__svg lucide-upload ui-file-upload__icon')}
       <span className="ui-file-upload__prompt">{children ?? label}</span>
       {hint && <span className="ui-file-upload__hint">{hint}</span>}
-      <span
-        aria-live="polite"
-        className="ui-file-upload__files"
-        data-ui-file-upload-files
-      >
+      <span aria-live="polite" className="ui-file-upload__files" data-ui-file-upload-files>
         {selectedFileText}
       </span>
     </label>
   )
 }
 
-export interface TourStep {
-  content: ReactNode
-  target: string
-  title?: ReactNode
-}
-export interface TourProps extends ComponentPropsWithoutRef<'div'> {
+export type { TourStep } from './tour-helpers.js'
+
+export interface TourProps extends Omit<ComponentPropsWithoutRef<'div'>, 'hidden'> {
   closeLabel?: string
+  defaultOpen?: boolean
+  defaultStep?: number
+  label?: string
   nextLabel?: string
+  onOpenChange?: (open: boolean) => void
+  onStepChange?: (step: number) => void
+  open?: boolean
+  prevLabel?: string
+  step?: number
   steps?: TourStep[]
 }
 
 const emptyTourSteps: TourStep[] = []
 
+const advanceTourStep = (
+  activeStep: number,
+  stepCount: number,
+  setTourStep: (next: number) => void,
+  closeTour: () => void
+): void => {
+  if (activeStep < stepCount - 1) setTourStep(activeStep + 1)
+  else closeTour()
+}
+
+const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen === true)
+
+  return { isOpen: open ?? localOpen, setLocalOpen }
+}
+
 export const Tour = ({
   children,
   className,
   closeLabel = 'Done',
-  hidden = true,
+  defaultOpen,
+  defaultStep = 0,
+  id,
+  label = 'Guided tour',
   nextLabel = 'Next',
+  onClick,
+  onOpenChange,
+  onStepChange,
+  open,
+  prevLabel,
+  step,
   steps = emptyTourSteps,
   ...props
-}: TourProps) => (
-  <div
-    className={composeClassName('ui-tour', className)}
-    data-ui-tour
-    hidden={hidden}
-    {...props}
-  >
-    <div
-      aria-hidden="true"
-      className="ui-tour__backdrop"
-      data-ui-tour-backdrop
-    />
-    <div className="ui-tour__popover" data-ui-tour-popover role="dialog">
-      {steps.map((step, index) => (
-        <div
-          className="ui-tour__step"
-          data-target={step.target}
-          data-ui-tour-step
-          hidden={index !== 0}
-          key={step.target}
-        >
-          {step.title && <p className="ui-tour__title">{step.title}</p>}
-          <p className="ui-tour__content">{step.content}</p>
-          <div className="ui-tour__actions">
-            <button
-              className="ui-button ui-button--ghost ui-button--sm"
-              data-ui-tour-close
-              type="button"
-            >
-              {closeLabel}
-            </button>
-            {index < steps.length - 1 && (
-              <button
-                className="ui-button ui-button--default ui-button--sm"
-                data-ui-tour-next
-                type="button"
-              >
-                {nextLabel}
-              </button>
-            )}
-          </div>
-        </div>
-      ))}
-      {children}
-    </div>
-  </div>
-)
+}: TourProps) => {
+  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen)
+  const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))
+  const activeStep = clampTourStep(step ?? localStep, steps.length)
+  const activeTarget = steps[activeStep]?.target
+  const rootRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const wasOpenRef = useRef(false)
+  const previousFocusRef = useRef<Element | null>(null)
 
-export interface SegmentedProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'onChange'
-> {
+  const setTourOpen = useCallback(
+    (nextOpen: boolean): void => {
+      if (open === undefined) setLocalOpen(nextOpen)
+
+      onOpenChange?.(nextOpen)
+    },
+    [onOpenChange, open, setLocalOpen]
+  )
+
+  const setTourStep = useCallback(
+    (nextStep: number): void => {
+      const clamped = clampTourStep(nextStep, steps.length)
+
+      if (step === undefined) setLocalStep(clamped)
+
+      onStepChange?.(clamped)
+    },
+    [onStepChange, step, steps.length]
+  )
+
+  const closeTour = useCallback((): void => {
+    setTourOpen(false)
+  }, [setTourOpen])
+
+  const openFromTrigger = useCallback((): void => {
+    if (activeStep !== 0) setTourStep(0)
+
+    if (!isOpen) setTourOpen(true)
+  }, [activeStep, isOpen, setTourOpen, setTourStep])
+
+  useTourEscapeListener(rootRef, isOpen, closeTour)
+
+  useTourOpenerListener(rootRef, id, openFromTrigger)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the step is positioned again when its target or the step count changes.
+  useEffect(() => {
+    const root = rootRef.current
+    const popover = popoverRef.current
+
+    if (!root || !popover) return
+
+    if (!isOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+
+        const restore = previousFocusRef.current
+
+        previousFocusRef.current = null
+
+        restoreTourFocus(root, restore)
+      }
+
+      return
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true
+
+      previousFocusRef.current = getTourActiveElement(root)
+    }
+
+    positionAndFocusTourStep(root, popover, activeStep)
+  }, [activeStep, activeTarget, isOpen, steps.length])
+
+  const handleRootClick = (event: ReactMouseEvent<HTMLDivElement>): void => {
+    if (event.defaultPrevented) return
+
+    const target = event.target
+    const htmlElement = event.currentTarget.ownerDocument.defaultView?.HTMLElement
+
+    if (!htmlElement || !(target instanceof htmlElement)) return
+
+    if (target.closest('[data-ui-tour-next]')) {
+      advanceTourStep(activeStep, steps.length, setTourStep, closeTour)
+    } else if (target.closest('[data-ui-tour-prev]')) {
+      if (activeStep > 0) setTourStep(activeStep - 1)
+    } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
+      closeTour()
+    }
+  }
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the root delegates clicks from its native step buttons and backdrop; keyboard users activate those buttons directly.
+    <div
+      className={composeClassName('ui-tour', className)}
+      data-ui-bound="true"
+      data-ui-owner="react"
+      data-ui-tour
+      id={id}
+      onClick={composeHandlers(onClick, handleRootClick)}
+      ref={rootRef}
+      {...props}
+      hidden={!isOpen}
+    >
+      <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
+      <div
+        aria-label={label}
+        aria-modal="false"
+        className="ui-tour__popover"
+        data-ui-tour-popover
+        ref={popoverRef}
+        role="dialog"
+        tabIndex={-1}
+      >
+        {resolveTourStepEntries(steps).map(({ key, step: stepItem }, index) => (
+          <div
+            className="ui-tour__step"
+            data-target={stepItem.target}
+            data-ui-tour-step
+            hidden={index !== activeStep}
+            key={key}
+          >
+            {stepItem.title && <p className="ui-tour__title">{stepItem.title}</p>}
+            <p className="ui-tour__content">{stepItem.content}</p>
+            <div className="ui-tour__actions">
+              {index > 0 && prevLabel && (
+                <button className="ui-button ui-button--ghost ui-button--sm" data-ui-tour-prev type="button">
+                  {prevLabel}
+                </button>
+              )}
+              <button className="ui-button ui-button--ghost ui-button--sm" data-ui-tour-close type="button">
+                {closeLabel}
+              </button>
+              {index < steps.length - 1 && (
+                <button className="ui-button ui-button--default ui-button--sm" data-ui-tour-next type="button">
+                  {nextLabel}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export interface SegmentedProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange'> {
   defaultValue?: string
   name?: string
   onValueChange?: (value: string) => void
@@ -7485,9 +8189,13 @@ export const Segmented = ({
   value,
   ...props
 }: SegmentedProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: a fieldset adds default border, padding and min-width that the segmented control styles don't reset.
   <div
     className={composeClassName(
-      'ui-segmented', visualSize === 'sm' && 'ui-segmented--sm', visualSize === 'lg' && 'ui-segmented--lg', className
+      'ui-segmented',
+      visualSize === 'sm' && 'ui-segmented--sm',
+      visualSize === 'lg' && 'ui-segmented--lg',
+      className
     )}
     role="group"
     {...props}
@@ -7511,27 +8219,33 @@ export const Segmented = ({
   </div>
 )
 
-export interface ToolbarProps extends ComponentPropsWithoutRef<'div'> {
+export interface ToolbarProps extends ComponentPropsWithRef<'div'> {
   orientation?: Orientation
 }
 export const Toolbar = ({
   'aria-label': ariaLabel = 'Toolbar',
   className,
+  onFocus,
+  onKeyDown,
   orientation = 'horizontal',
+  ref,
   ...props
-}: ToolbarProps) => (
-  <div
-    aria-label={ariaLabel}
-    aria-orientation={orientation}
-    className={composeClassName(
-      'ui-toolbar', orientation === 'vertical' && 'ui-toolbar--vertical', className
-    )}
-    data-orientation={orientation}
-    data-ui-toolbar
-    role="toolbar"
-    {...props}
-  />
-)
+}: ToolbarProps) => {
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
+
+  return (
+    <div
+      aria-label={ariaLabel}
+      aria-orientation={orientation}
+      className={composeClassName('ui-toolbar', orientation === 'vertical' && 'ui-toolbar--vertical', className)}
+      data-orientation={orientation}
+      data-ui-toolbar
+      role="toolbar"
+      {...props}
+      {...rovingProps}
+    />
+  )
+}
 
 export interface DescriptionsItem {
   label: ReactNode
@@ -7559,7 +8273,7 @@ export const Descriptions = ({
     {...props}
   >
     {items.map((item, index) => (
-      // eslint-disable-next-line @eslint-react/no-array-index-key -- Descriptions rows are static and order-stable.
+      // biome-ignore lint/suspicious/noArrayIndexKey: description rows are static and order-stable.
       <div className="ui-descriptions__item" key={index}>
         <dt className="ui-descriptions__term">{item.label}</dt>
         <dd className="ui-descriptions__detail">{item.value}</dd>
@@ -7569,357 +8283,1274 @@ export const Descriptions = ({
   </dl>
 )
 
-export interface PopconfirmProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'title'
-> {
+export interface PopconfirmProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onCancel' | 'title'> {
   cancelLabel?: string
   confirmLabel?: string
+  defaultOpen?: boolean
+  disabled?: boolean
+  onCancel?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onConfirm?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
   title?: ReactNode
 }
+
+const isPopconfirmTriggerDisabled = (trigger: HTMLElement): boolean =>
+  trigger.matches(':disabled, [aria-disabled="true"]')
+
+// Like React, skip null, undefined and booleans and flatten arrays; also unwrap fragments.
+const popconfirmTriggerItems = (children: ReactNode): ReactNode[] =>
+  Children.toArray(children).flatMap(child =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? popconfirmTriggerItems(child.props.children)
+      : [child]
+  )
+
+const isPopconfirmTextChild = (child: ReactNode): child is bigint | number | string =>
+  typeof child === 'bigint' || typeof child === 'number' || typeof child === 'string'
+
+const popconfirmTriggerChild = (children: ReactNode): ReactNode => {
+  const items = popconfirmTriggerItems(children)
+
+  // Interpolated text such as `Delete {name}` arrives as several text children: join it into one label.
+  if (items.length > 0 && items.every(isPopconfirmTextChild)) return items.join('')
+
+  // Same-line JSX such as `<Popconfirm> <Button /> </Popconfirm>` adds whitespace text around the element.
+  const elements = items.filter(item => typeof item !== 'string' || item.trim() !== '')
+
+  if (elements.length !== 1)
+    throw new TypeError(
+      'Popconfirm accepts one trigger element, or text and number children only. Wrap other content in one element.'
+    )
+
+  return elements[0]
+}
+
+const restorePopconfirmFocus = (panel: HTMLElement | null, trigger: HTMLElement | null, hadFocus: boolean): void => {
+  if (!panel) return
+
+  const activeElement = panel.ownerDocument.activeElement
+  const focusWasHidden = activeElement === panel.ownerDocument.body && hadFocus
+
+  if (focusWasHidden || (activeElement && panel.contains(activeElement))) trigger?.focus({ preventScroll: true })
+}
+
+const isPopconfirmSlottedTrigger = (child: ReactNode): boolean => {
+  if (!isValidElement<{ href?: string }>(child)) return false
+
+  return (
+    typeof child.type !== 'string' || child.type === 'button' || (child.type === 'a' && child.props.href !== undefined)
+  )
+}
+
 export const Popconfirm = ({
   cancelLabel = 'Cancel',
   children,
   className,
   confirmLabel = 'Confirm',
+  defaultOpen,
+  disabled = false,
+  onCancel,
+  onConfirm,
+  onOpenChange,
+  open,
   title = 'Are you sure?',
   ...props
-}: PopconfirmProps) => (
-  <div
-    className={composeClassName('ui-popover ui-popconfirm', className)}
-    data-surface="default"
-    data-ui-popconfirm
-    data-ui-popover
-    {...props}
-  >
-    <span
-      aria-expanded="false"
-      aria-haspopup="dialog"
-      className="ui-popconfirm__trigger"
-      data-ui-trigger
-    >
-      {children}
-    </span>
+}: PopconfirmProps) => {
+  const triggerChild = popconfirmTriggerChild(children)
+  const popover = usePopover({ defaultOpen, onOpenChange, open })
+  const titleId = useId()
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const panelHadFocusRef = useRef(false)
+  const wasOpenRef = useRef(false)
+  const { panelRef, triggerRef } = popover
+
+  useEffect(() => {
+    if (popover.open === wasOpenRef.current) return
+
+    wasOpenRef.current = popover.open
+
+    if (popover.open) cancelRef.current?.focus({ preventScroll: true })
+    else {
+      restorePopconfirmFocus(panelRef.current, triggerRef.current, panelHadFocusRef.current)
+
+      panelHadFocusRef.current = false
+    }
+  }, [panelRef, popover.open, triggerRef])
+
+  const complete =
+    (handler: PopconfirmProps['onConfirm']) =>
+    (event: ReactMouseEvent<HTMLButtonElement>): void => {
+      handler?.(event)
+
+      if (!event.defaultPrevented) popover.close()
+    }
+
+  return (
     <div
-      className="ui-popover__panel ui-popconfirm__panel"
-      data-ui-panel
-      hidden
-      role="dialog"
+      {...popover.rootProps}
+      {...props}
+      className={composeClassName('ui-popover ui-popconfirm', className)}
+      data-surface="default"
+      data-ui-popconfirm
+      data-ui-popover
     >
-      <p className="ui-popconfirm__message">{title}</p>
-      <div className="ui-popconfirm__actions">
-        <button
-          className="ui-button ui-button--ghost ui-button--sm"
-          data-ui-popconfirm-cancel
-          type="button"
+      <span className="ui-popconfirm__trigger">
+        <Button
+          {...popover.triggerProps}
+          aria-haspopup="dialog"
+          asChild={isPopconfirmSlottedTrigger(triggerChild)}
+          disabled={disabled}
+          onClick={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onClick?.(event)
+          }}
+          onKeyDown={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onKeyDown?.(event)
+          }}
         >
-          {cancelLabel}
-        </button>
-        <button
-          className="ui-button ui-button--destructive ui-button--sm"
-          data-ui-popconfirm-confirm
-          type="button"
-        >
-          {confirmLabel}
-        </button>
+          {triggerChild}
+        </Button>
+      </span>
+      <div
+        {...popover.panelProps}
+        aria-labelledby={titleId}
+        className="ui-popover__panel ui-popconfirm__panel"
+        onBlurCapture={event => {
+          if (
+            event.relatedTarget instanceof HTMLElement &&
+            event.relatedTarget !== event.currentTarget.ownerDocument.body &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            panelHadFocusRef.current = false
+          }
+        }}
+        onFocusCapture={() => {
+          panelHadFocusRef.current = true
+        }}
+        role="dialog"
+      >
+        <p className="ui-popconfirm__message" id={titleId}>
+          {title}
+        </p>
+        <div className="ui-popconfirm__actions">
+          <Button
+            data-ui-popconfirm-cancel
+            onClick={complete(onCancel)}
+            ref={cancelRef}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            data-ui-popconfirm-confirm
+            onClick={complete(onConfirm)}
+            size="sm"
+            type="button"
+            variant="destructive"
+          >
+            {confirmLabel}
+          </Button>
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 export interface TransferItem {
+  disabled?: boolean
   key: string
   label: ReactNode
 }
-export interface TransferProps extends ComponentPropsWithoutRef<'div'> {
+export interface TransferProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: readonly string[]
+  disabled?: boolean
+  /** Message shown in a list with no items. Defaults to `No items`. */
+  emptyLabel?: ReactNode
   items?: TransferItem[]
   name?: string
+  onValueChange?: (value: string[]) => void
   sourceTitle?: string
   targetItems?: TransferItem[]
   targetTitle?: string
+  value?: readonly string[]
 }
 
 const emptyTransferItems: TransferItem[] = []
 
-const renderTransferItems = (items: TransferItem[]) => items.map(item => (
-  <li className="ui-transfer__item" key={item.key}>
-    <label className="ui-transfer__option">
-      <input
-        className="ui-checkbox"
-        data-ui-transfer-item
-        type="checkbox"
-        value={item.key}
-      />
-      <span>{item.label}</span>
-    </label>
-  </li>
-))
+const uniqueTransferItems = (items: readonly TransferItem[]): TransferItem[] => {
+  const seen = new Set<string>()
 
-export const Transfer = ({
-  className,
-  items = emptyTransferItems,
-  name,
-  sourceTitle = 'Available',
-  targetItems = emptyTransferItems,
-  targetTitle = 'Selected',
-  ...props
-}: TransferProps) => (
-  <div
-    className={composeClassName('ui-transfer', className)}
-    data-ui-transfer
-    data-ui-transfer-name={name}
-    {...props}
-  >
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{sourceTitle}</p>
-      <ul
-        className="ui-transfer__list"
-        data-side="source"
-        data-ui-transfer-list
-      >
-        {renderTransferItems(items)}
-      </ul>
-    </div>
-    <div className="ui-transfer__controls">
-      <button
-        aria-label={`Move to ${targetTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="target"
-        type="button"
-      >
-        <Icon name="chevron-right" />
-      </button>
-      <button
-        aria-label={`Move to ${sourceTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="source"
-        type="button"
-      >
-        <Icon name="chevron-left" />
-      </button>
-    </div>
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{targetTitle}</p>
-      <ul
-        className="ui-transfer__list"
-        data-side="target"
-        data-ui-transfer-list
-      >
-        {renderTransferItems(targetItems)}
-      </ul>
-    </div>
+  return items.filter(item => {
+    if (seen.has(item.key)) return false
+
+    seen.add(item.key)
+
+    return true
+  })
+}
+
+const transferTargetKeys = (keys: readonly string[], items: readonly TransferItem[]): string[] => {
+  const available = new Set(items.map(item => item.key))
+
+  return [...new Set(keys)].filter(key => available.has(key))
+}
+
+interface TransferListProps {
+  checked: ReadonlySet<string>
+  disabled: boolean
+  emptyLabel: ReactNode
+  items: TransferItem[]
+  onToggle: (key: string, checked: boolean) => void
+  side: 'source' | 'target'
+  title: string
+  titleId: string
+}
+
+const TransferList = ({ checked, disabled, emptyLabel, items, onToggle, side, title, titleId }: TransferListProps) => (
+  <div className="ui-transfer__panel">
+    <p className="ui-transfer__title" id={titleId}>
+      {title}
+    </p>
+    <ul aria-labelledby={titleId} className="ui-transfer__list" data-side={side} data-ui-transfer-list>
+      {items.map(item => (
+        <li className="ui-transfer__item" key={item.key}>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: the Lumen Checkbox renders the native input inside this label, which this rule can't resolve. */}
+          <label className="ui-transfer__option">
+            <Checkbox
+              checked={checked.has(item.key)}
+              data-ui-transfer-item
+              disabled={disabled || item.disabled}
+              onChange={event => {
+                onToggle(item.key, event.currentTarget.checked)
+              }}
+              value={item.key}
+            />
+            <span>{item.label}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+    <p className="ui-transfer__empty" data-ui-transfer-empty={side} hidden={items.length > 0}>
+      {emptyLabel}
+    </p>
   </div>
 )
 
-export interface CascaderOption {
-  children?: CascaderOption[]
-  label: ReactNode
-  value: string
-}
-export interface CascaderProps extends ComponentPropsWithoutRef<'div'> {
-  name?: string
-  options?: CascaderOption[]
-  placeholder?: string
-}
+const useTransferChecked = (targetKeys: readonly string[]) => {
+  const signature = JSON.stringify(targetKeys)
 
-interface CascaderColumn {
-  id: string
-  options: { label: ReactNode, nextId?: string | undefined, value: string }[]
-  root: boolean
-}
+  const [selection, setSelection] = useState(() => ({
+    keys: new Set<string>(),
+    signature,
+    targetKeys
+  }))
 
-const buildCascaderColumns = (
-  options: CascaderOption[],
-  idPrefix: string
-): CascaderColumn[] => {
-  const columns: CascaderColumn[] = []
-  let count = 0
+  let checked = selection.keys
 
-  const build = (items: CascaderOption[], root: boolean): string => {
-    count += 1
+  if (selection.signature !== signature) {
+    const before = new Set(selection.targetKeys)
+    const after = new Set(targetKeys)
 
-    const id = `${idPrefix}-column-${count}`
+    checked = new Set([...checked].filter(key => before.has(key) === after.has(key)))
 
-    const rendered: CascaderColumn['options'] = items.map(item => ({
-      label: item.label,
-      value: item.value
-    }))
-
-    columns.push({ id, options: rendered, root })
-
-    for (const [index, item] of items.entries()) {
-      const renderedOption = rendered[index]
-
-      if (item.children && item.children.length > 0 && renderedOption) {
-        renderedOption.nextId = build(item.children, false)
-      }
-    }
-
-    return id
+    setSelection({ keys: checked, signature, targetKeys })
   }
 
-  if (options.length > 0) build(options, true)
+  const updateChecked = useCallback((update: (keys: ReadonlySet<string>) => Set<string>): void => {
+    setSelection(current => ({ ...current, keys: update(current.keys) }))
+  }, [])
 
-  return columns
+  return { checked, updateChecked }
 }
 
-const emptyCascaderOptions: CascaderOption[] = []
-
-export const Cascader = ({
-  children,
+const TransferState = ({
   className,
-  id,
+  defaultValue,
+  disabled = false,
+  emptyLabel = 'No items',
+  items = emptyTransferItems,
   name,
-  options = emptyCascaderOptions,
-  placeholder = 'Select…',
+  onValueChange,
+  sourceTitle = 'Available',
+  targetItems = emptyTransferItems,
+  targetTitle = 'Selected',
+  value,
   ...props
-}: CascaderProps) => {
-  const generatedId = useId().replaceAll(':', '')
-  const cascaderId = id ?? `ui-cascader-${generatedId}`
-  const panelId = `${cascaderId}-panel`
-  const columns = buildCascaderColumns(options, cascaderId)
+}: TransferProps) => {
+  const catalog = uniqueTransferItems([...items, ...targetItems])
+
+  const initialValues = useMemo(() => defaultValue ?? targetItems.map(item => item.key), [defaultValue, targetItems])
+
+  const [uncontrolled, setUncontrolled] = useState(() => [...initialValues])
+  const selectedValues = value ?? uncontrolled
+  const targetKeys = transferTargetKeys(selectedValues, catalog)
+  const targetSet = new Set(targetKeys)
+  const { checked, updateChecked } = useTransferChecked(targetKeys)
+  const source = catalog.filter(item => !targetSet.has(item.key))
+  const itemMap = new Map(catalog.map(item => [item.key, item]))
+
+  const target = targetKeys.flatMap(key => {
+    const item = itemMap.get(key)
+
+    return item ? [item] : []
+  })
+
+  const sourceTitleId = useId()
+  const targetTitleId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  const pendingMoveRef = useRef<
+    | {
+        button: HTMLButtonElement
+        hadFocus: boolean
+        keys: string[]
+        toTarget: boolean
+      }
+    | undefined
+  >(undefined)
+
+  useLayoutEffect(() => {
+    const pending = pendingMoveRef.current
+
+    if (!pending?.keys.every(key => targetSet.has(key) === pending.toTarget)) return
+
+    pendingMoveRef.current = undefined
+
+    const moved = new Set(pending.keys)
+    const active = pending.button.ownerDocument.activeElement
+    const retainedFocus = active === pending.button || active === pending.button.ownerDocument.body
+
+    if (!pending.hadFocus || !retainedFocus) return
+
+    const destination = [
+      ...(rootRef.current?.querySelectorAll<HTMLInputElement>('input[data-ui-transfer-item]') ?? [])
+    ].find(input => moved.has(input.value) && !input.disabled)
+
+    destination?.focus({ preventScroll: true })
+  })
+
+  const toggle = (key: string, isChecked: boolean): void => {
+    if (disabled || itemMap.get(key)?.disabled) return
+
+    updateChecked(current => {
+      const next = new Set(current)
+
+      if (isChecked) next.add(key)
+      else next.delete(key)
+
+      return next
+    })
+  }
+
+  const selectedSource = source.filter(item => checked.has(item.key) && !item.disabled)
+  const selectedTarget = target.filter(item => checked.has(item.key) && !item.disabled)
+
+  const move = (toTarget: boolean, button: HTMLButtonElement): void => {
+    if (disabled) return
+
+    const moved = (toTarget ? selectedSource : selectedTarget).map(item => item.key)
+
+    if (!moved.length) return
+
+    const movedSet = new Set(moved)
+    const next = toTarget ? [...targetKeys, ...moved] : targetKeys.filter(key => !movedSet.has(key))
+
+    pendingMoveRef.current = {
+      button,
+      hadFocus: button.ownerDocument.activeElement === button,
+      keys: moved,
+      toTarget
+    }
+
+    if (value === undefined) setUncontrolled(next)
+
+    onValueChange?.(next)
+  }
+
+  useEffect(() => {
+    const form = rootRef.current?.closest('form')
+
+    if (!form) return
+
+    let active = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!active || event.defaultPrevented) return
+
+        pendingMoveRef.current = undefined
+
+        if (value === undefined) setUncontrolled([...initialValues])
+
+        updateChecked(() => new Set())
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      active = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [initialValues, updateChecked, value])
 
   return (
     <div
+      {...props}
+      className={composeClassName('ui-transfer', className)}
+      data-ui-transfer
+      data-ui-transfer-name={name}
+      ref={rootRef}
+    >
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        emptyLabel={emptyLabel}
+        items={source}
+        onToggle={toggle}
+        side="source"
+        title={sourceTitle}
+        titleId={sourceTitleId}
+      />
+      <div className="ui-transfer__controls">
+        <Button
+          aria-label={`Move to ${targetTitle}`}
+          data-ui-transfer-move="target"
+          disabled={disabled || selectedSource.length === 0}
+          onClick={event => {
+            move(true, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <IconView icon={ChevronRight} />
+        </Button>
+        <Button
+          aria-label={`Move to ${sourceTitle}`}
+          data-ui-transfer-move="source"
+          disabled={disabled || selectedTarget.length === 0}
+          onClick={event => {
+            move(false, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <IconView icon={ChevronLeft} />
+        </Button>
+      </div>
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        emptyLabel={emptyLabel}
+        items={target}
+        onToggle={toggle}
+        side="target"
+        title={targetTitle}
+        titleId={targetTitleId}
+      />
+      {name && targetKeys.map(key => <input disabled={disabled} key={key} name={name} type="hidden" value={key} />)}
+    </div>
+  )
+}
+
+export const Transfer = (props: TransferProps) => (
+  <TransferState
+    key={JSON.stringify(props.defaultValue ?? props.targetItems?.map(item => item.key) ?? [])}
+    {...props}
+  />
+)
+
+export type { CascaderOption } from './cascader-helpers.js'
+
+export interface CascaderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: string
+  disabled?: boolean
+  name?: string
+  onValueChange?: (value: string) => void
+  options?: CascaderOption[]
+  placeholder?: string
+  value?: string
+}
+
+const emptyCascaderOptions: CascaderOption[] = []
+const emptyCascaderPath: string[] = []
+
+interface CascaderMenuProps extends Omit<CascaderProps, 'defaultValue' | 'onValueChange' | 'value'> {
+  controlled: boolean
+  defaultSelectedPath: string[]
+  onSelectValue: (value: string) => void
+  onUncontrolledReset: () => void
+  options: CascaderOption[]
+  selected: CascaderLeafMatch | undefined
+}
+
+const findPreviousVisibleCascaderColumn = (
+  columns: CascaderColumn[],
+  columnIndex: number,
+  openPath: readonly string[],
+  maxOpenDepth: number
+): CascaderColumn | undefined => {
+  for (let index = columnIndex - 1; index >= 0; index--) {
+    const candidate = columns[index]
+
+    if (candidate && isCascaderColumnVisible(candidate, openPath, maxOpenDepth)) return candidate
+  }
+
+  return undefined
+}
+
+interface CascaderPendingFocus {
+  columnId: string
+  mode: 'active' | 'first-enabled'
+}
+
+const useCascaderPath = (selected: CascaderLeafMatch | undefined) => {
+  const selectedPath = selected?.path ?? emptyCascaderPath
+  const selectedPathKey = selectedPath.join('\0')
+  const [syncedPathKey, setSyncedPathKey] = useState(selectedPathKey)
+  const [openPath, setOpenPath] = useState<string[]>(() => selectedPath)
+  const [maxOpenDepth, setMaxOpenDepth] = useState(() => selectedPath.length)
+
+  if (syncedPathKey !== selectedPathKey) {
+    setSyncedPathKey(selectedPathKey)
+
+    setOpenPath(selectedPath)
+
+    setMaxOpenDepth(selectedPath.length)
+  }
+
+  return { maxOpenDepth, openPath, selectedPath, setMaxOpenDepth, setOpenPath }
+}
+
+const CascaderMenu = ({
+  children,
+  className,
+  controlled,
+  defaultSelectedPath,
+  disabled = false,
+  id,
+  name,
+  onSelectValue,
+  onUncontrolledReset,
+  options,
+  placeholder = 'Select…',
+  selected,
+  ...props
+}: CascaderMenuProps) => {
+  const generatedId = useId().replaceAll(':', '')
+  const cascaderId = id ?? `ui-cascader-${generatedId}`
+  const panelId = `${cascaderId}-panel`
+  const columns = useMemo(() => buildCascaderColumns(options, cascaderId), [cascaderId, options])
+  const { maxOpenDepth, openPath, selectedPath, setMaxOpenDepth, setOpenPath } = useCascaderPath(selected)
+  const [disclosure, setDisclosure] = useState({ disabled, open: false })
+
+  if (disclosure.disabled !== disabled) setDisclosure({ disabled, open: false })
+
+  const { close, open, panelProps, panelRef, rootProps, rootRef, setOpen, triggerProps, triggerRef } = usePopover({
+    id: panelId,
+    onOpenChange: next => {
+      setDisclosure({ disabled, open: next && !disabled })
+
+      if (next) {
+        setOpenPath(selectedPath)
+
+        setMaxOpenDepth(selectedPath.length)
+      }
+    },
+    open: disclosure.open && !disabled
+  })
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  const wasOpenRef = useRef(false)
+  const pendingFocusRef = useRef<CascaderPendingFocus | null>(null)
+
+  useCascaderReset(
+    rootRef,
+    inputRef,
+    () => {
+      onUncontrolledReset()
+
+      const resetPath = controlled ? selectedPath : defaultSelectedPath
+
+      setOpenPath(resetPath)
+
+      setMaxOpenDepth(resetPath.length)
+    },
+    () => {
+      if (open) restoreCascaderFocus(panelRef.current, triggerRef.current, false)
+
+      close()
+    }
+  )
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves again after the open path or visible depth renders new columns.
+  useEffect(() => {
+    if (!open) {
+      wasOpenRef.current = false
+
+      pendingFocusRef.current = null
+
+      return
+    }
+
+    const pending = pendingFocusRef.current
+
+    if (pending) {
+      pendingFocusRef.current = null
+
+      focusCascaderOptionInColumn(findCascaderColumnById(panelRef.current, pending.columnId), pending.mode)
+
+      wasOpenRef.current = true
+
+      return
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true
+
+      focusCascaderInitialOption(panelRef.current)
+    }
+  }, [maxOpenDepth, open, openPath, panelRef])
+
+  const selectOption = (event: ReactMouseEvent<HTMLButtonElement>, option: CascaderRenderedOption): void => {
+    const button = event.currentTarget
+
+    if (event.defaultPrevented || button.matches(':disabled, [aria-disabled="true"]')) return
+
+    if (button.closest('[hidden], [inert]')) return
+
+    if (option.nextId) {
+      setOpenPath([...option.path])
+
+      setMaxOpenDepth(option.path.length)
+
+      return
+    }
+
+    close()
+
+    restoreCascaderFocus(panelRef.current, triggerRef.current, true)
+
+    rootRef.current?.dispatchEvent(
+      new CustomEvent('ui:cascader-change', {
+        bubbles: true,
+        detail: { value: option.value }
+      })
+    )
+
+    onSelectValue(option.value)
+  }
+
+  const handleHorizontalKey = (
+    event: KeyboardEvent<HTMLDivElement>,
+    columnIndex: number,
+    optionButton: HTMLButtonElement
+  ): void => {
+    const column = columns[columnIndex]
+
+    if (!column) return
+
+    if (event.key === 'ArrowRight') {
+      if (optionButton.matches(':disabled, [aria-disabled="true"]')) return
+
+      const option = column.options.find(candidate => candidate.value === optionButton.dataset.value)
+
+      if (!option?.nextId) return
+
+      event.preventDefault()
+
+      pendingFocusRef.current = { columnId: option.nextId, mode: 'first-enabled' }
+
+      setOpenPath([...option.path])
+
+      setMaxOpenDepth(option.path.length)
+
+      return
+    }
+
+    if (event.key === 'ArrowLeft' && column.depth > 0) {
+      const previous = findPreviousVisibleCascaderColumn(columns, columnIndex, openPath, maxOpenDepth)
+
+      if (!previous) return
+
+      event.preventDefault()
+
+      pendingFocusRef.current = { columnId: previous.id, mode: 'active' }
+
+      setMaxOpenDepth(column.depth - 1)
+    }
+  }
+
+  const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (ignoreCascaderKey(event)) return
+
+    if (event.key === 'Escape') {
+      panelProps.onKeyDown?.(event)
+
+      return
+    }
+
+    const resolved = resolveCascaderOptionTarget(event.target, event.currentTarget, rootRef.current)
+
+    if (!resolved) return
+
+    const { columnElement, optionButton } = resolved
+
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault()
+
+      const columnOptions = getCascaderColumnOptions(columnElement)
+      const nextIndex = getLoopedCascaderIndex(event.key, columnOptions.indexOf(optionButton), columnOptions.length)
+
+      columnOptions[nextIndex]?.focus({ preventScroll: true })
+
+      return
+    }
+
+    const columnIndex = columns.findIndex(candidate => candidate.id === columnElement.id)
+
+    if (columnIndex !== -1) handleHorizontalKey(event, columnIndex, optionButton)
+  }
+
+  return (
+    <div
+      {...rootProps}
+      {...props}
       className={composeClassName('ui-cascader', className)}
       data-surface="default"
       data-ui-cascader
+      data-ui-cascader-bound="true"
+      data-ui-owner="react"
       data-ui-popover
       id={id}
-      {...props}
     >
       <button
+        {...triggerProps}
         aria-controls={panelId}
-        aria-expanded="false"
+        aria-expanded={open}
         aria-haspopup="listbox"
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
         className="ui-select ui-select__trigger ui-cascader__trigger"
-        data-ui-trigger
+        disabled={disabled}
+        onClick={event => {
+          if (!disabled && !event.currentTarget.matches(':disabled')) triggerProps.onClick?.(event)
+        }}
+        onKeyDown={event => {
+          if (ignoreCascaderKey(event) || event.currentTarget.matches(':disabled')) return
+
+          if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault()
+
+            if (open) focusCascaderInitialOption(panelRef.current)
+            else setOpen(true)
+          } else triggerProps.onKeyDown?.(event)
+        }}
         role="combobox"
         type="button"
       >
         <span data-ui-cascader-placeholder={placeholder} data-ui-cascader-value>
-          {placeholder}
+          {selected ? selected.label : placeholder}
         </span>
       </button>
-      <div className="ui-cascader__panel" data-ui-panel hidden id={panelId}>
-        {columns.map(column => (
-          <ol
-            aria-label={column.root ? 'Options' : 'Sub-options'}
-            className="ui-cascader__column"
-            hidden={!column.root}
-            id={column.id}
-            key={column.id}
-            role="listbox"
-          >
-            {column.options.map(option => (
-              <li key={option.value} role="presentation">
-                <button
-                  aria-selected="false"
-                  className="ui-cascader__option"
-                  data-ui-cascader-next={
-                    option.nextId ? `#${option.nextId}` : undefined
-                  }
-                  data-ui-cascader-option
-                  data-value={option.value}
-                  role="option"
-                  type="button"
-                >
-                  <span>{option.label}</span>
-                  {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
-                </button>
-              </li>
-            ))}
-          </ol>
-        ))}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the panel handles arrow keys bubbling from its option buttons; it is not itself interactive. */}
+      <div {...panelProps} className="ui-cascader__panel" data-ui-panel onKeyDown={handlePanelKeyDown}>
+        {columns.map(column => {
+          const visible = isCascaderColumnVisible(column, openPath, maxOpenDepth)
+
+          return (
+            <ol
+              aria-label={column.root ? 'Options' : 'Sub-options'}
+              className="ui-cascader__column"
+              hidden={!visible}
+              id={column.id}
+              key={column.id}
+              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the cascader column markup is shared with the Astro runtime; its options are buttons.
+              role="listbox"
+            >
+              {column.options.map(option => {
+                const isActive = visible && openPath[column.depth] === option.value
+                const isOptionDisabled = disabled || option.disabled
+
+                return (
+                  <li key={option.value} role="presentation">
+                    <button
+                      aria-disabled={isOptionDisabled ? 'true' : undefined}
+                      aria-selected={isActive ? 'true' : 'false'}
+                      className="ui-cascader__option"
+                      data-active={isActive ? 'true' : 'false'}
+                      data-label={getCascaderDataLabel(option.label)}
+                      data-ui-cascader-next={option.nextId ? `#${option.nextId}` : undefined}
+                      data-ui-cascader-option
+                      data-value={option.value}
+                      onClick={event => {
+                        selectOption(event, option)
+                      }}
+                      role="option"
+                      type="button"
+                    >
+                      <span>{option.label}</span>
+                      {option.nextId && <IconView icon={ChevronRight} size="sm" />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          )
+        })}
         {children}
       </div>
-      {name && <input data-ui-cascader-input name={name} type="hidden" />}
+      {name && (
+        <input
+          data-ui-cascader-input
+          disabled={disabled}
+          name={name}
+          ref={inputRef}
+          type="hidden"
+          value={selected?.value ?? ''}
+        />
+      )}
     </div>
+  )
+}
+
+export const Cascader = ({
+  defaultValue,
+  onValueChange,
+  options = emptyCascaderOptions,
+  value,
+  ...props
+}: CascaderProps) => {
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const currentValue = value ?? localValue
+  const selected = useMemo(() => findCascaderLeafMatch(options, currentValue), [currentValue, options])
+
+  const defaultSelectedPath = useMemo(
+    () => findCascaderLeafMatch(options, defaultValue)?.path ?? emptyCascaderPath,
+    [defaultValue, options]
+  )
+
+  return (
+    <CascaderMenu
+      {...props}
+      controlled={value !== undefined}
+      defaultSelectedPath={defaultSelectedPath}
+      onSelectValue={nextValue => {
+        if (value === undefined) setLocalValue(nextValue)
+
+        onValueChange?.(nextValue)
+      }}
+      onUncontrolledReset={() => {
+        if (value === undefined) setLocalValue(defaultValue)
+      }}
+      options={options}
+      selected={selected}
+    />
   )
 }
 
 export interface TreeSelectNode {
   children?: TreeSelectNode[]
+  disabled?: boolean
   label: ReactNode
   value: string
 }
-export interface TreeSelectProps extends ComponentPropsWithoutRef<'div'> {
+
+export interface TreeSelectProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: string
+  disabled?: boolean
   name?: string
+  onValueChange?: (value: string) => void
   placeholder?: string
   treeData?: TreeSelectNode[]
+  value?: string
 }
 
-const flattenTreeSelect = (
-  nodes: TreeSelectNode[],
-  depth = 0,
-  acc: { depth: number, label: ReactNode, value: string }[] = []
-) => {
-  for (const node of nodes) {
-    acc.push({ depth, label: node.label, value: node.value })
+interface TreeSelectRow {
+  depth: number
+  parentValue: string | undefined
+  disabled: boolean
+  label: ReactNode
+  value: string
+}
 
-    if (node.children && node.children.length > 0)
-      flattenTreeSelect(node.children, depth + 1, acc)
+const flattenTreeSelect = (nodes: TreeSelectNode[]): TreeSelectRow[] => {
+  const rows: TreeSelectRow[] = []
+  const seen = new Set<string>()
+
+  const branches: { disabled: boolean; nodes: ArrayIterator<TreeSelectNode>; parentValue: string | undefined }[] = [
+    { disabled: false, nodes: nodes.values(), parentValue: undefined }
+  ]
+
+  while (branches.length) {
+    const branch = branches.at(-1)
+
+    if (!branch) break
+
+    const next = branch.nodes.next()
+
+    if (next.done) {
+      branches.pop()
+
+      continue
+    }
+
+    const node = next.value
+
+    if (seen.has(node.value)) continue
+
+    seen.add(node.value)
+
+    const disabled = branch.disabled || Boolean(node.disabled)
+
+    rows.push({
+      depth: branches.length,
+      disabled,
+      label: node.label,
+      parentValue: branch.parentValue,
+      value: node.value
+    })
+
+    if (node.children?.length) branches.push({ disabled, nodes: node.children.values(), parentValue: node.value })
   }
 
-  return acc
+  return rows
+}
+
+const visibleTreeSelectRows = (rows: TreeSelectRow[], collapsed: ReadonlySet<string>) => {
+  let hiddenBelow = Number.POSITIVE_INFINITY
+
+  return rows.flatMap((row, index) => {
+    if (row.depth > hiddenBelow) return []
+
+    const hasChildren = (rows[index + 1]?.depth ?? 0) > row.depth
+    const expanded = hasChildren ? !collapsed.has(row.value) : undefined
+
+    hiddenBelow = expanded === false ? row.depth : Number.POSITIVE_INFINITY
+
+    return [{ expanded, row }]
+  })
+}
+
+const ignoreTreeSelectKey = (event: KeyboardEvent): boolean =>
+  event.defaultPrevented ||
+  event.nativeEvent.isComposing ||
+  event.altKey ||
+  event.ctrlKey ||
+  event.metaKey ||
+  event.shiftKey
+
+const getTreeSelectFocusIndex = (key: string, current: HTMLButtonElement, items: HTMLButtonElement[]): number => {
+  const index = items.indexOf(current)
+
+  if (key === 'ArrowDown') return Math.min(index + 1, items.length - 1)
+
+  if (key === 'ArrowUp') return Math.max(index - 1, 0)
+
+  if (key === 'ArrowRight') return items.findIndex(item => item.dataset.parentValue === current.dataset.value)
+
+  if (key === 'ArrowLeft') return items.findIndex(item => item.dataset.value === current.dataset.parentValue)
+
+  return 0
+}
+
+const focusTreeSelectItem = (tree: HTMLDivElement | null, key = 'selected', current?: HTMLButtonElement): void => {
+  if (!tree) return
+
+  const items = Array.from(tree.querySelectorAll<HTMLButtonElement>(':scope > button')).filter(
+    item => !item.matches(':disabled, [aria-disabled="true"]') && !item.closest('[hidden], [inert]')
+  )
+
+  if (!items.length) return
+
+  let index = 0
+
+  if (key === 'selected')
+    index = Math.max(
+      0,
+      items.findIndex(item => item.getAttribute('aria-selected') === 'true')
+    )
+  else if (key === 'End') index = items.length - 1
+  else if (current) {
+    index = getTreeSelectFocusIndex(key, current, items)
+  }
+
+  items[index]?.focus({ preventScroll: true })
+}
+
+const getTreeSelectActiveElement = (panel: HTMLElement): Element | null => {
+  const owner = panel.ownerDocument
+  const scope = panel.getRootNode()
+  const shadowRoot = owner.defaultView?.ShadowRoot
+
+  if (shadowRoot && scope instanceof shadowRoot) return scope.activeElement ?? owner.activeElement
+
+  return owner.activeElement
+}
+
+const restoreTreeSelectFocus = (
+  panel: HTMLElement | null,
+  trigger: HTMLElement | null,
+  pointerActivation = false
+): void => {
+  if (!panel || !trigger) return
+
+  const active = getTreeSelectActiveElement(panel)
+  const enclosingDialog = active?.matches('dialog[open]') && active.contains(panel)
+  const fallback = pointerActivation && (active === panel.ownerDocument.body || enclosingDialog)
+
+  if (panel.contains(active) || fallback) trigger.focus({ preventScroll: true })
+}
+
+const useTreeSelectReset = (rootRef: RefObject<HTMLElement | null>, restore: () => void, close: () => void): void => {
+  const resetRef = useRef({ close, restore })
+
+  useLayoutEffect(() => {
+    resetRef.current = { close, restore }
+  }, [close, restore])
+
+  useEffect(() => {
+    const root = rootRef.current
+    const form = root?.closest('form')
+
+    if (!root || !form) return
+
+    let mounted = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!mounted || event.defaultPrevented) return
+
+        resetRef.current.restore()
+
+        resetRef.current.close()
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      mounted = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [rootRef])
+}
+
+interface TreeSelectMenuProps extends Omit<TreeSelectProps, 'defaultValue' | 'onValueChange' | 'treeData' | 'value'> {
+  onRestore: () => void
+  onSelectValue: (value: string) => void
+  rows: TreeSelectRow[]
+  selected: TreeSelectRow | undefined
+}
+
+const TreeSelectMenu = ({
+  children,
+  className,
+  disabled = false,
+  name,
+  onRestore,
+  onSelectValue,
+  placeholder = 'Select…',
+  rows,
+  selected,
+  ...props
+}: TreeSelectMenuProps) => {
+  const [disclosure, setDisclosure] = useState({ disabled, open: false })
+  const [collapsed, setCollapsed] = useState(() => new Set<string>())
+
+  if (disclosure.disabled !== disabled) setDisclosure({ disabled, open: false })
+
+  const { close, open, panelProps, panelRef, rootProps, rootRef, setOpen, triggerProps, triggerRef } = usePopover({
+    onOpenChange: next => {
+      setDisclosure({ disabled, open: next && !disabled })
+
+      if (next) setCollapsed(new Set())
+    },
+    open: disclosure.open && !disabled
+  })
+
+  const treeId = useId()
+  const treeRef = useRef<HTMLDivElement>(null)
+
+  useTreeSelectReset(rootRef, onRestore, () => {
+    if (open) restoreTreeSelectFocus(panelRef.current, triggerRef.current)
+
+    close()
+  })
+
+  useEffect(() => {
+    if (open) focusTreeSelectItem(treeRef.current)
+  }, [open])
+
+  const select = (event: ReactMouseEvent<HTMLButtonElement>, nextValue: string): void => {
+    const button = event.currentTarget
+
+    if (event.defaultPrevented || button.matches(':disabled, [aria-disabled="true"]')) return
+
+    if (button.closest('[hidden], [inert]')) return
+
+    close()
+
+    restoreTreeSelectFocus(panelRef.current, triggerRef.current, true)
+
+    onSelectValue(nextValue)
+
+    rootRef.current?.dispatchEvent(
+      new CustomEvent('ui:tree-select-change', {
+        bubbles: true,
+        detail: { value: nextValue }
+      })
+    )
+  }
+
+  const navigate = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    row: TreeSelectRow,
+    expanded: boolean | undefined
+  ): void => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'ArrowLeft', 'ArrowRight']
+
+    if (ignoreTreeSelectKey(event) || !keys.includes(event.key)) return
+
+    event.preventDefault()
+
+    if (event.key === 'ArrowLeft' && expanded === true) {
+      setCollapsed(current => new Set(current).add(row.value))
+    } else if (event.key === 'ArrowRight' && expanded === false) {
+      setCollapsed(current => {
+        const next = new Set(current)
+
+        next.delete(row.value)
+
+        return next
+      })
+    } else focusTreeSelectItem(treeRef.current, event.key, event.currentTarget)
+  }
+
+  return (
+    <div
+      {...rootProps}
+      {...props}
+      className={composeClassName('ui-tree-select', className)}
+      data-surface="default"
+      data-ui-owner="react"
+      data-ui-popover
+      data-ui-tree-select
+      data-ui-tree-select-bound="true"
+    >
+      <button
+        {...triggerProps}
+        aria-controls={treeId}
+        aria-haspopup="tree"
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
+        className="ui-select ui-select__trigger ui-tree-select__trigger"
+        disabled={disabled}
+        onKeyDown={event => {
+          if (ignoreTreeSelectKey(event) || event.currentTarget.matches(':disabled')) return
+
+          if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault()
+
+            if (open) focusTreeSelectItem(treeRef.current)
+            else setOpen(true)
+          } else triggerProps.onKeyDown?.(event)
+        }}
+        type="button"
+      >
+        <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>
+          {selected ? selected.label : placeholder}
+        </span>
+      </button>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the panel forwards Escape bubbling from the tree inside; it is not itself interactive. */}
+      <div
+        {...panelProps}
+        className="ui-tree-select__panel"
+        data-ui-panel
+        onKeyDown={event => {
+          if (event.key === 'Escape' && !ignoreTreeSelectKey(event)) panelProps.onKeyDown?.(event)
+        }}
+      >
+        <div
+          aria-label={props['aria-label'] ?? placeholder}
+          aria-labelledby={props['aria-labelledby']}
+          className="ui-tree-select__tree"
+          id={treeId}
+          ref={treeRef}
+          role="tree"
+        >
+          {visibleTreeSelectRows(rows, collapsed).map(({ expanded, row }) => (
+            <button
+              aria-expanded={expanded}
+              aria-level={row.depth}
+              aria-selected={row.value === selected?.value}
+              className="ui-tree-select__option"
+              data-active={row.value === selected?.value}
+              data-parent-value={row.parentValue}
+              data-value={row.value}
+              disabled={disabled || row.disabled}
+              key={row.value}
+              onClick={event => {
+                select(event, row.value)
+              }}
+              onKeyDown={event => {
+                navigate(event, row, expanded)
+              }}
+              role="treeitem"
+              style={{ ['--ui-tree-depth' as string]: row.depth - 1 }}
+              tabIndex={-1}
+              type="button"
+            >
+              {row.label}
+            </button>
+          ))}
+        </div>
+        {children}
+      </div>
+      {name && (
+        <input data-ui-tree-select-input disabled={disabled} name={name} type="hidden" value={selected?.value ?? ''} />
+      )}
+    </div>
+  )
 }
 
 const emptyTreeSelectNodes: TreeSelectNode[] = []
 
 export const TreeSelect = ({
-  children,
-  className,
-  name,
-  placeholder = 'Select…',
+  defaultValue,
+  onValueChange,
   treeData = emptyTreeSelectNodes,
+  value,
   ...props
-}: TreeSelectProps) => (
-  <div
-    className={composeClassName('ui-tree-select', className)}
-    data-surface="default"
-    data-ui-popover
-    data-ui-tree-select
-    {...props}
-  >
-    <button
-      aria-expanded="false"
-      aria-haspopup="tree"
-      className="ui-select ui-select__trigger ui-tree-select__trigger"
-      data-ui-trigger
-      type="button"
-    >
-      <span
-        data-ui-tree-select-placeholder={placeholder}
-        data-ui-tree-select-value
-      >
-        {placeholder}
-      </span>
-    </button>
-    <div className="ui-tree-select__panel" data-ui-panel hidden>
-      <div className="ui-tree-select__tree" role="tree">
-        {flattenTreeSelect(treeData).map(row => (
-          <button
-            className="ui-tree-select__option"
-            data-value={row.value}
-            key={row.value}
-            role="treeitem"
-            style={{ ['--ui-tree-depth' as string]: row.depth }}
-            type="button"
-          >
-            {row.label}
-          </button>
-        ))}
-      </div>
-      {children}
-    </div>
-    {name && <input data-ui-tree-select-input name={name} type="hidden" />}
-  </div>
-)
+}: TreeSelectProps) => {
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const currentValue = value ?? localValue
+  const rows = useMemo(() => flattenTreeSelect(treeData), [treeData])
 
-export interface MentionsProps extends Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'defaultValue' | 'onChange'
-> {
+  return (
+    <TreeSelectMenu
+      {...props}
+      onRestore={() => {
+        if (value === undefined) setLocalValue(defaultValue)
+      }}
+      onSelectValue={nextValue => {
+        if (value === undefined) setLocalValue(nextValue)
+
+        onValueChange?.(nextValue)
+      }}
+      rows={rows}
+      selected={rows.find(row => row.value === currentValue)}
+    />
+  )
+}
+
+export interface MentionsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
   defaultValue?: string
   label?: string
   name?: string
@@ -7930,13 +9561,11 @@ export interface MentionsProps extends Omit<
   value?: string
 }
 
-const ignoresMentionsKeyboard = (
-  event: KeyboardEvent<HTMLTextAreaElement>
-): boolean => event.defaultPrevented || event.nativeEvent.isComposing ||
-  event.altKey || event.ctrlKey || event.metaKey
+const ignoresMentionsKeyboard = (event: KeyboardEvent<HTMLTextAreaElement>): boolean =>
+  event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey
 
-const isMentionsNavKey = (key: string): boolean => key === 'ArrowDown' ||
-  key === 'ArrowUp' || key === 'End' || key === 'Home'
+const isMentionsNavKey = (key: string): boolean =>
+  key === 'ArrowDown' || key === 'ArrowUp' || key === 'End' || key === 'Home'
 
 export const Mentions = ({
   className,
@@ -7952,7 +9581,7 @@ export const Mentions = ({
 }: MentionsProps) => {
   const generatedId = useId()
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const pendingCaretRef = useRef<{ position: number, value: string } | null>(null)
+  const pendingCaretRef = useRef<{ position: number; value: string } | null>(null)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [internalValue, setInternalValue] = useState(defaultValue)
   const [query, setQuery] = useState<string | null>(null)
@@ -7977,15 +9606,12 @@ export const Mentions = ({
   const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const normalizedOptions = options.map(normalizeOption)
 
-  const visibleOptions = query === null ?
-    [] :
-    normalizedOptions.filter(option => option.value.toLowerCase().startsWith(query))
+  const visibleOptions =
+    query === null ? [] : normalizedOptions.filter(option => option.value.toLowerCase().startsWith(query))
 
   const expanded = visibleOptions.length > 0
 
-  const resolvedActiveIndex = expanded ?
-    Math.min(Math.max(activeIndex, 0), visibleOptions.length - 1) :
-    -1
+  const resolvedActiveIndex = expanded ? Math.min(Math.max(activeIndex, 0), visibleOptions.length - 1) : -1
 
   const activeOption = visibleOptions[resolvedActiveIndex]
 
@@ -8004,9 +9630,7 @@ export const Mentions = ({
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
 
-    const before = currentValue
-      .slice(0, caret)
-      .replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${mention} `)
+    const before = currentValue.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${mention} `)
 
     const nextValue = before + currentValue.slice(caret)
 
@@ -8077,8 +9701,9 @@ export const Mentions = ({
 
           const nextValue = event.currentTarget.value
 
-          const match = new RegExp(`${escapedTrigger}(\\w*)$`)
-            .exec(nextValue.slice(0, event.currentTarget.selectionStart))
+          const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(
+            nextValue.slice(0, event.currentTarget.selectionStart)
+          )
 
           const nextQuery = match ? (match[1] ?? '').toLowerCase() : null
 
@@ -8095,13 +9720,8 @@ export const Mentions = ({
         rows={3}
         value={currentValue}
       />
-      <ul
-        className="ui-mentions__list"
-        data-ui-mentions-list
-        hidden={!expanded}
-        id={listId}
-        role="listbox"
-      >
+      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the mentions list markup is shared with the Astro runtime; its options are buttons. */}
+      <ul className="ui-mentions__list" data-ui-mentions-list hidden={!expanded} id={listId} role="listbox">
         {visibleOptions.map((option, index) => (
           <li key={option.value}>
             <button
@@ -8134,20 +9754,10 @@ export interface QRCodeProps extends ComponentPropsWithoutRef<'figure'> {
   src?: string
   value?: string
 }
-export const QRCode = ({
-  children,
-  className,
-  size = 160,
-  src,
-  style,
-  value,
-  ...props
-}: QRCodeProps) => {
+export const QRCode = ({ children, className, size = 160, src, style, value, ...props }: QRCodeProps) => {
   const qrSvg = !src && value ? renderSVG(value) : null
 
-  const qrSrc = qrSvg ?
-    `data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}` :
-    src
+  const qrSrc = qrSvg ? `data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}` : src
 
   return (
     <figure
@@ -8157,19 +9767,17 @@ export const QRCode = ({
       {...props}
     >
       <div className="ui-qr-code__frame">
-        {qrSrc ?
-          (
-            <img
-              alt={value ? `QR code for ${value}` : 'QR code'}
-              className="ui-qr-code__image"
-              height={size}
-              src={qrSrc}
-              width={size}
-            />
-          ) :
-          (
-            children
-          )}
+        {qrSrc ? (
+          <img
+            alt={value ? `QR code for ${value}` : 'QR code'}
+            className="ui-qr-code__image"
+            height={size}
+            src={qrSrc}
+            width={size}
+          />
+        ) : (
+          children
+        )}
       </div>
       {value && <figcaption className="ui-qr-code__value">{value}</figcaption>}
     </figure>
@@ -8200,11 +9808,12 @@ export const Watermark = ({
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
-    '\'': '&apos;'
+    "'": '&apos;'
   }
 
   const escapedWatermarkText = watermarkText.replaceAll(
-    /[&<>"']/g, character => watermarkXmlEntities[character] ?? character
+    /[&<>"']/g,
+    character => watermarkXmlEntities[character] ?? character
   )
 
   const watermarkSvg = [
@@ -8212,7 +9821,7 @@ export const Watermark = ({
     ` width="${tileSize}" height="${tileSize}" viewBox="0 0 ${tileSize} ${tileSize}">`,
     `<text x="${tileSize / 2}" y="${tileSize / 2}" dominant-baseline="middle" text-anchor="middle"`,
     ` transform="rotate(${rotate} ${tileSize / 2} ${tileSize / 2})"`,
-    ' fill="black" font-family="Montserrat, Avenir Next, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
+    ' fill="black" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
     `${escapedWatermarkText}</text></svg>`
   ].join('')
 
@@ -8230,11 +9839,7 @@ export const Watermark = ({
       {...props}
     >
       {children}
-      <div
-        aria-hidden="true"
-        className="ui-watermark__overlay"
-        data-text={watermarkText}
-      />
+      <div aria-hidden="true" className="ui-watermark__overlay" data-text={watermarkText} />
     </div>
   )
 }
@@ -8254,16 +9859,13 @@ export const Affix = ({
   style,
   ...props
 }: AffixProps) => {
-  const position =
-    positionProp ?? (offsetBottom === undefined ? 'top' : 'bottom')
+  const position = positionProp ?? (offsetBottom === undefined ? 'top' : 'bottom')
 
   const resolvedOffset = offsetBottom ?? offsetTop ?? offset
 
   return (
     <div
-      className={composeClassName(
-        'ui-affix', position === 'bottom' && 'ui-affix--bottom', className
-      )}
+      className={composeClassName('ui-affix', position === 'bottom' && 'ui-affix--bottom', className)}
       data-position={position}
       style={{
         ['--ui-affix-offset' as string]: `${resolvedOffset}px`,
@@ -8288,26 +9890,14 @@ export interface SpeedDialProps extends ComponentPropsWithoutRef<'div'> {
 
 const emptySpeedDialActions: SpeedDialAction[] = []
 
-const speedDialNavigationKeys = [
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight',
-  'ArrowUp',
-  'End',
-  'Home'
-]
+const speedDialNavigationKeys = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'End', 'Home']
 
-const getSpeedDialNavigationIndex = (
-  key: string,
-  currentIndex: number,
-  itemCount: number
-) => {
+const getSpeedDialNavigationIndex = (key: string, currentIndex: number, itemCount: number) => {
   if (key === 'Home') return 0
 
   if (key === 'End') return itemCount - 1
 
-  if (key === 'ArrowDown' || key === 'ArrowRight')
-    return (currentIndex + 1) % itemCount
+  if (key === 'ArrowDown' || key === 'ArrowRight') return (currentIndex + 1) % itemCount
 
   return (currentIndex - 1 + itemCount) % itemCount
 }
@@ -8336,22 +9926,18 @@ export const SpeedDial = ({
     setIsOpen(true)
 
     requestAnimationFrame(() => {
-      const items = menuRef.current?.querySelectorAll<HTMLElement>(
-        '[role="menuitem"], button:not([disabled]), a[href]'
-      )
+      const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], button:not([disabled]), a[href]')
 
-      const target =
-        position === 'first' ? items?.[0] : items?.[items.length - 1]
+      const target = position === 'first' ? items?.[0] : items?.[items.length - 1]
 
       target?.focus()
     })
   }
 
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: the wrapper handles Escape and outside focus from the speed dial buttons; it is not interactive.
     <div
-      className={composeClassName(
-        'ui-speed-dial', `ui-speed-dial--${direction}`, className
-      )}
+      className={composeClassName('ui-speed-dial', `ui-speed-dial--${direction}`, className)}
       {...props}
       data-direction={direction}
       data-state={isOpen ? 'open' : 'closed'}
@@ -8399,18 +9985,12 @@ export const SpeedDial = ({
         className="ui-speed-dial__actions"
         data-ui-speed-dial-actions
         onClick={event => {
-          if (
-            (event.target as HTMLElement).closest(
-              '[role="menuitem"], button, a'
-            )
-          )
-            close()
+          if ((event.target as HTMLElement).closest('[role="menuitem"], button, a')) close()
         }}
         onKeyDown={event => {
           const items = [
-            ...(menuRef.current?.querySelectorAll<HTMLElement>(
-              '[role="menuitem"], button:not([disabled]), a[href]'
-            ) ?? [])
+            ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], button:not([disabled]), a[href]') ??
+              [])
           ]
 
           if (event.key === 'Escape') {
@@ -8423,19 +10003,16 @@ export const SpeedDial = ({
 
           if (!speedDialNavigationKeys.includes(event.key)) return
 
-          const currentIndex = items.indexOf(
-            document.activeElement as HTMLElement
-          )
+          const currentIndex = items.indexOf(document.activeElement as HTMLElement)
 
-          const targetIndex = getSpeedDialNavigationIndex(
-            event.key, currentIndex, items.length
-          )
+          const targetIndex = getSpeedDialNavigationIndex(event.key, currentIndex, items.length)
 
           event.preventDefault()
 
           items[targetIndex]?.focus()
         }}
         ref={menuRef}
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the action menu markup is shared with the Astro runtime; its items are buttons.
         role="menu"
       >
         {actions.map((action, index) => (
@@ -8452,19 +10029,8 @@ export const SpeedDial = ({
               role="menuitem"
               type="button"
             >
-              {action.icon && (
-                <span
-                  aria-hidden="true"
-                  className="ui-speed-dial__action-icon ui-icon"
-                >
-                  {renderLucideIcon(
-                    action.icon, `ui-icon__svg lucide-${action.icon}`
-                  )}
-                </span>
-              )}
-              <span className="ui-speed-dial__action-label">
-                {action.label}
-              </span>
+              {action.icon && <Icon className="ui-speed-dial__action-icon" name={action.icon} />}
+              <span className="ui-speed-dial__action-label">{action.label}</span>
             </button>
           </li>
         ))}
@@ -8476,17 +10042,36 @@ export const SpeedDial = ({
 
 export type DescriptionItemProps = ComponentPropsWithRef<'div'>
 export const DescriptionItem = ({ className, ...props }: DescriptionItemProps) => (
-  <div {...props} className={composeClassName('ui-description-item', 'ui-descriptions__item', className)} data-slot="description-item" />
+  <div
+    {...props}
+    className={composeClassName('ui-description-item', 'ui-descriptions__item', className)}
+    data-slot="description-item"
+  />
 )
 
 export type DescriptionTermProps = ComponentPropsWithRef<'dt'>
 export const DescriptionTerm = ({ className, ...props }: DescriptionTermProps) => (
-  <dt {...props} className={composeClassName('ui-description-term', 'ui-descriptions__term', className)} data-slot="description-term" />
+  <dt
+    {...props}
+    className={composeClassName('ui-description-term', 'ui-descriptions__term', className)}
+    data-slot="description-term"
+  />
 )
 
 export type DescriptionDetailProps = ComponentPropsWithRef<'dd'>
 export const DescriptionDetail = ({ className, ...props }: DescriptionDetailProps) => (
-  <dd {...props} className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)} data-slot="description-detail" />
+  <dd
+    {...props}
+    className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)}
+    data-slot="description-detail"
+  />
 )
 
-export { Checkbox, type CheckboxProps, Field, FieldError, type FieldErrorProps, type FieldProps } from './form-primitives.js'
+export {
+  Checkbox,
+  type CheckboxProps,
+  Field,
+  FieldError,
+  type FieldErrorProps,
+  type FieldProps
+} from './form-primitives.js'

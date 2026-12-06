@@ -7,21 +7,22 @@ import Testing
     #expect(LumenTheme.dark.scheme == .dark)
 }
 
-@MainActor @Test func studioPresetsPreserveStatusRolesAndUseSharedAppearance() {
+@MainActor @Test func glassPresetsPreserveStatusRolesAndUseSharedAppearance() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let theme = LumenTheme(preset: .studio, scheme: scheme)
+        let theme = LumenTheme(preset: .glass, scheme: scheme)
         let defaults = scheme == .dark ? LumenColors.dark : LumenColors.light
-        #expect(theme.colors.brandSolid == theme.colors.ink)
+        #expect(theme.colors.brandSolid == defaults.brandSolid)
         #expect(theme.colors.danger == defaults.danger)
-        #expect(theme.appearance.radiusScale == 0.6)
-        #expect(theme.appearance.elevationScale == 0)
+        #expect(theme.appearance.radiusScale == 1.4)
+        #expect(theme.appearance.elevationScale == 1)
+        #expect(theme.appearance.material == .glass)
         #expect(theme.scheme == scheme)
     }
-    let custom = LumenTheme(preset: .studio, scheme: .light,
+    let custom = LumenTheme(preset: .glass, scheme: .light,
                             appearance: LumenAppearance(radiusScale: 2, borderWidth: 0))
     #expect(custom.appearance.radiusScale == 2)
     #expect(custom.appearance.borderWidth == 0)
-    #expect(LumenTheme(preset: .glass, scheme: .light).appearance.material == .glass)
+    #expect(LumenTheme(preset: .default, scheme: .light).appearance.material == .solid)
     _ = LumenSurface(material: .glass) { LumenText("Preview") }
     _ = LumenCard(material: .glass) { LumenText("Controls") }
 }
@@ -255,7 +256,7 @@ import Testing
     #expect(LumenButtonMetrics.resolve(.lg, density: .compact).minHeight == 40)
     #expect(LumenButtonMetrics.resolve(.sm, density: .regular).minHeight == 36)
     #expect(LumenButtonMetrics.resolve(.md, density: .regular).minHeight == 44)
-    #expect(LumenButtonMetrics.resolve(.lg, density: .regular).minHeight == 52)
+    #expect(LumenButtonMetrics.resolve(.lg, density: .regular).minHeight == 48)
 }
 
 @MainActor
@@ -285,15 +286,16 @@ import Testing
 @Test func sharedIconCatalogHasStableUniqueNames() {
     let icons = LumenIconName.allCases
 
-    #expect(icons.count == 2_629)
+    #expect(icons.count == 2_723)
     #expect(icons.contains(.bangladeshiTaka))
     #expect(icons.contains(.layoutGridCircles))
     #expect(icons.contains(.letters))
     #expect(icons.contains(.printer3d))
-    #expect(icons.contains(.album))
-    #expect(icons.contains(.trash2))
+    #expect(icons.contains(.squareBookmark))
+    #expect(icons.contains(.trash))
+    #expect(["album", "trash-2", "triangle-alert", "brand:x"].allSatisfy { LumenIconName(rawValue: $0) == nil })
     #expect(Set(icons.map(\.rawValue)).count == icons.count)
-    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 573)
+    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 572)
     #expect(icons.contains(.search))
     #expect(icons.contains(.settings))
     #expect(icons.contains(.brandGithub))
@@ -445,25 +447,36 @@ import Testing
         #expect(site.increasingContrast().colors.line == site.colors.inkSoft)
 
         let paper = LumenTheme(.paper, scheme: scheme)
-        let field = LumenTheme(.field, scheme: scheme)
-        #expect(paper.surfaceRadius(.lg) < field.surfaceRadius(.lg))
-        #expect(paper.controlRadius < field.controlRadius)
+        #expect(paper.surfaceRadius(.lg) < site.surfaceRadius(.lg))
+        #expect(paper.controlRadius < site.controlRadius)
         #expect(paper.actionFill == paper.colors.brandSolid)
-        #expect(paper.textStyles.title != field.textStyles.title)
-        #expect(paper.textStyles.body == field.textStyles.body)
+        #expect(paper.textStyles.title != site.textStyles.title)
+        // Paper keeps the system body font; santi020k sets bundled Inter, as the site does.
+        #expect(paper.textStyles.body == LumenTextStyles().body)
+        #expect(site.textStyles.body == lumenCustomFont("Inter", .body, weight: .regular))
         let baseChart = scheme == .dark ? LumenChartColors.dark : LumenChartColors.light
-        #expect(field.chartColors.series1 == baseChart.series1)
+        #expect(paper.chartColors.series1 == baseChart.series1)
+
+        let classic = LumenTheme(.classic, scheme: scheme)
+        #expect(classic.actionFill == classic.colors.brandSolid)
+        #expect(paper.controlRadius < classic.controlRadius)
+
+        // Studio reaches ink actions through its solid brand, so its action text stays on-brand.
+        let studio = LumenTheme(.studio, scheme: scheme)
+        #expect(studio.actionFill == studio.colors.ink)
+        #expect(studio.actionForeground == studio.colors.onBrand)
+        #expect(studio.controlRadius < classic.controlRadius)
     }
 }
 
 @Test func applicationsSupplyBothPalettesAndRetainTheirOwnTypography() {
-    let harbor = LumenNamedTheme.field.overridingColors { palette, scheme in
+    let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
         palette.overriding(accent: scheme == .dark ? .mint : .teal)
     }
     let theme = LumenTheme(harbor, scheme: .dark, textStyles: LumenTextStyles(title: .headline))
     #expect(theme.colors.accent == .mint)
-    #expect(theme.colors.danger == LumenTheme(.field, scheme: .dark).colors.danger)
-    #expect(theme.controlRadius == LumenTheme(.field, scheme: .dark).controlRadius)
+    #expect(theme.colors.danger == LumenTheme(.paper, scheme: .dark).colors.danger)
+    #expect(theme.controlRadius == LumenTheme(.paper, scheme: .dark).controlRadius)
     #expect(theme.textStyles.title == .headline)
     #expect(theme.actionFill == theme.colors.brandSolid)
 }
@@ -478,4 +491,13 @@ import Testing
     #expect(LumenTheme(derived, scheme: .light).statusText(.red) == .purple)
     #expect(LumenTheme(derived, scheme: .dark).statusText(.red) == .red)
     #expect(LumenTheme.light.successForeground == LumenColors.light.onBrand)
+}
+
+@Test func defaultLinksUseAccentSeparatelyFromSolidActions() {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let theme = LumenTheme(preset: .default, scheme: scheme)
+        #expect(theme.linkForeground == theme.colors.brand)
+        #expect(theme.linkForeground != theme.actionFill)
+        #expect(theme.actionFill == theme.colors.brandSolid)
+    }
 }

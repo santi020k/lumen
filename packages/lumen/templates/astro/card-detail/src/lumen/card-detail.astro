@@ -1,5 +1,15 @@
 ---
-import { Button, Card, Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle, Sheet, Typography } from '@santi020k/lumen-astro'
+import {
+  Button,
+  Card,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Sheet,
+  Typography
+} from '@santi020k/lumen-astro'
 
 interface Props {
   id: string
@@ -10,7 +20,14 @@ interface Props {
   presentation?: 'dialog' | 'sheet'
 }
 
-const { id, title, summary, openLabel = 'View details', closeLabel = 'Close details', presentation = 'dialog' } = Astro.props
+const {
+  id,
+  title,
+  summary,
+  openLabel = 'View details',
+  closeLabel = 'Close details',
+  presentation = 'dialog'
+} = Astro.props
 const trigger = presentation === 'sheet' ? { 'data-ui-sheet-trigger': id } : { 'data-ui-dialog-trigger': id }
 ---
 
@@ -34,6 +51,7 @@ class="lumen-card-detail__surface"
 (
   <Dialog
 id={id}
+layout="responsive"
 aria-labelledby={`${id}-title`}
 class="lumen-card-detail__surface"
   >

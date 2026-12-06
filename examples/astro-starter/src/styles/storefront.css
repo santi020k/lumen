@@ -1,0 +1,769 @@
+/*
+ * Storefront layout, product artwork, quick views, bag, and newsletter. Every color is a semantic Lumen
+ * token, so all themes apply. `light-dark()` only picks which token lightens or darkens the artwork.
+ */
+
+/* Store bar */
+.starter-store-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-start: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.starter-store-brand {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.starter-store-brand span {
+  margin-inline-start: 0.5rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+/* Product artwork. A finish chooses the object color; the swatches reuse it. */
+:where(.starter-product-art, .starter-swatch) {
+  --starter-finish: hsl(var(--brand));
+}
+
+:where(.starter-product-art, .starter-swatch)[data-finish="gallery"] {
+  --starter-finish: color-mix(in oklab, hsl(var(--accent)) 58%, hsl(var(--surface)));
+}
+
+:where(.starter-product-art, .starter-swatch)[data-finish="stone"] {
+  --starter-finish: color-mix(in oklab, hsl(var(--ink-muted)) 78%, hsl(var(--surface)));
+}
+
+.starter-product-art {
+  /* `bright` lightens and `dark` darkens in both color schemes. */
+  --starter-art-bright: light-dark(hsl(var(--canvas)), hsl(var(--ink)));
+  --starter-art-dark: light-dark(hsl(var(--ink)), hsl(var(--canvas)));
+  --starter-art-lit: color-mix(in oklab, var(--starter-finish) 66%, var(--starter-art-bright));
+  --starter-art-shade: color-mix(in oklab, var(--starter-finish) 80%, var(--starter-art-dark));
+  --starter-art-deep: color-mix(in oklab, var(--starter-finish) 58%, var(--starter-art-dark));
+  --starter-art-metal: color-mix(in oklab, hsl(var(--ink-soft)) 88%, hsl(var(--surface-muted)));
+
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface-muted));
+}
+
+.starter-product-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.starter-art-arch {
+  fill: color-mix(in oklab, var(--starter-finish) 12%, hsl(var(--surface)));
+}
+
+.starter-art-floor {
+  fill: color-mix(in oklab, var(--starter-art-dark) 4%, transparent);
+}
+
+.starter-art-horizon {
+  stroke: hsl(var(--line));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.starter-art-shadow {
+  fill: color-mix(in oklab, var(--starter-art-dark) 20%, transparent);
+}
+
+.starter-art-glow {
+  fill: light-dark(
+    color-mix(in oklab, hsl(var(--canvas)) 86%, var(--starter-finish)),
+    color-mix(in oklab, var(--starter-finish) 28%, transparent)
+  );
+}
+
+.starter-art-pool {
+  fill: light-dark(hsl(var(--canvas) / 0.6), color-mix(in oklab, var(--starter-finish) 22%, transparent));
+}
+
+.starter-art-bulb {
+  fill: var(--starter-art-bright);
+}
+
+.starter-art-body {
+  fill: var(--starter-finish);
+}
+
+.starter-art-lit {
+  fill: var(--starter-art-lit);
+}
+
+.starter-art-shade {
+  fill: var(--starter-art-shade);
+}
+
+.starter-art-deep {
+  fill: var(--starter-art-deep);
+}
+
+.starter-art-metal {
+  fill: var(--starter-art-metal);
+}
+
+.starter-art-metal-lit {
+  fill: color-mix(in oklab, var(--starter-art-metal) 70%, var(--starter-art-bright));
+}
+
+.starter-art-accent {
+  fill: hsl(var(--accent));
+}
+
+.starter-art-clay {
+  fill: color-mix(in oklab, hsl(var(--surface)) 70%, hsl(var(--ink-muted)));
+}
+
+.starter-art-leaf {
+  fill: var(--starter-art-metal);
+}
+
+:is(.starter-art-cord, .starter-art-ring, .starter-art-leg, .starter-art-seam, .starter-art-stem, .starter-art-handle) {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.starter-art-cord {
+  stroke: var(--starter-art-metal);
+  stroke-width: 2;
+}
+
+.starter-art-ring {
+  stroke: var(--starter-art-deep);
+  stroke-width: 5;
+}
+
+.starter-art-leg {
+  stroke: var(--starter-art-metal);
+  stroke-width: 8;
+}
+
+.starter-art-leg-back {
+  stroke-width: 7;
+  opacity: 0.7;
+}
+
+.starter-art-seam {
+  stroke: var(--starter-art-shade);
+  stroke-width: 2;
+}
+
+.starter-art-stem {
+  stroke: var(--starter-art-metal);
+  stroke-width: 2.5;
+}
+
+.starter-art-handle {
+  stroke: var(--starter-finish);
+  stroke-width: 9;
+}
+
+.starter-art-handle-lit {
+  stroke: var(--starter-art-lit);
+}
+
+/* Hero */
+.starter-store-hero .ui-hero__title {
+  font-size: clamp(2.75rem, 1.75rem + 5cqi, 4.75rem);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.starter-hero-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.starter-hero-feature {
+  position: relative;
+  grid-row: 1 / -1;
+}
+
+/* A taller frame leaves floor below the drawing for the caption. */
+.starter-hero-feature .starter-product-art {
+  aspect-ratio: 4 / 5.75;
+}
+
+.starter-hero-tile.starter-product-art {
+  position: relative;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* The feature sets the gallery height; the tiles fill their half without adding their own. */
+.starter-hero-tile svg {
+  position: absolute;
+  inset: 0;
+}
+
+.starter-hero-feature figcaption {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+}
+
+.starter-hero-caption.ui-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.625rem 0.625rem 1rem;
+  box-shadow: var(--ui-shadow-md);
+}
+
+.starter-hero-caption-copy {
+  display: grid;
+  min-width: 0;
+  color: hsl(var(--ink-soft));
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.starter-hero-caption-copy strong {
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Service strip */
+.starter-services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem clamp(1rem, 3vw, 2.5rem);
+  padding-block: 1.5rem;
+  border-block: 1px solid hsl(var(--line));
+}
+
+.starter-services li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.starter-services li > span:last-child {
+  display: grid;
+  gap: 0.0625rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.starter-services strong {
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.starter-service-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--brand));
+}
+
+/* Collection */
+.starter-product-filters {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.starter-products-wrap {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.starter-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 0.875rem;
+}
+
+.starter-product {
+  min-width: 0;
+}
+
+.starter-product-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.starter-product-media {
+  position: relative;
+}
+
+/* A slightly taller frame adds floor below the object for the quick view button. */
+.starter-product-media .starter-product-art {
+  aspect-ratio: 4 / 5.6;
+}
+
+.starter-product-tag {
+  position: absolute;
+  inset: 0.75rem auto auto 0.75rem;
+}
+
+.starter-product-peek {
+  position: absolute;
+  inset: auto auto 0.75rem 0.75rem;
+}
+
+.starter-product-info {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.starter-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.starter-swatches {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.starter-swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: var(--starter-finish);
+  box-shadow: inset 0 0 0 1px hsl(var(--ink) / 0.14);
+}
+
+.starter-product-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.starter-product-heading h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.starter-product-heading > :last-child {
+  flex: none;
+  color: hsl(var(--ink));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.starter-product-description {
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.starter-product-add {
+  width: 100%;
+  margin-block-start: auto;
+}
+
+@media (min-width: 52rem) {
+  .starter-products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem 1.5rem;
+  }
+}
+
+/* Quick view */
+.starter-quick-view.ui-dialog {
+  width: min(100% - 2rem, 54rem);
+  max-width: 54rem;
+  padding: 0;
+}
+
+.starter-quick-view-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.starter-quick-view-art.starter-product-art {
+  height: 100%;
+  min-height: 26rem;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.starter-quick-view-details {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+  padding: 1.25rem 1.75rem 1.75rem;
+}
+
+.starter-quick-view-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: -0.625rem;
+}
+
+.starter-quick-view-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.starter-quick-view-heading .ui-dialog-title {
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.starter-quick-view-heading > :last-child {
+  flex: none;
+  color: hsl(var(--ink));
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.starter-quick-view-story {
+  color: hsl(var(--ink-soft));
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.starter-quick-view-option {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.starter-quick-view-label {
+  color: hsl(var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.starter-quick-view-actions {
+  margin-block-start: 0.25rem;
+}
+
+.starter-quick-view-actions > * {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 40rem) {
+  .starter-quick-view.ui-dialog {
+    width: 100%;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .starter-quick-view-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .starter-quick-view-art.starter-product-art {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .starter-quick-view-details {
+    padding: 1rem 1.25rem 1.5rem;
+  }
+}
+
+/* Bag */
+.starter-bag {
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.starter-cart-items {
+  border-block: 1px solid hsl(var(--line));
+}
+
+.starter-cart-items:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.starter-cart-item {
+  flex-wrap: wrap;
+  padding-inline: 0;
+  padding-block: 1rem;
+  border-radius: 0;
+}
+
+.starter-cart-item:not([hidden]) ~ .starter-cart-item {
+  border-block-start: 1px solid hsl(var(--line));
+}
+
+.starter-cart-thumb.starter-product-art {
+  width: 4rem;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: var(--ui-radius);
+}
+
+/* Thumbnails zoom in on the object. */
+.starter-cart-thumb svg {
+  transform: scale(1.45);
+  transform-origin: 50% 58%;
+}
+
+.starter-cart-item-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 8rem;
+  gap: 0.125rem;
+}
+
+.starter-cart-item-copy small {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+.starter-cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+.starter-quantity {
+  width: 4.75rem;
+}
+
+.starter-cart-line-total {
+  min-width: 5.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.starter-summary {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.starter-summary-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.starter-shipping {
+  display: grid;
+  gap: 0.625rem;
+  padding-block: 1rem;
+  border-block: 1px solid hsl(var(--line));
+}
+
+.starter-shipping-message {
+  color: hsl(var(--ink-soft));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.starter-summary-footer {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.starter-checkout {
+  width: 100%;
+}
+
+/* Newsletter */
+.starter-newsletter {
+  container: starter-newsletter / inline-size;
+}
+
+.starter-newsletter-panel.ui-visual-effect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+  border: 1px solid hsl(var(--line));
+  border-radius: calc(var(--ui-radius-lg) * 1.5);
+}
+
+.starter-newsletter-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.starter-newsletter-copy h2 {
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.starter-newsletter-copy p {
+  max-width: 40ch;
+  color: hsl(var(--ink-soft));
+}
+
+/* The field error and the status line share one row, so showing or hiding the error never moves the button. */
+.starter-newsletter-form.ui-form {
+  grid-template-areas:
+    "input submit"
+    "message message";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.starter-newsletter-field {
+  display: contents;
+}
+
+.starter-newsletter-field .ui-input {
+  grid-area: input;
+}
+
+.starter-newsletter-form > .ui-button {
+  grid-area: submit;
+}
+
+.starter-newsletter-field .ui-field-error {
+  grid-area: message;
+}
+
+.starter-newsletter-status {
+  grid-area: message;
+}
+
+.starter-newsletter-field[data-invalid="true"] ~ .starter-newsletter-status {
+  visibility: hidden;
+}
+
+@container starter-newsletter (width < 26rem) {
+  .starter-newsletter-form.ui-form {
+    grid-template-areas:
+      "input"
+      "submit"
+      "message";
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow screens */
+@media (max-width: 56rem) {
+  .starter-bag {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .starter-summary {
+    position: static;
+  }
+
+  .starter-newsletter-panel.ui-visual-effect {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .starter-services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .starter-store-brand span {
+    display: none;
+  }
+
+  .starter-hero-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .starter-hero-feature {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .starter-hero-feature .starter-product-art {
+    aspect-ratio: 1;
+  }
+
+  .starter-hero-feature figcaption {
+    position: static;
+    margin-block-start: 0.75rem;
+  }
+
+  .starter-hero-caption.ui-card {
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .starter-hero-tile.starter-product-art {
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .starter-product-heading {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .starter-product-heading h3 {
+    font-size: 0.9375rem;
+  }
+
+  .starter-product-description {
+    font-size: 0.8125rem;
+  }
+
+  .starter-product-meta .starter-swatches {
+    display: none;
+  }
+
+  /* Keep the quick view separate from product tags, even with wider theme fonts. */
+  .starter-product-peek {
+    inset: auto 0.5rem 0.5rem auto;
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  .starter-product-peek-label {
+    display: none;
+  }
+}
+
+/* Motion stays last: its hover selector is the most specific rule for the artwork. */
+@media (prefers-reduced-motion: no-preference) {
+  .starter-product-media svg {
+    transition: transform var(--ui-duration-slow, 240ms) var(--ui-ease, ease);
+  }
+
+  .starter-product-card:hover .starter-product-media svg {
+    transform: scale(1.03);
+  }
+}

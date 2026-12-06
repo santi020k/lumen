@@ -1,0 +1,90 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/testimonial-group.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+import Testimonial from './Testimonial.astro'
+
+interface TestimonialItem {
+  author: string
+  avatarSrc?: string
+  cite?: string
+  context?: string
+  initials?: string
+  lang?: string
+  authorRole?: string
+  quote: string
+}
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'role'> {
+  class?: string | null
+  className?: string
+  /** Renders Testimonial children from data. Without items, the default slot is used. */
+  items?: readonly TestimonialItem[]
+  /** Accessible region name. The group is a landmark only when a label is provided. */
+  label?: string
+  /** Spotlight features the first testimonial; grid gives every testimonial equal weight. */
+  layout?: 'grid' | 'spotlight'
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  items,
+  label,
+  layout = 'spotlight',
+  style: userStyle,
+  ...rest
+} = Astro.props
+
+const resolvedLayout = layout === 'grid' ? 'grid' : 'spotlight'
+const resolvedLabel = label?.trim() ? label.trim() : undefined
+const count = items?.length
+
+const countVariables =
+  count === undefined
+    ? undefined
+    : { '--ui-testimonial-count': String(count), '--ui-testimonial-rows': String(Math.max(1, count - 1)) }
+
+const mergeCountStyle = (variables: Record<string, string>): typeof userStyle => {
+  if (typeof userStyle !== 'string') return { ...variables, ...userStyle }
+
+  const declarations = Object.entries(variables).map(([name, value]) => [name, value].join(':'))
+
+  return [...declarations, userStyle].join(';')
+}
+
+// Keep the computed row variables when callers pass their own inline style.
+const style = countVariables === undefined ? userStyle : mergeCountStyle(countVariables)
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-testimonial-group'], classProp, className)
+---
+
+<div
+  aria-label={resolvedLabel}
+  class:list={classList}
+  data-layout={resolvedLayout}
+  role={resolvedLabel ? 'region' : undefined}
+  style={style}
+  {...passthrough}
+>
+  {items ?
+    items.map((item, index) => (
+      <Testimonial
+        author={item.author}
+        authorRole={item.authorRole}
+        avatarSrc={item.avatarSrc}
+        cite={item.cite}
+        context={item.context}
+        featured={resolvedLayout === 'spotlight' && index === 0}
+        initials={item.initials}
+        lang={item.lang}
+      >
+        <p>{item.quote}</p>
+      </Testimonial>
+    )) :
+    <slot />}
+</div>

@@ -3,28 +3,36 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 for (const theme of ['lumen-light', 'lumen-dark']) {
   for (const width of [390, 1440]) {
-    test(`AI adoption guide preserves edits, validates input, and copies markup at ${width}px in ${theme}`, async ({ page }) => {
+    test(`AI adoption guide preserves edits, validates input, and copies markup at ${width}px in ${theme}`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.addInitScript(value => {
         localStorage.setItem('lumen-theme', value)
         Object.defineProperty(navigator, 'clipboard', {
-          value: { writeText: (text: string) => {
-            document.documentElement.dataset.copiedSnippet = text
+          value: {
+            writeText: (text: string) => {
+              document.documentElement.dataset.copiedSnippet = text
 
-            return Promise.resolve()
-          } }
+              return Promise.resolve()
+            }
+          }
         })
       }, theme)
       await page.goto('/guides/build-ui-with-ai')
       const assertAccessible = async () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
         await page.addScriptTag({ path: axePath })
-        const accessibility: unknown = await page.evaluate('axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+        const accessibility: unknown = await page.evaluate(
+          'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+        )
 
         expect(accessibility).toEqual([])
       }
@@ -90,10 +98,21 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         await expect(page.locator('html')).toHaveAttribute('data-copied-snippet', source.trim())
       }
 
-      await page.getByRole('link', { name: 'compare the full workflow with our measurement method', exact: true }).click()
+      await page
+        .getByRole('link', { name: 'compare the full workflow with our measurement method', exact: true })
+        .click()
       await expect(page).toHaveURL(/\/guides\/measure-ai-ui-token-usage$/u)
-      await expect(page.getByRole('table').getByRole('row')).toHaveCount(7)
-      await expect(page.getByRole('link', { name: 'Download all 18 results as JSON' })).toHaveAttribute('href', '/benchmarks/ai-efficiency-2026-10-04.json')
+      // The guide also carries the build ledger and the app-sized pilot tables; check the comparison table.
+      await expect(
+        page
+          .getByRole('region', { name: 'AI usage comparison, scroll horizontally when needed', exact: true })
+          .getByRole('table')
+          .getByRole('row')
+      ).toHaveCount(7)
+      await expect(page.getByRole('link', { name: 'Download all 18 results as JSON' })).toHaveAttribute(
+        'href',
+        '/benchmarks/ai-efficiency-2026-10-04.json'
+      )
       await assertAccessible()
       await page.goBack()
       await expect(page).toHaveURL(/\/guides\/build-ui-with-ai$/u)

@@ -1,11 +1,31 @@
 {
   "name": "@santi020k/lumen-astro",
-  "version": "5.3.0",
-  "publishConfig": {
-    "access": "public"
-  },
+  "version": "6.0.0",
   "description": "Astro components and progressive-enhancement runtime for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "astro",
+    "astro-component",
+    "astro-components",
+    "accessible-ui",
+    "component-library",
+    "design-system",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/frameworks/astro",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/astro"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./styles/lumen.css",
     "./styles/critical.css",
@@ -15,7 +35,7 @@
     "./styles/layers.css",
     "./styles/**/*.css"
   ],
-  "types": "./index.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./index.ts",
@@ -25,6 +45,14 @@
       "types": "./forms.ts",
       "import": "./forms.ts"
     },
+    "./route-motion": {
+      "types": "./route-motion.ts",
+      "import": "./route-motion.ts"
+    },
+    "./search-dialog": {
+      "types": "./search-dialog.ts",
+      "import": "./search-dialog.ts"
+    },
     "./components/*": "./components/*.astro",
     "./runtime": "./runtime/UIPrimitives.astro",
     "./layers.css": "./styles/layers.css",
@@ -33,13 +61,18 @@
     "./package.json": "./package.json",
     "./tailwind.css": "./styles/tailwind.css",
     "./styles/foundation.css": "./styles/foundation.css",
-    "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
-    "./styles/themes/field.css": "./styles/themes/field.css",
+    "./styles/themes/luminous.css": "./styles/themes/luminous.css",
+    "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+    "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/signal.css": "./styles/themes/signal.css",
+    "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css"
   },
+  "types": "./index.ts",
   "files": [
     "components",
     "internal",
@@ -47,18 +80,19 @@
     "styles",
     "index.ts",
     "forms.ts",
+    "route-motion.ts",
+    "search-dialog.ts",
+    "AGENTS.md",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "astro sync && tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf .astro coverage",
     "dev": "astro sync --watch",
-    "typecheck": "astro sync && tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project astro",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project astro --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf .astro coverage"
+    "typecheck": "astro sync && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -74,32 +108,11 @@
   "peerDependencies": {
     "astro": ">=5"
   },
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=22.12.0"
   },
-  "packageManager": "pnpm@12.18.0",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/astro"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/frameworks/astro",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "astro",
-    "astro-component",
-    "astro-components",
-    "accessible-ui",
-    "component-library",
-    "design-system",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

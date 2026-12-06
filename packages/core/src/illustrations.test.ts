@@ -1,18 +1,14 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  lumenIllustrationNames,
-  lumenIllustrations,
-  renderLumenIllustrationSvg
-} from './illustrations.generated.js'
+import { lumenIllustrationNames, lumenIllustrations, renderLumenIllustrationSvg } from './illustrations.generated.js'
 
 describe('generated illustration catalog', () => {
-  test('contains each supported semantic scene', () => {
+  it('contains each supported semantic scene', () => {
     expect(lumenIllustrationNames).toEqual(['empty', 'success', 'error', 'offline'])
     expect(Object.keys(lumenIllustrations)).toEqual(lumenIllustrationNames)
   })
 
-  test.each(lumenIllustrationNames)('renders %s as safe internal SVG markup', name => {
+  it.each(lumenIllustrationNames)('renders %s as safe internal SVG markup', name => {
     const svg = renderLumenIllustrationSvg(name)
 
     expect(svg).toMatch(/^<svg aria-hidden="true"/)

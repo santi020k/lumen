@@ -8,14 +8,14 @@ formats.
 
 ## Source assets
 
-| Asset | Format | Location | Regenerate with |
-| --- | --- | --- | --- |
-| Open Graph social cards | 1200 × 630 | `apps/docs/public/og/` | `pnpm --filter @santi020k/lumen-docs run generate:og` |
-| One screen, three web targets | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/one-screen-three-web-targets.mp4` / `-vertical.mp4` | `bash apps/docs/scripts/generate-launch-videos.sh` |
-| Prompt to verified UI | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/prompt-to-verified-ui.mp4` / `-vertical.mp4` | Same script |
-| Figma to native foundations | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/figma-to-native-foundations.mp4` / `-vertical.mp4` | Same script |
-| Instagram profile image | 512 × 512 PNG | `apps/docs/public/icon-512.png` | Existing brand export; do not redraw |
-| Instagram introduction carousel | Five 1080 × 1080 PNGs | `apps/docs/public/launch/instagram/lumen-introduction/` | `node apps/docs/scripts/render-instagram-introduction.mjs` |
+| Asset                           | Format                         | Location                                                                     | Regenerate with                                            |
+| ------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Open Graph social cards         | 1200 × 630                     | `apps/docs/public/og/`                                                       | `pnpm --filter @santi020k/lumen-docs run generate:og`      |
+| One screen, three web targets   | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/one-screen-three-web-targets.mp4` / `-vertical.mp4` | `bash apps/docs/scripts/generate-launch-videos.sh`         |
+| Prompt to verified UI           | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/prompt-to-verified-ui.mp4` / `-vertical.mp4`        | Same script                                                |
+| Figma to native foundations     | 16:9 landscape + 9:16 vertical | `apps/docs/public/launch/figma-to-native-foundations.mp4` / `-vertical.mp4`  | Same script                                                |
+| Instagram profile image         | 512 × 512 PNG                  | `apps/docs/public/icon-512.png`                                              | Existing brand export; do not redraw                       |
+| Instagram introduction carousel | Five 1080 × 1080 PNGs          | `apps/docs/public/launch/instagram/lumen-introduction/`                      | `node apps/docs/scripts/render-instagram-introduction.mjs` |
 
 The video generator requires FFmpeg, builds temporary campaign cards from the existing Open Graph
 renderer, and removes its own temporary files — see

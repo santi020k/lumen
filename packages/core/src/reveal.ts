@@ -1,21 +1,43 @@
+/** Entrance styles shared by ScrollReveal and RevealGroup across web adapters. */
+export type LumenRevealAnimation = 'fade' | 'slide-up' | 'scale' | 'curtain' | 'rule'
+
+/** Travel for slide-up reveals; md keeps the original 1.5rem offset. */
+export type LumenRevealDistance = 'sm' | 'md' | 'lg'
+
 export interface LumenRevealOptions {
   once?: boolean
   threshold?: number
 }
 
-export const normalizeLumenRevealThreshold = (value: number | undefined): number => (
+export const normalizeLumenRevealThreshold = (value: number | undefined): number =>
   value === undefined || !Number.isFinite(value) ? 0.15 : Math.min(1, Math.max(0, value))
-)
 
-/** An upper bound: a clipped container cannot expose more than its available area. */
-const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
+/**
+ * How a reveal reaches its threshold: by the share of the element a clipped container can expose,
+ * by the share of the viewport a tall element's visible part can fill, or not at all.
+ */
+type RevealReach =
+  | { readonly by: 'element' }
+  | {
+      readonly by: 'viewport'
+      /** Share of the whole element in view once its visible part fills the viewport share. */
+      readonly ratio: number
+    }
+  | { readonly by: 'none' }
+
+/**
+ * How a reveal can reach its threshold, or `undefined` while its bounds can't be read yet (an empty
+ * box or a skipped content-visibility subtree), so the check runs again once the observers report
+ * rendered geometry.
+ */
+const readRevealReach = (root: HTMLElement, view: Window, threshold: number): RevealReach | undefined => {
   // Reading bounds inside a skipped content-visibility subtree forces its layout.
-  // Recheck when intersection or resize observers report its rendered geometry.
-  if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true })) return 1
+  if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true }))
+    return undefined
 
   const rectangle = root.getBoundingClientRect()
 
-  if (rectangle.width <= 0 || rectangle.height <= 0) return 1
+  if (rectangle.width <= 0 || rectangle.height <= 0) return undefined
 
   let width = view.innerWidth
   let height = view.innerHeight
@@ -28,15 +50,77 @@ const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
     if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY)) height = Math.min(height, parent.clientHeight)
   }
 
-  return Math.min(width, rectangle.width) * Math.min(height, rectangle.height) / (rectangle.width * rectangle.height)
+  const visibleWidth = Math.min(width, rectangle.width)
+  const visibleHeight = Math.min(height, rectangle.height)
+  const area = rectangle.width * rectangle.height
+
+  if ((visibleWidth * visibleHeight) / area + Number.EPSILON >= threshold) return { by: 'element' }
+
+  const share = view.innerHeight * threshold
+
+  if (visibleHeight + Number.EPSILON < share) return { by: 'none' }
+
+  // One pixel past the share keeps layout rounding from reporting a step just short of it.
+  return { by: 'viewport', ratio: (Math.min(share + 1, visibleHeight) * visibleWidth) / area }
 }
 
-const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean => (
-  media?.matches === true || root.contains(root.ownerDocument.activeElement)
-)
+/**
+ * Ratios the observer reports at: every hundredth below the threshold, so a tall element is
+ * checked again as its visible part grows, the threshold itself, and, for an element too tall for
+ * a hundredth to land where its visible part fills the viewport share, that ratio too.
+ */
+const revealRatios = (threshold: number, viewportRatio: number | undefined): number[] => {
+  const ratios = new Set([0, threshold])
+
+  for (let hundredth = 1; hundredth < threshold * 100; hundredth += 1) ratios.add(hundredth / 100)
+
+  if (viewportRatio !== undefined) ratios.add(viewportRatio)
+
+  return [...ratios].sort((left, right) => left - right)
+}
+
+/**
+ * Visible enough: the requested share of the element, or, for an element taller than the
+ * viewport, a visible part that fills that share of the viewport. Rows already on screen in a
+ * long list no longer wait for a fraction of the whole list.
+ */
+const isRevealing = (entry: IntersectionObserverEntry, threshold: number): boolean => {
+  if (!entry.isIntersecting) return false
+
+  if (entry.intersectionRatio >= threshold) return true
+
+  const viewport = entry.rootBounds?.height ?? 0
+
+  return viewport > 0 && entry.intersectionRect.height >= viewport * threshold
+}
+
+const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean => {
+  if (media?.matches === true || root.contains(root.ownerDocument.activeElement)) return true
+
+  // A visible group's controls were already usable before enhancement. Do not move those
+  // targets away from a pointer when the lazy runtime finally binds; below-fold groups still enter.
+  if (!root.matches('[data-ui-reveal-group], .ui-reveal-group')) return false
+
+  const view = root.ownerDocument.defaultView
+
+  if (!view) return false
+
+  const bounds = root.getBoundingClientRect()
+
+  return (
+    bounds.width > 0 &&
+    bounds.height > 0 &&
+    bounds.bottom > 0 &&
+    bounds.right > 0 &&
+    bounds.top < view.innerHeight &&
+    bounds.left < view.innerWidth
+  )
+}
 
 const observeRevealGeometry = (
-  root: HTMLElement, view: NonNullable<Document['defaultView']>, onResize: () => void
+  root: HTMLElement,
+  view: NonNullable<Document['defaultView']>,
+  onResize: () => void
 ): ResizeObserver | undefined => {
   if (typeof view.ResizeObserver !== 'function') return undefined
 
@@ -53,10 +137,11 @@ export const createLumenRevealController = (
   options: LumenRevealOptions = {}
 ): { destroy: () => void } => {
   const view = root.ownerDocument.defaultView
-  const media = view && typeof view.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : null
+  const media =
+    view && typeof view.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : null
   const threshold = normalizeLumenRevealThreshold(options.threshold)
   const once = options.once !== false
-  const observers: { intersection?: IntersectionObserver, resize?: ResizeObserver | undefined } = {}
+  const observers: { intersection?: IntersectionObserver; resize?: ResizeObserver | undefined } = {}
   let finished = false
 
   const stopObserving = (): void => {
@@ -75,16 +160,73 @@ export const createLumenRevealController = (
     stopObserving()
   }
 
+  // Geometry is read once its bounds are known and again after each resize, not on every
+  // observer step: a reveal reports up to a hundred steps, and each read walks the ancestors.
+  let geometryKnown = false
+  let viewportRatio: number | undefined
+  let observedRatio: number | undefined
+
   const checkGeometry = (): boolean => {
     if (finished || !view) return finished
 
-    if (maximumVisibleRatio(root, view) + Number.EPSILON < threshold) showWithoutAnimation()
+    if (geometryKnown) return false
+
+    const reach = readRevealReach(root, view, threshold)
+
+    if (reach === undefined) return false
+
+    geometryKnown = true
+
+    if (reach.by === 'none') showWithoutAnimation()
+    else viewportRatio = reach.by === 'viewport' ? reach.ratio : undefined
 
     return finished
   }
 
+  // An observer's steps are fixed when it is created, so a new viewport share needs a new observer.
+  // The replacement reports the current visibility as soon as it observes, and entries the one it
+  // replaced had already queued are ignored.
+  const observe = (): void => {
+    if (finished || !view || (observers.intersection && observedRatio === viewportRatio)) return
+
+    observers.intersection?.disconnect()
+
+    observedRatio = viewportRatio
+
+    observers.intersection = new view.IntersectionObserver(
+      (entries, observer) => {
+        if (finished || observer !== observers.intersection || checkGeometry()) return
+
+        if (observedRatio !== viewportRatio) {
+          observe()
+
+          return
+        }
+
+        const entry = entries.filter(value => value.target === root).at(-1)
+
+        if (!entry) return
+
+        const visible = isRevealing(entry, threshold)
+
+        root.classList.toggle('is-revealed', visible)
+
+        if (visible && once) {
+          finished = true
+
+          stopObserving()
+        }
+      },
+      { threshold: revealRatios(threshold, viewportRatio) }
+    )
+
+    observers.intersection.observe(root)
+  }
+
   const onResize = (): void => {
-    checkGeometry()
+    geometryKnown = false
+
+    if (!checkGeometry()) observe()
   }
 
   const onMotionChange = (): void => {
@@ -117,23 +259,7 @@ export const createLumenRevealController = (
 
   if (checkGeometry()) return { destroy }
 
-  observers.intersection = new view.IntersectionObserver(entries => {
-    if (finished || checkGeometry()) return
-
-    const entry = entries.filter(value => value.target === root).at(-1)
-
-    if (!entry) return
-
-    const visible = entry.isIntersecting && entry.intersectionRatio >= threshold
-
-    root.classList.toggle('is-revealed', visible)
-
-    if (visible && once) {
-      finished = true
-
-      stopObserving()
-    }
-  }, { threshold })
+  observe()
 
   observers.resize = observeRevealGeometry(root, view, onResize)
 
@@ -142,8 +268,6 @@ export const createLumenRevealController = (
   view.addEventListener('resize', onResize)
 
   media?.addEventListener('change', onMotionChange)
-
-  observers.intersection.observe(root)
 
   return { destroy }
 }

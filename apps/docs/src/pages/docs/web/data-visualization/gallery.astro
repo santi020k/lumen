@@ -1,19 +1,52 @@
 ---
-import { Badge, BoxPlot, BulletChart, CalendarHeatmap, DumbbellChart, FunnelChart, Heatmap, Histogram, Icon, LineChart, Link, LollipopChart, PieChart, Sparkline, Stat, Tabs, TabsList, TabsPanel, TabsTrigger, WaterfallChart } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  BoxPlot,
+  BulletChart,
+  CalendarHeatmap,
+  DumbbellChart,
+  FunnelChart,
+  Heatmap,
+  Histogram,
+  Icon,
+  LineChart,
+  Link,
+  LollipopChart,
+  PieChart,
+  Sparkline,
+  Stat,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  WaterfallChart
+} from '@santi020k/lumen-astro'
 
 import ChartGuideNavigation from '../../../../components/ChartGuideNavigation.astro'
 import DocsLayout from '../../../../layouts/DocsLayout.astro'
-import { chartDemoBins, chartDemoBoxPlots, chartDemoBulletRanges, chartDemoCalendar, chartDemoChannels, chartDemoComparisons, chartDemoFunnel, chartDemoHeatmap, chartDemoMetrics, chartDemoSeries, chartDemoWaterfall } from '../../../../lib/chart-demo-data'
+import {
+  chartDemoBins,
+  chartDemoBoxPlots,
+  chartDemoBulletRanges,
+  chartDemoCalendar,
+  chartDemoChannels,
+  chartDemoComparisons,
+  chartDemoFunnel,
+  chartDemoHeatmap,
+  chartDemoMetrics,
+  chartDemoSeries,
+  chartDemoWaterfall
+} from '../../../../lib/chart-demo-data'
 ---
 
-<DocsLayout title="Interactive chart gallery — Lumen UI" description="Explore the same dataset in Astro, React, and Web Components with interactive charts, accessible legends, and exact source data." breadcrumbs={[{ href: '/docs/web', label: 'Web' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }, { href: '/docs/web/data-visualization/gallery', label: 'Gallery' }]}>
+<DocsLayout title="Interactive Chart Gallery for Astro and React - Lumen UI" description="Explore the same dataset in Astro, React, and Web Components with interactive charts, accessible legends, and exact source data." breadcrumbs={[{ href: '/docs/web', label: 'Web' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }, { href: '/docs/web/data-visualization/gallery', label: 'Gallery' }]}>
   <div class="viz-gallery" data-docs-toc-ignore>
     <section class="viz-intro">
       <p class="viz-eyebrow"><span aria-hidden="true"></span>Lumen / Data visualization</p>
       <h1>One dataset.<br /><em>Three renderers.</em></h1>
       <div class="viz-intro-bottom">
         <p>Compare the same illustrative data in Astro, React, and Web Components. Inspect a point, toggle a series, or open the exact values.</p>
-        <Link href="/docs/web/data-visualization">Choose a chart <Icon name="arrow-up-right" decorative size="sm" /></Link>
+        <Link href="/docs/web/data-visualization">Choose a chart <Icon name="arrow-right" decorative size="sm" /></Link>
       </div>
     </section>
 
@@ -82,7 +115,7 @@ import { chartDemoBins, chartDemoBoxPlots, chartDemoBulletRanges, chartDemoCalen
       <div class="viz-instructions"><Icon name="mouse-pointer-2" decorative size="sm" /><p>Explore Request volume with pointer, touch, or arrow keys; use Escape to clear and its legend to compare. Open “View chart data” on any chart for exact values. Switch frameworks to inspect the same dataset.</p></div>
     </section>
 
-    <footer class="viz-footer"><p>Designed to reveal more.</p><span>Semantic colors · Keyboard accessible · Exact source data</span><Link href="/docs/components">Explore the component library <Icon name="arrow-up-right" decorative size="sm" /></Link></footer>
+    <footer class="viz-footer"><p>Designed to reveal more.</p><span>Semantic colors · Keyboard accessible · Exact source data</span><Link href="/docs/components">Explore the component library <Icon name="arrow-right" decorative size="sm" /></Link></footer>
   </div>
 </DocsLayout>
 
@@ -137,7 +170,7 @@ import { ReactChartDemo } from '../../../../lib/react-chart-demo'
   .viz-workspace { display: grid; gap: 1.5rem; min-width: 0; }
   .viz-workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .viz-workspace-heading .viz-eyebrow { margin-bottom: 0.375rem; }
-  .viz-workspace-heading h2 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.04em; }
+  .viz-workspace-heading h2 { margin: 0; color: hsl(var(--ink)); font-size: clamp(1.4rem, 3vw, 1.75rem); font-weight: 850; letter-spacing: -0.025em; }
   .viz-workspace-heading :global(.ui-badge) { width: auto; font-size: 0.625rem; }
   .viz-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid hsl(var(--line)); padding-block: 1.5rem; }
   .viz-metrics :global(.ui-stat) { position: relative; min-width: 0; padding: 0 1.25rem; border-inline-start: 1px solid hsl(var(--line)); }

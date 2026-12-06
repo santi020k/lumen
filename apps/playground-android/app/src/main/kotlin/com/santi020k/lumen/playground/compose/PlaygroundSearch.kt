@@ -8,3 +8,11 @@ internal fun matchesComponentQuery(name: String, query: String, exact: Boolean =
     val label = normalizeComponentQuery(name)
     return needle.isEmpty() || if (exact) label == needle else label.contains(needle)
 }
+
+internal const val ALL_CATEGORIES = "All"
+
+/** Resolves a requested discovery category, falling back to the complete catalog. */
+internal fun resolveCatalogCategory(category: String?): String {
+    val requested = category?.trim().orEmpty()
+    return playgroundSections.firstOrNull { it.title.equals(requested, ignoreCase = true) }?.title ?: ALL_CATEGORIES
+}

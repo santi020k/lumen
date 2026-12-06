@@ -4,16 +4,35 @@ import { pathToFileURL } from 'node:url'
 
 // cspell:words ETARGET
 
+// npm can take several minutes to serve a new version everywhere: the 6.0.0 predecessors needed a
+// manual rerun when the window was six 20-second waits. Sixteen 30-second waits cover about 8 minutes.
+const propagationAttempts = 16
+
 const installationDiagnostic = result => [result.stdout, result.stderr].filter(Boolean).join('\n')
 
-export const installPublishedPackages = async (specs, {
-  run = () => spawnSync('npm', [
-    'install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund', '--', ...specs
-  ], { encoding: 'utf8' }),
-  wait = () => setTimeout(20_000),
-  report = message => process.stderr.write(message)
-} = {}) => {
-  for (let attempt = 1; attempt <= 6; attempt++) {
+export const installPublishedPackages = async (
+  specs,
+  {
+    run = () =>
+      spawnSync(
+        'npm',
+        [
+          'install',
+          '--prefer-online',
+          '--ignore-scripts',
+          '--legacy-peer-deps',
+          '--no-audit',
+          '--no-fund',
+          '--',
+          ...specs
+        ],
+        { encoding: 'utf8' }
+      ),
+    wait = () => setTimeout(30_000),
+    report = message => process.stderr.write(message)
+  } = {}
+) => {
+  for (let attempt = 1; attempt <= propagationAttempts; attempt++) {
     const result = run()
 
     if (result.error) throw result.error
@@ -22,11 +41,13 @@ export const installPublishedPackages = async (specs, {
 
     const diagnostic = installationDiagnostic(result)
 
-    if (!/^npm (?:error|ERR!) code ETARGET$/mu.test(diagnostic) || attempt === 6) {
+    if (!/^npm (?:error|ERR!) code ETARGET$/mu.test(diagnostic) || attempt === propagationAttempts) {
       throw new Error(`Published package installation failed (exit ${result.status}).\n${diagnostic}`)
     }
 
-    report(`Published version is not visible yet; retrying registry installation (${attempt}/6).\n`)
+    report(
+      `Published version is not visible yet; retrying registry installation (${attempt}/${propagationAttempts}).\n`
+    )
 
     await wait()
   }

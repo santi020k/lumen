@@ -1,7 +1,8 @@
+import { LumenTree, type LumenTreeNode } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenCheckbox, LumenText, LumenTree, type LumenTreeNode } from '@santi020k/lumen-react-native'
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const nodes: readonly LumenTreeNode[] = [
   { id: 'work', label: 'Workspace' },
@@ -20,11 +21,7 @@ export const TreeParityExample = (): ReactElement => {
   const [error, setError] = useState(false)
 
   return (
-    <View>
-      <LumenCheckbox label="Disable tree" checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label="Read-only selection" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
+    <View style={{ gap: 16 }}>
       <LumenTree
         label="Project files"
         nodes={nodes}
@@ -39,8 +36,14 @@ export const TreeParityExample = (): ReactElement => {
         formatDisclosure={(name: string, open: boolean) => `${open ? 'Collapse' : 'Expand'} ${name}`}
         formatLevel={(depth: number) => `Level ${depth + 1}`}
       />
-      <LumenText>{`Expanded: ${[...expanded].join(', ')}`}</LumenText>
-      <LumenText>{`Selected: ${[...selected].join(', ')}`}</LumenText>
+      <DemoReadout text={`Expanded: ${[...expanded].join(', ')}`} />
+      <DemoReadout text={`Selected: ${[...selected].join(', ')}`} />
+      <DemoControls>
+        <DemoCheckbox label="Disable tree" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label="Read-only selection" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+      </DemoControls>
     </View>
   )
 }

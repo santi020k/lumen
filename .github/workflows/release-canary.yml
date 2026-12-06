@@ -7,6 +7,10 @@ on:
       - ".github/workflows/release-canary.yml"
       - ".github/workflows/release.yml"
       - ".github/workflows/publish-compose.yml"
+      - ".github/workflows/publish-dioxus.yml"
+      - ".github/workflows/publish-gpui-ce.yml"
+      - ".github/workflows/publish-gpui-theme.yml"
+      - ".github/workflows/publish-gpui.yml"
       - ".github/workflows/verify-native-release.yml"
       - "Package.swift"
       - "apps/playground-android/**"
@@ -40,10 +44,8 @@ on:
       - "playwright.motion.config.ts"
       - "registry/native-api-baseline.json"
       - "registry/compose-api-classification.json"
-      - "registry/lumen-2-contract.json"
-      - "registry/lumen-3-contract.json"
-      - "registry/lumen-4-contract.json"
       - "registry/lumen-5-contract.json"
+      - "registry/lumen-6-contract.json"
       - "scripts/generate-v5-migration.mjs"
       - "registry/web-api-baseline.json"
       - "registry/web-consumer-evidence.json"
@@ -57,17 +59,12 @@ on:
       - "scripts/check-approved-release-revision.test.mjs"
       - "scripts/check-coordinated-release-revision.mjs"
       - "scripts/check-coordinated-release-revision.test.mjs"
-      - "scripts/check-graduated-release-revision.mjs"
       - "scripts/prepare-packed-react-native-canary.mjs"
-      - "scripts/check-graduated-release-revision.test.mjs"
       - "scripts/check-wear-api-classification.mjs"
       - "scripts/check-native-api-baseline.mjs"
-      - "scripts/check-lumen-2-contract.mjs"
-      - "scripts/check-lumen-2-contract.test.mjs"
-      - "scripts/check-lumen-3-contract.mjs"
-      - "scripts/check-lumen-3-contract.test.mjs"
-      - "scripts/check-lumen-4-contract.mjs"
-      - "scripts/check-lumen-4-contract.test.mjs"
+      - "scripts/contract-approval.mjs"
+      - "scripts/check-release-contract.mjs"
+      - "scripts/check-release-contract.test.mjs"
       - "scripts/check-maven-release-artifacts.mjs"
       - "scripts/check-maven-release-artifacts.test.mjs"
       - "scripts/check-maven-pom-metadata.mjs"
@@ -77,7 +74,9 @@ on:
       - "scripts/check-npm-release-provenance.test.mjs"
       - "scripts/check-published-package-family.mjs"
       - "scripts/check-published-package-family.test.mjs"
-      - "scripts/check-v2-release-workflows.test.mjs"
+      - "scripts/check-package-majors.mjs"
+      - "scripts/check-package-majors.test.mjs"
+      - "scripts/check-release-workflows.test.mjs"
       - "scripts/check-web-api-baseline.mjs"
       - "scripts/check-web-api-baseline.test.mjs"
       - "scripts/check-web-consumer-evidence.mjs"
@@ -87,11 +86,11 @@ on:
       - "scripts/check-react-native-peer-docs.mjs"
       - "scripts/check-react-native-peer-docs.test.mjs"
       - "scripts/generate-release-manifest.mjs"
+      - "scripts/format-generated.mjs"
+      - "biome.json"
       - "scripts/generate-release-manifest.test.mjs"
       - "scripts/sync-swift-version.mjs"
       - "scripts/sync-swift-version.test.mjs"
-      - "scripts/sync-coordinated-v2-versions.mjs"
-      - "scripts/sync-coordinated-v2-versions.test.mjs"
       - "scripts/smoke-react-native-native-package.mjs"
       - "scripts/smoke-swift-package-candidate.mjs"
       - "scripts/classify-workflow-paths.mjs"
@@ -163,7 +162,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
       - name: Check repository and dependency security before builds
@@ -171,6 +170,7 @@ jobs:
         if: needs.classify.outputs.ci-preflight != 'true'
         run: pnpm run ci:preflight
       - run: pnpm run check:release-manifest
+      - run: pnpm run check:package-majors && pnpm run test:package-majors
       - run: node --test scripts/generate-release-manifest.test.mjs
       - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline && pnpm run check:v5-migration
         if: needs.classify.outputs.web-contracts == 'true'
@@ -179,23 +179,18 @@ jobs:
       - name: Enforce release contracts
         if: needs.classify.outputs.web-contracts == 'true' || needs.classify.outputs.native == 'true'
         run: >-
-          pnpm run check:lumen-2-contract &&
-          pnpm run test:lumen-2-contract &&
-          pnpm run check:lumen-3-contract &&
-          pnpm run test:lumen-3-contract &&
-          pnpm run check:lumen-4-contract &&
-          pnpm run test:lumen-4-contract
+          pnpm run test:swift-source-compatibility &&
+          pnpm run check:release-contract &&
+          pnpm run test:release-contract
       - name: Enforce coordinated native release gates
         if: needs.classify.outputs.native == 'true'
         run: >-
           pnpm run test:approved-release-revision &&
           pnpm run test:coordinated-release-revision &&
-          pnpm run check:graduated-release-revision &&
-          pnpm run test:graduated-release-revision &&
           pnpm run test:maven-release-artifacts &&
           pnpm run test:npm-release-provenance &&
           pnpm run test:published-package-family &&
-          pnpm run test:v2-release-workflows
+          pnpm run test:release-workflows
       - run: pnpm run check:playground-eas-version && pnpm run test:playground-eas-version
         if: needs.classify.outputs.react-native == 'true'
       - run: pnpm run check:react-native-peer-docs && pnpm run test:react-native-peer-docs
@@ -218,7 +213,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
           task-cache-path: .turbo/cache
@@ -261,12 +256,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
           install: false
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: 21
           cache: gradle
@@ -299,7 +295,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
           task-cache-path: .turbo/cache
@@ -309,8 +305,9 @@ jobs:
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: 21
           cache: gradle
@@ -333,7 +330,8 @@ jobs:
     needs: [classify, preflight]
     if: needs.classify.outputs.browser == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The a11y shard alone takes about 14 minutes; five suites run one after another.
+    timeout-minutes: 35
     strategy:
       fail-fast: true
       matrix:
@@ -349,7 +347,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
         with:
           node-version: 22.x
           task-cache-path: .turbo/cache

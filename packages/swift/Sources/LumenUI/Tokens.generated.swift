@@ -61,42 +61,42 @@ public struct LumenColorPalette: Sendable {
 
 public enum LumenColors {
     public static let light = LumenColorPalette(
-        canvas: Color(red: 0.960784, green: 0.956863, blue: 0.937255),
-        surface: Color(red: 0.992157, green: 0.992157, blue: 0.984314),
-        surfaceMuted: Color(red: 0.925490, green: 0.917647, blue: 0.894118),
-        surfaceStrong: Color(red: 0.870588, green: 0.854902, blue: 0.831373),
-        line: Color(red: 0.788235, green: 0.768627, blue: 0.733333),
-        ink: Color(red: 0.094118, green: 0.137255, blue: 0.145098),
-        inkSoft: Color(red: 0.258824, green: 0.309804, blue: 0.321569),
-        inkMuted: Color(red: 0.329412, green: 0.380392, blue: 0.388235),
-        brand: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
-        brandSolid: Color(red: 0.066667, green: 0.345098, blue: 0.411765),
-        brandSoft: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
+        canvas: Color(red: 0.976471, green: 0.976471, blue: 0.984314),
+        surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+        surfaceMuted: Color(red: 0.941176, green: 0.941176, blue: 0.956863),
+        surfaceStrong: Color(red: 0.890196, green: 0.890196, blue: 0.909804),
+        line: Color(red: 0.803922, green: 0.803922, blue: 0.835294),
+        ink: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        inkSoft: Color(red: 0.294118, green: 0.294118, blue: 0.345098),
+        inkMuted: Color(red: 0.388235, green: 0.388235, blue: 0.439216),
+        brand: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
+        brandSolid: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        brandSoft: Color(red: 0.937255, green: 0.929412, blue: 0.992157),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        accent: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        success: Color(red: 0.086275, green: 0.635294, blue: 0.286275),
-        warning: Color(red: 0.960784, green: 0.623529, blue: 0.039216),
-        danger: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        onDanger: Color(red: 0.000000, green: 0.000000, blue: 0.000000)
+        accent: Color(red: 0.427451, green: 0.168627, blue: 0.792157),
+        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
+        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
+        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
     )
 
     public static let dark = LumenColorPalette(
-        canvas: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
-        surface: Color(red: 0.105882, green: 0.129412, blue: 0.133333),
-        surfaceMuted: Color(red: 0.145098, green: 0.172549, blue: 0.172549),
-        surfaceStrong: Color(red: 0.203922, green: 0.235294, blue: 0.239216),
-        line: Color(red: 0.298039, green: 0.341176, blue: 0.341176),
-        ink: Color(red: 0.949020, green: 0.945098, blue: 0.929412),
-        inkSoft: Color(red: 0.772549, green: 0.807843, blue: 0.796078),
-        inkMuted: Color(red: 0.658824, green: 0.701961, blue: 0.690196),
-        brand: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
-        brandSolid: Color(red: 0.101961, green: 0.439216, blue: 0.498039),
-        brandSoft: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
-        onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        accent: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        success: Color(red: 0.141176, green: 0.760784, blue: 0.368627),
-        warning: Color(red: 0.964706, green: 0.658824, blue: 0.137255),
-        danger: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        canvas: Color(red: 0.062745, green: 0.062745, blue: 0.078431),
+        surface: Color(red: 0.098039, green: 0.098039, blue: 0.121569),
+        surfaceMuted: Color(red: 0.137255, green: 0.137255, blue: 0.160784),
+        surfaceStrong: Color(red: 0.196078, green: 0.196078, blue: 0.223529),
+        line: Color(red: 0.282353, green: 0.282353, blue: 0.317647),
+        ink: Color(red: 0.956863, green: 0.956863, blue: 0.964706),
+        inkSoft: Color(red: 0.784314, green: 0.784314, blue: 0.815686),
+        inkMuted: Color(red: 0.639216, green: 0.639216, blue: 0.682353),
+        brand: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
+        brandSolid: Color(red: 0.956863, green: 0.956863, blue: 0.964706),
+        brandSoft: Color(red: 0.160784, green: 0.141176, blue: 0.258824),
+        onBrand: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        accent: Color(red: 0.800000, green: 0.631373, blue: 0.968627),
+        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
+        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
+        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
     )
 }
@@ -170,49 +170,49 @@ public struct LumenChartColorPalette: Sendable {
 
 public enum LumenChartColors {
     public static let light = LumenChartColorPalette(
-        axis: Color(red: 0.329412, green: 0.380392, blue: 0.388235),
-        grid: Color(red: 0.788235, green: 0.768627, blue: 0.733333),
-        reference: Color(red: 0.258824, green: 0.309804, blue: 0.321569),
-        selection: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
-        tooltipBackground: Color(red: 0.094118, green: 0.137255, blue: 0.145098),
-        tooltipForeground: Color(red: 0.992157, green: 0.992157, blue: 0.984314),
-        sequentialLow: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
-        sequentialMid: Color(red: 0.341176, green: 0.666667, blue: 0.737255),
-        sequentialHigh: Color(red: 0.054902, green: 0.266667, blue: 0.325490),
-        divergingNegative: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        divergingMid: Color(red: 0.870588, green: 0.854902, blue: 0.831373),
-        divergingPositive: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
-        series1: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
+        axis: Color(red: 0.388235, green: 0.388235, blue: 0.439216),
+        grid: Color(red: 0.803922, green: 0.803922, blue: 0.835294),
+        reference: Color(red: 0.294118, green: 0.294118, blue: 0.345098),
+        selection: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
+        tooltipBackground: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        tooltipForeground: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+        sequentialLow: Color(red: 0.937255, green: 0.929412, blue: 0.992157),
+        sequentialMid: Color(red: 0.600000, green: 0.541176, blue: 0.898039),
+        sequentialHigh: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
+        divergingNegative: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        divergingMid: Color(red: 0.890196, green: 0.890196, blue: 0.909804),
+        divergingPositive: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
+        series1: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
         series2: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        series3: Color(red: 0.643137, green: 0.247059, blue: 0.874510),
-        series4: Color(red: 0.980392, green: 0.415686, blue: 0.078431),
-        series5: Color(red: 0.905882, green: 0.196078, blue: 0.439216),
-        series6: Color(red: 0.074510, green: 0.639216, blue: 0.764706),
-        series7: Color(red: 0.862745, green: 0.741176, blue: 0.035294),
-        series8: Color(red: 0.396078, green: 0.443137, blue: 0.529412)
+        series3: Color(red: 0.682353, green: 0.521569, blue: 0.074510),
+        series4: Color(red: 0.145098, green: 0.490196, blue: 0.615686),
+        series5: Color(red: 0.725490, green: 0.192157, blue: 0.388235),
+        series6: Color(red: 0.537255, green: 0.262745, blue: 0.694118),
+        series7: Color(red: 0.819608, green: 0.388235, blue: 0.101961),
+        series8: Color(red: 0.396078, green: 0.450980, blue: 0.525490)
     )
 
     public static let dark = LumenChartColorPalette(
-        axis: Color(red: 0.658824, green: 0.701961, blue: 0.690196),
-        grid: Color(red: 0.298039, green: 0.341176, blue: 0.341176),
-        reference: Color(red: 0.772549, green: 0.807843, blue: 0.796078),
-        selection: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
-        tooltipBackground: Color(red: 0.949020, green: 0.945098, blue: 0.929412),
-        tooltipForeground: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
-        sequentialLow: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
-        sequentialMid: Color(red: 0.266667, green: 0.556863, blue: 0.592157),
-        sequentialHigh: Color(red: 0.713725, green: 0.917647, blue: 0.925490),
-        divergingNegative: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
-        divergingMid: Color(red: 0.203922, green: 0.235294, blue: 0.239216),
-        divergingPositive: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
-        series1: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
+        axis: Color(red: 0.639216, green: 0.639216, blue: 0.682353),
+        grid: Color(red: 0.282353, green: 0.282353, blue: 0.317647),
+        reference: Color(red: 0.784314, green: 0.784314, blue: 0.815686),
+        selection: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
+        tooltipBackground: Color(red: 0.956863, green: 0.956863, blue: 0.964706),
+        tooltipForeground: Color(red: 0.062745, green: 0.062745, blue: 0.078431),
+        sequentialLow: Color(red: 0.160784, green: 0.141176, blue: 0.258824),
+        sequentialMid: Color(red: 0.384314, green: 0.301961, blue: 0.796078),
+        sequentialHigh: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
+        divergingNegative: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
+        divergingMid: Color(red: 0.196078, green: 0.196078, blue: 0.223529),
+        divergingPositive: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
+        series1: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
         series2: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        series3: Color(red: 0.807843, green: 0.505882, blue: 0.929412),
-        series4: Color(red: 0.992157, green: 0.603922, blue: 0.247059),
-        series5: Color(red: 0.949020, green: 0.415686, blue: 0.580392),
-        series6: Color(red: 0.176471, green: 0.788235, blue: 0.905882),
-        series7: Color(red: 0.968627, green: 0.847059, blue: 0.196078),
-        series8: Color(red: 0.635294, green: 0.666667, blue: 0.741176)
+        series3: Color(red: 0.925490, green: 0.803922, blue: 0.317647),
+        series4: Color(red: 0.305882, green: 0.760784, blue: 0.854902),
+        series5: Color(red: 0.917647, green: 0.525490, blue: 0.654902),
+        series6: Color(red: 0.792157, green: 0.584314, blue: 0.894118),
+        series7: Color(red: 0.945098, green: 0.619608, blue: 0.333333),
+        series8: Color(red: 0.627451, green: 0.670588, blue: 0.729412)
     )
 }
 
@@ -274,18 +274,114 @@ public struct LumenCubicBezier: Equatable, Sendable {
     }
 }
 
+/// A unit-mass physical spring shared with the web, Compose and React Native adapters.
+public struct LumenSpring: Equatable, Sendable {
+    public let stiffness: Double
+    public let dampingRatio: Double
+    public let damping: Double
+
+    public init(stiffness: Double, dampingRatio: Double) {
+        self.stiffness = stiffness
+        self.dampingRatio = dampingRatio
+        self.damping = 2 * dampingRatio * stiffness.squareRoot()
+    }
+
+    public var animation: Animation {
+        .interpolatingSpring(mass: 1, stiffness: stiffness, damping: damping)
+    }
+}
+
 public enum LumenMotion {
     public static let fastDuration: Double = 0.12
     public static let standardDuration: Double = 0.16
     public static let slowDuration: Double = 0.30
+    public static let entranceDuration: Double = 0.70
+    public static let sceneDuration: Double = 1.00
     public static let standardEasing = LumenCubicBezier(x1: 0.32, y1: 0.72, x2: 0, y2: 1)
     public static let emphasizedEasing = LumenCubicBezier(x1: 0.22, y1: 1, x2: 0.36, y2: 1)
+    public static let inOutEasing = LumenCubicBezier(x1: 0.76, y1: 0, x2: 0.24, y2: 1)
+    public static let accelerateEasing = LumenCubicBezier(x1: 0.4, y1: 0, x2: 1, y2: 1)
+    public static let fastSpring = LumenSpring(stiffness: 1400, dampingRatio: 0.9)
+    public static let standardSpring = LumenSpring(stiffness: 700, dampingRatio: 0.9)
+    public static let slowSpring = LumenSpring(stiffness: 300, dampingRatio: 0.9)
+    public static let bouncySpring = LumenSpring(stiffness: 800, dampingRatio: 0.6)
 }
 
 public enum LumenElevation {
     public static let resting: CGFloat = 1
     public static let raised: CGFloat = 3
     public static let overlay: CGFloat = 6
+}
+
+/// One shadow layer. SwiftUI draws a radius of half the CSS blur and has no spread.
+public struct LumenShadowToken: Equatable, Sendable {
+    public let color: Color
+    public let opacity: Double
+    public let x: CGFloat
+    public let y: CGFloat
+    public let blur: CGFloat
+    public let spread: CGFloat
+
+    public init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat) {
+        self.color = color
+        self.opacity = opacity
+        self.x = x
+        self.y = y
+        self.blur = blur
+        self.spread = spread
+    }
+}
+
+public struct LumenShadowScale: Equatable, Sendable {
+    public let sm: LumenShadowToken
+    public let md: LumenShadowToken
+    public let lg: LumenShadowToken
+
+    public init(
+        sm: LumenShadowToken,
+        md: LumenShadowToken,
+        lg: LumenShadowToken
+    ) {
+        self.sm = sm
+        self.md = md
+        self.lg = lg
+    }
+}
+
+public enum LumenShadows {
+    public static let light = LumenShadowScale(
+        sm: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.05, x: 0, y: 1, blur: 2, spread: 0),
+        md: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.14, x: 0, y: 4, blur: 12, spread: -3),
+        lg: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.2, x: 0, y: 16, blur: 40, spread: -10)
+    )
+
+    public static let dark = LumenShadowScale(
+        sm: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.24, x: 0, y: 1, blur: 2, spread: 0),
+        md: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.36, x: 0, y: 4, blur: 14, spread: -3),
+        lg: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.48, x: 0, y: 18, blur: 44, spread: -10)
+    )
+}
+
+public enum LumenControlMetrics {
+    public static let smHeight: CGFloat = 36
+    public static let mdHeight: CGFloat = 44
+    public static let lgHeight: CGFloat = 48
+    public static let focusRingWidth: CGFloat = 2
+    public static let focusHaloWidth: CGFloat = 3
+    public static let focusHaloOpacity: Double = 0.18
+    public static let disabledOpacity: Double = 0.55
+}
+
+/// sRGB color-mix weights: the share of the first color in each derived surface.
+public enum LumenColorMix {
+    public static let cardBorder: Double = 0.55
+    public static let invalidBorder: Double = 0.7
+    public static let dangerToneSurface: Double = 0.06
+    public static let successToneSurface: Double = 0.06
+    public static let warningToneSurface: Double = 0.08
+    public static let dangerToneBorder: Double = 0.24
+    public static let successToneBorder: Double = 0.24
+    public static let warningToneBorder: Double = 0.3
 }
 
 public enum LumenGraphics {

@@ -23,8 +23,8 @@ const ui = await build({
   entryPoints: ['src/ui.tsx'],
   format: 'iife',
   jsx: 'automatic',
-  // Inline the brand mark so the installed plugin never fetches an asset.
-  loader: { '.png': 'dataurl' }, // cspell:word dataurl
+  // Inline the brand mark and the Lumen fonts so the installed plugin never fetches an asset.
+  loader: { '.png': 'dataurl', '.svg': 'dataurl', '.woff2': 'dataurl' }, // cspell:word dataurl
   minify: true,
   outfile: 'ui.js',
   target: 'es2020',
@@ -42,4 +42,4 @@ await writeFile(`${root}dist/ui.html`, html)
 
 await writeFile(`${root}dist/manifest.json`, await readFile(`${root}manifest.json`))
 
-console.log('Built Lumen for Figma: import apps/figma-plugin/dist/manifest.json in Figma desktop.')
+process.stdout.write('Built Lumen for Figma: import apps/figma-plugin/dist/manifest.json in Figma desktop.\n')

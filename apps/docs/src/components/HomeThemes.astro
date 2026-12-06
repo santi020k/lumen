@@ -1,0 +1,330 @@
+---
+import {
+  Avatar,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Eyebrow,
+  Field,
+  Input,
+  Label,
+  Progress,
+  ScrollReveal,
+  Switch
+} from '@santi020k/lumen-astro'
+
+import { playgroundAppearances } from '../data/playground-appearances'
+
+// Glass needs imagery behind it to read as glass, so the plain home stage leaves it to the theme playground.
+const appearances = playgroundAppearances.filter(appearance => appearance.value !== 'glass')
+const [defaultAppearance] = appearances
+
+// Canvas, brand and accent: the swatch roles are canvas, surface, brand, accent and ink.
+const swatchesFor = (colors: readonly string[]): readonly string[] =>
+  [colors[0], colors[2], colors[3]].filter(color => color !== undefined)
+
+if (!defaultAppearance) throw new Error('The home theme preview needs at least one appearance.')
+---
+
+<section class="home-section home-container home-themes" id="themes" aria-labelledby="themes-title" data-home-themes>
+  <ScrollReveal animation="slide-up" class="home-themes__copy">
+    <Eyebrow>Themes</Eyebrow>
+    <h2 id="themes-title">Your look.<br />The same components.</h2>
+    <p class="home-themes__lede">
+      Pick a theme or generate a palette. Every component follows, in light and dark.
+    </p>
+    <div class="home-themes__choices" role="group" aria-label="Preview a theme">
+      {appearances.map(appearance => (
+        <Button
+          class="home-themes__choice"
+          variant="ghost"
+          size="sm"
+          aria-pressed={appearance.preset === defaultAppearance.preset ? 'true' : 'false'}
+          data-home-theme={appearance.preset}
+          data-home-theme-label={appearance.label}
+        >
+          {(['light', 'dark'] as const).map(mode => (
+            <span class:list={['home-themes__swatches', `home-themes__swatches--${mode}`]} aria-hidden="true">
+              {swatchesFor(appearance.colors[mode]).map(color => <span style={{ backgroundColor: color }} />)}
+            </span>
+          ))}
+          {appearance.label}
+        </Button>
+      ))}
+    </div>
+    <div class="home-themes__actions">
+      <ButtonLink href="/docs/theme-playground" showArrow variant="secondary">Open the theme playground</ButtonLink>
+      <ButtonLink href="/docs/palettes" variant="inline">Generate a palette</ButtonLink>
+    </div>
+  </ScrollReveal>
+
+  <ScrollReveal animation="scale" class="home-themes__stage-wrap" delay={100}>
+    <div class="home-themes__stage" data-home-themes-stage data-lumen-preset={defaultAppearance.preset}>
+      <p class="home-themes__stage-label" aria-live="polite">
+        <span class="ui-sr-only">Previewing the</span>
+        <strong data-home-themes-label>{defaultAppearance.label}</strong>
+        <span class="ui-sr-only">theme</span>
+      </p>
+      <Card class="home-themes__preview" aria-hidden="true" inert>
+        <div class="home-themes__preview-head">
+          <Avatar fallback="SL" />
+          <div>
+            <p class="home-themes__preview-title">Spring launch</p>
+            <p class="home-themes__preview-meta">Owned by Design · Due Friday</p>
+          </div>
+          <Badge variant="secondary">On track</Badge>
+        </div>
+        <div class="home-themes__preview-progress">
+          <span>18 of 24 tasks</span>
+          <span>75%</span>
+        </div>
+        <Progress value={75} />
+        <Field>
+          <Label for="home-themes-preview-title">Announcement title</Label>
+          <Input id="home-themes-preview-title" value="Meet the new workspace" />
+        </Field>
+        <Label class="home-themes__preview-switch">
+          <span>Notify the team</span>
+          <Switch checked />
+        </Label>
+        <div class="home-themes__preview-actions">
+          <Button size="sm">Publish</Button>
+          <Button size="sm" variant="secondary">Preview</Button>
+          <Button size="sm" tone="danger" variant="ghost">Discard</Button>
+        </div>
+      </Card>
+    </div>
+  </ScrollReveal>
+</section>
+
+<script>
+  let themeObservers: MutationObserver[] = []
+
+  const pageScheme = (): 'dark' | 'light' =>
+    (document.documentElement.dataset.theme ?? '').endsWith('dark') ? 'dark' : 'light'
+
+  const bindHomeThemes = (): void => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-home-themes]')) {
+      if (root.dataset.ready === 'true') continue
+
+      const stage = root.querySelector<HTMLElement>('[data-home-themes-stage]')
+      const label = root.querySelector<HTMLElement>('[data-home-themes-label]')
+      const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-home-theme]')]
+
+      if (!stage || !label) continue
+
+      root.dataset.ready = 'true'
+
+      const syncScheme = (): void => {
+        const scheme = pageScheme()
+
+        stage.dataset.lumenScheme = scheme
+
+        stage.style.colorScheme = scheme
+      }
+
+      for (const choice of choices) {
+        choice.addEventListener('click', () => {
+          const preset = choice.dataset.homeTheme
+
+          if (!preset) return
+
+          stage.dataset.lumenPreset = preset
+
+          label.textContent = choice.dataset.homeThemeLabel ?? preset
+
+          for (const other of choices) other.setAttribute('aria-pressed', String(other === choice))
+        })
+      }
+
+      syncScheme()
+
+      const observer = new MutationObserver(syncScheme)
+
+      observer.observe(document.documentElement, { attributeFilter: ['data-theme'], attributes: true })
+
+      themeObservers.push(observer)
+    }
+  }
+
+  bindHomeThemes()
+
+  document.addEventListener('astro:page-load', bindHomeThemes)
+
+  document.addEventListener('astro:before-swap', () => {
+    for (const observer of themeObservers) observer.disconnect()
+
+    themeObservers = []
+  })
+</script>
+
+<style>
+  .home-themes {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .home-themes :global(.home-themes__copy) {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .home-themes h2 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display), "Montserrat", sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .home-themes__lede {
+    max-width: 34rem;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: .95rem;
+    line-height: 1.75;
+  }
+
+  .home-themes__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .5rem;
+  }
+
+  .home-themes__choices :global(.home-themes__choice) {
+    gap: .5rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    padding-inline: .5rem .85rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .home-themes__choices :global(.home-themes__choice[aria-pressed="true"]) {
+    border-color: hsl(var(--ink));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .home-themes__swatches {
+    display: inline-flex;
+  }
+
+  .home-themes__swatches > span {
+    width: .8rem;
+    height: .8rem;
+    border: 1px solid hsl(var(--ink) / .15);
+    border-radius: 50%;
+  }
+
+  .home-themes__swatches > span + span {
+    margin-inline-start: -.3rem;
+  }
+
+  :global(:root[data-theme$="dark"]) .home-themes__swatches--light,
+  :global(:root:not([data-theme$="dark"])) .home-themes__swatches--dark {
+    display: none;
+  }
+
+  .home-themes__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1rem;
+    margin-top: .75rem;
+  }
+
+  .home-themes :global(.home-themes__stage-wrap) {
+    min-width: 0;
+  }
+
+  .home-themes__stage {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: calc(var(--ui-radius-lg) + .5rem);
+    background:
+      radial-gradient(circle at 80% 10%, hsl(var(--brand) / .16), transparent 45%),
+      hsl(var(--canvas));
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    color: hsl(var(--ink));
+    font-family: var(--ui-font);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .home-themes__stage-label {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .home-themes__stage-label strong {
+    font-weight: inherit;
+  }
+
+  .home-themes__stage :global(.home-themes__preview) {
+    display: grid;
+    gap: 1.1rem;
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  .home-themes__preview-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .home-themes__preview-title,
+  .home-themes__preview-meta {
+    margin: 0;
+  }
+
+  .home-themes__preview-title {
+    color: hsl(var(--ink));
+    font-weight: var(--ui-heading-weight, 650);
+    letter-spacing: var(--ui-heading-tracking, normal);
+  }
+
+  .home-themes__preview-meta,
+  .home-themes__preview-progress {
+    color: hsl(var(--ink-muted));
+    font-size: .8rem;
+  }
+
+  .home-themes__preview-progress {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: -.6rem;
+  }
+
+  .home-themes__stage :global(.home-themes__preview-switch) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .home-themes__preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  @media (max-width: 960px) {
+    .home-themes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

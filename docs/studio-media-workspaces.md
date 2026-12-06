@@ -1,16 +1,17 @@
 # Studio media workspaces
 
-Studio supplies neutral surfaces, monochrome actions and restrained elevation. Media workflows
-compose public Lumen components; photo access, image processing, drafts and publishing stay owned
-by the application. Start with the [appearance preset](appearance-presets.md) and keep the preview
-opaque. Use glass selectively on a supporting tool rail.
+Studio media workflows compose public Lumen components; photo access, image processing, drafts
+and publishing stay owned by the application. The recipes work with any appearance. For neutral
+surfaces, ink actions and compact controls, set `data-lumen-preset="studio"` from the
+[Studio product theme](appearance-presets.md#web). Keep the preview opaque. Use glass
+selectively on a supporting tool rail.
 
 ## Workspace recipe
 
 The `media-workspace` starter separates preview, inspector, supporting tools, ordered media and
 bottom controls. Its container layout stacks the inspector below the preview when available space
 is narrow. Controls wrap instead of shrinking touch targets. Import the installed
-`media-workspace.css` once at the application's style boundary. With selective CSS, import your adapter's `styles/themes/studio.css` to use Studio on the host. The starter imports its glass tool rail styles.
+`media-workspace.css` once at the application's style boundary. The starter imports its glass tool rail styles.
 
 ```bash
 pnpm exec lumen add media-workspace --target astro
@@ -34,7 +35,11 @@ Native adapters expose `LumenMediaThumbnail` and `LumenMediaFilmstrip` using vie
 controlled selection callbacks.
 
 ```ts
-import { moveLumenMediaItem, resolveLumenMediaSelection, toggleLumenMediaSelection } from '@santi020k/lumen-core/media-workspace'
+import {
+  moveLumenMediaItem,
+  resolveLumenMediaSelection,
+  toggleLumenMediaSelection
+} from '@santi020k/lumen-core/media-workspace'
 
 const selected = resolveLumenMediaSelection(items, selectedIds)
 const nextSelection = toggleLumenMediaSelection(items, selected, requestedId)
@@ -104,7 +109,7 @@ errors, or claim a cancelled remote job has stopped.
 
 ## Qualification
 
-Check the same editor composition in Studio light and dark at narrow phone and desktop widths.
+Check the same editor composition in light and dark at narrow phone and desktop widths.
 Cover selected, disabled, loading and failed thumbnails; every comparison mode; pan/zoom bounds;
 reset and modified adjustments; and pending, cancelled, failed, retried and completed jobs. Include
 long translated labels, large text, keyboard focus, screen-reader state, reduced motion, reduced
@@ -126,5 +131,5 @@ phones and at large text sizes. Copy this consumer recipe and adapt its width co
 content rather than forcing a phone inspector into a desktop pane. The same file demonstrates
 controlled viewport and thumbnail bindings, formatted exposure, modified state and neutral reset.
 Compose pending, progress, error and retry presentation with native Lumen feedback and buttons;
-your application owns cancellation acknowledgement and export. Apply `.lumenTheme(preset: .studio)`
-at the consumer root, and keep critical previews and processing feedback opaque.
+your application owns cancellation acknowledgement and export. Apply your application's Lumen
+theme at the consumer root, and keep critical previews and processing feedback opaque.

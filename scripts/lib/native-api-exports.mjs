@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 
 import ts from 'typescript'
 
-const parse = (entrypoint, source) => ts.createSourceFile(entrypoint, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+const parse = (entrypoint, source) =>
+  ts.createSourceFile(entrypoint, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 
 export const collectTypeScriptExports = (entrypoint, source) => {
   const exports = []
@@ -13,12 +14,19 @@ export const collectTypeScriptExports = (entrypoint, source) => {
     if (!ts.isExportDeclaration(statement)) {
       const modifiers = ts.canHaveModifiers(statement) ? ts.getModifiers(statement) : undefined
 
-      assert.ok(!ts.isExportAssignment(statement) && !modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword), `${entrypoint} must use named export blocks`)
+      assert.ok(
+        !ts.isExportAssignment(statement) &&
+          !modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword),
+        `${entrypoint} must use named export blocks`
+      )
 
       continue
     }
 
-    assert.ok(statement.exportClause && ts.isNamedExports(statement.exportClause), `${entrypoint} must use named exports`)
+    assert.ok(
+      statement.exportClause && ts.isNamedExports(statement.exportClause),
+      `${entrypoint} must use named exports`
+    )
 
     for (const element of statement.exportClause.elements) exports.push(element.name.text)
   }
@@ -34,7 +42,11 @@ const iconExportPaths = (entrypoint, source) => {
   for (const statement of parse(entrypoint, source).statements) {
     if (!ts.isExportDeclaration(statement)) continue
 
-    assert.ok(statement.exportClause && ts.isNamedExports(statement.exportClause) && statement.exportClause.elements.length === 1)
+    assert.ok(
+      statement.exportClause &&
+        ts.isNamedExports(statement.exportClause) &&
+        statement.exportClause.elements.length === 1
+    )
 
     assert.ok(statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier))
 
@@ -67,8 +79,12 @@ export const validateIconMembers = async (repositoryRoot, contract, source, clas
 
   const manifest = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/react-native/package.json'), 'utf8'))
 
-  assert.deepEqual(manifest.exports['./icons/*'], {
-    types: './dist/static-icons/*.generated.d.ts',
-    import: './dist/static-icons/*.generated.js'
-  }, 'Icon package export pattern changed without reviewed paths')
+  assert.deepEqual(
+    manifest.exports['./icons/*'],
+    {
+      types: './dist/static-icons/*.generated.d.ts',
+      import: './dist/static-icons/*.generated.js'
+    },
+    'Icon package export pattern changed without reviewed paths'
+  )
 }

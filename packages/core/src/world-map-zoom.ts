@@ -1,4 +1,10 @@
-import { fitHighlightedMap, initMapWheelZoom, readMapScrollLeft, type WorldMapZoomAnchor, writeMapScrollLeft } from './world-map-navigation.js'
+import {
+  fitHighlightedMap,
+  initMapWheelZoom,
+  readMapScrollLeft,
+  type WorldMapZoomAnchor,
+  writeMapScrollLeft
+} from './world-map-navigation.js'
 import { initLumenWorldMapPan } from './world-map-pan.js'
 
 /** Shared DOM enhancement for the web map's native zoom controls and scrollable viewport. */
@@ -12,12 +18,16 @@ export interface LumenWorldMapZoomLabels {
 }
 
 export const lumenWorldMapZoomLabels: Readonly<LumenWorldMapZoomLabels> = Object.freeze({
-  fit: 'Fit highlighted countries', level: 'Zoom level', reset: 'Reset zoom', viewport: 'Map viewport', zoomIn: 'Zoom in', zoomOut: 'Zoom out'
+  fit: 'Fit highlighted countries',
+  level: 'Zoom level',
+  reset: 'Reset zoom',
+  viewport: 'Map viewport',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out'
 })
 
-export const normalizeLumenWorldMapZoom = (value: number): number => Number.isFinite(value) ?
-  Math.min(8, Math.max(1, value)) :
-  1
+export const normalizeLumenWorldMapZoom = (value: number): number =>
+  Number.isFinite(value) ? Math.min(8, Math.max(1, value)) : 1
 
 const isZoomControlDisabled = (root: HTMLElement, action: string | undefined, zoom: number): boolean => {
   if (action === 'fit') return !root.querySelector('.ui-world-map__country--highlighted')
@@ -47,7 +57,8 @@ export const initLumenWorldMapZoom = (root: HTMLElement, signal: AbortSignal): v
   let zoom = 1
 
   const update = (
-    value: number, anchor: WorldMapZoomAnchor = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 }
+    value: number,
+    anchor: WorldMapZoomAnchor = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 }
   ): void => {
     const next = normalizeLumenWorldMapZoom(value)
     const ratio = next / zoom
@@ -70,25 +81,27 @@ export const initLumenWorldMapZoom = (root: HTMLElement, signal: AbortSignal): v
       const action = button.dataset.uiWorldMapZoom
 
       button.disabled = isZoomControlDisabled(root, action, zoom)
-
-      button.classList.toggle('ui-button--disabled', button.disabled)
     }
   }
 
   for (const button of controls) {
-    button.addEventListener('click', () => {
-      const action = button.dataset.uiWorldMapZoom
+    button.addEventListener(
+      'click',
+      () => {
+        const action = button.dataset.uiWorldMapZoom
 
-      if (action === 'fit') {
-        fitHighlightedMap(root, viewport, update)
+        if (action === 'fit') {
+          fitHighlightedMap(root, viewport, update)
 
-        return
-      }
+          return
+        }
 
-      const next = action === 'reset' ? 1 : zoom + (action === 'in' ? 0.5 : -0.5)
+        const next = action === 'reset' ? 1 : zoom + (action === 'in' ? 0.5 : -0.5)
 
-      update(next)
-    }, { signal })
+        update(next)
+      },
+      { signal }
+    )
   }
 
   update(1)

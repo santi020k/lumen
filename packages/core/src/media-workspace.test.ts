@@ -19,7 +19,7 @@ test('moves stable identities without mutating items or their metadata', () => {
   expect(items.map(item => item.id)).toEqual(['a', 'b', 'c'])
 })
 
-test.each([-1, 3, 0.5, NaN, Infinity])('ignores invalid move destination %s', target => {
+test.each([-1, 3, 0.5, Number.NaN, Number.POSITIVE_INFINITY])('ignores invalid move destination %s', target => {
   expect(moveLumenMediaItem(items, 'a', target)).toEqual(items)
 })
 
@@ -44,9 +44,11 @@ test('resolves selection in displayed order, pruning unavailable and duplicate I
 })
 
 test('normalizes invalid viewport values, bounded zoom and pan', () => {
-  expect(normalizeLumenMediaViewport({ zoom: NaN, x: Infinity, y: -Infinity })).toEqual({ zoom: 1, x: 0, y: 0 })
+  expect(
+    normalizeLumenMediaViewport({ zoom: Number.NaN, x: Number.POSITIVE_INFINITY, y: Number.NEGATIVE_INFINITY })
+  ).toEqual({ zoom: 1, x: 0, y: 0 })
   expect(normalizeLumenMediaViewport({ zoom: 100, x: 2, y: -2 })).toEqual({ zoom: 4, x: 1, y: -1 })
-  expect(normalizeLumenMediaViewport({ zoom: 2, x: 0.5, y: -0.5 }, NaN)).toEqual({ zoom: 2, x: 0.5, y: -0.5 })
+  expect(normalizeLumenMediaViewport({ zoom: 2, x: 0.5, y: -0.5 }, Number.NaN)).toEqual({ zoom: 2, x: 0.5, y: -0.5 })
   expect(normalizeLumenMediaViewport({ zoom: 2, x: 1 }, 0)).toEqual({ zoom: 1, x: 0, y: 0 })
   expect(normalizeLumenMediaViewport({ zoom: 100 }, 100).zoom).toBe(16)
 })
@@ -78,7 +80,7 @@ test('maps dragging to the available pan extent and never permits unbounded tran
 
   expect(panLumenMediaViewport(current, 25, -50, 100, 200)).toEqual({ zoom: 2, x: 0.5, y: -0.5 })
   expect(panLumenMediaViewport(current, 10000, -10000, 100, 200)).toEqual({ zoom: 2, x: 1, y: -1 })
-  expect(panLumenMediaViewport(current, NaN, Infinity, 100, 200)).toEqual(current)
+  expect(panLumenMediaViewport(current, Number.NaN, Number.POSITIVE_INFINITY, 100, 200)).toEqual(current)
   expect(panLumenMediaViewport(current, 10, 10, 0, 200)).toEqual(current)
   expect(panLumenMediaViewport({ zoom: 1, x: 0, y: 0 }, 10, 10, 100, 200)).toEqual({ zoom: 1, x: 0, y: 0 })
 })

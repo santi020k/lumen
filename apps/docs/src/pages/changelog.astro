@@ -1,39 +1,40 @@
 ---
 
-import { Badge, Card, Icon, Link, Prose } from '@santi020k/lumen-astro'
+import { Badge, Card, Collapsible, Icon, Link, Prose } from '@santi020k/lumen-astro'
 
-import { Content as Lumen41Highlights } from '../../../../docs/lumen-4.1.md'
-import { Content as Lumen42Highlights } from '../../../../docs/lumen-4.2.md'
+import { Content as Lumen41Highlights } from '../../../../docs/releases/v4.1.0.md'
+import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.md'
 import changelogSource from '../../../../packages/lumen/CHANGELOG.md?raw'
 import DocsActionLink from '../components/DocsActionLink.astro'
 import DocsPageHero from '../components/DocsPageHero.astro'
 import DocsLayout from '../layouts/DocsLayout.astro'
-import { parseChangelog } from '../lib/changelog'
+import { parseChangelog, renderChangelogEntry } from '../lib/changelog'
 
 const releases = parseChangelog(changelogSource)
 const latestRelease = releases[0]
 
 const entryCount = releases.reduce(
-  (total, release) => total + release.sections.reduce(
-    (sectionTotal, section) => sectionTotal + section.entries.length, 0
-  ), 0
+  (total, release) =>
+    total + release.sections.reduce((sectionTotal, section) => sectionTotal + section.entries.length, 0),
+  0
 )
 
+const latestEntryCount = latestRelease?.sections.reduce((total, section) => total + section.entries.length, 0) ?? 0
 const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lumen/CHANGELOG.md'
 ---
 
 <DocsLayout
-  description="Follow new Lumen components, improvements, and fixes across Astro, React, and Web Components."
-  title="Changelog - Lumen UI"
+  description="Release notes for every Lumen version from the Changesets history: new components, improvements, and fixes for Astro, React, Web Components, and native."
+  title="Changelog: Releases, New Components and Fixes - Lumen UI"
 >
   <div class="changelog-page">
     <DocsPageHero
       description="Every product-facing change to Lumen, collected from the same Changesets release history that publishes the packages."
       eyebrow="Release notes"
       stats={[
-        { label: 'Latest', value: latestRelease ? `v${latestRelease.version}` : '—' },
+        { label: latestRelease ? `In v${latestRelease.version}` : 'Latest', value: latestEntryCount },
         { label: 'Releases', value: releases.length },
-        { label: 'Changes', value: entryCount }
+        { label: 'All changes', value: entryCount }
       ]}
       title="What changed in Lumen."
     >
@@ -51,7 +52,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
       </Fragment>
 
       <div class="changelog-hero-mark" slot="visual" aria-hidden="true">
-        <span><Icon decorative name="history" size="xl" /></span>
+        <span><Icon decorative name="rotate-ccw-clock" size="xl" /></span>
         <div>
           <small>Current release</small>
           <strong>{latestRelease ? `v${latestRelease.version}` : 'Coming soon'}</strong>
@@ -72,6 +73,30 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     </div>
 
     <Prose id="release-highlights">
+      <h2>Lumen 6 highlights</h2>
+      <p>
+        A sharper default design reaches web and native: cool neutral surfaces, graphite primary
+        actions, violet focus and selection, bundled Inter, and flatter cards. Buttons accept a
+        semantic tone independent of emphasis, and Dialog gains a responsive bottom-drawer layout.
+        The Lumen 5 appearance stays available as the opt-in Lumen Classic theme.
+      </p>
+      <p>
+        Every published Lumen package now shares the Lumen major version: tokens, React Native,
+        React Hook Form, brand icons, Compose, and Dioxus all ship as 6.0.0 alongside the web
+        packages.
+      </p>
+      <p>
+        Lumen 6 also removes the compatibility aliases kept from earlier majors. Run{' '}
+        <code>lumen doctor</code> to find supported source patterns, then review the migration guide
+        for behavior changes that need an application-level check.
+      </p>
+      <p>
+        <Link href="/docs/whats-new">Explore all v6 highlights and new components</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/docs/migrations/v5-to-v6">Read the v5 to v6 upgrade guide</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/docs/classic">Keep the Lumen 5 look with Lumen Classic</Link>
+      </p>
       <h2>Lumen 5 highlights</h2>
       <p>
         Load component styles, Astro controllers, and framework entry points where you need them.
@@ -85,8 +110,11 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         verifying your application.
       </p>
       <p><Link href="/docs/migrations/v4-to-v5">Read the v4 to v5 upgrade guide</Link></p>
-      <Lumen42Highlights />
-      <Lumen41Highlights />
+      <Collapsible class="changelog-earlier">
+        <summary>Earlier highlights: Lumen 4.2 and 4.1</summary>
+        <Lumen42Highlights />
+        <Lumen41Highlights />
+      </Collapsible>
     </Prose>
 
     <div class="changelog-releases" id="releases">
@@ -119,11 +147,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
                 </div>
                 <ul class="changelog-release__entries">
                   {section.entries.map(entry => (
-                    <li>
-                      {entry.paragraphs.map(paragraph => (
-                        <p set:html={paragraph} />
-                      ))}
-                    </li>
+                    <li set:html={renderChangelogEntry(entry)} />
                   ))}
                 </ul>
               </section>
@@ -225,6 +249,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
 
   .changelog-release__header > div {
     display: grid;
+    justify-items: start;
     gap: 0.75rem;
   }
 
@@ -298,6 +323,36 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     text-decoration: underline;
     text-decoration-color: hsl(var(--brand) / 0.35);
     text-underline-offset: 0.2em;
+  }
+
+  .changelog-release__entries :global(p) {
+    margin: 0;
+  }
+
+  .changelog-release__entries :global(strong) {
+    color: hsl(var(--ink));
+    font-weight: 700;
+  }
+
+  .changelog-release__entries :global(ul) {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .changelog-release__entries :global(ul ul) {
+    margin-top: 0.35rem;
+    list-style: circle;
+  }
+
+  .changelog-release__entries :global(li li) {
+    padding-left: 0.15rem;
+  }
+
+  .changelog-release__entries :global(li li::marker) {
+    color: hsl(var(--ink-muted));
   }
 
   .changelog-release__entries :global(code) {

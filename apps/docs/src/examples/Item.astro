@@ -1,12 +1,12 @@
 ---
-import {
-  Badge,
-  Item
-} from '@santi020k/lumen-astro'
+import { Badge, Icon, Item, Stack } from '@santi020k/lumen-astro'
 ---
 
 <Item>
-  <strong>Production docs</strong>
-  <span>Ready for review</span>
+  <Icon name="file-text" decorative />
+  <Stack gap="none">
+    <strong>Production docs</strong>
+    <small>Ready for review · updated 2 hours ago</small>
+  </Stack>
   <Badge variant="success">Live</Badge>
 </Item>

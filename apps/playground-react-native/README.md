@@ -27,15 +27,29 @@
 
 An Expo reference app for every public component in `@santi020k/lumen-react-native`. It runs on
 web, iOS, and Android with four focused destinations: Home, Examples, Components, and Settings.
+Phones use bottom navigation. At 768 points and wider, the same public `LumenNavigationBar`
+becomes a labeled left rail with its own scrolling region. Screen layouts use their measured
+remaining width: tablet previews stay in one column, while wider browser windows can show a
+second column. Resizing preserves the mounted screen, project draft, catalog search, and focused
+detail. Web navigation supports arrow keys along its orientation, Home/End, and visible focus.
+Home starts with an editable project preview: change its name, complete the review step, and
+compare the same composition across themes. Theme choices follow the preview, with category and
+example shortcuts below. Every preview uses the public adapter components.
 Examples provides Release, Health, Profile, and Workspace patterns with switchable loading, empty, error, and
 success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
 sheet presentation follows the operating system. Components combines
-search, product-intent categories, and focused component detail views. Settings includes six themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
+search and category filters with compact grouped rows. Categories use two columns once the available
+content reaches 900 points, returning to one column at doubled text size. Row order and focus stay
+stable as the layout changes. Open a row to mount its interactive detail.
+Back to catalog retains the search, category, scroll position, and originating control focus.
+Details and embedded component previews isolate the selected control; category embeds keep the
+composed section.
+Exact component links still open directly. Settings includes ten themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
-> **Local candidate:** This checkout uses the Lumen 4 adapter. Search accepts component IDs and
-> supports filter reset. See the [v4 playground guide](../../docs/playgrounds.md#lumen-4-workspace)
+> **Local candidate:** This checkout uses the current workspace adapter. Search accepts component IDs and
+> supports filter reset. See the [Lumen 6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally
@@ -135,7 +149,8 @@ http://localhost:8081/?destination=examples&pattern=profile
 http://localhost:8081/?destination=components&category=forms
 ```
 
-The existing `embed=true`, `scheme=light|dark|system`, and `theme=lumen|studio|glass|santi020k|paper|field` parameters remain
+The existing `embed=true`, `scheme=light|dark|system`, and
+`theme=lumen|classic|glass|paper|luminous|voltage|signal|studio|aura|santi020k` parameters are
 available for documentation previews. Embedded component captures continue to match component names
 exactly and omit the application shell.
 
@@ -145,6 +160,11 @@ repository root:
 ```bash
 pnpm playground:react-native:capture
 ```
+
+Each capture uses a 390pt phone viewport at 2x and grows to fit tall examples. Pass an output
+directory first, then `--components=button,badge` to capture a subset or `--scheme=dark` for the
+dark appearance. Image, avatar and media demos paint their art from the active theme's brand and
+accent colors (`src/demo-art.ts`) instead of loading photos.
 
 Use the gallery search before capturing a native simulator or device so one component family fills
 the viewport. Native captures retain platform rendering and system sheets that Expo Web cannot
@@ -163,7 +183,13 @@ or Android because browser support is environment-dependent.
 
 ## Appearance comparison
 
-Open Settings to switch between Normal, Studio, Glass, santi020k, Paper and Field while editing a note.
+Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k while editing a note.
+Classic retains full card borders without a card shadow.
+Studio also keeps cards flat and fully bordered. It fills primary actions with ink, keeps one blue for links, focus and
+the first chart series, and tightens control padding while touch targets stay 44pt.
+Aura sets type in Geist, fills primary actions, badges, progress, selected days and the web switch track with a
+violet-to-blue gradient, and lifts surfaces with a brand-tinted glow. Native switches keep the solid brand track. Turn on Increase Contrast (iOS) or High contrast text (Android)
+to see the solid brand fallback.
 The Harbor preview demonstrates an app-owned theme. Choose **Follow playground** or **Always light**, then open the sheet, edit its note, and reopen it to see the draft. Light, dark and system appearance remain independent. Glass keeps the adapter's opaque
 material fallback. See [the playground guide](../../docs/playgrounds.md#appearance-comparison)
 for browser regression checks and reproducible preview links.
@@ -197,3 +223,11 @@ iOS renderer themselves. Android source builds and physical-device behavior need
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+In a development native session, open the Metro deep link
+`exp://127.0.0.1:8091/--/button-tone-audit?state=ready` (adjust host and port).
+Use `state=disabled` or `state=loading` for the other states. The fixture follows system
+appearance and text scaling. All three hierarchies and both semantic tones include icon
+buttons; these are disabled during loading because their public API has no loading indicator.

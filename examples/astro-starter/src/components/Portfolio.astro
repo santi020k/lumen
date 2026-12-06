@@ -1,180 +1,500 @@
 ---
+import '../styles/portfolio.css'
+
 import {
+  AnimatedNumber,
+  Avatar,
   Badge,
-  Button,
   ButtonLink,
   Card,
+  Container,
+  FeatureGrid,
+  FeatureGridItem,
+  FormattedDate,
+  Graphic,
+  Hero,
   Icon,
-  Link
+  Link,
+  Marquee,
+  MotionGroup,
+  Pill,
+  Progress,
+  SectionHeader,
+  Segmented,
+  SplitText,
+  Stat,
+  StatGroup,
+  StatLabel,
+  StatusDot,
+  StatValue,
+  TestimonialGroup,
+  Timeline,
+  TimelineItem,
+  VisualEffect,
+  VisuallyHidden
 } from '@santi020k/lumen-astro'
+import type { ComponentProps } from 'astro/types'
 
-const projects = [
+import { formatPostDate, getPublishedPosts, postDateTime, readingMinutes } from '../lib/posts'
+import { starterHref } from '../site'
+import ContactForm from './portfolio/ContactForm.astro'
+import ProjectArt from './portfolio/ProjectArt.astro'
+
+interface Props {
+  basePath: string
+}
+
+const { basePath } = Astro.props
+
+/* Everything below is sample content for a fictional designer. Replace it with your own. */
+
+const person = {
+  name: 'Alex Morgan',
+  initials: 'AM',
+  role: 'Independent designer',
+  intro:
+    'I design calm, useful products, publications, and brands for people with something to share. A little strategy, a lot of care, and room for the unexpected.',
+  availability: 'Booking projects from March 2027',
+  location: 'Lisbon, working worldwide',
+  email: 'hello@example.com'
+} as const
+
+/** The current project in the hero. */
+const now = {
+  title: 'A booking app for Quiet Hours, a small yoga studio.',
+  progress: 60,
+  detail: 'Week 6 of 10 · Interface design'
+} as const
+
+const highlights = [
+  { value: 12, suffix: '', label: 'Years designing products, books, and brands' },
+  { value: 40, suffix: '+', label: 'Launches, from first sketch to release day' },
+  { value: 3, suffix: '', label: 'Projects a season, so each one gets full attention' }
+] as const
+
+const clients = [
+  'Form',
+  'Northlight Press',
+  'Tessel',
+  'Common Table',
+  'Kestrel & Fern',
+  'Quiet Hours',
+  'Halden Goods',
+  'Studio'
+]
+
+const categories = ['All', 'Product', 'Editorial', 'Brand'] as const
+
+type ProjectCategory = Exclude<(typeof categories)[number], 'All'>
+
+interface Project {
+  id: string
+  title: string
+  category: ProjectCategory
+  client: string
+  year: string
+  description: string
+  scope: readonly string[]
+  art: ComponentProps<typeof ProjectArt>['kind']
+  /** Wide projects take more of the row on large screens. */
+  wide: boolean
+}
+
+const projects: readonly Project[] = [
   {
-    number: '01',
+    id: 'form',
     title: 'Form, a quieter kind of commerce',
     category: 'Product',
-    type: 'Digital storefront · 2026',
-    description:
-      'An exploration of intentional shopping, thoughtful details, and a little more breathing room.',
-    style: 'starter-project-art-form',
-    heading: 'Objects for\neveryday living.'
+    client: 'Form',
+    year: '2026',
+    description: 'A storefront for everyday objects that gives each product room, and checkout a little more calm.',
+    scope: ['Strategy', 'UX and UI', 'Prototype'],
+    art: 'storefront',
+    wide: true
   },
   {
-    number: '02',
+    id: 'northlight',
     title: 'Field notes, collected',
     category: 'Editorial',
-    type: 'Reading experience · 2026',
-    description:
-      'A home for ideas in progress. An editorial system designed around the simple pleasure of reading.',
-    style: 'starter-project-art-field',
-    heading: 'A place for\nsmall discoveries.'
+    client: 'Northlight Press',
+    year: '2026',
+    description: 'A reading experience and type system for a small publisher, designed around long, quiet reading.',
+    scope: ['Editorial design', 'Type system', 'Web'],
+    art: 'editorial',
+    wide: false
   },
   {
-    number: '03',
+    id: 'tessel',
     title: 'A clearer picture',
     category: 'Product',
-    type: 'Analytics workspace · 2025',
-    description:
-      'A useful overview that helps a small team understand its work and choose what comes next.',
-    style: 'starter-project-art-clarity',
-    heading: 'See what\ncomes next.'
+    client: 'Tessel',
+    year: '2025',
+    description: 'An analytics workspace that helps a small team see how the week went and decide what comes next.',
+    scope: ['Research', 'Data design', 'Design system'],
+    art: 'analytics',
+    wide: false
   },
   {
-    number: '04',
+    id: 'studio',
     title: 'Studio, in good company',
     category: 'Brand',
-    type: 'Visual identity · 2025',
-    description:
-      'A flexible identity for people doing thoughtful work together. Built to feel human at every size.',
-    style: 'starter-project-art-studio',
-    heading: 'Good ideas\nlike company.'
+    client: 'Studio',
+    year: '2025',
+    description: 'A flexible identity for people doing thoughtful work together, built to feel human at every size.',
+    scope: ['Naming', 'Identity', 'Guidelines'],
+    art: 'identity',
+    wide: true
   }
 ]
+
+const services = [
+  {
+    icon: 'layout-template',
+    title: 'Product design',
+    description: 'Research, flows, and interfaces for web and mobile products, from first sketch to release.'
+  },
+  {
+    icon: 'pen-tool',
+    title: 'Brand identity',
+    description: 'Names, marks, type, and color that hold together from a favicon to a shop sign.'
+  },
+  {
+    icon: 'book-open',
+    title: 'Editorial and web',
+    description: 'Reading experiences and websites with a clear structure and room to breathe.'
+  },
+  {
+    icon: 'component',
+    title: 'Design systems',
+    description: 'Tokens, components, and guidelines your team keeps using after the project ends.'
+  }
+] as const
+
+const experience = [
+  { period: '2024 to now', title: 'Independent designer', place: 'Lisbon and remote' },
+  { period: '2020 to 2024', title: 'Design lead', place: 'Tessel' },
+  { period: '2016 to 2020', title: 'Product designer', place: 'Common Table' },
+  { period: '2014 to 2016', title: 'Junior designer', place: 'Northlight Press' }
+] as const
+
+const testimonials = [
+  {
+    author: 'Jordan Lee',
+    authorRole: 'Founder, Form',
+    initials: 'JL',
+    quote:
+      'Alex found the quiet version of our idea and made it feel obvious. Customers noticed the difference in the first week.'
+  },
+  {
+    author: 'Priya Natarajan',
+    authorRole: 'Editor, Northlight Press',
+    initials: 'PN',
+    quote: 'Our readers stay longer, and our editors enjoy publishing again. Every story is easier to shape.'
+  },
+  {
+    author: 'Sam Okafor',
+    authorRole: 'Head of product, Tessel',
+    initials: 'SO',
+    quote: 'Calm, precise, and quick. Alex turned a crowded dashboard into the page our team opens every morning.'
+  }
+] as const
+
+const latestPosts = (await getPublishedPosts()).slice(0, 3)
 ---
 
-<section class="starter-container starter-portfolio-intro">
-  <div class="starter-between">
-    <span class="starter-portfolio-wordmark">
-      Alex Morgan<span> / independent designer</span>
-    </span>
-    <Badge variant="outline">
-      <span class="starter-dot"></span> Sample portfolio
-    </Badge>
-  </div>
-  <h1>
-    Good design
-    <br />
-    <em>makes space.</em>
-  </h1>
-  <div class="starter-portfolio-summary">
-    <p class="starter-lead">
-      I make thoughtful digital experiences for people with something to share.
-      A little strategy, a lot of care, and room for the unexpected.
-    </p>
-    <ButtonLink href="#selected-work" variant="ghost" showArrow>
-      See selected work
-    </ButtonLink>
-  </div>
-</section>
-<section
-  class="starter-container starter-section"
-  id="selected-work"
-  aria-labelledby="work-heading"
->
-  <div class="starter-between starter-work-header">
-    <div>
-      <p class="starter-eyebrow">A few things I’ve made</p>
-      <h2 id="work-heading">Selected work</h2>
+<div class="starter-folio-intro">
+  <Container size="lg">
+    <div class="starter-folio-identity">
+      <span class="starter-folio-person">
+        <Avatar aria-hidden="true" fallback={person.initials} />
+        <span>
+          <strong>{person.name}</strong>
+          <small>{person.role}</small>
+        </span>
+      </span>
+      <Badge variant="outline">
+        <StatusDot tone="success" />
+        {person.availability}
+      </Badge>
     </div>
-    <div class="starter-filters" role="group" aria-label="Filter projects">
-      {['All', 'Product', 'Editorial', 'Brand'].map(category => (
-        <Button
-          variant="ghost"
-          data-project-filter={category}
-          aria-pressed={category === 'All'}
-        >
-          {category}
-        </Button>
-      ))}
-    </div>
-  </div>
-  <p class="starter-sr-only" data-project-status role="status">
-    Showing all 4 projects.
-  </p>
-  <div class="starter-project-grid">
-    {projects.map(project => (
-      <article data-project-category={project.category}>
-        <Card class:list={['starter-project-art', project.style]}>
-          <span>
-            {project.number} / {project.category}
-          </span>
-          <strong>{project.heading}</strong>
-          <div class="starter-project-shape" aria-hidden="true"></div>
-          <Icon name="arrow-up-right" />
+    <Hero
+      class="starter-folio-hero"
+      description={person.intro}
+      footnote="Sample portfolio. Alex, the clients, and the quotes are fictional."
+    >
+      <Fragment slot="title">
+        <SplitText text="Good design" trigger="load" />{' '}
+        <span class="starter-title-quiet"><SplitText offset={2} text="makes space." trigger="load" /></span>
+      </Fragment>
+      <Fragment slot="actions">
+        <ButtonLink href="#selected-work" showArrow>See selected work</ButtonLink>
+        <ButtonLink href="#contact" variant="ghost">Start a project</ButtonLink>
+      </Fragment>
+      <div slot="aside" class="starter-folio-now">
+        <Graphic class="starter-folio-now-graphic" size="lg" variant="orbit" />
+        <Card class="starter-folio-now-card">
+          <p class="starter-folio-kicker">
+            <StatusDot tone="success" />
+            Now
+          </p>
+          <p class="starter-folio-now-title">{now.title}</p>
+          <Progress aria-label="Current project progress" value={now.progress} />
+          <p class="starter-fine">{now.detail}</p>
         </Card>
-        <div class="starter-project-copy">
-          <p class="starter-eyebrow">{project.type}</p>
-          <h3>{project.title}</h3>
-          <p>{project.description}</p>
+      </div>
+    </Hero>
+    <StatGroup aria-label={`${person.name} in numbers`} class="starter-folio-highlights">
+      {highlights.map(item => (
+        <Stat class="starter-folio-highlight" variant="bare">
+          <StatValue>
+            <AnimatedNumber suffix={item.suffix} value={item.value} variant="odometer" />
+          </StatValue>
+          <StatLabel>{item.label}</StatLabel>
+        </Stat>
+      ))}
+    </StatGroup>
+  </Container>
+</div>
+<Container size="lg" class="starter-folio-clients">
+  <p class="starter-folio-kicker">Recent collaborators</p>
+  <Marquee
+    class="starter-folio-marquee"
+    decorative={false}
+    fade
+    items={clients}
+    label="Recent collaborators, all fictional"
+    pauseLabel="Pause collaborator names"
+    separator="✦"
+    speed="slow"
+  />
+</Container>
+<Container as="section" size="lg" class="starter-section" id="selected-work" aria-labelledby="work-heading">
+  <SectionHeader
+    class="starter-section-header"
+    description="Four recent projects across product, editorial, and brand work."
+    eyebrow="Selected work, 2025 to 2026"
+  >
+    <span slot="title" id="work-heading">Things I’ve made lately</span>
+    <div class="starter-folio-filter" slot="actions">
+      <Segmented
+        aria-label="Filter projects"
+        name="project-category"
+        options={[...categories]}
+        value="All"
+        data-project-filters
+      />
+    </div>
+  </SectionHeader>
+  <VisuallyHidden data-project-status role="status">Showing all 4 projects.</VisuallyHidden>
+  <MotionGroup class="starter-folio-work" data-project-list stagger={60}>
+    {projects.map((project, index) => (
+      <article
+        aria-labelledby={`project-${project.id}`}
+        class="starter-folio-project"
+        data-project-category={project.category}
+        data-ui-motion-key={project.id}
+        data-wide={project.wide ? '' : undefined}
+      >
+        <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+        <div class="starter-folio-project-copy">
+          <p class="starter-folio-project-meta">
+            <span class="starter-folio-project-number">{String(index + 1).padStart(2, '0')}</span>
+            <span>{project.category}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.client}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.year}</span>
+          </p>
+          <h3 id={`project-${project.id}`}>{project.title}</h3>
+          <p class="starter-folio-project-description">{project.description}</p>
+          <ul class="starter-folio-tags" aria-label={`Scope of ${project.title}`}>
+            {project.scope.map(item => (
+              <li>
+                <Pill variant="outline">{item}</Pill>
+              </li>
+            ))}
+          </ul>
         </div>
       </article>
     ))}
-  </div>
-</section>
-<section class="starter-container starter-section starter-about" id="about">
-  <div>
-    <p class="starter-eyebrow">A little about me</p>
-    <h2>
-      Curious by nature.
-      <br />
-      <em>Thoughtful by design.</em>
-    </h2>
-  </div>
-  <div>
+  </MotionGroup>
+</Container>
+<Container
+  as="section"
+  size="lg"
+  class="starter-section starter-section-ruled"
+  id="services"
+  aria-labelledby="services-heading"
+>
+  <SectionHeader
+    class="starter-section-header"
+    description="Most projects run four to twelve weeks. I work directly with you from the first call to launch day."
+    eyebrow="How I can help"
+  >
+    <span slot="title" id="services-heading">Small studio, full attention.</span>
+  </SectionHeader>
+  <FeatureGrid class="starter-folio-services" columns={4} variant="card">
+    {services.map(service => (
+      <FeatureGridItem description={service.description} title={service.title}>
+        <Icon slot="icon" name={service.icon} />
+      </FeatureGridItem>
+    ))}
+  </FeatureGrid>
+</Container>
+<Container
+  as="section"
+  size="lg"
+  class="starter-section starter-section-ruled starter-folio-about"
+  id="about"
+  aria-labelledby="about-heading"
+>
+  <div class="starter-folio-about-copy">
+    <SectionHeader class="starter-section-header" eyebrow="A little about me">
+      <span slot="title" id="about-heading">Curious by nature. Thoughtful by design.</span>
+    </SectionHeader>
     <p>
-      I’m Alex, an independent designer working across digital products,
-      websites, and visual identities. I like simple ideas that hold up to
-      everyday life.
+      I’m Alex, an independent designer based in Lisbon. For twelve years I’ve helped founders, editors, and small
+      teams turn good ideas into things people enjoy using.
     </p>
     <p>
-      This is a sample portfolio. Replace these projects and this introduction
-      with your own story, then add your preferred contact link.
+      I like simple ideas that hold up to everyday life, honest typography, and interfaces that get out of the way.
+      Away from the screen you’ll find me sketching on trains or rearranging my bookshelf.
     </p>
-    <Link href="https://lumen.santi020k.com/docs">
-      Explore the components behind this portfolio{' '}
-      <Icon name="arrow-up-right" />
-    </Link>
+    <p class="starter-folio-location">
+      <Icon name="map-pin" size="sm" />
+      {person.location}
+    </p>
   </div>
-</section>
+  <div class="starter-folio-experience">
+    <h3 class="starter-folio-kicker" id="experience-heading">Experience</h3>
+    <Timeline aria-labelledby="experience-heading" class="starter-folio-timeline">
+      {experience.map(item => (
+        <TimelineItem>
+          <strong>{item.title}</strong>
+          <span class="starter-folio-timeline-place">{item.place}</span>
+          <span class="starter-folio-timeline-period">{item.period}</span>
+        </TimelineItem>
+      ))}
+    </Timeline>
+  </div>
+</Container>
+<Container
+  as="section"
+  size="lg"
+  class="starter-section starter-section-ruled"
+  id="kind-words"
+  aria-labelledby="kind-words-heading"
+>
+  <SectionHeader
+    class="starter-section-header"
+    description="Fictional quotes from fictional clients, here to show the layout."
+    eyebrow="Kind words"
+  >
+    <span slot="title" id="kind-words-heading">What it’s like to work together</span>
+  </SectionHeader>
+  <TestimonialGroup class="starter-folio-testimonials" items={testimonials} layout="spotlight" />
+</Container>
+{latestPosts.length > 0 && (
+  <Container
+    as="section"
+    size="lg"
+    class="starter-section starter-section-ruled"
+    id="writing"
+    aria-labelledby="writing-heading"
+  >
+    <SectionHeader class="starter-section-header" eyebrow="Notes from the studio">
+      <span slot="title" id="writing-heading">Latest writing</span>
+      <ButtonLink slot="actions" href={starterHref(basePath, 'blog')} showArrow variant="secondary">
+        All posts
+      </ButtonLink>
+    </SectionHeader>
+    <ol class="starter-folio-writing">
+      {latestPosts.map(post => (
+        <li class="starter-folio-writing-item">
+          <FormattedDate class="starter-folio-writing-date" datetime={postDateTime(post.data.pubDate)}>
+            {formatPostDate(post.data.pubDate)}
+          </FormattedDate>
+          <div class="starter-folio-writing-copy">
+            <h3>
+              <Link class="starter-folio-writing-link" href={starterHref(basePath, `blog/${post.id}`)} variant="inherit">
+                {post.data.title}
+              </Link>
+            </h3>
+            <p>{post.data.description}</p>
+          </div>
+          <span class="starter-folio-writing-meta">
+            {readingMinutes(post)} min read
+            <Icon name="arrow-right" size="sm" />
+          </span>
+        </li>
+      ))}
+    </ol>
+  </Container>
+)}
+<Container
+  as="section"
+  size="lg"
+  class="starter-section starter-folio-contact"
+  id="contact"
+  aria-labelledby="contact-heading"
+>
+  <VisualEffect class="starter-folio-contact-panel" intensity={0.35} variant="mesh">
+    <div class="starter-folio-contact-copy">
+      <SectionHeader
+        class="starter-section-header starter-folio-contact-header"
+        description="Tell me a little about what you’re making. I reply within two working days, usually sooner."
+        eyebrow="Start a project"
+      >
+        <span slot="title" id="contact-heading">Have something worth sharing?</span>
+      </SectionHeader>
+      <dl class="starter-folio-contact-details">
+        <div>
+          <dt>Email</dt>
+          <dd><Link href={`mailto:${person.email}`}>{person.email}</Link></dd>
+        </div>
+        <div>
+          <dt>Availability</dt>
+          <dd>
+            <StatusDot tone="success" />
+            {person.availability}
+          </dd>
+        </div>
+        <div>
+          <dt>Based in</dt>
+          <dd>{person.location}</dd>
+        </div>
+      </dl>
+    </div>
+    <Card class="starter-folio-contact-card" density="spacious">
+      <ContactForm />
+    </Card>
+  </VisualEffect>
+</Container>
 <script>
-  const filters = document.querySelectorAll<HTMLButtonElement>(
-    '[data-project-filter]'
-)
+  const filters = document.querySelector<HTMLElement>('[data-project-filters]')
 
-  const projects = document.querySelectorAll<HTMLElement>(
-    '[data-project-category]'
-)
+  const list = document.querySelector<HTMLElement>('[data-project-list]')
 
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      const category = filter.dataset.projectFilter
-      let count = 0
+  const projects = document.querySelectorAll<HTMLElement>('[data-project-list] > [data-project-category]')
 
-      for (const project of projects) {
-        project.hidden =
-          category !== 'All' && project.dataset.projectCategory !== category
+  filters?.addEventListener('change', event => {
+    if (!(event.target instanceof HTMLInputElement)) return
 
-        if (!project.hidden) count += 1
-      }
+    const category = event.target.value
+    let count = 0
 
-      for (const button of filters)
-        button.setAttribute('aria-pressed', String(button === filter))
+    for (const project of projects) {
+      project.hidden = category !== 'All' && project.dataset.projectCategory !== category
 
-      document
-        .querySelector('[data-project-status]')
-        ?.replaceChildren(
-          `Showing ${count} ${category === 'All' ? '' : `${category?.toLowerCase()} `}projects.`
-      )
-    })
-  }
+      if (!project.hidden) count += 1
+    }
+
+    // A filtered list uses even columns; the editorial rhythm returns with "All".
+    list?.toggleAttribute('data-filtered', category !== 'All')
+
+    const label = category === 'All' ? '' : `${category.toLowerCase()} `
+    const noun = count === 1 ? 'project' : 'projects'
+
+    document.querySelector('[data-project-status]')?.replaceChildren(`Showing ${count} ${label}${noun}.`)
+  })
 </script>

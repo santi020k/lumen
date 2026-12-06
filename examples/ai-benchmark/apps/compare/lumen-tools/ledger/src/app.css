@@ -1,0 +1,206 @@
+/* Page layout only. Components are styled by Lumen; colors come from Lumen semantic tokens.
+   Spacing and sizing mirror Fieldnote so both products read as one family. */
+
+:root {
+  --lg-page-gap: 1.5rem;
+  --lg-section-gap: 2rem;
+  --lg-inset: 1.5rem;
+  --lg-list-gap: 1rem;
+  --lg-max-width: 76rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+  overflow-x: hidden;
+}
+
+.lg-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.lg-header {
+  z-index: 10;
+}
+
+.lg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.lg-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--brand-solid));
+  color: hsl(var(--surface));
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.lg-brand-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Main content */
+.lg-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--lg-max-width);
+  margin: 0 auto;
+  padding: var(--lg-section-gap) var(--lg-inset) calc(var(--lg-section-gap) * 2);
+}
+
+.lg-main:focus {
+  outline: none;
+}
+
+.lg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg-page-gap);
+  min-width: 0;
+}
+
+.lg-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lg-page-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lg-page-subtitle {
+  margin: 0.25rem 0 0;
+  color: hsl(var(--ink-muted));
+}
+
+.lg-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg-list-gap);
+  min-width: 0;
+}
+
+.lg-section-title {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.lg-muted {
+  color: hsl(var(--ink-muted));
+}
+
+.lg-small {
+  font-size: 0.875rem;
+}
+
+.lg-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Summary tiles */
+.lg-stats {
+  --ui-stat-group-min-width: 13rem;
+  --ui-stat-group-gap: var(--lg-list-gap);
+}
+
+/* Filters */
+.lg-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--lg-list-gap);
+  align-items: end;
+}
+
+@media (max-width: 539.98px) {
+  .lg-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Invoices table */
+.lg-table {
+  min-width: 0;
+}
+
+.lg-cell-stack {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lg-number {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .lg-amount {
+    text-align: end;
+  }
+}
+
+.lg-empty {
+  text-align: center;
+}
+
+/* Forms */
+.lg-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg-list-gap);
+}
+
+.lg-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lg-list-gap);
+}
+
+@media (max-width: 539.98px) {
+  .lg-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .lg-main {
+    padding-inline: 1rem;
+  }
+}

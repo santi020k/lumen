@@ -1,16 +1,17 @@
 ---
 import {
-  Alert,
   Badge,
   Button,
   Card,
   Checkbox,
   Field,
+  FieldError,
   Icon,
   Input,
   Label,
   Link,
-  Progress,
+  RadioCard,
+  RadioGroup,
   Stepper
 } from '@santi020k/lumen-astro'
 
@@ -43,14 +44,13 @@ import LoginExamples from '../components/LoginExamples.astro'
   </section>
 
   <section class="template-onboarding__form-area" aria-labelledby="onboarding-form-title">
-    <Card class="template-onboarding__card">
+    <Card class="template-onboarding__card" density="spacious">
       <Stepper
         aria-label="Account setup progress"
         currentStep={1}
         steps={['Account', 'Workspace', 'Preferences', 'Invite']}
       />
       <div class="template-onboarding__heading">
-        <span>Step 2 of 4</span>
         <h2 id="onboarding-form-title">Create your workspace</h2>
         <p>We’ll use these details to prepare the right starting point.</p>
       </div>
@@ -67,46 +67,54 @@ import LoginExamples from '../components/LoginExamples.astro'
           />
         </Field>
 
-        <Field controlId="work-email">
+        <Field controlId="work-email" describedBy="work-email-error">
           <Label for="work-email">Work email</Label>
           <Input
+            aria-describedby="work-email-error"
             aria-invalid="true"
             autocomplete="email"
             id="work-email"
             name="email"
+            required
             type="email"
             value="maya@example"
-            required
           />
-          <Alert role="alert" variant="destructive">
-            Enter a complete email address, such as maya@example.com.
-          </Alert>
+          <FieldError id="work-email-error" message="Enter a complete email address, such as maya@example.com." />
         </Field>
 
-        <fieldset class="template-onboarding__choices">
+        <RadioGroup class="template-onboarding__choices">
           <legend>What are you setting up?</legend>
-          <label>
-            <input checked name="intent" type="radio" value="team" />
-            <span><Icon name="users-round" /><strong>A team workspace</strong><small>Coordinate projects and collaborators.</small></span>
-          </label>
-          <label>
-            <input name="intent" type="radio" value="personal" />
-            <span><Icon name="user-round" /><strong>A personal workspace</strong><small>Organize individual projects and ideas.</small></span>
-          </label>
-        </fieldset>
+          <RadioCard
+            checked
+            description="Coordinate projects and collaborators."
+            id="intent-team"
+            label="A team workspace"
+            name="intent"
+            value="team"
+          >
+            <Icon name="users-round" slot="icon" />
+          </RadioCard>
+          <RadioCard
+            description="Organize individual projects and ideas."
+            id="intent-personal"
+            label="A personal workspace"
+            name="intent"
+            value="personal"
+          >
+            <Icon name="user-round" slot="icon" />
+          </RadioCard>
+        </RadioGroup>
 
         <label class="template-onboarding__checkbox">
           <Checkbox checked name="updates" value="product-updates" />
           <span>Send occasional product and onboarding tips</span>
         </label>
 
-        <div class="template-onboarding__progress">
-          <div><span>Setup progress</span><strong>50%</strong></div>
-          <Progress aria-label="Account setup is 50% complete" value={50} />
-        </div>
-
         <div class="template-onboarding__actions">
-          <Button variant="ghost">Back</Button>
+          <Button variant="ghost">
+            <Icon name="arrow-left" size="sm" />
+            Back
+          </Button>
           <Button type="submit">
             Continue
             <Icon name="arrow-right" size="sm" />

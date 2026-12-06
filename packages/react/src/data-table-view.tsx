@@ -1,35 +1,53 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-
-import type { ColumnDef, ReactTable } from '@tanstack/react-table'
 import {
-  columnFilteringFeature, columnVisibilityFeature, createFilteredRowModel,
-  createPaginatedRowModel, createSortedRowModel, globalFilteringFeature,
-  rowPaginationFeature, rowSortingFeature, tableFeatures, useTable
+  type ColumnDef,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  globalFilteringFeature,
+  type ReactTable,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable
 } from '@tanstack/react-table'
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { Button, Checkbox, Field, Input, Label, NativeSelect } from './components.js'
+import { DataTableLayoutControls } from './data-table-layout.js'
+import {
+  type DataTableLayoutOptions,
+  type DataTableLayoutResult,
+  useDataTableLayout
+} from './data-table-layout-state.js'
 import { DataTableRangeControls } from './data-table-range.js'
 import { type DataTableViewRange, matchesDataTableRange } from './data-table-range-model.js'
 import { DataTableSelectionControls } from './data-table-selection.js'
-import { createDataTableSelection, type DataTableViewSelection, type DataTableViewSelectionResult } from './data-table-selection-model.js'
+import {
+  createDataTableSelection,
+  type DataTableViewSelection,
+  type DataTableViewSelectionResult
+} from './data-table-selection-model.js'
 import { assertViewState, isRecord } from './data-table-state.js'
+import { DataTableViewTableContext, type DataTableViewTableDefaults } from './data-table-view-context.js'
 
 export type { DataTableViewRange } from './data-table-range-model.js'
 export type { DataTableViewSelection, DataTableViewSelectionResult } from './data-table-selection-model.js'
 
-const createFeatures = () => tableFeatures({
-  columnFilteringFeature,
-  globalFilteringFeature,
-  columnVisibilityFeature,
-  rowSortingFeature,
-  rowPaginationFeature,
-  filteredRowModel: createFilteredRowModel(),
-  sortedRowModel: createSortedRowModel(),
-  paginatedRowModel: createPaginatedRowModel()
-})
+const createFeatures = () =>
+  tableFeatures({
+    columnFilteringFeature,
+    globalFilteringFeature,
+    columnVisibilityFeature,
+    rowSortingFeature,
+    rowPaginationFeature,
+    filteredRowModel: createFilteredRowModel(),
+    sortedRowModel: createSortedRowModel(),
+    paginatedRowModel: createPaginatedRowModel()
+  })
 
 type ViewFeatures = ReturnType<typeof createFeatures>
 
@@ -39,22 +57,23 @@ export interface DataTableViewColumn<T> {
   value?: (row: T) => string | number | null
   canHide?: boolean
   sortable?: boolean
-  filterOptions?: readonly { value: string, label: string }[]
+  filterOptions?: readonly { value: string; label: string }[]
   rangeFilter?: 'number' | 'date'
 }
 
 /** Serializable view state; record objects remain outside this state. */
 export interface DataTableViewState {
   search: string
-  filters: { id: string, value: string }[]
+  filters: { id: string; value: string }[]
   ranges?: DataTableViewRange[]
   visibility: Record<string, boolean>
-  pagination: { pageIndex: number, pageSize: number }
-  sorting: { id: string, desc: boolean }[]
+  pagination: { pageIndex: number; pageSize: number }
+  sorting: { id: string; desc: boolean }[]
   density: 'comfortable' | 'compact'
 }
 
 export interface DataTableViewResult<T> {
+  layout: DataTableLayoutResult | undefined
   rows: readonly T[]
   isColumnVisible: (key: string) => boolean
   visibleColumnCount: number
@@ -104,6 +123,8 @@ const english: DataTableViewLabels = {
 }
 
 export interface DataTableViewProps<T> {
+  /** Optional column sizing, ordering and logical pinning. Apply the result to headers and cells. */
+  layout?: DataTableLayoutOptions
   rows: readonly T[]
   columns: readonly DataTableViewColumn<T>[]
   getRowId: (row: T) => string
@@ -134,16 +155,15 @@ const defaultView = (initial: Partial<DataTableViewState> = {}): DataTableViewSt
   ...initial
 })
 
-const textValue = (value: unknown): string => (
+const textValue = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : ''
-)
 
-const stableRows = <T extends { id: string },>(rows: readonly T[], getRowId: (row: T) => string): T[] => {
+const stableRows = <T extends { id: string }>(rows: readonly T[], getRowId: (row: T) => string): T[] => {
   const data = Array.from(rows)
 
-  if (!data.every((row: unknown) => (
-    typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string'
-  )))
+  if (
+    !data.every((row: unknown) => typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string')
+  )
     throw new TypeError('DataTableView requires dense records with string IDs.')
 
   const ids = data.map(getRowId)
@@ -154,25 +174,24 @@ const stableRows = <T extends { id: string },>(rows: readonly T[], getRowId: (ro
   return data
 }
 
-const isFilterOptions = (options: unknown): boolean => (
-  options === undefined || (Array.isArray(options) && Array.from(options).every((option: unknown) => (
-    isRecord(option) && typeof option.value === 'string' && typeof option.label === 'string'
-  )))
-)
+const isFilterOptions = (options: unknown): boolean =>
+  options === undefined ||
+  (Array.isArray(options) &&
+    Array.from(options).every(
+      (option: unknown) => isRecord(option) && typeof option.value === 'string' && typeof option.label === 'string'
+    ))
 
-const isColumnFiltering = (column: Record<string, unknown>): boolean => (
+const isColumnFiltering = (column: Record<string, unknown>): boolean =>
   isFilterOptions(column.filterOptions) &&
   (column.rangeFilter === undefined || column.rangeFilter === 'number' || column.rangeFilter === 'date') &&
   !(column.rangeFilter && column.filterOptions)
-)
 
-const isColumnConfiguration = (column: Record<string, unknown>): boolean => (
+const isColumnConfiguration = (column: Record<string, unknown>): boolean =>
   typeof column.label === 'string' &&
   (column.value === undefined || typeof column.value === 'function') &&
   (column.canHide === undefined || typeof column.canHide === 'boolean') &&
   (column.sortable === undefined || typeof column.sortable === 'boolean') &&
   isColumnFiltering(column)
-)
 
 const assertColumns = <T,>(columns: readonly DataTableViewColumn<T>[]): void => {
   if (!Array.isArray(columns)) throw new TypeError('DataTableView requires an array of columns.')
@@ -187,8 +206,7 @@ const assertColumns = <T,>(columns: readonly DataTableViewColumn<T>[]): void => 
     return column.key
   })
 
-  if (new Set(keys).size !== keys.length)
-    throw new TypeError('DataTableView requires unique, nonempty column keys.')
+  if (new Set(keys).size !== keys.length) throw new TypeError('DataTableView requires unique, nonempty column keys.')
 }
 
 const useViewState = (
@@ -219,8 +237,9 @@ const useViewState = (
   return { state, update }
 }
 
-const matchingCount = <T extends { id: string },>(
-  table: ReactTable<ViewFeatures, T>, mode: DataTableViewProps<T>['mode'],
+const matchingCount = <T extends { id: string }>(
+  table: ReactTable<ViewFeatures, T>,
+  mode: DataTableViewProps<T>['mode'],
   total: number | undefined
 ): number => {
   if (mode !== 'server') return table.getFilteredRowModel().rows.length
@@ -232,33 +251,45 @@ const matchingCount = <T extends { id: string },>(
 }
 
 /** Composable TanStack controller: applications retain their semantic table and domain cells. */
-const useViewModel = <T extends { id: string },>({
-  rows, columns, getRowId, state: controlled,
-  defaultState, onStateChange, mode = 'client', rowCount, manualSorting = false
+const useViewModel = <T extends { id: string }>({
+  rows,
+  columns,
+  getRowId,
+  state: controlled,
+  defaultState,
+  onStateChange,
+  mode = 'client',
+  rowCount,
+  manualSorting = false
 }: DataTableViewProps<T>) => {
   assertColumns(columns)
 
   const { state, update } = useViewState(controlled, defaultState, onStateChange)
-  const features = useMemo(createFeatures, [])
+  const features = useMemo(() => createFeatures(), [])
 
-  const definitions = useMemo<ColumnDef<ViewFeatures, T>[]>(() => columns.map(column => ({
-    id: column.key,
-    accessorFn: row => column.value?.(row) ?? '',
-    enableHiding: column.canHide !== false,
-    enableSorting: column.sortable === true,
-    enableGlobalFilter: Boolean(column.value),
-    filterFn: (row, key, value: unknown) => column.rangeFilter ?
-      matchesDataTableRange(row.getValue(key), value, column.rangeFilter) :
-      textValue(row.getValue(key)) === textValue(value),
-    sortFn: (left, right, key) => {
-      const a: unknown = left.getValue(key)
-      const b: unknown = right.getValue(key)
+  const definitions = useMemo<ColumnDef<ViewFeatures, T>[]>(
+    () =>
+      columns.map(column => ({
+        id: column.key,
+        accessorFn: row => column.value?.(row) ?? '',
+        enableHiding: column.canHide !== false,
+        enableSorting: column.sortable === true,
+        enableGlobalFilter: Boolean(column.value),
+        filterFn: (row, key, value: unknown) =>
+          column.rangeFilter
+            ? matchesDataTableRange(row.getValue(key), value, column.rangeFilter)
+            : textValue(row.getValue(key)) === textValue(value),
+        sortFn: (left, right, key) => {
+          const a: unknown = left.getValue(key)
+          const b: unknown = right.getValue(key)
 
-      if (typeof a === 'number' && typeof b === 'number') return a - b
+          if (typeof a === 'number' && typeof b === 'number') return a - b
 
-      return textValue(a).localeCompare(textValue(b), undefined, { numeric: true, sensitivity: 'base' })
-    }
-  })), [columns])
+          return textValue(a).localeCompare(textValue(b), undefined, { numeric: true, sensitivity: 'base' })
+        }
+      })),
+    [columns]
+  )
 
   const data = useMemo(() => stableRows(rows, getRowId), [rows, getRowId])
 
@@ -271,16 +302,16 @@ const useViewModel = <T extends { id: string },>({
       globalFilter: state.search,
       columnFilters: [
         ...state.filters.filter(filter => !columns.some(column => column.key === filter.id && column.rangeFilter)),
-        ...(state.ranges ?? []).filter(range => columns.some(column => column.key === range.id && column.rangeFilter))
+        ...(state.ranges ?? [])
+          .filter(range => columns.some(column => column.key === range.id && column.rangeFilter))
           .map(range => ({ id: range.id, value: range }))
       ],
       columnVisibility: state.visibility,
       pagination: state.pagination,
       sorting: state.sorting
     },
-    globalFilterFn: (row, key, value: unknown) => (
-      textValue(row.getValue(key)).toLocaleLowerCase().includes(textValue(value).toLocaleLowerCase())
-    ),
+    globalFilterFn: (row, key, value: unknown) =>
+      textValue(row.getValue(key)).toLocaleLowerCase().includes(textValue(value).toLocaleLowerCase()),
     manualFiltering: mode === 'server',
     manualPagination: mode === 'server',
     manualSorting: mode === 'server' || manualSorting,
@@ -310,15 +341,16 @@ const useViewModel = <T extends { id: string },>({
   }, [mode, pageIndex, state.pagination, update])
 
   // Clamp the rendered client page after deletion/filter refresh without dispatching during render.
-  const visibleRows = mode === 'server' ?
-    data :
-    table.getSortedRowModel().rows
-      .slice(pageIndex * state.pagination.pageSize, (pageIndex + 1) * state.pagination.pageSize)
-      .map(row => row.original)
+  const visibleRows =
+    mode === 'server'
+      ? data
+      : table
+          .getSortedRowModel()
+          .rows.slice(pageIndex * state.pagination.pageSize, (pageIndex + 1) * state.pagination.pageSize)
+          .map(row => row.original)
 
-  const visible = (key: string) => columns.some(column => column.key === key && (
-    column.canHide === false || state.visibility[key] !== false
-  ))
+  const visible = (key: string) =>
+    columns.some(column => column.key === key && (column.canHide === false || state.visibility[key] !== false))
 
   const matching = (key: string) => state.filters.find(filter => filter.id === key)?.value ?? ''
 
@@ -329,15 +361,43 @@ const useViewModel = <T extends { id: string },>({
   return { state, update, visibleRows, count, pages, pageIndex, visible, matching, changeQuery }
 }
 
-export const DataTableView = <T extends { id: string },>(props: DataTableViewProps<T>) => {
+/** The Table or DataTable a view renders keeps its header in view; an explicit prop still wins. */
+const viewTableDefaults: DataTableViewTableDefaults = { emptyRow: false, stickyHeader: true }
+
+const OptionalTableLayout = ({
+  columns,
+  layout,
+  options,
+  disabled
+}: {
+  columns: readonly { key: string; label: string }[]
+  layout: DataTableLayoutResult
+  options: DataTableLayoutOptions | undefined
+  disabled: boolean
+}) =>
+  options ? (
+    <DataTableLayoutControls columns={columns} layout={layout} labels={options.labels} disabled={disabled} />
+  ) : null
+
+export const DataTableView = <T extends { id: string }>(props: DataTableViewProps<T>) => {
   const { children, columns, label, labels, toolbar, disabled = false, searchable = true } = props
   const { state, update, visibleRows, count, pages, pageIndex, visible, matching, changeQuery } = useViewModel(props)
   const id = useId()
   const text = { ...english, ...labels }
   const selection = createDataTableSelection(props.rows, visibleRows, props.getRowId, props.selection, disabled)
+  const layoutKeys = columns.filter(column => visible(column.key)).map(column => column.key)
+  const layout = useDataTableLayout(layoutKeys, props.layout, disabled)
 
   return (
-    <section role="group" className="ui-data-table-view" data-density={state.density} aria-label={label}>
+    // biome-ignore lint/a11y/useSemanticElements: a labelled group around the whole table view, not a form fieldset.
+    <section
+      role="group"
+      className="ui-data-table-view"
+      data-density={state.density}
+      // Compact density reaches every Table and DataTable inside the view through the shared tokens.
+      data-ui-density={state.density === 'compact' ? 'compact' : undefined}
+      aria-label={label}
+    >
       <div className="ui-data-table-view__toolbar">
         {searchable && (
           <Field controlId={`${id}-search`}>
@@ -353,27 +413,31 @@ export const DataTableView = <T extends { id: string },>(props: DataTableViewPro
             />
           </Field>
         )}
-        {columns.filter(column => column.filterOptions).map((column, index) => (
-          <Field key={column.key} controlId={`${id}-column-${index}`}>
-            <Label htmlFor={`${id}-column-${index}`}>{column.label}</Label>
-            <NativeSelect
-              id={`${id}-column-${index}`}
-              value={matching(column.key)}
-              disabled={disabled}
-              onChange={event => {
-                const value = event.currentTarget.value
-                const filters = state.filters.filter(filter => filter.id !== column.key)
+        {columns
+          .filter(column => column.filterOptions)
+          .map((column, index) => (
+            <Field key={column.key} controlId={`${id}-column-${index}`}>
+              <Label htmlFor={`${id}-column-${index}`}>{column.label}</Label>
+              <NativeSelect
+                id={`${id}-column-${index}`}
+                value={matching(column.key)}
+                disabled={disabled}
+                onChange={event => {
+                  const value = event.currentTarget.value
+                  const filters = state.filters.filter(filter => filter.id !== column.key)
 
-                changeQuery({ filters: value ? [...filters, { id: column.key, value }] : filters })
-              }}
-            >
-              <option value="">{text.all}</option>
-              {column.filterOptions?.map(option => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </NativeSelect>
-          </Field>
-        ))}
+                  changeQuery({ filters: value ? [...filters, { id: column.key, value }] : filters })
+                }}
+              >
+                <option value="">{text.all}</option>
+                {column.filterOptions?.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          ))}
         <DataTableRangeControls
           columns={columns}
           ranges={state.ranges ?? []}
@@ -403,18 +467,20 @@ export const DataTableView = <T extends { id: string },>(props: DataTableViewPro
       </div>
       <fieldset className="ui-data-table-view__columns" disabled={disabled}>
         <legend>{text.columns}</legend>
-        {columns.filter(column => column.canHide !== false).map(column => (
-          <Label key={column.key}>
-            <Checkbox
-              checked={visible(column.key)}
-              disabled={visible(column.key) && columns.filter(item => visible(item.key)).length <= 1}
-              onChange={event => {
-                update({ visibility: { ...state.visibility, [column.key]: event.currentTarget.checked } })
-              }}
-            />
-            {column.label}
-          </Label>
-        ))}
+        {columns
+          .filter(column => column.canHide !== false)
+          .map(column => (
+            <Label key={column.key}>
+              <Checkbox
+                checked={visible(column.key)}
+                disabled={visible(column.key) && columns.filter(item => visible(item.key)).length <= 1}
+                onChange={event => {
+                  update({ visibility: { ...state.visibility, [column.key]: event.currentTarget.checked } })
+                }}
+              />
+              {column.label}
+            </Label>
+          ))}
       </fieldset>
       <DataTableSelectionControls
         selection={selection}
@@ -424,22 +490,26 @@ export const DataTableView = <T extends { id: string },>(props: DataTableViewPro
         countLabel={text.selected}
         actions={props.selection?.actions}
       />
-      {children({
-        selection,
-        rows: visibleRows,
-        isColumnVisible: visible,
-        visibleColumnCount: columns.filter(column => visible(column.key)).length,
-        filteredCount: count,
-        state,
-        toggleSort: (key, multiple = false) => {
-          if (disabled || !columns.some(column => column.key === key && column.sortable)) return
+      <OptionalTableLayout columns={columns} layout={layout} options={props.layout} disabled={disabled} />
+      <DataTableViewTableContext value={viewTableDefaults}>
+        {children({
+          layout: props.layout ? layout : undefined,
+          selection,
+          rows: visibleRows,
+          isColumnVisible: visible,
+          visibleColumnCount: columns.filter(column => visible(column.key)).length,
+          filteredCount: count,
+          state,
+          toggleSort: (key, multiple = false) => {
+            if (disabled || !columns.some(column => column.key === key && column.sortable)) return
 
-          const active = state.sorting.find(sort => sort.id === key)
-          const sorting = multiple ? state.sorting.filter(sort => sort.id !== key) : []
+            const active = state.sorting.find(sort => sort.id === key)
+            const sorting = multiple ? state.sorting.filter(sort => sort.id !== key) : []
 
-          changeQuery({ sorting: [...sorting, { id: key, desc: active ? !active.desc : false }] })
-        }
-      })}
+            changeQuery({ sorting: [...sorting, { id: key, desc: active ? !active.desc : false }] })
+          }
+        })}
+      </DataTableViewTableContext>
       {count === 0 && <p role="status">{text.empty}</p>}
       <div className="ui-data-table-view__pagination">
         <Field controlId={`${id}-size`}>
@@ -452,12 +522,18 @@ export const DataTableView = <T extends { id: string },>(props: DataTableViewPro
               changeQuery({ pagination: { pageIndex: 0, pageSize: Number(event.currentTarget.value) } })
             }}
           >
-            {[...new Set([10, 25, 50, 100, state.pagination.pageSize])].sort((a, b) => a - b).map(size => (
-              <option key={size} value={size}>{size}</option>
-            ))}
+            {[...new Set([10, 25, 50, 100, state.pagination.pageSize])]
+              .sort((a, b) => a - b)
+              .map(size => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
           </NativeSelect>
         </Field>
-        <span role="status" aria-live="polite">{text.page(pageIndex + 1, pages, count)}</span>
+        <span role="status" aria-live="polite">
+          {text.page(pageIndex + 1, pages, count)}
+        </span>
         <Button
           variant="outline"
           disabled={disabled || pageIndex === 0}

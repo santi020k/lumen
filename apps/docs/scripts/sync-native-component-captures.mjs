@@ -13,19 +13,36 @@ const manifestPath = join(docsRoot, 'src', 'data', 'native-component-captures.js
 const checkOnly = process.argv.includes('--check')
 const compareOnly = process.argv.includes('--compare')
 const chartsOnly = process.argv.includes('--charts')
+const darkOnly = process.argv.includes('--dark-only')
+const metadataOnly = process.argv.includes('--metadata-only')
 const platformArgument = process.argv.find(argument => argument.startsWith('--platform='))
 const sourceArgument = process.argv.find(argument => argument.startsWith('--source='))
 const toleranceArgument = process.argv.find(argument => argument.startsWith('--tolerance='))
 const componentArgument = process.argv.find(argument => argument.startsWith('--components='))
-const selectedComponents = componentArgument ? new Set(componentArgument.slice('--components='.length).split(',').filter(Boolean)) : undefined
+const selectedComponents = componentArgument
+  ? new Set(componentArgument.slice('--components='.length).split(',').filter(Boolean))
+  : undefined
 const selectedPlatform = platformArgument?.slice('--platform='.length)
 const selectedSource = sourceArgument?.slice('--source='.length)
 const visualTolerance = toleranceArgument ? Number(toleranceArgument.slice('--tolerance='.length)) : undefined
 const knownPlatforms = ['react-native', 'apple', 'android']
 
-const getComponentsWithCapturesForPlatform = platform => (
-  getNativeComponentsForPlatform(platform)
-)
+if (
+  metadataOnly &&
+  (!selectedPlatform ||
+    !selectedComponents ||
+    checkOnly ||
+    compareOnly ||
+    chartsOnly ||
+    sourceArgument ||
+    toleranceArgument)
+) {
+  throw new Error(
+    '--metadata-only requires --components and --platform, and cannot be combined with check, compare, charts, source, or tolerance modes.'
+  )
+}
+
+const getComponentsWithCapturesForPlatform = platform => getNativeComponentsForPlatform(platform)
 
 const chartSlugs = new Set([
   'sparkline',
@@ -51,9 +68,9 @@ if (selectedComponents && (selectedComponents.size === 0 || chartsOnly || checkO
 }
 
 if (selectedComponents) {
-  const available = new Set(knownPlatforms.flatMap(platform => (
-    getComponentsWithCapturesForPlatform(platform).map(component => component.slug)
-  )))
+  const available = new Set(
+    knownPlatforms.flatMap(platform => getComponentsWithCapturesForPlatform(platform).map(component => component.slug))
+  )
 
   for (const slug of selectedComponents) {
     if (!available.has(slug)) throw new Error(`Unknown native component slug: ${slug}`)
@@ -61,6 +78,12 @@ if (selectedComponents) {
 }
 
 if (checkOnly && compareOnly) throw new Error('Choose either --check or --compare.')
+
+if (darkOnly && (!selectedComponents || !selectedPlatform || checkOnly || compareOnly || chartsOnly)) {
+  throw new Error(
+    '--dark-only requires --components and --platform, and cannot be combined with check or compare modes.'
+  )
+}
 
 if (checkOnly && chartsOnly) throw new Error('--charts is available only when syncing or comparing.')
 
@@ -72,14 +95,15 @@ if (selectedSource && selectedSource !== 'default') {
   throw new Error(`Unsupported native capture source: ${selectedSource}`)
 }
 
-if (visualTolerance !== undefined && (
-  !Number.isFinite(visualTolerance) || visualTolerance < 0 || visualTolerance > 1
-)) {
+if (
+  visualTolerance !== undefined &&
+  (!Number.isFinite(visualTolerance) || visualTolerance < 0 || visualTolerance > 1)
+) {
   throw new Error('--tolerance must be a number from 0 through 1.')
 }
 
 if (!compareOnly && (selectedSource || (selectedPlatform && !selectedComponents))) {
-  throw new Error('--platform and --source are available only with --compare.')
+  throw new Error('--platform requires --components or --compare; --source requires --compare.')
 }
 
 if (!compareOnly && visualTolerance !== undefined) {
@@ -92,6 +116,9 @@ const platformSources = {
     device: 'Android phone emulator',
     mappings: {
       'wearable-action': ['wear', 'action-button.png', 'Wear OS emulator'],
+      'wearable-action-row': ['wear', 'action-row.png', 'Wear OS emulator'],
+      'wearable-toggle': ['wear', 'toggle.png', 'Wear OS emulator'],
+      'wearable-value-stepper': ['wear', 'value-stepper.png', 'Wear OS emulator'],
       'wearable-list-row': ['wear', 'list-row.png', 'Wear OS emulator'],
       'wearable-metric': ['wear', 'metric.png', 'Wear OS emulator'],
       'wearable-progress': ['wear', 'progress-ring.png', 'Wear OS emulator'],
@@ -105,20 +132,24 @@ const platformSources = {
     default: join(repositoryRoot, 'apps/playground-apple/Screenshots'),
     device: 'iPhone simulator',
     mappings: {
-      'widget-text': ['widgets', 'widget-text.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-icon': ['widgets', 'widget-icon.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-badge': ['widgets', 'widget-badge.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-compact-stat': ['widgets', 'widget-compact-stat.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
+      'widget-text': ['widgetHost', 'widget-text.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-icon': ['widgetHost', 'widget-icon.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-badge': ['widgetHost', 'widget-badge.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-compact-stat': ['widgetHost', 'widget-compact-stat.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-progress': ['widgetHost', 'widget-progress.png', 'iPhone simulator (WidgetKit Home Screen)'],
       'shortcut-recorder': ['macos', 'shortcut-recorder.png', 'macOS'],
       'symbol-picker': ['macos', 'symbol-picker.png', 'macOS'],
       'wearable-action': ['watchos', 'wearable-action.png', 'watchOS simulator'],
+      'wearable-action-row': ['watchos', 'wearable-action-row.png', 'watchOS simulator'],
+      'wearable-toggle': ['watchos', 'wearable-toggle.png', 'watchOS simulator'],
+      'wearable-value-stepper': ['watchos', 'wearable-value-stepper.png', 'watchOS simulator'],
       'wearable-list-row': ['watchos', 'wearable-list-row.png', 'watchOS simulator'],
       'wearable-metric': ['watchos', 'wearable-metric.png', 'watchOS simulator'],
       'wearable-progress': ['watchos', 'wearable-progress.png', 'watchOS simulator'],
       'wearable-status': ['watchos', 'wearable-status.png', 'watchOS simulator']
     },
     variants: {
-      widgets: join(repositoryRoot, 'apps/playground-apple/Screenshots/widgets'),
+      widgetHost: join(repositoryRoot, 'apps/playground-apple/Screenshots/widget-host'),
       macos: join(repositoryRoot, 'apps/playground-apple/Screenshots/macOS'),
       watchos: join(repositoryRoot, 'apps/playground-apple/Screenshots/watchOS')
     }
@@ -157,15 +188,34 @@ const sourceFor = (platform, slug) => {
   return { device, path: join(configuration.variants[variant], filename) }
 }
 
+const renderDarkCapture = async (platform, slug, sourcePath) => {
+  const darkSource = join(dirname(sourcePath), 'dark', `${slug}.png`)
+  if (!(await exists(darkSource))) return
+
+  const image = sharp(darkSource)
+  const metadata = await image.metadata()
+  if (!metadata.width || !metadata.height) throw new Error(`Missing dark capture dimensions: ${darkSource}`)
+
+  const width = Math.min(metadata.width, 900)
+  const rendered = await image.resize({ width, withoutEnlargement: true }).webp({ effort: 5, quality: 82 }).toBuffer()
+  const outputPath = join(publicRoot, platform, `${slug}-dark.webp`)
+  await mkdir(dirname(outputPath), { recursive: true })
+  await writeFile(outputPath, rendered)
+
+  return {
+    src: `/native-components/${platform}/${slug}-dark.webp`,
+    sha256: createHash('sha256').update(rendered).digest('hex'),
+    width,
+    height: Math.round(metadata.height * (width / metadata.width))
+  }
+}
+
 const isDefaultSource = (platform, slug) => !platformSources[platform].mappings[slug]
 let comparedCaptures = new Map()
 
 const normalizedVisualDifference = async (leftPath, rightPath) => {
-  const normalize = path => sharp(path)
-    .resize(360, 800, { background: '#ffffff', fit: 'contain' })
-    .ensureAlpha()
-    .raw()
-    .toBuffer()
+  const normalize = path =>
+    sharp(path).resize(360, 800, { background: '#ffffff', fit: 'contain' }).ensureAlpha().raw().toBuffer()
 
   const [left, right] = await Promise.all([normalize(leftPath), normalize(rightPath)])
   let difference = 0
@@ -196,20 +246,21 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
   if (difference > visualTolerance) {
     throw new Error(
       `Native capture changed beyond tolerance: ${platform}:${slug} ` +
-      `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
+        `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
     )
   }
 }
 
 let checkedCount = 0
+let refreshedMetadataCount = 0
 
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 
   const expectedKeys = new Set(
-    ['react-native', 'apple', 'android'].flatMap(platform => (
+    ['react-native', 'apple', 'android'].flatMap(platform =>
       getComponentsWithCapturesForPlatform(platform).map(component => `${platform}:${component.slug}`)
-    ))
+    )
   )
 
   const actualKeys = manifest.captures.map(capture => `${capture.platform}:${capture.slug}`)
@@ -222,10 +273,7 @@ if (checkOnly) {
     throw new Error('The native component capture manifest contains duplicate entries.')
   }
 
-  if (
-    actualKeys.length !== expectedKeys.size ||
-    actualKeys.some(key => !expectedKeys.has(key))
-  ) {
+  if (actualKeys.length !== expectedKeys.size || actualKeys.some(key => !expectedKeys.has(key))) {
     throw new Error('The native component capture manifest does not match the documented catalog.')
   }
 
@@ -245,6 +293,19 @@ if (checkOnly) {
       throw new Error(`Native capture dimensions are stale: ${relative(repositoryRoot, outputPath)}`)
     }
 
+    if (capture.dark) {
+      const darkPath = join(docsRoot, 'public', capture.dark.src)
+      const darkContents = await readFile(darkPath)
+      const darkMetadata = await sharp(darkContents).metadata()
+      if (
+        createHash('sha256').update(darkContents).digest('hex') !== capture.dark.sha256 ||
+        darkMetadata.width !== capture.dark.width ||
+        darkMetadata.height !== capture.dark.height
+      ) {
+        throw new Error(`Native dark capture metadata is stale: ${relative(repositoryRoot, darkPath)}`)
+      }
+    }
+
     if (chartSlugs.has(capture.slug)) {
       const digestKey = `${capture.platform}:${digest}`
       const duplicateSlug = chartCaptureDigests.get(digestKey)
@@ -252,7 +313,7 @@ if (checkOnly) {
       if (duplicateSlug) {
         throw new Error(
           `Native chart captures must be visually distinct: ${capture.platform}:${duplicateSlug} ` +
-          `and ${capture.platform}:${capture.slug}`
+            `and ${capture.platform}:${capture.slug}`
         )
       }
 
@@ -261,7 +322,11 @@ if (checkOnly) {
   }
 
   const publicPlatforms = await readdir(publicRoot, { withFileTypes: true })
-  const expectedPaths = new Set(manifest.captures.map(capture => join(docsRoot, 'public', capture.src)))
+  const expectedPaths = new Set(
+    manifest.captures.flatMap(capture =>
+      [capture.src, ...(capture.dark ? [capture.dark.src] : [])].map(src => join(docsRoot, 'public', src))
+    )
+  )
 
   for (const platformDirectory of publicPlatforms.filter(entry => entry.isDirectory())) {
     const directory = join(publicRoot, platformDirectory.name)
@@ -278,15 +343,22 @@ if (checkOnly) {
   checkedCount = manifest.captures.length
 }
 
-const existingManifest = (chartsOnly || selectedComponents) && !compareOnly ?
-  JSON.parse(await readFile(manifestPath, 'utf8')) :
-  undefined
+const existingManifest =
+  !checkOnly && !compareOnly && (chartsOnly || selectedComponents || (await exists(manifestPath)))
+    ? JSON.parse(await readFile(manifestPath, 'utf8'))
+    : undefined
+const existingCaptures = new Map(
+  existingManifest?.captures.map(capture => [`${capture.platform}:${capture.slug}`, capture]) ?? []
+)
 
-const captureEntries = existingManifest?.captures.filter(capture => (
-  selectedComponents ?
-    !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform) :
-    !chartSlugs.has(capture.slug)
-)) ?? []
+const captureEntries =
+  chartsOnly || selectedComponents
+    ? (existingManifest?.captures.filter(capture =>
+        selectedComponents
+          ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
+          : !chartSlugs.has(capture.slug)
+      ) ?? [])
+    : []
 
 const missing = []
 const comparedManifest = compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
@@ -297,79 +369,117 @@ comparedCaptures = new Map(
 
 let comparedCount = 0
 
-if (!checkOnly) for (const platform of knownPlatforms) {
-  if (selectedPlatform && platform !== selectedPlatform) continue
+if (!checkOnly)
+  for (const platform of knownPlatforms) {
+    if (selectedPlatform && platform !== selectedPlatform) continue
 
-  for (const component of getComponentsWithCapturesForPlatform(platform)) {
-    if (chartsOnly && !chartSlugs.has(component.slug)) continue
+    for (const component of getComponentsWithCapturesForPlatform(platform)) {
+      if (chartsOnly && !chartSlugs.has(component.slug)) continue
 
-    if (selectedComponents && !selectedComponents.has(component.slug)) continue
+      if (selectedComponents && !selectedComponents.has(component.slug)) continue
 
-    if (selectedSource === 'default' && !isDefaultSource(platform, component.slug)) continue
+      if (selectedSource === 'default' && !isDefaultSource(platform, component.slug)) continue
 
-    const source = sourceFor(platform, component.slug)
-    const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
+      const source = sourceFor(platform, component.slug)
+      const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
 
-    if (!(await exists(source.path))) {
-      missing.push(relative(repositoryRoot, source.path))
+      if (metadataOnly) {
+        const previous = existingCaptures.get(`${platform}:${component.slug}`)
+        if (!previous) throw new Error(`Missing light gallery capture: ${platform}:${component.slug}`)
+        const selected = darkOnly ? previous.dark : previous
+        if (!selected) throw new Error(`Missing dark gallery capture: ${platform}:${component.slug}`)
+        const contents = await readFile(join(docsRoot, 'public', selected.src))
+        const metadata = await sharp(contents).metadata()
+        if (!metadata.width || !metadata.height) {
+          throw new Error(`Missing capture dimensions: ${selected.src}`)
+        }
+        const refreshed = {
+          ...selected,
+          sha256: createHash('sha256').update(contents).digest('hex'),
+          width: metadata.width,
+          height: metadata.height
+        }
+        captureEntries.push(darkOnly ? { ...previous, dark: refreshed } : refreshed)
+        refreshedMetadataCount += 1
+        continue
+      }
 
-      continue
-    }
+      if (darkOnly) {
+        const previous = existingCaptures.get(`${platform}:${component.slug}`)
+        if (!previous) throw new Error(`Missing light gallery capture: ${platform}:${component.slug}`)
+        const dark = await renderDarkCapture(platform, component.slug, source.path)
+        if (!dark) {
+          missing.push(relative(repositoryRoot, join(dirname(source.path), 'dark', `${component.slug}.png`)))
+          continue
+        }
+        captureEntries.push({ ...previous, dark })
+        continue
+      }
 
-    const image = sharp(source.path)
-    const metadata = await image.metadata()
-    const width = Math.min(metadata.width ?? 1080, 900)
+      if (!(await exists(source.path))) {
+        missing.push(relative(repositoryRoot, source.path))
 
-    const rendered = await image
-      .resize({ width, withoutEnlargement: true })
-      .webp({ effort: 5, quality: 82 })
-      .toBuffer()
+        continue
+      }
 
-    const digest = createHash('sha256').update(rendered).digest('hex')
+      const image = sharp(source.path)
+      const metadata = await image.metadata()
+      const width = Math.min(metadata.width ?? 1080, 900)
 
-    const renderedHeight = metadata.height && metadata.width ?
-      Math.round(metadata.height * (width / metadata.width)) :
-      undefined
+      const rendered = await image
+        .resize({ width, withoutEnlargement: true })
+        .webp({ effort: 5, quality: 82 })
+        .toBuffer()
 
-    if (compareOnly) {
-      await compareCapture({
-        digest,
+      const digest = createHash('sha256').update(rendered).digest('hex')
+
+      const renderedHeight =
+        metadata.height && metadata.width ? Math.round(metadata.height * (width / metadata.width)) : undefined
+
+      if (compareOnly) {
+        await compareCapture({
+          digest,
+          platform,
+          renderedHeight,
+          slug: component.slug,
+          sourcePath: source.path,
+          width
+        })
+
+        comparedCount += 1
+
+        continue
+      }
+
+      // Source PNGs are ignored; a fresh worktree can refresh light captures without having
+      // the original dark inputs. Keep the committed companion until a new dark capture exists.
+      const dark =
+        (await renderDarkCapture(platform, component.slug, source.path)) ??
+        existingCaptures.get(`${platform}:${component.slug}`)?.dark
+
+      captureEntries.push({
+        alt: `${component.name} rendered in the ${source.device} Lumen playground`,
+        device: source.device,
+        ...(dark ? { dark } : {}),
+        height: renderedHeight,
         platform,
-        renderedHeight,
+        sha256: digest,
         slug: component.slug,
-        sourcePath: source.path,
+        src: `/native-components/${platform}/${component.slug}.webp`,
         width
       })
 
-      comparedCount += 1
+      await mkdir(dirname(outputPath), { recursive: true })
 
-      continue
+      await writeFile(outputPath, rendered)
     }
-
-    captureEntries.push({
-      alt: `${component.name} rendered in the ${source.device} Lumen playground`,
-      device: source.device,
-      height: renderedHeight,
-      platform,
-      sha256: digest,
-      slug: component.slug,
-      src: `/native-components/${platform}/${component.slug}.webp`,
-      width
-    })
-
-    await mkdir(dirname(outputPath), { recursive: true })
-
-    await writeFile(outputPath, rendered)
   }
-}
 
 if (!checkOnly && missing.length > 0) {
   throw new Error(`Native component capture coverage is incomplete:\n${missing.map(path => `- ${path}`).join('\n')}`)
 }
 
-captureEntries.sort((left, right) => (
-  left.platform.localeCompare(right.platform) || left.slug.localeCompare(right.slug)
-))
+captureEntries.sort((left, right) => left.platform.localeCompare(right.platform) || left.slug.localeCompare(right.slug))
 
 const manifest = `${JSON.stringify({ schemaVersion: 1, captures: captureEntries }, undefined, 2)}\n`
 
@@ -378,21 +488,22 @@ if (!checkOnly && !compareOnly) {
 
   await writeFile(manifestPath, manifest)
 
-  for (const platform of ['react-native', 'apple', 'android']) {
-    const directory = join(publicRoot, platform)
+  if (!metadataOnly)
+    for (const platform of ['react-native', 'apple', 'android']) {
+      const directory = join(publicRoot, platform)
 
-    const expected = new Set(
-      captureEntries
-        .filter(capture => capture.platform === platform)
-        .map(capture => `${capture.slug}.webp`)
-    )
+      const expected = new Set(
+        captureEntries
+          .filter(capture => capture.platform === platform)
+          .flatMap(capture => [`${capture.slug}.webp`, ...(capture.dark ? [`${capture.slug}-dark.webp`] : [])])
+      )
 
-    if (!(await exists(directory))) continue
+      if (!(await exists(directory))) continue
 
-    for (const filename of await readdir(directory)) {
-      if (!expected.has(filename)) await rm(join(directory, filename))
+      for (const filename of await readdir(directory)) {
+        if (!expected.has(filename)) await rm(join(directory, filename))
+      }
     }
-  }
 }
 
 let action = 'Synced'
@@ -406,6 +517,9 @@ if (checkOnly) {
   action = 'Compared'
 
   finalCount = comparedCount
+} else if (metadataOnly) {
+  action = 'Refreshed metadata for'
+  finalCount = refreshedMetadataCount
 }
 
 process.stdout.write(`${action} ${finalCount} native component captures.\n`)

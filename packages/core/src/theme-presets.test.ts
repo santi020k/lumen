@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { exportThemeDesignTokens } from './figma.js'
 import { lumenCssColorTokens } from './foundations.generated.js'
@@ -6,7 +6,7 @@ import { createThemeFromHue, createThemePreset, exportThemeCss, parseThemeCss, s
 import { createThemeBuilderTokens } from './theme-builder.js'
 
 describe('appearance presets', () => {
-  test.each(['light', 'dark'] as const)('preserves default semantic colors in %s', scheme => {
+  it.each(['light', 'dark'] as const)('preserves default semantic colors in %s', scheme => {
     const tokens = createThemePreset('default', { scheme })
 
     expect(tokens.brand).toBe(lumenCssColorTokens[scheme].brand)
@@ -14,19 +14,22 @@ describe('appearance presets', () => {
     expect(tokens['ui-radius']).toBe('0.625rem')
   })
 
-  test.each(['light', 'dark'] as const)('keeps studio text and action foregrounds readable in %s', scheme => {
-    const tokens = createThemePreset('studio', { scheme })
+  it.each([
+    ['default', 'light'],
+    ['default', 'dark'],
+    ['glass', 'light'],
+    ['glass', 'dark']
+  ] as const)('keeps %s text and action foregrounds readable in %s', (preset, scheme) => {
+    const tokens = createThemePreset(preset, { scheme })
 
     expect(scoreThemeContrast(tokens).wcagAA).toBe(true)
     expect(scoreThemeContrast(tokens, 'on-brand', 'brand-solid').wcagAA).toBe(true)
     expect(scoreThemeContrast(tokens, 'ink-muted', 'canvas').wcagAA).toBe(true)
     expect(tokens.danger).toBe(lumenCssColorTokens[scheme].danger)
-    expect(tokens['ui-shadow-md']).toBe('none')
-    expect(tokens['ui-font']).toContain('system-ui')
   })
 
-  test('allows independent scoped overrides and retains them through CSS export', () => {
-    const tokens = createThemePreset('studio', {
+  it('allows independent scoped overrides and retains them through CSS export', () => {
+    const tokens = createThemePreset('glass', {
       overrides: { brand: '260 80% 40%', 'ui-radius': '1rem', 'ui-border-width': '2px', 'ui-space-lg': '1.25rem' }
     })
     const css = exportThemeCss(tokens, '[data-product-theme]')
@@ -34,22 +37,33 @@ describe('appearance presets', () => {
 
     expect(css).toContain('[data-product-theme]')
     expect(imported).toEqual(tokens)
-    expect(createThemePreset('studio').brand).toBe('0 0% 9%')
+    expect(createThemePreset('glass').brand).toBe(lumenCssColorTokens.light.brand)
     expect(exportThemeDesignTokens(tokens).structure?.['ui-border-width']?.$type).toBe('dimension')
     expect(exportThemeDesignTokens(tokens).structure?.['ui-space-lg']?.$value).toBe('1.25rem')
   })
 
-  test('retains legacy generated themes and permits manual branding on a preset', () => {
+  it('retains legacy generated themes and permits manual branding on a preset', () => {
     expect(createThemeBuilderTokens({ hue: 260 }).tokens).toEqual(createThemeFromHue(260))
-    const studio = createThemeBuilderTokens({ preset: 'studio', scheme: 'dark', mode: 'manual', primaryColor: '#ff0000' })
+    const flat = createThemeBuilderTokens({
+      preset: 'default',
+      scheme: 'dark',
+      mode: 'manual',
+      primaryColor: '#ff0000',
+      elevation: 'flat'
+    })
 
-    expect(studio.preset).toBe('studio')
-    expect(studio.tokens['brand-solid']).toBe('0 100% 50%')
-    expect(studio.tokens.canvas).toBe('0 0% 7%')
-    expect(studio.tokens['ui-shadow-sm']).toBe('none')
+    expect(flat.preset).toBe('default')
+    expect(flat.tokens['brand-solid']).toBe('0 100% 50%')
+    expect(flat.tokens.canvas).toBe(lumenCssColorTokens.dark.canvas)
+    expect(flat.tokens['ui-shadow-sm']).toBe('none')
   })
 
-  test('glass preserves opaque semantic surfaces while exposing effect tokens', () => {
+  it('coerces retired and unknown preset names to the default preset', () => {
+    expect(createThemeBuilderTokens({ preset: 'studio' }).preset).toBe('default')
+    expect(createThemeBuilderTokens({ preset: 'glass' }).preset).toBe('glass')
+  })
+
+  it('glass preserves opaque semantic surfaces while exposing effect tokens', () => {
     const glass = createThemePreset('glass')
 
     expect(glass.surface).toBe(createThemePreset('default').surface)
@@ -57,15 +71,23 @@ describe('appearance presets', () => {
     expect(glass['glass-blur']).toBe('22px')
   })
 
-  test('validates appearance values and exports each adjusted dimension', () => {
-    const result = createThemeBuilderTokens({ preset: 'studio', radiusScale: 2, spacingScale: 1.5, borderWidth: 0 })
+  it('validates appearance values and exports each adjusted dimension', () => {
+    const result = createThemeBuilderTokens({ preset: 'default', radiusScale: 2, spacingScale: 1.5, borderWidth: 0 })
 
-    expect(result.tokens['ui-radius']).toBe('0.75rem')
+    expect(Number.parseFloat(result.tokens['ui-radius'] ?? '')).toBeCloseTo(1.25)
     expect(result.tokens['ui-space-lg']).toBe('1.5rem')
     expect(result.tokens['ui-border-width']).toBe('0px')
-    expect(createThemeBuilderTokens({ preset: 'studio', radiusScale: -1, spacingScale: Infinity }).tokens['ui-radius']).toBe('0.375rem')
+    expect(
+      Number.parseFloat(
+        createThemeBuilderTokens({
+          preset: 'default',
+          radiusScale: -1,
+          spacingScale: Number.POSITIVE_INFINITY
+        }).tokens['ui-radius'] ?? ''
+      )
+    ).toBeCloseTo(0.625)
   })
-  test.each(['default', 'studio', 'glass'] as const)('rejects overflowing spacing scales for %s', preset => {
+  it.each(['default', 'glass'] as const)('rejects overflowing spacing scales for %s', preset => {
     const baseline = createThemeBuilderTokens({ preset }).tokens
     const tokens = createThemeBuilderTokens({
       preset,

@@ -13,8 +13,6 @@
   "scripts": {
     "build": "astro sync && tsc -p tsconfig.json --noEmit",
     "clean": "rm -rf .astro coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
     "test": "vitest run --config ../../vitest.config.ts --project templates",
     "typecheck": "astro sync && tsc -p tsconfig.json --noEmit"
   },
@@ -23,6 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "catalog:",
+    "@types/node": "catalog:",
     "astro": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

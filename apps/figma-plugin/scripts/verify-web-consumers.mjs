@@ -8,14 +8,32 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 
 const typecheck = async consumer => {
-  await writeFile(join(consumer, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx', strict: true, noEmit: true, allowJs: true, checkJs: true, skipLibCheck: true, types: [], lib: ['ES2022', 'DOM'] },
-    include: ['*.tsx', '*.js', '*.d.ts']
-  }))
+  await writeFile(
+    join(consumer, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+        jsx: 'react-jsx',
+        strict: true,
+        noEmit: true,
+        allowJs: true,
+        checkJs: true,
+        skipLibCheck: true,
+        types: [],
+        lib: ['ES2022', 'DOM']
+      },
+      include: ['*.tsx', '*.js', '*.d.ts']
+    })
+  )
 
   await writeFile(join(consumer, 'styles.d.ts'), 'declare module "*.css" {}\n')
 
-  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript/bin/tsc'), '-p', consumer], { cwd: consumer, stdio: 'inherit' })
+  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript/bin/tsc'), '-p', consumer], {
+    cwd: consumer,
+    stdio: 'inherit'
+  })
 
   if (tsc.error) throw tsc.error
 
@@ -23,8 +41,16 @@ const typecheck = async consumer => {
 }
 
 const manifests = {
-  react: { current: import.meta.resolve('@santi020k/lumen-react/package.json'), baseline: import.meta.resolve('lumen-react-v5/package.json'), legacy: import.meta.resolve('lumen-react-v4/package.json') },
-  elements: { current: import.meta.resolve('@santi020k/lumen-elements/package.json'), baseline: import.meta.resolve('lumen-elements-v5/package.json'), legacy: import.meta.resolve('lumen-elements-v4/package.json') }
+  react: {
+    current: import.meta.resolve('@santi020k/lumen-react/package.json'),
+    baseline: import.meta.resolve('lumen-react-v5/package.json'),
+    legacy: import.meta.resolve('lumen-react-v4/package.json')
+  },
+  elements: {
+    current: import.meta.resolve('@santi020k/lumen-elements/package.json'),
+    baseline: import.meta.resolve('lumen-elements-v5/package.json'),
+    legacy: import.meta.resolve('lumen-elements-v4/package.json')
+  }
 }
 
 const verifiedAdapter = async (platform, pkg, source, expected) => {
@@ -38,17 +64,28 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
   return adapter
 }
 
-// Export targets stay pinned to published adapters even when the workspace advances.
-// The workspace gets a separate consumer so candidate compatibility remains covered.
+// Older exports keep their published baselines. The v6 export uses the matching
+// workspace package; a passing consumer check does not establish publication.
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
+
+  if (version === '6.0.0') {
+    const adapter = await verifiedAdapter(platform, pkg, 'current', version)
+
+    return [{ adapter, version, scope: 'workspace' }]
+  }
+
+  if (version !== '5.0.0' && version !== '4.4.0') throw new Error(`Unsupported Lumen export target: ${version}`)
+
   const legacy = version === '4.4.0'
   const expected = legacy ? '4.3.0' : '5.0.0'
   const baseline = await verifiedAdapter(platform, pkg, legacy ? 'legacy' : 'baseline', expected)
   const adapters = [{ adapter: baseline, version: expected, scope: 'baseline' }]
 
   if (!legacy) {
-    const workspace = JSON.parse(await readFile(new URL(`../../../packages/${platform}/package.json`, import.meta.url), 'utf8'))
+    const workspace = JSON.parse(
+      await readFile(new URL(`../../../packages/${platform}/package.json`, import.meta.url), 'utf8')
+    )
     const candidate = await verifiedAdapter(platform, pkg, 'current', workspace.version)
 
     adapters.push({ adapter: candidate, version: workspace.version, scope: 'workspace' })
@@ -58,8 +95,9 @@ export const webConsumerAdapters = async (platform, version) => {
 }
 
 const checkStaticExport = async (compiled, result, react, out) => {
-  const catalog = Object.keys(compiled.metafile.inputs)
-    .filter(path => /(?:lumen-|packages\/)(?:react|elements)\/dist\/(?:index|define)\.js$/u.test(path))
+  const catalog = Object.keys(compiled.metafile.inputs).filter(path =>
+    /(?:lumen-|packages\/)(?:react|elements)\/dist\/(?:index|define)\.js$/u.test(path)
+  )
 
   assert.deepEqual(catalog, [], 'Static exports must avoid the adapter catalog.')
 
@@ -69,13 +107,22 @@ const checkStaticExport = async (compiled, result, react, out) => {
 
     assert(bytes < 12_000, `Static Elements export exceeds its JavaScript budget: ${bytes} gzip bytes.`)
 
-    console.log(`Static Elements export: ${bytes} gzip JavaScript bytes.`)
+    process.stdout.write(`Static Elements export: ${bytes} gzip JavaScript bytes.\n`)
   }
 }
 
 const verifyWebConsumer = async ({
-  version, root, fixture, selection, analyzeSelection, linkDependency, scenario,
-  platform, adapter, installedVersion, scope
+  version,
+  root,
+  fixture,
+  selection,
+  analyzeSelection,
+  linkDependency,
+  scenario,
+  platform,
+  adapter,
+  installedVersion,
+  scope
 }) => {
   const legacy = version === '4.4.0'
   const pkg = `@santi020k/lumen-${platform}`
@@ -92,7 +139,15 @@ const verifyWebConsumer = async ({
     await linkDependency(modules, name, join(root, 'node_modules', name))
   }
 
-  const result = analyzeSelection(selection, { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' })
+  // The interactive v6 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
+  const current = version === '6.0.0' && !scenario
+  let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
+
+  if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }
+
+  if (current && platform === 'react') target = { ...target, palette: 'field' }
+
+  const result = analyzeSelection(selection, target)
   const react = platform === 'react'
 
   await writeFile(join(consumer, 'lumen-setup.js'), result.layout)
@@ -102,24 +157,43 @@ const verifyWebConsumer = async ({
   const entry = react ? 'main.tsx' : 'lumen-setup.js'
 
   if (react) {
-    await writeFile(join(consumer, entry), `import './lumen-setup.js'
+    await writeFile(
+      join(consumer, entry),
+      `import './lumen-setup.js'
 import { createRoot } from 'react-dom/client'
 import LumenSelection from './LumenSelection'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing React root')
 createRoot(root).render(<LumenSelection />)
-`)
+`
+    )
   }
 
   await typecheck(consumer)
 
-  const compiled = await build({ absWorkingDir: consumer, entryPoints: [entry], outfile: join(out, 'app.js'), bundle: true, format: 'esm', jsx: 'automatic', minify: scenario === 'static', metafile: true, define: { 'process.env.NODE_ENV': '"production"' } })
+  const compiled = await build({
+    absWorkingDir: consumer,
+    entryPoints: [entry],
+    outfile: join(out, 'app.js'),
+    bundle: true,
+    format: 'esm',
+    jsx: 'automatic',
+    loader: { '.woff2': 'dataurl' }, // cspell:word dataurl
+    minify: scenario === 'static',
+    metafile: true,
+    define: { 'process.env.NODE_ENV': '"production"' }
+  })
 
   if (scenario === 'static') await checkStaticExport(compiled, result, react, out)
 
-  await writeFile(join(out, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen ${platform} consumer</title><link rel="stylesheet" href="./app.css"></head><body><main>${react ? '<div id="root"></div>' : result.code}</main><script type="module" src="./app.js"></script></body></html>`)
+  await writeFile(
+    join(out, 'index.html'),
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen ${platform} consumer</title><link rel="stylesheet" href="./app.css"></head><body><main>${react ? '<div id="root"></div>' : result.code}</main><script type="module" src="./app.js"></script></body></html>`
+  )
 
-  console.log(`Built and typechecked generated ${pkg}@${installedVersion} ${scope} consumer for Lumen ${version}.`)
+  process.stdout.write(
+    `Built and typechecked generated ${pkg}@${installedVersion} ${scope} consumer for Lumen ${version}.\n`
+  )
 }
 
 export const verifyWebConsumers = async options => {

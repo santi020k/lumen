@@ -3,18 +3,19 @@ import { fileURLToPath } from 'node:url'
 
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import ts from 'typescript'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { chartGuides, getChartGuide } from './chart-guides'
 import { componentDocs } from './docs'
 
-const plotNames = lumenComponentNames.filter(name => (
-  (name.endsWith('Chart') && name !== 'Chart') ||
-  ['BoxPlot', 'CalendarHeatmap', 'Heatmap', 'Histogram', 'Sparkline'].includes(name)
-))
+const plotNames = lumenComponentNames.filter(
+  name =>
+    (name.endsWith('Chart') && name !== 'Chart') ||
+    ['BoxPlot', 'CalendarHeatmap', 'Heatmap', 'Histogram', 'Sparkline'].includes(name)
+)
 
 describe('chart guides', () => {
-  test('give every public plot its own guide and existing live example', () => {
+  it('give every public plot its own guide and existing live example', () => {
     expect(chartGuides.map(guide => guide.name).sort()).toEqual([...plotNames].sort())
     expect(new Set(chartGuides.map(guide => guide.slug)).size).toBe(chartGuides.length)
 
@@ -29,7 +30,7 @@ describe('chart guides', () => {
     expect(getChartGuide('UnknownChart')).toBeUndefined()
   })
 
-  test('provide decision, data, interpretation, and pitfalls on every chart page', () => {
+  it('provide decision, data, interpretation, and pitfalls on every chart page', () => {
     for (const guide of chartGuides) {
       for (const text of [guide.question, guide.description, guide.when, guide.dataShape]) {
         expect(text.trim(), `${guide.name} must have complete guidance`).not.toBe('')
@@ -49,11 +50,13 @@ describe('chart guides', () => {
     }
   })
 
-  test('type checks every data recipe against the public core contracts', () => {
-    const sources = new Map(chartGuides.map(guide => [
-      fileURLToPath(new URL(`chart-data-${guide.slug}.ts`, import.meta.url)),
-      `${guide.dataShape}\nexport {}\n`
-    ]))
+  it('type checks every data recipe against the public core contracts', () => {
+    const sources = new Map(
+      chartGuides.map(guide => [
+        fileURLToPath(new URL(`chart-data-${guide.slug}.ts`, import.meta.url)),
+        `${guide.dataShape}\nexport {}\n`
+      ])
+    )
     const options: ts.CompilerOptions = {
       exactOptionalPropertyTypes: true,
       module: ts.ModuleKind.ESNext,
@@ -70,9 +73,9 @@ describe('chart guides', () => {
     host.getSourceFile = (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
       const source = sources.get(fileName)
 
-      return source === undefined ?
-        getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile) :
-        ts.createSourceFile(fileName, source, languageVersion, true, ts.ScriptKind.TS)
+      return source === undefined
+        ? getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile)
+        : ts.createSourceFile(fileName, source, languageVersion, true, ts.ScriptKind.TS)
     }
 
     const program = ts.createProgram([...sources.keys()], options, host)

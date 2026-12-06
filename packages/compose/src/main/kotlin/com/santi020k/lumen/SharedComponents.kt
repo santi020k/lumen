@@ -4,7 +4,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,9 +30,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 enum class LumenCardVariant {
     Accent,
@@ -47,24 +49,44 @@ data class LumenCardPalette(
     val border: Color
 )
 
-fun lumenCardPalette(colors: LumenColorPalette, variant: LumenCardVariant): LumenCardPalette {
-    if (variant == LumenCardVariant.Default) return LumenCardPalette(colors.surface, colors.line)
+/**
+ * The card fill and border for [variant] with the default depth. A default card's border mixes the
+ * line color toward the surface, a muted card has no visible edge, and tones mix into the surface
+ * so the card stays opaque.
+ */
+fun lumenCardPalette(colors: LumenColorPalette, variant: LumenCardVariant): LumenCardPalette =
+    lumenCardPalette(colors, variant, elevation = null)
 
-    if (variant == LumenCardVariant.Muted) return LumenCardPalette(colors.surfaceMuted, colors.line)
-
-    val accent = when (variant) {
-        LumenCardVariant.Accent -> colors.accent
-        LumenCardVariant.Destructive -> colors.danger
-        LumenCardVariant.Success -> colors.success
-        LumenCardVariant.Warning -> colors.warning
-        LumenCardVariant.Default, LumenCardVariant.Muted -> colors.line
+/** Named themes with their own elevation keep the full line color for the default card border. */
+internal fun lumenCardPalette(
+    colors: LumenColorPalette,
+    variant: LumenCardVariant,
+    elevation: LumenThemeElevation?,
+    flatCards: Boolean = false
+): LumenCardPalette {
+    val tone = when (variant) {
+        LumenCardVariant.Default -> return LumenCardPalette(
+            background = colors.surface,
+            border = if (elevation == null && !flatCards) {
+                lumenColorMix(colors.line, colors.surface, LumenColorMix.CardBorder)
+            } else {
+                colors.line
+            }
+        )
+        LumenCardVariant.Muted -> return LumenCardPalette(colors.surfaceMuted, Color.Transparent)
+        LumenCardVariant.Accent -> LumenMetricTone.Accent
+        LumenCardVariant.Destructive -> LumenMetricTone.Danger
+        LumenCardVariant.Success -> LumenMetricTone.Success
+        LumenCardVariant.Warning -> LumenMetricTone.Warning
     }
+    val surface = lumenToneSurface(colors, tone)
 
-    return LumenCardPalette(
-        background = accent.copy(alpha = 0.06f),
-        border = accent.copy(alpha = 0.24f)
-    )
+    return LumenCardPalette(background = surface.background, border = surface.border)
 }
+
+/** Tonal muted cards have no floating edge; every other card takes the small depth. */
+internal fun lumenCardShadowLevel(variant: LumenCardVariant, flatCards: Boolean = false): LumenShadowLevel? =
+    if (flatCards || variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
 
 @Composable
 fun LumenCard(
@@ -78,19 +100,28 @@ fun LumenCard(
 ) {
     val theme = LocalLumenTheme.current
     val colors = theme.colors
-    val palette = lumenCardPalette(colors, variant)
+    val named = LocalLumenNamedTheme.current
+    val palette = lumenCardPalette(colors, variant, named?.elevation, named?.flatCards == true)
     val interactionModifier = if (onClick == null) {
         Modifier
     } else {
         Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     }
 
+    val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
+    val depth = lumenCardShadowLevel(variant, named?.flatCards == true)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
+
     Surface(
-        modifier = modifier.then(interactionModifier),
+        modifier = modifier
+            .lumenDepth(depth, shape)
+            .then(interactionModifier),
         color = palette.background,
         contentColor = colors.ink,
-        shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale)),
-        border = androidx.compose.foundation.BorderStroke(theme.appearance.borderWidth.dp, palette.border)
+        shape = shape,
+        border = androidx.compose.foundation.BorderStroke(
+            lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+            palette.border
+        )
     ) {
         Box(modifier = Modifier.padding(padding.value * theme.appearance.spacingScale)) {
             content()
@@ -105,53 +136,98 @@ enum class LumenAlertVariant {
     Warning
 }
 
-private data class LumenAlertPalette(
+@Immutable
+internal data class LumenAlertPalette(
     val background: Color,
     val border: Color,
     val foreground: Color
 )
 
-private fun alertPalette(
+/**
+ * Tones mix into the surface so an alert stays opaque; text keeps ink in every variant. Inline tone
+ * alerts drop the border, as on the web: the tint alone marks the block, one step stronger than a
+ * floating toast's (9% danger and success, 12% warning).
+ */
+internal fun lumenAlertPalette(
     colors: LumenColorPalette,
     variant: LumenAlertVariant
-): LumenAlertPalette = when (variant) {
-    LumenAlertVariant.Default -> LumenAlertPalette(colors.surface, colors.line, colors.ink)
-    LumenAlertVariant.Destructive -> LumenAlertPalette(
-        colors.danger.copy(alpha = 0.08f),
-        colors.danger.copy(alpha = 0.36f),
-        colors.danger
-    )
-    LumenAlertVariant.Success -> LumenAlertPalette(
-        colors.success.copy(alpha = 0.08f),
-        colors.success.copy(alpha = 0.36f),
-        colors.success
-    )
-    LumenAlertVariant.Warning -> LumenAlertPalette(
-        colors.warning.copy(alpha = 0.10f),
-        colors.warning.copy(alpha = 0.42f),
-        colors.warning
-    )
+): LumenAlertPalette {
+    val (tone, mix) = when (variant) {
+        LumenAlertVariant.Default -> return LumenAlertPalette(colors.surface, colors.line, colors.ink)
+        LumenAlertVariant.Destructive -> colors.danger to LumenAlertToneFillMix
+        LumenAlertVariant.Success -> colors.success to LumenAlertToneFillMix
+        LumenAlertVariant.Warning -> colors.warning to LumenAlertWarningFillMix
+    }
+
+    return LumenAlertPalette(lumenColorMix(tone, colors.surface, mix), Color.Transparent, colors.ink)
 }
 
+/** The share of danger or success in an inline alert's fill, as on the web. */
+internal const val LumenAlertToneFillMix = 0.09f
+
+/** The share of warning in an inline alert's fill, as on the web. */
+internal const val LumenAlertWarningFillMix = 0.12f
+
+/** The leading status icon for each alert tone. */
+internal fun lumenAlertIconName(variant: LumenAlertVariant): LumenIconName = when (variant) {
+    LumenAlertVariant.Default -> LumenIconName.Info
+    LumenAlertVariant.Destructive -> LumenIconName.CircleExclamationPoint
+    LumenAlertVariant.Success -> LumenIconName.CircleCheck
+    LumenAlertVariant.Warning -> LumenIconName.TriangleExclamationPoint
+}
+
+/** The alert icon color: brand for a neutral alert, else the tone. */
+internal fun lumenAlertIconColor(colors: LumenColorPalette, variant: LumenAlertVariant): Color = when (variant) {
+    LumenAlertVariant.Default -> colors.brand
+    LumenAlertVariant.Destructive -> colors.danger
+    LumenAlertVariant.Success -> colors.success
+    LumenAlertVariant.Warning -> colors.warning
+}
+
+/** A neutral alert floats at the small depth; tone alerts sit flat in the page. */
+internal fun lumenAlertShadowLevel(variant: LumenAlertVariant): LumenShadowLevel? =
+    if (variant == LumenAlertVariant.Default) LumenShadowLevel.Sm else null
+
+/**
+ * An inline message. A leading [icon] in the tone color sits in its own column beside the content,
+ * as the web alert with a first-child icon; pass `null` to hide it.
+ */
 @Composable
 fun LumenAlert(
     modifier: Modifier = Modifier,
     variant: LumenAlertVariant = LumenAlertVariant.Default,
+    icon: LumenIconName? = lumenAlertIconName(variant),
     content: @Composable () -> Unit
 ) {
-    val palette = alertPalette(LocalLumenTheme.current.colors, variant)
+    val theme = LocalLumenTheme.current
+    val palette = lumenAlertPalette(theme.colors, variant)
+    val shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped(theme.appearance.radiusScale))
+    val depth = lumenAlertShadowLevel(variant)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.lumenDepth(depth, shape),
         color = palette.background,
-        contentColor = if (variant == LumenAlertVariant.Default) palette.foreground else lumenStatusTextColor(palette.foreground),
-        shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped()),
-        border = androidx.compose.foundation.BorderStroke(1.dp, palette.border)
+        contentColor = palette.foreground,
+        shape = shape,
+        border = androidx.compose.foundation.BorderStroke(borderWidth, palette.border)
     ) {
-        Box(
-            modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md)
+        Row(
+            modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+            verticalAlignment = Alignment.Top
         ) {
-            content()
+            if (icon != null) {
+                LumenIcon(
+                    name = icon,
+                    contentDescription = null,
+                    modifier = Modifier.padding(top = 1.dp),
+                    tint = lumenAlertIconColor(theme.colors, variant)
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                content()
+            }
         }
     }
 }
@@ -185,6 +261,8 @@ fun LumenProgress(
 ) {
     val colors = LocalLumenTheme.current.colors
     val progress = LumenProgressValue.resolve(value, max)
+    // The gradient spans the filled part, as the web bar's does.
+    val brush = lumenBrandBrush(LocalLumenNamedTheme.current?.brandGradient)
     val semanticsModifier = Modifier.semantics {
         progressBarRangeInfo = ProgressBarRangeInfo(progress.value, 0f..progress.max)
         if (label != null) contentDescription = label
@@ -202,7 +280,7 @@ fun LumenProgress(
             modifier = Modifier
                 .fillMaxWidth(progress.fraction)
                 .fillMaxHeight()
-                .background(colors.brandSolid)
+                .lumenFill(colors.brandSolid, brush)
         )
     }
 }
@@ -213,6 +291,10 @@ enum class LumenAvatarSize(val dimension: Dp) {
     Lg(56.dp)
 }
 
+/**
+ * A round avatar: [painter] cropped to the circle, or [fallback] initials in 14 sp bold ink on
+ * surface muted inside a line hairline.
+ */
 @Composable
 fun LumenAvatar(
     modifier: Modifier = Modifier,
@@ -238,7 +320,8 @@ fun LumenAvatar(
             Text(
                 text = fallback,
                 color = colors.ink,
-                fontWeight = FontWeight.Bold
+                maxLines = 1,
+                style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.BoldWeight, 20.sp)
             )
         } else {
             Image(

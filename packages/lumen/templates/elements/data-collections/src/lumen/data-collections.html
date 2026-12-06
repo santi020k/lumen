@@ -11,16 +11,16 @@
   </lumen-command>
   <lumen-data-table>
     <table>
-      <thead><tr><th>Name</th><th>Status</th></tr></thead>
-      <tbody><tr><td>Docs</td><td>Ready</td></tr></tbody>
+      <thead><tr><th class="ui-table__cell--title" scope="col">Name</th><th scope="col">Status</th></tr></thead>
+      <tbody><tr><td class="ui-table__cell--title">Docs</td><td>Ready</td></tr></tbody>
     </table>
   </lumen-data-table>
   <lumen-tree aria-label="Files">
-    <div role="treeitem" aria-expanded="true">src</div>
-    <div role="treeitem">index.ts</div>
+    <div role="treeitem" aria-expanded="true" tabindex="0">src</div>
+    <div role="treeitem" tabindex="-1">index.ts</div>
   </lumen-tree>
   <lumen-tree-grid aria-label="Project status">
-    <div role="row"><span role="gridcell">Docs</span><span role="gridcell">Ready</span></div>
+    <div role="row" tabindex="0"><span role="gridcell" tabindex="-1">Docs</span><span role="gridcell" tabindex="-1">Ready</span></div>
   </lumen-tree-grid>
   <lumen-virtual-list data-ui-item-size="44" style="--ui-list-height: 12rem">
     <div>Row 1</div>

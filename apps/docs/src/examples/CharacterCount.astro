@@ -1,0 +1,35 @@
+---
+import { Button, CharacterCount, Field, FieldError, Form, Label, Textarea } from '@santi020k/lumen-astro'
+
+const bio = 'Designer and maintainer of small, accessible interfaces.'
+---
+
+<Form data-ex-character-count style="display: grid; gap: 1rem; max-width: 30rem;">
+  <Field controlId="ex-bio">
+    <Label for="ex-bio">Bio</Label>
+    <Textarea id="ex-bio" name="bio" rows={3}>{bio}</Textarea>
+    <p data-ui-field-hint>Shown on your public profile.</p>
+    <CharacterCount controlId="ex-bio" max={80} value={bio} />
+    <FieldError />
+  </Field>
+  <Button type="submit">Save profile</Button>
+</Form>
+
+<script>
+  import { countLumenCharacters } from '@santi020k/lumen-core'
+
+  const form = document.querySelector('[data-ex-character-count]')
+
+  // The counter never truncates or validates. The form owns the limit and its error message.
+  form?.addEventListener('ui:validate', event => {
+    const control = event instanceof CustomEvent ? event.detail?.control : null
+
+    if (!(control instanceof HTMLTextAreaElement) || control.name !== 'bio') return
+
+    control.setCustomValidity(countLumenCharacters(control.value) > 80 ? 'Shorten your bio to 80 characters or fewer.' : '')
+  })
+
+  form?.addEventListener('submit', event => {
+    event.preventDefault()
+  })
+</script>

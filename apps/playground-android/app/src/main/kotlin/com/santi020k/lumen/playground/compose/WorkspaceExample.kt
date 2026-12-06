@@ -1,13 +1,16 @@
+// cspell:words abren
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -19,21 +22,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveListDetailScaffold
 import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenChartDatum
 import com.santi020k.lumen.LumenChartLabels
 import com.santi020k.lumen.LumenChartSeries
 import com.santi020k.lumen.LumenChartX
+import com.santi020k.lumen.LumenEmptyState
+import com.santi020k.lumen.LumenEmptyStateLayout
+import com.santi020k.lumen.LumenErrorState
+import com.santi020k.lumen.LumenErrorStateLayout
 import com.santi020k.lumen.LumenSpinner
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenFieldGroup
+import com.santi020k.lumen.LumenIcon
+import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenSearchField
+import com.santi020k.lumen.LumenSegmentedControl
+import com.santi020k.lumen.LumenSelectionOption
 import com.santi020k.lumen.LumenSheet
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTextarea
 import com.santi020k.lumen.LumenTextField
 
@@ -66,34 +83,77 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
             backLabel = text("Back", "Volver"),
             modifier = Modifier.fillMaxSize(),
             listPane = {
-                LazyColumn(Modifier.fillMaxSize().padding(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = LumenSpacing.Md)) {
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                            LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) { Text(text("Back to examples", "Volver a ejemplos")) }
-                            LumenButton(onClick = { spanish = !spanish }, intent = LumenButtonIntent.Secondary) { Text(if (spanish) "English" else "Español") }
-                            LumenSearchField(value = query, onValueChange = { query = it }, prompt = text("Search records", "Buscar registros"), clearLabel = text("Clear search", "Borrar búsqueda"))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                                LumenButton(onClick = { state = "success" }, intent = LumenButtonIntent.Quiet) { Text(text("Ready", "Listo")) }
-                                LumenButton(onClick = { state = "loading" }, intent = LumenButtonIntent.Quiet) { Text(text("Loading", "Cargando")) }
-                                LumenButton(onClick = { state = "empty" }, intent = LumenButtonIntent.Quiet) { Text(text("Empty", "Vacío")) }
-                                LumenButton(onClick = { state = "error" }, intent = LumenButtonIntent.Quiet) { Text("Error") }
+                        Column(
+                            Modifier.padding(start = LumenSpacing.Md, end = LumenSpacing.Md, bottom = LumenSpacing.Md),
+                            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)
+                        ) {
+                            LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) {
+                                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                                Spacer(Modifier.width(LumenSpacing.Sm))
+                                Text(text("Back to examples", "Volver a ejemplos"))
                             }
+                            LumenSegmentedControl(
+                                label = text("Language", "Idioma"),
+                                options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español")),
+                                value = if (spanish) "es" else "en",
+                                onValueChange = { spanish = it == "es" }
+                            )
+                            LumenSearchField(value = query, onValueChange = { query = it }, prompt = text("Search records", "Buscar registros"), clearLabel = text("Clear search", "Borrar búsqueda"))
+                            LumenSegmentedControl(
+                                label = text("Data state", "Estado de datos"),
+                                options = listOf(
+                                    LumenSelectionOption("success", text("Ready", "Listo")),
+                                    LumenSelectionOption("loading", text("Loading", "Cargando")),
+                                    LumenSelectionOption("empty", text("Empty", "Vacío")),
+                                    LumenSelectionOption("error", "Error")
+                                ),
+                                value = state,
+                                onValueChange = { state = it }
+                            )
                         }
                     }
                     val visible = if (state == "success") names.indices.filter { names[it].contains(query.trim(), ignoreCase = true) } else emptyList()
                     items(visible, key = { it }) { index ->
-                        LumenButton(onClick = { selected = index; saved = false }, intent = LumenButtonIntent.Quiet) { Text(names[index]) }
+                        // Two-pane layouts keep the list beside the detail, so the open record stays highlighted.
+                        LumenListRow(
+                            selected = index == selected,
+                            onClick = {
+                                selected = index
+                                saved = false
+                            },
+                            trailing = {
+                                LumenIcon(
+                                    LumenIconName.ChevronRight,
+                                    contentDescription = null,
+                                    size = LumenIconSize.Md,
+                                    tint = LocalLumenTheme.current.colors.inkMuted
+                                )
+                            }
+                        ) { LumenText(names[index]) }
                     }
-                    if (visible.isEmpty()) item { WorkspacePlaceholder(state, spanish) { state = "success" } }
+                    if (visible.isEmpty()) item {
+                        Box(Modifier.padding(horizontal = LumenSpacing.Md)) {
+                            WorkspacePlaceholder(state, spanish) { state = "success" }
+                        }
+                    }
                 }
             },
-            emptyDetail = { LumenText(text("Choose a record", "Elige un registro")) }
+            emptyDetail = {
+                Box(Modifier.fillMaxSize().padding(LumenSpacing.Md), contentAlignment = Alignment.Center) {
+                    LumenEmptyState(
+                        title = text("Choose a record", "Elige un registro"),
+                        description = text("Its details and activity open here.", "Sus detalles y actividad se abren aquí.")
+                    )
+                }
+            }
         ) { key, detailOnly ->
             val index = key.toInt()
             BackHandler(enabled = detailOnly && !editing) { selected = null }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                LumenText(names[index])
-                if (saved) LumenText(text("Changes saved locally", "Cambios guardados localmente"))
+                LumenText(names[index], variant = LumenTextVariant.Title)
+                if (saved) LumenText(text("Changes saved locally", "Cambios guardados localmente"), tone = LumenTextTone.Success)
                 LumenButton(onClick = { draftName = names[index]; draftNote = notes[index]; saved = false; editing = true }) { Text(text("Edit record", "Editar registro")) }
                 LumenText(notes[index])
                 if (state == "success") {
@@ -136,10 +196,14 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
 private fun WorkspacePlaceholder(state: String, spanish: Boolean, onRetry: () -> Unit) {
     when (state) {
         "loading" -> LumenSpinner(label = if (spanish) "Cargando" else "Loading")
-        "error" -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-            LumenText(if (spanish) "No se pudieron cargar los registros" else "Records could not load")
-            LumenButton(onClick = onRetry) { Text(if (spanish) "Reintentar" else "Retry") }
-        }
-        else -> LumenText(if (spanish) "No se encontraron registros" else "No records found")
+        "error" -> LumenErrorState(
+            title = if (spanish) "No se pudieron cargar los registros" else "Records could not load",
+            layout = LumenErrorStateLayout.Compact,
+            actions = { LumenButton(onClick = onRetry) { Text(if (spanish) "Reintentar" else "Retry") } }
+        )
+        else -> LumenEmptyState(
+            title = if (spanish) "No se encontraron registros" else "No records found",
+            layout = LumenEmptyStateLayout.Compact
+        )
     }
 }

@@ -1,12 +1,15 @@
 // cspell:words Descripción notas varias líneas Responsable región Estado Registros Desplazamiento Vacío inválidos Restaurar
 // cspell:words Faltante pantallas pequeñas Segunda línea ingeniería Verificación etiquetas extensas truncar Identidades inválidas
+
+import { LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage } from './DemoControls'
 
 const copy = {
-  en: { description: 'Description and multiline notes',
+  en: {
+    description: 'Description and multiline notes',
     owner: 'Owner / region',
     status: 'Status',
     design: 'Design record',
@@ -19,12 +22,13 @@ const copy = {
     empty: 'No records',
     invalid: 'Invalid record identities',
     missing: 'Missing',
-    records: 'Records',
-    scroll: 'Scroll',
+    scroll: 'Horizontal scroll',
     emptyButton: 'Empty',
     invalidButton: 'Invalid data',
-    restore: 'Restore' },
-  es: { description: 'Descripción y notas en varias líneas',
+    restore: 'Restore'
+  },
+  es: {
+    description: 'Descripción y notas en varias líneas',
     owner: 'Responsable / región',
     status: 'Estado',
     design: 'Registro de diseño',
@@ -37,34 +41,46 @@ const copy = {
     empty: 'Sin registros',
     invalid: 'Identidades de registros inválidas',
     missing: 'Faltante',
-    records: 'Registros',
-    scroll: 'Desplazamiento',
+    scroll: 'Desplazamiento horizontal',
     emptyButton: 'Vacío',
     invalidButton: 'Datos inválidos',
-    restore: 'Restaurar' }
+    restore: 'Restaurar'
+  }
 }
 
 type TableCopy = (typeof copy)[keyof typeof copy]
 
 const columnsFor = (text: TableCopy): readonly LumenTableColumn[] => [
-  { key: 'description', label: text.description }, { key: 'owner', label: text.owner }, { key: 'status', label: text.status }
+  { key: 'description', label: text.description },
+  { key: 'owner', label: text.owner },
+  { key: 'status', label: text.status }
 ]
 
 const rowsFor = (text: TableCopy): readonly [LumenTableRow, LumenTableRow] => [
-  { id: 'design',
+  {
+    id: 'design',
     label: text.design,
     cells: {
-      description: { text: text.designText }, owner: { text: 'Alex — Bogotá / Design' }, status: { text: text.designStatus }
-    } },
-  { id: 'engineering',
+      description: { text: text.designText },
+      owner: { text: 'Alex — Bogotá / Design' },
+      status: { text: text.designStatus }
+    }
+  },
+  {
+    id: 'engineering',
     label: text.engineering,
     cells: {
-      description: { text: text.engineeringText }, status: { text: text.engineeringStatus }
-    } }
+      description: { text: text.engineeringText },
+      status: { text: text.engineeringStatus }
+    }
+  }
 ]
 
-const displayedRows = (rows: readonly [LumenTableRow, LumenTableRow], empty: boolean,
-  invalid: boolean): readonly LumenTableRow[] => {
+const displayedRows = (
+  rows: readonly [LumenTableRow, LumenTableRow],
+  empty: boolean,
+  invalid: boolean
+): readonly LumenTableRow[] => {
   if (invalid) return [...rows, rows[0]]
 
   return empty ? [] : rows
@@ -80,41 +96,7 @@ export const TableParityExample = (): ReactElement => {
   const rows = displayedRows(rowsFor(text), empty, invalid)
 
   return (
-    <View testID="table-parity-example" style={{ gap: 12 }}>
-      <LumenButton onPress={() => {
-        setSpanish(!spanish)
-      }}
-      >
-        English / Español
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setScroll(!scroll)
-      }}
-      >
-        {scroll ? text.scroll : text.records}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setEmpty(!empty)
-      }}
-      >
-        {text.emptyButton}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setInvalid(!invalid)
-      }}
-      >
-        {text.invalidButton}
-      </LumenButton>
-      <LumenButton onPress={() => {
-        setEmpty(false)
-
-        setInvalid(false)
-
-        setScroll(false)
-      }}
-      >
-        {text.restore}
-      </LumenButton>
+    <View testID="table-parity-example" style={{ gap: 16 }}>
       <LumenTable
         label={text.label}
         columns={columns}
@@ -124,6 +106,24 @@ export const TableParityExample = (): ReactElement => {
         invalidLabel={text.invalid}
         missingLabel={text.missing}
       />
+      <DemoControls>
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoCheckbox label={text.scroll} checked={scroll} onCheckedChange={setScroll} />
+        <DemoCheckbox label={text.emptyButton} checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox label={text.invalidButton} checked={invalid} onCheckedChange={setInvalid} />
+        <DemoActions>
+          <DemoAction
+            label={text.restore}
+            onPress={() => {
+              setEmpty(false)
+
+              setInvalid(false)
+
+              setScroll(false)
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

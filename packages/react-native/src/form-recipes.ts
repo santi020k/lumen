@@ -1,13 +1,45 @@
+import { isLumenDefaultAppearance } from './default-appearance.js'
+import type { LumenTheme } from './theme.js'
+
+// Web `.ui-switch`: a 2.5rem by 1.4rem track holding a 1rem knob inset 0.16rem from the edge.
+export const lumenSwitchMetrics = { knob: 16, trackHeight: 22, trackWidth: 40 } as const
+
+export interface LumenSwitchColors {
+  knob: string
+  knobShadow: boolean
+  track: string
+  trackBorder: string
+}
+
+/**
+ * Switch colors shared with web `.ui-switch`: the checked track fills with brand-solid and carries an
+ * on-brand knob that stays visible in dark mode. The unchecked track sits on surface-strong; the
+ * default Lumen theme draws its edge in ink-muted with a flat knob, named themes keep the line edge
+ * and the raised knob.
+ */
+export const resolveLumenSwitchColors = (theme: LumenTheme, checked: boolean): LumenSwitchColors => {
+  const { colors } = theme
+
+  if (checked) {
+    return { knob: colors.onBrand, knobShadow: false, track: colors.brandSolid, trackBorder: colors.brandSolid }
+  }
+
+  const defaultAppearance = isLumenDefaultAppearance(theme)
+
+  return {
+    knob: colors.surface,
+    knobShadow: !defaultAppearance,
+    track: colors.surfaceStrong,
+    trackBorder: defaultAppearance ? colors.inkMuted : colors.line
+  }
+}
+
 export interface LumenSearchFieldState {
-  opacity: number
   showClearAction: boolean
 }
 
-export const resolveLumenSearchFieldState = (
-  value: string,
-  editable: boolean
-): LumenSearchFieldState => ({
-  opacity: editable ? 1 : 0.52,
+/** Disabled and read-only search fields restyle through the field chrome, so state only gates clearing. */
+export const resolveLumenSearchFieldState = (value: string, editable: boolean): LumenSearchFieldState => ({
   showClearAction: editable && value.length > 0
 })
 
@@ -16,19 +48,17 @@ export interface LumenDateRangeValue {
   start: Date | null
 }
 
-export const isValidLumenDate = (value: Date | null | undefined): value is Date => (
+export const isValidLumenDate = (value: Date | null | undefined): value is Date =>
   value !== null && value !== undefined && Number.isFinite(value.getTime())
-)
 
-const normalizeLumenDate = (value: Date): Date => (
+const normalizeLumenDate = (value: Date): Date =>
   isValidLumenDate(value) ? new Date(value.getFullYear(), value.getMonth(), value.getDate()) : new Date(0)
-)
 
 export const formatLumenDateDisplayValue = (
   value: Date | null,
   placeholder: string,
   formatter: (date: Date) => string
-): string => isValidLumenDate(value) ? formatter(value) : placeholder
+): string => (isValidLumenDate(value) ? formatter(value) : placeholder)
 
 const padLumenDatePart = (value: number): string => String(value).padStart(2, '0')
 
@@ -58,10 +88,7 @@ export interface LumenDateBounds {
   minimumDate?: Date
 }
 
-export const resolveLumenDateBounds = (
-  minimumDate?: Date,
-  maximumDate?: Date
-): LumenDateBounds => {
+export const resolveLumenDateBounds = (minimumDate?: Date, maximumDate?: Date): LumenDateBounds => {
   const bounds: LumenDateBounds = {}
 
   if (isValidLumenDate(minimumDate)) bounds.minimumDate = normalizeLumenDate(minimumDate)
@@ -75,11 +102,7 @@ export const resolveLumenDateBounds = (
   return bounds
 }
 
-export const clampLumenDate = (
-  value: Date,
-  minimumDate?: Date,
-  maximumDate?: Date
-): Date => {
+export const clampLumenDate = (value: Date, minimumDate?: Date, maximumDate?: Date): Date => {
   const normalizedValue = normalizeLumenDate(value)
 
   const { maximumDate: normalizedMaximum, minimumDate: normalizedMinimum } = resolveLumenDateBounds(
@@ -101,10 +124,7 @@ export const resolveLumenDatePickerValue = (
   fallback = new Date()
 ): Date => clampLumenDate(isValidLumenDate(value) ? value : fallback, minimumDate, maximumDate)
 
-export const resolveLumenDateRangeEndMinimum = (
-  start: Date | null,
-  minimumDate?: Date
-): Date | undefined => {
+export const resolveLumenDateRangeEndMinimum = (start: Date | null, minimumDate?: Date): Date | undefined => {
   if (!start) return minimumDate
 
   if (!minimumDate || start > minimumDate) return start

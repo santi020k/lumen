@@ -1,12 +1,12 @@
 import { fileURLToPath } from 'node:url'
-
-import type { TestProjectConfiguration } from 'vitest/config'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type TestProjectConfiguration } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 const alias = {
-  '@santi020k/lumen-core/component-delivery': fileURLToPath(new URL('./packages/core/src/component-delivery.ts', import.meta.url)),
+  '@santi020k/lumen-core/component-delivery': fileURLToPath(
+    new URL('./packages/core/src/component-delivery.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/components': fileURLToPath(new URL('./packages/core/src/components.ts', import.meta.url)),
   '@santi020k/lumen-react/server': fileURLToPath(new URL('./packages/react/src/server.ts', import.meta.url)),
   '@santi020k/lumen-core/reveal': fileURLToPath(new URL('./packages/core/src/reveal.ts', import.meta.url)),
@@ -16,15 +16,49 @@ const alias = {
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
   '@santi020k/lumen-core/anchor': fileURLToPath(new URL('./packages/core/src/anchor.ts', import.meta.url)),
-  '@santi020k/lumen-core/media-workspace': fileURLToPath(new URL('./packages/core/src/media-workspace.ts', import.meta.url)),
-  '@santi020k/lumen-core/media-viewport': fileURLToPath(new URL('./packages/core/src/media-viewport.ts', import.meta.url)),
-  '@santi020k/lumen-core/image-comparison': fileURLToPath(new URL('./packages/core/src/image-comparison.ts', import.meta.url)),
+  '@santi020k/lumen-core/media-workspace': fileURLToPath(
+    new URL('./packages/core/src/media-workspace.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/media-viewport': fileURLToPath(
+    new URL('./packages/core/src/media-viewport.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/ai-surfaces': fileURLToPath(new URL('./packages/core/src/ai-surfaces.ts', import.meta.url)),
+  '@santi020k/lumen-core/timer': fileURLToPath(new URL('./packages/core/src/timer.ts', import.meta.url)),
+  '@santi020k/lumen-core/character-count': fileURLToPath(
+    new URL('./packages/core/src/character-count.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/odometer': fileURLToPath(new URL('./packages/core/src/odometer.ts', import.meta.url)),
+  '@santi020k/lumen-core/secret-value': fileURLToPath(new URL('./packages/core/src/secret-value.ts', import.meta.url)),
+  '@santi020k/lumen-core/content-lists': fileURLToPath(
+    new URL('./packages/core/src/content-lists.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/forms': fileURLToPath(new URL('./packages/core/src/forms.ts', import.meta.url)),
+  '@santi020k/lumen-core/dialog-form': fileURLToPath(new URL('./packages/core/src/dialog-form.ts', import.meta.url)),
+  '@santi020k/lumen-core/text': fileURLToPath(new URL('./packages/core/src/text.ts', import.meta.url)),
+  '@santi020k/lumen-core/selection-bar': fileURLToPath(
+    new URL('./packages/core/src/selection-bar.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/status-display': fileURLToPath(
+    new URL('./packages/core/src/status-display.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/image-comparison': fileURLToPath(
+    new URL('./packages/core/src/image-comparison.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/swipe-card': fileURLToPath(new URL('./packages/core/src/swipe-card.ts', import.meta.url)),
   '@santi020k/lumen-core/tokens': fileURLToPath(new URL('./packages/core/src/tokens.ts', import.meta.url)),
   '@santi020k/lumen-core/virtual-list': fileURLToPath(new URL('./packages/core/src/virtual-list.ts', import.meta.url)),
-  '@santi020k/lumen-core/virtual-window': fileURLToPath(new URL('./packages/core/src/virtual-window.ts', import.meta.url)),
-  '@santi020k/lumen-core/icon-data': fileURLToPath(new URL('./packages/core/src/icon-data.generated.ts', import.meta.url)),
-  '@santi020k/lumen-core/world-map-zoom': fileURLToPath(new URL('./packages/core/src/world-map-zoom.ts', import.meta.url)),
-  '@santi020k/lumen-core/world-map-data': fileURLToPath(new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)),
+  '@santi020k/lumen-core/virtual-window': fileURLToPath(
+    new URL('./packages/core/src/virtual-window.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/icon-data': fileURLToPath(
+    new URL('./packages/core/src/icon-data.generated.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/world-map-zoom': fileURLToPath(
+    new URL('./packages/core/src/world-map-zoom.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/world-map-data': fileURLToPath(
+    new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
   '@santi020k/lumen': fileURLToPath(new URL('./packages/lumen/src/index.ts', import.meta.url)),
   '@santi020k/lumen-core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
@@ -48,11 +82,7 @@ if (requestedSuiteWorkers !== '' && !/^[1-9]\d{0,2}$/u.test(requestedSuiteWorker
 // machine, such as the CI coverage lane, raises the bound through LUMEN_VITEST_MAX_WORKERS.
 const suiteWorkers = requestedSuiteWorkers === '' ? 2 : Number(requestedSuiteWorkers)
 
-const project = (
-  name: string,
-  path: string,
-  overrides: Record<string, unknown> = {}
-): TestProjectConfiguration => ({
+const project = (name: string, path: string, overrides: Record<string, unknown> = {}): TestProjectConfiguration => ({
   extends: true,
   test: {
     environment: 'node',
@@ -115,8 +145,13 @@ export default defineConfig({
       // The HAR compiles everything under src/main, so the ArkUI suite lives outside it.
       project('arkui', 'packages/arkui', { include: ['tests/**/*.test.ts'] }),
       project('next-smoke', 'apps/next-smoke', { passWithNoTests: true }),
+      project('playground-harmony', 'apps/playground-harmony', {
+        include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs']
+      }),
       project('template-showcase', 'apps/templates', { passWithNoTests: true }),
-      project('docs', 'apps/docs', { passWithNoTests: true }),
+      // Vitest stubs every CSS import to an empty string unless it is processed. The docs read
+      // the Harbor example palette through a ?raw import, which must return the file as Vite does.
+      project('docs', 'apps/docs', { css: { include: [/\.css\?raw$/u] }, passWithNoTests: true }),
       project('figma-plugin', 'apps/figma-plugin')
     ],
     restoreMocks: true

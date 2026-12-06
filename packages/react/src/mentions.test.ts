@@ -3,11 +3,11 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { Mentions } from './components.js'
 
-const mounted: { container: HTMLDivElement, root: Root }[] = []
+const mounted: { container: HTMLDivElement; root: Root }[] = []
 
 const requireTextarea = (root: ParentNode): HTMLTextAreaElement => {
   const element = root.querySelector('[data-ui-mentions-input]')
@@ -46,7 +46,9 @@ const renderMentions = () => {
   return { container, root, textarea }
 }
 
-const visibleOptionsOf = (container: ParentNode): HTMLButtonElement[] => [...container.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')]
+const visibleOptionsOf = (container: ParentNode): HTMLButtonElement[] => [
+  ...container.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')
+]
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -68,7 +70,7 @@ afterEach(() => {
 })
 
 describe('Mentions', () => {
-  test('waits for controlled insertion and cancels pending caret restoration on blur', () => {
+  it('waits for controlled insertion and cancels pending caret restoration on blur', () => {
     const { container, root, textarea } = renderMentions()
     const change = vi.fn()
     const nextField = document.createElement('input')
@@ -93,7 +95,7 @@ describe('Mentions', () => {
     expect(document.activeElement).toBe(nextField)
   })
 
-  test('restores the inserted caret before subsequent editing without stealing later focus', () => {
+  it('restores the inserted caret before subsequent editing without stealing later focus', () => {
     const frames: FrameRequestCallback[] = []
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
     const { container, textarea } = renderMentions()
@@ -118,7 +120,7 @@ describe('Mentions', () => {
     expect(document.activeElement).toBe(nextField)
   })
 
-  test('keeps option buttons out of the tab sequence while preserving keyboard selection', () => {
+  it('keeps option buttons out of the tab sequence while preserving keyboard selection', () => {
     const { container, textarea } = renderMentions()
 
     act(() => {
@@ -139,7 +141,7 @@ describe('Mentions', () => {
     expect(textarea.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('commits a pointer selection even though options are not tab stops', () => {
+  it('commits a pointer selection even though options are not tab stops', () => {
     const { container, textarea } = renderMentions()
 
     act(() => {
@@ -157,7 +159,7 @@ describe('Mentions', () => {
     expect(textarea.value).toBe('Hello @alice ')
   })
 
-  test('ignores Enter with Alt, Ctrl, or Meta modifiers without preventing default or changing selection', () => {
+  it('ignores Enter with Alt, Ctrl, or Meta modifiers without preventing default or changing selection', () => {
     const onValueChange = vi.fn()
     const container = document.createElement('div')
     const root = createRoot(container)
@@ -165,10 +167,12 @@ describe('Mentions', () => {
     mounted.push({ container, root })
 
     act(() => {
-      root.render(createElement(Mentions, {
-        onValueChange,
-        options: ['alice', 'bob']
-      }))
+      root.render(
+        createElement(Mentions, {
+          onValueChange,
+          options: ['alice', 'bob']
+        })
+      )
     })
 
     const textarea = requireTextarea(container)
@@ -201,7 +205,7 @@ describe('Mentions', () => {
     }
   })
 
-  test('Enter and Shift+Enter insert active mention and close suggestions', () => {
+  it('Enter and Shift+Enter insert active mention and close suggestions', () => {
     for (const shiftKey of [false, true]) {
       const onValueChange = vi.fn()
       const container = document.createElement('div')
@@ -210,10 +214,12 @@ describe('Mentions', () => {
       mounted.push({ container, root })
 
       act(() => {
-        root.render(createElement(Mentions, {
-          onValueChange,
-          options: ['alice', 'bob']
-        }))
+        root.render(
+          createElement(Mentions, {
+            onValueChange,
+            options: ['alice', 'bob']
+          })
+        )
       })
 
       const textarea = requireTextarea(container)
@@ -242,7 +248,7 @@ describe('Mentions', () => {
     }
   })
 
-  test('ignores canceled or composing Enter events, preserving active suggestions and values', () => {
+  it('ignores canceled or composing Enter events, preserving active suggestions and values', () => {
     const onValueChange = vi.fn()
     const container = document.createElement('div')
     const root = createRoot(container)
@@ -250,10 +256,12 @@ describe('Mentions', () => {
     mounted.push({ container, root })
 
     act(() => {
-      root.render(createElement(Mentions, {
-        onValueChange,
-        options: ['alice', 'bob']
-      }))
+      root.render(
+        createElement(Mentions, {
+          onValueChange,
+          options: ['alice', 'bob']
+        })
+      )
     })
 
     const textarea = requireTextarea(container)

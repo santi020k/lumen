@@ -1,26 +1,52 @@
 ---
 import './editable-ticket.css'
 
-import { Button, Card, Input, Label } from '@santi020k/lumen-astro'
+import { Button, Card, InlineEdit } from '@santi020k/lumen-astro'
 
-interface Props { id: string, name: string, venue: string, dateLabel: string, dateTime: string }
+interface Props {
+  id: string
+  name: string
+  venue: string
+  dateLabel: string
+  dateTime: string
+}
 
 const { id, name, venue, dateLabel, dateTime } = Astro.props
 ---
 <lumen-editable-ticket>
   <Card as="article" class="editable-ticket" aria-label="Event ticket">
-    <div class="ticket-face"><p>Event ticket</p><h2 data-name>{name}</h2><p data-venue>{venue}</p>
-    <div class="ticket-actions">
-      <Button variant="outline" type="button" data-edit="name" hidden>Edit event name</Button>
-      <Button variant="outline" type="button" data-edit="venue" hidden>Edit venue</Button>
-    </div>
+    <div class="ticket-face">
+      <p>Event ticket</p>
+      {/* The ticket owns both editors, so the default Lumen runtime leaves them alone. */}
+      <InlineEdit
+        data-error-required="Enter a value."
+        data-error-too-long="Use at most 120 characters."
+        data-field="name"
+        data-ui-owner="editable-ticket"
+        headingLevel={2}
+        id={id + '-name'}
+        label="Event name"
+        labels={{ edit: 'Edit event name', saved: 'Event updated.' }}
+        maxLength={120}
+        name="name"
+        required
+        value={name}
+      />
+      <InlineEdit
+        data-error-required="Enter a value."
+        data-error-too-long="Use at most 120 characters."
+        data-field="venue"
+        data-ui-owner="editable-ticket"
+        id={id + '-venue'}
+        label="Venue"
+        labels={{ edit: 'Edit venue', saved: 'Event updated.' }}
+        maxLength={120}
+        name="venue"
+        required
+        value={venue}
+      />
     </div>
     <div class="ticket-stub"><p>Admit one</p><time datetime={dateTime}>{dateLabel}</time></div>
-    <form data-editor hidden>
-      <div data-field="name"><Label for={id + '-name'}>Event name</Label><Input id={id + '-name'} name="name" value={name} required maxlength={120} /></div>
-      <div data-field="venue"><Label for={id + '-venue'}>Venue</Label><Input id={id + '-venue'} name="venue" value={venue} required maxlength={120} /></div>
-      <div class="ticket-actions"><Button type="submit">Save</Button><Button variant="outline" type="button" data-cancel>Cancel</Button></div>
-    </form>
   </Card>
   <section class="ticket-listing" aria-label="Event listing"><p>Event listing</p><h3 data-name>{name}</h3><p><span data-venue>{venue}</span> · <time datetime={dateTime}>{dateLabel}</time></p></section>
   <Button type="button" variant="outline" data-undo hidden disabled>Undo edit</Button>

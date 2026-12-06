@@ -1,0 +1,12 @@
+---
+import { FormattedNumber, Stack } from '@santi020k/lumen-astro'
+---
+
+<Stack gap="xs">
+  <FormattedNumber value={1234.5} format="currency" currency="USD" locale="en-US" />
+  <FormattedNumber value={1234.5} format="currency" currency="EUR" locale="de-DE" />
+  <FormattedNumber value={0.256} format="percent" locale="en-US" maximumFractionDigits={1} />
+  <FormattedNumber value={1250000} notation="compact" locale="en-US" />
+  <FormattedNumber value={512} format="unit" unit="megabyte" locale="en-US" />
+  <FormattedNumber value={12} signDisplay="always" locale="en-US" />
+</Stack>

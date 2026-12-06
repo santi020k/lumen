@@ -28,7 +28,8 @@ test('Rating and BackToTop do not duplicate click callbacks across 1/2/3 reconne
   expect(scrollTo).toHaveBeenCalledTimes(1)
 
   const rating = document.createElement('lumen-rating')
-  rating.innerHTML = '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
+  rating.innerHTML =
+    '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
   let changes = 0
   rating.addEventListener('change', () => {
     changes += 1
@@ -69,9 +70,13 @@ test('Select and DataTable ignore stale reset timers after disconnect, reconnect
     tableSelectionEvents += 1
   })
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.reset()
   vi.runAllTimers()
   expect(triggerText.textContent).toBe('B')
@@ -125,7 +130,8 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   toggle.click()
 
   expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-  expect(localStorage.getItem('theme')).toBe('dark')
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+  expect(localStorage.getItem('theme')).toBeNull()
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(1)
 
   toggle.remove()
@@ -150,7 +156,7 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   const syncListener = () => {
     toggle.remove()
   }
-  window.addEventListener('theme-change', syncListener, { once: true })
+  window.addEventListener('ui:theme-change', syncListener, { once: true })
   toggle.click()
   expect(frames.size).toBe(0)
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(0)
@@ -160,35 +166,113 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(1)
 })
 
-test.each(['open', 'closed'] as const)('Popover resolves aria-controls panel within %s shadow root, keeps inside clicks open, and dismisses outside', mode => {
-  const outsidePanel = document.createElement('div')
-  outsidePanel.id = 'popover-panel'
-  outsidePanel.hidden = true
-  document.body.append(outsidePanel)
+test.each(['open', 'closed'] as const)(
+  'Popover resolves aria-controls panel within %s shadow root, keeps inside clicks open, and dismisses outside',
+  mode => {
+    const outsidePanel = document.createElement('div')
+    outsidePanel.id = 'popover-panel'
+    outsidePanel.hidden = true
+    document.body.append(outsidePanel)
 
-  const host = document.createElement('div')
-  const shadow = host.attachShadow({ mode })
-  shadow.innerHTML = `<lumen-popover>
+    const host = document.createElement('div')
+    const shadow = host.attachShadow({ mode })
+    shadow.innerHTML = `<lumen-popover>
     <button type="button" data-ui-trigger aria-controls="popover-panel" aria-expanded="false">Open popover</button>
     <div id="popover-panel" hidden><button type="button" id="inside-item">Item</button></div>
   </lumen-popover>`
-  document.body.append(host)
+    document.body.append(host)
 
-  const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-trigger]')
-  const shadowPanel = shadow.querySelector<HTMLElement>('#popover-panel')
-  const insideItem = shadow.querySelector<HTMLButtonElement>('#inside-item')
-  if (!trigger || !shadowPanel || !insideItem) throw new Error('Missing shadow popover fixture')
+    const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-trigger]')
+    const shadowPanel = shadow.querySelector<HTMLElement>('#popover-panel')
+    const insideItem = shadow.querySelector<HTMLButtonElement>('#inside-item')
+    if (!trigger || !shadowPanel || !insideItem) throw new Error('Missing shadow popover fixture')
 
-  trigger.click()
-  expect(trigger.getAttribute('aria-expanded')).toBe('true')
-  expect(shadowPanel.hidden).toBe(false)
-  expect(outsidePanel.hidden).toBe(true)
+    trigger.click()
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(shadowPanel.hidden).toBe(false)
+    expect(outsidePanel.hidden).toBe(true)
 
-  insideItem.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(trigger.getAttribute('aria-expanded')).toBe('true')
-  expect(shadowPanel.hidden).toBe(false)
+    insideItem.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(shadowPanel.hidden).toBe(false)
 
-  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(trigger.getAttribute('aria-expanded')).toBe('false')
-  expect(shadowPanel.hidden).toBe(true)
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(shadowPanel.hidden).toBe(true)
+  }
+)
+
+test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnection, and resilient storage', () => {
+  vi.stubGlobal('matchMedia', () => ({
+    addEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+    matches: true,
+    media: '(prefers-reduced-motion: reduce)',
+    onchange: null,
+    removeEventListener: vi.fn()
+  }))
+
+  const themeToggle = document.createElement('lumen-theme-toggle')
+  const languageToggle = document.createElement('lumen-language-toggle')
+
+  document.documentElement.lang = 'en'
+  document.body.append(themeToggle, languageToggle)
+
+  expect(themeToggle.getAttribute('tabindex')).toBe('0')
+  expect(languageToggle.getAttribute('role')).toBe('button')
+  expect(languageToggle.getAttribute('tabindex')).toBe('0')
+
+  const themeChanges: unknown[] = []
+  const languageChanges: unknown[] = []
+
+  const recordThemeChange = (event: Event) => {
+    if (event instanceof CustomEvent) themeChanges.push(event.detail)
+  }
+
+  window.addEventListener('ui:theme-change', recordThemeChange)
+  languageToggle.addEventListener('ui:language-change', event => {
+    if (event instanceof CustomEvent) languageChanges.push(event.detail)
+  })
+
+  for (let i = 0; i < 2; i += 1) {
+    themeToggle.remove()
+    languageToggle.remove()
+    document.body.append(themeToggle, languageToggle)
+  }
+
+  const enterTheme = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' })
+
+  themeToggle.dispatchEvent(enterTheme)
+  expect(themeChanges).toEqual([{ previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' }])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('true')
+
+  const spaceLanguage = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ' })
+
+  languageToggle.dispatchEvent(spaceLanguage)
+  expect(spaceLanguage.defaultPrevented).toBe(true)
+  expect(languageChanges).toEqual([{ previousValue: 'en', value: 'es' }])
+
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('QuotaExceededError')
+  })
+
+  const spaceTheme = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ' })
+
+  themeToggle.dispatchEvent(spaceTheme)
+  expect(spaceTheme.defaultPrevented).toBe(true)
+  expect(themeChanges).toEqual([
+    { previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' },
+    { previousTheme: 'dark', storageKey: 'lumen-theme', theme: 'light' }
+  ])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('false')
+
+  themeToggle.click()
+  expect(themeChanges).toEqual([
+    { previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' },
+    { previousTheme: 'dark', storageKey: 'lumen-theme', theme: 'light' },
+    { previousTheme: 'light', storageKey: 'lumen-theme', theme: 'dark' }
+  ])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('true')
+
+  window.removeEventListener('ui:theme-change', recordThemeChange)
 })

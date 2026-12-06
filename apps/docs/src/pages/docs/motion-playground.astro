@@ -3,18 +3,36 @@ import '@santi020k/lumen/layers.css'
 import '@santi020k/lumen/styles/motion.css'
 
 import {
-  Alert, Badge, Button, Card, CodeTabs, Collapsible, Dialog,   Drawer, Field,
-Grid, Item, Label, Link, NativeSelect, Sheet, Spinner, Stack
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CodeTabs,
+  Collapsible,
+  Dialog,
+  Drawer,
+  Field,
+  Grid,
+  Icon,
+  Item,
+  Label,
+  Link,
+  NativeSelect,
+  Sheet,
+  Spinner,
+  Stack
 } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import MotionPlaygroundVisual from '../../components/MotionPlaygroundVisual.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
-const examples = [{
-  value: 'presence',
-label: 'Enter / exit',
-language: 'typescript',
-  code: `import { animateLumenPresence } from '@santi020k/lumen-core'
+const examples = [
+  {
+    value: 'presence',
+    label: 'Enter / exit',
+    language: 'typescript',
+    code: `import { animateLumenPresence } from '@santi020k/lumen-core'
 
 // Mount with your framework first, then animate its DOM ref.
 await animateLumenPresence(element, { preset: 'slide-up' })
@@ -24,11 +42,12 @@ element.inert = true
 const result = await animateLumenPresence(element, { phase: 'exit' })
 if (result !== 'cancelled') element.remove()
 else element.inert = false`
-}, {
-  value: 'astro',
-label: 'Astro entrances',
-language: 'astro',
-  code: `<ScrollReveal animation="slide-up" duration="slow">
+  },
+  {
+    value: 'astro',
+    label: 'Astro entrances',
+    language: 'astro',
+    code: `<ScrollReveal animation="slide-up" duration="slow">
   <Card>A single entrance</Card>
 </ScrollReveal>
 
@@ -37,137 +56,181 @@ language: 'astro',
   <Card>Build</Card>
   <Card>Ship</Card>
 </RevealGroup>`
-}]
+  }
+]
+
+const relatedComponents = [
+  { name: 'ScrollReveal', href: '/docs/components/scroll-reveal', description: 'Reveal one content block' },
+  { name: 'RevealGroup', href: '/docs/components/reveal-group', description: 'Stagger a short sequence' },
+  { name: 'AnimatedNumber', href: '/docs/components/animated-number', description: 'Show a meaningful value change' },
+  { name: 'Parallax', href: '/docs/components/parallax', description: 'Offset an editorial moment' },
+  { name: 'ViewProgress', href: '/docs/components/view-progress', description: 'Follow scroll progress' }
+]
 ---
 
-<DocsLayout title="Motion playground - Lumen UI" description="Explore Lumen motion presets, native disclosures, dialog transitions, feedback, and list changes with reduced-motion support.">
-  <Stack gap="xl" data-motion-playground>
+<DocsLayout breadcrumbLabel="Motion playground" title="UI Motion Playground: Transitions & Reduced Motion - Lumen UI" description="Try fade, slide, and scale presets on entrances, accordions, dialogs, drawers, sheets, save feedback, and list changes, then preview them with reduced motion.">
+  <Stack gap="xl" class="motion-playground" data-motion-playground data-motion-selected-duration="standard">
     <DocsPageHero
       eyebrow="Motion playground"
       title="Make a change easier to follow."
       description="Try real component transitions. Keep motion brief, purposeful, and optional. All examples use local browser animation with no external service."
-    />
+    >
+      <MotionPlaygroundVisual slot="visual" />
+    </DocsPageHero>
 
-    <Card variant="muted">
+    <Card variant="muted" class="motion-controls">
       <Grid minItemWidth="12rem" gap="lg">
         <Field>
           <Label for="motion-preset">Presence preset</Label>
           <NativeSelect
-id="motion-preset"
-options={[
-            { value: 'fade', label: 'Fade' },
-            { value: 'slide-up', label: 'Slide up' },
-            { value: 'scale', label: 'Scale' }
-          ]}
+            id="motion-preset"
+            options={[
+              { value: 'fade', label: 'Fade' },
+              { value: 'slide-up', label: 'Slide up' },
+              { value: 'scale', label: 'Scale' }
+            ]}
           />
         </Field>
         <Field>
           <Label for="motion-duration">Duration</Label>
           <NativeSelect
-id="motion-duration"
-options={[
-            { value: 'standard', label: 'Standard · 160 ms' },
-            { value: 'fast', label: 'Fast · 120 ms' },
-            { value: 'slow', label: 'Slow · 300 ms' }
-          ]}
+            id="motion-duration"
+            options={[
+              { value: 'standard', label: 'Standard · 160 ms' },
+              { value: 'fast', label: 'Fast · 120 ms' },
+              { value: 'slow', label: 'Slow · 300 ms' },
+              { value: 'entrance', label: 'Entrance · 700 ms' },
+              { value: 'scene', label: 'Scene · 1000 ms' }
+            ]}
           />
         </Field>
         <Field>
           <Label for="motion-preference">Motion preference</Label>
           <NativeSelect
-id="motion-preference"
-options={[
-            { value: 'system', label: 'Follow system' },
-            { value: 'reduce', label: 'Reduce motion' }
-          ]}
+            id="motion-preference"
+            options={[
+              { value: 'system', label: 'Follow system' },
+              { value: 'reduce', label: 'Reduce motion' }
+            ]}
           />
         </Field>
       </Grid>
-      <p data-motion-preference-status role="status">System preference is respected automatically.</p>
+      <p class="motion-controls__status" data-motion-preference-status role="status">System preference is respected automatically.</p>
     </Card>
 
-    <Grid minItemWidth="24rem" gap="lg">
-      <Card>
-        <Stack gap="lg">
-          <div><Badge>Presence</Badge><h2>Introduce a component</h2></div>
-          <Card variant="muted" data-motion-sample>
-            <strong>A clear next step</strong>
-            <p>Fade or move a component into place without changing its meaning.</p>
-          </Card>
+    <Grid minItemWidth="20rem" gap="lg" class="motion-demos">
+      <Card class="motion-demo">
+        <header class="motion-demo__header">
+          <Badge variant="secondary">Presence</Badge>
+          <h2>Introduce a component</h2>
+          <p>Replay the entrance with the preset and duration you choose above.</p>
+        </header>
+        <Card variant="muted" data-motion-sample>
+          <strong>A clear next step</strong>
+          <p>Fade or move a component into place without changing its meaning.</p>
+        </Card>
+        <div class="motion-demo__actions">
           <Button data-motion-replay>Replay entrance</Button>
-        </Stack>
+        </div>
       </Card>
-      <Card>
-        <Stack gap="lg">
-          <div><Badge>Disclosure</Badge><h2>Expand the details</h2></div>
+      <Card class="motion-demo">
+        <header class="motion-demo__header">
+          <Badge variant="secondary">Disclosure</Badge>
+          <h2>Expand the details</h2>
+          <p>Use the same transition with Accordion. No extra runtime is needed.</p>
+        </header>
+        <div class="motion-demo__stage motion-demo__stage--tonal motion-demo__stage--fill">
           <Collapsible>
             <summary>What happens in older browsers?</summary>
             <p>The content opens immediately. Supporting browsers smoothly animate its natural height. Native keyboard and screen-reader behavior stay intact.</p>
           </Collapsible>
-          <p>Use the same transition with Accordion. No extra runtime is needed.</p>
-        </Stack>
+        </div>
       </Card>
-      <Card>
-        <Stack gap="lg">
-          <div><Badge>Overlay</Badge><h2>Open a focused task</h2></div>
+      <Card class="motion-demo motion-demo--wide">
+        <header class="motion-demo__header">
+          <Badge variant="secondary">Overlay</Badge>
+          <h2>Open a focused task</h2>
           <p>Dialogs fade and scale. Drawers rise from the bottom; sheets enter from the side. All share Lumen timing, a fading backdrop, and Escape with focus restoration.</p>
-          <Stack direction="horizontal" gap="sm" wrap>
-            <Button data-ui-dialog-trigger="motion-dialog">Open dialog</Button>
-            <Button variant="outline" data-ui-drawer-trigger="motion-drawer">Open drawer</Button>
-            <Button variant="outline" data-ui-sheet-trigger="motion-sheet">Open sheet</Button>
-          </Stack>
-          <Dialog id="motion-dialog" aria-labelledby="motion-dialog-title">
-            <h2 id="motion-dialog-title">Review the transition</h2>
-            <p>The dialog owns its focus and keyboard behavior; CSS owns the visual transition.</p>
-            <Button data-ui-dialog-close>Close dialog</Button>
-          </Dialog>
-          <Drawer id="motion-drawer" aria-labelledby="motion-drawer-title">
-            <h2 id="motion-drawer-title">Review the drawer</h2>
-            <p>A bottom drawer keeps the task close to its context. Motion is optional; keyboard behavior stays native.</p>
-            <Button data-ui-drawer-close>Close drawer</Button>
-          </Drawer>
-          <Sheet id="motion-sheet" aria-labelledby="motion-sheet-title">
-            <h2 id="motion-sheet-title">Review the sheet</h2>
-            <p>A side sheet gives a longer task its own space. Escape returns you to the trigger.</p>
-            <Button data-ui-sheet-close>Close sheet</Button>
-          </Sheet>
+        </header>
+        <Stack direction="horizontal" gap="sm" wrap class="motion-demo__actions">
+          <Button data-ui-dialog-trigger="motion-dialog">Open dialog</Button>
+          <Button variant="outline" data-ui-drawer-trigger="motion-drawer">Open drawer</Button>
+          <Button variant="outline" data-ui-sheet-trigger="motion-sheet">Open sheet</Button>
         </Stack>
+        <Dialog id="motion-dialog" aria-labelledby="motion-dialog-title">
+          <h2 id="motion-dialog-title">Review the transition</h2>
+          <p>The dialog owns its focus and keyboard behavior; CSS owns the visual transition.</p>
+          <Button data-ui-dialog-close>Close dialog</Button>
+        </Dialog>
+        <Drawer id="motion-drawer" aria-labelledby="motion-drawer-title">
+          <h2 id="motion-drawer-title">Review the drawer</h2>
+          <p>A bottom drawer keeps the task close to its context. Motion is optional; keyboard behavior stays native.</p>
+          <Button data-ui-drawer-close>Close drawer</Button>
+        </Drawer>
+        <Sheet id="motion-sheet" aria-labelledby="motion-sheet-title">
+          <h2 id="motion-sheet-title">Review the sheet</h2>
+          <p>A side sheet gives a longer task its own space. Escape returns you to the trigger.</p>
+          <Button data-ui-sheet-close>Close sheet</Button>
+        </Sheet>
       </Card>
-      <Card>
-        <Stack gap="lg">
-          <div><Badge>Feedback</Badge><h2>Loading to success</h2></div>
+      <Card class="motion-demo">
+        <header class="motion-demo__header">
+          <Badge variant="secondary">Feedback</Badge>
+          <h2>Loading to success</h2>
           <p>This is a simulated save. No data is sent.</p>
+        </header>
+        <div class="motion-demo__stage motion-demo__stage--tonal">
           <Stack direction="horizontal" gap="sm" align="center">
             <Spinner hidden data-motion-spinner aria-hidden="true" />
             <p role="status" data-motion-feedback>Ready to preview.</p>
           </Stack>
           <Alert variant="success" hidden data-motion-success>Changes saved in this demonstration.</Alert>
+        </div>
+        <div class="motion-demo__actions">
           <Button data-motion-save>Simulate save</Button>
-        </Stack>
+        </div>
       </Card>
-    </Grid>
 
-    <Card>
-      <Stack gap="lg">
-        <div><Badge>Collection</Badge><h2>Follow an item entering or leaving</h2></div>
-        <p>Insertion and removal are optional. The application owns the list and moves focus before an item exits.</p>
-        <Stack direction="horizontal" gap="sm" wrap>
+      <Card class="motion-demo">
+        <header class="motion-demo__header">
+          <Badge variant="secondary">Collection</Badge>
+          <h2>Follow an item entering or leaving</h2>
+          <p>Insertion and removal are optional. The application owns the list and moves focus before an item exits.</p>
+        </header>
+        <div class="motion-demo__stage motion-demo__stage--tonal">
+          <Stack role="list" gap="sm" data-motion-list aria-label="Example items">
+            <Item role="listitem">Example item 1</Item>
+          </Stack>
+          <p class="motion-demo__note" role="status" data-motion-list-status>1 example item.</p>
+        </div>
+        <Stack direction="horizontal" gap="sm" wrap class="motion-demo__actions">
           <Button data-motion-add>Add item</Button>
           <Button variant="outline" data-motion-remove>Remove last item</Button>
         </Stack>
-        <Stack role="list" gap="sm" data-motion-list aria-label="Example items">
-          <Item role="listitem">Example item 1</Item>
-        </Stack>
-        <p role="status" data-motion-list-status>1 example item.</p>
         <template data-motion-item-template><Item role="listitem"><span data-motion-item-label></span></Item></template>
-      </Stack>
-    </Card>
+      </Card>
+    </Grid>
 
-    <section>
-      <h2>Use the shared foundation</h2>
-      <p>Presence animates a mounted DOM reference in Astro, React, or Web Components. Keep it on a wrapper when a component already owns its transform or animation. Abort stale requests on unmount; cancelled exits must not remove a newly reopened item.</p>
+    <section class="motion-foundation">
+      <header class="motion-foundation__header">
+        <h2>Use the shared foundation</h2>
+        <p>Presence animates a mounted DOM reference in Astro, React, or Web Components. Keep it on a wrapper when a component already owns its transform or animation. Abort stale requests on unmount; cancelled exits must not remove a newly reopened item.</p>
+      </header>
       <CodeTabs ariaLabel="Motion examples" items={examples} />
-      <p><Link href="/docs/components/scroll-reveal">ScrollReveal</Link> · <Link href="/docs/components/reveal-group">RevealGroup</Link> · <Link href="/docs/components/animated-number">AnimatedNumber</Link></p>
+      <div class="motion-related">
+        <h3>Related components</h3>
+        <ul>
+          {relatedComponents.map(component => (
+            <li>
+              <span class="motion-related__copy">
+                <Link href={component.href} variant="inherit">{component.name}</Link>
+                <span>{component.description}</span>
+              </span>
+              <Icon name="arrow-right" decorative size="sm" />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   </Stack>
 </DocsLayout>
@@ -177,6 +240,12 @@ options={[
 import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
   const initialized = new WeakSet<HTMLElement>()
+
+  const isMotionDuration = (value: string | undefined): value is LumenMotionDuration => {
+    if (value === undefined) return false
+
+    return Object.hasOwn(lumenDurations, value)
+  }
 
   const initializePlayground = () => {
   const root = document.querySelector<HTMLElement>('[data-motion-playground]')
@@ -210,11 +279,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       if (presetControl?.value === 'slide-up') preset = 'slide-up'
 
-      let duration: LumenMotionDuration = 'standard'
-
-      if (durationControl?.value === 'fast') duration = 'fast'
-
-      if (durationControl?.value === 'slow') duration = 'slow'
+      const selectedDuration = durationControl?.value
+      const duration: LumenMotionDuration = isMotionDuration(selectedDuration) ? selectedDuration : 'standard'
 
       return { duration, preset, signal: controller.signal }
     }
@@ -233,6 +299,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
       root.style.setProperty('--ui-duration', timing)
 
       root.style.setProperty('--ui-duration-slow', timing)
+
+      root.dataset.motionSelectedDuration = options().duration
 
       if (preferenceStatus) preferenceStatus.textContent = reduced ?
         'Reduced motion: transitions are immediate.' :
@@ -357,8 +425,225 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 </script>
 
 <style>
-  [data-motion-playground] { max-width: 70rem; margin-inline: auto; }
-  h2 { font-size: 1.25rem; line-height: 1.4; }
-  p { color: hsl(var(--ink-soft)); }
-  [data-motion-list] { list-style: none; padding: 0; margin: 0; }
+  .motion-playground {
+    max-width: 70rem;
+    margin-inline: auto;
+  }
+
+  .motion-playground :global(.motion-controls) {
+    gap: 1rem;
+  }
+
+  .motion-controls__status {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .motion-playground :global(.motion-demo) {
+    gap: 1.25rem;
+  }
+
+  .motion-playground :global(.motion-demo--wide) {
+    grid-column: 1 / -1;
+  }
+
+  .motion-demo__header {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .motion-demo__header h2 {
+    margin: 0.25rem 0 0;
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .motion-demo__header p,
+  .motion-demo__note,
+  .motion-demo__stage p {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .motion-playground :global([data-motion-sample]) {
+    gap: 0.375rem;
+  }
+
+  .motion-playground :global([data-motion-sample] p) {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .motion-playground :global(.motion-demo [data-ui-collapsible] p) {
+    color: hsl(var(--ink-soft));
+  }
+
+  /* Actions sit on a shared baseline at the bottom of each card. */
+  .motion-playground :global(.motion-demo__actions) {
+    margin-top: auto;
+  }
+
+  /* A tonal result area, matching the presence sample. */
+  .motion-demo__stage {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .motion-demo__stage--tonal {
+    min-height: 7.5rem;
+    padding: 1.25rem;
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface-muted));
+  }
+
+  .motion-demo__stage--fill {
+    flex: 1;
+  }
+
+  .motion-demo__stage :global(.ui-item) {
+    background: hsl(var(--surface));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  [data-motion-list] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .motion-foundation {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+    margin-top: 1.5rem;
+  }
+
+  .motion-foundation__header {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .motion-foundation__header h2 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .motion-foundation__header p {
+    max-width: 46rem;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .motion-related {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .motion-related h3 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .motion-related ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .motion-related li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    transition: border-color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .motion-related li:hover {
+    border-color: hsl(var(--brand) / 0.6);
+  }
+
+  .motion-related__copy {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .motion-related__copy > span {
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .motion-related li :global(.ui-link) {
+    color: hsl(var(--ink));
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  /* Each component name links its whole row. */
+  .motion-related li :global(.ui-link::after) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .motion-related li :global(.ui-link:focus-visible) {
+    outline: none;
+  }
+
+  .motion-related li :global(.ui-link:focus-visible::after) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .motion-related li :global(.ui-icon) {
+    flex-shrink: 0;
+    color: hsl(var(--ink-muted));
+  }
+
+  .motion-related li:hover :global(.ui-icon) {
+    color: hsl(var(--brand));
+  }
+
+  /* The overlay demo spans the grid with its triggers beside the copy. */
+  @media (min-width: 48rem) {
+    .motion-playground :global(.motion-demo--wide) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem 2.5rem;
+    }
+
+    .motion-playground :global(.motion-demo--wide .motion-demo__actions) {
+      margin-top: 0;
+    }
+  }
 </style>

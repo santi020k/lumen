@@ -1,7 +1,21 @@
 package com.santi020k.lumen
 
-data class LumenKanbanCard(val id: String, val label: String, val disabled: Boolean = false)
+/**
+ * One kanban card. [meta] is a muted detail line; [tag] is a short localized category, such as a
+ * team, shown as a soft badge under the title by the default card content.
+ */
+data class LumenKanbanCard(
+    val id: String,
+    val label: String,
+    val disabled: Boolean = false,
+    val meta: String? = null,
+    val tag: String? = null
+)
 data class LumenKanbanColumnData(val id: String, val label: String, val cards: List<LumenKanbanCard>, val capacity: Int? = null, val disabled: Boolean = false)
+
+/** A validated move request; the zero-based destination index is measured after removal. */
+data class LumenKanbanMoveDetail(val card: LumenKanbanCard, val fromColumnId: String, val toColumnId: String, val fromIndex: Int, val toIndex: Int)
+internal data class LumenKanbanMoveResult(val columns: List<LumenKanbanColumnData>, val detail: LumenKanbanMoveDetail)
 
 /** Destination index is measured after removing the moving card. */
 class LumenKanbanModel(val columns: List<LumenKanbanColumnData>) {
@@ -14,7 +28,8 @@ class LumenKanbanModel(val columns: List<LumenKanbanColumnData>) {
                 column.cards.all { it.id.isNotBlank() && cardIds.add(it.id) }
         }
     }
-    fun moving(cardId: String, toColumnId: String, toIndex: Int): List<LumenKanbanColumnData>? {
+    fun moving(cardId: String, toColumnId: String, toIndex: Int): List<LumenKanbanColumnData>? = movingWithDetail(cardId, toColumnId, toIndex)?.columns
+    internal fun movingWithDetail(cardId: String, toColumnId: String, toIndex: Int): LumenKanbanMoveResult? {
         if (!valid) return null
         val source = columns.find { column -> column.cards.any { it.id == cardId } } ?: return null
         val target = columns.find { it.id == toColumnId } ?: return null
@@ -24,10 +39,11 @@ class LumenKanbanModel(val columns: List<LumenKanbanColumnData>) {
         if (toIndex !in 0..destination.size || (target.capacity != null && destination.size >= target.capacity)) return null
         if (source.id == target.id && source.cards.indexOf(card) == toIndex) return null
         destination.add(toIndex, card)
-        return columns.map { column -> when (column.id) {
+        val next = columns.map { column -> when (column.id) {
             target.id -> column.copy(cards = destination)
             source.id -> column.copy(cards = column.cards.filter { it.id != cardId })
             else -> column
         } }
+        return LumenKanbanMoveResult(next, LumenKanbanMoveDetail(card, source.id, target.id, source.cards.indexOf(card), toIndex))
     }
 }

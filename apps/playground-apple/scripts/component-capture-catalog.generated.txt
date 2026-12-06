@@ -14,6 +14,14 @@ Menu
 Share button
 Tooltip
 Command
+Toggle button
+Toggle group
+Popover
+Selection bar
+Speed dial
+Toolbar
+Theme toggle
+Language toggle
 Link
 Text field
 Textarea
@@ -43,6 +51,15 @@ Color picker
 Tree select
 Transfer
 Mentions
+Checkbox group
+Checkbox card
+Radio card
+Input group
+Character count
+Error summary
+Filter bar
+Secret value
+List box
 Badge
 Divider
 Spinner
@@ -55,6 +72,10 @@ Error state
 Banner
 Stepper
 Timeline
+Timer
+Status dot
+Floating badge
+Toast viewport
 Card
 Sparkline
 Line chart
@@ -94,6 +115,24 @@ Kanban column
 Schedule
 Carousel
 Tree grid
+Accordion
+Descriptions
+Tag group
+Attachment
+Attachment list
+Stat group
+Steps
+Animated number
+Change summary
+Message
+Stream message
+Prompt composer
+Reasoning
+Message actions
+Prompt suggestions
+Tool activity
+Approval card
+Source citation
 Alert dialog
 Sheet
 Navigation bar

@@ -1,10 +1,11 @@
 'use client'
 
+import { composeClassName, type LumenActiveFilter } from '@santi020k/lumen-core'
+import { X } from '@santi020k/lumen-core/icon-data'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 
-import { composeClassName, type LumenActiveFilter } from '@santi020k/lumen-core'
-
 import { Button } from './components.js'
+import { IconView } from './icon-view.js'
 
 export interface FilterBarProps extends ComponentPropsWithRef<'section'> {
   label?: string
@@ -27,9 +28,21 @@ const empty: readonly LumenActiveFilter[] = []
 const removeFilterLabel = (filter: LumenActiveFilter): string => `Remove ${filter.label}: ${filter.value}`
 
 export const FilterBar = ({
-  label = 'Filters', filters = empty, onRemoveFilter, onReset, resetLabel = 'Reset filters',
-  removeLabel = removeFilterLabel, resultLabel, pending = false, open, defaultOpen = true,
-  onOpenChange, actions, className, children, ...props
+  label = 'Filters',
+  filters = empty,
+  onRemoveFilter,
+  onReset,
+  resetLabel = 'Reset filters',
+  removeLabel = removeFilterLabel,
+  resultLabel,
+  pending = false,
+  open,
+  defaultOpen = true,
+  onOpenChange,
+  actions,
+  className,
+  children,
+  ...props
 }: FilterBarProps) => (
   <section className={composeClassName('ui-filter-bar', className)} aria-label={label} aria-busy={pending} {...props}>
     <details
@@ -38,21 +51,23 @@ export const FilterBar = ({
         if (open === undefined) onOpenChange?.(event.currentTarget.open)
       }}
     >
-      <summary onClick={event => {
-        if (open === undefined) return
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: summary is natively interactive; Enter and Space fire its click. */}
+      <summary
+        onClick={event => {
+          if (open === undefined) return
 
-        event.preventDefault()
+          event.preventDefault()
 
-        onOpenChange?.(!open)
-      }}
+          onOpenChange?.(!open)
+        }}
       >
         {label}
       </summary>
       <div className="ui-filter-bar__controls">{children}</div>
     </details>
     <div className="ui-filter-bar__active">
-      {filters.map(filter => onRemoveFilter ?
-        (
+      {filters.map(filter =>
+        onRemoveFilter ? (
           <Button
             key={filter.id}
             variant="outline"
@@ -63,17 +78,22 @@ export const FilterBar = ({
               onRemoveFilter(filter.id)
             }}
           >
-            {`${filter.label}: ${filter.value} ×`}
-          </Button>
-        ) :
-        (
-          <span key={filter.id}>
             {`${filter.label}: ${filter.value}`}
-          </span>
-        ))}
-      {onReset && filters.length > 0 && <Button variant="ghost" size="sm" disabled={pending} onClick={onReset}>{resetLabel}</Button>}
+            <IconView icon={X} />
+          </Button>
+        ) : (
+          <span key={filter.id}>{`${filter.label}: ${filter.value}`}</span>
+        )
+      )}
+      {onReset && filters.length > 0 && (
+        <Button variant="ghost" size="sm" disabled={pending} onClick={onReset}>
+          {resetLabel}
+        </Button>
+      )}
       {actions}
     </div>
-    <p className="ui-filter-bar__results" role="status" aria-live="polite" aria-atomic="true">{resultLabel}</p>
+    <p className="ui-filter-bar__results" role="status" aria-live="polite" aria-atomic="true">
+      {resultLabel}
+    </p>
   </section>
 )

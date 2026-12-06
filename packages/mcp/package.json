@@ -1,15 +1,32 @@
 {
   "name": "@santi020k/lumen-mcp",
-  "version": "5.4.0",
-  "publishConfig": {
-    "access": "public"
-  },
+  "version": "6.0.0",
   "description": "Model Context Protocol server for the Lumen multi-framework primitive UI system. Lets AI agents list components, read real component source, and follow Lumen tokens and rules.",
-  "type": "module",
+  "keywords": [
+    "lumen",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "ui",
+    "design-system",
+    "astro"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/mcp",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -19,7 +36,19 @@
       "types": "./dist/tools.d.ts",
       "import": "./dist/tools.js"
     },
+    "./project": {
+      "types": "./dist/project.d.ts",
+      "import": "./dist/project.js",
+      "default": "./dist/project.js"
+    },
     "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "lumen-mcp": "./bin/lumen-mcp.mjs",
+    "lumen-mcp-http": "./bin/lumen-mcp-http.mjs"
   },
   "files": [
     "bin",
@@ -28,26 +57,20 @@
     "README.md",
     "LICENSE"
   ],
-  "bin": {
-    "lumen-mcp": "./bin/lumen-mcp.mjs",
-    "lumen-mcp-http": "./bin/lumen-mcp-http.mjs"
-  },
   "scripts": {
-    "generate": "node scripts/generate-data.mjs",
-    "check:snapshot": "node scripts/generate-data.mjs --check",
     "build": "pnpm run generate && tsc -p tsconfig.build.json",
+    "check:snapshot": "node scripts/generate-data.mjs --check",
+    "clean": "rm -rf dist coverage",
     "dev": "pnpm run generate && tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "local": "node bin/lumen-mcp-local.mjs",
     "eval": "pnpm --filter @santi020k/lumen-react... run build && pnpm run build && node scripts/evaluate.mjs && node scripts/validate-examples.mjs",
     "eval:examples": "pnpm --filter @santi020k/lumen-react... run build && pnpm run build && node scripts/validate-examples.mjs",
     "eval:search": "pnpm run build && node scripts/evaluate.mjs --search-only",
+    "generate": "node scripts/generate-data.mjs",
+    "local": "node bin/lumen-mcp-local.mjs",
     "smoke:package": "pnpm run build && node scripts/smoke-package.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project mcp",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project mcp --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "catalog:",
@@ -67,27 +90,7 @@
   "engines": {
     "node": ">=20.20.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/mcp"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/mcp",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "lumen",
-    "mcp",
-    "model-context-protocol",
-    "ai",
-    "ui",
-    "design-system",
-    "astro"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

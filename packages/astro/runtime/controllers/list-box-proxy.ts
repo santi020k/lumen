@@ -30,10 +30,15 @@ const syncListBoxName = (
   for (const name of forwardedAttributes) {
     if (listOwned.has(name)) continue
 
-    setOptionalAttribute(list, name, select.getAttribute(name) ?? (name === 'aria-label' ? root.getAttribute('aria-label') : null))
+    setOptionalAttribute(
+      list,
+      name,
+      select.getAttribute(name) ?? (name === 'aria-label' ? root.getAttribute('aria-label') : null)
+    )
   }
 
-  if (listOwned.has('aria-labelledby') || list.hasAttribute('aria-label') || list.hasAttribute('aria-labelledby')) return
+  if (listOwned.has('aria-labelledby') || list.hasAttribute('aria-label') || list.hasAttribute('aria-labelledby'))
+    return
 
   const labelIds = [...select.labels].map(label => {
     label.id ||= createLabelId()
@@ -50,18 +55,20 @@ const mayHoldListBoxLabel = (node: Node, root: HTMLElement): boolean => {
 
   const element = node as Element
 
-  return ['LABEL', 'FORM'].includes(element.nodeName) || element.contains(root) || element.querySelector('label, form') !== null
+  return (
+    ['LABEL', 'FORM'].includes(element.nodeName) ||
+    element.contains(root) ||
+    element.querySelector('label, form') !== null
+  )
 }
 
 // Only label insertions, removals, `for` or `id` changes, or moving the list itself can change its labels.
-const affectsListBoxLabels = (
-  records: readonly MutationRecord[],
-  root: HTMLElement
-): boolean => (
-  records.some(record => record.type === 'attributes' ?
-    ['LABEL', 'FORM', 'SELECT'].includes(record.target.nodeName) :
-    [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root)))
-)
+const affectsListBoxLabels = (records: readonly MutationRecord[], root: HTMLElement): boolean =>
+  records.some(record =>
+    record.type === 'attributes'
+      ? ['LABEL', 'FORM', 'SELECT'].includes(record.target.nodeName)
+      : [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root))
+  )
 
 /**
  * Once a list box is enhanced the visible list is its only focus stop and accessible control, while the
@@ -95,7 +102,11 @@ export const bindListBoxProxy = (
     // A select that is valid again or barred from validation, such as disabled or no longer required, is not invalid.
     if (!select.willValidate || select.validity.valid) generatedInvalid = false
 
-    setOptionalAttribute(list, 'aria-invalid', select.getAttribute('aria-invalid') ?? (generatedInvalid ? 'true' : null))
+    setOptionalAttribute(
+      list,
+      'aria-invalid',
+      select.getAttribute('aria-invalid') ?? (generatedInvalid ? 'true' : null)
+    )
 
     list.tabIndex = select.disabled ? -1 : 0
 
@@ -168,7 +179,10 @@ export const bindListBoxProxy = (
     })
 
     labelObserver.observe(root.ownerDocument, {
-      attributeFilter: ['for', 'form', 'id'], attributes: true, childList: true, subtree: true
+      attributeFilter: ['for', 'form', 'id'],
+      attributes: true,
+      childList: true,
+      subtree: true
     })
   }
 

@@ -8,7 +8,8 @@ afterEach(() => {
 })
 
 test.each(['react', 'elements'])('Select enhancement leaves %s owned controls intact beside an Astro select', owner => {
-  const markup = '<select data-ui-select-native><option value="mesh">mesh</option><option value="aurora">aurora</option></select>' +
+  const markup =
+    '<select data-ui-select-native><option value="mesh">mesh</option><option value="aurora">aurora</option></select>' +
     '<div data-ui-select-control hidden><button data-ui-select-trigger type="button" aria-expanded="true"><span data-ui-select-value>mesh</span></button>' +
     '<div data-ui-select-list><button role="option" data-ui-select-option="true">Owned option</button></div></div>'
   document.body.innerHTML = `<div id="owned" data-ui-select data-ui-owner="${owner}">${markup}</div><div id="astro" data-ui-select>${markup}</div>`

@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/histogram.css'
 
-import { createLumenHistogramGeometry, type LumenChartLabels, type LumenChartTone, type LumenHistogramBin, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenHistogramGeometry,
+  type LumenChartLabels,
+  type LumenChartTone,
+  type LumenHistogramBin,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import IntervalChart from '../internal/IntervalChart.astro'
 
@@ -26,8 +32,26 @@ interface Props extends HTMLAttributes<'figure'> {
   valueLabel?: string
 }
 
-const { bins, class: classProp, className, formatBoundary = String, formatValue = String, frequency = 'count', labels, tone = 'series-1', valueLabel = resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count'], ...rest } = Astro.props
-const model = createLumenHistogramGeometry(bins, { formatBoundary, formatValue, frequency, tone })
+const {
+  bins,
+  class: classProp,
+  className,
+  formatBoundary,
+  formatValue = String,
+  frequency = 'count',
+  labels,
+  tone = 'series-1',
+  valueLabel = resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count'],
+  ...rest
+} = Astro.props
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
+const model = createLumenHistogramGeometry(bins, {
+  ...(formatBoundary ? { formatBoundary } : {}),
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(locale ? { locale } : {}),
+  frequency,
+  tone
+})
 ---
 
-<IntervalChart {...rest} class:list={['ui-histogram', classProp, className]} {model} {labels} {formatBoundary} {formatValue} {valueLabel} />
+<IntervalChart {...rest} class:list={['ui-histogram', classProp, className]} {model} {labels} formatBoundary={model.formatBoundary} {formatValue} {valueLabel} />

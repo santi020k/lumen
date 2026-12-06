@@ -1,5 +1,10 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,15 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -31,13 +32,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -51,6 +58,20 @@ data class LumenSearchFieldState(val showClearAction: Boolean) {
     }
 }
 
+/** The unchecked switch edge: muted ink on the default theme, as the web v6 switch; else the line. */
+internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme: Boolean): Color =
+    if (defaultTheme) colors.inkMuted else colors.line
+
+/**
+ * A labeled switch row with one toggle target.
+ *
+ * TalkBack reads the visible [label] and [description] once. With [showLabel] off, [label] stays
+ * the row's accessible name.
+ *
+ * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
+ * announces each change while the row keeps focus; without them, it reads the platform's own
+ * on/off wording on focus but stays silent when the switch changes.
+ */
 @Composable
 fun LumenToggle(
     label: String,
@@ -59,10 +80,13 @@ fun LumenToggle(
     modifier: Modifier = Modifier,
     description: String? = null,
     showLabel: Boolean = true,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    onLabel: String? = null,
+    offLabel: String? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val widthModifier = if (showLabel) Modifier.fillMaxWidth() else Modifier
+    val stateLabel = if (checked) onLabel else offLabel
 
     Row(
         modifier = modifier
@@ -74,7 +98,12 @@ fun LumenToggle(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
-            .semantics(mergeDescendants = true) { contentDescription = label },
+            .semantics(mergeDescendants = true) {
+                // A visible label already names the row through its merged Text; repeating it as a
+                // content description makes TalkBack read the label twice.
+                if (!showLabel) contentDescription = label
+                if (stateLabel != null) stateDescription = stateLabel
+            },
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -103,31 +132,59 @@ fun LumenToggle(
                 checkedTrackColor = colors.brandSolid,
                 uncheckedThumbColor = colors.surface,
                 uncheckedTrackColor = colors.surfaceStrong,
-                uncheckedBorderColor = colors.line
+                uncheckedBorderColor = lumenSwitchUncheckedBorder(colors, defaultTheme = LocalLumenNamedTheme.current == null)
             )
         )
     }
 }
 
+/**
+ * One settings row: an optional leading [graphic], a 15 sp semibold ink [title] over a 13 sp
+ * muted [description], and an optional trailing [control]. Lumen icons and text in [graphic] take
+ * soft ink unless they set their own color. Stack rows inside a framed group with hairlines between
+ * them, as the web settings list does.
+ *
+ * An [onClick] makes the whole row one navigation button, named by its content, with a trailing
+ * chevron that mirrors in right-to-left layouts, a muted pressed fill and a brand focus ring. The
+ * fill reaches 12 dp past the content on each side, so the text never touches its edge. A navigation
+ * row's [control] should show a value, such as the current choice, rather than another control.
+ */
 @Composable
 fun LumenSettingsRow(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
     graphic: (@Composable () -> Unit)? = null,
-    control: @Composable () -> Unit
+    onClick: (() -> Unit)? = null,
+    control: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors
+    val shape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val action = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier
+            .lumenHorizontalOutset(LumenSettingsRowActionOutset)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .background(lumenQuietFill(colors, selected = false, pressed = pressed), shape)
+            .lumenFocusRing(focused, colors.brand, shape)
+            .padding(horizontal = LumenSettingsRowActionOutset)
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = LumenSpacing.Sm),
+            .heightIn(min = LumenSettingsRowMinHeight)
+            .then(action)
+            .padding(vertical = LumenSpacing.Md),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        graphic?.invoke()
+        // The web settings row draws its leading graphic in soft ink.
+        if (graphic != null) LumenTintedSlot(colors.inkSoft, graphic)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
@@ -135,16 +192,44 @@ fun LumenSettingsRow(
             Text(
                 text = title,
                 color = colors.ink,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 21.sp)
             )
             if (description != null) {
-                Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+                Text(text = description, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 19.sp))
             }
         }
-        control()
+        control?.invoke()
+        if (onClick != null) {
+            LumenGlyph(LumenIconName.ChevronRight, LumenSettingsRowChevronSize, colors.inkMuted, mirrored = lumenIsRtl())
+        }
     }
 }
 
+/** A settings row is at least 56 dp tall, as the web's 3.5 rem. */
+internal val LumenSettingsRowMinHeight: Dp = 56.dp
+
+/** A navigation row's trailing chevron. */
+internal val LumenSettingsRowChevronSize: Dp = 16.dp
+
+/** How far a navigation row's pressed fill and focus ring reach past its content on each side. */
+internal val LumenSettingsRowActionOutset: Dp = LumenSpacing.Md
+
+/**
+ * Widens the following modifiers by [outset] on each side without changing this node's size, as a
+ * negative inline margin does on the web; pair it with an equal inner horizontal padding.
+ */
+internal fun Modifier.lumenHorizontalOutset(outset: Dp): Modifier = layout { measurable, constraints ->
+    val extra = outset.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = extra * 2))
+    val width = (placeable.width - extra * 2).coerceIn(constraints.minWidth, constraints.maxWidth)
+    layout(width, placeable.height) { placeable.placeRelative(-extra, 0) }
+}
+
+/**
+ * A search field: [prompt] shows as the placeholder and stays the field's accessible name once it
+ * has text. A leading search icon (or [graphic]) and a trailing x clear action sit inside the
+ * field chrome; [clearLabel] names the clear action.
+ */
 @Composable
 fun LumenSearchField(
     value: String,
@@ -158,39 +243,27 @@ fun LumenSearchField(
     val colors = LocalLumenTheme.current.colors
     val searchState = LumenSearchFieldState.resolve(value, enabled)
     val trailingIcon: (@Composable () -> Unit)? = if (searchState.showClearAction) {
-        {
-            TextButton(onClick = { onValueChange("") }) {
-                Text(clearLabel, color = colors.inkSoft, style = MaterialTheme.typography.labelSmall)
-            }
-        }
+        { LumenGhostIconButton(name = LumenIconName.X, contentDescription = clearLabel, onClick = { onValueChange("") }) }
     } else {
         null
     }
 
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight),
+        modifier = modifier.fillMaxWidth(),
+        label = null,
         enabled = enabled,
-        singleLine = true,
-        label = { Text(prompt) },
-        leadingIcon = graphic,
-        trailingIcon = trailingIcon,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            disabledContainerColor = colors.surface,
-            focusedTextColor = colors.ink,
-            unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand,
-            unfocusedBorderColor = colors.line,
-            cursorColor = colors.brand
-        )
+        placeholder = prompt,
+        accessibleName = prompt,
+        minHeight = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight,
+        leadingIcon = graphic ?: { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) },
+        trailingIcon = trailingIcon
     )
 }
+
+/** The leading search icon of search and autocomplete fields. */
+internal val LumenSearchIconSize = 16.dp
 
 data class LumenDateRangeSelection(
     val startDateMillis: Long?,
@@ -231,10 +304,13 @@ private fun rememberLumenSelectableDates(
     }
 }
 
+/** A date trigger uses the select field chrome with a trailing calendar, as the web date picker. */
 @Composable
 private fun LumenDateFieldLayout(
     label: String,
     value: String,
+    placeholder: Boolean,
+    expanded: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
     description: String?,
@@ -249,25 +325,20 @@ private fun LumenDateFieldLayout(
         },
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        Text(
-            text = label,
-            color = colors.ink,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-        )
-        OutlinedButton(
-            onClick = onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-                .semantics {
-                    contentDescription = "$label: $value"
-                    if (errorMessage != null) error(errorMessage)
-                },
+        LumenFieldLabel(label)
+        LumenFieldTrigger(
+            text = value,
+            trailingIcon = LumenIconName.Calendar,
+            placeholder = placeholder,
+            expanded = expanded,
             enabled = enabled,
-            shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped())
-        ) {
-            Text(value, modifier = Modifier.fillMaxWidth(), color = colors.ink)
-        }
+            invalid = errorMessage != null,
+            onClick = onClick,
+            modifier = Modifier.semantics {
+                contentDescription = "$label: $value"
+                if (errorMessage != null) error(errorMessage)
+            }
+        )
         val supportingText = errorMessage ?: description
 
         if (supportingText != null) {
@@ -306,9 +377,13 @@ fun LumenDateField(
         if (!enabled) dialogVisible = false
     }
 
+    val displayValue = formatLumenDateMillis(value)
+
     LumenDateFieldLayout(
         label = label,
-        value = formatLumenDateMillis(value) ?: placeholder,
+        value = displayValue ?: placeholder,
+        placeholder = displayValue == null,
+        expanded = dialogVisible && enabled,
         onClick = { dialogVisible = true },
         modifier = modifier,
         description = description,
@@ -324,26 +399,29 @@ fun LumenDateField(
             selectableDates = selectableDates
         )
 
-        DatePickerDialog(
-            onDismissRequest = { dialogVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        state.selectedDateMillis?.let(onValueChange)
-                        dialogVisible = false
-                    },
-                    enabled = state.selectedDateMillis != null
-                ) {
-                    Text(confirmLabel)
+        LumenOverlayScope {
+            DatePickerDialog(
+                onDismissRequest = { dialogVisible = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            state.selectedDateMillis?.let(onValueChange)
+                            dialogVisible = false
+                        },
+                        enabled = state.selectedDateMillis != null
+                    ) {
+                        Text(confirmLabel)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { dialogVisible = false }) {
+                        Text(dismissLabel)
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { dialogVisible = false }) {
-                    Text(dismissLabel)
-                }
+            ) {
+                LumenDialogScrim()
+                DatePicker(state = state, title = { Text(label) })
             }
-        ) {
-            DatePicker(state = state, title = { Text(label) })
         }
     }
 }
@@ -380,6 +458,8 @@ fun LumenDateRangeField(
     LumenDateFieldLayout(
         label = label,
         value = displayValue,
+        placeholder = start == null || end == null,
+        expanded = dialogVisible && enabled,
         onClick = { dialogVisible = true },
         modifier = modifier,
         description = description,
@@ -400,31 +480,34 @@ fun LumenDateRangeField(
             selectableDates = selectableDates
         )
 
-        DatePickerDialog(
-            onDismissRequest = { dialogVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onValueChange(
-                            LumenDateRangeSelection(
-                                startDateMillis = state.selectedStartDateMillis,
-                                endDateMillis = state.selectedEndDateMillis
+        LumenOverlayScope {
+            DatePickerDialog(
+                onDismissRequest = { dialogVisible = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onValueChange(
+                                LumenDateRangeSelection(
+                                    startDateMillis = state.selectedStartDateMillis,
+                                    endDateMillis = state.selectedEndDateMillis
+                                )
                             )
-                        )
-                        dialogVisible = false
-                    },
-                    enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null
-                ) {
-                    Text(confirmLabel)
+                            dialogVisible = false
+                        },
+                        enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null
+                    ) {
+                        Text(confirmLabel)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { dialogVisible = false }) {
+                        Text(dismissLabel)
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { dialogVisible = false }) {
-                    Text(dismissLabel)
-                }
+            ) {
+                LumenDialogScrim()
+                DateRangePicker(state = state, title = { Text(label) })
             }
-        ) {
-            DateRangePicker(state = state, title = { Text(label) })
         }
     }
 }

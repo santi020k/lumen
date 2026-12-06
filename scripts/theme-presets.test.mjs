@@ -15,14 +15,33 @@ test('preset dimensions follow canonical radius and spacing tokens', () => {
   changed.space.lg.$value.value = 32
 
   const css = generatePresetCss(changed, readThemePresets(changed))
+  const rules = readCssNodes(readCssNodes(css)[0].body)
 
-  assert.match(css, /--ui-radius: 0\.75rem;/u)
+  for (const [preset, radius] of [
+    ['default', '1.25rem'],
+    ['glass', '1.75rem']
+  ]) {
+    const rule = rules.find(candidate => candidate.header === `[data-lumen-preset="${preset}"]`)
 
-  assert.match(css, /--ui-space-lg: 2rem;/u)
+    assert.ok(rule, `Missing ${preset} preset`)
+    assert.ok(rule.body.includes(`--ui-radius: ${radius};`))
+    assert.match(rule.body, /--ui-space-lg: 2rem;/u)
+  }
 
   assert.match(css, /data-lumen-scheme="light"/u)
 
   assert.match(css, /data-lumen-scheme="dark"/u)
+})
+
+test('glass keeps the bundled default foundation font', () => {
+  const presets = readThemePresets(source)
+  const foundationFont = source.typography['font-family'].sans.$value
+
+  assert.deepEqual(presets.default.fontFamily, foundationFont)
+
+  assert.deepEqual(presets.glass.fontFamily, foundationFont)
+
+  assert.doesNotMatch(generatePresetCss(source, presets), /Montserrat/u)
 })
 
 test('rejects incomplete presets, invalid appearance values and unknown color roles', () => {
@@ -30,21 +49,24 @@ test('rejects incomplete presets, invalid appearance values and unknown color ro
 
   delete missing.$extensions['com.santi020k.lumen'].themePresets.glass
 
-  assert.throws(() => readThemePresets(missing), /define default, studio and glass/u)
+  assert.throws(() => readThemePresets(missing), /define default and glass/u)
 
-  for (const value of [-1, Infinity, '1']) {
+  for (const value of [-1, Number.POSITIVE_INFINITY, '1']) {
     const changed = structuredClone(source)
 
-    changed.$extensions['com.santi020k.lumen'].themePresets.studio.radiusScale = value
+    changed.$extensions['com.santi020k.lumen'].themePresets.glass.radiusScale = value
 
     assert.throws(() => readThemePresets(changed), /Invalid theme preset/u)
   }
 
   const invalid = structuredClone(source)
 
-  invalid.$extensions['com.santi020k.lumen'].themePresets.studio.colors.light.missing = { hex: '#000000', css: '0 0% 0%' }
+  invalid.$extensions['com.santi020k.lumen'].themePresets.glass.colors.light.missing = {
+    hex: '#000000',
+    css: '0 0% 0%'
+  }
 
-  assert.throws(() => readThemePresets(invalid), /Invalid studio.light.missing/u)
+  assert.throws(() => readThemePresets(invalid), /Invalid glass.light.missing/u)
 })
 
 test('private color mappings survive a different dark palette property order', () => {
@@ -62,6 +84,8 @@ test('private color mappings survive a different dark palette property order', (
 
     assert.ok(variable)
 
-    assert.ok(dark.body.includes(`${variable}: ${changed.color.dark[role].$extensions['com.santi020k.lumen'].cssValue};`))
+    assert.ok(
+      dark.body.includes(`${variable}: ${changed.color.dark[role].$extensions['com.santi020k.lumen'].cssValue};`)
+    )
   }
 })

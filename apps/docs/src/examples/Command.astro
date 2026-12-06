@@ -1,13 +1,10 @@
 ---
-import {
-  Command,
-  Input
-} from '@santi020k/lumen-astro'
+import { Command, Icon, Input, Kbd } from '@santi020k/lumen-astro'
 ---
 
 <Command>
   <Input type="search" placeholder="Type a command..." aria-label="Command search" />
-  <button data-ui-command-item>Open documentation</button>
-  <button data-ui-command-item>Toggle theme</button>
-  <button data-ui-command-item>Create component</button>
+  <button data-ui-command-item><Icon name="book-open" decorative /> Open documentation <Kbd>G D</Kbd></button>
+  <button data-ui-command-item><Icon name="sun-moon" decorative /> Toggle theme <Kbd>T</Kbd></button>
+  <button data-ui-command-item><Icon name="plus" decorative /> Create component <Kbd>C</Kbd></button>
 </Command>

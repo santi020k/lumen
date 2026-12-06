@@ -1,24 +1,6 @@
-import {
-  type ChangeEvent,
-  createElement,
-  type ReactElement,
-  useEffect,
-  useRef,
-  useState
-} from 'react'
-import {
-  Platform,
-  Pressable,
-  Text,
-  type TextStyle,
-  View,
-  type ViewProps
-} from 'react-native'
-
-import {
-  DateTimePickerAndroid,
-  type DateTimePickerChangeEvent
-} from '@react-native-community/datetimepicker'
+import { DateTimePickerAndroid, type DateTimePickerChangeEvent } from '@react-native-community/datetimepicker'
+import { type ChangeEvent, createElement, type ReactElement, useEffect, useRef, useState } from 'react'
+import { Platform, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
 import {
   clampLumenDate,
@@ -33,31 +15,33 @@ import {
   resolveLumenDateRangeEndMinimum,
   resolveLumenDateRangeStartChange
 } from './form-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
 import { NativeDatePicker, type NativeDatePickerProps } from './native-date-picker.js'
 import {
   resolveLumenAriaInvalid,
   resolveLumenButtonOpacity,
+  resolveLumenControlBorderWidth,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle,
   resolveLumenValidationHint
 } from './recipes.js'
+import { LumenCalendarIconGraphic } from './static-icons/calendar.generated.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 const defaultDateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+// Web `.ui-date-picker__icon`: a trailing muted calendar, 16pt like the other picker field triggers.
+const dateTriggerIconSize = 16
 
 interface DateSupportingTextProps {
   description?: string | undefined
   errorMessage?: string | undefined
 }
 
-const resolveDateLabelColor = (
-  danger: string,
-  ink: string,
-  errorMessage?: string
-): string => errorMessage ? danger : ink
+const resolveDateLabelColor = (danger: string, ink: string, errorMessage?: string): string =>
+  errorMessage ? danger : ink
 
-const resolveDatePickerExpanded = (enabled: boolean, expanded: boolean): boolean => (
-  enabled && expanded
-)
+const resolveDatePickerExpanded = (enabled: boolean, expanded: boolean): boolean => enabled && expanded
 
 // Android keeps the first listener when open() is called again for an existing dialog.
 let activeAndroidDatePicker: symbol | undefined
@@ -70,14 +54,17 @@ const releaseAndroidDatePicker = (owner: symbol | undefined): boolean => {
   return true
 }
 
-const dismissAndroidDatePicker = async (owner: symbol): Promise<void> => {
-  try {
-    await DateTimePickerAndroid.dismiss('date')
-  } catch {
-    // The native activity can disappear before cleanup; allow a later field to retry.
-  } finally {
-    releaseAndroidDatePicker(owner)
-  }
+// The executor dismisses synchronously during cleanup and turns a synchronous failure into a rejection.
+const dismissAndroidDatePicker = (owner: symbol): void => {
+  new Promise<unknown>(resolve => {
+    resolve(DateTimePickerAndroid.dismiss('date'))
+  })
+    .finally(() => {
+      releaseAndroidDatePicker(owner)
+    })
+    .catch(() => {
+      // The native activity can disappear before cleanup; allow a later field to retry.
+    })
 }
 
 const DateSupportingText = ({ description, errorMessage }: DateSupportingTextProps): ReactElement | null => {
@@ -91,7 +78,8 @@ const DateSupportingText = ({ description, errorMessage }: DateSupportingTextPro
       accessibilityLiveRegion={errorMessage ? 'polite' : 'none'}
       style={{
         color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.inkMuted,
-        fontSize: theme.fontSizes.xs
+        fontSize: theme.fontSizes.xs,
+        ...resolveLumenFontFamilyStyle(theme, Platform.OS)
       }}
     >
       {supportingText}
@@ -184,14 +172,26 @@ const LumenDateFieldControl = ({
   )
 
   const pickerBounds = resolveLumenDateBounds(minimumDate, maximumDate)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
-  useEffect(() => () => {
-    const owner = androidPickerRef.current
+  // An open inline picker reads as the field's focus, so the trigger draws the focus ring.
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !enabled,
+    focused: pickerExpanded,
+    invalid: Boolean(errorMessage),
+    readOnly: false
+  })
 
-    androidPickerRef.current = undefined
+  useEffect(
+    () => () => {
+      const owner = androidPickerRef.current
 
-    if (owner !== undefined && activeAndroidDatePicker === owner) void dismissAndroidDatePicker(owner)
-  }, [])
+      androidPickerRef.current = undefined
+
+      if (owner !== undefined && activeAndroidDatePicker === owner) dismissAndroidDatePicker(owner)
+    },
+    []
+  )
 
   const commitValue = (_event: DateTimePickerChangeEvent, selectedDate?: Date): void => {
     if (!selectedDate) return
@@ -252,7 +252,8 @@ const LumenDateFieldControl = ({
         style={{
           color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.ink,
           fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          ...fontFamily
         }}
       >
         {label}
@@ -267,32 +268,29 @@ const LumenDateFieldControl = ({
         onPress={openPicker}
         style={({ pressed }) => ({
           alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderColor: errorMessage ? theme.colors.danger : theme.colors.line,
+          backgroundColor: chrome.backgroundColor,
+          borderColor: chrome.borderColor,
           borderRadius: theme.radii.sm,
-          borderWidth: 1,
+          borderWidth: resolveLumenControlBorderWidth(theme),
+          boxShadow: chrome.boxShadow,
           flexDirection: 'row',
+          gap: theme.spacing.md,
           minHeight: 44,
-          opacity: enabled ? resolveLumenButtonOpacity(false, pressed) : 0.52,
+          opacity: resolveLumenButtonOpacity(false, enabled && pressed),
           paddingHorizontal: theme.spacing.md
         })}
       >
         <Text
           style={{
-            color: validValue ? theme.colors.ink : theme.colors.inkMuted,
+            color: validValue ? chrome.color : theme.colors.inkMuted,
             flex: 1,
-            fontSize: theme.fontSizes.sm
+            fontSize: theme.fontSizes.md,
+            ...fontFamily
           }}
         >
           {displayValue}
         </Text>
-        <Text
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ color: theme.colors.inkMuted }}
-        >
-          ▾
-        </Text>
+        <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenCalendarIconGraphic} size={dateTriggerIconSize} />
       </Pressable>
       <NativeDatePickerDisclosure
         {...pickerBounds}
@@ -310,10 +308,7 @@ const LumenDateFieldControl = ({
         value={pickerValue}
         webValue={validValue}
       />
-      <DateSupportingText
-        {...(description ? { description } : {})}
-        {...(errorMessage ? { errorMessage } : {})}
-      />
+      <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
     </View>
   )
 }
@@ -405,10 +400,7 @@ export const LumenDateRangeField = ({
         }}
         value={value.end}
       />
-      <DateSupportingText
-        {...(description ? { description } : {})}
-        {...(errorMessage ? { errorMessage } : {})}
-      />
+      <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
     </View>
   )
 }

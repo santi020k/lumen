@@ -1,24 +1,15 @@
-import { type ReactElement } from 'react'
-import {
-  Image,
-  type ImageProps,
-  type ImageSourcePropType,
-  type ImageStyle } from 'react-native'
+import type { ReactElement } from 'react'
+import { Image, type ImageProps, type ImageSourcePropType, type ImageStyle } from 'react-native'
 
-import {
-  resolveLumenImageAspectRatio,
-  resolveLumenImageRadius
-} from './media-recipes.js'
+import { resolveLumenImageAspectRatio, resolveLumenImageRadius } from './media-recipes.js'
 import type { LumenImageRef } from './native-ref-types.js'
 import { useLumenTheme } from './theme-context.js'
 
 export type LumenImageFit = 'contain' | 'cover'
 export type LumenImageRadius = 'full' | 'lg' | 'md' | 'none' | 'sm'
 
-export interface LumenImageProps extends Omit<
-  ImageProps,
-  'accessibilityLabel' | 'accessible' | 'resizeMode' | 'source'
-> {
+export interface LumenImageProps
+  extends Omit<ImageProps, 'accessibilityLabel' | 'accessible' | 'resizeMode' | 'source'> {
   aspectRatio?: number
   decorative?: boolean
   fit?: LumenImageFit

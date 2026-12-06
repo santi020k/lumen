@@ -1,0 +1,80 @@
+---
+import {
+  Descriptions,
+  Dialog,
+  DialogClose,
+  DialogTitle,
+  Eyebrow,
+  FormattedNumber,
+  Icon,
+  Segmented
+} from '@santi020k/lumen-astro'
+
+import ProductArt from '../ProductArt.astro'
+
+import { finishes, type Product } from './products'
+
+interface Props {
+  product: Product
+}
+
+const { product } = Astro.props
+const dialogId = `quick-view-${product.id}`
+const titleId = `${dialogId}-title`
+const finishLabelId = `${dialogId}-finish`
+---
+
+<Dialog id={dialogId} aria-labelledby={titleId} class="starter-quick-view" layout="responsive" data-quick-view>
+  <div class="starter-quick-view-layout">
+    <ProductArt class="starter-quick-view-art" kind={product.art} finish={product.finish} data-quick-view-art />
+    <div class="starter-quick-view-details">
+      <div class="starter-quick-view-top">
+        <Eyebrow>{product.category}</Eyebrow>
+        <DialogClose aria-label="Close quick view" size="icon" variant="ghost">
+          <Icon name="x" />
+        </DialogClose>
+      </div>
+      <div class="starter-quick-view-heading">
+        <DialogTitle id={titleId}>{product.name}</DialogTitle>
+        <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={product.price} />
+      </div>
+      <p class="starter-quick-view-story">{product.story}</p>
+      <div class="starter-quick-view-option">
+        <p class="starter-quick-view-label" id={finishLabelId}>Finish</p>
+        <Segmented
+          aria-labelledby={finishLabelId}
+          name={`finish-${product.id}`}
+          options={[...finishes]}
+          value={product.finish}
+          visualSize="sm"
+          data-finish-picker
+        />
+        <p class="starter-fine">Finishes change the preview. The sample bag saves the product and quantity.</p>
+      </div>
+      <Descriptions class="starter-quick-view-specs" items={[...product.details]} />
+      <footer class="starter-quick-view-actions">
+        <DialogClose aria-label={`Add to bag, ${product.name}`} data-add-product={product.id}>
+          <Icon name="plus" />
+          Add to bag
+        </DialogClose>
+      </footer>
+    </div>
+  </div>
+</Dialog>
+
+<script>
+  import { finishes } from './products'
+
+  const finishValues = new Set<string>(finishes.map(finish => finish.value))
+
+  // The finish choice recolors the artwork in the same quick view; the bag does not store it.
+  for (const picker of document.querySelectorAll<HTMLElement>('[data-finish-picker]')) {
+    const art = picker.closest('[data-quick-view]')?.querySelector<HTMLElement>('[data-quick-view-art]')
+
+    picker.addEventListener('change', event => {
+      const input = event.target
+
+      if (art && input instanceof HTMLInputElement && finishValues.has(input.value)) art.dataset.finish = input.value
+    })
+  }
+</script>

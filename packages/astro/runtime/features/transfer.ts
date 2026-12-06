@@ -13,6 +13,22 @@ const bindTransfers = (root: HTMLElement): void => {
     }
   }
 
+  // Each empty message names its list's side and shows only while that list has no items.
+  const syncEmptyMessages = (): void => {
+    for (const message of root.querySelectorAll<HTMLElement>('[data-ui-transfer-empty]')) {
+      const list = lists.get(message.dataset.uiTransferEmpty ?? '')
+
+      if (list) message.hidden = list.querySelector('.ui-transfer__item') !== null
+    }
+  }
+
+  syncEmptyMessages()
+
+  // Application code can also add or remove items, for example after loading them.
+  const listObserver = new MutationObserver(syncEmptyMessages)
+
+  for (const list of lists.values()) listObserver.observe(list, { childList: true, subtree: true })
+
   const move = (fromSide: string, toSide: string): void => {
     const from = lists.get(fromSide)
     const to = lists.get(toSide)
@@ -36,10 +52,14 @@ const bindTransfers = (root: HTMLElement): void => {
     }
 
     if (moved.length) {
-      root.dispatchEvent(new CustomEvent('ui:transfer-change', {
-        bubbles: true,
-        detail: { from: fromSide, to: toSide, values: moved }
-      }))
+      syncEmptyMessages()
+
+      root.dispatchEvent(
+        new CustomEvent('ui:transfer-change', {
+          bubbles: true,
+          detail: { from: fromSide, to: toSide, values: moved }
+        })
+      )
     }
   }
 

@@ -1,0 +1,405 @@
+{
+ "app": "fieldnote",
+ "checks": {
+  "nav-Dashboard-1440": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "nav-Projects-1440": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "nav-Settings-1440": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "theme-toggle": {
+   "ok": true,
+   "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+  },
+  "dialog-focus-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-escape-closes": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-focus-restored": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-validation": {
+   "ok": true,
+   "note": "open=true aria-invalid=2"
+  },
+  "create-project": {
+   "ok": true,
+   "note": "rows 8->9 toast=true"
+  },
+  "search-empty-clear": {
+   "ok": true,
+   "note": "clear=true rows=9/9"
+  },
+  "row-actions-menu": {
+   "ok": true,
+   "note": "menuitems=2"
+  },
+  "settings-tabs-keyboard": {
+   "ok": true,
+   "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+  },
+  "notification-switches": {
+   "ok": true,
+   "note": "switches=4"
+  },
+  "nav-Dashboard-390": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "nav-Projects-390": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "nav-Settings-390": {
+   "ok": true,
+   "note": "via=button"
+  },
+  "mobile-drawer-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "mobile-drawer-restore": {
+   "ok": true,
+   "note": ""
+  }
+ },
+ "axe": {
+  "1440-Dashboard-light": [],
+  "1440-Projects-light": [],
+  "1440-Settings-light": [],
+  "1440-Dashboard-dark": [],
+  "1440-Projects-dark": [],
+  "390-Dashboard-light": [],
+  "390-Projects-light": [],
+  "390-Settings-light": []
+ },
+ "overflow": {
+  "1440-Dashboard": 0,
+  "1440-Projects": 0,
+  "1440-Settings": 0,
+  "390-Dashboard": 0,
+  "390-Projects": 0,
+  "390-Settings": 0
+ },
+ "errors": [],
+ "build": "pass",
+ "code": {
+  "files": 34,
+  "tsLines": 3245,
+  "cssLines": 125,
+  "totalLines": 3370
+ },
+ "bundle": {
+  "jsGzipBytes": 167746,
+  "cssGzipBytes": 16865
+ },
+ "consistency": {
+  "colors": 7,
+  "backgrounds": 8,
+  "fontSizes": 4,
+  "fontWeights": 4,
+  "radii": 5,
+  "shadows": 2,
+  "spacing": 11,
+  "buttons": 11,
+  "fields": 2
+ },
+ "consistencyValues": {
+  "colors": [
+   "oklch(0.145 0 0)",
+   "oklch(0.205 0 0)",
+   "oklch(0.5 0.215 27)",
+   "oklab(0.5 0.191566 0.097608 / 0.9)",
+   "oklch(0.48 0 0)",
+   "oklch(0.985 0 0)",
+   "oklab(0.145 0 0 / 0.6)"
+  ],
+  "backgrounds": [
+   "oklch(1 0 0)",
+   "oklab(1 0 0 / 0.95)",
+   "oklch(0.97 0 0)",
+   "oklch(0.205 0 0)",
+   "oklab(0.935951 0 0)",
+   "oklab(0.5 0.191566 0.097608 / 0.1)",
+   "oklab(0.930104 0 0)",
+   "oklab(0.97 0 0 / 0.5)"
+  ],
+  "fontSizes": [
+   "16px",
+   "14px",
+   "24px",
+   "12px"
+  ],
+  "fontWeights": [
+   "400",
+   "600",
+   "500",
+   "700"
+  ],
+  "radii": [
+   "10px",
+   "14px",
+   "3.35544e+07px",
+   "26px",
+   "8px"
+  ],
+  "shadows": [
+   "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.145 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+   "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+  ],
+  "spacing": [
+   "16px",
+   "8px",
+   "4px",
+   "10px",
+   "6px",
+   "32px",
+   "24px",
+   "2px",
+   "12px",
+   "3px",
+   "20px"
+  ],
+  "buttons": [
+   "oklch(0.97 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+   "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|500|10px",
+   "oklch(1 0 0)|oklch(0.145 0 0)|10px|32|14px|500|0px",
+   "oklab(0.935951 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+   "oklch(0.205 0 0)|oklch(0.985 0 0)|10px|32|14px|500|8px",
+   "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|400|10px",
+   "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|8px|28|14px|500|0px",
+   "oklab(0.930104 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+   "oklch(1 0 0)|oklch(0.145 0 0)|8px|25|14px|500|6px",
+   "rgba(0, 0, 0, 0)|oklab(0.145 0 0 / 0.6)|8px|25|14px|500|6px",
+   "oklch(0.205 0 0)|oklch(0.985 0 0)|10px|32|14px|500|10px"
+  ],
+  "fields": [
+   "10px|32|14px|oklch(0.922 0 0)|rgba(0, 0, 0, 0)",
+   "0px|1|16px|oklch(0.145 0 0)|rgba(0, 0, 0, 0)"
+  ]
+ },
+ "viewValues": {
+  "Dashboard": {
+   "colors": [
+    "oklch(0.145 0 0)",
+    "oklch(0.205 0 0)",
+    "oklch(0.5 0.215 27)",
+    "oklab(0.5 0.191566 0.097608 / 0.9)",
+    "oklch(0.48 0 0)"
+   ],
+   "backgrounds": [
+    "oklch(1 0 0)",
+    "oklab(1 0 0 / 0.95)",
+    "oklch(0.97 0 0)",
+    "oklch(0.205 0 0)"
+   ],
+   "fontSizes": [
+    "16px",
+    "14px",
+    "24px",
+    "12px"
+   ],
+   "fontWeights": [
+    "400",
+    "600",
+    "500",
+    "700"
+   ],
+   "radii": [
+    "10px",
+    "14px",
+    "3.35544e+07px"
+   ],
+   "shadows": [
+    "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.145 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+   ],
+   "spacing": [
+    "16px",
+    "8px",
+    "4px",
+    "10px",
+    "6px",
+    "32px",
+    "24px",
+    "2px",
+    "12px"
+   ],
+   "buttons": [
+    "oklch(0.97 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+    "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|500|10px",
+    "oklch(1 0 0)|oklch(0.145 0 0)|10px|32|14px|500|0px"
+   ]
+  },
+  "Projects": {
+   "colors": [
+    "oklch(0.145 0 0)",
+    "oklch(0.205 0 0)",
+    "oklch(0.985 0 0)",
+    "oklch(0.48 0 0)",
+    "oklch(0.5 0.215 27)"
+   ],
+   "backgrounds": [
+    "oklch(1 0 0)",
+    "oklab(1 0 0 / 0.95)",
+    "oklab(0.935951 0 0)",
+    "oklch(0.205 0 0)",
+    "oklch(0.97 0 0)",
+    "oklab(0.5 0.191566 0.097608 / 0.1)"
+   ],
+   "fontSizes": [
+    "16px",
+    "14px",
+    "24px",
+    "12px"
+   ],
+   "fontWeights": [
+    "400",
+    "600",
+    "500"
+   ],
+   "radii": [
+    "10px",
+    "14px",
+    "26px",
+    "3.35544e+07px",
+    "8px"
+   ],
+   "spacing": [
+    "16px",
+    "8px",
+    "4px",
+    "10px",
+    "6px",
+    "32px",
+    "24px",
+    "12px",
+    "2px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|500|10px",
+    "oklab(0.935951 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+    "oklch(1 0 0)|oklch(0.145 0 0)|10px|32|14px|500|0px",
+    "oklch(0.205 0 0)|oklch(0.985 0 0)|10px|32|14px|500|8px",
+    "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|400|10px",
+    "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|8px|28|14px|500|0px"
+   ],
+   "fields": [
+    "10px|32|14px|oklch(0.922 0 0)|rgba(0, 0, 0, 0)",
+    "0px|1|16px|oklch(0.145 0 0)|rgba(0, 0, 0, 0)"
+   ]
+  },
+  "Settings": {
+   "colors": [
+    "oklch(0.145 0 0)",
+    "oklch(0.205 0 0)",
+    "oklab(0.145 0 0 / 0.6)",
+    "oklch(0.48 0 0)",
+    "oklch(0.985 0 0)"
+   ],
+   "backgrounds": [
+    "oklch(1 0 0)",
+    "oklab(1 0 0 / 0.95)",
+    "oklab(0.930104 0 0)",
+    "oklch(0.97 0 0)",
+    "oklab(0.97 0 0 / 0.5)",
+    "oklch(0.205 0 0)"
+   ],
+   "fontSizes": [
+    "16px",
+    "14px",
+    "24px"
+   ],
+   "fontWeights": [
+    "400",
+    "600",
+    "500"
+   ],
+   "radii": [
+    "10px",
+    "8px",
+    "14px"
+   ],
+   "shadows": [
+    "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px",
+    "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.145 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+   ],
+   "spacing": [
+    "16px",
+    "8px",
+    "4px",
+    "10px",
+    "6px",
+    "32px",
+    "24px",
+    "3px",
+    "2px",
+    "20px"
+   ],
+   "buttons": [
+    "rgba(0, 0, 0, 0)|oklch(0.145 0 0)|10px|32|14px|500|10px",
+    "oklab(0.930104 0 0)|oklch(0.205 0 0)|10px|32|14px|500|10px",
+    "oklch(1 0 0)|oklch(0.145 0 0)|10px|32|14px|500|0px",
+    "oklch(1 0 0)|oklch(0.145 0 0)|8px|25|14px|500|6px",
+    "rgba(0, 0, 0, 0)|oklab(0.145 0 0 / 0.6)|8px|25|14px|500|6px",
+    "oklch(0.205 0 0)|oklch(0.985 0 0)|10px|32|14px|500|10px"
+   ],
+   "fields": [
+    "10px|32|14px|oklch(0.922 0 0)|rgba(0, 0, 0, 0)"
+   ]
+  }
+ },
+ "drift": {
+  "Dashboard": {
+   "colors": 1,
+   "backgrounds": 0,
+   "fontSizes": 0,
+   "fontWeights": 1,
+   "radii": 0,
+   "shadows": 0,
+   "spacing": 0,
+   "buttons": 1,
+   "fields": 0
+  },
+  "Projects": {
+   "colors": 0,
+   "backgrounds": 2,
+   "fontSizes": 0,
+   "fontWeights": 0,
+   "radii": 1,
+   "shadows": 0,
+   "spacing": 0,
+   "buttons": 4,
+   "fields": 1
+  },
+  "Settings": {
+   "colors": 1,
+   "backgrounds": 2,
+   "fontSizes": 0,
+   "fontWeights": 0,
+   "radii": 0,
+   "shadows": 1,
+   "spacing": 2,
+   "buttons": 4,
+   "fields": 0
+  }
+ },
+ "summary": {
+  "checksPassed": 18,
+  "checksTotal": 18,
+  "axeViolationRules": [],
+  "axeViolationNodes": 0,
+  "maxOverflowPx": 0,
+  "runtimeErrors": 0
+ }
+}

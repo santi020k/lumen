@@ -17,19 +17,25 @@ const fixturePackages = {
   }
 }
 
-const createFixture = async ({ index = "export * from './values.js'\nexport { Alpha as Alias } from './values.js'\nexport { default as Card } from './Card.astro'\n", values = 'export const zebra = true\nexport type Alpha = string\n' } = {}) => {
+const createFixture = async ({
+  index = "export * from './values.js'\nexport { Alpha as Alias } from './values.js'\nexport { default as Card } from './Card.astro'\n",
+  values = 'export const zebra = true\nexport type Alpha = string\n'
+} = {}) => {
   const repositoryRoot = await mkdtemp(resolve(tmpdir(), 'lumen-web-api-'))
   const sourceDirectory = resolve(repositoryRoot, 'packages/fixture/src')
 
   await mkdir(sourceDirectory, { recursive: true })
 
-  await writeFile(resolve(repositoryRoot, 'packages/fixture/package.json'), JSON.stringify({
-    exports: {
-      './styles.css': './styles.css',
-      '.': { import: './dist/index.js', types: './dist/index.d.ts' }
-    },
-    name: '@fixture/ui'
-  }))
+  await writeFile(
+    resolve(repositoryRoot, 'packages/fixture/package.json'),
+    JSON.stringify({
+      exports: {
+        './styles.css': './styles.css',
+        '.': { import: './dist/index.js', types: './dist/index.d.ts' }
+      },
+      name: '@fixture/ui'
+    })
+  )
 
   await writeFile(resolve(sourceDirectory, 'index.ts'), index)
 
@@ -41,40 +47,42 @@ const createFixture = async ({ index = "export * from './values.js'\nexport { Al
 }
 
 const createComponentCatalog = () => ({
-  components: [{
-    apiReference: [{ attribute: 'tone', defaultValue: 'neutral', values: 'neutral | brand' }],
-    behavior: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
-    dependencies: ['styles', 'runtime'],
-    frameworkDetails: {
-      astro: {
-        available: true,
-        behavior: { mode: 'runtime', setup: 'Mount the runtime once.' },
-        importStatement: "import { Card } from '@fixture/ui'",
-        packageName: '@fixture/ui',
-        props: [{ name: 'tone', optional: true, type: "'brand' | 'neutral'" }],
-        propsExtends: "HTMLAttributes<'article'>",
-        source: '<article class="ui-card" data-ui-card></article>',
-        styleImport: "import '@fixture/ui/styles.css'"
+  components: [
+    {
+      apiReference: [{ attribute: 'tone', defaultValue: 'neutral', values: 'neutral | brand' }],
+      behavior: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+      dependencies: ['styles', 'runtime'],
+      frameworkDetails: {
+        astro: {
+          available: true,
+          behavior: { mode: 'runtime', setup: 'Mount the runtime once.' },
+          importStatement: "import { Card } from '@fixture/ui'",
+          packageName: '@fixture/ui',
+          props: [{ name: 'tone', optional: true, type: "'brand' | 'neutral'" }],
+          propsExtends: "HTMLAttributes<'article'>",
+          source: '<article class="ui-card" data-ui-card></article>',
+          styleImport: "import '@fixture/ui/styles.css'"
+        },
+        elements: {
+          attributes: ['tone'],
+          available: true,
+          behavior: { mode: 'registration', setup: 'Register once.' },
+          importStatement: "import { defineFixture } from '@fixture/ui/define'",
+          packageName: '@fixture/ui',
+          props: [],
+          propsExtends: 'HTMLElement attributes',
+          registration: 'defineFixture()',
+          source: "tagName: 'fixture-card', baseClassName: 'ui-card'",
+          styleImport: "import '@fixture/ui/styles.css'",
+          tagName: 'fixture-card'
+        }
       },
-      elements: {
-        attributes: ['tone'],
-        available: true,
-        behavior: { mode: 'registration', setup: 'Register once.' },
-        importStatement: "import { defineFixture } from '@fixture/ui/define'",
-        packageName: '@fixture/ui',
-        props: [],
-        propsExtends: 'HTMLElement attributes',
-        registration: 'defineFixture()',
-        source: "tagName: 'fixture-card', baseClassName: 'ui-card'",
-        styleImport: "import '@fixture/ui/styles.css'",
-        tagName: 'fixture-card'
-      }
-    },
-    name: 'Card',
-    props: [{ name: 'tone', optional: true, type: "'brand' | 'neutral'" }],
-    propsExtends: "HTMLAttributes<'article'>",
-    runtimeEvents: [{ detail: '{ open: boolean }', name: 'ui:card-change' }]
-  }]
+      name: 'Card',
+      props: [{ name: 'tone', optional: true, type: "'brand' | 'neutral'" }],
+      propsExtends: "HTMLAttributes<'article'>",
+      runtimeEvents: [{ detail: '{ open: boolean }', name: 'ui:card-change' }]
+    }
+  ]
 })
 
 const writeComponentCatalog = (repositoryRoot, catalog) => {
@@ -95,10 +103,7 @@ test('requires a current generated component catalog', async () => {
 
     assert.doesNotThrow(() => checkComponentCatalogFreshness(repositoryRoot))
 
-    await writeFile(
-      generatorPath,
-      "process.stderr.write('fixture catalog is stale\\n')\nprocess.exitCode = 1\n"
-    )
+    await writeFile(generatorPath, "process.stderr.write('fixture catalog is stale\\n')\nprocess.exitCode = 1\n")
 
     assert.throws(
       () => checkComponentCatalogFreshness(repositoryRoot),
@@ -191,9 +196,19 @@ test('schema 2 rejects component contract drift', async t => {
   const cases = [
     ['props', catalog => catalog.components[0].props.push({ name: 'size', optional: true, type: 'number' })],
     ['Elements attributes', catalog => catalog.components[0].frameworkDetails.elements.attributes.push('size')],
-    ['runtime behavior', catalog => { catalog.components[0].behavior.astro = 'none' }],
+    [
+      'runtime behavior',
+      catalog => {
+        catalog.components[0].behavior.astro = 'none'
+      }
+    ],
     ['runtime events', catalog => catalog.components[0].runtimeEvents.push({ detail: '{}', name: 'ui:card-close' })],
-    ['styling hooks', catalog => { catalog.components[0].frameworkDetails.astro.source = '<article class="ui-panel"></article>' }]
+    [
+      'styling hooks',
+      catalog => {
+        catalog.components[0].frameworkDetails.astro.source = '<article class="ui-panel"></article>'
+      }
+    ]
   ]
 
   for (const [name, mutate] of cases) {

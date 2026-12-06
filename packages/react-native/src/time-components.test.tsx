@@ -1,8 +1,7 @@
-import { act, type ReactElement, type Ref } from 'react'
-
 import { DateTimePickerAndroid, type DateTimePickerChangeEvent } from '@react-native-community/datetimepicker'
+import { act, type ReactElement, type Ref } from 'react'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { LumenProvider } from './provider.js'
 import { LumenTimeField } from './time-components.js'
@@ -13,9 +12,10 @@ const nativePlatform = vi.hoisted(() => ({ OS: 'android' }))
 
 vi.mock('react-native', async () => {
   const { createElement, useImperativeHandle } = await import('react')
-  const hostComponent = (name: string) => (props: Record<string, unknown>): ReactElement => (
-    createElement(name, props)
-  )
+  const hostComponent =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
   type FocusablePressableProps = Record<string, unknown> & {
     ref?: Ref<{ focus: () => void }>
   }
@@ -54,9 +54,7 @@ vi.mock('react-native', async () => {
 
 vi.mock('@react-native-community/datetimepicker', async () => {
   const { createElement } = await import('react')
-  const NativeDatePicker = (props: Record<string, unknown>): ReactElement => (
-    createElement('NativeDatePicker', props)
-  )
+  const NativeDatePicker = (props: Record<string, unknown>): ReactElement => createElement('NativeDatePicker', props)
 
   return {
     DateTimePickerAndroid: { dismiss: vi.fn(), open: vi.fn() },
@@ -66,13 +64,27 @@ vi.mock('@react-native-community/datetimepicker', async () => {
 
 vi.mock('react-native-svg', async () => {
   const { createElement } = await import('react')
-  const hostComponent = (name: string) => (
-    props: Record<string, unknown>
-  ): ReactElement => createElement(name, props)
+  const hostComponent =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'Defs', 'Ellipse', 'G', 'Line', 'LinearGradient', 'Path', 'Polygon', 'Polyline', 'Rect', 'Stop', 'Svg', 'Text']
-      .map(name => [name, hostComponent(name)])
+    [
+      'Circle',
+      'Defs',
+      'Ellipse',
+      'G',
+      'Line',
+      'LinearGradient',
+      'Path',
+      'Polygon',
+      'Polyline',
+      'Rect',
+      'Stop',
+      'Svg',
+      'Text'
+    ].map(name => [name, hostComponent(name)])
   )
 })
 
@@ -114,9 +126,7 @@ const callAction = (value: unknown, missingActionMessage: string): void => {
 }
 
 const findByAccessibilityLabel = (root: Root, label: string): TestInstance => {
-  const matches = root.container.queryAll(
-    instance => readProp(instance, 'accessibilityLabel') === label
-  )
+  const matches = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === label)
 
   expect(matches).toHaveLength(1)
 
@@ -164,27 +174,26 @@ afterEach(async () => {
 })
 
 describe('LumenTimeField Android dialog lifecycle', () => {
-  test('repeated open attempts while active reuse the single active native dialog', async () => {
+  it('repeated open attempts while active reuse the single active native dialog', async () => {
     const onValueChange = vi.fn()
-    const root = await renderNative(
-      <LumenTimeField label="Appointment" onValueChange={onValueChange} value={null} />
-    )
+    const root = await renderNative(<LumenTimeField label="Appointment" onValueChange={onValueChange} value={null} />)
 
     await openAndroidTimeField(root, 'Appointment')
     expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
 
     // Second open attempt while active is rejected
     await runNativeAction(() => {
-      callAction(readProp(findByAccessibilityLabel(root, 'Appointment, Choose a time'), 'onPress'), 'Missing time trigger')
+      callAction(
+        readProp(findByAccessibilityLabel(root, 'Appointment, Choose a time'), 'onPress'),
+        'Missing time trigger'
+      )
     })
     expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
   })
 
-  test('duplicate completion emits once', async () => {
+  it('duplicate completion emits once', async () => {
     const change = vi.fn()
-    const root = await renderNative(
-      <LumenTimeField label="Appointment" onValueChange={change} value={null} />
-    )
+    const root = await renderNative(<LumenTimeField label="Appointment" onValueChange={change} value={null} />)
 
     const picker = await openAndroidTimeField(root, 'Appointment')
     const event = { nativeEvent: { timestamp: 0, utcOffset: 0 } }
@@ -199,7 +208,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(change).toHaveBeenCalledExactlyOnceWith({ hour: 10, minute: 0 })
   })
 
-  test('two instances preserve the first active dialog and allow the second to open after release', async () => {
+  it('two instances preserve the first active dialog and allow the second to open after release', async () => {
     const changeA = vi.fn()
     const changeB = vi.fn()
     const root = await renderNative(
@@ -236,7 +245,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(changeB).toHaveBeenCalledExactlyOnceWith({ hour: 14, minute: 30 })
   })
 
-  test('unrelated instance mutations do not dismiss an active picker', async () => {
+  it('unrelated instance mutations do not dismiss an active picker', async () => {
     const changeA = vi.fn()
     const changeB = vi.fn()
     const fields = (disabledB: boolean): ReactElement => (
@@ -263,7 +272,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(changeA).toHaveBeenCalledExactlyOnceWith({ hour: 9, minute: 45 })
   })
 
-  test('owning readOnly transition unmounts and dismisses active picker', async () => {
+  it('owning readOnly transition unmounts and dismisses active picker', async () => {
     const onValueChange = vi.fn()
     const field = (readOnly: boolean): ReactElement => (
       <LumenTimeField label="Time" onValueChange={onValueChange} readOnly={readOnly} value={null} />
@@ -287,7 +296,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  test('uses latest callbacks and validates updated bounds while the dialog remains open', async () => {
+  it('uses latest callbacks and validates updated bounds while the dialog remains open', async () => {
     const openingCallback = vi.fn()
     const currentCallback = vi.fn()
     const props = { label: 'Time', locale: 'en-US', value: null }
@@ -326,11 +335,9 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     ).toBeGreaterThan(0)
   })
 
-  test('stale callbacks after reopening the same field are ignored', async () => {
+  it('stale callbacks after reopening the same field are ignored', async () => {
     const change = vi.fn()
-    const root = await renderNative(
-      <LumenTimeField label="Time" onValueChange={change} value={null} />
-    )
+    const root = await renderNative(<LumenTimeField label="Time" onValueChange={change} value={null} />)
 
     const firstPicker = await openAndroidTimeField(root, 'Time')
     await runNativeAction(() => {
@@ -355,7 +362,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(change).toHaveBeenCalledExactlyOnceWith({ hour: 14, minute: 0 })
   })
 
-  test('stale completion, dismiss, and error callbacks from a previous owner are ignored across different fields', async () => {
+  it('stale completion, dismiss, and error callbacks from a previous owner are ignored across different fields', async () => {
     const changeA = vi.fn()
     const changeB = vi.fn()
     const root = await renderNative(
@@ -388,12 +395,10 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(changeB).toHaveBeenCalledExactlyOnceWith({ hour: 16, minute: 15 })
   })
 
-  test('synchronous open failure releases ownership so future opens can proceed', async () => {
+  it('synchronous open failure releases ownership so future opens can proceed', async () => {
     const failure = new Error('Picker unavailable')
     const change = vi.fn()
-    const root = await renderNative(
-      <LumenTimeField label="Time" onValueChange={change} value={null} />
-    )
+    const root = await renderNative(<LumenTimeField label="Time" onValueChange={change} value={null} />)
 
     vi.mocked(DateTimePickerAndroid.open).mockImplementationOnce(() => {
       throw failure
@@ -408,9 +413,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(DateTimePickerAndroid.dismiss).not.toHaveBeenCalled()
 
     // A new mount can open successfully
-    const freshRoot = await renderNative(
-      <LumenTimeField label="Time" onValueChange={change} value={null} />
-    )
+    const freshRoot = await renderNative(<LumenTimeField label="Time" onValueChange={change} value={null} />)
     const picker = await openAndroidTimeField(freshRoot, 'Time')
     const event = { nativeEvent: { timestamp: 0, utcOffset: 0 } }
     await runNativeAction(() => {
@@ -419,7 +422,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(change).toHaveBeenCalledExactlyOnceWith({ hour: 8, minute: 30 })
   })
 
-  test('onError recovery releases ownership for subsequent dialogs', async () => {
+  it('onError recovery releases ownership for subsequent dialogs', async () => {
     const changeA = vi.fn()
     const changeB = vi.fn()
     const root = await renderNative(
@@ -446,7 +449,7 @@ describe('LumenTimeField Android dialog lifecycle', () => {
     expect(changeA).not.toHaveBeenCalled()
   })
 
-  test.each(['resolve', 'reject'] as const)(
+  it.each(['resolve', 'reject'] as const)(
     'unmount-dismiss cleanup blocks a second field before native %s settles and permits open after',
     async outcome => {
       const changeA = vi.fn()
@@ -462,12 +465,8 @@ describe('LumenTimeField Android dialog lifecycle', () => {
         rejectDismissal = reject
       })
 
-      const rootA = await renderNative(
-        <LumenTimeField label="Time A" onValueChange={changeA} value={null} />
-      )
-      const rootB = await renderNative(
-        <LumenTimeField label="Time B" onValueChange={changeB} value={null} />
-      )
+      const rootA = await renderNative(<LumenTimeField label="Time A" onValueChange={changeA} value={null} />)
+      const rootB = await renderNative(<LumenTimeField label="Time B" onValueChange={changeB} value={null} />)
 
       await openAndroidTimeField(rootA, 'Time A')
       vi.mocked(DateTimePickerAndroid.dismiss).mockReturnValueOnce(dismissalPromise)
@@ -480,7 +479,10 @@ describe('LumenTimeField Android dialog lifecycle', () => {
 
       // Attempting to open Time B BEFORE dismissal settles must be BLOCKED
       await runNativeAction(() => {
-        callAction(readProp(findByAccessibilityLabel(rootB, 'Time B, Choose a time'), 'onPress'), 'Missing time trigger')
+        callAction(
+          readProp(findByAccessibilityLabel(rootB, 'Time B, Choose a time'), 'onPress'),
+          'Missing time trigger'
+        )
       })
       expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
 

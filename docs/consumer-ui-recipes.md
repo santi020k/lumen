@@ -35,45 +35,88 @@ of any production application. The older Next.js benchmark remains a separate sc
 ## Responsive record tables
 
 `Table layout="records"` is opt-in in Astro and React; use `<lumen-table layout="records">` in
-Elements. The default remains a horizontally scrollable table. Records stack at viewport widths up
-to 48rem. Wider views retain the normal column grid.
+Elements. The default remains a horizontally scrollable table. Records stack while the table itself
+is narrower than 48rem, measured with a container query on the table wrapper rather than the
+viewport, so a table in a narrow column stacks on a wide screen. Wider tables keep the normal column
+grid. Records and condensed tables set `container-type: inline-size`, so a table inside a
+shrink-to-fit parent, such as an `inline-grid` or a `width: max-content` box, needs a definite
+width.
 
-Use one column definition for headings and mobile labels. The complete typed React composition is
-[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). Its child contract also
-works in Astro and Elements:
+Write an ordinary table. Table restores the semantics the stacked display drops: it adds `table`,
+`rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written, and copies each
+column header's text into its body cells' `data-label`, which the records CSS shows as the cell's
+label. React and Elements apply this when the table mounts and keep it current as rows change; Astro
+applies it through the `UIPrimitives` runtime.
 
 ```html
-<table role="table">
+<table>
   <caption>Upcoming collections</caption>
-  <thead role="rowgroup">
-    <tr role="row"><th scope="col" role="columnheader">Client</th></tr>
+  <thead>
+    <tr>
+      <th class="ui-table__cell--title" scope="col">Client</th>
+      <th scope="col">Due</th>
+      <th data-numeric="true" scope="col">Amount</th>
+      <th scope="col"><span class="ui-sr-only">Actions</span></th>
+    </tr>
   </thead>
-  <tbody role="rowgroup">
-    <tr role="row">
-      <td role="cell" class="ui-table__cell--wide">
-        <span class="ui-table__label" aria-hidden="true">Client</span>
-        <div class="ui-table__value">Example studio</div>
+  <tbody>
+    <tr>
+      <td class="ui-table__cell--title">
+        <a class="ui-table__row-link" href="/collections/42">Example studio</a>
+        <span class="ui-table__meta">Invoice 42</span>
       </td>
+      <td>Dec 4</td>
+      <td class="ui-table__cell--trailing" data-numeric="true">$1,240.00</td>
+      <td class="ui-table__cell--actions"><!-- icon button or menu trigger --></td>
     </tr>
   </tbody>
 </table>
 ```
 
-Explicit table roles preserve semantics when mobile CSS changes display. Headers remain available
-to assistive technology; repeated visible labels are hidden from it. Use `ui-table__cell--wide` for
-primary identifiers or action groups that should span the record. Values wrap without truncation.
-The recipe uses ordinary table children, as required by Lumen's public compound contract.
-Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can scroll. Labels
-and values should use the same active locale; never derive labels from CSS-generated strings.
+Roles, `data-label` attributes and `ui-table__label` children you write yourself are kept, so pages
+that render without the runtime can still write them; the complete typed React composition is
+[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). `data-label=""` hides a
+cell's label. The roles keep each value paired with its column header for assistive technology, and
+the generated labels carry empty alternative text so it doesn't hear them twice. Each record card
+reads like a list row:
 
-Use this layout for simple operational records. Keep spreadsheet previews, multi-level headers,
-row/column spans, footers, and tables that depend on side-by-side numeric comparison in the default
-scroll layout. Empty states and pagination are composed outside the table. The layout does not add
-sorting, filtering, or virtualization; those remain the existing DataTable contracts.
+- `ui-table__cell--title` leads the first line. Without it, a `th` in the row, or else the first
+  plain cell of a row with trailing or action cells, takes that place.
+- `ui-table__cell--trailing` holds the key figure, such as an amount, at the end of that line.
+- `ui-table__cell--actions` hugs the row's buttons or menu trigger at the end of the first line,
+  without a label.
+- `ui-table__cell--meta` takes a full-width muted line under the first line, and
+  `ui-table__cell--wide` a full-width line among the labeled cells.
+- Every other cell shows its column label. Labels on title, trailing, actions and meta cells are
+  hidden.
+
+Put a secondary line inside a cell with `ui-table__meta`. Link the record's title with
+`ui-table__row-link`: its hit area covers the row, so the row opens without a click handler, while
+buttons and links in other cells stay on top and keep working. Set `data-numeric="true"` on number
+cells and their headers for end alignment and tabular figures. Cells flow in a wrapping row, so a
+value too long to share a line, such as an email address, takes its own line; values wrap without
+truncation and keep whole words where they fit.
+
+A `tfoot` totals row stacks like the body rows, under a divider. For an empty table, render one row
+with a `ui-table__empty` cell spanning every column; for loading, set `aria-busy="true"` on the
+`ui-table-wrap` wrapper, not the `table`, which dims rows already shown, and render
+`ui-table__skeleton-row` rows in a `tbody` with `aria-hidden="true"`. `DataTable` renders both from
+`loading` and its empty message, and sets `aria-busy` on its root. The recipe uses ordinary table children, as required by Lumen's public compound
+contract. Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can
+scroll. Labels and values should use the same active locale; never derive labels from
+CSS-generated strings.
+
+Use this layout for operational records. Keep spreadsheet previews, multi-level headers, row and
+column spans, and tables that depend on side-by-side numeric comparison in the default scroll
+layout, or use `layout="condensed"` to keep the grid and hide `ui-table__cell--secondary` columns
+while the table is narrow, as records does too; repeat their values in the title cell inside
+`ui-table__meta ui-table__narrow`. Pagination is composed outside the table. The layout does not add
+sorting, filtering, or virtualization; sorting and selection remain DataTable contracts, and
+filtering belongs to `FilterBar` or React `DataTableView`.
 
 The `/consumer-recipes` route in the Next smoke app exercises long names, maximum amounts, both
-languages, row actions, and the 768/769-pixel breakpoint. Browser tests capture light and dark
-screenshots at 320, 768, 769, and 1440 pixels.
+languages, and row actions. Browser tests capture light and dark screenshots at 320, 768, 769, and
+1440 pixels, and resize the table itself across the 48rem breakpoint.
 
 ## React Native sheets
 
@@ -150,6 +193,9 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
+For schema validation, forms inside dialogs, captcha widgets, and character limits, see
+[form recipes](form-recipes.md) and the `schema-form`, `form-dialog`, and `captcha-field` recipes.
+
 `ValidatedFormRecipe` combines native validity with the host's `validate` callback. Return field
 errors with `controlId` matching the visible control. Submission errors retain drafts; duplicate
 submit events are guarded while the request is pending. The host owns requests, server validation,
@@ -168,8 +214,15 @@ hidden interactive controls on narrow screens.
 ### Exact formatted amount drafts
 
 ```tsx
-<AmountField id="amount" name="amount" locale="es-CO" defaultValue="1234.50"
-  fractionDigits={2} invalidMessage="Escribe un monto completo." required />
+;<AmountField
+  id="amount"
+  name="amount"
+  locale="es-CO"
+  defaultValue="1234.50"
+  fractionDigits={2}
+  invalidMessage="Escribe un monto completo."
+  required
+/>
 ```
 
 Use public Field/Label/FieldError around the field. `value`, `defaultValue` and `onValueChange` use
@@ -181,13 +234,19 @@ rejects unsupported characters, malformed paste grouping and excess precision. E
 temporarily disturb existing group separators. Rejected input preserves the previous value and
 sets native custom validity until the user edits a valid value. Inputs are bounded to 1024
 characters. Native required, disabled, read-only and form reset behavior remain available.
+The caret follows the same significant digit while grouping changes; deleting a group separator
+removes the adjacent digit, and typing a second decimal separator moves past the existing one.
+`min` and `max` take complete ASCII decimal strings, compare exactly and set native custom validity
+on the visible input. Localize them with `rangeUnderflowMessage` (`{min}`) and
+`rangeOverflowMessage` (`{max}`). The hidden submitted input mirrors `required`, `min`, `max`,
+`disabled`, `form` and `name`.
 
 Astro requires UIPrimitives. Elements uses `<lumen-amount-field name="amount" locale="es-CO"
 default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>`. A host ID `amount` gives the
 visible input ID `amount-input` for labels. React Hook Form uses `LumenAmountFieldController`,
 `getLumenManagedFieldState` and host rules; do not register the formatted visible input as an amount.
 
-Currencies, units, limits, rounding policy and conversion to minor units belong in the application.
+Currencies, units, business limits beyond `min`/`max`, rounding policy and conversion to minor units belong in the application.
 KinJar's explicit minor-unit fields should retain that contract rather than adopting decimal major
 units implicitly. The earlier whole-unit money recipe remains useful for that separate contract.
 
@@ -206,14 +265,14 @@ previous scroll behavior when disposed.
 
 Use controlled state and the existing Button, Alert/ErrorState, Progress, and status surfaces:
 
-| State | Presentation | Application responsibility |
-| --- | --- | --- |
-| Idle | Enabled action and clear consequence | Validate prerequisites |
-| Pending | Loading action; persistent progress for long work | Guard concurrent calls synchronously; retain request identity |
-| Success | Persistent completion text and appropriate next action | Confirm the actual result before declaring success |
-| Failure | Safe inline error and explicit recovery | Preserve entered data and distinguish retryable failures |
-| Cancelling | Explain that cancellation is in progress | Wait for cancellation acknowledgement before returning to idle |
-| Uncertain result | Explain that completion is being checked | Reconcile with the server before repeating a consequential write |
+| State            | Presentation                                           | Application responsibility                                       |
+| ---------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Idle             | Enabled action and clear consequence                   | Validate prerequisites                                           |
+| Pending          | Loading action; persistent progress for long work      | Guard concurrent calls synchronously; retain request identity    |
+| Success          | Persistent completion text and appropriate next action | Confirm the actual result before declaring success               |
+| Failure          | Safe inline error and explicit recovery                | Preserve entered data and distinguish retryable failures         |
+| Cancelling       | Explain that cancellation is in progress               | Wait for cancellation acknowledgement before returning to idle   |
+| Uncertain result | Explain that completion is being checked               | Reconcile with the server before repeating a consequential write |
 
 For React, `Button loading={pending}` blocks activation and exposes busy state. A form should also
 prevent repeated submit events and disable relevant fields. Use a ref or request controller to guard
@@ -268,19 +327,23 @@ pnpm exec lumen add section-header --target react
 pnpm exec lumen add page-header --target elements
 ```
 
-These are copyable recipes composed from Stack, Typography, Breadcrumb, Badge, Link and Button.
-They do not add a second heading or navigation primitive. PageHeader names the page with an `h1`,
-optional ancestor breadcrumbs, description, status, and actions. SectionHeader uses an `h2` by
-default; Astro and React accept a `level` from 2 through 6 to match the surrounding document.
-Associate the containing section with the same `headingId` through `aria-labelledby`.
+These recipes wrap the public `PageHeader` and `SectionHeader` components, which own the layout,
+typography and responsive action placement. The `page-header` recipe adds ancestor breadcrumbs above
+the header, a status badge in the header body, and a named action group. It names the page with an
+`h1`. The `section-header` recipe uses an `h2` by default; Astro and React accept a `level` from 2
+through 6 to match the surrounding document. Associate the containing section with the same
+`headingId` through `aria-labelledby`. The id names the title text, so the count is not part of the
+section's name.
 
 Astro recipes accept required `title` and `headingId`, optional `description`, and translated
-`actionsLabel`. PageHeader also accepts `breadcrumbs`, `breadcrumbLabel` and `status`. SectionHeader
-accepts a caller-formatted `count`, including an empty string or zero label. Put controls in the
-`actions` slot. React uses equivalent props and an `actions` node. Elements recipes contain native
-heading markup: edit the heading text, level, id, breadcrumb labels, count and action-group names
-in the copied HTML. Breadcrumb uses a native `nav` child and Link wraps a native anchor to retain
-link activation and keyboard semantics. Supply an accessible, meaningful count such as “12 records” or “12 registros”.
+`actionsLabel`. The page recipe also accepts `breadcrumbs`, `breadcrumbLabel` and `status`. The section
+recipe accepts a caller-formatted `count`; `SectionHeader` renders it inside the heading, read as
+"Title (count)", and renders nothing for an empty string. Put controls in the `actions` slot. React
+uses equivalent props and an `actions` node. Elements recipes author the `lumen-page-header` and
+`lumen-section-header` parts with `data-slot` attributes: edit the heading text, level, id,
+breadcrumb labels, `count` attribute and action-group names in the copied HTML. Breadcrumb uses a
+native `nav` child and Link wraps a native anchor to retain link activation and keyboard semantics.
+Supply an accessible, meaningful count such as “12 records” or “12 registros”.
 
 Identity and action groups wrap naturally. The identity column can shrink to the available width
 and wraps long tokens. Optional descriptions, badges and actions leave no empty containers.
@@ -310,12 +373,13 @@ active-filter buttons and a polite status region inside `<lumen-filter-bar aria-
 Use the public Lumen controls in both adapters. Give each removal action a name containing both
 criterion and value. Keep active criteria visible outside the collapsed controls.
 
-React `DataTable` now supports `layout="records"`, `column.render(cell, row)`, and
+React `DataTable` supports `layout="records"`, `column.render(cell, row)`, and
 `renderDetails(row)`. Sorting still reads the original cell or its explicit `sortValue`, never a
 badge's rendered text. Use stable `rowValue`/`id` values; expanded IDs must not depend on page order.
-`expandedRowIds` plus `onExpandedRowIdsChange` controls expansion across paging. Customize
-`expandLabel`, `collapseLabel`, and `detailsLabel` for the current language. Details travel with
-their record during sorting. The renderer owns links/actions and should label them by record.
+`expandedRowIds` plus `onExpandedRowIdsChange` controls expansion across paging, and
+`defaultExpandedRowIds` starts it uncontrolled. Customize `expandLabel`, `collapseLabel`, and
+`detailsLabel` for the current language. Details travel with their record during sorting. The
+renderer owns links/actions and should label them by record.
 
 ```tsx
 const [sort, setSort] = useState<DataTableSort | null>(null)
@@ -333,9 +397,96 @@ The toolbar and headers share one sort state. `sortMode="manual"` preserves the 
 order. Astro supports the same mode; Elements uses `sort-mode="manual"`. Both dispatch
 `ui:data-table-sort-change` with `{ key, columnIndex, direction }`. Annotate authored headers with
 `data-ui-datatable-sort-key` to identify server fields. `direction="none"` requests default order.
-Use authored Table children for rich Astro/Elements cells, with native details inside a cell so the
-record and its disclosure remain one row. Responsive records use the documented `ui-table__label`
-child contract and retain keyboard access to sortable headers.
+Responsive records use the documented `ui-table__label` child contract and retain keyboard access to
+sortable headers.
+
+### Expandable records in Astro and Elements
+
+Astro's data-driven DataTable renders a detail row when `detailsKey` names a row field. The
+disclosure button sits in the first cell and the detail spans every column, including in
+`layout="records"` cards. `expandedRowIds` lists the row values that start open. For rich details,
+author the same contract inside Astro's default slot or `<lumen-data-table>`:
+
+```html
+<lumen-data-table layout="records" aria-label="Invoices">
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col">Invoice</th><th scope="col">Total</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row" data-value="1042">
+        <td role="cell"><span class="ui-table__label" aria-hidden="true">Invoice</span>
+          <div class="ui-table__value">
+            <lumen-button variant="ghost" size="icon" class="ui-data-table__expand" data-ui-datatable-expand
+              aria-expanded="false" aria-controls="invoice-1042-details" aria-label="Expand record: Invoice 1042"
+              data-ui-datatable-expand-label="Expand record: Invoice 1042"
+              data-ui-datatable-collapse-label="Collapse record: Invoice 1042" hidden>…</lumen-button>
+            Invoice 1042
+          </div>
+        </td>
+        <td role="cell"><span class="ui-table__label" aria-hidden="true">Total</span>COP 25,000</td>
+      </tr>
+      <tr role="row" data-ui-datatable-detail>
+        <td role="cell" colspan="2" class="ui-table__cell--wide">
+          <section id="invoice-1042-details" aria-label="Record details: Invoice 1042">…</section>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</lumen-data-table>
+```
+
+The disclosure must be a native `button` (Lumen Button). Without JavaScript the button stays
+hidden and every detail row remains visible. The runtime then reveals the buttons and hides closed
+details. It swaps between the optional expand and collapse labels, and keeps each detail row after its record during sorting.
+A selection column widens detail rows by one column. Each toggle dispatches
+`ui:data-table-expansion-change` with `{ value, expanded, values }` from the root.
+
+### Row actions
+
+Put row actions in their own column with the existing DropdownMenu. Name each trigger after its
+record, for example "Actions for Invoice 1042", so a list of triggers stays distinguishable. In
+React, render the menu from `column.render` and set `record: 'actions'` so the column hugs its
+trigger and sits at the end of a stacked record's first line. Use `getRowLabel` so disclosure,
+selection and action names share one record label:
+
+```tsx
+const invoiceLabel = (row: DataTableRow) => `Invoice ${String(row.number)}`
+const actions: DataTableColumn = {
+  key: 'actions', header: 'Actions', record: 'actions',
+  render: (_cell, row) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={`Actions for ${invoiceLabel(row)}`}>Actions</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={() => openInvoice(row)}>Open</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => requestVoid(row)}>Void…</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+<DataTable columns={[...columns, actions]} rows={invoices} getRowLabel={invoiceLabel} selectable />
+```
+
+In Astro and Elements, place the DropdownMenu inside an `ui-table__cell--actions` cell. Each control
+in a record is a separate Tab stop. DataTable adds no row click handler, so menu, selection and
+disclosure activation never compete. To make a whole row open its record, give the record's title
+link `ui-table__row-link` instead of adding a click handler: the link stays the single keyboard stop
+and accessible name for the row, its hit area covers the row, and buttons, inputs and other links in
+the row stay above it.
+
+### Multi-column sorting and selection in React
+
+Pass ordered `sorting` with `onSortingChange`, or `defaultSorting`, for multiple criteria. The first
+entry is primary: it alone sets `aria-sort` and reaches `onSortChange`. With `multiSort`,
+Shift+click or Shift+Enter on a header appends a criterion or reverses an existing one. Each header
+then names its priority through `sortPriorityLabel(priority, direction)`. Plain activation resets
+to one criterion. Shift is not available on touch: give touch users an explicit control that updates
+`sorting`. In manual mode, send the complete ordered criteria to the server.
+
+`selectable` renders a leading checkbox column. Use `selectedRowIds` with
+`onSelectedRowIdsChange`, or `defaultSelectedRowIds`. Select-all toggles only the rendered rows and
+shows a mixed state; IDs from other server pages remain selected. With `name`, row checkboxes submit
+their row values with a form. Localize `selectAllLabel` and `selectRowLabel`; row names add the
+record label. `DataTableView` remains the companion for search, filters, pagination, eligibility and
+batch actions over a page of records.
 
 ## Review proposed changes
 
@@ -346,10 +497,14 @@ proposal. Supply `summary` for localized counts and customize the four before/af
 Both changed and unchanged states use visible text, so meaning is available without color.
 
 ```tsx
-<ChangeSummary label="Review allocation" summary="1 changed field" items={[
-  { id: 'amount', label: 'Amount', before: 'COP 25,000', after: 'COP 30,000', changed: true },
-  { id: 'owner', label: 'Owner', before: 'Example studio', after: 'Example studio', changed: false }
-]} />
+;<ChangeSummary
+  label="Review allocation"
+  summary="1 changed field"
+  items={[
+    { id: 'amount', label: 'Amount', before: 'COP 25,000', after: 'COP 30,000', changed: true },
+    { id: 'owner', label: 'Owner', before: 'Example studio', after: 'Example studio', changed: false }
+  ]}
+/>
 ```
 
 Astro accepts the same props. Elements accepts `.items` and `label`, `summary`, `before-label`,
@@ -367,10 +522,12 @@ values retain their last known value and timestamp with a visible stale label. R
 retain usable prior data rather than replacing it with zero or a misleading empty state.
 
 ```tsx
-<Stat label="Downloads" value={metric.value === null ? 'Unavailable' : formatNumber(metric.value)}>
+;<Stat label="Downloads" value={metric.value === null ? 'Unavailable' : formatNumber(metric.value)}>
   <Badge variant={metric.stale ? 'warning' : 'outline'}>{metric.stale ? 'Stale' : 'Available'}</Badge>
   {metric.observedAt && <FormattedDate dateTime={metric.observedAt}>{formatDate(metric.observedAt)}</FormattedDate>}
-  <Button loading={refreshing} onClick={refresh}>Refresh</Button>
+  <Button loading={refreshing} onClick={refresh}>
+    Refresh
+  </Button>
 </Stat>
 ```
 
@@ -416,6 +573,63 @@ Logical start/end follows text direction; `offset` and `collisionPadding` adjust
 escape every transformed ancestor in older browsers. Cleanup restores styles and owned focus;
 focus moved into a newly opened dialog is retained.
 
+## Changelog list
+
+Compose `Timeline` for release order, one `TimelineItem` per version, a heading with a stable id
+that links to itself, `FormattedDate` for the release date, and `Badge` for change kinds and the
+"Latest" marker. Keep releases newest first and mark only the first one as latest. Badges show
+words such as Added, Fixed, and Breaking; color only repeats them. Format the date in the host
+with a fixed time zone and keep the ISO date in `datetime` so server and client agree.
+
+```astro
+<Timeline aria-label="Release history">
+  <TimelineItem aria-labelledby="changelog-v6-0-0">
+    <Stack gap="sm">
+      <Stack align="center" direction="horizontal" gap="sm" wrap>
+        <h3 id="changelog-v6-0-0"><Link href="#changelog-v6-0-0">Version 6.0.0</Link></h3>
+        <Badge variant="outline">Latest</Badge>
+      </Stack>
+      <FormattedDate datetime="2026-12-01">December 1, 2026</FormattedDate>
+      <Typography><ul><li><Badge variant="success">Added</Badge> Segmented Meter for quotas.</li></ul></Typography>
+    </Stack>
+  </TimelineItem>
+</Timeline>
+```
+
+`ChangeSummary` reviews before-and-after field values and is not a release-notes list. Lumen ships
+no `ReleaseList` component: Timeline and Stack already provide the layout, so a component would
+only add API surface. The live example is in the web docs under Changelog and notifications.
+
+## Notification bell
+
+Compose `Popover` with a `PopoverTrigger` that holds a decorative bell `Icon` and a
+`FloatingBadge`, and a `PopoverPanel` with a heading, a list of notification links, and a "See all"
+link. Put the unread count in the trigger name, such as "Notifications, 2 unread", and set
+`aria-hidden="true"` on the badge so the count is read once. Cap the visible badge at "9+" and keep
+the exact count in the name; omit the badge while the count is zero or unknown. Set
+`aria-haspopup="dialog"` on the trigger and `role="dialog"` with `aria-labelledby` on the panel,
+because the panel holds links rather than menu items.
+
+```astro
+<Popover>
+  <PopoverTrigger aria-haspopup="dialog" aria-label="Notifications, 2 unread" style="position: relative;">
+    <Icon name="bell" decorative />
+    <FloatingBadge aria-hidden="true" style="position: absolute; inset-block-start: -0.5rem; inset-inline-end: -0.5rem;">2</FloatingBadge>
+  </PopoverTrigger>
+  <PopoverPanel aria-labelledby="notifications-title" role="dialog">
+    <h3 id="notifications-title">Notifications</h3>
+    <ul role="list"><li><Link href="/invites/42">Ana invited you to Billing</Link> <Badge>Unread</Badge></li></ul>
+    <Link href="/notifications">See all notifications</Link>
+  </PopoverPanel>
+</Popover>
+<VisuallyHidden aria-live="polite"></VisuallyHidden>
+```
+
+Announce new arrivals once through the separate polite live region instead of relying on the
+changed button name, which screen readers do not announce reliably. Show read state as text and
+mark items read with an explicit action. Paging, empty history, failures, and read cursors follow
+the activity inbox guidance above and stay in the host.
+
 ## Persistent Kanban moves
 
 Use the existing `useKanban` move request or Astro/Elements `ui:kanban-move-request` event as an
@@ -439,14 +653,20 @@ raw X values logarithmically; zero, negative, or missing X and unavailable Y are
 bounds must be positive, finite, and increasing. Empty log charts use finite fallback bounds.
 
 ```tsx
-<ScatterChart aria-label="Reach and momentum" xScale="log"
-  xDomain={{ min: 1, max: 100000 }} domain={{ min: -10, max: 10 }}
-  formatX={value => formatNumber(Number(value))} formatY={value => `${value}%`}
-  series={growthSeries} references={[
+;<ScatterChart
+  aria-label="Reach and momentum"
+  xScale="log"
+  xDomain={{ min: 1, max: 100000 }}
+  domain={{ min: -10, max: 10 }}
+  formatX={value => formatNumber(Number(value))}
+  formatY={value => `${value}%`}
+  series={growthSeries}
+  references={[
     { id: 'reach', label: 'Reach threshold: 1,000', x: 1000 },
     { id: 'momentum', label: 'No change: 0%', y: 0 },
     { id: 'target', label: 'High reach and positive momentum', x: 1000, xEnd: 100000, y: 0, yEnd: 10 }
-  ]} />
+  ]}
+/>
 ```
 
 References are descriptive lines (`x` or `y`) or regions (`x`, `xEnd`, `y`, `yEnd`). Visible reference
@@ -531,15 +751,251 @@ retrying. The recipe performs a fresh load after a successful mutation. It suppo
 
 ## Responsive navigation
 
-Install `lumen add responsive-navigation --target astro`. Use the editable header with either
-`presentation="dialog"` or `presentation="disclosure"`. Supply an instance `id`, `home` link,
-`links` with optional `current`, and translated `labels.navigation`, `labels.open`, `labels.close`.
-The dialog composition uses the shared Lumen runtime. Its mobile links stay available until the
-recipe script loads. The disclosure uses the browser's native
-disclosure and Escape returns focus to its summary. Both close on link activation. When the 48rem
-breakpoint hides an open mobile control, focus moves to the visible home link. Edit the matching
-CSS and media query together when changing that breakpoint. Disconnecting the custom element
-removes its listeners during Astro navigation.
+Install `lumen add responsive-navigation --target astro`. The editable header wraps `SiteHeader`, so
+mount `UIPrimitives` once in the root layout. Supply an instance `id`, `home` link, `links` with
+optional `current`, and translated `labels.navigation`, `labels.open`, `labels.close`.
 
-Compose this header into the existing marketing-shell or docs-shell with the application's brand,
+`collapse="sheet"`, the recipe default, opens the links and actions in an off-canvas native popover
+from the inline-end edge below a 40rem header width. Focus moves to the close button inside the
+sheet; Escape, the close button, and a click on the backdrop close it and return focus to the menu
+button. `collapse="panel"` opens them below the brand instead, and Escape returns focus to the
+toggle. Both close on link activation and when the header widens past 40rem. The sheet toggle works
+through the Popover API without JavaScript, the panel keeps its links inline until the runtime
+loads, and browsers without the Popover API keep the sheet's links inline. The runtime releases
+its listeners during Astro navigation. Tune the sheet width with `--ui-site-header-sheet-width`.
+
+Compose this header into the marketing or docs shell below with the application's brand,
 search, language and theme controls. Desktop links retain ordinary browser keyboard navigation.
+
+## Context navigation
+
+Use `ContextNavigation` below a primary header when the available links change with a selected
+workspace, product, or platform. `lumen add context-navigation --target astro|react|elements`
+installs a workspace switcher above the links for the chosen workspace; import the installed
+`context-navigation.css` once. Pass an array of workspaces, each with an `id`, a `label`, and its
+own `links`, and mark the current page's link `current` so it gets `aria-current="page"`.
+
+The select keeps one accessible name, and each link menu is named after its workspace. Choosing a
+workspace only changes which links are shown; following a link is what navigates, so the page never
+changes while someone is still choosing. Without JavaScript, a **Switch** button submits
+`?workspace=<id>`, which Astro pages rendered on demand and server-rendered React pages (through
+`defaultWorkspace`) can read; the Elements starter needs JavaScript. Long link sets scroll inside the
+bar, and the page itself never scrolls sideways.
+
+## Application shells
+
+Shells are editable frames that wrap your own pages. Install one with
+`lumen add dashboard-shell|docs-shell|marketing-shell --target astro|react|elements`. Each install
+writes the frame and a stylesheet scoped to `.lumen-<shell>`. Import that stylesheet once in the
+application layout, next to the adapter foundation. Pass page content as the Astro default slot or
+React `children`; the Elements starter marks its content region with a comment. Without content,
+each shell renders a short example so the frame is visible right after installation.
+
+In Astro and React, navigation, table-of-contents, feature and footer entries are typed arrays at
+the top of each file; the Elements starters write the same entries as static markup. Every shell
+starts with a `SkipLink` to `#main-content`, labels each navigation landmark, and marks the current
+page with `aria-current="page"`. Update the current entry per route. Astro shells need the
+`UIPrimitives` runtime mounted once in the root layout to close the navigation sheet after a link,
+collapse the header menu, and show `BackToTop`; the sheet itself opens and closes without script.
+
+- `dashboard-shell`: a sticky `AppHeader` with search and account, a `Sidebar` of `SidebarItem`
+  links, a `PageHeader`, and an `Empty` example. The sidebar uses `collapse="sheet"`: below 48rem it
+  leaves the layout and the **Open navigation** `SidebarTrigger` opens it as a sheet.
+- `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
+  `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
+  and **Browse documentation** opens it as a sheet.
+- `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
+  and feature cards, a `SiteFooter`, and `BackToTop`.
+
+Each shell renders its navigation once. The collapsing sidebar and its trigger share Lumen's fixed
+48rem breakpoint, so the shell stylesheets switch their grid at the same width; keep them in step if
+you edit the layout. The React shells render on the server, and only the sidebar controller runs on
+the client. Use
+the [complete product recipes](../packages/lumen/README.md) when you want finished pages rather
+than a frame.
+
+## Hosted payment fields
+
+Lumen has no card-number, expiry or security-code component, on purpose. Collect card details with
+your payment provider's hosted fields, such as Stripe's Payment Element or the hosted fields from
+Adyen or Braintree. They render inside the provider's iframes, so card numbers never reach your page,
+which keeps your PCI DSS scope as small as it can be. A card input in your own DOM moves that data,
+and the compliance work that comes with it, onto your site.
+
+Hosted fields can't read Lumen CSS, and providers accept only concrete values: Stripe's color
+variables reject `var()` and translucent colors. Install the theme helper to bridge the two:
+
+```bash
+pnpm exec lumen add hosted-payment-fields --target react
+```
+
+Every target installs the same `src/lumen/hosted-payment-fields.ts`, with no new dependencies:
+
+- `resolveLumenPaymentTheme(container?)` reads the public `--ui-color-*` aliases in effect at
+  `container` (the document by default) and returns opaque `#rrggbb` colors, the `--ui-font` stack,
+  the root font size and Lumen's input radius. It throws a clear error when the Lumen stylesheet
+  isn't loaded or a token is translucent.
+- `toStripeAppearance(theme)` maps that theme to Stripe's Appearance API: the `stripe` or `night`
+  base theme, color, font and radius variables, Lumen's field focus ring, and input, label, error and
+  tab states. The result is assignable to `Appearance` from `@stripe/stripe-js` without importing it.
+- `observeLumenPaymentTheme(onChange, container?)` calls back with new values after a `ThemeToggle`
+  switch, a palette or preset attribute change, or a system color-scheme change, and returns a
+  function that stops observing.
+
+In React, resolve the theme on the client, then keep the fields in step with theme changes. The form
+itself is a Lumen `Card` with an order summary, the Payment Element and one submit `Button`:
+
+```tsx
+'use client'
+
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  FormattedNumber,
+  Separator,
+  Stack
+} from '@santi020k/lumen-react'
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
+import { loadStripe } from '@stripe/stripe-js'
+import { type FormEvent, useEffect, useState } from 'react'
+
+import {
+  type LumenStripeAppearance,
+  observeLumenPaymentTheme,
+  resolveLumenPaymentTheme,
+  toStripeAppearance
+} from './lumen/hosted-payment-fields'
+
+const stripePromise = loadStripe(import.meta.env.PUBLIC_STRIPE_KEY)
+
+const CheckoutForm = ({ returnUrl, total }: { returnUrl: string; total: number }) => {
+  const stripe = useStripe()
+  const elements = useElements()
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!elements) return undefined
+
+    return observeLumenPaymentTheme(theme => {
+      elements.update({ appearance: toStripeAppearance(theme) })
+    })
+  }, [elements])
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (!stripe || !elements) return
+
+    setSubmitting(true)
+
+    // confirmPayment redirects on success, so it only returns when the shopper must act.
+    const { error: failure } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } })
+
+    setError(failure.message ?? 'The payment didn’t go through. Check your details and try again.')
+    setSubmitting(false)
+  }
+
+  return (
+    <Card as="form" aria-labelledby="checkout-title" onSubmit={submit}>
+      <CardHeader>
+        <CardTitle as="h2" id="checkout-title">
+          Payment
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Stack gap="group">
+          <Stack direction="horizontal" justify="between">
+            <span>Pro plan, billed annually</span>
+            <FormattedNumber currency="USD" format="currency" value={total} />
+          </Stack>
+          <Separator />
+          <PaymentElement />
+          {error ? <Alert variant="destructive">{error}</Alert> : null}
+        </Stack>
+      </CardContent>
+      <CardFooter>
+        <Button disabled={!stripe} loading={submitting} type="submit">
+          Pay <FormattedNumber currency="USD" format="currency" value={total} />
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
+export const Checkout = ({
+  clientSecret,
+  returnUrl,
+  total
+}: {
+  clientSecret: string
+  returnUrl: string
+  total: number
+}) => {
+  const [appearance, setAppearance] = useState<LumenStripeAppearance>()
+
+  // The theme comes from computed styles, so resolve it in the browser after the stylesheet loads.
+  useEffect(() => {
+    setAppearance(toStripeAppearance(resolveLumenPaymentTheme()))
+  }, [])
+
+  if (!appearance) return null
+
+  return (
+    <Elements options={{ appearance, clientSecret }} stripe={stripePromise}>
+      <CheckoutForm returnUrl={returnUrl} total={total} />
+    </Elements>
+  )
+}
+```
+
+Astro and Elements use Stripe.js directly in a client script. Pass the element that contains the
+form when a section sets its own `data-theme`:
+
+```ts
+import { loadStripe } from '@stripe/stripe-js'
+
+import { observeLumenPaymentTheme, resolveLumenPaymentTheme, toStripeAppearance } from './lumen/hosted-payment-fields'
+
+// The server renders the payment intent's client secret into data-client-secret.
+const container = document.querySelector<HTMLElement>('#checkout')
+const stripe = await loadStripe(import.meta.env.PUBLIC_STRIPE_KEY)
+const clientSecret = container?.dataset.clientSecret
+
+if (stripe && container && clientSecret) {
+  const appearance = toStripeAppearance(resolveLumenPaymentTheme(container))
+  const elements = stripe.elements({ appearance, clientSecret })
+
+  elements.create('payment').mount('#payment-element')
+
+  const stop = observeLumenPaymentTheme(theme => {
+    elements.update({ appearance: toStripeAppearance(theme) })
+  }, container)
+
+  // In Astro, release the observer before a view transition replaces the page.
+  document.addEventListener('astro:before-swap', stop, { once: true })
+}
+```
+
+Fonts and limits:
+
+- The fields render inside the provider's iframe, so your page's fonts aren't available there. System
+  font stacks work as they are. For Lumen's bundled fonts, host the files on an `https` URL and pass
+  them through Stripe's `fonts` option, either as `{ cssSrc }` for a stylesheet of `@font-face` rules
+  or as `{ family, src, weight }`, where `weight` is a string. Use the first family name in
+  `--ui-font`, such as `Lumen Inter`. Otherwise the fields fall back to the next font in the stack.
+- The Appearance API covers the Payment, Address and Express Checkout Elements. The legacy Card
+  Element ignores it and takes a `style` object instead.
+- For another provider, map the `LumenPaymentTheme` fields to its style options the same way; the
+  resolved values are plain strings.
+
+The application owns everything that touches money: the provider script and keys, creating the payment
+intent on the server, `confirmPayment`, 3-D Secure and other redirects, error recovery, receipts and
+refunds. The helper only reads computed styles; it never loads a provider or sees card data. Pair it
+with the [`interactive-pricing`](visual-interactions.md#installable-product-blocks) recipe, whose
+`ui:plan-select` event or `onSelect` callback can start your checkout.

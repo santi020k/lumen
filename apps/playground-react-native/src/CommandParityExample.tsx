@@ -1,24 +1,43 @@
+import {
+  LumenButton,
+  LumenCommand,
+  type LumenCommandGroup,
+  type LumenCommandItem,
+  LumenSheet
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { LumenButton, LumenCheckbox, LumenCommand, type LumenCommandGroup, type LumenCommandItem, LumenSheet, LumenText } from '@santi020k/lumen-react-native'
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const groups: readonly LumenCommandGroup[] = [
-  { id: 'navigation',
+  {
+    id: 'navigation',
     label: 'Navigation',
     items: [
-      { id: 'note', label: 'Show documentation note', detail: 'Read local guidance', keywords: ['guide', 'manual'], shortcut: '⌘D' }
-    ] },
-  { id: 'actions',
+      {
+        id: 'note',
+        label: 'Show documentation note',
+        detail: 'Read local guidance',
+        keywords: ['guide', 'manual'],
+        shortcut: '⌘D'
+      }
+    ]
+  },
+  {
+    id: 'actions',
     label: 'Actions',
     items: [
       { id: 'preview', label: 'Toggle preview' },
       { id: 'reset', label: 'Reset example' },
       { id: 'unavailable', label: 'Unavailable command', disabled: true }
-    ] }
+    ]
+  }
 ]
 
 export const CommandParityExample = (): ReactElement => {
+  const insets = useSafeAreaInsets()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState<string | null>('note')
@@ -40,22 +59,24 @@ export const CommandParityExample = (): ReactElement => {
       setActiveId(null)
     }
 
-    setMessage(item.id === 'note' ? 'Documentation: search for a component and inspect its public contract.' : `Selected ${item.label}`)
+    setMessage(
+      item.id === 'note'
+        ? 'Documentation: search for a component and inspect its public contract.'
+        : `Selected ${item.label}`
+    )
 
     setOpen(false)
   }
 
   return (
-    <View>
-      <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
-      <LumenButton onPress={() => {
-        setOpen(true)
-      }}
+    <View style={{ gap: 16 }}>
+      <LumenButton
+        onPress={() => {
+          setOpen(true)
+        }}
+        style={{ alignSelf: 'flex-start' }}
       >
-        <LumenText>Open commands</LumenText>
+        Open commands
       </LumenButton>
       <LumenSheet
         visible={open}
@@ -64,6 +85,7 @@ export const CommandParityExample = (): ReactElement => {
         }}
         avoidKeyboard
         presentation="adaptive"
+        safeAreaInsets={insets}
       >
         <LumenCommand
           label="Project commands"
@@ -85,8 +107,14 @@ export const CommandParityExample = (): ReactElement => {
           formatCount={count => `${count} commands`}
         />
       </LumenSheet>
-      <LumenText>{message}</LumenText>
-      <LumenText>{preview ? 'Preview enabled' : 'Preview disabled'}</LumenText>
+      <DemoReadout text={message} />
+      <DemoReadout text={preview ? 'Preview enabled' : 'Preview disabled'} />
+      <DemoControls>
+        <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+      </DemoControls>
     </View>
   )
 }

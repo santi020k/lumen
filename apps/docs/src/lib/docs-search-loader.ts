@@ -3,11 +3,11 @@ import type { DocsSearchItem } from './docs-search'
 const DOCS_SEARCH_ITEM_TYPES = ['Component', 'Event', 'Prop', 'Recipe'] as const
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
-const isDocsSearchItemType = (value: unknown): value is DocsSearchItem['type'] => (
+const isDocsSearchItemType = (value: unknown): value is DocsSearchItem['type'] =>
   typeof value === 'string' && (DOCS_SEARCH_ITEM_TYPES as readonly string[]).includes(value)
-)
 
-export const isDocsSearchItem = (value: unknown): value is DocsSearchItem => isRecord(value) &&
+export const isDocsSearchItem = (value: unknown): value is DocsSearchItem =>
+  isRecord(value) &&
   typeof value.category === 'string' &&
   typeof value.description === 'string' &&
   typeof value.href === 'string' &&
@@ -31,9 +31,7 @@ export interface DocsSearchIndexLoader {
   load: () => Promise<DocsSearchItem[]>
 }
 
-export const createDocsSearchIndexLoader = (
-  fetchIndex: () => Promise<Response>
-): DocsSearchIndexLoader => {
+export const createDocsSearchIndexLoader = (fetchIndex: () => Promise<Response>): DocsSearchIndexLoader => {
   let pending: Promise<DocsSearchItem[]> | undefined
 
   const load = (): Promise<DocsSearchItem[]> => {

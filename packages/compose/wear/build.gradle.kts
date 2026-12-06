@@ -32,6 +32,9 @@ android {
 
     lint {
         warningsAsErrors = true
+        // These checks look up Maven Central and Google Maven, so a release built from a fixed revision
+        // would fail on the day upstream publishes. The report still lists newer versions.
+        informational += listOf("GradleDependency", "NewerVersionAvailable")
     }
 }
 
@@ -41,6 +44,7 @@ dependencies {
     api(project(":"))
     implementation(composeBom)
     implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.compose.ui:ui")
     androidTestImplementation(composeBom)

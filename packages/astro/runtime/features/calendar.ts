@@ -1,8 +1,25 @@
-import { getLumenDirectionalKey, parseLumenDate as parseCalendarDate } from '@santi020k/lumen-core'
+import {
+  bindLumenCalendarPointerFocus,
+  getLumenDirectionalKey,
+  parseLumenDate as parseCalendarDate
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
-import { addCalendarDays, addCalendarMonths, compareCalendarDates, formatCalendarDate, formatCalendarMonth, getCalendarMax, getCalendarMin, isCalendarDateDisabled, isCalendarDisabled, isCalendarReadOnly, parseCalendarMonth, renderCalendar } from './calendar-shared.js'
+import {
+  addCalendarDays,
+  addCalendarMonths,
+  compareCalendarDates,
+  formatCalendarDate,
+  formatCalendarMonth,
+  getCalendarMax,
+  getCalendarMin,
+  isCalendarDateDisabled,
+  isCalendarDisabled,
+  isCalendarReadOnly,
+  parseCalendarMonth,
+  renderCalendar
+} from './calendar-shared.js'
 import { isOwnedByAnotherAdapter } from './shared.js'
 
 const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
@@ -85,6 +102,9 @@ const bindCalendars = (root: HTMLElement): void => {
 
   renderCalendar(root)
 
+  // Safari does not focus pressed buttons; keep focus inside popover-hosted calendars.
+  bindLumenCalendarPointerFocus(root)
+
   root.querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')?.addEventListener('click', () => {
     const month = parseCalendarMonth(root.dataset.uiCalendarMonth)
 
@@ -158,7 +178,9 @@ const bindCalendars = (root: HTMLElement): void => {
   const observer = new MutationObserver(mutations => {
     for (const mutation of mutations) {
       if (mutation.attributeName === 'value') {
-        root.dataset.uiCalendarValue = parseCalendarDate(root.getAttribute('value')) ? root.getAttribute('value') ?? '' : ''
+        root.dataset.uiCalendarValue = parseCalendarDate(root.getAttribute('value'))
+          ? (root.getAttribute('value') ?? '')
+          : ''
 
         input.value = root.dataset.uiCalendarValue
       }
@@ -170,14 +192,32 @@ const bindCalendars = (root: HTMLElement): void => {
 
     const activeElement = root.ownerDocument.activeElement
 
-    const focusedDay = activeElement && root.contains(activeElement) ?
-      parseCalendarDate(activeElement.getAttribute('data-date')) :
-      null
+    const focusedDay =
+      activeElement && root.contains(activeElement) ? parseCalendarDate(activeElement.getAttribute('data-date')) : null
 
     renderCalendar(root, focusedDay, focusedDay !== null)
   })
 
-  observer.observe(root, { attributes: true, attributeFilter: ['disabled', 'readonly', 'min', 'max', 'value', 'month', 'locale', 'lang', 'data-disabled', 'data-readonly', 'data-locale', 'data-ui-calendar-min', 'data-ui-calendar-max', 'data-previous-month-label', 'data-next-month-label'] })
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: [
+      'disabled',
+      'readonly',
+      'min',
+      'max',
+      'value',
+      'month',
+      'locale',
+      'lang',
+      'data-disabled',
+      'data-readonly',
+      'data-locale',
+      'data-ui-calendar-min',
+      'data-ui-calendar-max',
+      'data-previous-month-label',
+      'data-next-month-label'
+    ]
+  })
 
   input.form?.addEventListener('reset', event => {
     globalThis.setTimeout(() => {

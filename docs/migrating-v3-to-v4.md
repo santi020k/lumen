@@ -2,8 +2,8 @@
 
 This guide covers the released Lumen 4 contracts, using `v3.0.1` as the Swift API baseline.
 Use the [release manifest](../registry/release-manifest.json) for current package versions and
-the [v4 contract](../registry/lumen-4-contract.json) for the original major-version migration.
-Applications already on v4 can start with the [v4.2 highlights](lumen-4.2.md).
+the [v4 contract](https://github.com/santi020k/lumen/blob/v5.4.0/registry/lumen-4-contract.json) for the original major-version migration.
+Applications already on v4 can start with the [v4.2 highlights](releases/v4.2.0.md).
 
 ## Upgrade the dependencies
 
@@ -29,11 +29,15 @@ Astro still imports its default runtime from `@santi020k/lumen-astro/runtime`; R
 matching stylesheet and existing integration setup. Check adapter manifests and the
 [native compatibility matrix](native-compatibility.md) for runtime and peer constraints.
 
-The v4 umbrella CLI provides a conservative source migration preview:
+> **Note:** Lumen 6 removed the automated `lumen migrate v4` migration from the `lumen` CLI. This
+> guide remains as a manual reference. To run the migration, use the Lumen 5 CLI without installing
+> it in the project, then continue with the later guides.
+
+The Lumen 5 CLI provides a conservative source migration preview:
 
 ```sh
-lumen migrate v4 --dry-run
-lumen migrate v4 --apply
+npx @santi020k/lumen@5 migrate v4 --dry-run
+npx @santi020k/lumen@5 migrate v4 --apply
 ```
 
 It rewrites literal Stack/Grid gaps from v3 `md`/`lg`/`xl` to v4 `group`/`xl`/`2xl`, including
@@ -49,9 +53,8 @@ rewrites, and a failed dependency command stops the source phase. Native pins re
 
 Commit `.lumen/migrations-v4.json` with applied source changes. It prevents repeated gap rewrites;
 later edits to migrated files require manual review. The command does not replace the checklist
-below or the consumer's diagnostics, build, and interaction tests. `lumen migrate v2` continues to
-handle only the earlier v1 → v2 contracts.
-
+below or the consumer's diagnostics, build, and interaction tests. The earlier v1 → v2 codemod was
+removed in Lumen 6; run it with `npx @santi020k/lumen@5 migrate v2` when needed.
 
 ## Form control visual sizing
 
@@ -88,14 +91,14 @@ update host-specific CSS selectors to avoid styling the frame as a second contro
 For explicit web Stack/Grid gaps, preserve the old size with this map (pixel equivalents assume
 an unchanged 16px root):
 
-| V3 gap | V3 size | V4 replacement preserving size |
-| --- | --- | --- |
-| `none` | 0 | `none` |
-| `sm` | 8px | `sm` |
-| `md` | 16px | `group` or `lg` |
-| `lg` | 24px | `xl` |
-| `xl` | 32px | `2xl` |
-| Omitted | 16px | Omit it, or use `group` |
+| V3 gap  | V3 size | V4 replacement preserving size |
+| ------- | ------- | ------------------------------ |
+| `none`  | 0       | `none`                         |
+| `sm`    | 8px     | `sm`                           |
+| `md`    | 16px    | `group` or `lg`                |
+| `lg`    | 24px    | `xl`                           |
+| `xl`    | 32px    | `2xl`                          |
+| Omitted | 16px    | Omit it, or use `group`        |
 
 ```astro
 <!-- V3 -->
@@ -105,7 +108,6 @@ an unchanged 16px root):
 ```
 
 React uses the same gap prop; Elements uses `gap` on `<lumen-stack>` and `<lumen-grid>`.
-
 
 Web Stack/Grid gap sizes now match the canonical foundation scale: `md` is 12px, `lg` is 16px,
 and `xl` is 24px. To preserve a v3 explicit layout, replace old `md` with `group` (or `lg`), old
@@ -163,11 +165,18 @@ for these same relationships after verifying the consumer; retain unrelated prod
 
 ```css
 /* Before: remove these relationship-specific compensations. */
-.report-card { overflow: hidden; }
-.report-card > * + * { margin-top: 1rem; }
+.report-card {
+  overflow: hidden;
+}
+.report-card > * + * {
+  margin-top: 1rem;
+}
 
 /* After: clip only the image frame, using the existing radius token. */
-.report-media { border-radius: var(--ui-radius-lg); overflow: hidden; }
+.report-media {
+  border-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
 ```
 
 Verify a Card with content alone, hidden header/footer parts, long wrapping actions and a focused
@@ -256,21 +265,21 @@ Lumen 4 consolidates fixes from twenty consumer audits. Upgrade the adapter and 
 packages together, import the matching stylesheet, and rebuild native consumers. Published
 projects in the showcase still use their own deployed versions.
 
-| Surface | Required review |
-| --- | --- |
-| Charts | Use stable, unique X identities. Duplicate identities report validation issues and only the first observation appears in the plot and data table. Use `xLabel` for short axis text and `formatCategory` for full details. Remove old padding, axis and graph-background patches only after comparing the real chart. |
-| React DataTable | For server-paginated results, use controlled `sort`/`onSortChange` and `sortMode="manual"`. Fetch sorted data before pagination; the table preserves the supplied page order. |
-| React Dialog | Set `dismissOnOutsidePress` and `dismissOnEscape` explicitly for pending workflows. Focus returns to the connected opener, including controlled dialogs and nested modal cleanup. |
-| Web dates | `DatePicker` puts `id` on its focusable trigger; the native date input uses `${id}-native`. Associate labels with the trigger. Dates remain strict local-calendar `YYYY-MM-DD` strings. Invalid, reversed or out-of-bounds ranges cannot be applied. |
-| Buttons | The visible label lives inside `.ui-button__content`, including while loading. Review direct-child CSS selectors. Disabled/loading slotted actions block click and keyboard activation; independently disable nested file inputs or other interactive descendants. |
-| Hidden content | The native `hidden` attribute wins over Lumen flex/grid display rules. Remove the attribute to show the element; `hidden="false"` still means hidden in HTML. `hidden="until-found"` retains browser find behavior. |
-| Code and CodeTabs | Localize `codeLabel`, `copyLabel`, `copiedLabel` and `errorLabel` (kebab-case attributes in Elements). Overflowing code is a named keyboard region. Remove duplicate clipboard controllers and announce actual success or failure. |
-| NavigationMenu | Ordinary links keep native Tab order. Do not depend on a single roving Tab stop for site navigation. |
-| Astro ThemeToggle | A controlled toggle leaves initial document theme ownership to the application. Initialize the theme before rendering and persist it in the application's change handler. |
-| SwiftUI / Compose | Rebuild for changed initializers and formatter contracts. Swift charts accept `bare` and `height`; Slider accepts `showsLabel` and announces `valueLabel`. Compose numeric/time line data uses continuous X positions, including isolated observations. |
-| Native sheets | SwiftUI and Compose sheet signatures add `dismissible` and `scrollable`; rebuild consumers. Set `scrollable` false for native lazy or virtualized content. Prevent interactive dismissal while saving. React Native accepts `initialFocusRef` and `returnFocusRef` for explicit application-owned focus targets. |
-| Native localization | React Native and Compose field groups accept `requiredLabel`; tab panels use the selected visible label unless `panelAccessibilityLabel` is supplied. Localize these descriptions together with visible labels. SwiftUI resolves the `Required` key through application localization. |
-| Embedded MCP server | `createLumenServer()` returns the stable SDK v2 `McpServer` from `@modelcontextprotocol/server`. Migrate SDK imports and transports together; do not mix SDK v1 and v2 objects. |
+| Surface             | Required review                                                                                                                                                                                                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Charts              | Use stable, unique X identities. Duplicate identities report validation issues and only the first observation appears in the plot and data table. Use `xLabel` for short axis text and `formatCategory` for full details. Remove old padding, axis and graph-background patches only after comparing the real chart. |
+| React DataTable     | For server-paginated results, use controlled `sort`/`onSortChange` and `sortMode="manual"`. Fetch sorted data before pagination; the table preserves the supplied page order.                                                                                                                                        |
+| React Dialog        | Set `dismissOnOutsidePress` and `dismissOnEscape` explicitly for pending workflows. Focus returns to the connected opener, including controlled dialogs and nested modal cleanup.                                                                                                                                    |
+| Web dates           | `DatePicker` puts `id` on its focusable trigger; the native date input uses `${id}-native`. Associate labels with the trigger. Dates remain strict local-calendar `YYYY-MM-DD` strings. Invalid, reversed or out-of-bounds ranges cannot be applied.                                                                 |
+| Buttons             | The visible label lives inside `.ui-button__content`, including while loading. Review direct-child CSS selectors. Disabled/loading slotted actions block click and keyboard activation; independently disable nested file inputs or other interactive descendants.                                                   |
+| Hidden content      | The native `hidden` attribute wins over Lumen flex/grid display rules. Remove the attribute to show the element; `hidden="false"` still means hidden in HTML. `hidden="until-found"` retains browser find behavior.                                                                                                  |
+| Code and CodeTabs   | Localize `codeLabel`, `copyLabel`, `copiedLabel` and `errorLabel` (kebab-case attributes in Elements). Overflowing code is a named keyboard region. Remove duplicate clipboard controllers and announce actual success or failure.                                                                                   |
+| NavigationMenu      | Ordinary links keep native Tab order. Do not depend on a single roving Tab stop for site navigation.                                                                                                                                                                                                                 |
+| Astro ThemeToggle   | A controlled toggle leaves initial document theme ownership to the application. Initialize the theme before rendering and persist it in the application's change handler.                                                                                                                                            |
+| SwiftUI / Compose   | Rebuild for changed initializers and formatter contracts. Swift charts accept `bare` and `height`; Slider accepts `showsLabel` and announces `valueLabel`. Compose numeric/time line data uses continuous X positions, including isolated observations.                                                              |
+| Native sheets       | SwiftUI and Compose sheet signatures add `dismissible` and `scrollable`; rebuild consumers. Set `scrollable` false for native lazy or virtualized content. Prevent interactive dismissal while saving. React Native accepts `initialFocusRef` and `returnFocusRef` for explicit application-owned focus targets.     |
+| Native localization | React Native and Compose field groups accept `requiredLabel`; tab panels use the selected visible label unless `panelAccessibilityLabel` is supplied. Localize these descriptions together with visible labels. SwiftUI resolves the `Required` key through application localization.                                |
+| Embedded MCP server | `createLumenServer()` returns the stable SDK v2 `McpServer` from `@modelcontextprotocol/server`. Migrate SDK imports and transports together; do not mix SDK v1 and v2 objects.                                                                                                                                      |
 
 The refreshed icon catalog adds Swift `LumenIconName.bangladeshiTaka`, `.layoutGridCircles`,
 `.letters`, and `.printer3d`. Handle these cases in exhaustive Swift switches or provide an
@@ -296,7 +305,6 @@ Test the actual consumer with light/dark themes, phone/desktop widths, keyboard 
 clipboard denial, empty/singleton/dense charts, invalid dates and pending submissions. Existing
 application workarounds are evidence to investigate, not a list to delete automatically. Lumen
 performs no data migration and does not change application reporting, financial or medical policy.
-
 
 ## Combobox focus and nested Escape
 
@@ -342,22 +350,22 @@ No application data migration is involved.
 
 ## Native rebuild checklist
 
-The [v4 contract](../registry/lumen-4-contract.json) lists the reviewed Swift diagnostics relative
+The [v4 contract](https://github.com/santi020k/lumen/blob/v5.4.0/registry/lumen-4-contract.json) lists the reviewed Swift diagnostics relative
 to `v3.0.1`. Defaulted parameters preserve many ordinary source calls but change method references
 and compiled signatures. Rebuild app and framework targets; do not reuse binaries compiled
 against v3. Replace stored initializer/function references with closures that call the v4 API
 using named arguments where needed.
 
-| Native surface | V4 action |
-| --- | --- |
-| Swift `LumenLineChart` / `LumenBarChart` | Rebuild for `bare` and `height` parameters; review chart frames and formatter-driven labels. |
-| Swift `LumenSlider` overloads | Rebuild for `showsLabel`; supply an accessible `valueLabel` when hiding the visual heading. |
-| Swift `LumenSymbolPicker` / `LumenSymbolPickerButton` | Update initializer references for contextual tint and selection-completion parameters; ordinary calls keep default options. |
-| Swift `lumenSheet` / Compose sheets | Rebuild for `dismissible` and `scrollable`; disable dismissal during pending saves and avoid wrapping lazy content in another scrolling body. |
-| Swift exhaustive `LumenIconName` switches | Handle the four new cases listed above or use a deliberate fallback. |
-| Compose charts | Numeric/time X values use continuous positions; compare irregular intervals and isolated observations. |
-| React Native sheets | Supply `initialFocusRef` / `returnFocusRef` when application-owned focus targets are needed; verify focus on device. |
-| React Native / Compose localization | Translate `requiredLabel` and optional `panelAccessibilityLabel`; check screen-reader descriptions with visible labels. |
+| Native surface                                        | V4 action                                                                                                                                     |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Swift `LumenLineChart` / `LumenBarChart`              | Rebuild for `bare` and `height` parameters; review chart frames and formatter-driven labels.                                                  |
+| Swift `LumenSlider` overloads                         | Rebuild for `showsLabel`; supply an accessible `valueLabel` when hiding the visual heading.                                                   |
+| Swift `LumenSymbolPicker` / `LumenSymbolPickerButton` | Update initializer references for contextual tint and selection-completion parameters; ordinary calls keep default options.                   |
+| Swift `lumenSheet` / Compose sheets                   | Rebuild for `dismissible` and `scrollable`; disable dismissal during pending saves and avoid wrapping lazy content in another scrolling body. |
+| Swift exhaustive `LumenIconName` switches             | Handle the four new cases listed above or use a deliberate fallback.                                                                          |
+| Compose charts                                        | Numeric/time X values use continuous positions; compare irregular intervals and isolated observations.                                        |
+| React Native sheets                                   | Supply `initialFocusRef` / `returnFocusRef` when application-owned focus targets are needed; verify focus on device.                          |
+| React Native / Compose localization                   | Translate `requiredLabel` and optional `panelAccessibilityLabel`; check screen-reader descriptions with visible labels.                       |
 
 Swift resolves the `Required` localization key in the application. See [native patterns](native-patterns.md)
 and [native quality](archive/lumen-4-native-quality.md) for platform-specific compositions.

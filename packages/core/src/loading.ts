@@ -51,33 +51,61 @@ export const normalizeLumenProgress = (max?: unknown, value?: unknown): LumenPro
   return { max: safeMax, percentage: (safeValue / safeMax) * 100, value: safeValue }
 }
 
-export const resolveLumenSkeletonShape = (value: unknown): LumenSkeletonShape => (
+export const resolveLumenSkeletonShape = (value: unknown): LumenSkeletonShape =>
   lumenSkeletonShapes.find(shape => shape === value) ?? 'rectangle'
-)
 
-export const resolveLumenSkeletonAnimation = (value: unknown): LumenSkeletonAnimation => (
+export const resolveLumenSkeletonAnimation = (value: unknown): LumenSkeletonAnimation =>
   lumenSkeletonAnimations.find(animation => animation === value) ?? 'shimmer'
-)
 
 // Letters keep their case because custom property names in var() are case-sensitive.
-const isSafeSizeCharacter = (character: string): boolean => (
+const isSafeSizeCharacter = (character: string): boolean =>
   (character >= 'a' && character <= 'z') ||
   (character >= 'A' && character <= 'Z') ||
   (character >= '0' && character <= '9') ||
   '%.+-*/(), _'.includes(character)
-)
 
 /**
  * Resolves a Skeleton width or height to a CSS length. Finite non-negative numbers become pixels;
  * strings may be lengths, percentages, or math and `var()` expressions, limited to ASCII letters,
  * digits, and math characters so they cannot add declarations.
  */
-const toPixelSize = (value: number): string | undefined => (
+const toPixelSize = (value: number): string | undefined =>
   Number.isFinite(value) && value >= 0 ? `${value}px` : undefined
-)
+
+const isIdentifierCharacter = (character: string): boolean =>
+  (character >= 'a' && character <= 'z') ||
+  (character >= 'A' && character <= 'Z') ||
+  (character >= '0' && character <= '9') ||
+  character === '_' ||
+  character === '-'
+
+const hasCssUrlCall = (size: string): boolean => {
+  const lower = size.toLowerCase()
+  let index = lower.indexOf('url')
+
+  while (index !== -1) {
+    const previous = index > 0 ? lower[index - 1] : undefined
+
+    if (previous === undefined || !isIdentifierCharacter(previous)) {
+      let cursor = index + 3
+
+      while (cursor < lower.length && lower[cursor] === ' ') {
+        cursor += 1
+      }
+
+      if (lower[cursor] === '(') return true
+    }
+
+    index = lower.indexOf('url', index + 3)
+  }
+
+  return false
+}
 
 const isSafeSizeExpression = (size: string): boolean => {
   if (!size || size.length > maxSizeLength) return false
+
+  if (size.includes('/*') || size.includes('*/') || hasCssUrlCall(size)) return false
 
   for (const character of size) {
     if (!isSafeSizeCharacter(character)) return false

@@ -1,12 +1,30 @@
 {
   "name": "@santi020k/lumen-tokens",
-  "version": "4.1.0",
-  "publishConfig": {
-    "access": "public"
-  },
+  "version": "6.0.0",
   "description": "Canonical cross-platform design tokens for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "cross-platform",
+    "design-system",
+    "design-tokens",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/foundations",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/tokens"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": "./lumen.tokens.json",
     "./lumen.tokens.json": "./lumen.tokens.json",
@@ -17,25 +35,7 @@
     "README.md",
     "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/tokens"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/foundations",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "cross-platform",
-    "design-system",
-    "design-tokens",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

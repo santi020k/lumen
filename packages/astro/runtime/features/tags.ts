@@ -11,12 +11,14 @@ const bindTagGroups = (root: HTMLElement): void => {
 
       tag?.remove()
 
-      root.dispatchEvent(new CustomEvent('ui:tag-remove', {
-        bubbles: true,
-        detail: {
-          value: tag?.dataset.value ?? tag?.textContent.trim()
-        }
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:tag-remove', {
+          bubbles: true,
+          detail: {
+            value: tag?.dataset.value ?? tag?.textContent.trim()
+          }
+        })
+      )
     })
   }
 }

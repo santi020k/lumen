@@ -1,13 +1,5 @@
 ---
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  Icon,
-  Image,
-  Link,
-  Marker
-} from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, Icon, Image, Link, Marker } from '@santi020k/lumen-astro'
 
 import NewsletterSignup from '../components/NewsletterSignup.astro'
 import { communityLinks } from '../data/community'
@@ -51,8 +43,8 @@ const waysToJoin = [
 ---
 
 <BaseLayout
-  description="Meet the projects, contributors, and teams building accessible interfaces with Lumen UI."
-  title="Community — Lumen UI"
+  description="See public sites built with Lumen UI, submit your own project, share ideas or adoption feedback, and follow releases and accepted work on GitHub."
+  title="Community Showcase and Contributions - Lumen UI"
 >
   <main class="community-page">
     <section class="community-hero">
@@ -230,7 +222,7 @@ const waysToJoin = [
       <NewsletterSignup />
 
       <section class="community-team-callout" aria-labelledby="community-teams-title">
-        <span><Icon decorative name="building-2" /></span>
+        <span><Icon decorative name="building-complex" /></span>
         <div>
           <Badge variant="secondary">For product teams</Badge>
           <h2 id="community-teams-title">Taking Lumen beyond one product?</h2>

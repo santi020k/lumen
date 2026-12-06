@@ -38,12 +38,11 @@
 - [Typography](#typography)
 - [Web density and control states](#web-density-and-control-states)
 - [Commands](#commands)
-- [Version migration previews](#version-migration-previews)
+- [Version migrations](#version-migrations)
 - [Coordinated consumer rollout](#coordinated-consumer-rollout)
 - [Consumer upgrade and theme audits](#consumer-upgrade-and-theme-audits)
 - [Content flow](#content-flow)
 - [Appearance presets](#appearance-presets)
-- [Preview a v4 migration](#preview-a-v4-migration)
 - [Dashboard header recipes](#dashboard-header-recipes)
 - [Visual interactions and product blocks](#visual-interactions-and-product-blocks)
 - [Presence motion](#presence-motion)
@@ -73,7 +72,6 @@ pnpm add @santi020k/lumen
 Set direction with the `dir` attribute on `html` or a containing element. Select and NativeSelect
 place their chevron from the nearest `dir="rtl"` or `dir="ltr"` ancestor, so nested LTR regions
 inside RTL work even when a consumer CSS pipeline compiles `:dir()` into language selectors.
-
 
 ## Lu mascot
 
@@ -116,15 +114,47 @@ React, accessibility, and asset integration.
 
 ## Typography
 
-Lumen defaults `--ui-font` to the canonical Santi020k Montserrat family stack:
+Lumen's foundation self-hosts variable Inter with `font-display: swap`; importing the normal
+stylesheet is enough. There is no font-service request or separate font installation. Browsers fetch
+only the faces and Latin or Latin Extended subsets used by the page.
+
+| Appearance               | Bundled family      |
+| ------------------------ | ------------------- |
+| Default, Voltage, Studio | Inter               |
+| Luminous                 | Manrope             |
+| Signal                   | Bricolage Grotesque |
+| Classic                  | Montserrat          |
+| Aura                     | Geist               |
+
+The named-theme stylesheets register their own fonts. To use one of these families without adopting
+its palette, import its face stylesheet and set the existing font token:
 
 ```css
---ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+@import "@santi020k/lumen/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+}
 ```
 
-The package declares the family but does not bundle or load font files. Applications should load
-Montserrat once through their preferred delivery path, or override `--ui-font` when using another
-typeface.
+The family IDs are `inter`, `manrope`, `bricolage-grotesque`, `montserrat`, and `geist`. Face stylesheets only
+register fonts; they do not change a theme or select a family. Lumen's private family names avoid
+replacing an application's own font registration. To use a custom font, load it through your app's
+existing font pipeline and override `--ui-font` at the intended theme boundary.
+
+For an optional preload in Vite or Astro, import the exported subset URL:
+
+```ts
+import interLatinUrl from '@santi020k/lumen/fonts/inter-latin.woff2?url'
+```
+
+Use it in `<link rel="preload" as="font" type="font/woff2" crossorigin href={interLatinUrl} />`.
+Preload only the font used above the fold; other bundlers can resolve the exported asset through
+their own asset pipeline. Adapter foundation styles resolve assets from `@santi020k/lumen-core/fonts/`;
+use that package's URL when preloading an adapter foundation font. Code text defaults to system
+monospace; override `--ui-font-mono` to use a code font you have loaded. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for selection, overrides, and native setup.
+Bundled fonts use the SIL Open Font License 1.1; see [FONT_NOTICES.md](FONT_NOTICES.md).
 
 ## Web density and control states
 
@@ -132,9 +162,10 @@ Set `data-ui-density="compact"`, `"comfortable"`, or `"spacious"` on a container
 web control heights, form gaps, card padding, menus, and table cells. Density can be nested
 independently of the palette and is included in both full and selective styles. Explicit
 component size props keep priority; narrow and coarse-pointer layouts preserve control targets
-and readable input text. Without the attribute, existing dimensions are unchanged.
+and readable input text. Without the attribute, buttons and fields share a 2.5rem height
+(2.75rem with 1rem field text on touch screens and narrow viewports).
 
-Readonly controls use a muted surface and dashed border while remaining focusable and
+Readonly controls use a muted surface while remaining focusable and
 selectable. Invalid and disabled controls retain distinct hover/focus treatment, and keyboard
 focus in menus remains visible independently of selection. See the
 [density and state guidance](../../docs/appearance-presets.md#coordinated-web-density) for examples.
@@ -145,7 +176,9 @@ The umbrella package also exposes typed registry metadata and the `lumen` CLI:
 
 ```bash
 lumen list
+lumen list recipes --target react
 lumen show Button
+lumen add dashboard-shell records-workbench form-dialog --target react
 lumen add Button
 lumen add Button --target react
 lumen add Button --target elements
@@ -158,18 +191,51 @@ lumen add commerce-dashboard --target elements
 lumen audit-tokens ./src
 lumen doctor --json
 lumen doctor-native --json
+lumen context --cwd ./apps/web
 lumen init --framework astro --tailwind
-lumen migrate v2 --dry-run
-lumen migrate v3 --dry-run
-lumen migrate v4 --dry-run
+lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
+lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
 lumen migrate v5 --dry-run
 ```
+
+Use [Lumen Create](https://lumen.santi020k.com/create) to connect framework, theme, template, preview,
+and local setup. Remove `--dry-run` after reviewing its files. Creation never overwrites existing
+files or installs dependencies. A downloaded configuration works with
+`lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
+screen package; Compose outputs a screen and dependency snippet for an existing Android project.
+See the [Create guide](../../docs/create.md) for supported combinations and validation.
+
+`lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an
+existing one: Lumen packages and versions, the theme, preset, palette and density attributes on
+`<html>` and the code that sets them at runtime, Lumen stylesheet imports and page base, global
+custom properties, and each component's variant, tone, size, density, layout and appearance values.
+Give the path once; a `[path]` and a `--cwd` that name different directories are an error. Add
+`--json` for the same data. It is the summary of the MCP tool `lumen_get_project`, loaded from
+`@santi020k/lumen-mcp/project` in the directory you run the command from, then from the CLI's own
+install, never from the scanned path, so summarizing a cloned repository doesn't run its code.
+Install `@santi020k/lumen-mcp` as a development dependency there, or run
+`npx -p @santi020k/lumen -p @santi020k/lumen-mcp lumen context`. Without it the command exits 1 and
+prints the install command. The scanned path needs a `package.json` at its root.
+
+`lumen list recipes` prints each recipe with a one-line description and its components; add
+`--target react` (or `astro`, `elements`) to keep only recipes with starters for that target.
+`lumen add` accepts several names and checks every name, the target, and every file path before
+writing, so an unknown name writes nothing. After installing it prints a Next block for the target,
+deduplicated across the items: the install command for the needed packages, the stylesheet imports
+in order (adapter foundation, component styles, then recipe stylesheets, leaving out any an
+installed module already imports), the import line for each installed module, and the registry
+setup notes. Add `--json` for the same result as structured data (`items` with `added`, `merged`,
+`skipped` and `conflicts`, plus `dependencies`, `cssImports`, `moduleImports`, `instructions` and
+`installCommand`); the `LumenAddReport` and `LumenRecipeSummary` types describe both outputs.
+
+Install `lumen add adaptive-overlay --target astro|react|elements` for an editable dialog that
+becomes a bottom sheet on narrow screens while retaining the same content tree and focus.
 
 Lumen 5 wrappers use verified selective component entries and their required CSS. Elements wrappers
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Field, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -177,8 +243,12 @@ files are written. Use `--merge` to add missing files and review a diff for each
 Edited files are preserved and the CLI exits 1 on conflicts. Add `--dry-run` to preview the whole install.
 
 Complete product recipes are also bundled for `analytics-dashboard`, `saas-admin`,
-`commerce-dashboard`, `project-workspace`, `auth-onboarding`, `docs-shell`, `marketing-shell`,
-`dashboard-shell`, and `validated-form`.
+`commerce-dashboard`, `project-workspace`, `auth-onboarding`, and `validated-form`. The
+`dashboard-shell`, `docs-shell`, and `marketing-shell` recipes install editable application frames
+for Astro, React, and Elements that wrap your own pages; see
+[application shells](../../docs/consumer-ui-recipes.md#application-shells). The `error-handling`,
+`context-navigation`, and `data-visualization` recipes install editable sections for the same three
+targets; each recipe guide describes its starter.
 
 External registry manifests are treated as untrusted input. Inline recipe files must use unique,
 relative forward-slash paths with portable filenames. Paths must remain distinct when normalized to NFC
@@ -234,67 +304,61 @@ and `task-progress` for Astro, React, and Elements. They include scoped styles, 
 states, and application-owned callbacks. Preview them in the
 [product recipes workbench](https://lumen.santi020k.com/docs/visual-playground/recipes).
 
-## Version migration previews
+## Version migrations
 
-Run `lumen migrate v3` for the v2-to-v3 review: no web source rewrites are needed. It reports
-native rebuild and exhaustive Swift icon-switch boundaries. Run `lumen migrate v4` for the
-v3-to-v4 source preview. Literal Stack/Grid gaps preserve v3 spacing (`md` → `group`, `lg` → `xl`,
-`xl` → `2xl`); dynamic values, spreads, product CSS, charts, dialogs and native contracts need review.
-Aliases are resolved from actual Lumen imports; unrelated components and source examples stay intact.
+### Upgrading from Lumen 5 to 6
 
-Both commands preview by default and accept `--cwd`, `--json`, and `--apply`. Add `--dependencies`
-to include the existing coordinated pnpm rollout: v3 targets `3.0.1`, v4 targets `4.0.0`. Dependency
-apply retains rollout's exact package-manager and dirty-worktree guards; `--allow-dirty` is explicit.
-Installs run before source rewrites; a failed dependency command stops source apply. Run the
-consumer's completion gate after both phases. Source-only migration works without a package manifest
-or package-manager requirement. Native Swift/Maven pins remain application-owned.
+Lumen 6 has no `migrate v6` command. After upgrading, run `lumen doctor --json`, which reports each
+removed surface with its replacement, and `lumen audit-consumer . --version 6.0.0 --json`, which
+adds those findings to advisory reviews of changed behavior such as React Select, DataTable,
+Popconfirm, theme toggles, trees and chart tones:
+
+| Doctor id                    | Finds                                                          |
+| ---------------------------- | -------------------------------------------------------------- |
+| `removed-icon-export`        | Static icon imports renamed to current Lucide names            |
+| `removed-icon-name`          | String icon names that no longer resolve                       |
+| `removed-core-export`        | Imports of removed core aliases such as `lumenColors`          |
+| `removed-card-glass-variant` | Card `variant="glass"`                                         |
+| `removed-phone-countries`    | PhoneInput `countries`                                         |
+| `removed-theme-import`       | Imports of retired theme stylesheets and React Native subpaths |
+| `removed-theme-preset`       | Retired `data-lumen-preset` values and legacy Studio presets   |
+
+The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event` and
+`removed-root-export` no longer run. See the
+[v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+for every replacement, including native icon renames.
+
+### Upgrading from Lumen 4 to 5
+
+`lumen migrate v5` previews by default and accepts `--cwd`, `--json`, and `--apply`. Add
+`--dependencies` to include the coordinated pnpm rollout. Dependency apply retains rollout's exact
+package-manager and dirty-worktree guards; `--allow-dirty` is explicit. Source-only review works
+without a package manifest or package-manager requirement. Native Swift/Maven pins remain
+application-owned.
 
 Run `lumen migrate v5` to review the v4-to-v5 contract without automatic source rewrites. With
-`--dependencies`, the bundled release manifest supplies each npm package's own target version;
-companion packages and tokens can retain their v4 versions. Catalogs, package-manager update
-arguments, release-age exceptions, lockfile verification, and the consumer audit use that same map.
-An explicit v5 target must match the bundled manifest; native Swift/Maven pins remain application-owned.
+`--dependencies`, the v5 contract supplies each npm package's own 5.0.0 release version; companion
+packages and tokens can retain their v4 versions. Catalogs, package-manager update arguments,
+release-age exceptions, lockfile verification, and the consumer audit use that same map. An explicit
+v5 target must be 5.0.0; native Swift/Maven pins remain application-owned. Projects already on
+Lumen 5 skip this step and upgrade straight to Lumen 6.
 See the [v4-to-v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
 for the upgrade sequence, asynchronous Astro initialization, optional selective delivery and recovery.
 
-V4 apply records output fingerprints in `.lumen/migrations-v4.json`. Commit that ledger with the
-source changes: repeated applies skip migrated files, and later edits to them require manual review.
-Migration writers verify final-component regular single-link file identity and expected content
-before writing source files or the v4 ledger.
-The pure `migrateLumenVersionSource` API assumes v3 input and does not maintain that filesystem ledger.
-Markup migrations preserve literal slash-star text; script comments and regex literals remain
-excluded from rewrites. The umbrella package includes TypeScript as a runtime dependency so
-the migration scanner can distinguish regex literals from division using compiler grammar.
-Files that exceed the parser nesting limit remain unchanged and receive a manual-review finding.
 Dependency inventory recognizes root and nested manifests using platform-native paths.
 Review the actual application at mobile and desktop widths after applying a migration.
 
-### Lumen v2 migration
+### Earlier migrations
 
-Run `lumen migrate v2 [--cwd <path>]` to preview the candidate v2 source migrations. Previewing is
-the safe default; `--dry-run` makes that intent explicit, and `--json` emits a machine-readable
-report. The migrator currently:
-
-- moves `UIPrimitives` from the `@santi020k/lumen-astro` root barrel to the default export from
-  `@santi020k/lumen-astro/runtime`, including mixed and aliased named imports;
-- renames literal `sm`, `default`, and `lg` visual `size` aliases to `visualSize` on imported Astro
-  `Input` and `NativeSelect` components, and to `visual-size` on `lumen-input` and
-  `lumen-native-select` elements; and
-- rewrites `Sonner` and `SonnerProps` imports to the precise `ToastViewport` contract while
-  preserving local aliases, and renames `lumen-sonner` to `lumen-toast-viewport` without changing
-  placement, stack limits, or children;
-- moves React Native date-field imports to `@santi020k/lumen-react-native/datetime`, preserving
-  aliases and type-only imports; and
-- preserves numeric native `size` values while reporting dynamic, conflicting, and otherwise
-  ambiguous values for manual review.
-
-After reviewing the report and committing a recoverable baseline, write the deterministic changes:
-
-```bash
-lumen migrate v2 --apply
-```
-
-The transform is idempotent. Re-running it after a successful apply produces no further changes.
+Lumen 6 removed the `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated
+migrations, along with the v4 `.lumen/migrations-v4.json` ledger. To upgrade a project that is still
+on Lumen 1.x, 2.x or 3.x, run those migrations with the Lumen 5 CLI first, for example
+`npx @santi020k/lumen@5 migrate v2 --dry-run`, `npx @santi020k/lumen@5 migrate v3 --dry-run` or
+`npx @santi020k/lumen@5 migrate v4 --dry-run`, then continue with `lumen migrate v5`. The
+[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
+[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) and
+[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) guides remain
+available as manual references.
 
 ## Coordinated consumer rollout
 
@@ -344,6 +408,7 @@ baseline and lockfile before retrying when recovery is needed.
 
 ```bash
 lumen audit-consumer ../my-app --json
+lumen audit-consumer ../my-app --version 6.0.0
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
@@ -358,6 +423,20 @@ It defaults to the bundled release. Use `--version <version> --manifest <path>` 
 release map. A stale transitive umbrella can require a pnpm resolution update even when direct
 adapter versions already match. Version migration previews report source and customization review.
 Use `rollout` to review adoption of a specific release.
+
+For v6 targets, the audit also includes doctor findings for removed imports, props and themes, plus
+behavior reviews for imported React Select, DataTable and Popconfirm components and web charts/stats.
+Each behavior advisory includes a replacement example, a verification step and a migration-guide
+link. Named aliases and selective component imports are recognized; an import is a review signal,
+not proof of a broken flow. The audit never rewrites source or evaluates application callbacks.
+
+`lumen doctor` detects retired Field, Clay and KinJar stylesheet imports and literal
+`data-lumen-preset` values, and recognizes retired React Native theme imports and the old Studio
+factory/provider presets. Studio product-theme imports and `data-lumen-preset="studio"` remain
+supported. It suggests current theme or palette replacements while retaining the appearance review. Dynamic values,
+namespace imports, custom wrappers and native SwiftUI/Compose members need manual review. See the
+[v6 upgrade checks](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md#2-run-the-doctor) for detection limits and the
+complete behavior contracts.
 
 The theme file maps scope names to complete semantic-token objects, such as
 `{ "light": { "canvas": "0 0% 100%", "ink": "0 0% 0%", ... } }`. Supply every semantic color
@@ -374,7 +453,9 @@ Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (defaul
 or canonical `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` sizes. Card owns the inset and gap
 between its visible parts; use `density="compact"`, `"comfortable"` (default) or `"spacious"`.
 Elements uses the same names as attributes. Use a nested Stack for CardContent groups and Field
-for label/control/feedback. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
+for label/control/feedback. In Astro and React, render Grid as a list with `as="ul"`
+or `as="ol"` and `role="list"`: Lumen removes the bullets and indent, and the role keeps the list
+announced in Safari. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
 [v4 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) for ownership and changed explicit gaps.
 
 ### Reading and complete compositions
@@ -392,31 +473,13 @@ do not need it; React consumers should follow the React adapter's existing insta
 
 ## Appearance presets
 
-Choose Default, Studio or Glass with `data-lumen-preset` on a scoped web container.
+Choose Default or Glass with `data-lumen-preset` on a scoped web container.
 Use the [appearance guide](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for semantic overrides,
-ThemeBuilder controls and native fallbacks. The Studio preset uses PostLens as its visual reference.
+ThemeBuilder controls and native fallbacks. For brand colors, generate a palette with
+`createLumenPalette` from `@santi020k/lumen-core` and apply it with `data-lumen-palette` on top of
+any preset; see [custom palettes](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes).
 For the santi020k website’s editorial cards and ink-colored actions, import
 `styles/themes/santi020k.css` and select `santi020k-light` or `santi020k-dark` on the document root.
-
-## Preview a v4 migration
-
-```bash
-pnpm exec lumen migrate v4 --dry-run --json
-pnpm exec lumen migrate v4 --apply
-```
-
-The default is a preview. Deterministic edits cover four known static MCP SDK v1 import paths in
-`.ts`, `.js`, and `.mjs` files. The report inventories resolved installed versions and lists v4
-UI/native review triggers. SDK dependency manifests, comments, examples, dynamic imports, JSX, Astro,
-and native SDK imports remain review tasks. Review triggers are not proof of a defect. The v2 migration
-command remains available separately for older consumers.
-
-The integrated `lumen migrate v4` command also retains the release's web spacing migrations and
-optional coordinated dependency workflow. SDK edits compose into that command's source transform,
-so its apply ledger fingerprints the final source and repeat runs do not rewrite spacing twice.
-SDK import edits remain limited to `.ts`, `.js`, and `.mjs`; this restriction does not disable the
-separate documented JSX/Astro spacing migration. The JSON report includes installed package
-versions and explicit SDK dependency-review findings.
 
 ## Rendered route audit
 
@@ -463,6 +526,7 @@ its authentication service. See the [login and Auth integration reference](https
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
+
 ## Presence motion
 
 `animateLumenPresence` is available from the umbrella package or `@santi020k/lumen-core` for
@@ -476,6 +540,11 @@ disclosure height transitions and the CSS reduction scope. This small optional s
 with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
 helper's system and local reduced-motion checks work without this CSS import.
 
+Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
+presets. They act only while the document root carries `data-ui-route-motion`, which
+`runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
+sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the
@@ -484,13 +553,13 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md) | Setup and composition contracts for coding agents. |
-| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance. |
-| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md) | Catalog discovery, transport setup, and agent workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                      | What you will find                                       |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md)         | Setup and composition contracts for coding agents.       |
+| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance.       |
+| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md)          | Catalog discovery, transport setup, and agent workflows. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)               | Setup, checks, and contribution workflow.                |
+| [Release history](https://github.com/santi020k/lumen/releases)                             | Published releases and version notes.                    |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -511,3 +580,56 @@ The optional `tailwind.css` bridge (Lumen 4.3+) maps semantic colors to utilitie
 Use component props for behavior and utilities for local presentation. The standalone stylesheet
 does not require Tailwind. See the [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind)
 for framework examples, source detection, and Preflight choices.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
+## Notification and changelog starters
+
+```bash
+pnpm exec lumen add notification-bell --target astro
+pnpm exec lumen add changelog --target astro
+```
+
+Both recipes also support `--target react` and `--target elements`. They install editable source,
+typed data models, and a small scoped stylesheet. Keep global adapter styles and runtime registration
+at the application entry. The [recipe guide](https://lumen.santi020k.com/docs/web/changelog-and-notifications)
+also shows the primitive compositions.
+
+Every starter accepts a unique, stable `id` and a `snapshot`: `{ state: 'loading' }`,
+`{ state: 'error', message }`, or ready data. Notifications use
+`{ state: 'ready', items: [{ id, title, href, sentAt, unread }] }`; changelogs use
+`{ state: 'ready', releases: [{ version, date, notes: [{ id, kind, text }] }] }`, where `kind` is
+`added`, `fixed`, or `breaking`. An empty ready array produces the empty state. Dates use ISO input
+and UTC display; edit the installed formatters and labels for your locale.
+
+React exports `NotificationBell` and `Changelog`. Supply `onRetry()` and, for notifications,
+`onRead(id)`. `NotificationBellDemo` demonstrates local read-state updates; replace its callbacks
+with your application service. Keep `pendingIds` set while saving, retain unread state on failure,
+and show safe feedback through `readError`. Change `announcement` once after a meaningful update
+for the polite live region. Opening the panel never marks notifications read.
+
+Astro components emit bubbling, composed `lumen:notification-read-request` events with `{ id }`
+detail, `lumen:notification-retry-request`, and `lumen:changelog-retry-request` from their recipe
+root. The host handles each request and supplies updated props on its next render. With JavaScript
+disabled, content remains visible but request buttons need application-owned form actions to submit.
+
+Elements exports `renderNotificationBell(root, options)` and `renderChangelog(root, options)`.
+Call them with fresh snapshots after application state changes; they emit the same request events
+as Astro. The included HTML starters show local event handling. The notification renderer keeps its
+popover shell mounted across updates and restores focused action context when a row changes.
+
+No starter installs a backend, initiates requests, stores read state, or publishes release notes.
+Treat provider data as untrusted at your application's input boundary; links reject executable
+schemes and content is rendered as text. `allHref` optionally links the notification bell to your
+full inbox. Release headings have stable self-links and releases display newest first without
+mutating the input array.

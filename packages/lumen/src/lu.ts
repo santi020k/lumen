@@ -28,7 +28,8 @@ export interface LuPlayer {
 
 const mounted = new WeakSet<HTMLElement>()
 
-export const isLuState = (value: unknown): value is LuState => typeof value === 'string' && Object.hasOwn(manifest.states, value)
+export const isLuState = (value: unknown): value is LuState =>
+  typeof value === 'string' && Object.hasOwn(manifest.states, value)
 
 /**
  * Mount Lu's optional sprite player. Import its CSS separately and retain an
@@ -53,9 +54,9 @@ export const mountLu = (element: HTMLElement, options: LuPlayerOptions): LuPlaye
   const previousAttributes = attributes.map(name => [name, element.getAttribute(name)] as const)
   const properties = ['background-image', 'background-position'] as const
 
-  const previousStyles = properties.map(name => [
-    name, element.style.getPropertyValue(name), element.style.getPropertyPriority(name)
-  ] as const)
+  const previousStyles = properties.map(
+    name => [name, element.style.getPropertyValue(name), element.style.getPropertyPriority(name)] as const
+  )
 
   const hadClass = element.classList.contains('lumen-lu')
   let state: LuState = initialState
@@ -71,7 +72,7 @@ export const mountLu = (element: HTMLElement, options: LuPlayerOptions): LuPlaye
   const notify = () => options.onChange?.(snapshot())
 
   const draw = (frame: number) => {
-    element.style.backgroundPosition = `${frame / (manifest.columns - 1) * 100}% ${manifest.states[state].row / (manifest.rows - 1) * 100}%`
+    element.style.backgroundPosition = `${(frame / (manifest.columns - 1)) * 100}% ${(manifest.states[state].row / (manifest.rows - 1)) * 100}%`
 
     element.dataset.luState = state
 
@@ -147,19 +148,20 @@ export const mountLu = (element: HTMLElement, options: LuPlayerOptions): LuPlaye
     image.src = options.atlas
   }
 
-  const observer = typeof IntersectionObserver === 'undefined' ?
-    null :
-    new IntersectionObserver(entries => {
-      const entry = entries.find(item => item.target === element)
+  const observer =
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(entries => {
+          const entry = entries.find(item => item.target === element)
 
-      if (!entry || destroyed) return
+          if (!entry || destroyed) return
 
-      visible = entry.isIntersecting
+          visible = entry.isIntersecting
 
-      startLoading()
+          startLoading()
 
-      updateClock()
-    })
+          updateClock()
+        })
 
   const onMotionPreference = () => {
     if (media.matches) {

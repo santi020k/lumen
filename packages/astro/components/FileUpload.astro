@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/file-upload.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {
   class?: string | null
@@ -24,23 +24,12 @@ const {
   ...rest
 } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-file-upload'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)
 ---
 
 <label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>
   <input class="ui-file-upload__input" data-ui-file-upload-input id={id} type="file" {...passthrough} />
-  <svg
-    aria-hidden="true"
-    class="ui-file-upload__icon"
-    fill="none"
-    focusable="false"
-    viewBox="0 0 24 24"
-  >
-    <path d="M12 16V4m0 0L8 8m4-4 4 4"></path>
-    <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
-  </svg>
+  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />
   <span class="ui-file-upload__prompt">
     <slot>{label}</slot>
   </span>

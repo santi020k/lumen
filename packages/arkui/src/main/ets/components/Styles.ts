@@ -1,5 +1,4 @@
-import type { LumenColorPalette } from '../tokens/Tokens.generated'
-import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { type LumenColorPalette, LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 
 export enum LumenTextTone {
   Danger,
@@ -50,6 +49,11 @@ export enum LumenButtonIntent {
   Success
 }
 
+export enum LumenButtonTone {
+  Danger,
+  Success
+}
+
 export enum LumenControlSize {
   Lg,
   Md,
@@ -86,6 +90,9 @@ export interface LumenCardPalette {
   readonly border: string
 }
 
+/** Recheck action availability when native activation arrives, including in-flight state changes. */
+export const lumenActionShouldNotify = (disabled: boolean, loading = false): boolean => !disabled && !loading
+
 /** Opacity applied to disabled and loading controls. */
 export const lumenDisabledOpacity = 0.52
 
@@ -117,11 +124,29 @@ const linearColorChannel = (color: string, offset: number): number => {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
 }
 
-const relativeLuminance = (color: string): number => (
-  0.2126 * linearColorChannel(color, 1) +
-  0.7152 * linearColorChannel(color, 3) +
-  0.0722 * linearColorChannel(color, 5)
-)
+const relativeLuminance = (color: string): number =>
+  0.2126 * linearColorChannel(color, 1) + 0.7152 * linearColorChannel(color, 3) + 0.0722 * linearColorChannel(color, 5)
+
+const contrastRatio = (foreground: string, background: string): number => {
+  const foregroundLuminance = relativeLuminance(foreground)
+  const backgroundLuminance = relativeLuminance(background)
+
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  )
+}
+
+/** Keep warning color when readable on base surfaces; custom color notations remain authoritative. */
+const readableWarningForeground = (colors: LumenColorPalette): string => {
+  if (!isOpaqueHex(colors.warning) || !isOpaqueHex(colors.canvas) || !isOpaqueHex(colors.surface)) {
+    return colors.warning
+  }
+
+  return contrastRatio(colors.warning, colors.canvas) >= 4.5 && contrastRatio(colors.warning, colors.surface) >= 4.5
+    ? colors.warning
+    : colors.ink
+}
 
 const readableSuccessForeground = (colors: LumenColorPalette): string => {
   if (!isOpaqueHex(colors.success)) return colors.onBrand
@@ -149,7 +174,10 @@ export const lumenColorWithAlpha = (color: string, alpha: number): string => {
   if (!isOpaqueHex(color)) return color
 
   const bounded = Number.isFinite(alpha) ? Math.min(1, Math.max(0, alpha)) : 1
-  const channel = Math.round(bounded * 255).toString(16).toUpperCase().padStart(2, '0')
+  const channel = Math.round(bounded * 255)
+    .toString(16)
+    .toUpperCase()
+    .padStart(2, '0')
 
   return `#${channel}${color.slice(1)}`
 }
@@ -185,7 +213,7 @@ export const lumenTextColor = (colors: LumenColorPalette, tone: LumenTextTone): 
       return colors.success
 
     case LumenTextTone.Warning:
-      return colors.warning
+      return readableWarningForeground(colors)
 
     default:
       return colors.ink
@@ -254,8 +282,25 @@ export const lumenSurfaceRadius = (radius: LumenSurfaceRadius): number => {
 
 export const lumenButtonPalette = (
   colors: LumenColorPalette,
-  intent: LumenButtonIntent
+  intent: LumenButtonIntent,
+  tone?: LumenButtonTone
 ): LumenButtonPalette => {
+  if (tone !== undefined) {
+    const accent = tone === LumenButtonTone.Danger ? colors.danger : colors.success
+
+    if (intent === LumenButtonIntent.Quiet) return { background: transparent, border: transparent, foreground: accent }
+
+    if (intent === LumenButtonIntent.Secondary) {
+      return { background: colors.surfaceMuted, border: accent, foreground: accent }
+    }
+
+    return {
+      background: accent,
+      border: accent,
+      foreground: tone === LumenButtonTone.Danger ? colors.onDanger : readableSuccessForeground(colors)
+    }
+  }
+
   switch (intent) {
     case LumenButtonIntent.Danger:
       return { background: colors.danger, border: colors.danger, foreground: colors.onDanger }
@@ -307,10 +352,7 @@ const cardAccent = (colors: LumenColorPalette, variant: LumenCardVariant): strin
   }
 }
 
-export const lumenCardPalette = (
-  colors: LumenColorPalette,
-  variant: LumenCardVariant
-): LumenCardPalette => {
+export const lumenCardPalette = (colors: LumenColorPalette, variant: LumenCardVariant): LumenCardPalette => {
   if (variant === LumenCardVariant.Default) {
     return { background: colors.surface, border: colors.line }
   }

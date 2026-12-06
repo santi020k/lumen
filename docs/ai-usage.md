@@ -3,11 +3,12 @@
 Use this guide when an AI agent is building an app with Lumen or updating examples that teach
 another agent how to use the library.
 
-For Lumen 5, read the [migration guide](migrating-v4-to-v5.md) and
+For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
+[Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
-[release manifest](../registry/release-manifest.json) for each package's version; companion packages
-do not all share the umbrella version. The public plugin and hosted MCP describe their deployed
-snapshot, which can differ from this checkout. Inspect snapshot metadata before using its contracts.
+[release manifest](../registry/release-manifest.json) for each package's version. Every published
+package shares the Lumen 6 major; take exact minor and patch versions from the manifest. The public
+plugin and hosted MCP describe their deployed snapshot, which can differ from this checkout. Inspect snapshot metadata before using its contracts.
 
 ## Install in ChatGPT or Codex
 
@@ -34,8 +35,9 @@ Lumen ships a portable Agent Skill for AI coding tools that support the open `SK
 npx skills add santi020k/lumen --skill lumen-ui
 ```
 
-The source lives in [`skills/lumen-ui`](../skills/lumen-ui). The skill provides the durable
-framework-selection, component-composition, theming, accessibility, and verification workflow.
+The source lives in [`skills/lumen-ui`](../skills/lumen-ui). Its `SKILL.md` holds the shared rules
+and lookup workflow and points each kind of project to one framework reference; the other references
+cover component selection, theming, charts, and verification.
 Use it by naming `$lumen-ui` in a prompt, or let a compatible agent trigger it from Lumen-specific
 requests.
 
@@ -91,32 +93,192 @@ only after that package version is available. Keep intentional native-control ex
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
 
+## Compose a v6 interface
+
+Choose a product, editorial, or expressive direction using the existing themes described in the
+[brand guidelines](brand-guidelines.md#flagship-directions). These are design directions, not new
+preset names. Retrieve the installed component contract before choosing props.
+
+1. Identify the main task, primary content, and one dominant action per task group.
+2. Sketch the reading order with Container, Stack, Grid, and Typography. Let layout own gaps and
+   surfaces own padding; do not add a card merely to obtain spacing.
+3. Give the screen a focal area. Keep summary metrics open, supporting content quiet, and related
+   rows grouped. Avoid equal-weight grids of nested cards.
+4. Choose materials by purpose: default Card for independent content, muted Card for tonal grouping,
+   interactive Card only when an actual action exists. Keep long reading and forms opaque.
+5. Set action emphasis independently from semantic meaning. Web Button supports optional
+   `tone="danger"` or `tone="success"` alongside its existing variant. Native adapters use their
+   documented tone enum/union and intent. Tone never supplies confirmation or authorization.
+6. Compose loading, empty, error, and success states alongside the happy path. Keep labels stable,
+   announce meaningful changes, and preserve keyboard focus across adaptive overlays.
+7. Inspect the rendered phone and desktop layouts in light and dark. Check long labels, enlarged
+   text, keyboard navigation, reduced motion, and control contrast before polishing decoration.
+
+For example, a quiet destructive action in Astro is:
+
+```astro
+<Button tone="danger" variant="ghost">Remove draft</Button>
+```
+
+Use explicit text to communicate consequences. A primary destructive confirmation can use the same
+tone with the default variant. Existing `variant="destructive"` remains supported; omission of tone
+preserves the previous behavior. These v6 contracts require the matching installed package version.
+
+The project-workspace, commerce-dashboard, and editorial templates demonstrate these composition
+patterns. Copy their public component structure and wire actions to the consuming product; their
+illustrative data is not a persistence or authorization implementation.
+
+## Responsive app shells
+
+Compose an application shell from `AppHeader`, `Sidebar`, `SidebarItem`, and `SidebarTrigger`. Do
+not build a second, mobile-only navigation drawer from `Sheet`, `Drawer`, or `Dialog`.
+
+- Give the `Sidebar` `collapse="sheet"`, an `id`, and an `aria-label`, and put the destinations in a
+  `nav` of `SidebarItem`s. From 48rem it stays in the page flow; below 48rem it stays hidden until
+  a trigger opens it as an off-canvas sheet.
+- Put a `SidebarTrigger` whose `target` is that `id` in the `AppHeader` leading slot (the `leading`
+  prop in React), and a second one with `action="close"` at the top of the sidebar. Both triggers
+  hide from 48rem. Pass `label` only to localize the default `Menu` and `Close menu` names.
+- Escape, outside press, and focus return come from the native Popover API. The Lumen runtime
+  (`UIPrimitives` in Astro) also closes the sheet after a link is followed, when focus leaves it,
+  and when the viewport widens. Routing and the current page stay in the application.
+
+```astro
+<AppHeader>
+  <SidebarTrigger slot="leading" target="app-nav" />
+  <span>Inbox</span>
+</AppHeader>
+<Sidebar aria-label="App" collapse="sheet" id="app-nav">
+  <SidebarTrigger action="close" target="app-nav" />
+  <nav aria-label="Workspace">
+    <SidebarItem current href="/inbox" label="Inbox" />
+    <SidebarItem href="/settings" label="Settings" />
+  </nav>
+</Sidebar>
+```
+
+## Responsive site headers
+
+Use `SiteHeader` for a public website header. Do not build a mobile menu for it from `Dialog`,
+`Sheet`, or `Drawer`.
+
+- Pass the brand in the `brand` slot (`brand` prop in React), the links as children, and buttons or
+  calls to action in the `actions` slot. Mark the current page with `aria-current="page"`.
+- Below a 40rem header width the links and actions collapse behind a menu button. The default
+  `collapse="panel"` opens them below the brand; `collapse="sheet"` opens them in an off-canvas
+  native popover with a close button. Pass `menuLabel` and `closeLabel` only to localize the
+  default `Menu` and `Close menu` names.
+- The Lumen runtime (`UIPrimitives` in Astro) closes either mode after a link is followed and when
+  the header widens, and returns focus to the menu button. Routing stays in the application.
+
+```astro
+<SiteHeader collapse="sheet" navLabel="Main">
+  <a slot="brand" href="/">Acme</a>
+  <a href="/" aria-current="page">Home</a>
+  <a href="/pricing">Pricing</a>
+  <ButtonLink slot="actions" href="/signup">Get started</ButtonLink>
+</SiteHeader>
+```
+
+## Site search
+
+Use `SearchDialog` with a `SearchDialogTrigger` for site or documentation search opened from the
+header. Do not rebuild it from `Dialog`, `SearchField`, and hand-written result links. Use `Command`
+for app actions and `Combobox` for choosing a form value instead.
+
+- Give the `SearchDialog` an `id` and point each trigger's `target` at it. Give the trigger a
+  `fallbackHref` to a real search or browse page: without JavaScript, before the dialog is ready,
+  and on a modified click, the trigger is that link.
+- Supply results with a provider `(query, signal) => results`: the `search` prop in React, the
+  `search` property in Elements, or `bindLumenSearchDialog(id, provider)` from
+  `@santi020k/lumen-astro/search-dialog` in Astro, with `UIPrimitives` mounted. Each result is
+  `{ href, title, description? }`. Pass `signal` to `fetch`; a newer query, closing, or removal
+  aborts it. Throwing or rejecting shows a Retry search button. Keep the React provider stable.
+- Ctrl+K and Command+K open the dialog outside text fields. Set `shortcut={false}` (Elements:
+  `shortcut="false"`) when the app already uses that shortcut or the page has a second dialog.
+- Localize with `labels` (Elements: the `*-label` attributes) and keep `{count}` in the results
+  label. Indexing, ranking, and routing stay in the application. The `site-search-dialog` recipe
+  wraps both components for Astro, React, and Elements.
+
+```astro
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" />
+
+<script>
+  import { bindLumenSearchDialog } from '@santi020k/lumen-astro/search-dialog'
+
+  import { searchPages } from '../lib/search'
+
+  bindLumenSearchDialog('site-search', (query, signal) => searchPages(query, signal))
+</script>
+```
+
+## AI conversation surfaces
+
+Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
+`MessageActions`, `SourceCitation`, `ToolActivity`, and `ApprovalCard`. Lumen never contacts a model;
+the application owns requests, streaming, cancellation, storage, and authorization.
+
+- Use `PromptSuggestions` above the `PromptComposer` of an empty conversation. Give the composer an
+  `id` and pass the same value as `target`. Choosing a suggestion fills the composer and moves focus
+  there, so people can edit before sending. Set `submitOnSelect` only for prompts that are complete
+  on their own.
+- Use `Reasoning` above the streamed answer for the model's reasoning text; tool steps belong in
+  `ToolActivity`. Set its `status` to `streaming` while reasoning arrives and to `complete` once the
+  answer starts, so it closes as the answer appears, unless the person already opened or closed it.
+  Localize `label` in the application and update it with the status, such as "Thinking…" and then
+  "Thought for 12 seconds".
+- Do not announce every token. `Reasoning` and `StreamMessage` content stays out of live regions;
+  announce progress once through the `StreamMessage` `statusLabel`.
+- Use `MessageActions` under an assistant response for Copy, Retry, and a good or bad rating. Pass
+  `disabled` while the answer streams; Copy stays available. Retry and rating only report intent:
+  `onRetry` and `onFeedback` in React, `ui:message-retry` and `ui:message-feedback` in Astro and
+  Elements. The application regenerates the response, stores the rating, and asks any follow-up
+  question, such as what was wrong with a bad response.
+- Do not rebuild these controls from `ui-*` classes or a raw `<details>` element. The `ai-workbench`
+  recipe composes all of them in a complete React conversation.
+- In React Native, SwiftUI, and Compose, use the matching `LumenMessage`, `LumenStreamMessage`,
+  `LumenPromptComposer`, `LumenReasoning`, `LumenMessageActions`, `LumenPromptSuggestions`,
+  `LumenToolActivity`, `LumenApprovalCard`, and `LumenSourceCitation`. Native suggestions report the
+  chosen value through a callback, and the application fills its own composer state. React Native
+  copy needs an `onCopy` handler that writes the clipboard, such as `expo-clipboard`.
+
 ## Pick the Right Package
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
 
-| App Target                 | Install                                                                | Import Components From                       | Style setup                       |
-| -------------------------- | ---------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
-| Astro                      | `@santi020k/lumen-astro`                                               | `@santi020k/lumen-astro`                     | Automatic component CSS in v5    |
-| React                      | `@santi020k/lumen-react`                                               | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css`    |
-| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                     | `@santi020k/lumen-react-hook-form`           | Uses React styles                      |
-| Web Components             | `@santi020k/lumen-elements`                                            | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
-| React Native / Expo        | `@santi020k/lumen-react-native`                                        | `@santi020k/lumen-react-native`              | Not applicable                         |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `5.4.0`  | `LumenUI`                                    | Not applicable                         |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:4.1.1`                       | `com.santi020k.lumen`                        | Not applicable                         |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:4.1.1`                  | `com.santi020k.lumen`                        | Not applicable                         |
-| Package metadata           | `@santi020k/lumen-core`                                                | `@santi020k/lumen-core`                      | Not applicable                         |
-| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                         | Register once, then use the framework `Icon` | Uses framework styles                  |
+| App Target                 | Install                                                               | Import Components From                       | Style setup                                      |
+| -------------------------- | --------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| Astro                      | `@santi020k/lumen-astro`                                              | `@santi020k/lumen-astro`                     | Automatic component CSS since v5                 |
+| React                      | `@santi020k/lumen-react`                                              | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css` |
+| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                    | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
+| Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
+| React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension      | `LumenWidgetUI`                              | Not applicable                                   |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.0.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.0.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "6.0"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| HarmonyOS / ArkUI pilot    | Local source module; not published to npm or OHPM                     | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
+| Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
+| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 
 Each framework package includes the shared foundation. Install `@santi020k/lumen` separately only
 as a development dependency when you need its framework-neutral CLI or registry metadata. Web
-adapters do not install the `lumen` command in v5.
+adapters do not install the `lumen` command since v5.
 
 For React Native, mount one `LumenProvider` near the app root. For SwiftUI, attach the `LumenUI`
 Swift Package product to the application target, use an exact or compatible release-version rule,
 and apply `.lumenTheme(...)` near the root. For Compose, install
-`com.santi020k:lumen-compose:4.1.1` from Maven Central and wrap content in `LumenTheme`. Native
+`com.santi020k:lumen-compose:6.0.0` from Maven Central and wrap content in `LumenTheme`. Native
 adapters do not load CSS or the Astro runtime.
+
+WidgetKit extensions use `LumenWidgetUI`, and Wear OS apps use the dedicated Wear artifact and
+`LumenWearTheme`; their focused presentation and wearable components are not the full app catalog.
+Read the returned native `supportedPlatforms` before selecting a component for iOS, macOS, tvOS,
+visionOS, watchOS, widgets, or Wear OS. The [HarmonyOS guide](harmonyos.md) distinguishes the
+unpublished ArkUI pilot from the separate React Native Harmony preview; neither implies device
+qualification or a stable public package.
 
 React Native can use ordinary React hooks and platform-neutral application hooks. Import native
 Lumen controllers such as `useDialog`, `useTabs`, `useSelect`, `useLanguageToggle`,
@@ -126,7 +288,7 @@ import DOM-dependent hooks from `@santi020k/lumen-react` into a native bundle. S
 in an application workspace package and keep the Lumen rendering adapter at each app boundary.
 
 For watchOS, use the focused `LumenWatch*` contracts from the same Swift package. For Wear OS,
-install `com.santi020k:lumen-compose-wear:4.1.1` and wrap wearable content in `LumenWearTheme`
+install `com.santi020k:lumen-compose-wear:6.0.0` and wrap wearable content in `LumenWearTheme`
 inside the application-owned Wear Material theme. Keep complications, tiles, rotary input,
 Always On behavior, haptics, synchronization, navigation, and health or safety logic app-owned.
 
@@ -134,15 +296,14 @@ Brand marks are intentionally excluded from the default web Lucide bundle. In As
 Components, install and register the optional pack once before rendering a namespaced icon:
 
 ```ts
-import { registerLumenBrandIcons } from "@santi020k/lumen-icons-brand";
+import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 
-registerLumenBrandIcons();
+registerLumenBrandIcons()
 ```
 
 Then use any canonical Font Awesome Free brand name, such as `brand:github`, `brand:discord`,
 `brand:figma`, `brand:linkedin`, `brand:whatsapp`, or `brand:youtube`, through the existing Astro,
-React, or Web Component `Icon` API. The package also provides `brand:x` as an alias for
-`brand:x-twitter`.
+React, or Web Component `Icon` API. Lumen 6 removed the `brand:x` alias; use `brand:x-twitter`.
 
 Brand marks keep their recognizable filled geometry instead of being redrawn as Lucide outlines.
 They still inherit the same Lumen size, alignment, `currentColor`, and accessible-label behavior as
@@ -163,14 +324,30 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   Preserve absent observations explicitly; never turn missing data into a fabricated zero.
 - Compare two media treatments with `ImageComparison` and matching source dimensions. Supply a
   visible localized control label and useful image alternatives. See [image comparison](image-comparison.md).
+  Native apps use `LumenImageComparison` from React Native, SwiftUI, or Compose with a controlled
+  0–1 reveal fraction and optional `LumenImageComparisonMode`; do not rebuild a clip-and-drag view.
+- Use `TextRoll` for a short link or button label that rolls on hover and keyboard focus. It is
+  CSS-only in Astro, React, and Web Components, reads the label once to assistive technology, and
+  respects reduced motion. Pass `mode="chars"` for a per-grapheme stagger. It is web-only; native
+  text animation stays in the app.
+- Use `Parallax` for decorative scroll depth and `ViewProgress` to scrub one element's own styles;
+  do not add GSAP or scroll listeners for either. Both are CSS-only, web-only, and static under
+  reduced motion. `Parallax` moves its direct children: for a framed photo pass `clip` with a `zoom`
+  of at least 1 + 2 × the largest offset (`from={-3} to={3} zoom={1.08}`). `ViewProgress` runs
+  `--ui-view-progress` from 0 to 1 on its root; read it with `calc()` in a class on that root and
+  make 1 the static appearance.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
+- Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
+  (`loadValue` in React, `ui:secret-value-request` in Astro and Elements) instead of rendering it
+  into page source, and use obviously fake values in examples. Do not build a mask from `ui-*` classes.
 - Use public `asChild` composition when a semantic link needs button styling. Disable nested form
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and
   `danger`/`on-danger`. Text-safe colors matter more than matching a decorative swatch.
-- NavigationMenu, Sidebar and Sheet compose a documentation shell. Keep ordinary links in normal
-  Tab order and application routing in the app. Do not rebuild primitives with `ui-*` classes.
+- NavigationMenu and a collapsible Sidebar compose a documentation shell; see
+  [responsive app shells](#responsive-app-shells). Keep ordinary links in normal Tab order and
+  application routing in the app. Do not rebuild primitives with `ui-*` classes.
 
 ### Theme bootstrap and generated command output
 
@@ -223,8 +400,10 @@ Connect `@santi020k/lumen-mcp` when the agent supports Model Context Protocol. T
 validated structured content as well as readable text, so agents can select components without
 scraping documentation.
 
-The MCP per-component catalog covers Astro, React, Web Components, React Native, SwiftUI, and
-Compose. Use `lumen_list_native_components` to discover platform availability and
+The MCP per-component catalog covers Astro, React, Web Components, Dioxus, React Native, SwiftUI,
+Compose, and the ArkUI pilot. WidgetKit and Apple wearable contracts use `platform: "swiftui"`;
+Wear OS uses `platform: "compose"`, and ArkUI uses `platform: "harmonyos"`.
+Use `lumen_list_native_components` to discover adapter and operating-system availability and
 `lumen_get_native_component` for installation, setup, API, examples, accessibility guidance, and
 optional reference source. The skill still verifies installed packages when local versions differ.
 
@@ -245,13 +424,36 @@ Use this sequence:
 
 1. Read `lumen://meta` and `lumen://diagnostics` to identify and verify the snapshot.
 2. Read `lumen://rules`.
-3. Search for the use case with `lumen_search`, passing the target `framework` when known.
-4. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
-5. Follow its framework behavior setup and hook/controller contract.
-6. Read related multi-component guidance with `lumen_get_recipe`.
-7. Request `detail: "source"` only when the usage contract is insufficient.
-8. Read `lumen://tokens` before introducing custom styling.
-9. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme. In addition
+   to the main adapters, use `widgetkit`, `wearos`, or `harmonyos` for those dedicated setups.
+4. Search for the use case with `lumen_search`, passing the target `framework` (including
+   `dioxus`) when known, or the native `platform` for native components.
+5. Inspect every selected web component in one `lumen_get_components` call with the target
+   `framework` and `detail: "usage"`; it returns one merged import block, each shared hook once, and
+   recipes that already compose the set. Names past its size limit come back in `deferred`; request
+   them when you build the screen that uses them. React batches add the props of parts you didn't
+   request (`parts`) and the Lumen types the contracts reference (`types`); each contract still names a
+   `typesFile`, the component's small generated declaration file, for a type it leaves out. React
+   `Dialog` and `AlertDialog` take `open` and `onOpenChange` and close with `DialogClose`; spread
+   `useDialog` props only onto plain surfaces such as `Drawer`. Use `lumen_get_native_component` for native
+   targets and check its `supportedPlatforms`.
+6. Follow its framework behavior setup and hook/controller contract.
+7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
+   Astro, React, or Elements; compose native and Rust interfaces from their verified contracts.
+   Install several starters at once with `lumen add <recipe> [<recipe>...] --target <framework>`,
+   which prints the packages, ordered stylesheet imports, module imports, and setup notes;
+   `lumen list recipes --target <framework>` lists them.
+8. Request `detail: "source"` only when the usage contract is insufficient.
+9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
+   when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.
+10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
+    When the code joins an existing app, pass `projectPath` (local stdio server only) and review the
+    `new-variant` infos. Rust and native targets use the installed compiler, platform checks, and
+    rendered verification; a web validator cannot establish their correctness.
+11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+
+Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which
+run the same workflows as the Lumen agent skills.
 
 Example framework-aware component request:
 
@@ -274,7 +476,7 @@ local repository, and programmatic examples.
 
 ## Minimal Setup
 
-In v5, Astro components import their own CSS and shared foundation automatically. React and Elements
+Since v5, Astro components import their own CSS and shared foundation automatically. React and Elements
 import `styles/foundation.css` once, then `styles/components/<kebab-name>.css` with each component.
 Include styles for conditional content and application-generated markup. The full stylesheet remains
 a supported convenience option in all web adapters, as shown below. Each independent Lumen CSS entry
@@ -346,10 +548,11 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 For long reading surfaces, use `Anchor` for local section navigation and pass each item’s optional
 heading `depth`, `index`, and `description` when hierarchy matters. Anchor also respects root `scroll-padding-top` and heading `scroll-margin-top` after text resizing. Use `activationOffset` for fixed
 application headers. Use `ScrollProgress` for document position; keep `Progress` for
-application-controlled task completion. In Astro, dispatch `ui:progress-change` with
-`{ value, max? }` from the `Progress` root when browser state changes after hydration. Non-finite or
-missing fields keep the current state, and every adapter clamps to finite ARIA values. Use `Spinner`
-for unknown-duration waits.
+application-controlled task completion. Add `showValue` to print the rounded percentage beside the
+bar, or pass `valueLabel` (such as "24 of 48") to replace that text and `aria-valuetext`. In Astro,
+dispatch `ui:progress-change` with `{ value, max?, valueLabel? }` from the `Progress` root when
+browser state changes after hydration. Non-finite or missing fields keep the current state, and
+every adapter clamps to finite ARIA values. Use `Spinner` for unknown-duration waits.
 
 Skeleton and Spinner are decorative (`aria-hidden`) unless named. For a group of placeholders,
 announce loading once: wrap them in one `role="status"` region with `aria-busy="true"` and a
@@ -383,8 +586,8 @@ or `visual-size` in Elements, for presentation.
 `Stat as` and `variant` follow the same semantic-root and visual guidance as the Astro component.
 
 ```tsx
-import "@santi020k/lumen-react/styles.css";
-import { Button, Card, Input, Label } from "@santi020k/lumen-react";
+import '@santi020k/lumen-react/styles.css'
+import { Button, Card, Input, Label } from '@santi020k/lumen-react'
 
 export function SubscribeForm() {
   return (
@@ -393,8 +596,28 @@ export function SubscribeForm() {
       <Input id="email" type="email" placeholder="you@example.com" />
       <Button type="submit">Subscribe</Button>
     </Card>
-  );
+  )
 }
+```
+
+Use `ErrorBoundary` from `@santi020k/lumen-react` for render errors instead of writing a class
+boundary. Its default fallback is a politely announced `ErrorState` with a retry `Button`; it never
+renders the thrown message or stack. Pass localized `title`, `description`, and `retryLabel`, report
+through `onError`, and reset with `resetKeys` or the retry action. A `fallback` node or
+`({ error, reset })` render function replaces the default and must sanitize anything it shows. Event
+handler, async, and server errors stay in the data layer or router.
+
+```tsx
+import { ErrorBoundary } from '@santi020k/lumen-react'
+
+;<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>
 ```
 
 For React Hook Form, spread `register()` directly onto native-backed controls. Install
@@ -448,20 +671,84 @@ Put input elements inside a native `<form data-ui-form>`. Scalar Lumen controls 
 behavior with a native-control fallback. Do not generate `<lumen-form>` as the submission
 container.
 
+## Dioxus
+
+Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
+Native. It covers the complete component catalog with the same markup as the React adapter and
+runs interactions in Rust. Add `lumen-dioxus = "6.0"` to `Cargo.toml`, keep the renderer choice in
+the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
+
+```rust
+use dioxus::prelude::*;
+use lumen_dioxus::prelude::*;
+
+#[component]
+fn App() -> Element {
+    let mut email = use_signal(String::new);
+
+    rsx! {
+        LumenStyles {}
+        LumenTheme { scheme: LumenScheme::Light,
+            Card {
+                Field { control_id: "email",
+                    Label { r#for: "email", "Email" }
+                    Input { id: "email", r#type: "email", value: email(), oninput: move |event: FormEvent| email.set(event.value()) }
+                }
+                Button { r#type: "submit", "Subscribe" }
+            }
+        }
+    }
+}
+```
+
+Props use snake case versions of the React names (`default_value`, `on_value_change`), option
+enums instead of strings (`ButtonVariant::Secondary`), and `r#for`/`r#type` for reserved words.
+Use icon constants such as `Icon { icon: &icons::lucide::SEARCH }`; brand icons need the
+`brand-icons` feature. On Dioxus Native, check controls render as ARIA buttons, and clipboard,
+scroll-observer, `contenteditable`, and Rive features fall back to documented states. Each
+component's reference lives in `packages/dioxus/docs/components/`.
+
+## Tauri v2 and Rust desktop
+
+For Rust desktop apps built with **Tauri v2**, keep local models, file access, and IPC in Rust and
+use Lumen's existing web or Rust frontend adapters inside the system webview:
+
+- **React 19 + Tauri v2**: Use `@santi020k/lumen-react` and install `lumen add tauri-ai-workbench --target react`
+  for a Studio-themed AI workbench wired to Tauri v2 `Channel` streaming and explicit approval
+  commands. Pass `{ Channel, invoke }` from `@tauri-apps/api/core` to `TauriAIWorkbench`.
+- **Web Components + Tauri v2**: Use `@santi020k/lumen-elements` with `defineLumenElements()` and
+  `data-lumen-preset="studio"` for minimal-JS HTML frontends.
+- **Dioxus + Tauri v2**: Compile `lumen-dioxus` with `dioxus = { version = "0.7", features = ["web"] }`
+  into WASM inside Tauri's webview when sharing Rust types across frontend and backend.
+
+For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
+`gpui-component`, use `lumen-gpui-theme = "6.0"` (zero required runtime dependencies): typed tokens
+for all eight presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`) in
+light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
+syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
+(`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
+SVG assets (`icons` feature). For `gpui-kit` 0.12 apps, the companion `lumen-gpui` crate adds
+one-line setup, live theme switching, a theme picker, and the AI workbench widgets. `gpui-kit`
+pins Zed's `gpui-pre`, so GPUI Community Edition (`gpui-ce` 0.3) apps use `lumen-gpui-ce` for the
+same widgets instead: add `lumen-gpui-ce = "6.0"` next to `gpui-ce`, as its
+[README](../packages/gpui-ce/README.md) shows. Call `lumen_get_setup(target: "gpui")` when Lumen
+MCP is connected.
+
 ## Component Selection
 
 The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
-`Carousel`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
+`Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
-`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
+`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `DialogForm`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
-`Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
+`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
+`Select`, `Separator`, `Sheet`, `Sidebar`, `SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.
@@ -471,8 +758,9 @@ The shared catalog includes:
 - Follow [the error-handling guide](./error-handling.md) when a generated interface needs failure
   feedback. Use `FieldError` and `ErrorSummary` for validation, `Alert` for persistent inline
   problems, `Toast` for brief non-blocking failures, and `ErrorState` only when a page or region
-  cannot show its primary content. Keep exception capture, logging, retry policy, and safe message
-  mapping in application code. For React Native, SwiftUI, and Compose, follow the guide's native API
+  cannot show its primary content. In React, wrap such a region in `ErrorBoundary` to render that
+  fallback for render errors with safe, localizable copy. Keep exception capture, logging, retry
+  policy, and safe message mapping in application code. For React Native, SwiftUI, and Compose, follow the guide's native API
   mapping and announcement rules; do not invent a cross-platform error manager inside the component
   layer.
 
@@ -481,6 +769,11 @@ The shared catalog includes:
   `lumen add <recipe>` for Astro, or add `--target react` / `--target elements`. Keep the generated
   shared template stylesheet, then replace sample data and routes while preserving public Lumen
   components, semantic tokens, accessible names, focus paths, and responsive navigation.
+- Start pricing sections from `lumen add interactive-pricing` and edit the plan data at the top of
+  the installed file. Never build card-number, expiry, or security-code inputs: collect card details
+  in the payment provider's hosted fields and theme them with `lumen add hosted-payment-fields`
+  (`toStripeAppearance(resolveLumenPaymentTheme())`). See the hosted payment fields section of
+  `docs/consumer-ui-recipes.md`.
 - Use `Sparkline` for a compact trend beside a labelled metric, `BarChart` for categorical
   comparison, `LineChart` for ordered or time-series data, `PieChart` for a small
   part-to-whole breakdown. Pass already-aggregated `LumenChartSeries` data; keep statistics,
@@ -506,8 +799,20 @@ The shared catalog includes:
   `presentation="bare"` inside an existing Card, `categoryWidth` for long horizontal labels,
   `markers="auto"` or a numeric marker step for dense lines, and `emptyLabel` for actionable
   source-specific guidance.
+- Use `FormattedNumber` for display-only numbers, amounts, percentages, compact counts, and
+  units. Pass the raw number as `value` with `locale`, `format` (`decimal`, `currency`, `percent`,
+  or `unit`; not `style`), `currency`, `notation`, `signDisplay`, and fraction digits. It renders
+  `<data value>` without client JavaScript and reads ambiguous symbols such as `$` with the full
+  currency name. Show quotas such as "3 of 5 seats" with `Meter segments={5} max={5} value={3}`,
+  and wrap related `Stat`s in `StatGroup` (`dividers` for a joined strip). Compose a changelog
+  from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
+  `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
+  changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
-  names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
+  names work; Lumen 6 removed the old Lucide alias names, so look names up with
+  `lumen_search_icons` or the icon catalog. In React, import icons known at build time from
+  `@santi020k/lumen-react/icons` and render `<Icon icon={Search} />`; the root `Icon name` loads every
+  icon. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or
@@ -534,7 +839,12 @@ The shared catalog includes:
   `fromColumn`, `toColumn`, optional `beforeId`, and keyboard or pointer input, but never moves DOM or
   persists application data. The host owns validation, `aria-busy`, optimistic state, rollback,
   status names, and APIs. Use compact `Empty` states inside columns, preserve every column with
-  `Skeleton` blocks while loading, and paginate large columns. See [Kanban composition and movement](kanban.md).
+  `Skeleton` blocks while loading, and paginate large columns. Left and Right Arrow on a focused handle
+  already request moves to the adjacent column, and the move detail is the server payload: persist
+  `{ itemId, toColumn, beforeId }` and roll back on failure. Show column counts from host data next to
+  the column heading, because paginated columns do not mount every card. Native `LumenKanbanColumn`
+  renders counts through `formatCount`, and native `LumenKanbanBoard` offers localized move actions
+  through `formatMove`. See [Kanban composition and movement](kanban.md).
 - React applications can compose [TanStack-powered table views](data-table-views.md) through
   `DataTableView`, preserving application-owned cells and server queries. Numeric/date ranges and
   page-scoped selection are opt-in. Use `DataTableSavedViews` for explicit host-owned preference
@@ -551,6 +861,20 @@ The shared catalog includes:
   survive navigation or reloads. Use `pinDataViewColumn`, `unpinDataViewColumn`,
   `toggleDataViewSelection`, `createDataViewSearchParams`, and `createDataViewServerRequest` when
   connecting dense views to router state or server-backed data.
+- Write a `Table` for rows people read or compare, and a `DataTable` when the rows come from columns
+  and records. `layout="scroll"` (the default) scrolls sideways; add `scrollCue` when the overflow
+  isn't obvious. `layout="records"` stacks rows into cards and `layout="condensed"` hides secondary
+  columns while the table itself is narrower than 48rem; a table inside a shrink-to-fit parent
+  (inline-grid, `width: max-content`) needs a definite width. In records, mark cells with
+  `ui-table__cell--title`, `--trailing`, `--actions`, `--meta` or `--wide`, and start the other
+  cells with a `ui-table__label` span. Mark hidden columns `ui-table__cell--secondary` and repeat
+  their values in the title cell inside `ui-table__meta ui-table__narrow`. Set `data-numeric="true"`
+  on number cells and their header, link the row title with `ui-table__row-link` instead of a row
+  click handler, and keep totals in `tfoot`. Use `stickyHeader` with `--ui-table-max-height` for
+  long tables. `DataTable` takes `record`, `secondary` and `numeric` on columns, and `loading` and
+  an empty message (`emptyLabel` or the `empty` slot in Astro, `empty` in React, `empty-label` in
+  Elements). It doesn't filter or search rows; pair it with `FilterBar`, or use React
+  `DataTableView`.
 - Use `Resizable` for split-pane editors, dashboards, inspectors, and side-by-side review layouts.
   Astro `UIPrimitives` and registered Web Components generate separator handles and pane sizing
   directly; React apps can use the `Resizable` component or `useResizable` for pointer, keyboard,
@@ -596,6 +920,17 @@ The shared catalog includes:
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
   Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
   to get the same control props, CustomEvents, and error slot updates.
+- Use `InlineEdit` to change one value where people read it, such as a project name or description
+  on a details page. Use a `Form` instead when several fields are saved together, need a review
+  step, or must work without JavaScript: without the runtime, InlineEdit shows only the value. Give
+  it a `label`, native constraints (`required`, `maxLength`, `pattern`), and `multiline` for longer
+  text. Lumen trims and validates the value, but saving it is up to the application. In Astro
+  (with `UIPrimitives`) and Elements, listen for the cancelable `ui:inline-edit-change` event and
+  send `event.detail.value` to the server. Call `event.preventDefault()` to keep the editor open, or
+  `event.detail.revert()` to show the previous value again when a later request fails. In React,
+  pass a controlled `value` with `onValueChange(value, details)`; call `details.preventDefault()`
+  to keep the editor open, and set `value` back to `details.previousValue` to revert. Do not
+  rebuild it from `ui-*` classes or a hidden `Input`.
 - Use `Toast` for transient feedback. Static `<Toast>` markup works without
   JavaScript. With Astro `UIPrimitives` or registered Web Components, create toasts with
   `window.LumenToast.create(detail)`, `LumenToast.create(detail)` from `@santi020k/lumen-elements`,
@@ -614,19 +949,23 @@ uses these CustomEvents:
 | Event                            | Target                                                   | Detail                                                                                                                         | Fires When                                                                                                |
 | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `ui:data-table-selection-change` | `DataTable` root `[data-ui-datatable]`                   | `{ values: string[] }`                                                                                                         | Selectable row checkboxes, the select-all checkbox, or form reset changes selected row values.            |
+| `ui:data-table-expansion-change` | `DataTable` root `[data-ui-datatable]`                   | `{ value: string, expanded: boolean, values: string[] }`                                                                       | A `[data-ui-datatable-expand]` button shows or hides its detail row.                                      |
 | `ui:schedule-change`             | `Schedule` root `[data-ui-schedule]`                     | `{ eventId?: string, slot?: string }`                                                                                          | A draggable schedule event is dropped on a `[data-ui-schedule-slot]`.                                     |
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
 | `ui:tag-remove`                  | `TagGroup` root `.ui-tag-group` or `[data-ui-tag-group]` | `{ value?: string }`                                                                                                           | A `[data-ui-tag-remove]` control removes its closest tag or list item.                                    |
-| `ui:editor-command-request` | `RichTextEditor` root `[data-ui-rich-text-editor]` | `{ command: string, executed: boolean, value?: string }` | Cancel before execution and set executed for external engine ownership. |
+| `ui:search-dialog-request`       | `SearchDialog` dialog or `lumen-search-dialog` host      | `{ query: string, signal: AbortSignal, respondWith(results): void }`                                                           | A query runs without a `search` provider; `bindLumenSearchDialog` answers it.                             |
+| `ui:editor-command-request`      | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | Cancel before execution and set executed for external engine ownership.                                   |
 | `ui:editor-command`              | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | A toolbar control or keyboard shortcut runs an editor command.                                            |
 | `ui:editor-change`               | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ html: string, text: string }`                                                                                               | Editable content changes or an editor command runs.                                                       |
+| `ui:theme-change`                | `ThemeToggle` control or `lumen-theme-toggle`            | `{ previousTheme?: string, storageKey: string, theme: string }`                                                                | A visitor picks a theme in any adapter; restoring a saved theme on load does not fire it.                 |
 | `ui:theme-change`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ hue: number, accentHue: number, mode: 'generated' \| 'manual', scheme: 'dark' \| 'light', tokens: Record<string, string> }` | Hue, manual color, mode, or scheme controls update generated tokens.                                      |
 | `ui:theme-export`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ css?: string, format: 'css' \| 'figma' \| 'tokens', tokens: Record<string, string> \| null, value: string }`                | A `[data-ui-theme-export]` control writes the selected export to the output and clipboard when available. |
-| `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                      | Requests or applies the next configured locale.                                                           |
+| `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                     | Requests or applies the next configured locale.                                                           |
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
 | `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
+| `ui:inline-edit-change`          | InlineEdit `[data-ui-inline-edit]`, `lumen-inline-edit`  | `{ name, previousValue, value, revert(): void }`                                                                               | A valid, changed value is saved. Cancelable: `preventDefault()` keeps the editor open.                    |
 | `ui:toast`                       | `document`                                               | `{ id?, title?, description?, variant?, duration?, placement?, action? }`                                                      | Creates a runtime toast in the matching notification viewport.                                            |
 | `ui:toast-update`                | `document`                                               | `{ id, title?, description?, variant?, duration? }`                                                                            | Updates a runtime toast.                                                                                  |
 | `ui:toast-dismiss`               | `document`                                               | `{ id? }`                                                                                                                      | Dismisses one runtime toast, or all runtime toasts when `id` is omitted.                                  |
@@ -636,7 +975,7 @@ uses these CustomEvents:
 
 `@santi020k/lumen` exports typed component, recipe, and documentation metadata from
 `@santi020k/lumen/registry`. Install the optional `@santi020k/lumen` development dependency for its small
-`lumen` binary. Web adapters do not install CLI tooling in v5. Individual components are addressable by name, including
+`lumen` binary. Web adapters do not install CLI tooling since v5. Individual components are addressable by name, including
 kebab-case aliases such as `data-table`:
 
 ```bash
@@ -674,8 +1013,12 @@ starting Gradle so native compilation does not obscure the setup problem.
 or `--target elements` for a custom-elements starter. Check each recipe’s available frameworks before installation. Most bundled recipes accept `--target astro`,
 `--target react`, and `--target elements`; external registry inline files keep their authored paths
 and sources. Those paths must be unique, relative forward-slash paths: the installer rejects
-absolute paths, parent traversal, and symbolic-link path segments before writing any file. Registry
-manifests are limited to 5 MiB by default; programmatic `loadLumenRegistry` callers can lower the
+absolute paths, parent traversal, symbolic-link path segments, and paths inside `.git`,
+`node_modules` or Husky's `.husky/_` hooks folder before writing any file. Setup dependencies must
+be npm package names with an optional exact version, caret or tilde range, x-range or dist-tag, such
+as `@scope/name@^1.2.3`; comparators, `||`, `*` and protocols such as `npm:` or `file:` fail the add.
+Registry manifests are limited to 5 MiB
+by default; programmatic `loadLumenRegistry` callers can lower the
 limit with `maxBytes` and control remote request time with `timeoutMs`.
 
 Before inventing a wrapper or custom class pattern, check the component source in
@@ -691,6 +1034,10 @@ attributes, and accessible markup.
 - Use Card parts for header/body/actions and a nested Stack inside complex CardContent. Card
   handles missing or hidden parts and wraps footer actions. Choose `density="compact"`,
   `"comfortable"` (default) or `"spacious"` instead of scattering padding overrides.
+- Root density is separate from Card's `density` prop. Without `data-ui-density`, controls are
+  40px with a fine pointer and 44px on touch screens and narrow viewports;
+  `data-ui-density="comfortable"` makes them 44px everywhere, a step larger than unset. Map an
+  app's "Comfortable" or "Default" setting to unset unless it should enlarge controls.
 - Keep text rhythm inside Prose or Typography. Verify long and translated text, enlarged text,
   validation states, optional sections and mobile wrapping before calling a composition finished.
 - For content-led Astro pages, install `editorial` with `lumen add editorial --target astro`.
@@ -700,7 +1047,8 @@ attributes, and accessible markup.
   [editorial recipe guide](editorial-recipes.md); React and Elements ports are not included.
 - For interactive Astro editorial pages, install `article-reading`, `site-search-dialog`, or
   `image-viewer`. See the [interactive editorial recipe guide](interactive-editorial-recipes.md)
-  for heading IDs, search provider registration, and optimized media slots.
+  for heading IDs, search provider registration, and optimized media slots. `site-search-dialog`
+  composes `SearchDialog` and `SearchDialogTrigger`; see [site search](#site-search).
 - Use the `page-header` and `section-header` recipes for dashboard identity, optional breadcrumbs,
   status/count badges and independent actions. Keep headings in document order, pass translated
   navigation/action labels and unique heading ids, and connect buttons to application-owned handlers.
@@ -728,15 +1076,35 @@ attributes, and accessible markup.
   widths in both light and dark themes.
 - Use the shared token names for custom surfaces: `canvas`, `surface`, `surface-muted`,
   `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`, `brand-solid`, `brand-soft`,
-  `accent`, `success`, `warning`, and `danger`.
+  `accent`, `success`, `warning`, and `danger`. Write them as `hsl(var(--surface))`, or use the
+  `--ui-color-<name>` OKLCH alias when you mix or derive a color, for example
+  `color-mix(in oklch, var(--ui-color-brand) 16%, transparent)`.
+- Animate custom movement (position, scale, size) with `--ui-spring-fast`, `--ui-spring-standard`
+  or `--ui-spring-slow` and the matching `--ui-spring-<name>-duration`. Keep color and opacity on
+  `--ui-ease`. Use `--ui-shadow-sm`, `--ui-shadow-md` and `--ui-shadow-lg` for elevation instead of
+  custom shadows.
 - Use `glass` as a boolean prop or attribute for glass surfaces when supported.
-- Preserve semantic labels, keyboard paths, focus states, and native form attributes.
+- Preserve semantic labels, keyboard paths, focus states, and native form attributes. Let visible
+  text name links and buttons; an `aria-label` on an element with visible text must start with that
+  text.
+- Write the app's default appearance on `<html>` in the root document: `data-theme`,
+  `data-lumen-preset`, `data-lumen-palette` and `data-ui-density`. A user preference may change them
+  at runtime, but a new page, a later session or a sibling app reads the defaults from source.
+- Before adding a page or a sibling app, call `lumen_get_project` (or run `lumen context`) on the
+  existing app, then read the closest existing page, and reuse their attributes, including values set
+  only at runtime, palette and spacing. Give the same meaning the
+  same component, variant, tone and size; don't add a badge variant, colored metric values or a
+  control size that no existing page uses.
+- At phone width, check that words, emails, numbers and percentages don't break across lines, that
+  a record's actions stay with the record, and that initials and icons sit centered.
 
 ## Figma Handoff
 
-Use `exportThemeFigmaVariables` from `@santi020k/lumen-core/figma` when a design workflow needs
-Figma variable-friendly color values, and `exportThemeDesignTokens` when exporting standard design
-token JSON for token importers. See [docs/figma.md](figma.md) for the recommended Figma workflow.
+Use `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core` to export a `LumenThemePack`
+with paired light and dark Figma modes. For single-mode theme builder output, use
+`exportThemeBuilderValue(tokens, scheme, 'figma')`. The earlier `exportThemeFigmaVariables`
+export was removed in v6. Use `exportThemeDesignTokens` from `@santi020k/lumen-core/figma` for
+standard design-token JSON. See [docs/figma.md](figma.md) for the complete workflow and examples.
 
 ## When Editing This Repo
 
@@ -796,8 +1164,7 @@ shared requirement for a locale-aware draft parser. Applications needing decimal
 lossless monetary drafts or currency rules should retain their explicit parsing and validation
 policy; Lumen must not infer currency units or precision from locale.
 
-
-## Combobox keyboard behavior in v4
+## Combobox keyboard behavior
 
 Combobox keeps DOM focus in its input while Arrow Up/Down changes the active option through
 `aria-activedescendant`. Enter commits the active option only while the list is open; without an
@@ -812,12 +1179,59 @@ selections through `onChange`, including controlled inputs. Disabled and read-on
 Applications should keep focus on the input and observe `aria-activedescendant` instead of calling
 focus on option buttons. The DOM adapters match both option labels and values.
 
+## Fonts and typography
+
+The web foundation self-hosts variable Inter under the family name `Lumen Inter`. Do not add a
+Google Fonts request or another Inter dependency for the default. Astro components import the
+foundation automatically; React and Elements applications import their adapter foundation once.
+The full adapter stylesheet also includes the font declarations. Set ordinary document text to
+`font-family: var(--ui-font)` so it follows the same typography as public Lumen components.
+
+Theme stylesheets register their own faces. To choose a bundled family independently of a theme,
+import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`,
+`fonts/montserrat.css`, or `fonts/geist.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
+faces; they do not select a theme or override application typography:
+
+```css
+@import "@santi020k/lumen/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--ui-font);
+}
+```
+
+Use the `Lumen` family alias shown in the [font guide](https://lumen.santi020k.com/docs/fonts).
+Apply overrides at the intended theme boundary. Use system fonts by setting `--ui-font` to
+`system-ui, sans-serif`; supply an application-owned `@font-face` when a brand requires another
+family. Keep font fallbacks and relative sizes. Use `Typography` for composed heading and paragraph
+rhythm, `Prose` for reading content, and `Code` for code rather than rebuilding their styles.
+Code surfaces read `--ui-font-mono`, which defaults to system monospace fonts. Override that token
+after loading an application-owned code font when needed, independently of the interface family.
+
+The bundled web fonts use upright variable faces, latin and latin-ext subsets, and
+`font-display: swap`. Only preload a face used above the fold when needed. For adapter foundations,
+use `@santi020k/lumen-core/fonts/inter-latin.woff2?url`; for the umbrella full stylesheet or its
+font-only imports, use `@santi020k/lumen/fonts/inter-latin.woff2?url`. Declare the imported package
+as a direct dependency and match the stylesheet's owning package so Astro/Vite resolve its asset URL.
+Do not preload every font. Keep real italic or additional language coverage in application-owned
+assets when required. Font licensing is recorded in the packages' `FONT_NOTICES.md`.
+
+Native setup follows each adapter: SwiftUI registers its bundled faces, Compose preserves explicit
+typography and platform fallbacks, and React Native leaves font registration to the application.
+Handle React Native font-loader errors as well as loading; never leave the application waiting
+indefinitely. Android React Native retains its documented system fallback unless static weights
+are registered and an explicit family override is configured. See the font guide's native links.
+
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"` or `"field"` for the optional web palettes. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"`, `"studio"` or `"aura"` for the optional web palettes; Luminous, Voltage, Signal, Classic, Studio and Aura self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Pick Aura for AI products, developer tools and launch pages that want a bright, lit look: Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces such as primary buttons, checked switches and progress bars. Don't pick Aura for dense data tools or reading views, and don't paint gradients on other elements by hand; any other theme keeps solid fills. To give a brand palette a gradient, pass `brandGradient: { to }` to `createLumenPalette`; it sets `--ui-brand-fill`, the one public gradient property. High contrast and forced colors fall back to the solid `--brand-solid` automatically. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Field and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic, Studio, Aura and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 
@@ -826,37 +1240,43 @@ See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 The portable skills are `lumen-ui` for implementation, `lumen-review` for a read-only audit, and
 `lumen-migrate` for an explicitly requested upgrade. Their canonical sources live under `skills/`;
 `pnpm run generate:plugin-package` produces the client snapshots. Both client manifests use plugin
-1.1.0 and pin the v5 catalog. The source manifests do not establish registry availability or directory approval.
+1.1.0 and pin the v6 catalog. The source manifests do not establish registry availability or directory approval.
 
 Before applying MCP contracts, call `lumen_check_compatibility` with resolved versions from installed
 metadata or native lock files. A manifest range is not an installed version. When versions differ,
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
 
+For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"` (the default), then
+run `lumen doctor --json` and `lumen audit-consumer . --version 6.0.0 --json`. Lumen 6 has no source
+migration; the doctor reports removed surfaces and the audit flags behavior to review. The v6
+removals and their doctor ids are listed in [the v6 migration guide](migrating-v5-to-v6.md).
+
 For a v5 upgrade, request `lumen_get_migration` with `targetVersion: "5.0.0"`, then run
 `lumen migrate v5 --dry-run --json` from the matching CLI. V5 performs no source rewrites;
 `--dependencies --apply` opts into dependency changes through the existing pnpm workflow.
-The bundled release manifest supplies each package's version, including companions still on v4.
+The v5 contract supplies each package's 5.0.0 release version, including companions still on v4;
+projects already on Lumen 5 skip this step.
 Await `window.LumenInitUiPrimitives(scope)` before using newly enhanced Astro markup. Keep full
 CSS and local patches until selective setup passes equivalent route and interaction checks.
 See [the v5 migration guide](migrating-v4-to-v5.md) for commands, failure recovery and rollback.
 
-For a v4 upgrade, read `lumen_get_migration` and preview `lumen migrate v4 --dry-run --json` locally.
-`--apply` rewrites only known static SDK import paths in JavaScript and TypeScript. It preserves
+For a v4 upgrade, read [the v4 migration guide](migrating-v3-to-v4.md) and preview
+`npx @santi020k/lumen@5 migrate v4 --dry-run --json` locally; Lumen 6 removed `lumen migrate v4`
+and the MCP `4.0.0` migration target. `--apply` rewrites only known static SDK import paths in JavaScript and TypeScript. It preserves
 comments and examples and reports UI/native review triggers. Dependency updates and application-owned
 workarounds require review; the CLI does not infer that a workaround can be removed. JSX, Astro,
 native source, dynamic imports, and dependency manifests are not automatically rewritten by the
 SDK import transform.
 
-See [v4 AI verification](lumen-4-ai.md) for actual agent benchmark coverage and release evidence.
+See [agent benchmarks](agent-benchmarks.md) for actual agent benchmark coverage.
 
-The integrated `lumen migrate v4` command also retains the release's web spacing migrations and
+The Lumen 5 CLI's `lumen migrate v4` command also retains the release's web spacing migrations and
 optional coordinated dependency workflow. SDK edits compose into that command's source transform,
 so its apply ledger fingerprints the final source and repeat runs do not rewrite spacing twice.
 SDK import edits remain limited to `.ts`, `.js`, and `.mjs`; this restriction does not disable the
 separate documented JSX/Astro spacing migration. The JSON report includes installed package
 versions and explicit SDK dependency-review findings.
-
 
 ## Login examples and Auth
 
@@ -865,12 +1285,36 @@ recovery states in Astro, React, or Elements. The preview controls are disabled 
 Lumen supplies the UI; the optional `@santi020k/auth-client` supplies protocol operations.
 See the [login integration reference](../packages/templates/README.md#login-examples-and-auth)
 for helper calls, safe result handling, and the application-owned server and session requirements.
+
 ## Complex React forms
 
 Use the optional `@santi020k/lumen-react/forms` hooks with public form primitives for dependent
 validation, unsaved edits, stable repeatable rows, step navigation, and cancellation-safe checks.
 Read [composable form workflows](powerful-forms.md) before implementation. Choose one validation
 owner; keep schemas, financial policy, requests, authorization, and draft storage in the consumer.
+
+Follow [form recipes](form-recipes.md) for four common gaps:
+
+- Put `CharacterCount` under a length-limited input or textarea instead of a hand-built
+  `aria-live` counter. It never truncates; validate the limit in the form with
+  `countLumenCharacters` and show the failure in `FieldError`. Don't add `maxlength` when an
+  over-limit state should be visible.
+- Wrap captcha widgets such as Cloudflare Turnstile with `lumen add captcha-field --target react`
+  (or the same Field, Label, status text and FieldError composition). Lumen loads no vendor script;
+  verify tokens on the server.
+- Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
+  ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
+- Use `lumen add form-dialog --target react` for a ready-made form dialog with pending,
+  destructive, and Cancel/Submit footer states. It is built on `DialogForm`.
+
+Use `DialogForm` for a form inside `Dialog` or `AlertDialog` in Astro, React, or Elements. It
+blocks every way to close the dialog while a submission is pending, fills the `ErrorSummary`,
+focuses the first error, keeps values after a failure, and closes on success. In React, pass
+`submit` and render `ErrorSummary errors={errors}` and `<Button type="submit" loading={pending}>`
+from its children function. In Astro and Elements, call `event.detail.waitUntil(promise)` in a
+`ui:dialog-form-submit` listener. Don't rebuild the pending lock with `dismissOnEscape` or
+`dismissOnOutsidePress`. Custom adapters can use the core `createLumenDialogFormController` and
+`setLumenDialogDismissLock`.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

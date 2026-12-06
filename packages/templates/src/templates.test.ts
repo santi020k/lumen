@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   getLumenTemplate,
@@ -10,7 +10,7 @@ import {
 } from './templates'
 
 describe('Lumen templates catalog', () => {
-  test('publishes each template with its supported targets', () => {
+  it('publishes each template with its supported targets', () => {
     expect(lumenTemplates.map(template => template.slug)).toEqual(templateSlugs)
 
     for (const template of lumenTemplates) {
@@ -19,19 +19,18 @@ describe('Lumen templates catalog', () => {
     }
   })
 
-  test('rejects unsupported editorial targets', () => {
+  it('rejects unsupported editorial targets', () => {
     expect(getTemplateInstallCommand('editorial', 'astro')).toBe('pnpm exec lumen add editorial --target astro')
     for (const framework of ['react', 'elements'] as const) {
       expect(() => getTemplateInstallCommand('editorial', framework)).toThrow('does not support')
     }
   })
 
-  test('resolves template metadata and install commands', () => {
+  it('resolves template metadata and install commands', () => {
     expect(isTemplateSlug('analytics-dashboard')).toBe(true)
     expect(isTemplateSlug('unknown-template')).toBe(false)
     expect(getLumenTemplate('project-workspace')?.name).toBe('Project workspace')
     expect(getLumenTemplate('unknown-template')).toBeUndefined()
-    expect(getTemplateInstallCommand('saas-admin', 'react'))
-      .toBe('pnpm exec lumen add saas-admin --target react')
+    expect(getTemplateInstallCommand('saas-admin', 'react')).toBe('pnpm exec lumen add saas-admin --target react')
   })
 })

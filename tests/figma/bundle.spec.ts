@@ -52,7 +52,10 @@ test('the built sandbox and offline UI exchange versioned web exports', async ({
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(source)
   await panel.getByRole('tab', { name: 'Layout' }).click()
   await expect(panel.getByRole('tabpanel')).toContainText('@santi020k/lumen-astro/styles.css')
-  for (const [name, pkg] of [['React', 'react'], ['Web Components', 'elements']] as const) {
+  for (const [name, pkg] of [
+    ['React', 'react'],
+    ['Web Components', 'elements']
+  ] as const) {
     await panel.getByRole('button', { name: 'Back to review' }).click()
     await panel.getByRole('button', { name: 'Back to setup' }).click()
     await panel.getByRole('combobox', { name: 'Export target' }).click()
@@ -66,24 +69,37 @@ test('the built sandbox and offline UI exchange versioned web exports', async ({
   expect(errors).toEqual([])
 })
 
-for (const [label, extension, version] of [
-  ['React Native', 'tsx', '4.1.0'], ['Android · Jetpack Compose', 'kt', '4.1.0'],
-  ['iPhone · SwiftUI', 'swift', '5.0.0'], ['Mac · SwiftUI', 'swift', '5.0.0']
-] as const) test(`the offline inspector exports a ${label} starter`, async ({ page }) => {
-  const { panel, errors } = await openBundle(page)
-  await panel.getByRole('combobox', { name: 'Export target' }).click()
-  await panel.getByRole('option', { name: label, exact: true }).click()
-  await expect(panel.getByRole('tablist')).toHaveCount(0)
-  await expect(panel.getByText(version + ' ·', { exact: false })).toBeVisible()
-  await expect(panel.getByRole('combobox', { name: 'Project appearance' })).toHaveCount(0)
-  await panel.getByRole('button', { name: 'Inspect selection' }).click()
-  await panel.getByRole('button', { name: 'Open handoff' }).click()
-  await expect(panel.getByRole('tabpanel')).toContainText('Hello Lumen')
-  const download = page.waitForEvent('download')
-  await panel.getByRole('button', { name: 'Save starter' }).click()
-  expect((await download).suggestedFilename()).toBe('LumenSelection.' + extension)
-  expect(errors).toEqual([])
-})
+for (const [label, extension, version, previous] of [
+  ['React Native', 'tsx', '6.0.0', '4.1.0'],
+  ['Android · Jetpack Compose', 'kt', '6.0.0', '4.1.0'],
+  ['iPhone · SwiftUI', 'swift', '6.0.0', '5.0.0'],
+  ['Mac · SwiftUI', 'swift', '6.0.0', '5.0.0']
+] as const)
+  test(`the offline inspector exports a ${label} starter`, async ({ page }) => {
+    const { panel, errors } = await openBundle(page)
+    await panel.getByRole('combobox', { name: 'Export target' }).click()
+    await panel.getByRole('option', { name: label, exact: true }).click()
+    await expect(panel.getByRole('tablist')).toHaveCount(0)
+    const versionPicker = panel.getByRole('combobox', { name: 'Target version' })
+    await expect(versionPicker).toHaveText(version)
+    await expect(panel.getByRole('combobox', { name: 'Project appearance' })).toHaveCount(0)
+    await panel.getByRole('button', { name: 'Inspect selection' }).click()
+    await panel.getByRole('button', { name: 'Open handoff' }).click()
+    await expect(panel.getByRole('tabpanel')).toContainText('Hello Lumen')
+    const download = page.waitForEvent('download')
+    await panel.getByRole('button', { name: 'Save starter' }).click()
+    expect((await download).suggestedFilename()).toBe(`LumenSelection.${extension}`)
+    await panel.getByRole('button', { name: 'Back to review' }).click()
+    await panel.getByRole('button', { name: 'Back to setup' }).click()
+    await versionPicker.click()
+    await panel.getByRole('option', { name: previous, exact: true }).click()
+    await expect(versionPicker).toHaveText(previous)
+    await panel.getByRole('button', { name: 'Inspect selection' }).click()
+    await panel.getByRole('button', { name: 'Open handoff' }).click()
+    await panel.getByRole('tab', { name: 'AI handoff' }).click()
+    await expect(panel.getByRole('tabpanel')).toContainText(previous)
+    expect(errors).toEqual([])
+  })
 
 test('receives selection from the Figma editor above the desktop sandbox', async ({ page }) => {
   const ui = await readFile(new URL('../../apps/figma-plugin/dist/ui.html', import.meta.url), 'utf8')
@@ -105,14 +121,20 @@ test('receives selection from the Figma editor above the desktop sandbox', async
     })
   </script><iframe src="https://www.figma.com/local-sandbox"></iframe>`
   await page.route('https://www.figma.com/local-plugin', route => route.fulfill({ contentType: 'text/html', body: ui }))
-  await page.route('https://www.figma.com/local-sandbox', route => route.fulfill({ contentType: 'text/html', body: wrapper }))
-  await page.route('https://www.figma.com/local-editor', route => route.fulfill({ contentType: 'text/html', body: editor }))
+  await page.route('https://www.figma.com/local-sandbox', route =>
+    route.fulfill({ contentType: 'text/html', body: wrapper })
+  )
+  await page.route('https://www.figma.com/local-editor', route =>
+    route.fulfill({ contentType: 'text/html', body: editor })
+  )
   await page.goto('https://www.figma.com/local-editor')
   const panel = page.frameLocator('iframe').frameLocator('iframe')
   await expect(panel.getByRole('heading', { name: 'Onboarding form' })).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Inspect selection' })).toBeEnabled()
 
-  await page.route('https://untrusted.example/local-editor', route => route.fulfill({ contentType: 'text/html', body: editor }))
+  await page.route('https://untrusted.example/local-editor', route =>
+    route.fulfill({ contentType: 'text/html', body: editor })
+  )
   await page.goto('https://untrusted.example/local-editor')
   await expect(panel.getByText('Host check complete')).toBeVisible()
   await expect(panel.getByRole('heading', { name: 'Nothing selected' })).toBeVisible()
@@ -126,7 +148,9 @@ test('the offline inspector follows the editor theme and fits long selections', 
   await page.setContent(ui)
   const root = page.locator('html')
   await expect(root).toHaveCSS('color-scheme', 'dark')
-  await root.evaluate(element => { element.classList.add('figma-light'); })
+  await root.evaluate(element => {
+    element.classList.add('figma-light')
+  })
   await expect(root).toHaveCSS('color-scheme', 'light')
   const inspect = page.getByRole('button', { name: 'Inspect selection' })
   await expect(inspect).toBeDisabled()
@@ -146,7 +170,9 @@ test('the offline inspector follows the editor theme and fits long selections', 
 
   await page.setViewportSize({ width: 320, height: 720 })
   expect(await root.evaluate(element => element.scrollWidth <= innerWidth)).toBe(true)
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'error', message: 'Try a smaller frame.' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'error', message: 'Try a smaller frame.' } }, '*')
+  })
   await expect(page.getByRole('status')).toHaveText('Try a smaller frame.')
 })
 
@@ -155,21 +181,39 @@ test('keeps the handoff available for an unsupported design and resets on a new 
   await page.setViewportSize({ width: 480, height: 720 })
   await page.setContent(ui)
   await expect(page.getByRole('heading', { name: 'Nothing selected' })).toBeVisible()
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'selection', name: 'Artwork' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'selection', name: 'Artwork' } }, '*')
+  })
   await page.getByRole('button', { name: 'Inspect selection' }).click()
   await expect(page.getByRole('combobox', { name: 'Export target' })).toBeDisabled()
   await page.evaluate(() => {
-    window.postMessage({ pluginMessage: { type: 'result', result: {
-      target: 'astro', lumenVersion: '5.0.0', selectionName: 'Artwork', code: '', layout: 'Setup',
-      findings: [{ nodeId: 'shape', name: 'Shape', status: 'unsupported', message: 'Review the original design.' }],
-      handoff: 'Review the drawing.'
-    } } }, '*')
+    window.postMessage(
+      {
+        pluginMessage: {
+          type: 'result',
+          result: {
+            target: 'astro',
+            lumenVersion: '6.0.0',
+            selectionName: 'Artwork',
+            code: '',
+            layout: 'Setup',
+            findings: [
+              { nodeId: 'shape', name: 'Shape', status: 'unsupported', message: 'Review the original design.' }
+            ],
+            handoff: 'Review the drawing.'
+          }
+        }
+      },
+      '*'
+    )
   })
   await expect(page.getByText('No starter is available', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('tab', { name: 'AI handoff' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Starter' })).toHaveCount(0)
-  await page.evaluate(() => { window.postMessage({ pluginMessage: { type: 'selection', name: 'New frame' } }, '*'); })
+  await page.evaluate(() => {
+    window.postMessage({ pluginMessage: { type: 'selection', name: 'New frame' } }, '*')
+  })
   await expect(page.getByRole('heading', { name: 'Export settings' })).toBeFocused()
   await expect(page.getByRole('heading', { name: 'New frame' })).toBeVisible()
   await expect(page.getByRole('tablist', { name: 'Conversion output' })).toHaveCount(0)

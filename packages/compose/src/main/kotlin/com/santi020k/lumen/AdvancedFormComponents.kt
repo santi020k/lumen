@@ -1,19 +1,20 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -22,22 +23,26 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -122,18 +127,26 @@ fun LumenTimeField(
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) visible = false }
 
+    val locale = LocalLocale.current.platformLocale
+    val displayValue = value?.let { formatLumenTime(it, use24Hour, locale) }
+
     LumenFieldGroup(label = label, description = description.takeIf { errorMessage == null }, modifier = modifier) {
-        LumenButton(
+        // The select field chrome with a trailing clock, as a web time input shows its picker.
+        LumenFieldTrigger(
+            text = displayValue ?: placeholder,
+            trailingIcon = LumenIconName.Clock,
+            placeholder = displayValue == null,
+            expanded = visible && editable,
+            enabled = enabled,
+            readOnly = readOnly,
+            invalid = errorMessage != null,
+            clickEnabled = editable,
             onClick = { visible = true },
-            enabled = editable,
-            intent = LumenButtonIntent.Secondary,
-            modifier = Modifier.fillMaxWidth().semantics {
-                contentDescription = "$label: ${value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) } ?: placeholder}"
+            modifier = Modifier.semantics {
+                contentDescription = "$label: ${displayValue ?: placeholder}"
                 if (errorMessage != null) error(errorMessage)
             }
-        ) {
-            Text(value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) } ?: placeholder)
-        }
+        )
         if (errorMessage != null) LumenText(
             errorMessage,
             modifier = Modifier.semantics { error(errorMessage); liveRegion = LiveRegionMode.Polite }
@@ -145,30 +158,37 @@ fun LumenTimeField(
         var inputMode by remember { mutableStateOf(compactHeight) }
         val draft = LumenTimeSelection(state.hour, state.minute)
         val valid = isLumenTimeInBounds(draft, minTime, maxTime)
-        AlertDialog(
-            onDismissRequest = { visible = false },
-            title = { Text(label) },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-                ) {
-                    if (inputMode) TimeInput(state = state) else TimePicker(state = state)
-                    TextButton(onClick = { inputMode = !inputMode }) {
-                        Text(if (inputMode) dialLabel else inputLabel)
+        LumenOverlayScope {
+            AlertDialog(
+                onDismissRequest = { visible = false },
+                title = {
+                    LumenDialogScrim()
+                    Text(label)
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                    ) {
+                        if (inputMode) TimeInput(state = state) else TimePicker(state = state)
+                        TextButton(onClick = { inputMode = !inputMode }) {
+                            Text(if (inputMode) dialLabel else inputLabel)
+                        }
+                        if (!valid) Text(
+                            rangeErrorLabel,
+                            color = LocalLumenTheme.current.colors.ink,
+                            modifier = Modifier.semantics { error(rangeErrorLabel); liveRegion = LiveRegionMode.Polite }
+                        )
                     }
-                    if (!valid) Text(
-                        rangeErrorLabel,
-                        color = LocalLumenTheme.current.colors.ink,
-                        modifier = Modifier.semantics { error(rangeErrorLabel); liveRegion = LiveRegionMode.Polite }
-                    )
-                }
-            },
-            confirmButton = {
-                LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
-            },
-            dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } }
-        )
+                },
+                confirmButton = {
+                    LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
+                },
+                dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } },
+                containerColor = LocalLumenTheme.current.colors.surface,
+                tonalElevation = 0.dp
+            )
+        }
     }
 }
 
@@ -180,7 +200,11 @@ data class LumenAutocompleteOption<T : Any>(
     val enabled: Boolean = true
 )
 
-/** Searchable selection; the application owns filtering, network requests, and selection policy. */
+/**
+ * Searchable selection; the application owns filtering, network requests, and selection policy.
+ * The field shows its label above and a leading search icon; results open in an anchored option
+ * list as wide as the field, with a check on the selected result.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T : Any> LumenAutocomplete(
@@ -204,6 +228,7 @@ fun <T : Any> LumenAutocomplete(
 ) {
     require(options.map { it.value }.toSet().size == options.size) { "Autocomplete option values must be unique." }
     val colors = LocalLumenTheme.current.colors
+    val list = lumenListSurfaceStyle()
     var expanded by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) expanded = false }
@@ -213,61 +238,68 @@ fun <T : Any> LumenAutocomplete(
         onExpandedChange = { if (editable) expanded = it },
         modifier = modifier
     ) {
-        OutlinedTextField(
+        LumenStackedTextField(
             value = query,
             onValueChange = { if (editable) { onQueryChange(it); expanded = true } },
             modifier = Modifier.fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, editable)
                 .semantics { if (errorMessage != null) error(errorMessage) },
-            label = { Text(label) },
-            supportingText = { (errorMessage ?: description)?.let { Text(it) } },
-            singleLine = true,
+            label = label,
             enabled = enabled,
             readOnly = readOnly,
-            isError = errorMessage != null,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(LumenRadius.Sm),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surface,
-                unfocusedContainerColor = colors.surface,
-                disabledContainerColor = colors.surface,
-                focusedBorderColor = colors.brand,
-                unfocusedBorderColor = colors.line,
-                focusedTextColor = colors.ink,
-                unfocusedTextColor = colors.ink,
-                cursorColor = colors.brand,
-                errorContainerColor = colors.surface,
-                errorTextColor = colors.ink,
-                errorLabelColor = colors.ink,
-                errorSupportingTextColor = colors.ink,
-                errorBorderColor = colors.danger
-            )
+            invalid = errorMessage != null,
+            message = lumenFieldSupportingText(description, errorMessage),
+            messageIsError = errorMessage != null,
+            leadingIcon = { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) }
         )
-        ExposedDropdownMenu(expanded = expanded && editable, onDismissRequest = { expanded = false }) {
-            when {
-                loading -> LumenSpinner(label = loadingLabel)
-                resultsErrorMessage != null -> {
-                    Text(resultsErrorMessage, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    if (onRetry != null) DropdownMenuItem(text = { Text(retryLabel) }, onClick = onRetry)
-                }
-                options.isEmpty() -> Text(emptyLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                else -> options.forEach { option ->
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(option.label)
-                                option.description?.let { Text(it, color = colors.inkMuted) }
-                            }
-                        },
-                        modifier = Modifier.semantics { selected = value == option.value },
-                        enabled = option.enabled,
-                        onClick = {
-                            if (editable && option.enabled && !loading) {
-                                onQueryChange(option.label)
-                                onValueChange(option.value)
-                                expanded = false
-                            }
+        LumenOverlayScope {
+            ExposedDropdownMenu(
+                expanded = expanded && editable,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier.heightIn(max = LumenListMaxHeight),
+                shape = list.shape,
+                containerColor = list.fill,
+                tonalElevation = 0.dp,
+                shadowElevation = LumenElevation.Raised,
+                border = BorderStroke(list.lineWidth, list.line)
+            ) {
+                // The rows inset inside the anchor-wide frame, as the web list box padding.
+                Column(Modifier.fillMaxWidth().padding(horizontal = LumenListSurfacePadding)) {
+                    when {
+                        loading -> Row(
+                            modifier = Modifier.fillMaxWidth().padding(LumenListOptionPadding),
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LumenSpinner(modifier = Modifier.size(LumenListCheckSize), label = loadingLabel)
+                            Text(
+                                loadingLabel,
+                                modifier = Modifier.clearAndSetSemantics {},
+                                color = colors.inkMuted,
+                                style = lumenTextStyle(14.sp, lineHeight = 20.sp)
+                            )
                         }
-                    )
+                        resultsErrorMessage != null -> {
+                            LumenListStatus(resultsErrorMessage)
+                            if (onRetry != null) LumenListOption(label = retryLabel, onClick = onRetry)
+                        }
+                        options.isEmpty() -> LumenListStatus(emptyLabel)
+                        else -> options.forEach { option ->
+                            LumenListOption(
+                                label = option.label,
+                                description = option.description,
+                                selected = value == option.value,
+                                enabled = option.enabled,
+                                onClick = {
+                                    if (editable && option.enabled && !loading) {
+                                        onQueryChange(option.label)
+                                        onValueChange(option.value)
+                                        expanded = false
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -376,44 +408,39 @@ fun LumenNumberField(
         LumenNumberDraft.Empty -> null
     }
     val editable = enabled && !readOnly
-    val colors = LocalLumenTheme.current.colors
     val message = errorMessage ?: validationError
     val decrease = stepLumenNumber(draft, -1, min, max, step)
     val increase = stepLumenNumber(draft, 1, min, max, step)
     val current = (draft as? LumenNumberDraft.Valid)?.number
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        OutlinedTextField(
+    val field: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, labelInside ->
+        LumenStackedTextField(
             value = value,
             onValueChange = { if (editable) onValueChange(it) },
-            modifier = Modifier.fillMaxWidth().semantics { if (message != null) error(message) },
-            label = { Text(label) },
-            supportingText = { (message ?: description)?.let { Text(it) } },
+            modifier = fieldModifier.semantics { if (message != null) error(message) },
+            label = if (labelInside) label else null,
+            accessibleName = if (labelInside) null else label,
             enabled = enabled,
             readOnly = readOnly,
-            singleLine = true,
-            isError = message != null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(LumenRadius.Sm),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surface,
-                unfocusedContainerColor = colors.surface,
-                disabledContainerColor = colors.surface,
-                focusedBorderColor = colors.brand,
-                unfocusedBorderColor = colors.line,
-                focusedTextColor = colors.ink,
-                unfocusedTextColor = colors.ink,
-                cursorColor = colors.brand,
-                errorContainerColor = colors.surface,
-                errorTextColor = colors.ink,
-                errorLabelColor = colors.ink,
-                errorSupportingTextColor = colors.ink,
-                errorBorderColor = colors.danger
-            )
+            invalid = message != null,
+            message = lumenFieldSupportingText(description, message),
+            messageIsError = message != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
-        if (showStepper) Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+    }
+    if (!showStepper) {
+        field(modifier.fillMaxWidth(), true)
+        return
+    }
+    // The stepper sits in the field row as two bordered icon buttons beside the container; the
+    // visible label is drawn above the row and the field keeps the label as its accessible name.
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
+        LumenFieldLabel(label, modifier = Modifier.clearAndSetSemantics {})
+        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
+            field(Modifier.weight(1f), false)
             LumenIconButton(
                 name = LumenIconName.Minus,
                 size = LumenControlSize.Lg,
+                intent = LumenButtonIntent.Outline,
                 contentDescription = decrementLabel,
                 enabled = editable && decrease != null && (current == null || decrease.compareTo(current) != 0),
                 onClick = { if (editable && decrease != null) onValueChange(formatLumenNumber(decrease, locale)) }
@@ -421,6 +448,7 @@ fun LumenNumberField(
             LumenIconButton(
                 name = LumenIconName.Plus,
                 size = LumenControlSize.Lg,
+                intent = LumenButtonIntent.Outline,
                 contentDescription = incrementLabel,
                 enabled = editable && increase != null && (current == null || increase.compareTo(current) != 0),
                 onClick = { if (editable && increase != null) onValueChange(formatLumenNumber(increase, locale)) }

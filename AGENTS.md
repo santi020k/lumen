@@ -19,6 +19,39 @@ the other packages adapt or expose shared pieces.
   the repository-root `Package.swift` exposes the SwiftUI sources to Swift Package Manager.
 - `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. Keep decisions in its tested `.ts`
   resolvers; its `.ets` components can't be compiled without DevEco Studio.
+- `packages/dioxus` holds the stable `lumen-dioxus` Rust crate for Dioxus web, desktop, mobile, and
+  Dioxus Native. It mirrors every registry component with lumen-react markup. Run
+  `pnpm run generate:dioxus-css` after changing component CSS, `pnpm run generate:dioxus-fixtures`
+  after changing the markup of a React component it mirrors, `pnpm run generate:dioxus-icons` after
+  changing the icon catalog, `generate:dioxus-pickers-phone` after upgrading `libphonenumber-js`,
+  `generate:dioxus-data-world-map` and `generate:dioxus-motion-illustrations` after changing their
+  core data, and `pnpm run generate:dioxus-docs` after editing
+  `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
+  (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
+  Build the crate with `CARGO_TARGET_DIR` outside the repository, or run `cargo clean` before
+  committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
+- `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
+  GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
+  keys + Zed-compatible syntax highlighting) for all eight presets, pure-Rust runtime custom
+  palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
+  Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
+  fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
+  `fonts/lumen.fonts.json`, `pnpm run generate:gpui-icons` after changing `icons/lumen.icons.json`,
+  and `pnpm run sync:gpui-version` after changing `packages/gpui-theme/Cargo.toml`. Releases follow
+  [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
+  the repository.
+- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 0.12: `init`, live preset and
+  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. Run
+  `pnpm run sync:gpui-version` after changing `packages/gpui/Cargo.toml`; releases follow
+  [docs/gpui-release.md](docs/gpui-release.md). Its tests run in `gpui-kit`'s headless test
+  windows; build and test it with `CARGO_TARGET_DIR` outside the repository.
+- `packages/gpui-ce` holds the `lumen-gpui-ce` Rust crate: the `lumen-gpui` setup, theme picker,
+  and AI workbench widgets for GPUI Community Edition (`gpui-ce` 0.3), drawn without
+  `gpui-component`. Keep `src/ai/state.rs` identical to `packages/gpui/src/ai/state.rs`; CI and
+  the publish workflow compare them. Run `pnpm run sync:gpui-version` after changing its
+  `Cargo.toml`; releases follow [docs/gpui-release.md](docs/gpui-release.md). Its tests run in
+  `gpui-ce`'s headless test windows; build and test it with `CARGO_TARGET_DIR` outside the
+  repository.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 
@@ -36,29 +69,46 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper and Field share colors and radii in the canonical token document’s `readingThemes` extension.
+- Paper, Luminous, Voltage, Signal, Classic, Studio and Aura share colors and radii in the canonical token
+  document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
+- Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
+  palettes: generate them with `createLumenPalette` in `packages/core/src/theme-palette.ts`, and add a
+  `lumenPaletteStarters` entry if the starting point is worth sharing.
 - The santi020k web and mobile palettes come from the pinned `@santi020k/theme/site.css`. After a palette
   update, run `generate:platform-tokens`, `generate:critical-web-css`, and `generate:component-css`
-  and review the two santi020k modes in `registry/figma-theme-tokens.json`.
+  and review the two santi020k modes in `registry/figma-theme-tokens.json`. The `santi020k-mono-*` themes in
+  `packages/lumen/styles.css` copy the published violet by hand; update their `--ui-website-brand` and
+  violet chart values in the same change.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.
+- Treat `fonts/lumen.fonts.json` and the `fonts/<id>/` binaries as the canonical theme font catalog. Run
+  `pnpm run generate:platform-fonts` after changing them, then `generate:platform-tokens` and
+  `generate:component-css`, and commit the generated fonts and `FONT_NOTICES.md` files.
 - Treat `registry/native-playground-catalog.json` as the canonical phone-playground category map.
   Run `pnpm run generate:native-playground-catalogs` after changing it and commit the generated
   React Native, SwiftUI, and Compose catalogs.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
-  Swift phone engine. Run `pnpm run generate:swift-phone-metadata` after upgrading it and commit the
-  generated Swift package resource.
+  Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
+  commit both generated resources and notices.
+- Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
+  `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then
+  regenerate the MCP snapshot. This updates both native examples and documentation API data.
 - Share semantic roles and behavior contracts across native adapters, but use SwiftUI, Compose, and
   React Native conventions instead of reproducing DOM APIs.
 - Treat Astro as the reference surface unless the task explicitly targets another framework.
 - Keep public APIs small and stable. Add exports intentionally and update the package README when
   the usage story changes.
+- Start a composition of existing components as a recipe. Promote it to a component only when it
+  passes the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
 - Preserve user work. Check `git status --short` before editing and do not overwrite unrelated
   local changes.
 - Add a changeset for user-visible package changes. Documentation-only and internal maintenance
   work usually does not need one.
+- Every published package, Compose, Dioxus and the Swift tag share the umbrella's major version; a
+  major release moves them all to `X.0.0`. Follow
+  [Shared major versions](CONTRIBUTING.md#shared-major-versions).
 - Keep generated or built output out of commits unless the repo already tracks it.
 
 ## Commands
@@ -77,8 +127,41 @@ swift test
 (cd packages/compose && ./gradlew test lint)
 ```
 
-For narrow checks, prefer the smallest command that covers the edited surface. Run `pnpm run validate`
-before release-oriented work or broad cross-package changes.
+### Linting and formatting
+
+[Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.
+
+- Biome lints and formats JavaScript, TypeScript, JSON and CSS. ESLint runs only the Pawl packs
+  Biome can't cover, such as typed TypeScript rules, Astro, Tailwind, YAML and Markdown.
+- Change rules in `pawl.config.ts`. `biome.json` and `.pawl/` are written by `pnpm exec pawl sync`,
+  and `eslint.config.js` is a one-line bridge; don't edit them by hand.
+- `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
+  `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
+  heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
+- `pnpm run lint:affected` checks changed files with Pawl and cspell. `pnpm run check:pawl` is the
+  repository-level gate for files outside `apps/` and `packages/`; it runs before the full build and
+  first builds only `@santi020k/lumen-core`, which the Astro starter's scripts import.
+- Generators format their output through `scripts/format-generated.mjs`, so committed output already
+  matches Biome.
+- Biome ends Astro front matter at any line starting with `---`, including one inside a template
+  literal. Keep such code samples in TypeScript modules, as in `apps/docs/src/data/snippets/`.
+
+### Agent validation budget
+
+Checks in this repository are slow, so agents defer them to the push boundary. This section overrides
+any broader instruction to validate during development, at handoff, or after local integration.
+
+- While implementing, do not run build, typecheck, lint, test, `check:affected`, or `validate`.
+  Still write or update the tests the change needs, and still run the required `generate:*` scripts,
+  because their output is committed source.
+- Local commits and local merges into the release branch need no extra checks. The `pre-commit`
+  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and cspell on the staged
+  files; fix what it reports instead of bypassing it.
+- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
+  The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.
+- Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
+  resolve by reading the code. Prefer one test file, such as `pnpm exec vitest run <file>`.
+- In the handoff, say which checks were deferred. Never claim a check passed unless it ran.
 
 ## Implementation Notes
 
@@ -87,8 +170,8 @@ before release-oriented work or broad cross-package changes.
   `on-brand`, `accent`, `success`, `warning`, `danger`, and `on-danger`.
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
-- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper and Field stylesheets it
-  imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
+  Classic, Studio and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared
@@ -129,23 +212,26 @@ before release-oriented work or broad cross-package changes.
 ## Imported Claude Cowork project instructions
 
 <!-- santi020k-quality-policy:start -->
-## ESLint and TypeScript quality policy
+## Lint and TypeScript quality policy
 
-- Treat every ESLint warning and TypeScript diagnostic as work to resolve, not successful output.
-- Run the repository's canonical lint and type-check commands before handoff. Use
-  `--max-warnings=0` for every direct ESLint command, including workspace scripts and
-  `lint-staged`; never use `--quiet` to hide warnings.
+- Treat every Pawl diagnostic (Biome or ESLint) and every TypeScript diagnostic as work to resolve,
+  not successful output.
+- Run the repository's canonical lint and type-check commands at the push boundary described in the
+  agent validation budget. Pawl enforces zero warnings through `maxWarnings: 0` in `pawl.config.ts`;
+  keep it there, never accept a Pawl baseline, and never use `--quiet` to hide warnings. Any direct
+  ESLint invocation still uses `--max-warnings=0`.
 - Fix the underlying implementation. Do not lower rule severity, widen ignores, or add
-  `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, unsafe casts, or non-null assertions
-  merely to make a check pass.
-- A narrow suppression is acceptable only when the root cause cannot be fixed safely. Explain why,
-  scope it to the smallest surface, and leave a tracking path.
+  `biome-ignore`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, unsafe casts, or
+  non-null assertions merely to make a check pass.
+- A narrow suppression is acceptable only when the root cause cannot be fixed safely. Give it a
+  one-line reason, scope it to the smallest surface, and leave a tracking path.
 - Fix all safe and feasible diagnostics you encounter, including pre-existing ones exposed by the
   work. Never finish while feasible warnings or type errors remain.
 - If an external or unrelated blocker cannot be resolved safely, report the exact command, file,
   and diagnostic instead of hiding it.
-- Do not add ESLint or TypeScript to a repository that does not use that toolchain solely for
-  uniformity; apply this policy when that toolchain exists or is introduced for project reasons.
+- Do not add Pawl, Biome, ESLint, or TypeScript to a repository that does not use that toolchain
+  solely for uniformity; apply this policy when that toolchain exists or is introduced for project
+  reasons.
 <!-- santi020k-quality-policy:end -->
 
 <!-- commitprompt:start -->
@@ -173,12 +259,13 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
 
 - Root `skills/` and `plugins/lumen-ui/plugin.json` plus `mcp.json` are canonical; run
   `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing them.
-- `registry/lumen-4-contract.json` supplies the CLI migration data and MCP migration tool; run
-  `pnpm run generate:v4-migration` and regenerate the MCP snapshot after changing it.
-- `registry/lumen-5-contract.json` supplies the v5 migration/adoption contract; run
-  `pnpm run generate:v5-migration` and regenerate the MCP snapshot after changing it.
-- Actual authenticated agent benchmarks are opt-in; see `docs/lumen-4-ai.md`. They are separate from
-  deterministic CI and public publication evidence.
+- `registry/lumen-5-contract.json` supplies the CLI `lumen migrate v5` data and the MCP migration
+  tool's v5 contract; run `pnpm run generate:v5-migration` and regenerate the MCP snapshot after
+  changing it.
+- `registry/lumen-6-contract.json` is the current major's release contract that release CI validates;
+  regenerate the MCP snapshot after changing it.
+- Actual authenticated agent benchmarks are opt-in; see `docs/agent-benchmarks.md`. They are separate
+  from deterministic CI and public publication evidence.
 
 ## Apple CI and delivery policy
 

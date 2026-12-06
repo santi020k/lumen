@@ -10,7 +10,7 @@ const repositoryRoot = resolve(import.meta.dirname, '..')
 const readOption = name => {
   const index = process.argv.indexOf(name)
 
-  if (index === -1) return undefined
+  if (index === -1) return
 
   const value = process.argv[index + 1]
 
@@ -23,11 +23,7 @@ const releaseUrl = readOption('--url')
 const releaseVersion = readOption('--version')
 const checkApiBaseline = process.argv.includes('--check-api-baseline')
 
-assert.equal(
-  Boolean(releaseUrl),
-  Boolean(releaseVersion),
-  '--url and --version must be provided together'
-)
+assert.equal(Boolean(releaseUrl), Boolean(releaseVersion), '--url and --version must be provided together')
 
 if (releaseVersion) {
   assert.match(
@@ -104,28 +100,17 @@ try {
     candidateVersion = candidateLabel.slice(1)
 
     await Promise.all([
-      cp(
-        join(repositoryRoot, 'packages', 'swift'),
-        join(candidateDirectory, 'packages', 'swift'),
-        {
-          filter: source => !source.split('/').includes('.build'),
-          recursive: true
-        }
-      ),
-      cp(
-        join(repositoryRoot, 'packages', 'swift-widget'),
-        join(candidateDirectory, 'packages', 'swift-widget'),
-        {
-          filter: source => !source.split('/').includes('.build'),
-          recursive: true
-        }
-      ),
+      cp(join(repositoryRoot, 'packages', 'swift'), join(candidateDirectory, 'packages', 'swift'), {
+        filter: source => !source.split('/').includes('.build'),
+        recursive: true
+      }),
+      cp(join(repositoryRoot, 'packages', 'swift-widget'), join(candidateDirectory, 'packages', 'swift-widget'), {
+        filter: source => !source.split('/').includes('.build'),
+        recursive: true
+      }),
       cp(join(repositoryRoot, 'Package.swift'), join(candidateDirectory, 'Package.swift')),
       cp(join(repositoryRoot, 'LICENSE'), join(candidateDirectory, 'LICENSE')),
-      cp(
-        join(repositoryRoot, 'THIRD_PARTY_NOTICES.md'),
-        join(candidateDirectory, 'THIRD_PARTY_NOTICES.md')
-      )
+      cp(join(repositoryRoot, 'THIRD_PARTY_NOTICES.md'), join(candidateDirectory, 'THIRD_PARTY_NOTICES.md'))
     ])
 
     run('git', ['init', '--initial-branch=main'], candidateDirectory)
@@ -186,12 +171,7 @@ let package = Package(
   )
 
   await writeFile(
-    join(
-      consumerDirectory,
-      'Sources',
-      'SwiftWidgetTaggedConsumer',
-      'SwiftWidgetTaggedConsumer.swift'
-    ),
+    join(consumerDirectory, 'Sources', 'SwiftWidgetTaggedConsumer', 'SwiftWidgetTaggedConsumer.swift'),
     `import LumenWidgetUI
 import SwiftUI
 import WidgetKit
@@ -232,9 +212,7 @@ struct SwiftTaggedConsumer: App {
 
   run('swift', ['package', 'resolve'], consumerDirectory)
 
-  const resolved = JSON.parse(
-    await readFile(join(consumerDirectory, 'Package.resolved'), 'utf8')
-  )
+  const resolved = JSON.parse(await readFile(join(consumerDirectory, 'Package.resolved'), 'utf8'))
 
   const candidatePins = resolved.pins.filter(pin => pin.identity === 'lumen')
 
@@ -258,16 +236,7 @@ struct SwiftTaggedConsumer: App {
     access(join(checkoutDirectory, 'packages', 'swift', 'LICENSE')),
     access(join(checkoutDirectory, 'packages', 'swift', 'THIRD_PARTY_NOTICES.md')),
     access(join(checkoutDirectory, 'packages', 'swift-widget', 'README.md')),
-    access(
-      join(
-        checkoutDirectory,
-        'packages',
-        'swift-widget',
-        'Sources',
-        'LumenWidgetUI',
-        'WidgetComponents.swift'
-      )
-    ),
+    access(join(checkoutDirectory, 'packages', 'swift-widget', 'Sources', 'LumenWidgetUI', 'WidgetComponents.swift')),
     access(
       join(
         checkoutDirectory,
@@ -351,18 +320,22 @@ struct SwiftTaggedConsumer: App {
     await writeFile(productsManifest, JSON.stringify(apiProducts))
 
     for (const moduleName of ['LumenUI', 'LumenWidgetUI']) {
-      process.stdout.write(run(process.execPath, [
-        join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
-        '--module', moduleName,
-        '--products-manifest', productsManifest
-      ]))
+      process.stdout.write(
+        run(process.execPath, [
+          join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
+          '--module',
+          moduleName,
+          '--products-manifest',
+          productsManifest
+        ])
+      )
     }
   }
 
   process.stdout.write(
-    `Resolved Swift candidate ${candidateLabel} at ${candidateRevision.slice(0, 12)} and `
-      + 'built LumenUI for macOS, iOS, tvOS, visionOS, and watchOS plus LumenWidgetUI for '
-      + 'macOS, iOS, and watchOS with notices and resources.\n'
+    `Resolved Swift candidate ${candidateLabel} at ${candidateRevision.slice(0, 12)} and ` +
+      'built LumenUI for macOS, iOS, tvOS, visionOS, and watchOS plus LumenWidgetUI for ' +
+      'macOS, iOS, and watchOS with notices and resources.\n'
   )
 } finally {
   await rm(temporaryRoot, { force: true, recursive: true })

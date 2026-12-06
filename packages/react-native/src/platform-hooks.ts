@@ -1,10 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
 
-import {
-  createLumenNavigationVisibilityState,
-  resolveLumenNavigationVisibility
-} from './platform-recipes.js'
+import { createLumenNavigationVisibilityState, resolveLumenNavigationVisibility } from './platform-recipes.js'
 
 export interface LumenNavigationBarVisibilityOptions {
   initiallyVisible?: boolean
@@ -26,9 +23,7 @@ export const useLumenNavigationBarVisibility = ({
   initiallyVisible = true,
   threshold = 16
 }: LumenNavigationBarVisibilityOptions = {}): LumenNavigationBarVisibilityController => {
-  const navigationStateRef = useRef(
-    createLumenNavigationVisibilityState(initiallyVisible)
-  )
+  const navigationStateRef = useRef(createLumenNavigationVisibilityState(initiallyVisible))
 
   const [visible, setVisible] = useState(initiallyVisible)
 
@@ -52,7 +47,7 @@ export const useLumenNavigationBarVisibility = ({
 
       navigationStateRef.current = nextState
 
-      setVisible(current => current === nextState.visible ? current : nextState.visible)
+      setVisible(current => (current === nextState.visible ? current : nextState.visible))
     },
     [threshold]
   )

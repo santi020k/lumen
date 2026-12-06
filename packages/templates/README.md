@@ -53,15 +53,36 @@ The [editorial recipes](../../docs/editorial-recipes.md) extract nine independen
 from versions 4.1 and 5 of the website. Install them with `pnpm exec lumen add editorial --target astro`.
 The showcase imports the installable sources directly so the preview and copied components stay aligned.
 
-Dashboard metric cards own their frame and spacing. Their public `Stat` uses the bare
-variant, and change badges wrap below the value when a narrow card needs more room.
+The previews compose public Lumen components and render the default foundation unchanged, so
+every theme and mode applies without template overrides. Page titles use `PageHeader`, section
+titles use `SectionHeader`, and analytics filters sit in one `FilterBar` row with a
+`DateRangePicker` and `Select` controls. Metric cards place a bare `Stat` with `StatTrend` and
+`StatDescription` inside a `Card`; supporting metrics use a `StatGroup` strip. Charts render bare
+inside cards, with compact axis formatting and exact values in each chart's data table. Status
+tables take domain column labels, such as Account · Owner · Health · Annual value, and right-align
+numeric values.
+
+The v6 workspace and commerce references use one focal surface for a milestone or sales story,
+supporting metrics in a summary strip or inside that story, and open groups for operational
+detail. Primary actions navigate to the relevant example section; the previews do not create
+projects or products.
+The editorial reference uses a large cover and an open article grid with illustrative portfolio
+concepts. All three inherit the selected theme: compare typography, density, and surfaces in
+light and dark modes rather than embedding a separate palette in a recipe.
+
+Keep one prominent next action per region. Use tonal surfaces for a focused group, whitespace
+and alignment for ordinary content, and borders when a control or record boundary needs clarity.
+The installable product recipes use the same hierarchy in smaller standalone examples; editorial
+continues to share its exact source with the preview.
 
 ## Login examples and Auth
 
 The `auth-onboarding` template includes three visual login states: email-code request,
 code verification, and passkey cancellation with an email fallback. The preview actions are
-intentionally disabled and inputs are read-only; they do not send email, invoke WebAuthn,
-or establish a session. The same states ship in the Astro, React, and Elements CLI recipes.
+inert: each example groups its controls in an `aria-disabled` group with no handlers, so primary
+actions keep their visual prominence, and inputs are read-only. They do not send email, invoke
+WebAuthn, or establish a session. The same states ship in the Astro, React, and Elements CLI
+recipes.
 
 For an application with access to the private Auth workspace, Lumen owns presentation and accessibility while
 [`@santi020k/auth-client`](https://github.com/santi020k/auth/tree/main/packages/auth-client)
@@ -106,10 +127,7 @@ Within this repository, declare the dependency with `workspace:*`. The root entr
 catalog, slug and framework types, lookup helpers, and install-command generation:
 
 ```ts
-import {
-  getLumenTemplate,
-  getTemplateInstallCommand
-} from '@santi020k/lumen-templates'
+import { getLumenTemplate, getTemplateInstallCommand } from '@santi020k/lumen-templates'
 
 const template = getLumenTemplate('analytics-dashboard')
 const command = getTemplateInstallCommand('analytics-dashboard', 'react')
@@ -136,6 +154,10 @@ Mount the Astro runtime once in the root layout when composing multiple previews
 entry is `@santi020k/lumen-templates/TemplateGallery.astro`. Preview data demonstrates presentation;
 applications own authentication, authorization, persistence, and real service integrations.
 
+The docs preview routes use a compact return, documentation, and theme toolbar. Installed product
+recipes retain their own navigation and can be embedded without the docs chrome. The editorial
+recipe includes reusable local artwork and a collapsed reading-list state gallery.
+
 ## Development
 
 Run from the repository root with the declared pnpm version:
@@ -143,7 +165,7 @@ Run from the repository root with the declared pnpm version:
 ```bash
 pnpm --filter @santi020k/lumen-templates run typecheck
 pnpm --filter @santi020k/lumen-templates run test
-pnpm --filter @santi020k/lumen-templates run lint
+pnpm run lint:affected
 ```
 
 Reuse public Lumen components and semantic tokens in every template. Keep catalog metadata,
@@ -151,11 +173,11 @@ preview routes, and CLI recipes aligned when changing a family.
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Astro setup](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md) | Stylesheet and progressive-enhancement runtime setup. |
+| Guide                                                                                                | What you will find                                       |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [Astro setup](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md)                 | Stylesheet and progressive-enhancement runtime setup.    |
 | [CLI and recipe installation](https://github.com/santi020k/lumen/blob/main/packages/lumen/README.md) | Discover components, add recipes, and audit integration. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                         | Setup, checks, and contribution workflow.                |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE).

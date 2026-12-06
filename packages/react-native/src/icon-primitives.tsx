@@ -1,11 +1,27 @@
 import { type ComponentType, createElement, type ReactElement } from 'react'
-import { type ColorValue, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
+import { type ColorValue, Platform, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenControlContentColor } from './control-content-context.js'
-import { type LumenButtonIntent, type LumenControlSize, type LumenIconSize } from './foundation-primitives.js'
+import {
+  type LumenButtonIntent,
+  type LumenButtonTone,
+  type LumenControlSize,
+  type LumenIconSize,
+  LumenSpinner
+} from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonColors, resolveLumenButtonOpacity, resolveLumenIconButtonSize, resolveLumenIconSize, resolveLumenPressableStyle } from './recipes.js'
+import { useLumenPressedContent } from './pressed-content.js'
+import {
+  resolveLumenActionAppearance,
+  resolveLumenControlBorderWidth,
+  resolveLumenControlRadius,
+  resolveLumenIconButtonSize,
+  resolveLumenIconSize,
+  resolveLumenPressableStyle
+} from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenToolbarMetrics, resolveLumenToolbarHitSlop, useLumenToolbarScope } from './toolbar-context.js'
 
 export interface LumenIconGraphicProps {
   color?: ColorValue
@@ -46,11 +62,13 @@ export const LumenStaticIcon = ({
     <View
       ref={ref}
       {...props}
+      // A decorative icon hides its whole subtree, as LumenGlyphIcon does, so the SVG never surfaces.
+      aria-hidden={isDecorative ? true : undefined}
       accessible={!isDecorative}
       accessibilityElementsHidden={isDecorative}
       accessibilityLabel={isDecorative ? undefined : label}
       accessibilityRole={isDecorative ? undefined : 'image'}
-      importantForAccessibility={isDecorative ? 'no' : 'yes'}
+      importantForAccessibility={isDecorative ? 'no-hide-descendants' : 'yes'}
       style={[
         {
           alignItems: 'center',
@@ -73,60 +91,111 @@ export const LumenStaticIcon = ({
 interface LumenIconButtonBaseProps extends Omit<PressableProps, 'children'> {
   intent?: LumenButtonIntent
   label: string
+  loading?: boolean
   ref?: LumenViewRef
   size?: LumenControlSize
   strokeWidth?: number
+  tone?: LumenButtonTone
 }
 
 export type LumenStaticIconButtonProps = LumenIconButtonBaseProps & { icon: LumenIconGraphic }
 
+const iconButtonAccessibility = (
+  ariaBusy: boolean | undefined,
+  state: PressableProps['accessibilityState'],
+  disabled: boolean,
+  loading: boolean
+) => ({
+  'aria-busy': loading || (ariaBusy ?? state?.busy),
+  accessibilityState: { ...state, ...(loading ? { busy: true } : {}), disabled }
+})
+
+const toolbarIconButtonMetrics: { iconSize: LumenIconSize; touchTarget: number } = {
+  iconSize: 'sm',
+  touchTarget: lumenToolbarMetrics.controlSize
+}
+
 export const LumenStaticIconButton = ({
   accessibilityState,
   disabled = false,
+  hitSlop,
   icon,
   intent = 'quiet',
   label,
+  loading = false,
+  onPressIn,
+  onPressOut,
   ref,
-  size = 'md',
+  size,
   strokeWidth = 2,
   style,
+  tone,
   ...props
 }: LumenStaticIconButtonProps): ReactElement => {
   const theme = useLumenTheme()
-  const isDisabled = disabled
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
-  const metrics = resolveLumenIconButtonSize(size)
+  const toolbar = useLumenToolbarScope()
+  const isDisabled = disabled || loading
+  const action = { disabled, intent, loading, tone }
+  // The glyph follows the press so an outline action's icon turns brand with its border.
+  const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
+  // Inside a toolbar, an icon button without an explicit size is a 32pt square with a 16pt icon.
+  const compact = toolbar !== null && size === undefined
+
+  const metrics = compact ? toolbarIconButtonMetrics : resolveLumenIconButtonSize(size ?? 'md')
+
+  const borderWidth = resolveLumenControlBorderWidth(theme)
 
   return (
     <Pressable
       ref={ref}
       {...props}
+      hitSlop={hitSlop ?? (compact ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : undefined)}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      {...iconButtonAccessibility(props['aria-busy'], accessibilityState, isDisabled, loading)}
       accessibilityLabel={label}
       accessibilityRole="button"
-      accessibilityState={{ ...accessibilityState, disabled: isDisabled }}
       disabled={isDisabled}
-      style={state => [
-        {
-          alignItems: 'center',
-          backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: 1,
-          height: metrics.touchTarget,
-          justifyContent: 'center',
-          opacity: resolveLumenButtonOpacity(isDisabled, state.pressed),
-          width: metrics.touchTarget
-        },
-        resolveLumenPressableStyle(style, state)
-      ]}
+      style={state => {
+        const appearance = resolveLumenActionAppearance(theme, { ...action, pressed: state.pressed })
+
+        return [
+          {
+            alignItems: 'center',
+            backgroundColor: appearance.backgroundColor,
+            borderColor: appearance.borderColor,
+            borderRadius: resolveLumenControlRadius(theme),
+            borderWidth,
+            height: metrics.touchTarget,
+            justifyContent: 'center',
+            opacity: appearance.opacity,
+            width: metrics.touchTarget
+          },
+          appearance.shadow,
+          resolveLumenPressableStyle(style, state)
+        ]
+      }}
     >
-      <LumenStaticIcon
-        color={colors.color}
-        decorative
-        icon={icon}
-        size={metrics.iconSize}
-        strokeWidth={strokeWidth}
-      />
+      {colors.brandGradient ? (
+        <LumenBrandGradientFill
+          borderWidth={borderWidth}
+          coverBorder={colors.borderColor === 'transparent'}
+          gradient={colors.brandGradient}
+          radius={resolveLumenControlRadius(theme)}
+        />
+      ) : null}
+      {loading ? (
+        <LumenSpinner color={colors.color} decorative size="small" />
+      ) : (
+        <LumenStaticIcon
+          color={colors.color}
+          decorative
+          icon={icon}
+          size={metrics.iconSize}
+          strokeWidth={strokeWidth}
+        />
+      )}
     </Pressable>
   )
 }

@@ -1,11 +1,17 @@
 import { expect, test } from 'vitest'
 
-import { filterLumenMentionOptions, insertLumenMention, isLumenMentionsSelectionValid,
-  type LumenMentionsValue, resolveLumenMentionQuery } from './mentions-recipes.js'
+import {
+  filterLumenMentionOptions,
+  insertLumenMention,
+  isLumenMentionsSelectionValid,
+  type LumenMentionsValue,
+  resolveLumenMentionQuery
+} from './mentions-recipes.js'
 
-const value = (text: string, start = text.length, end = start): LumenMentionsValue => (
-  { text, selection: { start, end } }
-)
+const value = (text: string, start = text.length, end = start): LumenMentionsValue => ({
+  text,
+  selection: { start, end }
+})
 const alice = { id: 'alice', label: 'Alice 🐈', value: 'alice' }
 
 test('finds bounded ASCII tokens, custom prefixes and preserves the entire suffix', () => {
@@ -19,12 +25,14 @@ test('finds bounded ASCII tokens, custom prefixes and preserves the entire suffi
 })
 
 test('rejects invalid UTF-16 ranges without repairing host state', () => {
-  for (const input of [value('😀 @al', 1),
+  for (const input of [
+    value('😀 @al', 1),
     value('@al', -1),
     value('@al', 1, 4),
     value('@al', 2, 1),
     value('@al', Number.NaN),
-    value('@al', 1.5)]) {
+    value('@al', 1.5)
+  ]) {
     const before = structuredClone(input)
     expect(isLumenMentionsSelectionValid(input)).toBe(false)
     expect(resolveLumenMentionQuery(input)).toBeNull()
@@ -38,12 +46,14 @@ test('rejects invalid UTF-16 ranges without repairing host state', () => {
 test('filters host options with deterministic identity, guards disabled/stale insertions and linear long input', () => {
   const query = resolveLumenMentionQuery(value('@al'))
   const disabled = { id: 'archived', label: 'Archived', value: 'albert', disabled: true }
-  const options = [alice,
+  const options = [
+    alice,
     { ...alice, value: 'alex' },
     disabled,
     { id: 'bad', label: 'Bad', value: 'alice smith' },
     { id: '', label: 'Bad', value: 'alice' },
-    { id: 'long', label: 'Long', value: 'a'.repeat(129) }]
+    { id: 'long', label: 'Long', value: 'a'.repeat(129) }
+  ]
   expect(filterLumenMentionOptions(options, query)).toEqual([alice, disabled])
   expect(insertLumenMention(value('@al'), disabled)).toBeNull()
   expect(insertLumenMention(value('@bo'), alice)).toBeNull()
@@ -53,7 +63,15 @@ test('filters host options with deterministic identity, guards disabled/stale in
 
 test('rejects malformed decoded mention options without exposing suggestions or insertion', () => {
   const query = resolveLumenMentionQuery(value('@al'))
-  for (const input of [null, 1, [], {}, { id: 'a', label: {}, value: 'alice' }, { id: 'a', label: 'A', value: null }, { id: 'a', label: 'A', value: 'alice', disabled: 'false' }]) {
+  for (const input of [
+    null,
+    1,
+    [],
+    {},
+    { id: 'a', label: {}, value: 'alice' },
+    { id: 'a', label: 'A', value: null },
+    { id: 'a', label: 'A', value: 'alice', disabled: 'false' }
+  ]) {
     expect(Reflect.apply(filterLumenMentionOptions, undefined, [[input], query])).toEqual([])
     expect(Reflect.apply(insertLumenMention, undefined, [value('@al'), input])).toBeNull()
   }

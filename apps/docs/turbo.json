@@ -5,20 +5,30 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/docs/**",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}"
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ],
-      "outputs": ["$TURBO_EXTENDS$", "cloudflare/dist/**"]
+      "outputs": ["$TURBO_EXTENDS$", "cloudflare/dist/**"],
+      "env": [
+        "LUMEN_DOCS_OUT_DIR",
+        "PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT",
+        "PUBLIC_NEWSLETTER_FORM_ACTION",
+        "PUBLIC_SITE_URL"
+      ]
     },
     "typecheck": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}"
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ]
     },
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}"
+        "$TURBO_ROOT$/scripts/{check-inline-whitespace.mjs,lib/inline-whitespace.mjs}",
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ]
     }
   }

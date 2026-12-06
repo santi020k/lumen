@@ -1,22 +1,49 @@
 # Native playgrounds
 
-
 The playgrounds use the local workspace adapters. Published adapter versions and playground store
 builds have independent release workflows; check the release manifest and store listing for each.
 
 Lumen includes a native playground for each adapter. Use these apps to evaluate the real components,
 capture documentation screenshots, and prepare distributable marketing builds. The React Native,
-Apple, and Android playgrounds are organized as polished reference applications with the same Home,
-Examples, Components, and Settings destinations. Examples exposes the same Release, Health, and
+Apple, and Android playgrounds share Home, Examples, Components, and Settings destinations.
+Home opens with a small interactive project preview, followed by theme selection, component
+categories, and product examples. Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
-Their Components destinations retain the searchable deterministic catalogs used by capture scripts,
-while normal launches add category discovery, focused component views, interactive patterns, and
-adaptive layouts. Each catalog is generated from `registry/native-playground-catalog.json`, which
-maps every shared phone component from the native contract registry into the same six discovery
+Components starts with a searchable directory grouped by category. Choose a component to open its
+live example; Back returns to the directory with the search and category selection preserved.
+Deterministic component launches still open the requested example directly for capture scripts.
+
+The Apple and Android Components destinations contain two sections: **App UI** keeps the full
+phone, tablet, and desktop catalog, while **Wearables** presents eight interactive watch-sized
+previews. Switch sections without losing App UI filters or preview state. Both sections use the
+playground's appearance settings. Wearable previews use the supported phone components; they do
+not emulate watchOS or Wear OS, Digital Crown or rotary input, or watch accessibility behavior.
+
+The native Apple Watch and Wear OS playgrounds remain available for local development and testing.
+They are not included in the public playground store releases. Use their native targets when
+evaluating actual watch components and device behavior. Adding wearable previews to a phone app
+still follows that app's normal store update process.
+
+The shared App UI catalogs are generated from `registry/native-playground-catalog.json`, which
+maps every shared phone component from the native contract registry into shared discovery
 categories and appends only genuine platform-specific entries. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and
 `pnpm run check:native-playground-structure` to verify the shared application structure.
+
+## Desktop and tablet layouts
+
+The playgrounds adapt navigation and content independently. React Native uses a labeled left
+sidebar from 768 logical pixels and a bottom bar in compact windows. Its Mac experience is the
+browser app; the SwiftUI playground supplies the native Mac application. iPad and Mac use native
+split navigation, while iPhone keeps tabs. Android uses a rail from 600dp, including short desktop
+windows, and a bottom bar below that width.
+
+Screens measure the space remaining beside navigation before adding columns. Narrow tablet panes
+keep readable single-column forms; wider panes pair previews and supporting content. Drafts,
+component searches, and selected examples survive window resizing. Navigation remains reachable
+in short windows and supports keyboard focus and selection.
+
 The galleries cover semantic Card variants, multiline and
 grouped forms, chips, action groups, transient feedback, metrics, rows, empty states, and light/dark
 theme behavior. Every phone gallery exercises Picker, Slider, Gauge, DateField, and DateRangeField
@@ -31,26 +58,26 @@ privacy declarations, signed release candidates, staged testing, and production 
 ## Appearance comparison
 
 In the Apple, Compose and React Native phone playgrounds, open **Settings → Appearance**
-and select **Normal**, **Studio**, **Glass**, **santi020k**, **Paper** or **Field**. Change the
-appearance separately to compare the same screen in light and dark. Try Paper's serif headings
-and small corners, Field's rounded controls, and the ink-colored action in santi020k.
+and select **Lumen**, **Classic**, **Glass**, **Paper**, **Luminous**, **Voltage**, **Signal**, **Studio**, **Aura** or **santi020k**. Change the appearance separately
+to compare the same screen in light and dark. Try Paper's serif headings and small corners,
+Studio's compact flat surfaces, Aura's gradient primary button and glow, and the ink-colored action
+in santi020k.
 Open the scoped preview, enter a draft, then dismiss and reopen the sheet to check the draft.
 
-Studio uses PostLens-inspired neutral surfaces, monochrome actions and compact corners. Glass
-uses the shared rounded appearance. Apple Settings includes an explicit supporting material preview
-with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use opaque
-material fallbacks. Dense content and status surfaces remain legible. See
+Glass uses the shared rounded appearance. Apple Settings includes an explicit supporting material
+preview with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use
+opaque material fallbacks. Dense content and status surfaces remain legible. See
 [appearance presets](appearance-presets.md) for the public theme APIs and customization options.
 
-The React Native web preview also accepts `?destination=settings&theme=studio` or `theme=paper`, `theme=field` and `theme=glass`
+The React Native web preview also accepts `?destination=settings&theme=paper` or `theme=glass`
 for reproducible appearance review. Existing `theme=lumen` and `theme=santi020k` links still work.
 With the React Native web preview running, verify keyboard selection, retained input and responsive
 layouts with `pnpm --filter @santi020k/lumen-playground-react-native test:appearance:web`.
 Set `LUMEN_REACT_NATIVE_URL` when the preview uses a different port.
 
-## Lumen 4 workspace
+## Lumen 6 workspace
 
-The repository playground consumes the current local Lumen 4 adapter; it does not depend on
+The repository playground consumes the current local Lumen adapter; it does not depend on
 a published adapter artifact. The Components header displays the adapter release version generated
 from the workspace manifest. Search accepts labels and component IDs (for example,
 `date-range-field` or `DateRangeField`), ignores surrounding whitespace, and supports
@@ -63,16 +90,20 @@ publication workflow.
 Start at the [homepage playground section](https://lumen.santi020k.com/#playgrounds). Choose a
 browser preview for a quick evaluation or install a native gallery to explore device interactions.
 
-| Platform | Try it | Guide and implementation reference |
-| --- | --- | --- |
-| Astro, React, Web Components | [Web playground](https://lumen.santi020k.com/docs/web/playground) | [Component examples](https://lumen.santi020k.com/docs/components) and [example source](../apps/docs/src/examples) |
-| iPhone, iPad, Mac | [App Store](https://apps.apple.com/app/id6805250815) | [Apple guide](https://lumen.santi020k.com/docs/apple/playground#reference) and [SwiftUI app source](../apps/playground-apple) |
-| Android phones and tablets | [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) | [Android guide](https://lumen.santi020k.com/docs/android/playground#reference) and [Compose app source](../apps/playground-android) |
-| React Native and Expo | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview) | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native) |
+| Platform                     | Try it                                                                                              | Guide and implementation reference                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Astro, React, Web Components | [Web playground](https://lumen.santi020k.com/docs/web/playground)                                   | [Component examples](https://lumen.santi020k.com/docs/components) and [example source](../apps/docs/src/examples)                   |
+| iPhone, iPad, Mac            | [App Store](https://apps.apple.com/app/id6805250815)                                                | [Apple guide](https://lumen.santi020k.com/docs/apple/playground#reference) and [SwiftUI app source](../apps/playground-apple)       |
+| Android phones and tablets   | [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) | [Android guide](https://lumen.santi020k.com/docs/android/playground#reference) and [Compose app source](../apps/playground-android) |
+| React Native and Expo        | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)                 | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native)  |
 
 The web playground opens with a live release workspace. Switch between Astro, React, and Web
-Components, advance the readiness state, and try keyboard navigation in the detail tabs. The
-illustrated cards below lead to component examples, theme customization, and complete templates.
+Components, choose any of the seven scoped Lumen 6 appearances and a light or dark scheme for the
+preview, advance the readiness state, and try keyboard navigation in the detail tabs. The preview
+applies the theme with `data-lumen-preset` and `data-lumen-scheme`, the same attributes an
+application uses on any container. The illustrated cards below lead to component examples, theme
+customization, and complete templates. The [theme playground](https://lumen.santi020k.com/docs/theme-playground)
+starts with a gallery of the same appearances, in light and dark, before its token workbench.
 
 Use the playgrounds as a practical adoption path:
 
@@ -219,7 +250,7 @@ verification status.
 
 1. In Xcode, choose File → Add Package Dependencies.
 2. Paste `https://github.com/santi020k/lumen` into the search field.
-3. Choose Exact Version and enter `5.4.0`. Use Up to Next Major Version from `5.4.0` only when the
+3. Choose Exact Version and enter `6.0.0`. Use Up to Next Major Version from `6.0.0` only when the
    application intentionally accepts compatible updates; reserve `main` for local evaluation.
 4. Select the `LumenUI` product and add it to your application target.
 5. Add `import LumenUI` to the SwiftUI view that uses Lumen components.
@@ -331,7 +362,7 @@ link the platform package differently:
 - React Native installs `@santi020k/lumen-react-native` from npm and mounts one `LumenProvider`.
 - Apple applications add `https://github.com/santi020k/lumen` through Swift Package Manager and
   select the `LumenUI` product.
-- Android applications install `com.santi020k:lumen-compose:4.1.1` from Maven Central. The repository
+- Android applications install `com.santi020k:lumen-compose:6.0.0` from Maven Central. The repository
   playground intentionally references the local module so it can exercise unreleased changes.
 
 See the corresponding React Native, Apple, or Android documentation page for complete application
@@ -362,4 +393,32 @@ specialized targets with their package scripts when their implementations change
 React Native parity examples use a 390-pixel phone viewport and capture the focused example.
 Tooltip captures explicitly open the help text; Tour captures include the open dialog and its
 surrounding page. Keep these states in the capture script so local regeneration and CI reproduce
-the same documentation images. Other React Native examples retain their desktop capture layout.
+the same documentation images. React Native component captures use the phone viewport; explicitly requested desktop comparisons remain separate verification artifacts.
+
+Dark component captures are optional companions to the light gallery. Save Apple PNGs in
+`apps/playground-apple/Screenshots/dark/` and Android PNGs in
+`apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
+The sync command records separate hashes and dimensions and exposes a dark-appearance link on the
+component page. Never synthesize a dark capture by recoloring a light image.
+Light refreshes keep existing dark companions when their source PNGs are absent, including full
+syncs from a fresh worktree. A new dark PNG replaces its companion on the next sync.
+Add `--dark-only` with `--platform` and `--components` to publish dark companions while preserving
+the existing light captures and their hashes. This mode requires every selected dark PNG to exist.
+
+To repair capture hashes or dimensions after an image-only Git change, run the same script with
+`--metadata-only --platform=<platform> --components=<slugs>`. It reads the existing gallery WebPs
+without rewriting images or requiring source PNGs. Only the selected light metadata changes;
+add `--dark-only` to repair selected dark metadata instead. Run `--check` afterward.
+
+For a focused refresh, run `node apps/docs/scripts/sync-native-component-captures.mjs
+--components=stat,sheet,settings-row,schedule,kanban-board,kanban-column`. Add `--platform=apple`,
+`--platform=android`, or `--platform=react-native` when refreshing one adapter. Specialized device
+captures retain their declared device provenance; WidgetKit primitive previews do not establish
+widget-host or physical-device qualification. Keep Store screenshots separate from docs refreshes.
+
+Widget component images use the real medium WidgetKit widget on the iPhone simulator Home Screen.
+It contains the text, icon, badge, compact-stat and progress primitives in one shared example. Save crops
+from the actual host in `apps/playground-apple/Screenshots/widget-host/<slug>.png`, with optional
+dark companions in its `dark/` directory. Keep the full-device screenshot and crop bounds as
+verification evidence. The standalone SwiftUI renderer writes to `Screenshots/widgets/`; those
+primitive previews are kept separate so they cannot replace images labeled as WidgetKit host captures.

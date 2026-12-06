@@ -27,6 +27,10 @@ applications must reapply server feedback that depends on other state. `refresh(
 errors and updates the edit comparison after conditional or programmatic changes. Call it after
 React commits those changes, not while rendering.
 
+With a Standard Schema validator, map its issues with `normalizeLumenSchemaIssues` from
+`@santi020k/lumen-core`. The [form recipes](form-recipes.md) include a submit-time schema form, a
+form in a dialog, a captcha slot, and `CharacterCount`.
+
 Do not mount this hook and `useFormValidation` or React Hook Form on the same form. Choose one
 validation owner. The existing React Hook Form adapter remains available for applications that
 already use that library.
@@ -94,3 +98,11 @@ and `ChangeSummary`. Its `prepare(FormData)` callback chooses the command and vi
 exclude passwords, hidden security values, files and unrelated fields. The recipe retains drafts,
 invalidates review on edits and supports a caller-provided reconciliation action. An API must still
 validate, authorize and enforce idempotency. Do not use a status-only UI as evidence of persistence.
+
+## Reviewed row and cell editing
+
+`RecordEditor` and `useLumenRecordEditor` add explicit editable fields, immutable change proposals,
+record revision conflicts and outcome reconciliation to a record's in-memory draft. The installable
+`records-workbench` demonstrates cell/row editing alongside table layout and saved views. See
+[complete workbench recipes](workbench-recipes.md#editable-records) for the public contract and
+host persistence requirements.

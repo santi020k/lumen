@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "site-search-dialog",
+  "type": "registry:block",
+  "title": "site-search-dialog",
+  "description": "Editable Lumen React composition. Import the React foundation stylesheet once, then import the installed TSX recipe with its selective component and local CSS. Keep requests, routing, content, and persistence in the application.",
+  "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+  "files": [
+    {
+      "path": "src/lumen/site-search-dialog.css",
+      "target": "src/lumen/site-search-dialog.css",
+      "type": "registry:file",
+      "content": "/* SearchDialog and SearchDialogTrigger bring their own styles; this file holds product layout. */\n.site-search-trigger {\n  flex-shrink: 0;\n}\n"
+    },
+    {
+      "path": "src/lumen/site-search-dialog.tsx",
+      "target": "src/lumen/site-search-dialog.tsx",
+      "type": "registry:file",
+      "content": "'use client'\n\nimport '@santi020k/lumen-react/styles/components/search-dialog.css'\nimport '@santi020k/lumen-react/styles/components/search-dialog-trigger.css'\nimport './site-search-dialog.css'\n\nimport {\n  type LumenSearchProvider,\n  type LumenSearchResult,\n  SearchDialog,\n  type SearchDialogProps,\n  SearchDialogTrigger\n} from '@santi020k/lumen-react/components/search-dialog'\n\nexport type SiteSearchResult = LumenSearchResult\n\n/** Receives the trimmed query and an AbortSignal that a newer query aborts. Keep it stable. */\nexport type SiteSearchProvider = LumenSearchProvider\n\nexport interface SiteSearchDialogProps {\n  /** Dialog id the trigger opens. */\n  id: string\n  /** Search page the trigger links to before hydration, without JavaScript, or on a modified click. */\n  fallbackHref: string\n  search: SiteSearchProvider\n  shortcut?: boolean\n  /** Dialog copy, plus `open` for the trigger text. */\n  labels?: (SearchDialogProps['labels'] & { open?: string }) | undefined\n}\n\n/** Site search: a trigger link for the header and the modal SearchDialog it opens. */\nexport const SiteSearchDialog = ({ fallbackHref, id, labels, search, shortcut = true }: SiteSearchDialogProps) => (\n  <>\n    <SearchDialogTrigger className=\"site-search-trigger\" fallbackHref={fallbackHref} label={labels?.open} target={id} />\n    <SearchDialog id={id} labels={labels} search={search} shortcut={shortcut} />\n  </>\n)\n"
+    }
+  ]
+}

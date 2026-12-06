@@ -67,9 +67,13 @@ test('does not activate disabled, aria-disabled, or canceled-click tabs or emit 
     events.push(event)
   })
 
-  tabs.addEventListener('click', event => {
-    if (event.target === getTab('second')) event.preventDefault()
-  }, { capture: true, once: true })
+  tabs.addEventListener(
+    'click',
+    event => {
+      if (event.target === getTab('second')) event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
 
   getTab('second').click()
   getTab('aria-disabled').click()
@@ -88,13 +92,10 @@ test('does not activate disabled, aria-disabled, or canceled-click tabs or emit 
   expect(events).toHaveLength(1)
 })
 
-test.each([
-  { altKey: true },
-  { ctrlKey: true },
-  { metaKey: true },
-  { isComposing: true }
-])('tabs ignore modified or composing keydown %o', options => {
-  document.body.innerHTML = `<lumen-tabs>
+test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])(
+  'tabs ignore modified or composing keydown %o',
+  options => {
+    document.body.innerHTML = `<lumen-tabs>
     <div role="tablist">
       <button role="tab" id="first" aria-selected="true" aria-controls="first-panel">First</button>
       <button role="tab" id="second" aria-controls="second-panel">Second</button>
@@ -103,16 +104,17 @@ test.each([
     <section role="tabpanel" id="second-panel" hidden>Second panel</section>
   </lumen-tabs>`
 
-  const first = getTab('first')
-  first.focus()
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight', ...options })
-  first.dispatchEvent(event)
+    const first = getTab('first')
+    first.focus()
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight', ...options })
+    first.dispatchEvent(event)
 
-  expect(event.defaultPrevented).toBe(false)
-  expect(first.getAttribute('aria-selected')).toBe('true')
-  expect(getTab('second').getAttribute('aria-selected')).toBe('false')
-  expect(document.activeElement).toBe(first)
-})
+    expect(event.defaultPrevented).toBe(false)
+    expect(first.getAttribute('aria-selected')).toBe('true')
+    expect(getTab('second').getAttribute('aria-selected')).toBe('false')
+    expect(document.activeElement).toBe(first)
+  }
+)
 
 test('tabs ignore canceled keydown events', () => {
   document.body.innerHTML = `<lumen-tabs>
@@ -126,24 +128,30 @@ test('tabs ignore canceled keydown events', () => {
 
   const first = getTab('first')
   first.focus()
-  first.addEventListener('keydown', event => {
-    event.preventDefault()
-  }, { capture: true })
+  first.addEventListener(
+    'keydown',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true }
+  )
 
   first.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
   expect(first.getAttribute('aria-selected')).toBe('true')
   expect(getTab('second').getAttribute('aria-selected')).toBe('false')
 })
 
-test.each(['open', 'closed'] as const)('activates panels by aria-controls inside %s shadow roots without leaking to duplicate outside IDs', mode => {
-  const outsidePanel = document.createElement('section')
-  outsidePanel.id = 'panel-a'
-  outsidePanel.hidden = false
-  document.body.append(outsidePanel)
+test.each(['open', 'closed'] as const)(
+  'activates panels by aria-controls inside %s shadow roots without leaking to duplicate outside IDs',
+  mode => {
+    const outsidePanel = document.createElement('section')
+    outsidePanel.id = 'panel-a'
+    outsidePanel.hidden = false
+    document.body.append(outsidePanel)
 
-  const host = document.createElement('div')
-  const shadow = host.attachShadow({ mode })
-  shadow.innerHTML = `<lumen-tabs>
+    const host = document.createElement('div')
+    const shadow = host.attachShadow({ mode })
+    shadow.innerHTML = `<lumen-tabs>
     <div role="tablist">
       <button role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a">A</button>
       <button role="tab" id="tab-b" aria-selected="false" aria-controls="panel-b">B</button>
@@ -159,19 +167,20 @@ test.each(['open', 'closed'] as const)('activates panels by aria-controls inside
       </lumen-tabs>
     </section>
   </lumen-tabs>`
-  document.body.append(host)
+    document.body.append(host)
 
-  const tabB = shadow.querySelector<HTMLButtonElement>('#tab-b')
-  const shadowPanelA = shadow.querySelector<HTMLElement>('#panel-a')
-  const shadowPanelB = shadow.querySelector<HTMLElement>('#panel-b')
-  const nestedPanel = shadow.querySelector<HTMLElement>('lumen-tabs lumen-tabs #panel-a')
-  if (!tabB || !shadowPanelA || !shadowPanelB || !nestedPanel) {
-    throw new Error('Missing shadow tabs fixture')
+    const tabB = shadow.querySelector<HTMLButtonElement>('#tab-b')
+    const shadowPanelA = shadow.querySelector<HTMLElement>('#panel-a')
+    const shadowPanelB = shadow.querySelector<HTMLElement>('#panel-b')
+    const nestedPanel = shadow.querySelector<HTMLElement>('lumen-tabs lumen-tabs #panel-a')
+    if (!tabB || !shadowPanelA || !shadowPanelB || !nestedPanel) {
+      throw new Error('Missing shadow tabs fixture')
+    }
+
+    tabB.click()
+    expect(shadowPanelA.hidden).toBe(true)
+    expect(shadowPanelB.hidden).toBe(false)
+    expect(outsidePanel.hidden).toBe(false)
+    expect(nestedPanel.hidden).toBe(false)
   }
-
-  tabB.click()
-  expect(shadowPanelA.hidden).toBe(true)
-  expect(shadowPanelB.hidden).toBe(false)
-  expect(outsidePanel.hidden).toBe(false)
-  expect(nestedPanel.hidden).toBe(false)
-})
+)

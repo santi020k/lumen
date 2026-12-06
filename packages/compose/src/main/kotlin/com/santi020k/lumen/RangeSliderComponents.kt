@@ -3,15 +3,19 @@ package com.santi020k.lumen
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.sp
 
 internal fun normalizeLumenRange(
     value: ClosedFloatingPointRange<Float>,
@@ -45,31 +49,44 @@ fun LumenRangeSlider(
     val normalized = normalizeLumenRange(value, valueRange)
     val start = remember { MutableInteractionSource() }
     val end = remember { MutableInteractionSource() }
-    val colors = LocalLumenTheme.current.colors
-    val sliderColors = SliderDefaults.colors(thumbColor = colors.brandSolid,
-        activeTrackColor = colors.brandSolid, inactiveTrackColor = colors.surfaceStrong)
     val editable = enabled && !readOnly
+    // Read-only keeps the brand look; only a disabled range mutes its track and thumbs.
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        LumenText(label, variant = LumenTextVariant.Label)
-        LumenText("${formatValue(normalized.start)} – ${formatValue(normalized.endInclusive)}", tone = LumenTextTone.Muted)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
+            Text(
+                "${formatValue(normalized.start)} – ${formatValue(normalized.endInclusive)}",
+                color = LocalLumenTheme.current.colors.inkMuted,
+                style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+            )
+        }
         RangeSlider(value = normalized, onValueChange = { if (editable) onValueChange(it) },
             valueRange = valueRange, steps = steps, enabled = editable,
             onValueChangeFinished = onValueChangeFinished?.let { finished -> { if (editable) finished() } },
             startInteractionSource = start, endInteractionSource = end,
-            colors = sliderColors,
             startThumb = {
-                SliderDefaults.Thumb(interactionSource = start, enabled = editable, colors = sliderColors,
-                    modifier = Modifier.semantics {
-                        contentDescription = "$label · $startLabel"
-                        stateDescription = formatValue(normalized.start)
-                    })
+                LumenSliderThumb(enabled, Modifier.semantics {
+                    contentDescription = "$label · $startLabel"
+                    stateDescription = formatValue(normalized.start)
+                })
             },
             endThumb = {
-                SliderDefaults.Thumb(interactionSource = end, enabled = editable, colors = sliderColors,
-                    modifier = Modifier.semantics {
-                        contentDescription = "$label · $endLabel"
-                        stateDescription = formatValue(normalized.endInclusive)
-                    })
+                LumenSliderThumb(enabled, Modifier.semantics {
+                    contentDescription = "$label · $endLabel"
+                    stateDescription = formatValue(normalized.endInclusive)
+                })
+            },
+            track = { state ->
+                LumenSliderTrack(
+                    lumenSliderFraction(state.activeRangeStart, state.valueRange),
+                    lumenSliderFraction(state.activeRangeEnd, state.valueRange),
+                    steps,
+                    enabled
+                )
             })
     }
 }

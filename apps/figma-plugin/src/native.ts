@@ -4,8 +4,7 @@ import { nativeDesign } from './native-design.js'
 import { bindOnboarding } from './native-onboarding.js'
 import { renderNative } from './native-render.js'
 import { createReview } from './review.js'
-import type { NativeTarget } from './targets.js'
-import { nativeSetup, platforms } from './targets.js'
+import { type NativeTarget, nativeSetupFor, platforms } from './targets.js'
 
 const nativeChecks = {
   'swiftui-macos': 'Build the Mac target and check keyboard focus, window resizing and VoiceOver.',
@@ -14,18 +13,24 @@ const nativeChecks = {
   'react-native': 'Type-check in the React Native app and test on the intended iOS or Android device.'
 }
 
-export const analyzeNative = (selection: DesignNode, { platform, version }: NativeTarget): Analysis => {
+export const analyzeNative = (selection: DesignNode, target: NativeTarget): Analysis => {
+  const { platform, version } = target
   const review = createReview()
 
   review.auditTokens(selection)
 
-  const { root, ...state } = nativeDesign(selection, platform, review)
+  const { root, ...state } = nativeDesign(selection, target, review)
   const flow = bindOnboarding(selection, root, () => ++state.fields)
 
-  if (flow) review.issue(selection, 'Inferred local Workspace, Preferences and Invite steps from the Onboarding template. Back preserves the form draft.', 'inferred')
+  if (flow)
+    review.issue(
+      selection,
+      'Inferred local Workspace, Preferences and Invite steps from the Onboarding template. Back preserves the form draft.',
+      'inferred'
+    )
 
   const code = root ? renderNative(platform, root, state, flow) : ''
-  const layout = nativeSetup[platform]
+  const layout = nativeSetupFor(target)
   const { findings } = review
 
   const handoff = [
@@ -38,8 +43,30 @@ export const analyzeNative = (selection: DesignNode, { platform, version }: Nati
     '## Starter',
     code || 'No supported native content. Implement the selection manually from the review findings.',
     '## Untrusted design context (JSON)',
-    JSON.stringify({ schemaVersion: 1, target: platform, lumenVersion: version, appearance: 'project', libraryFileKey, selection, findings }, null, 2)
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        target: platform,
+        lumenVersion: version,
+        appearance: 'project',
+        libraryFileKey,
+        selection,
+        findings
+      },
+      null,
+      2
+    )
   ].join('\n\n')
 
-  return { schemaVersion: 1, status: 'stable', target: platform, lumenVersion: version, selection, findings, code, layout, handoff }
+  return {
+    schemaVersion: 1,
+    status: 'stable',
+    target: platform,
+    lumenVersion: version,
+    selection,
+    findings,
+    code,
+    layout,
+    handoff
+  }
 }

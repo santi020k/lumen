@@ -1,7 +1,11 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,41 +16,45 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 enum class LumenButtonGroupOrientation {
     Horizontal,
@@ -59,15 +67,17 @@ fun LumenButtonGroup(
     orientation: LumenButtonGroupOrientation = LumenButtonGroupOrientation.Horizontal,
     content: @Composable () -> Unit
 ) {
+    // Inside a toolbar a group is a tight run of compact controls, 2 dp apart.
+    val gap = if (lumenInToolbar()) LumenToolbarMetrics.Gap else LumenSpacing.Sm
     if (orientation == LumenButtonGroupOrientation.Horizontal && LocalDensity.current.fontScale < 2f) {
         FlowRow(
             modifier = modifier,
-            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
             itemVerticalAlignment = Alignment.CenterVertically
         ) { content() }
     } else {
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
             content()
         }
     }
@@ -94,7 +104,7 @@ fun LumenFieldGroup(
                 Modifier
             },
             color = colors.ink,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+            style = lumenFieldLabelStyle()
         )
         if (description != null) {
             Text(description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
@@ -114,6 +124,7 @@ fun LumenFieldGroup(
     }
 }
 
+/** A multiline text field with its label above the container and its description or error below. */
 @Composable
 fun LumenTextarea(
     value: String,
@@ -125,9 +136,7 @@ fun LumenTextarea(
     enabled: Boolean = true,
     minLines: Int = 4
 ) {
-    val colors = LocalLumenTheme.current.colors
-
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
@@ -135,28 +144,13 @@ fun LumenTextarea(
             .semantics {
                 if (errorMessage != null) error(errorMessage)
             },
+        label = label,
         enabled = enabled,
-        isError = errorMessage != null,
-        minLines = minLines.coerceAtLeast(2),
-        label = { Text(label) },
-        supportingText = {
-            val message = errorMessage ?: description
-            if (message != null) Text(message)
-        },
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            disabledContainerColor = colors.surface,
-            focusedTextColor = colors.ink,
-            unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand,
-            unfocusedBorderColor = colors.line,
-            errorLabelColor = lumenStatusTextColor(Color.Unspecified),
-            errorSupportingTextColor = lumenStatusTextColor(Color.Unspecified),
-            errorBorderColor = colors.danger,
-            cursorColor = colors.brand
-        )
+        invalid = errorMessage != null,
+        message = lumenFieldSupportingText(description, errorMessage),
+        messageIsError = errorMessage != null,
+        singleLine = false,
+        minLines = minLines.coerceAtLeast(2)
     )
 }
 
@@ -189,16 +183,52 @@ fun LumenChip(
         Row(
             modifier = Modifier
                 .heightIn(min = 32.dp)
-                .padding(horizontal = LumenSpacing.Md),
+                .padding(start = LumenSpacing.Md, end = if (onRemove != null) 0.dp else LumenSpacing.Md),
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
-            if (onRemove != null) {
-                TextButton(enabled = enabled, onClick = onRemove) {
-                    Text("×", modifier = Modifier.semantics { contentDescription = removeLabel })
-                }
-            }
+            // A chip label stays on one line at its intrinsic width, as the web tag's nowrap label.
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (onRemove != null) LumenChipRemoveButton(removeLabel, enabled, onRemove)
+        }
+    }
+}
+
+/** The size of the round remove visual inside a chip, as the web tag's remove control. */
+internal val LumenChipRemoveVisualSize = 18.dp
+
+/** The opacity of ink in the chip remove control's round fill. */
+internal const val LumenChipRemoveFillOpacity = 0.1f
+
+/**
+ * A chip's remove control: a small round x inside a [LumenMinTouchTarget] hit slot, named by
+ * [label]. Disabled controls fade like ghost buttons.
+ */
+@Composable
+private fun LumenChipRemoveButton(label: String, enabled: Boolean, onRemove: () -> Unit) {
+    val colors = LocalLumenTheme.current.colors
+
+    Box(
+        modifier = Modifier
+            .size(LumenMinTouchTarget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onRemove)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(LumenChipRemoveVisualSize)
+                .alpha(if (enabled) 1f else LumenGhostDisabledOpacity)
+                .background(colors.ink.copy(alpha = LumenChipRemoveFillOpacity), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            LumenGlyph(LumenIconName.X, 12.dp, colors.inkSoft)
         }
     }
 }
@@ -213,15 +243,38 @@ fun LumenToast(
     onDismiss: (() -> Unit)? = null,
     action: (@Composable RowScope.() -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
+    LumenToastSurface(title, modifier, description, variant, dismissLabel, onDismiss, LiveRegionMode.Polite, action)
+}
+
+/**
+ * The toast surface, announced as [liveRegion] when it appears or changes, or silently when null.
+ * [LumenToast] is polite; [LumenToastViewport] picks per toast.
+ */
+@Composable
+internal fun LumenToastSurface(
+    title: String,
+    modifier: Modifier,
+    description: String?,
+    variant: LumenBannerVariant,
+    dismissLabel: String,
+    onDismiss: (() -> Unit)?,
+    liveRegion: LiveRegionMode?,
+    action: (@Composable RowScope.() -> Unit)?
+) {
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
     val palette = lumenBannerPalette(colors, variant)
+    val shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped(theme.appearance.radiusScale))
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
 
     Surface(
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier
+            .lumenDepth(lumenScopedDepth(LumenToastShadowLevel), shape)
+            .then(if (liveRegion != null) Modifier.semantics { this.liveRegion = liveRegion } else Modifier),
         color = palette.background,
         contentColor = colors.ink,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped()),
-        border = BorderStroke(1.dp, palette.border)
+        shape = shape,
+        border = BorderStroke(borderWidth, palette.border)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md),
@@ -234,7 +287,7 @@ fun LumenToast(
             ) {
                 Text(
                     title,
-                    color = variant.textColor(palette.accent),
+                    color = colors.ink,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
                 if (description != null) {
@@ -242,12 +295,13 @@ fun LumenToast(
                 }
             }
             action?.invoke(this)
-            if (onDismiss != null) {
-                TextButton(onClick = onDismiss) { Text(dismissLabel, color = variant.textColor(palette.accent)) }
-            }
+            if (onDismiss != null) LumenDismissButton(dismissLabel, onDismiss)
         }
     }
 }
+
+/** Toasts float over page content, so they take the large depth in every tone. */
+internal val LumenToastShadowLevel = LumenShadowLevel.Lg
 
 data class LumenPickerOption<T>(
     val value: T,
@@ -255,6 +309,10 @@ data class LumenPickerOption<T>(
     val enabled: Boolean = true
 )
 
+/**
+ * A select-style picker: a field trigger with the selected label and a chevron opens an anchored
+ * option list as wide as the trigger. The selected option shows a check.
+ */
 @Composable
 fun <T> LumenPicker(
     label: String,
@@ -265,28 +323,37 @@ fun <T> LumenPicker(
     enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var anchorWidth by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
     val selectedLabel = options.firstOrNull { it.value == value }?.label ?: value.toString()
     val controlEnabled = enabled && options.isNotEmpty()
+    val open = expanded && controlEnabled
 
     LaunchedEffect(controlEnabled) {
         if (!controlEnabled) expanded = false
     }
 
-    Box(modifier = modifier) {
-        Button(
-            onClick = { expanded = true },
+    Box(modifier = modifier.onSizeChanged { anchorWidth = it.width }) {
+        LumenFieldTrigger(
+            text = selectedLabel,
+            trailingIcon = LumenIconName.ChevronDown,
+            expanded = open,
             enabled = controlEnabled,
+            onClick = { expanded = !expanded },
             modifier = Modifier.semantics {
                 contentDescription = label
                 stateDescription = selectedLabel
             }
+        )
+        LumenListMenu(
+            expanded = open,
+            onDismissRequest = { expanded = false },
+            width = with(density) { anchorWidth.toDp() }
         ) {
-            Text(selectedLabel)
-        }
-        DropdownMenu(expanded = expanded && controlEnabled, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option.label) },
+                LumenListOption(
+                    label = option.label,
+                    selected = option.value == value,
                     enabled = controlEnabled && option.enabled,
                     onClick = {
                         onValueChange(option.value)
@@ -298,6 +365,12 @@ fun <T> LumenPicker(
     }
 }
 
+/**
+ * A labeled slider with a thin strong-surface track, a brand active segment and a brand thumb, as
+ * the web range input with a brand accent. Step ticks show on the track only when there are ten
+ * or fewer intervals.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LumenSlider(
     label: String,
@@ -309,22 +382,64 @@ fun LumenSlider(
     valueLabel: String = value.toString(),
     enabled: Boolean = true
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val stepCount = steps.coerceAtLeast(0)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label)
-            Text(valueLabel, color = LocalLumenTheme.current.colors.inkMuted)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
+            Text(
+                valueLabel,
+                color = LocalLumenTheme.current.colors.inkMuted,
+                style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+            )
         }
         Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             enabled = enabled,
             valueRange = valueRange,
-            steps = steps.coerceAtLeast(0),
-            modifier = Modifier.semantics { stateDescription = valueLabel }
+            steps = stepCount,
+            interactionSource = interaction,
+            modifier = Modifier.semantics { stateDescription = valueLabel },
+            thumb = { LumenSliderThumb(enabled) },
+            track = { state ->
+                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled)
+            }
         )
     }
 }
 
+/** The gauge ring geometry, shared with the React Native and SwiftUI gauges. */
+internal object LumenGaugeMetrics {
+    /** The square the ring draws in. */
+    val Size: Dp = 108.dp
+
+    /** The ring's centerline radius. */
+    val Radius: Dp = 44.dp
+
+    val StrokeWidth: Dp = 10.dp
+
+    /** The arc starts at twelve o'clock and runs clockwise. */
+    const val StartAngle: Float = -90f
+}
+
+/** The inset from the gauge square to the ring's centerline oval. */
+internal fun lumenGaugeArcInset(size: Dp = LumenGaugeMetrics.Size, radius: Dp = LumenGaugeMetrics.Radius): Dp =
+    size / 2 - radius
+
+/** The sweep, in degrees, of an arc filled to [fraction] of the range; out-of-range values clamp. */
+internal fun lumenGaugeSweep(fraction: Float): Float =
+    if (fraction.isFinite()) fraction.coerceIn(0f, 1f) * 360f else 0f
+
+/**
+ * A ring gauge: a 108 dp [tone] arc on a surface strong track with the value centered in 18 sp
+ * semibold ink and the [label] below in 13 sp muted ink. Assistive technology reads one node with
+ * the label, the range, and [valueLabel].
+ */
 @Composable
 fun LumenGauge(
     label: String,
@@ -333,31 +448,69 @@ fun LumenGauge(
     max: Float = 100f,
     valueLabel: String = value.toString(),
     tone: LumenMetricTone = LumenMetricTone.Brand,
+    segments: Int? = null,
     center: (@Composable () -> Unit)? = null
 ) {
     val progress = LumenProgressValue.resolve(value, max)
     val colors = LocalLumenTheme.current.colors
+    val arcColor = lumenMetricColor(colors, tone)
+    val arcs = lumenGaugeArcs(progress.fraction, segments)
 
-    Box(
-        modifier = modifier
-            .size(72.dp)
-            .semantics {
-                contentDescription = label
-                progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = progress.value,
-                    range = 0f..progress.max,
-                    steps = 0
-                )
-                stateDescription = valueLabel
-            },
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier.semantics {
+            contentDescription = label
+            progressBarRangeInfo = ProgressBarRangeInfo(
+                current = progress.value,
+                range = 0f..progress.max,
+                steps = 0
+            )
+            stateDescription = valueLabel
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        CircularProgressIndicator(
-            progress = { progress.value / progress.max },
-            modifier = Modifier.size(72.dp),
-            color = lumenMetricColor(colors, tone),
-            trackColor = colors.surfaceStrong
+        Box(Modifier.size(LumenGaugeMetrics.Size), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.matchParentSize()) {
+                val stroke = LumenGaugeMetrics.StrokeWidth.toPx()
+                val inset = lumenGaugeArcInset().toPx()
+                val oval = Size(size.width - inset * 2, size.height - inset * 2)
+                for (arc in arcs) {
+                    drawArc(
+                        color = colors.surfaceStrong,
+                        startAngle = LumenGaugeMetrics.StartAngle + arc.start * 360f,
+                        sweepAngle = (arc.end - arc.start) * 360f,
+                        useCenter = false, topLeft = Offset(inset, inset), size = oval,
+                        style = Stroke(width = stroke)
+                    )
+                    if (arc.filledEnd > arc.start) {
+                        drawArc(
+                            color = arcColor,
+                            startAngle = LumenGaugeMetrics.StartAngle + arc.start * 360f,
+                            sweepAngle = (arc.filledEnd - arc.start) * 360f,
+                            useCenter = false, topLeft = Offset(inset, inset), size = oval,
+                            style = Stroke(width = stroke, cap = if (arcs.size == 1) StrokeCap.Round else StrokeCap.Butt)
+                        )
+                    }
+                }
+            }
+            if (center != null) {
+                center()
+            } else {
+                Text(
+                    valueLabel,
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = colors.ink,
+                    maxLines = 1,
+                    style = lumenTextStyle(LumenTypography.LgSize, LumenTypography.SemiboldWeight, 24.sp)
+                        .copy(fontFeatureSettings = "tnum")
+                )
+            }
+        }
+        Text(
+            label,
+            modifier = Modifier.clearAndSetSemantics {},
+            color = colors.inkMuted,
+            style = lumenTextStyle(13.sp, lineHeight = 18.sp)
         )
-        if (center != null) center() else Text(valueLabel, style = MaterialTheme.typography.labelSmall)
     }
 }

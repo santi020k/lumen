@@ -6,8 +6,8 @@ import '../styles/components/attachment-preview.css'
 
 import {
   type LumenAttachmentPreviewLabels,
-  lumenAttachmentPreviewLabels,
   type LumenAttachmentPreviewState,
+  lumenAttachmentPreviewLabels,
   resolveLumenAstroProps,
   resolveLumenAttachmentPreviewState
 } from '@santi020k/lumen-core'
@@ -23,7 +23,17 @@ interface Props extends HTMLAttributes<'figure'> {
   state?: LumenAttachmentPreviewState
 }
 
-const { alt, class: classProp = '', className = '', contentType, labels, retryKey, src, state: requested, ...rest } = Astro.props
+const {
+  alt,
+  class: classProp = '',
+  className = '',
+  contentType,
+  labels,
+  retryKey,
+  src,
+  state: requested,
+  ...rest
+} = Astro.props
 const state = resolveLumenAttachmentPreviewState(src, contentType, requested)
 const canPreview = resolveLumenAttachmentPreviewState(src, contentType) === 'ready'
 const copy = { ...lumenAttachmentPreviewLabels, ...labels }

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-import type { ChangeEvent } from 'react'
-import { act, createElement, useState } from 'react'
+import { act, type ChangeEvent, createElement, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
@@ -16,6 +15,21 @@ afterAll(() => {
   vi.unstubAllGlobals()
 })
 
+const Fixture = ({ changes, controlled }: { changes: string[]; controlled: boolean }) => {
+  const [value, setValue] = useState('123456')
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    changes.push(event.currentTarget.value)
+
+    setValue(event.currentTarget.value)
+  }
+
+  return createElement(InputOTP, {
+    'aria-label': 'Verification code',
+    ...(controlled ? { value } : { defaultValue: '123456' }),
+    onChange
+  })
+}
+
 test.each([true, false])('InputOTP paste updates native value and onChange with controlled=%s', async controlled => {
   const container = document.createElement('div')
   const root = createRoot(container)
@@ -23,24 +37,9 @@ test.each([true, false])('InputOTP paste updates native value and onChange with 
 
   document.body.append(container)
 
-  const Fixture = () => {
-    const [value, setValue] = useState('123456')
-    const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-      changes.push(event.currentTarget.value)
-
-      setValue(event.currentTarget.value)
-    }
-
-    return createElement(InputOTP, {
-      'aria-label': 'Verification code',
-      ...(controlled ? { value } : { defaultValue: '123456' }),
-      onChange
-    })
-  }
-
   try {
     await act(async () => {
-      root.render(createElement(Fixture))
+      root.render(createElement(Fixture, { changes, controlled }))
 
       await Promise.resolve()
     })
@@ -61,7 +60,9 @@ test.each([true, false])('InputOTP paste updates native value and onChange with 
 
     expect(changes).toEqual(['654321'])
     expect(input.value).toBe('654321')
-    expect([...container.querySelectorAll('[data-ui-input-otp-char]')].map(segment => segment.textContent).join('')).toBe('654321')
+    expect(
+      [...container.querySelectorAll('[data-ui-input-otp-char]')].map(segment => segment.textContent).join('')
+    ).toBe('654321')
   } finally {
     act(() => {
       root.unmount()

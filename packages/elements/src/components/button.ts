@@ -7,6 +7,7 @@ import {
 
 export const lumenButtonElementConfig = {
   attributeClasses: {
+    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },
     variant: {
       default: 'ui-button--default',
       destructive: 'ui-button--destructive',
@@ -32,7 +33,7 @@ export const lumenButtonElementConfig = {
     tabindex: '0',
     variant: 'default'
   },
-  observedAttributes: ['variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],
+  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],
   role: 'button',
   tagName: 'lumen-button'
 } as const satisfies LumenElementConfig
@@ -117,7 +118,16 @@ export class LumenButtonElement extends LumenElement {
 
     submitter.hidden = true
 
-    for (const name of ['form', 'name', 'value', 'formaction', 'formenctype', 'formmethod', 'formnovalidate', 'formtarget']) {
+    for (const name of [
+      'form',
+      'name',
+      'value',
+      'formaction',
+      'formenctype',
+      'formmethod',
+      'formnovalidate',
+      'formtarget'
+    ]) {
       const value = this.getAttribute(name)
 
       if (value !== null) submitter.setAttribute(name, value)
@@ -175,9 +185,9 @@ export class LumenButtonElement extends LumenElement {
 
     if (this.getAttribute('type')?.toLowerCase() !== 'submit') return
 
-    const nestedNativeControl = event.composedPath().some(target => (
-      target instanceof HTMLButtonElement || target instanceof HTMLInputElement
-    ))
+    const nestedNativeControl = event
+      .composedPath()
+      .some(target => target instanceof HTMLButtonElement || target instanceof HTMLInputElement)
 
     if (nestedNativeControl) return
 
@@ -237,8 +247,6 @@ export class LumenButtonElement extends LumenElement {
   }
 }
 
-export const defineLumenButton = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenButton = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenButtonElementConfig, LumenButtonElement, registry)
 }

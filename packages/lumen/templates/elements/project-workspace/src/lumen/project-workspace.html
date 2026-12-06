@@ -7,11 +7,208 @@
 </script>
 
 <div class="lumen-template lumen-template__shell">
-  <lumen-sidebar class="lumen-template__sidebar"><strong>Relay Projects</strong><nav aria-label="Projects"><a aria-current="page" href="#overview">Overview</a><a href="#projects">Projects</a><a href="#activity">Activity</a></nav></lumen-sidebar>
+  <lumen-sidebar class="lumen-template__sidebar">
+    <strong>Relay Projects</strong>
+    <nav aria-label="Projects">
+      <lumen-link><a aria-current="page" href="#overview">Overview</a></lumen-link>
+      <lumen-link><a href="#projects">Projects</a></lumen-link>
+      <lumen-link><a href="#activity">Activity</a></lumen-link>
+    </nav>
+  </lumen-sidebar>
   <main class="lumen-template__main" id="overview">
-    <header class="lumen-template__header"><div><lumen-badge variant="outline">Team delivery</lumen-badge><h1>Team workspace</h1><p>Priorities, delivery health, and next decisions.</p></div><lumen-button>New project</lumen-button></header>
-    <section class="lumen-template__metrics" aria-label="Delivery metrics"><lumen-card class="lumen-template__metric"><lumen-stat label="Open tasks" value="42"></lumen-stat><lumen-badge variant="warning">6 due soon</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="Milestones reached" value="18"></lumen-stat><lumen-badge variant="success">+4</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="At-risk projects" value="2"></lumen-stat><lumen-badge variant="destructive">Needs help</lumen-badge></lumen-card><lumen-card class="lumen-template__metric"><lumen-stat label="Delivery velocity" value="46 pts"></lumen-stat><lumen-badge variant="success">+6.4%</lumen-badge></lumen-card></section>
-    <section class="lumen-template__grid"><lumen-card class="lumen-template__panel"><h2>Active workstreams</h2><p>Mobile checkout · 72%</p><lumen-progress aria-label="Mobile checkout is 72% complete" value="72"></lumen-progress><p>Billing migration · 54%</p><lumen-progress aria-label="Billing migration is 54% complete" value="54"></lumen-progress></lumen-card><lumen-card class="lumen-template__panel" id="activity"><h2>Recent activity</h2><lumen-timeline><lumen-timeline-item>Amina completed checkout validation</lumen-timeline-item><lumen-timeline-item>Jon reviewed billing retries</lumen-timeline-item><lumen-timeline-item>Nora moved tokens to review</lumen-timeline-item></lumen-timeline></lumen-card></section>
-    <lumen-card class="lumen-template__panel" id="projects"><div class="lumen-template__section-header"><h2>Priority projects</h2><lumen-button variant="ghost">View all</lumen-button></div><lumen-table class="lumen-template__table"><table><thead><tr><th>Project</th><th>Owner</th><th>Status</th><th>Progress</th></tr></thead><tbody><tr><td>Mobile checkout</td><td>Amina</td><td><lumen-badge variant="success">Active</lumen-badge></td><td>72%</td></tr><tr><td>Billing migration</td><td>Jon</td><td><lumen-badge variant="destructive">At risk</lumen-badge></td><td>54%</td></tr></tbody></table></lumen-table></lumen-card>
+    <header class="lumen-template__header">
+      <div>
+        <lumen-eyebrow>Team delivery</lumen-eyebrow>
+        <h1>Team workspace</h1>
+        <p>Priorities, delivery health, and next decisions.</p>
+      </div>
+      <lumen-button-link><a href="#projects">Review priorities</a></lumen-button-link>
+    </header>
+
+    <lumen-card aria-labelledby="workspace-focus" class="lumen-template__focus" density="spacious" role="region" variant="muted">
+      <div>
+        <lumen-eyebrow>This week’s focus</lumen-eyebrow>
+        <h2 id="workspace-focus">Make room for the next milestone.</h2>
+        <p>Mobile checkout is nearly ready. Resolve the billing retry decision to keep the team moving.</p>
+        <lumen-link><a href="#workstreams">Explore workstreams</a></lumen-link>
+      </div>
+      <lumen-stat class="lumen-template__focus-stat" variant="bare">
+        <lumen-stat-label>Mobile checkout</lumen-stat-label>
+        <lumen-stat-value>72%</lumen-stat-value>
+        <lumen-progress aria-label="Mobile checkout is 72% complete" value="72"></lumen-progress>
+        <lumen-stat-description>Next milestone · July 8</lumen-stat-description>
+      </lumen-stat>
+    </lumen-card>
+
+    <lumen-stat-group aria-label="Delivery summary" class="lumen-template__summary" dividers>
+      <lumen-stat>
+        <lumen-stat-label>Open tasks</lumen-stat-label>
+        <lumen-stat-value>42</lumen-stat-value>
+        <lumen-stat-trend tone="neutral">6 due soon</lumen-stat-trend>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Milestones reached</lumen-stat-label>
+        <lumen-stat-value>18</lumen-stat-value>
+        <lumen-stat-trend tone="success"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 4</lumen-stat-trend>
+        <lumen-stat-description>this month</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>At-risk projects</lumen-stat-label>
+        <lumen-stat-value>2</lumen-stat-value>
+        <lumen-stat-trend tone="danger">2 need help</lumen-stat-trend>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Delivery velocity</lumen-stat-label>
+        <lumen-stat-value>46 pts</lumen-stat-value>
+        <lumen-stat-trend tone="success"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 6.4%</lumen-stat-trend>
+        <lumen-stat-description>vs. last sprint</lumen-stat-description>
+      </lumen-stat>
+    </lumen-stat-group>
+
+    <div class="lumen-template__grid lumen-template__grid--weighted">
+      <section class="lumen-template__region" id="workstreams">
+        <lumen-section-header description="Delivery progress across priority projects." heading="Active workstreams">
+          <div data-slot="section-header-actions"><lumen-link><a href="#projects">View priorities</a></lumen-link></div>
+        </lumen-section-header>
+        <ul class="lumen-template__list">
+          <li>
+            <lumen-item>
+              <lumen-avatar aria-hidden="true">AB</lumen-avatar>
+              <span class="lumen-template__list-text"><strong>Mobile checkout</strong><small>Amina Bello · Due July 8</small></span>
+              <lumen-badge variant="secondary">72%</lumen-badge>
+            </lumen-item>
+            <lumen-progress aria-label="Mobile checkout is 72% complete" value="72"></lumen-progress>
+          </li>
+          <li>
+            <lumen-item>
+              <lumen-avatar aria-hidden="true">JB</lumen-avatar>
+              <span class="lumen-template__list-text"><strong>Billing migration</strong><small>Jon Bell · Due July 12</small></span>
+              <lumen-badge variant="warning">54%</lumen-badge>
+            </lumen-item>
+            <lumen-progress aria-label="Billing migration is 54% complete" value="54"></lumen-progress>
+          </li>
+          <li>
+            <lumen-item>
+              <lumen-avatar aria-hidden="true">MC</lumen-avatar>
+              <span class="lumen-template__list-text"><strong>Research repository</strong><small>Maya Chen · Due July 22</small></span>
+              <lumen-badge variant="secondary">81%</lumen-badge>
+            </lumen-item>
+            <lumen-progress aria-label="Research repository is 81% complete" value="81"></lumen-progress>
+          </li>
+        </ul>
+      </section>
+
+      <lumen-card aria-label="Recent activity" class="lumen-template__region" id="activity" role="region">
+        <lumen-section-header description="Changes from your closest collaborators." heading="Recent activity">
+          <div data-slot="section-header-actions"><lumen-button size="sm" variant="ghost">View all</lumen-button></div>
+        </lumen-section-header>
+        <lumen-timeline class="lumen-template__timeline">
+          <li>
+            <lumen-icon decorative name="circle-check" size="sm" slot="dot"></lumen-icon>
+            <strong>Amina completed checkout validation</strong>
+            <time datetime="2026-06-30T09:42">18 minutes ago</time>
+          </li>
+          <li>
+            <lumen-icon decorative name="message-square" size="sm" slot="dot"></lumen-icon>
+            <strong>Jon left feedback on billing retries</strong>
+            <time datetime="2026-06-30T09:00">1 hour ago</time>
+          </li>
+          <li>
+            <lumen-icon decorative name="git-pull-request" size="sm" slot="dot"></lumen-icon>
+            <strong>Nora moved design tokens to review</strong>
+            <time datetime="2026-06-29T16:20">Yesterday</time>
+          </li>
+          <li>
+            <lumen-icon decorative name="rocket" size="sm" slot="dot"></lumen-icon>
+            <strong>Design tokens v2 shipped to production</strong>
+            <time datetime="2026-06-28T11:05">June 28</time>
+          </li>
+        </lumen-timeline>
+      </lumen-card>
+    </div>
+
+    <section class="lumen-template__region" id="projects">
+      <lumen-section-header
+        count="4"
+        description="The work most likely to affect this quarter’s commitments."
+        heading="Priority projects"
+      ></lumen-section-header>
+      <!-- The scroll layout keeps native table semantics without explicit roles. -->
+      <lumen-table aria-label="Priority projects" role="region" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th class="ui-table__cell--title" scope="col">Project</th>
+              <th scope="col">Lead</th>
+              <th scope="col">Status</th>
+              <th data-numeric="true" scope="col">Progress</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="ui-table__cell--title">
+                Mobile checkout<span class="ui-table__meta">PRJ-028 · Due Jul 8</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">AB</lumen-avatar>Amina Bello</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Active</lumen-badge>
+              </td>
+              <td class="ui-table__cell--trailing" data-numeric="true">72%</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Mobile checkout" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Billing migration<span class="ui-table__meta">PRJ-024 · Due Jul 12</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">JB</lumen-avatar>Jon Bell</span>
+              </td>
+              <td>
+                <lumen-badge variant="destructive">At risk</lumen-badge>
+              </td>
+              <td class="ui-table__cell--trailing" data-numeric="true">54%</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Billing migration" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Research repository<span class="ui-table__meta">PRJ-019 · Due Jul 22</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">MC</lumen-avatar>Maya Chen</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Active</lumen-badge>
+              </td>
+              <td class="ui-table__cell--trailing" data-numeric="true">81%</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Research repository" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+            <tr>
+              <td class="ui-table__cell--title">
+                Design tokens v2<span class="ui-table__meta">PRJ-017 · Shipped Jun 28</span>
+              </td>
+              <td>
+                <span class="lumen-template__person"><lumen-avatar aria-hidden="true">NS</lumen-avatar>Nora Singh</span>
+              </td>
+              <td>
+                <lumen-badge variant="success">Completed</lumen-badge>
+              </td>
+              <td class="ui-table__cell--trailing" data-numeric="true">100%</td>
+              <td class="ui-table__cell--actions">
+                <lumen-button aria-label="Open actions for Design tokens v2" size="icon" variant="ghost"><lumen-icon decorative name="ellipsis"></lumen-icon></lumen-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </lumen-table>
+    </section>
   </main>
 </div>

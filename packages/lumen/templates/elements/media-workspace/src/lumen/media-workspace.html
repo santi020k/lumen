@@ -1,14 +1,14 @@
 <!-- Load @santi020k/lumen-elements/styles.css, register its elements, and import media-workspace.css once. -->
-<section class="lumen-media-workspace" data-media-workspace data-lumen-preset="studio" aria-label="Photo workspace">
+<section class="lumen-media-workspace" data-media-workspace aria-label="Photo workspace">
   <h2>Photo workspace</h2>
   <div class="lumen-media-workspace__layout">
     <div class="lumen-media-workspace__preview" role="group" aria-label="Image preview">
       <lumen-image-comparison label="Compare the treatment" before-label="Original" after-label="Adjusted" mode="reveal" ratio="1.6">
-        <img slot="before" src="/original.jpg" alt="Original photo" width="960" height="600">
-        <img slot="after" src="/adjusted.jpg" alt="Adjusted photo" width="960" height="600">
+        <img slot="before" src="/original.jpg" alt="Original landscape" width="960" height="600">
+        <img slot="after" src="/adjusted.jpg" alt="Adjusted landscape" width="960" height="600">
       </lumen-image-comparison>
       <lumen-media-viewport label="Inspect the photo" ratio="1.6" hidden>
-        <img src="/adjusted.jpg" alt="Adjusted photo" width="960" height="600">
+        <img src="/adjusted.jpg" alt="Adjusted landscape" width="960" height="600">
       </lumen-media-viewport>
     </div>
     <lumen-card class="lumen-media-workspace__inspector" aria-label="Image adjustments">
@@ -46,7 +46,7 @@
     <p role="status" data-processing-message>Ready to prepare a preview.</p>
     <lumen-progress data-processing-progress aria-label="Preview progress" hidden></lumen-progress>
     <lumen-error-state data-processing-error role="status" aria-live="polite" hidden>
-      <h3 data-processing-error-title></h3>
+      <h3 data-processing-error-title>Preview could not be prepared</h3>
       <p data-processing-recovery></p>
     </lumen-error-state>
     <lumen-button data-media-processing-action="start">Prepare preview</lumen-button>

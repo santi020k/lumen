@@ -22,4 +22,10 @@
   --color-warning: hsl(var(--warning));
   --color-danger: hsl(var(--danger));
   --color-on-danger: hsl(var(--on-danger));
+  /* Motion easings become ease-ui-* utilities. Tailwind has no duration namespace, so use
+   * duration-(--ui-duration-entrance) and the other --ui-duration-* tokens directly. */
+  --ease-ui: var(--ui-ease);
+  --ease-ui-emphasized: var(--ui-ease-emphasized);
+  --ease-ui-in-out: var(--ui-ease-in-out);
+  --ease-ui-accelerate: var(--ui-ease-accelerate);
 }

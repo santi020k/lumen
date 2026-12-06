@@ -1,11 +1,7 @@
-import {
-  type ReactElement,
-  type ReactNode
-} from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import {
   ActivityIndicator,
   type ActivityIndicatorProps,
-  type ColorValue,
   Platform,
   Pressable,
   type PressableProps,
@@ -15,39 +11,43 @@ import {
   type TextProps,
   type TextStyle,
   View,
-  type ViewProps
+  type ViewProps,
+  type ViewStyle
 } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
+import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
+import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
+import { useLumenPressedContent } from './pressed-content.js'
 import {
-  type LumenFieldContextValue,
-  useLumenFieldContext
-} from './field-context.js'
-import type {
-  LumenActivityIndicatorRef,
-  LumenTextInputRef,
-  LumenTextRef,
-  LumenViewRef
-} from './native-ref-types.js'
-import {
-  resolveLumenButtonColors,
-  resolveLumenButtonOpacity,
+  resolveLumenActionAppearance,
+  resolveLumenBadgeBrandGradient,
+  resolveLumenBadgeColors,
+  resolveLumenBadgeOutline,
   resolveLumenButtonSize,
+  resolveLumenControlBorderWidth,
   resolveLumenControlMinHeight,
+  resolveLumenControlPaddingVertical,
+  resolveLumenControlRadius,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenPressableStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
   resolveLumenTextStyle
 } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import {
+  resolveLumenToolbarButtonContainer,
+  resolveLumenToolbarButtonLabel,
+  resolveLumenToolbarHitSlop,
+  resolveLumenToolbarSeparatorStyle,
+  useLumenToolbarScope
+} from './toolbar-context.js'
 
-export type LumenTextTone =
-  | 'danger' |
-  'default' |
-  'muted' |
-  'soft' |
-  'success' |
-  'warning'
+export type LumenTextTone = 'danger' | 'default' | 'muted' | 'soft' | 'success' | 'warning'
 export type LumenTextVariant = 'body' | 'caption' | 'label' | 'title'
 
 export interface LumenTextProps extends TextProps {
@@ -66,9 +66,10 @@ export const LumenText = ({
   const theme = useLumenTheme()
   const contentColor = useLumenControlContentColor()
 
-  const color = tone === 'default' ?
-    contentColor ?? theme.colors.ink :
-    resolveLumenTextColor(theme.colors, tone, theme.appearance?.statusText)
+  const color =
+    tone === 'default'
+      ? (contentColor ?? theme.colors.ink)
+      : resolveLumenTextColor(theme.colors, tone, theme.appearance?.statusText)
 
   return (
     <Text
@@ -76,8 +77,8 @@ export const LumenText = ({
       {...props}
       style={[
         { color },
-        resolveLumenTextStyle(theme, variant),
-        variant === 'title' && theme.appearance?.serifHeadings && { fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
+        resolveLumenTextStyle(theme, variant, Platform.OS),
+        variant === 'title' && resolveLumenHeadingFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
@@ -109,17 +110,54 @@ export const LumenSurface = ({
   const radiusValue = radius === 'none' ? 0 : theme.radii[radius]
 
   return (
-    <View
-      ref={ref}
-      {...props}
-      style={[{ backgroundColor, borderRadius: radiusValue, padding: paddingValue }, style]}
-    />
+    <View ref={ref} {...props} style={[{ backgroundColor, borderRadius: radiusValue, padding: paddingValue }, style]} />
   )
 }
 
-export type LumenButtonIntent = 'danger' | 'primary' | 'quiet' | 'secondary' | 'success'
+/**
+ * Action hierarchy. `outline` is a bordered surface action, like web `.ui-button--outline`; `quiet`
+ * is the borderless ghost action.
+ */
+export type LumenButtonIntent = 'danger' | 'outline' | 'primary' | 'quiet' | 'secondary' | 'success'
+export type LumenButtonTone = 'danger' | 'success'
 export type LumenControlSize = 'lg' | 'md' | 'sm'
 export type LumenIconSize = 'lg' | 'md' | 'sm'
+
+export interface LumenSpinnerProps extends ActivityIndicatorProps {
+  decorative?: boolean
+  ref?: LumenActivityIndicatorRef
+}
+
+const hiddenSpinnerAccessibility = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  accessibilityLabel: undefined,
+  accessibilityRole: undefined,
+  importantForAccessibility: 'no'
+} satisfies ActivityIndicatorProps
+
+export const LumenSpinner = ({
+  accessibilityLabel = 'Loading',
+  accessibilityRole = 'progressbar',
+  color,
+  decorative = false,
+  ref,
+  ...props
+}: LumenSpinnerProps): ReactElement => {
+  const theme = useLumenTheme()
+  const contentColor = useLumenControlContentColor()
+
+  return (
+    <ActivityIndicator
+      ref={ref}
+      {...props}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      {...(decorative && hiddenSpinnerAccessibility)}
+      color={color ?? contentColor ?? theme.colors.brand}
+    />
+  )
+}
 
 export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   children: ReactNode
@@ -127,58 +165,93 @@ export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   loading?: boolean
   ref?: LumenViewRef
   size?: LumenControlSize
+  tone?: LumenButtonTone
 }
 
 export const LumenButton = ({
   accessibilityState,
   children,
   disabled = false,
+  hitSlop,
   intent = 'primary',
   loading = false,
+  onPressIn,
+  onPressOut,
   ref,
-  size = 'md',
+  size,
   style,
+  tone,
   ...props
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
-  const dimensions = resolveLumenButtonSize(theme, size)
+  const toolbar = useLumenToolbarScope()
+  const action = { disabled, intent, loading, tone }
+  // The label follows the press so an outline action's label turns brand with its border.
   const isDisabled = disabled || loading
+  const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
+  // Inside a toolbar, a button without an explicit size takes the compact toolbar size.
+  const compact = toolbar !== null && size === undefined
+
+  const dimensions = compact
+    ? { container: resolveLumenToolbarButtonContainer(), label: resolveLumenToolbarButtonLabel(intent === 'quiet') }
+    : resolveLumenButtonSize(theme, size ?? 'md')
+  const borderWidth = resolveLumenControlBorderWidth(theme)
+  // react-native-web reads `aria-busy`, not `accessibilityState`, so a loading action reports both.
+  const busy = loading || (props['aria-busy'] ?? accessibilityState?.busy ?? false)
 
   return (
     <Pressable
       ref={ref}
       {...props}
+      hitSlop={hitSlop ?? (compact ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : undefined)}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityState={{
         ...accessibilityState,
-        busy: loading,
+        busy,
         disabled: isDisabled
       }}
+      aria-busy={busy || undefined}
       disabled={isDisabled}
-      style={state => [
-        {
-          alignItems: 'center',
-          backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: 1,
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          justifyContent: 'center',
-          opacity: resolveLumenButtonOpacity(isDisabled, state.pressed)
-        },
-        dimensions.container,
-        resolveLumenPressableStyle(style, state)
-      ]}
+      style={state => {
+        const appearance = resolveLumenActionAppearance(theme, { ...action, pressed: state.pressed })
+
+        return [
+          {
+            alignItems: 'center',
+            backgroundColor: appearance.backgroundColor,
+            borderColor: appearance.borderColor,
+            borderRadius: resolveLumenControlRadius(theme),
+            borderWidth,
+            flexDirection: 'row',
+            gap: theme.spacing.sm,
+            justifyContent: 'center',
+            opacity: appearance.opacity
+          },
+          appearance.shadow,
+          dimensions.container,
+          resolveLumenPressableStyle(style, state)
+        ]
+      }}
     >
-      {loading ? <ActivityIndicator color={colors.color} size="small" /> : null}
+      {colors.brandGradient ? (
+        <LumenBrandGradientFill
+          borderWidth={borderWidth}
+          coverBorder={colors.borderColor === 'transparent'}
+          gradient={colors.brandGradient}
+          radius={resolveLumenControlRadius(theme)}
+        />
+      ) : null}
+      {loading ? <LumenSpinner decorative color={colors.color} size="small" /> : null}
       <Text
         style={[
           {
             color: colors.color,
             fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
           },
+          resolveLumenFontFamilyStyle(theme, Platform.OS),
           dimensions.label
         ]}
       >
@@ -198,12 +271,10 @@ export interface LumenTextFieldProps extends TextInputProps {
 
 const hasExplicitLumenTextFieldLabel = (
   props: Pick<LumenTextFieldProps, 'accessibilityLabel' | 'accessibilityLabelledBy' | 'aria-label' | 'aria-labelledby'>
-): boolean => [
-  props.accessibilityLabel,
-  props.accessibilityLabelledBy,
-  props['aria-label'],
-  props['aria-labelledby']
-].some(value => value !== undefined)
+): boolean =>
+  [props.accessibilityLabel, props.accessibilityLabelledBy, props['aria-label'], props['aria-labelledby']].some(
+    value => value !== undefined
+  )
 
 const resolveLumenTextFieldDescribedBy = (
   ariaDescribedBy: string | undefined,
@@ -215,20 +286,6 @@ const resolveLumenTextFieldDescribedBy = (
 
   return ariaDescribedBy ?? (inheritedDescription || undefined)
 }
-
-const resolveLumenTextFieldFontSize = (
-  size: LumenControlSize,
-  mediumFontSize: number,
-  smallFontSize: number
-): number => size === 'lg' ? mediumFontSize : smallFontSize
-
-const resolveLumenTextFieldBorderColor = (
-  isInvalid: boolean,
-  dangerColor: ColorValue,
-  lineColor: ColorValue
-): ColorValue => isInvalid ? dangerColor : lineColor
-
-const resolveLumenTextFieldOpacity = (editable: boolean): number => editable ? 1 : 0.52
 
 interface LumenTextFieldAccessibility {
   label: string | undefined
@@ -250,27 +307,77 @@ const resolveLumenTextFieldAccessibility = (
   }
 }
 
-export const LumenTextField = ({
+interface LumenTextFieldControlProps extends LumenTextFieldProps {
+  /** Decoration drawn inside the field frame before the text, such as a search icon. */
+  leading?: ReactNode
+  /** A control drawn inside the field frame after the text, such as a visibility toggle. */
+  trailing?: ReactNode
+}
+
+const LumenTextFieldControl = ({
   'aria-describedby': ariaDescribedBy,
   'aria-required': ariaRequired,
   accessibilityState,
   editable = true,
   error = false,
+  leading,
+  onBlur,
+  onFocus,
   placeholderTextColor,
+  readOnly = false,
   ref,
   size = 'md',
   style,
+  trailing,
   ...props
-}: LumenTextFieldProps): ReactElement => {
+}: LumenTextFieldControlProps): ReactElement => {
   const theme = useLumenTheme()
   const field = useLumenFieldContext()
-  const minHeight = resolveLumenControlMinHeight(size)
-  const fontSize = resolveLumenTextFieldFontSize(size, theme.fontSizes.md, theme.fontSizes.sm)
+  const focus = useLumenFieldFocus(onFocus, onBlur)
   const accessibility = resolveLumenTextFieldAccessibility(props, field, ariaRequired)
   const describedBy = resolveLumenTextFieldDescribedBy(ariaDescribedBy, field)
   const isInvalid = error || (field?.error ?? false)
+  const borderWidth = resolveLumenControlBorderWidth(theme)
+  const minHeight = resolveLumenControlMinHeight(size)
 
-  return (
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !editable,
+    focused: focus.focused,
+    invalid: isInvalid,
+    readOnly
+  })
+
+  const frame = {
+    backgroundColor: chrome.backgroundColor,
+    borderColor: chrome.borderColor,
+    borderRadius: theme.radii.sm,
+    borderWidth,
+    boxShadow: chrome.boxShadow,
+    minHeight
+  } satisfies ViewStyle
+
+  // Field text is 16pt at every size, matching web touch fields and avoiding browser zoom on focus.
+  const text = {
+    color: chrome.color,
+    fontSize: theme.fontSizes.md,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: resolveLumenControlPaddingVertical(theme)
+  } satisfies TextStyle
+
+  const hasAccessory = leading !== undefined || trailing !== undefined
+
+  // Inside an accessory frame the text keeps the field inset only on sides without an accessory.
+  const accessoryText = {
+    color: chrome.color,
+    flex: 1,
+    fontSize: theme.fontSizes.md,
+    minHeight: minHeight - borderWidth * 2,
+    paddingEnd: trailing === undefined ? theme.spacing.md : 0,
+    paddingStart: leading === undefined ? theme.spacing.md : theme.spacing.sm,
+    paddingVertical: resolveLumenControlPaddingVertical(theme)
+  } satisfies TextStyle
+
+  const input = (
     <TextInput
       ref={ref}
       {...props}
@@ -284,34 +391,53 @@ export const LumenTextField = ({
       aria-labelledby={accessibility.labelledBy}
       aria-required={accessibility.required}
       editable={editable}
+      onBlur={focus.onBlur}
+      onFocus={focus.onFocus}
       placeholderTextColor={placeholderTextColor ?? theme.colors.inkMuted}
+      // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
+      readOnly={readOnly || undefined}
       style={[
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: resolveLumenTextFieldBorderColor(
-            isInvalid,
-            theme.colors.danger,
-            theme.colors.line
-          ),
-          borderRadius: theme.radii.sm,
-          borderWidth: 1,
-          color: theme.colors.ink,
-          fontSize,
-          minHeight,
-          opacity: resolveLumenTextFieldOpacity(editable),
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm
-        },
+        hasAccessory ? accessoryText : { ...frame, ...text },
+        resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
   )
+
+  if (!hasAccessory) return input
+
+  return (
+    <View style={{ ...frame, alignItems: 'center', flexDirection: 'row' }}>
+      {leading === undefined ? null : <View style={{ marginStart: theme.spacing.md }}>{leading}</View>}
+      {input}
+      {/* The accessory keeps its full touch target by overlapping the frame's own border. */}
+      {trailing === undefined ? null : <View style={{ marginVertical: -borderWidth }}>{trailing}</View>}
+    </View>
+  )
 }
+
+export const LumenTextField = (props: LumenTextFieldProps): ReactElement => <LumenTextFieldControl {...props} />
+
+/**
+ * A text field with accessories inside its frame. Internal to the package: the password field uses
+ * it for its visibility toggle and Autocomplete for its search icon; it is not re-exported from the
+ * public entry points.
+ */
+export const LumenAccessoryTextField = (
+  props: LumenTextFieldProps & { leading?: ReactNode; trailing?: ReactNode }
+): ReactElement => <LumenTextFieldControl {...props} />
+
+/**
+ * Badge emphasis. `soft` (the default) tints the surface; `solid` fills with the brand or tone, like
+ * web `.ui-badge--default`; `outline` keeps only the edge and label, like web `.ui-badge--outline`.
+ */
+export type LumenBadgeVariant = 'outline' | 'soft' | 'solid'
 
 export interface LumenBadgeProps extends ViewProps {
   children: ReactNode
   ref?: LumenViewRef
   tone?: 'accent' | 'danger' | 'neutral' | 'success' | 'warning'
+  variant?: LumenBadgeVariant
 }
 
 export const LumenBadge = ({
@@ -319,12 +445,15 @@ export const LumenBadge = ({
   ref,
   style,
   tone = 'neutral',
+  variant = 'soft',
   ...props
 }: LumenBadgeProps): ReactElement => {
   const theme = useLumenTheme()
-  const color = tone === 'neutral' ? theme.colors.inkSoft : theme.colors[tone]
-  const textColor = tone === 'neutral' || tone === 'accent' ? color : theme.appearance?.statusText ?? color
-  const backgroundColor = tone === 'neutral' ? theme.colors.surfaceMuted : `${color}1F`
+  const colors = resolveLumenBadgeColors(theme, tone, variant)
+  const outline = resolveLumenBadgeOutline(theme)
+  const gradient = resolveLumenBadgeBrandGradient(theme, tone, variant)
+  // Offset themes outline badges with the line; otherwise the gradient runs under a transparent edge.
+  const outlined = outline.container.borderColor !== undefined
 
   return (
     <View
@@ -333,15 +462,31 @@ export const LumenBadge = ({
       style={[
         {
           alignSelf: 'flex-start',
-          backgroundColor,
+          backgroundColor: colors.backgroundColor,
+          borderColor: gradient ? 'transparent' : colors.borderColor,
           borderRadius: theme.radii.full,
+          borderWidth: 1,
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs
         },
+        outline.container,
         style
       ]}
     >
-      <Text style={{ color: textColor, fontSize: theme.fontSizes.xs, fontWeight: '600' }}>
+      {gradient ? (
+        <LumenBrandGradientFill
+          borderWidth={outlined ? resolveLumenControlBorderWidth(theme) : 1}
+          coverBorder={!outlined}
+          gradient={gradient}
+          radius={theme.radii.full}
+        />
+      ) : null}
+      <Text
+        style={[
+          { color: colors.color, fontSize: theme.fontSizes.xs, fontWeight: outline.fontWeight },
+          resolveLumenFontFamilyStyle(theme, Platform.OS)
+        ]}
+      >
         {children}
       </Text>
     </View>
@@ -349,15 +494,20 @@ export const LumenBadge = ({
 }
 
 export interface LumenDividerProps extends ViewProps {
+  orientation?: 'horizontal' | 'vertical'
   ref?: LumenViewRef
 }
 
 export const LumenDivider = ({
+  orientation: orientationProp,
   ref,
   style,
   ...props
 }: LumenDividerProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
+  // Inside a toolbar a divider runs across the toolbar's axis by default, between groups of controls.
+  const orientation = orientationProp ?? (toolbar?.orientation === 'horizontal' ? 'vertical' : 'horizontal')
 
   return (
     <View
@@ -365,28 +515,12 @@ export const LumenDivider = ({
       accessibilityElementsHidden
       importantForAccessibility="no"
       {...props}
-      style={[{ backgroundColor: theme.colors.line, height: 1 }, style]}
-    />
-  )
-}
-
-export interface LumenSpinnerProps extends ActivityIndicatorProps {
-  ref?: LumenActivityIndicatorRef
-}
-
-export const LumenSpinner = ({
-  color,
-  ref,
-  ...props
-}: LumenSpinnerProps): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <ActivityIndicator
-      ref={ref}
-      accessibilityRole="progressbar"
-      color={color ?? theme.colors.brand}
-      {...props}
+      style={[
+        { backgroundColor: theme.colors.line },
+        orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 },
+        toolbar ? resolveLumenToolbarSeparatorStyle(toolbar.orientation, orientation) : null,
+        style
+      ]}
     />
   )
 }

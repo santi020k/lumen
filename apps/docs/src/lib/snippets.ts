@@ -1,19 +1,24 @@
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import ts from 'typescript'
 
+import { getDioxusExample } from '../data/dioxus'
 import { reactHooksReference } from '../data/docs'
 
 export interface FrameworkSnippet {
   code: string
   label: string
-  lang: 'astro' | 'html' | 'tsx'
+  lang: 'astro' | 'html' | 'rust' | 'tsx'
+}
+
+export interface BuildSnippetsOptions {
+  /** Adds the crate's compiled Dioxus example when one exists. Disable it for variant examples. */
+  dioxus?: boolean
 }
 
 const lumenNames = new Set<string>(lumenComponentNames)
 
-const isUppercase = (character: string | undefined): boolean => (
+const isUppercase = (character: string | undefined): boolean =>
   character !== undefined && character >= 'A' && character <= 'Z'
-)
 
 const toKebabCase = (name: string): string => {
   const output: string[] = []
@@ -33,27 +38,16 @@ const toKebabCase = (name: string): string => {
   return output.join('')
 }
 
-const valueDefaultTags = [
-  'Checkbox',
-  'DatePicker',
-  'Input',
-  'InputOTP',
-  'Slider',
-  'Switch',
-  'Textarea'
-]
+const valueDefaultTags = ['Checkbox', 'DatePicker', 'Input', 'InputOTP', 'Slider', 'Switch', 'Textarea']
 
-const valueDefaultPattern = new RegExp(
-  `<(${valueDefaultTags.join('|')})([^>]*?) value="`, 'g'
-)
+const valueDefaultPattern = new RegExp(`<(${valueDefaultTags.join('|')})([^>]*?) value="`, 'g')
 
 const splitExample = (raw: string) => {
   const match = /^---\n([\S\s]*?)\n---\n\n?([\S\s]*)$/.exec(raw.trim())
   const frontmatter = match?.[1]
   const body = match?.[2]
 
-  if (frontmatter === undefined || body === undefined)
-    return { body: raw.trim(), frontmatter: '' }
+  if (frontmatter === undefined || body === undefined) return { body: raw.trim(), frontmatter: '' }
 
   return { body: body.trim(), frontmatter: frontmatter.trim() }
 }
@@ -66,9 +60,7 @@ interface MarkupTag {
   selfClosing: boolean
 }
 
-const isWhitespace = (character: string | undefined): boolean => (
-  character !== undefined && /\s/u.test(character)
-)
+const isWhitespace = (character: string | undefined): boolean => character !== undefined && /\s/u.test(character)
 
 const quotedEnd = (source: string, start: number): number => {
   const quote = source[start]
@@ -81,9 +73,7 @@ const quotedEnd = (source: string, start: number): number => {
   return source.length
 }
 
-const isQuote = (character: string | undefined): boolean => (
-  character === '"' || character === '\'' || character === '`'
-)
+const isQuote = (character: string | undefined): boolean => character === '"' || character === "'" || character === '`'
 
 const delimitedEnd = (source: string, start: number, delimiter: string): number => {
   const end = source.indexOf(delimiter, start)
@@ -132,9 +122,7 @@ const expressionEnd = (source: string, start: number): number => {
   return source.length
 }
 
-const isNameCharacter = (character: string | undefined): boolean => (
-  character !== undefined && /[\w:-]/u.test(character)
-)
+const isNameCharacter = (character: string | undefined): boolean => character !== undefined && /[\w:-]/u.test(character)
 
 const markupTag = (source: string, start: number): MarkupTag | undefined => {
   let cursor = start + 1
@@ -372,9 +360,8 @@ const toAstroSnippet = (raw: string): string => {
 
 const uppercaseCssSegment = (_match: string, letter: string) => letter.toUpperCase()
 
-const toCssCamelCase = (property: string) => property.startsWith('--') ?
-  property :
-  property.replaceAll(/-([a-z])/g, uppercaseCssSegment)
+const toCssCamelCase = (property: string) =>
+  property.startsWith('--') ? property : property.replaceAll(/-([a-z])/g, uppercaseCssSegment)
 
 const toReactStyleObject = (css: string) => {
   const declarations = css
@@ -384,9 +371,7 @@ const toReactStyleObject = (css: string) => {
     .map(declaration => {
       const separatorIndex = declaration.indexOf(':')
 
-      const property = toCssCamelCase(
-        declaration.slice(0, separatorIndex).trim()
-      )
+      const property = toCssCamelCase(declaration.slice(0, separatorIndex).trim())
 
       const value = declaration.slice(separatorIndex + 1).trim()
 
@@ -396,62 +381,75 @@ const toReactStyleObject = (css: string) => {
   return `{{ ${declarations.join(', ')} }}`
 }
 
-const expandAstroShorthand = (source: string): string => transformMarkup(source, (tag, start) => {
-  if (tag.closing) return { end: tag.end, text: source.slice(start, tag.end) }
+const expandAstroShorthand = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    if (tag.closing) return { end: tag.end, text: source.slice(start, tag.end) }
 
-  const output = [source.slice(start, tag.nameEnd)]
-  let cursor = tag.nameEnd
+    const output = [source.slice(start, tag.nameEnd)]
+    let cursor = tag.nameEnd
 
-  while (cursor < tag.end) {
-    const character = source[cursor]
+    while (cursor < tag.end) {
+      const character = source[cursor]
 
-    if (isQuote(character)) {
-      const end = quotedEnd(source, cursor)
+      if (isQuote(character)) {
+        const end = quotedEnd(source, cursor)
 
-      output.push(source.slice(cursor, end))
+        output.push(source.slice(cursor, end))
 
-      cursor = end
-    } else if (character === '{') {
-      const end = expressionEnd(source, cursor)
-      const expression = source.slice(cursor + 1, end - 1)
-      const shorthand = /^[A-Za-z_$][\w$]*$/u.test(expression) && isWhitespace(source[cursor - 1])
+        cursor = end
+      } else if (character === '{') {
+        const end = expressionEnd(source, cursor)
+        const expression = source.slice(cursor + 1, end - 1)
+        const shorthand = /^[A-Za-z_$][\w$]*$/u.test(expression) && isWhitespace(source[cursor - 1])
 
-      output.push(shorthand ? `${expression}={${expression}}` : source.slice(cursor, end))
+        output.push(shorthand ? `${expression}={${expression}}` : source.slice(cursor, end))
 
-      cursor = end
-    } else {
-      output.push(character ?? '')
+        cursor = end
+      } else {
+        output.push(character ?? '')
 
-      cursor += 1
+        cursor += 1
+      }
     }
-  }
 
-  return { end: tag.end, text: output.join('') }
-})
+    return { end: tag.end, text: output.join('') }
+  })
 
-const normalizeReactTextarea = (source: string): string => transformMarkup(source, (tag, start) => {
-  if (tag.name !== 'Textarea' || tag.closing || tag.selfClosing)
-    return { end: tag.end, text: source.slice(start, tag.end) }
+const normalizeReactTextarea = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    if (tag.name !== 'Textarea' || tag.closing || tag.selfClosing)
+      return { end: tag.end, text: source.slice(start, tag.end) }
 
-  let closing = tag.end
+    let closing = tag.end
 
-  while (closing < source.length && source[closing] !== '<' && source[closing] !== '{') closing += 1
+    while (closing < source.length && source[closing] !== '<' && source[closing] !== '{') closing += 1
 
-  const value = source.slice(tag.end, closing)
+    const value = source.slice(tag.end, closing)
 
-  if (!source.startsWith('</Textarea>', closing))
-    return { end: tag.end, text: source.slice(start, tag.end) }
+    if (!source.startsWith('</Textarea>', closing)) return { end: tag.end, text: source.slice(start, tag.end) }
 
-  return {
-    end: closing + '</Textarea>'.length,
-    text: `${source.slice(start, tag.end - 1)} defaultValue={${JSON.stringify(value)}} />`
-  }
-})
+    return {
+      end: closing + '</Textarea>'.length,
+      text: `${source.slice(start, tag.end - 1)} defaultValue={${JSON.stringify(value)}} />`
+    }
+  })
 
-const toReactBody = (body: string, styles: string[]) => expandAstroShorthand(normalizeReactTextarea(body))
-  .replaceAll(valueDefaultPattern, '<$1$2 defaultValue="')
-  .replaceAll(
-    /(?<=\s)style="([^"]*)"/g, (_match, css: string) => {
+// Native fields take React's readOnly. Rating keeps the lowercase readonly prop it has in every adapter.
+const lowercaseReadonlyComponents = new Set(['Rating'])
+
+const renameReactReadOnly = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    const text = source.slice(start, tag.end)
+
+    if (tag.closing || lowercaseReadonlyComponents.has(tag.name)) return { end: tag.end, text }
+
+    return { end: tag.end, text: text.replaceAll(/(?<=\s)readonly(?=[\s/>])/gu, 'readOnly') }
+  })
+
+const toReactBody = (body: string, styles: string[]) =>
+  renameReactReadOnly(expandAstroShorthand(normalizeReactTextarea(body)))
+    .replaceAll(valueDefaultPattern, '<$1$2 defaultValue="')
+    .replaceAll(/(?<=\s)style="([^"]*)"/g, (_match, css: string) => {
       const value = toReactStyleObject(css)
 
       if (!css.includes('--')) return `style=${value}`
@@ -461,33 +459,37 @@ const toReactBody = (body: string, styles: string[]) => expandAstroShorthand(nor
       styles.push(`const ${name}: CSSProperties & Record<\`--\${string}\`, string | number> = ${value.slice(1, -1)}`)
 
       return `style={${name}}`
-    }
-  )
-  .replaceAll(/(?<=\s)class=/g, 'className=')
-  .replaceAll(/(?<=\s)for=/g, 'htmlFor=')
-  .replaceAll(/(?<=\s)checked(?=[\s/>])/g, 'defaultChecked')
-  .replaceAll(/(?<=\s)stroke-width=/g, 'strokeWidth=')
-  .replaceAll(/(?<=\s)stop-color=/g, 'stopColor=')
-  .replaceAll(/(?<=\s)stop-opacity=/g, 'stopOpacity=')
-  .replaceAll(/(?<=\s)maxlength=/g, 'maxLength=')
-  .replaceAll(/(?<=\s)inputmode=/g, 'inputMode=')
-  .replaceAll(/(?<=\s)tabindex=/g, 'tabIndex=')
-  .replaceAll(/(?<=\s)contenteditable=/g, 'contentEditable=')
-  .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
-  .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
-  .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
-  .replaceAll(/(?<=\s)readonly(?=[\s/>])/g, 'readOnly')
-  .replaceAll(/(?<=\s)(tabIndex|aria-level)="(-?\d+)"/g, '$1={$2}')
-  .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
+    })
+    .replaceAll(/(?<=\s)class=/g, 'className=')
+    .replaceAll(/(?<=\s)for=/g, 'htmlFor=')
+    .replaceAll(/(?<=\s)checked(?=[\s/>])/g, 'defaultChecked')
+    .replaceAll(/(?<=\s)stroke-width=/g, 'strokeWidth=')
+    .replaceAll(/(?<=\s)stop-color=/g, 'stopColor=')
+    .replaceAll(/(?<=\s)stop-opacity=/g, 'stopOpacity=')
+    .replaceAll(/(?<=\s)maxlength=/g, 'maxLength=')
+    .replaceAll(/(?<=\s)inputmode=/g, 'inputMode=')
+    .replaceAll(/(?<=\s)tabindex=/g, 'tabIndex=')
+    .replaceAll(/(?<=\s)contenteditable=/g, 'contentEditable=')
+    .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
+    .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
+    .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
+    .replaceAll(/(?<=\s)colspan=/g, 'colSpan=')
+    .replaceAll(/(?<=\s)rowspan=/g, 'rowSpan=')
+    .replaceAll(/(?<=\s)(tabIndex|aria-level|colSpan|rowSpan)="(-?\d+)"/g, '$1={$2}')
+    .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
 
 const reactDeclarations = (frontmatter: string): string => {
   const source = ts.createSourceFile('example.ts', frontmatter, ts.ScriptTarget.Latest, true)
 
-  return source.statements.filter(statement => (
-    !ts.isImportDeclaration(statement) ||
-    !ts.isStringLiteral(statement.moduleSpecifier) ||
-    statement.moduleSpecifier.text !== '@santi020k/lumen-astro'
-  )).map(statement => statement.getFullText(source).trim()).join('\n\n')
+  return source.statements
+    .filter(
+      statement =>
+        !ts.isImportDeclaration(statement) ||
+        !ts.isStringLiteral(statement.moduleSpecifier) ||
+        statement.moduleSpecifier.text !== '@santi020k/lumen-astro'
+    )
+    .map(statement => statement.getFullText(source).trim())
+    .join('\n\n')
 }
 
 const toReactSnippet = (body: string, frontmatter: string): string => {
@@ -495,13 +497,19 @@ const toReactSnippet = (body: string, frontmatter: string): string => {
   const components = usedComponents(cleanBody)
   const source = ts.createSourceFile('example.ts', frontmatter, ts.ScriptTarget.Latest, true)
 
-  const imports = source.statements.filter(statement => ts.isImportDeclaration(statement) &&
-    ts.isStringLiteral(statement.moduleSpecifier) &&
-    statement.moduleSpecifier.text === '@santi020k/lumen-astro')
+  const imports = source.statements.filter(
+    statement =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === '@santi020k/lumen-astro'
+  )
 
-  const importLine = imports.length > 0 ?
-    imports.map(statement => statement.getText(source).replaceAll('@santi020k/lumen-astro', '@santi020k/lumen-react')).join('\n') :
-    `import { ${components.join(', ')} } from '@santi020k/lumen-react'`
+  const importLine =
+    imports.length > 0
+      ? imports
+          .map(statement => statement.getText(source).replaceAll('@santi020k/lumen-astro', '@santi020k/lumen-react'))
+          .join('\n')
+      : `import { ${components.join(', ')} } from '@santi020k/lumen-react'`
 
   const styles: string[] = []
 
@@ -512,9 +520,7 @@ const toReactSnippet = (body: string, frontmatter: string): string => {
 
   const declarations = [reactDeclarations(frontmatter), ...styles].filter(Boolean).join('\n\n')
 
-  const styleImport = styles.length > 0 ?
-    'import type { CSSProperties } from \'react\'\n' :
-    ''
+  const styleImport = styles.length > 0 ? "import type { CSSProperties } from 'react'\n" : ''
 
   return `${styleImport}${importLine}\n\n${declarations ? `${declarations}\n\n` : ''}export const Example = () => (\n  <>\n${indented}\n  </>\n)\n`
 }
@@ -536,7 +542,10 @@ const elementsTag = (source: string, tag: MarkupTag): string => {
 
   if (tag.closing) return `</${name}>`
 
-  const attributes = elementsAttributes(source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1)))
+  const sourceAttributes = source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1))
+  const attributes = elementsAttributes(
+    tag.name === 'Grid' ? elementsGridAttributes(sourceAttributes) : sourceAttributes
+  )
   const formBehavior = tag.name === 'Form' ? ' data-ui-form' : ''
   const requiresClosingTag = name.startsWith('lumen-') || name === 'form'
   const ending = tag.selfClosing && !requiresClosingTag ? '/>' : '>'
@@ -553,19 +562,29 @@ const toElementsSnippet = (body: string, registrations?: string[]): string => {
     text: elementsTag(source, tag)
   }))
 
-  const header = registrations ?
-    `<script type="module">
+  const header = registrations
+    ? `<script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
   defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
-</script>` :
-    elementsHeader
+</script>`
+    : elementsHeader
 
   return `${header}\n\n${output}\n`
 }
 
 const elementsDataCharts = new Set([
-  'BarChart', 'CalendarHeatmap', 'ComboChart', 'Heatmap', 'LineChart', 'PieChart', 'RangeChart', 'ScatterChart', 'Sparkline', 'Histogram', 'WaterfallChart'
+  'BarChart',
+  'CalendarHeatmap',
+  'ComboChart',
+  'Heatmap',
+  'LineChart',
+  'PieChart',
+  'RangeChart',
+  'ScatterChart',
+  'Sparkline',
+  'Histogram',
+  'WaterfallChart'
 ])
 
 const snippetAttribute = (body: string, start: number) => {
@@ -581,17 +600,57 @@ const snippetAttribute = (body: string, start: number) => {
   const valueStart = body[afterName] === '=' ? whitespaceEnd(body, afterName + 1) : undefined
   const end = valueStart === undefined ? nameEnd : attributeValueEnd(body, valueStart)
 
-  const expression = valueStart !== undefined && body[valueStart] === '{' ?
-    body.slice(valueStart + 1, end - 1).trim() :
-    undefined
+  const expression =
+    valueStart !== undefined && body[valueStart] === '{' ? body.slice(valueStart + 1, end - 1).trim() : undefined
 
   const value = valueStart === undefined ? undefined : body.slice(valueStart, end)
 
   return { end, expression, name: body.slice(start, nameEnd), value }
 }
 
+const quotedAttributeContent = (value: string | undefined): string | undefined => {
+  if (!value || !['"', "'"].includes(value[0] ?? '') || value.at(-1) !== value[0]) return undefined
+
+  return value.slice(1, -1)
+}
+
+// Grid's Elements adapter reads its minimum from CSS, not a min-item-width attribute.
+const elementsGridAttributes = (source: string): string => {
+  const attributes: { name: string; source: string; value: string | undefined }[] = []
+  let cursor = 0
+
+  while (cursor < source.length) {
+    const start = whitespaceEnd(source, cursor)
+
+    if (start >= source.length) break
+
+    const attribute = snippetAttribute(source, start)
+
+    attributes.push({ name: attribute.name, source: source.slice(cursor, attribute.end), value: attribute.value })
+
+    cursor = attribute.end
+  }
+
+  const minimum = quotedAttributeContent(attributes.find(attribute => attribute.name === 'minItemWidth')?.value)
+  const styleAttribute = attributes.find(attribute => attribute.name === 'style')
+  const style = quotedAttributeContent(styleAttribute?.value)
+
+  // Preserve expressions for an explicit framework example instead of guessing their CSS value.
+  if (minimum === undefined || (styleAttribute && style === undefined)) return source
+
+  const trimmedStyle = style?.trim() ?? ''
+  const existingStyle = trimmedStyle.endsWith(';') ? trimmedStyle.slice(0, -1) : trimmedStyle
+  const gridStyle = [existingStyle, minimum ? `--ui-grid-min: ${minimum}` : ''].filter(Boolean).join('; ')
+  const otherAttributes = attributes
+    .filter(attribute => attribute.name !== 'minItemWidth' && attribute.name !== 'style')
+    .map(attribute => attribute.source)
+    .join('')
+
+  return `${otherAttributes}${gridStyle ? ` style="${gridStyle.replaceAll('"', '&quot;')}"` : ''}`
+}
+
 const statContentChild = (name: string, value: string | undefined): string | undefined => {
-  if (!['label', 'value'].includes(name) || !value || !['"', '\''].includes(value[0] ?? '')) return undefined
+  if (!['label', 'value'].includes(name) || !value || !['"', "'"].includes(value[0] ?? '')) return undefined
 
   const component = name === 'label' ? 'StatLabel' : 'StatValue'
   const text = value.slice(1, -1).replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -599,33 +658,40 @@ const statContentChild = (name: string, value: string | undefined): string | und
   return `<${component}>${text}</${component}>`
 }
 
-const elementsStatContent = (body: string): string => transformMarkup(body, (tag, start) => {
-  if (tag.name !== 'Stat' || !tag.selfClosing) return { end: tag.end, text: body.slice(start, tag.end) }
+const elementsStatContent = (body: string): string =>
+  transformMarkup(body, (tag, start) => {
+    if (tag.name !== 'Stat' || !tag.selfClosing) return { end: tag.end, text: body.slice(start, tag.end) }
 
-  const attributes: string[] = []
-  const children: string[] = []
-  const end = tag.end - 2
-  let cursor = tag.nameEnd
+    const attributes: string[] = []
+    const children: string[] = []
+    const end = tag.end - 2
+    let cursor = tag.nameEnd
 
-  while (cursor < end) {
-    const nameStart = whitespaceEnd(body, cursor)
+    while (cursor < end) {
+      const nameStart = whitespaceEnd(body, cursor)
 
-    if (nameStart >= end) break
+      if (nameStart >= end) break
 
-    const attribute = snippetAttribute(body, nameStart)
-    const child = statContentChild(attribute.name, attribute.value)
+      const attribute = snippetAttribute(body, nameStart)
+      const child = statContentChild(attribute.name, attribute.value)
 
-    if (child) children.push(child)
-    else attributes.push(body.slice(cursor, attribute.end))
+      if (child) children.push(child)
+      else attributes.push(body.slice(cursor, attribute.end))
 
-    cursor = attribute.end
-  }
+      cursor = attribute.end
+    }
 
-  return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
-})
+    return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
+  })
+
+// Function props can't be attributes, so copied Elements examples assign them to element properties.
+const elementsChartProperties: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CalendarHeatmap: { formatDate: 'dateFormatter' }
+}
 
 const chartDataBinding = (body: string, name: string, attribute: string, id: string) => {
   let expression = attribute
+  const properties: { expression: string; property: string }[] = []
 
   const markup = transformMarkup(body, (tag, start) => {
     if (tag.closing || tag.name !== name) return { end: tag.end, text: body.slice(start, tag.end) }
@@ -641,8 +707,12 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
 
       const binding = snippetAttribute(body, nameStart)
 
+      const property = elementsChartProperties[name]?.[binding.name]
+
       if (binding.name === attribute && binding.expression !== undefined) {
         expression = binding.expression
+      } else if (property && binding.expression !== undefined) {
+        properties.push({ expression: binding.expression, property })
       } else {
         attributes.push(body.slice(cursor, binding.end))
       }
@@ -656,7 +726,7 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
     }
   })
 
-  return { expression, markup }
+  return { expression, markup, properties }
 }
 
 const toElementsDataChartSnippet = (name: string, body: string, frontmatter: string): string => {
@@ -671,16 +741,18 @@ const toElementsDataChartSnippet = (name: string, body: string, frontmatter: str
   const dataExpression = name === 'PieChart' ? `[${binding.expression}]` : binding.expression
   const markup = toElementsSnippet(binding.markup, usedComponents(binding.markup))
 
-  const declarations = ts.transpileModule(reactDeclarations(frontmatter), {
-    compilerOptions: { target: ts.ScriptTarget.ESNext }
-  }).outputText.trim()
+  const declarations = ts
+    .transpileModule(reactDeclarations(frontmatter), {
+      compilerOptions: { target: ts.ScriptTarget.ESNext }
+    })
+    .outputText.trim()
 
   return `${markup}
 <script type="module">
 ${declarations}
 
 const chart = document.getElementById('${id}')
-
+${binding.properties.map(({ expression, property }) => `\nif (chart) chart.${property} = ${expression}\n`).join('')}
 chart?.setAttribute('${attribute}', JSON.stringify(${dataExpression}))
 </script>
 `
@@ -707,6 +779,394 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  ReorderableList: `'use client'
+
+import { ReorderableList } from '@santi020k/lumen-react'
+
+export function Example() {
+  return (
+    <ReorderableList
+      label="Gallery order"
+      moveButtons
+      defaultItems={[
+        { id: 'cover', label: 'Cover photo', description: 'Shown first in the gallery' },
+        { id: 'harbor', label: 'Harbor at dawn' },
+        { id: 'market', label: 'Market street' },
+        { id: 'summit', label: 'Summit trail' },
+        { id: 'archive', label: 'Archived draft', disabled: true }
+      ]}
+    />
+  )
+}
+`,
+  SelectionBar: `'use client'
+
+import { useState } from 'react'
+import { Button, Checkbox, Label, SelectionBar, Stack } from '@santi020k/lumen-react'
+
+const photos = ['Harbor at dawn', 'Market street', 'Summit trail', 'Night ferry']
+
+export function Example() {
+  const [selected, setSelected] = useState<string[]>(photos.slice(0, 2))
+
+  return (
+    <Stack gap="related">
+      {photos.map((photo, index) => (
+        <Label htmlFor={\`photo-\${index}\`} key={photo}>
+          <Checkbox
+            checked={selected.includes(photo)}
+            id={\`photo-\${index}\`}
+            name="photos"
+            value={photo}
+            onChange={event => {
+              const checked = event.currentTarget.checked
+              setSelected(current => checked ? [...current, photo] : current.filter(value => value !== photo))
+            }}
+          />
+          {photo}
+        </Label>
+      ))}
+      <SelectionBar
+        clearOnEscape
+        count={selected.length}
+        label={{ one: '{count} photo selected', other: '{count} photos selected' }}
+        onClear={() => setSelected([])}
+      >
+        <Button onClick={() => setSelected([])} size="sm" variant="outline">Done selecting</Button>
+      </SelectionBar>
+    </Stack>
+  )
+}
+`,
+  LoadMore: `'use client'
+
+import { useEffect, useState } from 'react'
+import { LoadMore } from '@santi020k/lumen-react'
+
+const posts = Array.from({ length: 9 }, (_, index) => ({ id: index + 1, title: \`Post \${index + 1}\` }))
+
+export function Example() {
+  const [visibleCount, setVisibleCount] = useState(3)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!loading) return
+
+    // Simulate loading the next page from this local sample.
+    const timeout = window.setTimeout(() => {
+      setVisibleCount(count => Math.min(count + 3, posts.length))
+      setLoading(false)
+    }, 600)
+
+    return () => window.clearTimeout(timeout)
+  }, [loading])
+
+  return (
+    <>
+      <ul id="posts-feed">
+        {posts.slice(0, visibleCount).map(post => <li key={post.id}>{post.title}</li>)}
+      </ul>
+      <LoadMore
+        addedLabel={{ one: '{count} post added', other: '{count} posts added' }}
+        hasMore={visibleCount < posts.length}
+        loading={loading}
+        onLoadMore={() => setLoading(true)}
+        target="posts-feed"
+      />
+    </>
+  )
+}
+`,
+  RouteProgress: `'use client'
+
+import { useState } from 'react'
+import { Button, RouteProgress } from '@santi020k/lumen-react'
+
+// Drive active from your router's pending navigation state.
+export function Example() {
+  const [loading, setLoading] = useState(false)
+
+  return (
+    <>
+      <RouteProgress active={loading} id="demo-route-progress" label="Loading demo page" />
+      <Button onClick={() => setLoading(current => !current)} variant="secondary">
+        {loading ? 'Finish loading' : 'Start loading'}
+      </Button>
+    </>
+  )
+}
+`,
+  SettingsRow: `import { Button, Card, NativeSelect, SectionHeader, Segmented, SettingsRow, Switch } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Card>
+    <SectionHeader description="Changes apply to this device." headingLevel={3} title="Preferences" />
+    <SettingsRow description="Uses mobile data when Wi-Fi is unavailable." label="Sync over cellular">
+      {control => <Switch {...control} />}
+    </SettingsRow>
+    <SettingsRow description="The view that opens when you launch the app." label="Start page">
+      {control => <NativeSelect {...control} options={['Inbox', 'Today', 'Projects']} />}
+    </SettingsRow>
+    <SettingsRow description="Follow the system or pick a fixed theme." label="Appearance">
+      {control => <Segmented {...control} defaultValue="System" name="appearance" options={['System', 'Light', 'Dark']} />}
+    </SettingsRow>
+    <SettingsRow description="Download a copy of your notes as Markdown." label="Export data">
+      {control => <Button {...control} size="sm" variant="secondary">Export</Button>}
+    </SettingsRow>
+  </Card>
+)
+`,
+  SidebarItem: `import { Icon, Sidebar, SidebarItem } from '@santi020k/lumen-react'
+
+// On narrow screens, give the Sidebar collapse="sheet" and an id, and open it with a SidebarTrigger.
+export const Example = () => (
+  <Sidebar>
+    <nav aria-label="Workspace">
+      <SidebarItem badge={12} current description="Messages and mentions" href="/inbox" icon={<Icon name="inbox" />} label="Inbox" />
+      <SidebarItem description="Active work" href="/projects" icon={<Icon name="folder" />} label="Projects" />
+      <SidebarItem href="/settings" icon={<Icon name="settings" />} label="Settings" />
+      <SidebarItem description="Ask an owner for access" disabled icon={<Icon name="credit-card" />} label="Billing" />
+    </nav>
+  </Sidebar>
+)
+`,
+  SidebarTrigger: `import { AppHeader, Icon, Sidebar, SidebarItem, SidebarTrigger, Stack, Typography } from '@santi020k/lumen-react'
+
+// Below 48rem the Sidebar is an off-canvas sheet; from 48rem it stays in the page flow and both triggers hide.
+export const Example = () => (
+  <Stack gap="related">
+    <AppHeader leading={<SidebarTrigger target="app-nav" />}>
+      <span>Inbox</span>
+    </AppHeader>
+    <Stack direction="horizontal" gap="related">
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <SidebarTrigger action="close" target="app-nav" />
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/inbox" icon={<Icon name="inbox" />} label="Inbox" />
+          <SidebarItem href="/projects" icon={<Icon name="folder" />} label="Projects" />
+          <SidebarItem href="/settings" icon={<Icon name="settings" />} label="Settings" />
+        </nav>
+      </Sidebar>
+      <Typography>
+        <p>Below 48rem, the menu button opens the sidebar as a sheet. From 48rem, it stays beside the content.</p>
+      </Typography>
+    </Stack>
+  </Stack>
+)
+`,
+  SearchDialog: `'use client'
+
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-react'
+
+// Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+const pages = [
+  { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+  { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+  { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+  { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+  { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+  { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+]
+
+// Defined outside the component, so the provider stays the same between renders.
+const searchComponents = (query: string) => {
+  const terms = query.toLowerCase()
+
+  return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+}
+
+export const Example = () => (
+  <>
+    <SearchDialogTrigger fallbackHref="/docs/components" label="Search components" target="component-search" />
+    <SearchDialog id="component-search" labels={{ title: 'Search components' }} search={searchComponents} />
+  </>
+)
+`,
+  SearchDialogTrigger: `'use client'
+
+import { Icon, SearchDialog, SearchDialogTrigger, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: query your own search index or API here.
+const guides = [
+  { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+  { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+  { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+]
+
+const searchGuides = (query: string) =>
+  guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+
+export const Example = () => (
+  <>
+    <Stack align="start" direction="horizontal" gap="related" wrap>
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search" />
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search">
+        <Icon decorative name="search" size="sm" />
+        Search guides
+      </SearchDialogTrigger>
+    </Stack>
+    <SearchDialog id="guide-search" labels={{ title: 'Search guides' }} search={searchGuides} />
+  </>
+)
+`,
+  SiteHeader: `import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-react'
+
+// Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet.
+export const Example = () => (
+  <Stack gap="related">
+    <SiteHeader
+      actions={
+        <>
+          <ThemeToggle />
+          <ButtonLink href="/start">Get started</ButtonLink>
+        </>
+      }
+      brand={<a href="/">Acme</a>}
+      navLabel="Example site"
+      sticky={false}
+    >
+      <a aria-current="page" href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <SiteHeader
+      actions={<ButtonLink href="/start">Get started</ButtonLink>}
+      brand={<a href="/">Acme</a>}
+      collapse="sheet"
+      navLabel="Sheet example site"
+      sticky={false}
+    >
+      <a href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <Typography>
+      <p>Below 40rem, the first header opens its links below the brand. The second opens them in a sheet.</p>
+    </Typography>
+  </Stack>
+)
+`,
+  SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: request the value from your server when the user reveals it.
+const loadDemoKey = () => new Promise<string>(resolve => {
+  setTimeout(() => {
+    resolve('demo_sk_0000_not_a_real_key')
+  }, 600)
+})
+
+export const Example = () => (
+  <Stack gap="related">
+    <SecretValue autoHideAfter={30000} label="Sandbox API key" loadValue={loadDemoKey} />
+    <SecretValue label="Demo door PIN" mask="••••" value="0000" />
+  </Stack>
+)
+`,
+  DataTableStates: `import { DataTable, type DataTableColumn, Stack } from '@santi020k/lumen-react'
+
+const columns: DataTableColumn[] = [
+  { header: 'Invoice', key: 'invoice', record: 'title' },
+  { header: 'Customer', key: 'customer' },
+  { header: 'Amount', key: 'amount', numeric: true, record: 'trailing' }
+]
+
+export const Example = () => (
+  <Stack gap="related">
+    <DataTable columns={columns} loading loadingLabel="Loading invoices" rows={[]} />
+    <DataTable columns={columns} empty="No invoices match these filters." rows={[]} />
+  </Stack>
+)
+`,
+  InlineEdit: `'use client'
+
+import { useState } from 'react'
+import { InlineEdit, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: send the change to your server and reject when the request fails.
+const saveProject = async (field: string, value: string): Promise<void> => {
+  const response = await fetch('/api/project', {
+    body: JSON.stringify({ [field]: value }),
+    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH'
+  })
+
+  if (!response.ok) throw new Error('Could not save the project.')
+}
+
+export function Example() {
+  const [projectName, setProjectName] = useState('Atlas')
+
+  return (
+    <Stack gap="group">
+      <InlineEdit
+        headingLevel={3}
+        label="Project name"
+        maxLength={80}
+        name="projectName"
+        onValueChange={(value, { name, previousValue }) => {
+          setProjectName(value)
+          saveProject(name, value).catch(() => {
+            // Show the previous value again when the request fails.
+            setProjectName(previousValue)
+          })
+        }}
+        required
+        value={projectName}
+      />
+      <InlineEdit label="Description" multiline name="description" placeholder="Add a short description" />
+    </Stack>
+  )
+}
+`,
+  MessageActions: `'use client'
+
+import { useState } from 'react'
+import { MessageActions, Stack, StreamMessage } from '@santi020k/lumen-react'
+
+const answer = 'Your release preview includes the updated documentation and focused regression checks.'
+const draft = 'Checking the migration guide for renamed tokens'
+
+export function Example() {
+  const [feedback, setFeedback] = useState<'positive' | 'negative' | null>('positive')
+  const [statusLabel, setStatusLabel] = useState('Response complete')
+
+  return (
+    <Stack gap="group">
+      <StreamMessage
+        actions={
+          <MessageActions
+            copyValue={answer}
+            feedback={feedback}
+            messageId="release-preview"
+            onFeedback={({ value }) => {
+              // Store the rating in your application, then show it.
+              setFeedback(value)
+            }}
+            onRetry={() => {
+              // Ask your application to regenerate the response.
+              setStatusLabel('Retry requested')
+            }}
+            retry
+          />
+        }
+        label="Assistant response"
+        status="complete"
+        statusLabel={statusLabel}
+      >
+        <p>{answer}</p>
+      </StreamMessage>
+      <StreamMessage
+        actions={<MessageActions copyValue={draft} disabled messageId="migration-check" retry />}
+        label="Assistant response"
+        status="streaming"
+        statusLabel="Writing a response"
+      >
+        <p>{draft}</p>
+      </StreamMessage>
+    </Stack>
+  )
+}
+`,
   WorldMapRegions: `import type { CSSProperties } from 'react'
 import { WorldMap } from '@santi020k/lumen-react'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
@@ -744,13 +1204,112 @@ const Example = () => (
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />`,
   AttachmentPreview: `import { AttachmentPreview, Button } from '@santi020k/lumen-react'
 
-<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo"
-  caption="Example attachment" actions={<Button type="button">Replace</Button>} />`,
+<AttachmentPreview src="/demo-media/coast-morning.webp" contentType="image/webp" alt="Waves breaking over dark rocks on a misty coastline at sunrise"
+  caption="coast-morning.webp" actions={<Button type="button">Replace</Button>} />`,
+  // React takes the Astro copied and error slots as copiedContent and errorContent props.
+  CopyButton: `import { CopyButton, Icon, Stack, Typography } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Stack align="start" gap="related">
+    <Typography><p id="share-message">Join the Lumen workspace at https://lumen.santi020k.com</p></Typography>
+    <Stack align="center" direction="horizontal" gap="sm">
+      <CopyButton
+        copiedContent={<><Icon name="check" decorative /> Copied</>}
+        recoveryLabel="Select and copy the complete message"
+        target="#share-message"
+      >
+        <Icon name="copy" decorative /> Copy message
+      </CopyButton>
+      <CopyButton
+        copiedContent={<><Icon name="check" decorative /> Link copied</>}
+        errorContent="Copy failed"
+        recoveryLabel="Select and copy the link"
+        toast
+        value="https://lumen.santi020k.com"
+        variant="default"
+      >
+        <Icon name="link" decorative /> Copy link
+      </CopyButton>
+    </Stack>
+  </Stack>
+)
+`,
   DialogHeader: compoundDialogReactExample,
   DialogTitle: compoundDialogReactExample,
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DialogForm: `'use client'
+
+import { useState } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogForm,
+  DialogHeader,
+  DialogTitle,
+  ErrorSummary,
+  Field,
+  FieldError,
+  Input,
+  Label
+} from '@santi020k/lumen-react'
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+// Illustrative only: a real app sends the values to its server.
+async function renameProject(values: FormData) {
+  await wait(800)
+
+  return values.get('name') === 'taken'
+    ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+    : undefined
+}
+
+export function Example() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename project</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+        <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+          {({ errors, pending }) => {
+            const error = errors.fields.find(item => item.name === 'name')?.message
+
+            return (
+              <>
+                <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+                <DialogBody>
+                  <ErrorSummary errors={errors} heading="Check these fields" id="rename-errors" />
+                  <Field invalid={Boolean(error)}>
+                    <Label htmlFor="project-name">Project name</Label>
+                    <Input
+                      aria-describedby="project-name-error"
+                      aria-invalid={Boolean(error)}
+                      id="project-name"
+                      name="name"
+                      required
+                    />
+                    <FieldError id="project-name-error" message={error} />
+                  </Field>
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose variant="outline">Cancel</DialogClose>
+                  <Button type="submit" loading={pending}>Rename</Button>
+                </DialogFooter>
+              </>
+            )
+          }}
+        </DialogForm>
+      </Dialog>
+    </>
+  )
+}
+`,
 
   VirtualList: `'use client'
 
@@ -848,7 +1407,7 @@ export function Example() {
 
 export const Example = () => (
   <AnimatedPortrait>
-    <Image alt="Mountain landscape illustration" src="/comparison-after.svg" width={960} height={600} />
+    <Image alt="Portrait of a smiling man with short grey-flecked hair and a trimmed beard" src="/demo-media/portrait-beard.webp" width={800} height={800} />
   </AnimatedPortrait>
 )
 `,
@@ -858,6 +1417,9 @@ export const Example = () => (
   <Stack direction="horizontal" gap="sm" wrap>
     <ButtonLink href="https://santi020k.com" target="_blank" rel="noopener noreferrer">
       Visit Santiago <Icon decorative name="arrow-up-right" />
+    </ButtonLink>
+    <ButtonLink href="/docs" variant="outline">
+      Read the docs
     </ButtonLink>
     <ButtonLink aria-label="Santiago's website" href="https://santi020k.com" shape="icon" variant="secondary" target="_blank" rel="noopener noreferrer">
       <Icon decorative name="globe" />
@@ -876,10 +1438,10 @@ export const Example = () => (
 export const Example = () => (
   <Grid minItemWidth="14rem">
     <CoverImage>
-      <Image alt="Mountain landscape illustration" src="/comparison-before.svg" width={960} height={600} />
+      <Image alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width={1440} height={960} />
     </CoverImage>
     <CoverImage hover showBottomGradient>
-      <Image alt="The landscape in warm light" src="/comparison-after.svg" width={960} height={600} />
+      <Image alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width={1440} height={960} />
     </CoverImage>
   </Grid>
 )
@@ -887,7 +1449,18 @@ export const Example = () => (
   Dialog: `'use client'
 
 import { useState } from 'react'
-import { Button, Dialog, Field, Input, Label } from '@santi020k/lumen-react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  Label
+} from '@santi020k/lumen-react'
 
 export function Example() {
   const [open, setOpen] = useState(false)
@@ -896,12 +1469,18 @@ export function Example() {
     <>
       <Button onClick={() => setOpen(true)}>Edit profile</Button>
       <Dialog open={open} onOpenChange={setOpen} aria-labelledby="profile-title">
-        <h2 id="profile-title">Edit profile</h2>
-        <Field>
-          <Label htmlFor="profile-name">Display name</Label>
-          <Input id="profile-name" name="displayName" defaultValue="Santiago" />
-        </Field>
-        <Button onClick={() => setOpen(false)} variant="secondary">Close preview</Button>
+        <DialogHeader>
+          <DialogTitle id="profile-title">Edit profile</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <Field>
+            <Label htmlFor="profile-name">Display name</Label>
+            <Input id="profile-name" name="displayName" defaultValue="Santiago" />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="secondary">Close preview</DialogClose>
+        </DialogFooter>
       </Dialog>
     </>
   )
@@ -927,6 +1506,24 @@ export const Example = () => (
     </Card>
   </ScrollReveal>
 )
+`,
+  Toggle: `'use client'
+
+import { useState } from 'react'
+import { Stack, Toggle } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <Stack direction="horizontal" gap="sm" wrap>
+      <Toggle>Pin project</Toggle>
+      <Toggle defaultPressed>Starred</Toggle>
+      <Toggle pressed={pinned} onPressedChange={setPinned}>Pin to workspace</Toggle>
+      <Toggle disabled>Archived (disabled)</Toggle>
+    </Stack>
+  )
+}
 `,
   ThemeToggle: `'use client'
 
@@ -966,10 +1563,10 @@ export const Example = () => (
     label="Compare the landscape treatment"
     beforeLabel="Original"
     afterLabel="Color adjusted"
-    ratio={1.6}
+    ratio={1.5}
     defaultValue={50}
-    before={<Image alt="Original landscape illustration" src="/comparison-before.svg" />}
-    after={<Image alt="Color-adjusted landscape illustration" src="/comparison-after.svg" />}
+    before={<Image alt="A muted, low-contrast view of a mountain lake at dusk" src="/demo-media/lake-dusk-muted.webp" width={1440} height={960} />}
+    after={<Image alt="The same mountain lake with warmer light and deeper color" src="/demo-media/lake-dusk.webp" width={1440} height={960} />}
   />
 )
 `,
@@ -1008,7 +1605,7 @@ export const Example = () => (
     alt="Lumen UI logo"
     height={80}
     src="/logo.svg"
-    width={310}
+    width={268}
   />
 )
 `
@@ -1039,6 +1636,348 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  ReorderableList: `${elementsHeader}
+
+<lumen-reorderable-list label="Gallery order" move-buttons>
+  <div data-slot="reorderable-list-item" data-value="cover" data-label="Cover photo">Cover photo</div>
+  <div data-slot="reorderable-list-item" data-value="harbor" data-label="Harbor at dawn">Harbor at dawn</div>
+  <div data-slot="reorderable-list-item" data-value="market" data-label="Market street">Market street</div>
+  <div data-slot="reorderable-list-item" data-value="summit" data-label="Summit trail">Summit trail</div>
+</lumen-reorderable-list>
+`,
+  SelectionBar: `${elementsHeader}
+
+<lumen-button id="select-photos">Select four photos</lumen-button>
+<lumen-selection-bar
+  clear-on-escape
+  count="0"
+  id="photo-selection"
+  label-one="{count} photo selected"
+  label-other="{count} photos selected"
+>
+  <lumen-button id="finish-selection" variant="outline">Done selecting</lumen-button>
+</lumen-selection-bar>
+
+<script type="module">
+  const bar = document.getElementById('photo-selection')
+  const clearSelection = () => bar?.setAttribute('count', '0')
+
+  document.getElementById('select-photos')?.addEventListener('click', () => {
+    bar?.setAttribute('count', '4')
+  })
+  document.getElementById('finish-selection')?.addEventListener('click', clearSelection)
+  bar?.addEventListener('ui:selection-clear', clearSelection)
+</script>
+`,
+  LoadMore: `${elementsHeader}
+
+<ul id="posts-feed"><li>Post 1</li><li>Post 2</li><li>Post 3</li></ul>
+<lumen-load-more
+  added-label-one="{count} post added"
+  added-label-other="{count} posts added"
+  id="more-posts"
+  target="posts-feed"
+></lumen-load-more>
+
+<script type="module">
+  const root = document.getElementById('more-posts')
+  const feed = document.getElementById('posts-feed')
+
+  root?.addEventListener('ui:load-more', () => {
+    if (!feed) {
+      root.removeAttribute('loading')
+      root.setAttribute('error', 'The feed is unavailable.')
+      return
+    }
+
+    // Simulate loading the next page from this local sample.
+    window.setTimeout(() => {
+      for (let index = 0; index < 3; index += 1) {
+        const item = document.createElement('li')
+        item.textContent = \`Post \${feed.children.length + 1}\`
+        feed.append(item)
+      }
+      if (feed.children.length >= 9) root.setAttribute('has-more', 'false')
+      root.removeAttribute('loading')
+    }, 600)
+  })
+</script>
+`,
+  PhoneInput: `${elementsHeader}
+
+<lumen-field>
+  <lumen-label for="contact-phone">Phone number</lumen-label>
+  <lumen-phone-input
+    country="CO"
+    input-id="contact-phone"
+    locale="en-US"
+    name="phone"
+    placeholder="601 5550123"
+    required
+    visual-size="default"
+  ></lumen-phone-input>
+</lumen-field>
+`,
+  SettingsRow: `${elementsHeader}
+
+<lumen-card>
+  <lumen-settings-row>
+    <div data-slot="settings-row-content">
+      <label data-slot="settings-row-label" for="sync-cellular" id="sync-cellular-label">Sync over cellular</label>
+      <p data-slot="settings-row-description" id="sync-cellular-description">Uses mobile data when Wi-Fi is unavailable.</p>
+    </div>
+    <div data-slot="settings-row-control">
+      <lumen-switch aria-describedby="sync-cellular-description" id="sync-cellular"></lumen-switch>
+    </div>
+  </lumen-settings-row>
+  <lumen-settings-row>
+    <div data-slot="settings-row-content">
+      <span data-slot="settings-row-label" id="appearance-label">Appearance</span>
+      <p data-slot="settings-row-description" id="appearance-description">Follow the system or pick a fixed theme.</p>
+    </div>
+    <div data-slot="settings-row-control">
+      <lumen-segmented aria-describedby="appearance-description" aria-labelledby="appearance-label">
+        <label class="ui-segmented__option"><input checked class="ui-segmented__input" name="appearance" type="radio" value="system"><span class="ui-segmented__label">System</span></label>
+        <label class="ui-segmented__option"><input class="ui-segmented__input" name="appearance" type="radio" value="light"><span class="ui-segmented__label">Light</span></label>
+        <label class="ui-segmented__option"><input class="ui-segmented__input" name="appearance" type="radio" value="dark"><span class="ui-segmented__label">Dark</span></label>
+      </lumen-segmented>
+    </div>
+  </lumen-settings-row>
+</lumen-card>
+`,
+  SidebarItem: `${elementsHeader}
+
+<lumen-sidebar>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon name="inbox"></lumen-icon></span>
+        <span data-slot="sidebar-item-text">
+          <span data-slot="sidebar-item-label">Inbox</span>
+          <span data-slot="sidebar-item-description">Messages and mentions</span>
+        </span>
+        <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item disabled>
+      <a data-slot="sidebar-item-link" href="/billing">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span>
+      </a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>
+`,
+  SidebarTrigger: `${elementsHeader}
+
+<lumen-app-header>
+  <div data-slot="app-header-leading">
+    <lumen-sidebar-trigger target="app-nav"></lumen-sidebar-trigger>
+  </div>
+  <span>Inbox</span>
+</lumen-app-header>
+
+<lumen-sidebar collapse="sheet" id="app-nav">
+  <lumen-sidebar-trigger target="app-nav" action="close"></lumen-sidebar-trigger>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Inbox</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item>
+      <a data-slot="sidebar-item-link" href="/projects">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span>
+      </a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>
+`,
+  SearchDialog: `${elementsHeader}
+
+<lumen-search-dialog-trigger target="component-search"><a href="/docs/components">Search components</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="component-search" title-label="Search components"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+  const pages = [
+    { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+    { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+    { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+    { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+    { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+    { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+  ]
+
+  document.getElementById('component-search').search = query => {
+    const terms = query.toLowerCase()
+
+    return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+  }
+</script>
+`,
+  SearchDialogTrigger: `${elementsHeader}
+
+<lumen-search-dialog-trigger href="/guides" target="guide-search"></lumen-search-dialog-trigger>
+<lumen-search-dialog-trigger target="guide-search"><a href="/guides">Search guides</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="guide-search" title-label="Search guides"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your own search index or API here.
+  const guides = [
+    { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+    { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+    { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+  ]
+
+  document.getElementById('guide-search').search = query =>
+    guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+</script>
+`,
+  SiteHeader: `${elementsHeader}
+
+<!-- Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet. -->
+<lumen-site-header nav-label="Example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a aria-current="page" href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-theme-toggle></lumen-theme-toggle>
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
+
+<lumen-site-header collapse="sheet" close-label="Close menu" nav-label="Sheet example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
+`,
+  SecretValue: `${elementsHeader}
+<lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>
+<lumen-secret-value label="Demo door PIN" mask="••••">
+  <!-- Opt-in: template content is present in page source. -->
+  <template data-slot="secret-value-source">0000</template>
+</lumen-secret-value>
+
+<script type="module">
+  // Illustrative only: request the value from your server on reveal.
+  document.querySelector('#demo-api-key').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith(new Promise(resolve => {
+      setTimeout(() => resolve('demo_sk_0000_not_a_real_key'), 600)
+    }))
+  })
+</script>`,
+  DataTable: `${elementsHeader}
+
+<p aria-live="polite"><span data-selected-count>0</span> of 3 selected</p>
+
+<lumen-data-table
+  id="ex-datatable"
+  columns='[
+    { "header": "Package", "key": "package", "record": "title", "sortable": true },
+    { "header": "Target", "key": "target", "secondary": true },
+    { "header": "Downloads", "key": "downloads", "sort": "number", "sortable": true }
+  ]'
+  layout="condensed"
+  name="packages"
+  rows='[
+    { "downloads": { "label": "24,800", "sortValue": 24800 }, "package": "@santi020k/lumen-astro", "rowValue": "astro", "target": "Astro" },
+    { "downloads": { "label": "8,450", "sortValue": 8450 }, "package": "@santi020k/lumen-react", "rowValue": "react", "target": "React" },
+    { "downloads": { "label": "5,120", "sortValue": 5120 }, "package": "@santi020k/lumen-elements", "rowValue": "elements", "target": "Custom elements" }
+  ]'
+  selectable
+></lumen-data-table>
+
+<script type="module">
+  const count = document.querySelector('[data-selected-count]')
+
+  document.getElementById('ex-datatable')?.addEventListener('ui:data-table-selection-change', event => {
+    if (count) count.textContent = String(event.detail.values.length)
+  })
+</script>
+`,
+  DataTableStates: `${elementsHeader}
+
+<lumen-stack gap="related">
+  <lumen-data-table
+    columns='[
+      { "header": "Invoice", "key": "invoice", "record": "title" },
+      { "header": "Customer", "key": "customer" },
+      { "header": "Amount", "key": "amount", "numeric": true, "record": "trailing" }
+    ]'
+    loading
+    loading-label="Loading invoices"
+    rows="[]"
+  ></lumen-data-table>
+  <lumen-data-table
+    columns='[
+      { "header": "Invoice", "key": "invoice", "record": "title" },
+      { "header": "Customer", "key": "customer" },
+      { "header": "Amount", "key": "amount", "numeric": true, "record": "trailing" }
+    ]'
+    empty-label="No invoices match these filters."
+    rows="[]"
+  ></lumen-data-table>
+</lumen-stack>
+`,
+  InlineEdit: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['InlineEdit', 'Stack'])
+</script>
+
+<lumen-stack gap="group">
+  <lumen-inline-edit
+    heading-level="3"
+    label="Project name"
+    maxlength="80"
+    name="projectName"
+    required
+    value="Atlas"
+  ></lumen-inline-edit>
+  <lumen-inline-edit
+    label="Description"
+    multiline
+    name="description"
+    placeholder="Add a short description"
+  ></lumen-inline-edit>
+</lumen-stack>
+
+<script type="module">
+  // Illustrative only: send the change to your server and reject when the request fails.
+  const saveProject = async (field, value) => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [field]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error('Could not save the project.')
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    const { name, revert, value } = event.detail
+
+    // Show the previous value again when the request fails.
+    saveProject(name, value).catch(revert)
+  })
+</script>
+`,
+  PromptSuggestions: `${elementsHeader}
+
+<lumen-stack gap="related">
+  <lumen-prompt-suggestions
+    suggestions='[{"label":"Summarize the release","value":"Summarize the changes in this release."},{"label":"Find breaking changes","value":"List the breaking changes and how to migrate each one."},{"label":"Draft release notes"}]'
+    target="suggestion-prompt"
+  ></lumen-prompt-suggestions>
+  <lumen-prompt-composer id="suggestion-prompt" label="Ask about your project"></lumen-prompt-composer>
+</lumen-stack>
+`,
   RadioCard: `${elementsHeader}
 <fieldset>
   <legend>Workspace preferences</legend>
@@ -1213,12 +2152,28 @@ if (chart instanceof LumenBulletChartElement) {
   <li><lumen-attachment><strong>Example file</strong><button type="button">Remove</button></lumen-attachment></li>
 </lumen-attachment-list>`,
   AttachmentPreview: `${elementsHeader}
-<lumen-attachment-preview aria-label="Logo attachment" content-type="image/svg+xml" error-label="Could not load the preview.">
-  <div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/logo.svg" alt="Lumen logo"></div>
+<lumen-attachment-preview aria-label="Image attachment" content-type="image/webp" error-label="Could not load the preview.">
+  <div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/demo-media/coast-morning.webp" alt="Waves breaking over dark rocks on a misty coastline at sunrise"></div>
   <p data-slot="attachment-preview-fallback" data-ui-attachment-preview-message role="status"></p>
-  <p>Example image attachment</p>
-  <div data-slot="attachment-preview-actions"><a href="/logo.svg" download>Download</a></div>
+  <p>coast-morning.webp</p>
+  <div data-slot="attachment-preview-actions"><a href="/demo-media/coast-morning.webp" download>Download</a></div>
 </lumen-attachment-preview>`,
+  // lumen-cover-image styles its image child; it has no image attribute.
+  CoverImage: `${elementsHeader}
+
+<lumen-grid gap="md" style="--ui-grid-min: 14rem">
+  <lumen-cover-image>
+    <lumen-image radius="none">
+      <img alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+  <lumen-cover-image hover>
+    <lumen-image radius="none">
+      <img alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+</lumen-grid>
+`,
   Descriptions: compoundDescriptionsElementsExample,
   DescriptionItem: compoundDescriptionsElementsExample,
   DescriptionTerm: compoundDescriptionsElementsExample,
@@ -1229,6 +2184,52 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DialogForm: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements([
+    'Button', 'Dialog', 'DialogBody', 'DialogClose', 'DialogFooter', 'DialogForm', 'DialogHeader', 'DialogTitle',
+    'ErrorSummary', 'Field', 'FieldError', 'Input', 'Label'
+  ])
+</script>
+
+<lumen-button data-ui-dialog-trigger="rename-dialog">Rename project</lumen-button>
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+
+<script type="module">
+  // Illustrative only: send the values to your server.
+  document.getElementById('rename-form')?.addEventListener('ui:dialog-form-submit', event => {
+    const name = event.detail.values.get('name')
+
+    // Call waitUntil before the listener returns, so the dialog stays open while the request runs.
+    event.detail.waitUntil(new Promise(resolve => {
+      setTimeout(() => resolve(name === 'taken'
+        ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+        : undefined), 800)
+    }))
+  })
+</script>
+`,
 
   ChangeSummary: `<lumen-change-summary id="review" label="Review changes" summary="1 changed field"></lumen-change-summary>
 <script type="module">
@@ -1247,9 +2248,9 @@ if (chart instanceof LumenBulletChartElement) {
     </div>
   </details>
   <div class="ui-filter-bar__active">
-    <lumen-button aria-label="Remove status: Active">Status: Active ×</lumen-button>
+    <lumen-button aria-label="Remove status: Active" size="sm" variant="outline">Status: Active<lumen-icon name="x"></lumen-icon></lumen-button>
   </div>
-  <p role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
+  <p class="ui-filter-bar__results" role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
 </lumen-filter-bar>`,
   VirtualList: `<lumen-virtual-list id="records" mode="data" role="list" aria-label="Records"></lumen-virtual-list>
 <script type="module">
@@ -1297,13 +2298,29 @@ if (chart instanceof LumenBulletChartElement) {
   label="Compare the landscape treatment"
   before-label="Original"
   after-label="Color adjusted"
-  ratio="1.6"
+  ratio="1.5"
   value="50"
 >
-  <img slot="before" alt="Original landscape illustration" src="/comparison-before.svg" width="960" height="600" />
-  <img slot="after" alt="Color-adjusted landscape illustration" src="/comparison-after.svg" width="960" height="600" />
+  <img slot="before" alt="A muted, low-contrast view of a mountain lake at dusk" src="/demo-media/lake-dusk-muted.webp" width="1440" height="960" />
+  <img slot="after" alt="The same mountain lake with warmer light and deeper color" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
   <p>Illustrative color treatment with matching framing.</p>
 </lumen-image-comparison>
+`,
+  Parallax: `${elementsHeader}
+
+<lumen-grid style="align-items: start;">
+  <lumen-parallax clip from="-8" to="8" zoom="1.2" style="border-radius: var(--ui-radius-lg);">
+    <lumen-image radius="none">
+      <img alt="A still mountain lake at dusk with warm light on the peaks" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-parallax>
+  <lumen-parallax from="10" to="-10">
+    <lumen-card>
+      <strong>Depth without JavaScript</strong>
+      <p>The framed image drifts inside its clipped frame and this card moves past it while the section scrolls. Reduced motion keeps both still.</p>
+    </lumen-card>
+  </lumen-parallax>
+</lumen-grid>
 `,
   Code: `${elementsHeader}
 
@@ -1351,20 +2368,8 @@ const accent = "hsl(var(--accent))";</code></pre>
   height="80"
   loading="lazy"
   src="/logo.svg"
-  width="310"
+  width="268"
 />
-`,
-  ScrollCue: `${elementsHeader}
-
-<lumen-scroll-cue>
-  <a href="#projects" aria-label="Continue to projects">
-    <span class="ui-scroll-cue__mouse" aria-hidden="true">
-      <span class="ui-scroll-cue__wheel"></span>
-    </span>
-    <span class="ui-scroll-cue__chevron" aria-hidden="true"></span>
-    <span class="ui-scroll-cue__label">Explore projects</span>
-  </a>
-</lumen-scroll-cue>
 `,
   Combobox: `${elementsHeader}
 
@@ -1418,25 +2423,46 @@ elementsOverrides.WorldMapSolid = (elementsOverrides.WorldMap ?? '').replaceAll(
 elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
   'variant="solid" animated="false" labels=\'{"JP":"日本"}\' list-label="Explore a country"',
   'initial-view="highlighted" variant="solid" animated="false"'
-).replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]').replaceAll(
-  'Sample destinations with a solid map style', 'Sample European destinations'
 )
+  .replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]')
+  .replaceAll('Sample destinations with a solid map style', 'Sample European destinations')
 
-export const buildSnippets = (
-  name: string,
-  raw: string
-): FrameworkSnippet[] => {
+const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {
+  const code = options.dioxus === false ? undefined : getDioxusExample(name)
+
+  return code === undefined ? [] : [{ code, label: 'Dioxus', lang: 'rust' }]
+}
+
+// React DataTable renders details from a callback and owns its selection state, so the Astro
+// detailsKey and selection-count script become props here.
+const reactDataTableBody = `<DataTable
+  collapseLabel="Hide notes"
+  columns={columns}
+  detailsLabel="Package notes"
+  expandLabel="Show notes"
+  layout="condensed"
+  name="packages"
+  renderDetails={row => String(row.notes ?? '')}
+  rows={rows}
+  selectable
+/>`
+
+export const buildSnippets = (name: string, raw: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
   const { body, frontmatter } = splitExample(raw)
   let reactBody = body
 
-  if (name === 'DataTable') reactBody = '<DataTable columns={columns} rows={rows} />'
+  if (name === 'DataTable') reactBody = reactDataTableBody
   else if (name === 'Tabs') reactBody = body.replaceAll('initialValue=', 'defaultValue=')
   else if (name === 'PhoneInput')
     reactBody = transformMarkup(body, (tag, start) => ({
       end: tag.end,
-      text: tag.name === 'PhoneInput' && !tag.closing ?
-        body.slice(start, tag.end).replaceAll('countryValue=', 'defaultCountryValue=').replaceAll(' value=', ' defaultValue=') :
-        body.slice(start, tag.end)
+      text:
+        tag.name === 'PhoneInput' && !tag.closing
+          ? body
+              .slice(start, tag.end)
+              .replaceAll('countryValue=', 'defaultCountryValue=')
+              .replaceAll(' value=', ' defaultValue=')
+          : body.slice(start, tag.end)
     }))
 
   return [
@@ -1447,11 +2473,12 @@ export const buildSnippets = (
       lang: 'tsx'
     },
     {
-      code: elementsOverrides[name] ?? (elementsDataCharts.has(name) ?
-        toElementsDataChartSnippet(name, body, frontmatter) :
-        toElementsSnippet(body)),
+      code:
+        elementsOverrides[name] ??
+        (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
       label: 'Elements',
       lang: 'html'
-    }
+    },
+    ...toDioxusSnippets(name, options)
   ]
 }

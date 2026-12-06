@@ -1,34 +1,37 @@
 ---
-import {
-  DataTable
-} from '@santi020k/lumen-astro'
+import { DataTable } from '@santi020k/lumen-astro'
 
 const columns: {
   header: string
   key: string
+  record?: 'actions' | 'meta' | 'title' | 'trailing' | 'wide'
+  secondary?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
 }[] = [
-  { header: 'Package', key: 'package', sortable: true },
-  { header: 'Target', key: 'target' },
+  { header: 'Package', key: 'package', record: 'title', sortable: true },
+  { header: 'Target', key: 'target', secondary: true },
   { header: 'Downloads', key: 'downloads', sort: 'number', sortable: true }
 ]
 
 const rows = [
   {
     downloads: { label: '24,800', sortValue: 24800 },
+    notes: 'Reference adapter with the complete component catalog and progressive runtime.',
     package: '@santi020k/lumen-astro',
     rowValue: 'astro',
     target: 'Astro'
   },
   {
     downloads: { label: '8,450', sortValue: 8450 },
+    notes: 'Client components with controlled sorting, selection and expansion.',
     package: '@santi020k/lumen-react',
     rowValue: 'react',
     target: 'React'
   },
   {
     downloads: { label: '5,120', sortValue: 5120 },
+    notes: 'Standards-based custom elements for any HTML page.',
     package: '@santi020k/lumen-elements',
     rowValue: 'elements',
     target: 'Custom elements'
@@ -36,12 +39,23 @@ const rows = [
 ]
 ---
 
-<div class="docs-example-stack" data-data-table-example>
-  <p aria-live="polite">
-    <strong data-selected-count>0</strong> selected
+<div class="data-table-example" data-data-table-example>
+  <p class="data-table-example__status" aria-live="polite">
+    <span data-selected-count>0</span> of {rows.length} selected
   </p>
 
-  <DataTable id="ex-datatable" columns={columns} name="packages" rows={rows} selectable />
+  <DataTable
+    id="ex-datatable"
+    columns={columns}
+    detailsKey="notes"
+    detailsLabel="Package notes"
+    expandLabel="Show notes"
+    collapseLabel="Hide notes"
+    layout="condensed"
+    name="packages"
+    rows={rows}
+    selectable
+  />
 </div>
 
 <script>
@@ -54,3 +68,25 @@ const rows = [
     if (count) count.textContent = String(detail.values.length)
   })
 </script>
+
+<style>
+  .data-table-example {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* A quiet toolbar line on the table's start edge; the live count carries full ink. */
+  .data-table-example__status {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .data-table-example__status [data-selected-count] {
+    color: hsl(var(--ink));
+  }
+</style>

@@ -44,6 +44,7 @@
 - [Tree](#tree)
 - [QRCode and Cascader](#qrcode-and-cascader)
 - [Maintainer checks](#maintainer-checks)
+- [Everyday controls and content](#everyday-controls-and-content)
 - [Resources](#resources)
 
 </details>
@@ -70,11 +71,55 @@ product documented in [`packages/swift-widget`](https://github.com/santi020k/lum
 application component catalog and keeps timelines, App Intents, deep links, and backgrounds owned
 by the widget target.
 
+Checkbox, radio-group, and segmented-control labels follow the active theme’s bundled font,
+including their supporting descriptions. Their native target sizes and Dynamic Type scaling remain
+unchanged when switching themes.
+
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton`, `LumenIconButton`, and their public styles accept optional `tone: .danger` or
+`.success`. Keep `intent` as `.primary`, `.secondary`, or `.quiet` to choose prominence. Quiet
+semantic actions remain transparent; secondary semantic actions use the tone mixed 8% into the
+surface with no border, and their labels mix the tone with ink, as on the web. Disabled buttons use
+a neutral muted surface, line border, and muted label at full opacity. Named theme status-text and
+on-success overrides remain active.
+
+Pointer hover and press feedback follow the active theme without changing control geometry.
+Buttons, icon buttons, tabs, segmented choices, and actionable cards retain native keyboard
+activation; disabled controls do not highlight on hover. Quiet actions keep a transparent surface,
+so they can sit inside selected navigation rows without adding a second filled rectangle.
+Mac loading indicators draw in the control's foreground color and pause under Reduce Motion.
+
+The default theme draws the shared v6 depth from `LumenShadows`: cards, neutral alerts, primary
+buttons, and fields rest on the small shadow and toasts on the large one, in the active color
+scheme. Card borders mix the line color 55% toward the surface; alert, toast, banner, and badge
+tones use opaque fills mixed from the tone, surface, and line colors. Focused fields draw a 2 pt
+brand edge with a soft halo, and invalid fields a danger-mixed border at rest. Named themes with
+their own elevation keep their treatment.
+
+```swift
+// Present confirmation before performing the destructive operation.
+LumenButton("Delete workspace", intent: .primary, tone: .danger, role: .destructive) { confirmDelete() }
+LumenButton("Remove device", intent: .quiet, tone: .danger, role: .destructive) { removeDevice() }
+LumenButton("Connect", intent: .primary, tone: .success) { connect() }
+```
+
+Tone never infers `ButtonRole`: continue passing `.destructive` to the actual SwiftUI button.
+System alerts, menus, and confirmation dialogs retain their platform presentation. For system-owned
+controls, apply `LumenButtonStyle(intent: .secondary, tone: .danger)` where styling is appropriate.
+
+Existing source needs no migration. Omitted tone retains existing intent rendering; an explicit
+tone overrides the color of legacy `.danger`/`.success` intents, which remain prominent. Loading
+indicators use the resolved foreground, and disabled/loading semantics and target sizes are unchanged.
+
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and use **Exact Version** `5.4.0` for a reproducible production
-build. Choose **Up to Next Major Version** from `5.4.0` when the application intentionally accepts
+`https://github.com/santi020k/lumen`, and use **Exact Version** `6.0.0` for a reproducible production
+build. Choose **Up to Next Major Version** from `6.0.0` when the application intentionally accepts
 compatible Lumen updates. Reserve the `main` branch for local evaluation. Add the `LumenUI` product
 to your application target. The package manifest lives at the repository root, so the Git
 dependency works directly; no npm package, CocoaPod, or copied source is required.
@@ -85,7 +130,7 @@ For a project managed with `Package.swift`, add the package and product explicit
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen",
-        exact: "5.4.0"
+        exact: "6.0.0"
     )
 ],
 targets: [
@@ -98,11 +143,11 @@ targets: [
 ]
 ```
 
-Use `.package(url: "https://github.com/santi020k/lumen", from: "5.4.0")` instead when the
+Use `.package(url: "https://github.com/santi020k/lumen", from: "6.0.0")` instead when the
 application's update policy accepts later compatible releases. Commit `Package.resolved` for
-applications, generated Xcode projects, and CI builds, then verify its `version` is `5.4.0` and its
-`revision` matches the `v5.4.0` tag before shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 5.4.0` for compatible updates or `exactVersion: 5.4.0` for an exact
+applications, generated Xcode projects, and CI builds, then verify its `version` is `6.0.0` and its
+`revision` matches the `v6.0.0` tag before shipping. XcodeGen projects use the same policy in
+`project.yml` with `version: 6.0.0` for compatible updates or `exactVersion: 6.0.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
@@ -162,17 +207,85 @@ LumenButton(
 )
 ```
 
-`LumenText`, `LumenBadge`, `LumenSpinner`, text buttons, `LumenTextField`, `LumenTextarea`, and
-`LumenFieldGroup` accept the contract where runtime bridges are commonly needed. Locale selection,
-translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
+`LumenText`, `LumenBadge`, `LumenSpinner`, text buttons, `LumenTextField`, `LumenTextarea`,
+`LumenFieldGroup`, `LumenDateField`, `LumenEmptyState`, `LumenErrorState`, `LumenSectionHeader`,
+`LumenToast`, and `LumenIconButton` accept this contract. Date-field descriptions/errors, state
+descriptions/reference labels, section subtitles, and icon-button accessibility labels preserve
+the same localized-versus-verbatim distinction. Existing localized-key initializers remain available.
+Locale selection, translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
 environment or application copy state updates mounted views normally.
 
+`LumenDateField(selection:accessibilityLabel:...) { label }` accepts custom native label content while
+preserving its bounds and validation hints. Its required `accessibilityLabel: LumenTextContent` names
+the native picker directly, including when the visible label combines an icon and text. Match that name
+to the visible label, using `.localized(...)` for catalog copy or `.verbatim(...)` for resolved copy.
+This custom-label overload keeps the native picker; localized and runtime title initializers use the
+styled field trigger and derive their accessible name from the title.
+
+```swift
+LumenDateField(selection: $releaseDate, accessibilityLabel: .verbatim("Publish on")) {
+    HStack(spacing: LumenSpacing.sm) {
+        LumenIcon(name: .calendar, size: .sm).accessibilityHidden(true)
+        LumenText(.verbatim("Publish on"), variant: .label)
+    }
+}
+```
+
+A section header can use
+`leading: { LumenIcon(name: .calendar) }` before its `actions` closure; the leading slot is decorative
+and hidden from accessibility, so meaningful information belongs in the title or subtitle.
+`LumenToast(..., dismissLabel: .verbatim(copy.dismiss))` gives its close button application-resolved
+copy without changing the application's dismissal or announcement ownership.
+
+### Character limits
+
+`LumenTextField` and `LumenTextarea` accept `characterLimit` as a validation-only limit. It counts
+user-perceived characters, matching web `CharacterCount`: a composed accent, emoji with skin tone,
+family emoji, or flag counts once. It does not count UTF-16 code units like `PromptComposer.maxLength`.
+The bound text is never truncated or rewritten, including paste, selection replacement and IME
+marked text. The native editor keeps its selection and undo behavior. Zero, negative and limits
+above one billion disable the limit, matching the shared web contract.
+
+The counter shows remaining or excess characters; excess text receives invalid field styling and
+an accessibility hint. An explicit error message takes precedence over that hint. The visible
+counter does not post per-keystroke announcements, including during composition. Its default
+`"\(remaining) characters left"` and `"\(excess) characters over the limit"` keys can be translated
+and pluralized in the host's string catalog. Supply `characterCountLabel` for application-owned copy.
+
+```swift
+let count = LumenCharacterCountSnapshot(text: note, max: 280)
+
+LumenTextarea(
+    .verbatim(copy.noteLabel),
+    text: $note,
+    characterLimit: 280,
+    characterCountLabel: { .verbatim(copy.remainingCharacters($0.remaining ?? 0)) }
+)
+LumenButton("Save", disabled: count.isOverLimit, action: save)
+```
+
+The application owns submission validation. `LumenCharacterCountSnapshot` exposes `count`, `max`,
+optional `remaining` (negative over the limit), and `isOverLimit` for the same decision outside the
+field. A limit does not silently disable unrelated actions or discard an already loaded long value.
+
+`LumenDivider()` preserves the horizontal one-point separator. Use
+`LumenDivider(orientation: .vertical).frame(height: 24)` in a bounded toolbar or split layout.
+Both orientations remain decorative and use the theme's line token. Keep SwiftUI's native `Divider`
+inside `Menu` and `contextMenu`, where the platform owns semantic command grouping.
+
+### Native composition
+
 Selection controls also use native localization keys for their accessibility state values.
-Translate `Checked` and `Not checked` for Checkbox, and `Selected` and `Not selected` for
-RadioGroup, SegmentedControl, and Tabs in the consuming application's string catalog.
+Translate `Checked` and `Not checked` for Checkbox, `Selected` and `Not selected` for
+RadioGroup, SegmentedControl, and Tabs, `Expanded` and `Collapsed` for Disclosure, and the
+interpolated `"\(length) digits"` length InputOTP announces in the consuming application's string
+catalog.
 
 `LumenPicker("Theme", selection: ...)` displays the selected option using the native picker label.
-Use `currentValueLabel` only when supplying a custom selected-value presentation.
+Use `currentValueLabel` only when supplying a custom selected-value presentation. On iOS and
+visionOS, automatic and menu pickers sit in field chrome and keep the system menu; the title stays
+the accessible name, so pair the picker with `LumenFieldGroup` for a visible label. macOS keeps its
+native pop-up button.
 
 Rich native form composition remains controlled by the application:
 
@@ -185,13 +298,15 @@ LumenPicker(selection: $accent, style: .menu) {
     ForEach(Accent.allCases) { option in Text(option.name).tag(option) }
 }
 
-LumenTextarea("Caption", text: $caption, lineLimit: 2...6) {
+LumenTextarea(.localizedKey("Caption"), text: $caption, lineLimit: 2...6) {
     LumenButton("Assist", intent: .quiet, size: .sm, action: suggestCaption)
 }
 ```
 
 Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned undo group.
 `valueLabel` supplies the adjustable control's accessible value as well as its visible value.
+Sliders support keyboard focus and arrow adjustment. iOS 16 retains the native slider; iOS 17
+and later, macOS, and visionOS use the Lumen-drawn track.
 Set `showsLabel: false` for a slider embedded in an already labeled setting; the native control
 keeps its accessible name and formatted value:
 
@@ -287,15 +402,27 @@ Native presentation is available through `.lumenAlertDialog`, `.lumenSheet`, `Lu
 Application-resolved MultiSelect labels and SectionHeader count strings remain verbatim, including
 Markdown characters and strings that also occur in a localization catalog.
 Sheets scroll their content by default and keep actions outside the ordinary scrolling body.
+They fill with the theme surface (iOS 16.4, macOS 13.3, tvOS 16.4, and watchOS 9.4 or later) and
+use the web dialog type: an 18 pt semibold ink title over a 14 pt soft description. The header and
+footer hairlines appear only while the body scrolls beneath them; the dimming behind the sheet and
+the confirmation alert stay system-owned, as do `LumenMenu` and the Tooltip popover.
 At accessibility text sizes or compact iPhone heights, the complete sheet scrolls so headings and
 actions remain reachable. Set `scrollable: false` when the content already owns a native `List` or
 scroll container. Set `dismissible: false` to prevent interactive dismissal while saving; the
 application can still close the sheet through its binding. Dense list rows and section headers
-stack their independent content and actions at accessibility text sizes.
+stack their independent content and actions at accessibility text sizes. Section headers use an
+18 pt bold title, a muted 14 pt description, a capsule count pill, and quiet styling for plain
+trailing buttons. Settings rows use a 15 pt semibold label over a 13 pt muted description, and
+avatar initials are bold ink sized to the avatar. Skeletons pulse between full and 55% opacity
+every 1.6 seconds and hold still when Reduce Motion is on. `LumenTour` dims its surroundings with
+the shared modal scrim: the web's ink tint at 48% in light schemes and black at 60% in dark schemes
+or with Reduce Transparency.
 `LumenNavigationBar` selects among a small set of peer destinations while the application retains
 ownership of its `NavigationStack`, `NavigationSplitView`, deep links, and restoration state. Items
 support accessible dot, text, and capped count badges; `onReselect` lets the application scroll its
-active content to the top or pop its nested stack.
+active content to the top or pop its nested stack. The selected destination sits on a brand-soft
+pill with a brand icon and an ink label; every label is 12 pt medium, so selection never reflows the
+bar.
 Native `TabView` screens can opt into `.lumenTabBarMinimizeBehavior(...)` and attach adaptive
 expanded/compact content with `.lumenTabViewBottomAccessory` and `LumenTabAccessory`. iOS 26 uses
 the system tab behavior; earlier supported iOS releases retain the normal tab bar and use a
@@ -304,10 +431,14 @@ Components preserve Dynamic Type, SwiftUI environment behavior, and native acces
 of reproducing DOM behavior. `LumenIconName` provides all canonical Lucide interface icons and
 namespaced Font Awesome Free brands used by web, React Native, and Compose. Use
 `LumenIcon(name: .search)`, `LumenIcon(name: .brandGithub)`, or
-`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. The existing
-`systemName` initializers remain available for platform-specific controls that should follow SF
-Symbols conventions. Standalone icons are decorative unless labeled, and icon-only buttons require
-a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
+`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. `LumenEmptyState`,
+`LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`,
+`LumenWatchStatus`, and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
+`Image(lumenIcon: .house)` returns a template image for native `tabItem`, `Menu`, `Label`, and
+toolbar content. Banner and status bar tones default to the same catalog icons as Compose and React
+Native. The existing `systemName` initializers remain available for platform-specific controls
+that should follow SF Symbols conventions. Standalone icons are decorative unless labeled, and
+icon-only buttons require a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
 boundary.
 
 `LumenDisclosure` supports concise text labels and rich application-owned label views, with either
@@ -318,13 +449,78 @@ delegating URL opening, focus, disabled state, and accessibility behavior to Swi
 application-provided SwiftUI image content, so the application retains control of asset catalogs,
 `AsyncImage`, caching, and retry behavior.
 
-watchOS targets use a focused at-a-glance tier instead of the full phone catalog:
-`LumenWatchActionButton`, `LumenWatchProgressRing`, `LumenWatchStatus`, `LumenWatchMetric`, and
-`LumenWatchListRow`. Apply `.lumenTheme(...)` at the watch app root. Keep Digital Crown behavior,
+watchOS targets use a focused wearable tier instead of the full phone catalog:
+`LumenWatchActionButton`, `LumenWatchProgressRing`, `LumenWatchStatus`, `LumenWatchMetric`,
+`LumenWatchListRow`, `LumenWatchActionRow`, `LumenWatchToggle`, and `LumenWatchValueStepper`.
+Apply `.lumenTheme(...)` at the watch app root. Keep Digital Crown behavior,
 Always On policy, complications, WidgetKit timelines, notifications, haptics, synchronization, and
 health or safety decisions in the application.
 
-The same component APIs work in iOS, macOS, and visionOS targets. Lumen automatically uses
+See the [Watch and wearables guide](https://lumen.santi020k.com/docs/wearables#apple-watch) for
+watchOS 9+ target setup, a complete interactive SwiftUI app, theme configuration, and simulator
+instructions. `LumenWatchProgressRing` hides its ring strokes when `isLuminanceReduced` is true
+while retaining center content and its accessibility value.
+
+Watch actions accept `loading: true` to prevent repeat activation while retaining their semantic
+tone. Use `loadingAccessibilityValue` for localized or runtime busy text, and the `LumenTextContent`
+initializer for runtime action names. Reduced motion and reduced luminance use a static loading
+symbol. An explicitly disabled action does not show loading feedback. Metrics and rows inherit the
+selected theme's typography and radii; rows stack their slots at accessibility text sizes.
+Their opaque surfaces keep small-screen content legible.
+
+```swift
+LumenWatchActionButton(
+    .verbatim("Save session"),
+    loading: isSaving,
+    loadingAccessibilityValue: .verbatim("Saving session"),
+    action: saveSession
+) {
+    LumenIcon(name: .check)
+}
+```
+
+`LumenWatchActionRow` is one native button with optional detail and decorative leading content.
+It accepts a native `ButtonRole`; keep navigation and secondary actions outside its label.
+`LumenWatchToggle` binds a Boolean value through the native watch toggle. Its label area flips the
+value as well as the switch, so the whole row responds outside a `List`. Both allow multiline labels
+and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
+ancestor. Titles and details accept localized keys or `LumenTextContent` for runtime copy.
+
+`LumenWatchValueStepper` adjusts an application-owned integer through separate decrease and increase
+buttons and VoiceOver adjustment. It is distinct from the workflow-progress `LumenStepper`.
+Reversed minimum and maximum values are normalized, a nonpositive step becomes one, and arithmetic
+saturates at the bounds without overflowing. An out-of-range binding is clamped for display; Lumen writes only after a user
+action. Equal bounds disable both buttons. Supply `formatValue` for units or localized numbers and
+`decrementLabel` / `incrementLabel` for localized action labels; each button combines its label with
+the control title for context and exposes the formatted current value to VoiceOver. On watchOS 10
+and later, a button that changes the value also announces the new formatted value.
+
+```swift
+#if os(watchOS)
+struct WatchQuickSettings: View {
+    @State private var reminders = true
+    @State private var minutes = 15
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: LumenSpacing.md) {
+                LumenWatchToggle("Reminders", isOn: $reminders)
+                LumenWatchValueStepper(
+                    "Duration", value: $minutes, minimum: 1, maximum: 60, step: 5,
+                    formatValue: { "\($0) min" }
+                )
+                LumenWatchActionRow("Reset duration", action: { minutes = 15 }) {
+                    LumenIcon(name: .rotateCcw, size: .md)
+                }
+            }
+        }
+        .lumenTheme(.dark)
+    }
+}
+#endif
+```
+
+The shared phone component APIs work in iOS, macOS, and visionOS targets. Lumen automatically uses
 touch-friendly dimensions on iPhone and iPad, compact pointer-friendly dimensions on Mac, and
 regular native SwiftUI dimensions for spatial interfaces. Shared views normally need no platform
 checks:
@@ -374,12 +570,26 @@ icon with a progress indicator using the selected intent's foreground color, and
 activation. Use a styled native button when its visual content must change beyond that fixed
 icon-to-progress transition.
 
-`LumenButton` also disables activation while loading and overlays progress on its existing label.
-Keep the label unchanged to preserve its width and height; changing the label text is an
+`LumenButton` also disables activation while loading and keeps its label visible beside a leading
+progress indicator, as the web Button does. The button keeps its height and widens by the indicator
+and its gap; reserve that width when nearby layout must not move. Changing the label text is an
 application-owned layout change. Supply localized `loadingAccessibilityValue` when needed.
 
 Use `.lumenControlDensity(.regular)` or `.lumenControlDensity(.compact)` on a view hierarchy only
 when a project intentionally needs to override the platform default.
+
+`LumenToggle` respects `.labelsHidden()` where SwiftUI exposes `labelsVisibility` (iOS 18, macOS 15,
+visionOS 2). Inside a `LumenSettingsRow` the row title is the visible label, so the switch draws only
+its track on every supported system; its own label still names it for VoiceOver. Apply
+`.labelsVisibility(.visible)` to keep that label beside the track. Pass `action:` to make a settings
+row one navigation button with a trailing catalog chevron; its control slot then shows a passive
+value, such as the current choice.
+
+`LumenListRow(isSelected:action:)` adds the brand-soft selected fill and the selected trait, and an
+`action` makes the leading and content area a button with pressed, hover and focus feedback across
+the row. A tap elsewhere on the row runs the same action, while controls in `trailing` keep their
+own taps and VoiceOver elements. `LumenSectionHeader` exposes its title and count as one heading for
+the VoiceOver headings rotor; the description and actions follow as separate elements.
 
 ```swift
 LumenSettingsRow(
@@ -389,6 +599,18 @@ LumenSettingsRow(
 ) {
     LumenToggle("Automatic updates", isOn: $automaticUpdates)
         .labelsHidden()
+}
+
+LumenSettingsRow("Language", icon: .languages, action: showLanguages) {
+    Text("English")
+}
+
+LumenListRow(isSelected: selection == project.id, action: { selection = project.id }) {
+    LumenIcon(name: .folder)
+} content: {
+    Text(project.name)
+} trailing: {
+    LumenIcon(name: .chevronRight, size: .sm)
 }
 
 LumenEmptyState(
@@ -451,7 +673,9 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, or `.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
+`.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -474,30 +698,118 @@ struct ReadingNotes: View {
                 }
                 .lumenThemeScope(.paper, scheme: .light)
         }
-        .lumenThemeScope(.field)
+        .lumenThemeScope(.luminous)
     }
 }
 ```
 
-Paper uses a scalable serif title. Field supplies rounded corners. The santi020k theme gives primary
-buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors. Each named theme uses solid
-surfaces by default. Pick the existing Studio or Glass preset through
-`LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected
+Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
+buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
+
+Luminous, Voltage, Signal, Studio, and Aura also bundle a font family and component treatments. Luminous
+uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
+rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
+1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
+and a 10 pt base radius with the default control shape and flat surfaces. Studio is a dense, quiet
+theme for pro tools such as editors, consoles and admin workspaces. It uses Inter, pure grays, ink
+primary actions, and one blue for links, selection, focus and the first chart series. A violet
+accent leads the second chart series. Its corners are 4, 6 and 8 pt, its controls use the compact
+chrome that keeps the full hit target, and its cards are flat, with full line borders and no
+shadow. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
+corners of 8, 12 and 20 pt, rounded controls, and a violet-to-blue brand gradient on primary
+actions. Its glow elevation lights raised layers with the brand color. Dark Aura uses light
+gradient stops under a dark label. LumenUI registers the bundled
+variable fonts for the process on first use and falls back to the system font when registration
+fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
+[FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
+The default and Glass presets and the santi020k theme use bundled Inter through the same automatic
+registration, as on the web. No app font-loader step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
+and platform setup differences.
+
+Each named theme uses solid surfaces by default. Pick the Glass preset through
+`LumenTheme(preset: .glass, scheme: .light)`. Surface and Card also support explicitly selected
 glass material with accessibility fallbacks.
 
-Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Field’s accent in each scheme.
+Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Paper’s accent in each scheme.
 Use this same value with `.lumenThemeScope(harbor)`, or supply the resolved theme to an app-owned
 window with `.lumenTheme(LumenTheme(harbor, scheme: .dark))`. Pass `applyTint: false` to retain
 application tint. A product that owns its title font can pass `textStyles:` to the initializer.
 
 ```swift
-let harbor = LumenNamedTheme.field.overridingColors { palette, scheme in
+let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
     palette.overriding(accent: scheme == .dark ? LumenColors.dark.brand : LumenColors.light.brand)
 }
 ```
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### Brand gradients and glow
+
+A named theme can paint its large filled brand surfaces with a `LumenBrandGradient`: an angle and
+two or three color stops for each scheme. Primary buttons and icon buttons, the solid brand badge, a
+checked switch, the progress bar and a selected calendar day take it. Disabled actions, status
+tones, and outline, secondary and quiet actions keep their solid colors. Labels keep `onBrand`, and
+shadows stay solid. The angle works as in CSS: 0 runs to the top, 90 to the right, and 135 from the
+top-left corner to the bottom-right corner. To paint your own view with a gradient you created, use
+`stops(for:)` or `linearGradient(for:size:)`, and pass the view's size so the angle matches the web
+at any aspect ratio.
+
+`brandSolid` stays the solid fallback, so make it the middle stop and check that `onBrand` stays
+readable along the whole gradient. When the system asks for increased contrast, every brand fill
+draws `brandSolid` instead, as the web does for `prefers-contrast: more`. A gradient can't combine
+with `inkActions`.
+
+`overridingColors` keeps the gradient while both schemes keep their `brandSolid`, so this accent
+change keeps Aura's gradient:
+
+```swift
+let launch = LumenNamedTheme.aura.overridingColors { palette, scheme in
+    palette.overriding(accent: scheme == .dark ? .mint : .teal)
+}
+```
+
+A new solid brand drops the gradient, so filled actions follow the new brand. Set a matching
+gradient, or remove one, with `overridingBrandGradient(_:)`:
+
+```swift
+// oceanLight and oceanDark are your app's three stops, checked against `onBrand`.
+let ocean = LumenBrandGradient(angle: 135, light: oceanLight, dark: oceanDark)
+let theme = LumenNamedTheme.aura
+    .overridingColors { palette, scheme in
+        let solid = ocean.stops(for: scheme)[1]
+        return palette.overriding(brand: solid, brandSolid: solid)
+    }
+    .overridingBrandGradient(ocean)
+```
+
+Pass `elevation: .glow` for brand-tinted light. In light schemes raised layers get a faint brand
+hairline and a neutral contact shadow, and menus, popovers and hovered actions add brand ambient
+light. Dark schemes add a lit top edge and a centered brand bloom. Cards use the smallest step,
+which has no bloom. Focus rings stay a separate solid outline.
+
+### New themes and values in minor releases
+
+A minor release can add named themes, and new cases to `LumenThemePreset`, `LumenControlShape`,
+`LumenThemeElevation` and `LumenThemeDensity`. A `switch` that lists every case stops compiling
+until you handle the new one. Add a `default` case if the switch should keep compiling across minor
+upgrades.
+
+### Retired Field, Clay, KinJar and the Studio preset
+
+Lumen 6 removes `LumenNamedTheme.field`, `.clay` and `.kinjar` and the `LumenThemePreset.studio`
+case. The palette generator in `@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds
+`field`, `clay`, `kinjar` and `studio` entries, which are starting points based on the retired
+themes. Pass an entry's `seeds` to `createLumenPalette(seeds)` for light and dark color tokens. Pass
+the result to
+`lumenPaletteToThemePack(name, palette)`, then call `exportLumenThemePackNative(pack, 'swiftui')` to
+write a Swift source file with your app's themes.
+
+- Field and Clay: generate a pack from the matching starter.
+- KinJar: use `.luminous` for Manrope, pill actions and soft depth, with a palette pack generated
+  from the `kinjar` starter.
+- Studio: use the Studio named theme, `.studio`. For a look closer to the Lumen 5 preset, keep the
+  default preset and apply a pack generated from the `studio` starter instead.
 
 ## Data visualization
 
@@ -512,9 +824,25 @@ preserving the iOS 16 baseline. Data charts provide native mark accessibility, a
 and a readable disclosure list. See the shared
 [data-visualization guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md).
 
+Bar, pie, scatter, range and combo charts accept optional `heading` and `description`, like the
+line chart. Two or more series receive a compact legend. Line charts keep category labels at
+missing points, break the line at gaps, and show point markers above a fading area; combo overlays
+use the same markers and dash patterns. Grouped bars sit side by side and scatter bubbles honor
+their supplied sizes. `LumenSparkline` fills the available width, marks the final value, and accepts
+`area: true`. The chart data disclosure remains a quiet inline action beneath the plot.
+
 Pass `labels` for localized support copy. A finite zero remains valid data. Line charts also accept
 `reference: LumenChartReference(...)`; set a datum's `tone` and `toneLabel` together so an
 intensity or status encoding is never communicated by color alone.
+
+Value axes match the web: they round the data outward to 1, 2, 2.5, or 5 × 10ⁿ ticks, and bar,
+combo, waterfall, and histogram axes include zero. Ticks use grouped labels and switch the whole
+axis to compact notation (`15K`, `1.25M`) when a label would pass five characters, in the
+environment locale when `LumenChartLabels.formatValue` is omitted or `nil`. Every explicitly
+supplied formatter labels ticks unchanged, even when its output matches `formatted()`. Histogram
+`formatBoundary` follows the same rule, so custom standard notation and pinned locales remain
+authoritative. The stored `labels.formatValue` closure still formats exact data when the argument
+is omitted. Gridlines are hairlines in the theme's `line` color with a full-strength zero baseline; category axes draw none.
 
 `LumenLineChart` and `LumenBarChart` accept `bare: true` inside an existing surface and an exact
 plot `height` in points. The default is 220; zero, negative, or nonfinite heights fall back to 220.
@@ -605,7 +933,8 @@ cancellation and clearing stale selection as the query changes. Loading, empty, 
 retry states are explicit, and disabling/read-only dismisses results. Keep suggestions to a small
 useful set. Password visibility resets on blur and when editing is disabled; native autofill hints
 use a password fallback for new passwords on macOS 13. OTP uses one native editor, preserves paste
-and selection, and never submits or verifies its completion automatically. Provider suggestions
+and selection, and never submits or verifies its completion automatically. Decorative segment cells
+draw the code over that transparent editor, and six- and eight-digit codes split into two groups. Provider suggestions
 require consumer validation.
 
 Image comparison accepts before/after view builders and a `Binding<Double>` for the visible after
@@ -636,7 +965,8 @@ values and expose exact data. See the [shared visualization contract](https://gi
 `startDate` / `endDate` strings. It uses proleptic Gregorian UTC dates, seven day rows and week
 columns, with horizontal scrolling for long ranges. `weekStartsOn` accepts `0` (Sunday) or `1`
 (Monday); optional `weekdayLabels` contain seven Sunday-indexed application-localized labels.
-Defaults use the environment locale. `formatDate` customizes exact date and week labels.
+Defaults use the environment locale: the axis shows month names once per month and the date-range
+caption uses localized dates. `formatDate` customizes exact date labels; `nil` retains the default.
 Ranges include at most 3,660 days; invalid dates, duplicates, out-of-range measurements and
 nonfinite values fail closed. Omitted days remain missing rather than becoming zero.
 The accessible summary counts measured days, including zero, and excludes missing days.
@@ -666,8 +996,10 @@ LumenCalendarHeatmap(data: [.init(date: "2026-09-01", value: 0)],
 
 All three use `LumenChartLabels` for application-localized numeric formatting, missing and invalid
 states, and expandable exact data. Funnel and box rows require unique IDs and nonempty labels.
-Optional increasing calendar/box domains must include every observed value; omitted domains
-resolve from measurements with finite padding for constant values. No raw-sample aggregation is
+Optional increasing calendar/box domains must include every observed value. An omitted box-plot
+domain rounds outward to about five nice value-axis ticks; an omitted calendar domain resolves
+from measurements with finite padding for constant values. Calendar cells ramp the first series
+color from 15% opacity, and the legend shows that ramp as five swatches. No raw-sample aggregation is
 performed. Native fonts, semantic chart colors and adaptive row labels preserve text accessibility.
 
 `LumenRangeSlider` provides a controlled numeric interval with independently named endpoints,
@@ -686,7 +1018,8 @@ Loading or search failure hides stale results; `errorMessage` is form validation
 close the sheet. Localize all action/result labels and count/removal formatters.
 `LumenSearchField` also accepts `clearLabel` to localize its clear action.
 
-Removal actions are sorted by their selected string values for deterministic presentation.
+Selected values render as removable chips sorted by their selected string values for deterministic
+presentation.
 The `Set<String>` binding represents membership and does not preserve selection chronology.
 
 ```swift
@@ -696,7 +1029,8 @@ LumenMultiSelect("Teams", values: $teams, query: $query, options: matchingTeams,
 
 ## Rating
 
-`LumenRating` renders controlled whole-star selection. Zero means unrated; the
+`LumenRating` renders controlled whole-star selection with solid stars: `warning` for the score
+and the line color for the rest of the scale. Zero means unrated; the
 maximum is clamped to 1 through 100. Out-of-range display values are clamped without
 rewriting host state. Disabled and read-only controls cannot emit edits. Supply
 `formatOption` to localize accessible option names (the neutral default is `3 / 5`).
@@ -705,7 +1039,8 @@ The host owns persistence and may reset the controlled value to zero.
 ## Progress, history and location
 
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
-descriptions and localized state labels. Vertical is the native default; horizontal
+descriptions and localized state labels, which are announced rather than printed beside
+each step. Vertical is the native default; horizontal
 layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
 actions with optional decorative markers. `LumenBreadcrumb` reports ancestor IDs
 through `onNavigate`; current and disabled locations cannot navigate. The host
@@ -716,7 +1051,10 @@ owns routing, event ordering and workflow updates. See the
 
 `LumenTable` renders stable, labelled records using host-formatted cells, with a
 horizontal table layout available. `LumenDataTable` adds controlled sorting and
-row selection. Manual sorting preserves server order by default; explicit client
+row selection. Both draw one framed table. Pass `align: .end` to a `LumenTableColumn` for
+numeric values: they use monospaced digits and, in the `.scroll` layout, align to the trailing
+edge. Columns default to `.start`.
+Manual sorting preserves server order by default; explicit client
 sorting is stable and keeps missing values last. Selections retain filtered IDs;
 visible bulk actions skip disabled rows. Loading/error states hide stale controls.
 Supply localized labels and `formatSort`; the host owns requests and persistence.
@@ -738,7 +1076,10 @@ The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Im
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
 `LumenCascader` browses validated tree branches and emits controlled leaf paths,
-with localized navigation and safe loading/error states. See the
+with localized navigation and safe loading/error states. It starts closed: a field-style
+trigger shows the selected path and opens an inline panel, and choosing a leaf closes it.
+Read-only cascaders open to browse but cannot select; disabled ones cannot open. Supply
+`expandedLabel` and `collapsedLabel` to localize the trigger's announced state. See the
 [Cascader contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/cascader.md).
 
 ### Calendar, Agenda and Kanban
@@ -751,8 +1092,17 @@ Hosts retain dataset and persistence ownership. See the native contracts for
 [KanbanBoard](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-board.md), and
 [KanbanColumn](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-column.md).
 
+Agenda and Schedule sit in one framed panel. Agenda rows lead with the event title and trail
+the time in tabular digits, divided by hairlines; with `onEventPress` they become pressable rows.
+Kanban columns are muted fills with a title and count pill around bordered cards, and every move
+remains a visible, labelled control drawn as a quiet chevron button: up and down within a column,
+left and right toward other columns, doubled for columns further away. Previous and next range
+controls are quiet chevrons that keep their localized labels.
+
 `LumenSchedule` adds a controlled day/week time grid using Agenda events, overlap
-lanes and accessible host move requests. See the [Schedule contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/schedule.md)
+lanes and accessible host move requests. Events are brand-soft blocks with a brand leading bar,
+a 13 pt title, and a 12 pt time line that short blocks drop.
+See the [Schedule contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/schedule.md)
 for bounded ranges, wall-clock conversion ownership and adapter APIs.
 
 `LumenColorPicker` provides validated controlled color text, HSV channels and an
@@ -794,6 +1144,64 @@ See the [Rating](https://github.com/santi020k/lumen/blob/main/docs/native-parity
 contracts for controlled state, localization, native composition and verification. Timeline items
 accept `isLast` to omit the final connector; application content and ordering remain host-owned.
 
+## AI and chat
+
+Nine components build chat and agent screens. The host owns every request, stream, rating and
+decision; the components present state and report what the person pressed. All copy is shown
+verbatim, so pass localized strings. Status vocabularies match `@santi020k/lumen-core`:
+`LumenStreamStatus`, `LumenToolStatus`, `LumenApprovalStatus`, `LumenApprovalResponse`,
+`LumenMessageFeedback` and `LumenMessageSender`.
+
+- `LumenMessage` is one chat row: the assistant on the muted surface at the leading edge, the person
+  on brand soft at the trailing edge, at most 85% of the column, with an optional avatar slot.
+- `LumenStreamMessage` is an assistant reply without a bubble: content, a status line whose dot
+  pulses while streaming, then optional `actions` and `sources`. A changed `statusLabel` is
+  announced politely; the growing content is not.
+- `LumenPromptComposer` binds the prompt text. Send turns on for visible text within `maxLength`
+  (UTF-16 code units, default 4000). At the limit, typing or pasting keeps only the inserted
+  characters that fit, never splits a character and never drops existing text; deleting is always
+  allowed. `onSubmit` receives the text trimmed like JavaScript's `trim()`; the host clears the
+  binding. While `pending` the field is marked busy and a Stop button follows Send and calls
+  `onStop`. With `submitOnEnter`, Return sends instead of breaking the line: on iOS and visionOS any
+  Return from a hardware or on-screen keyboard sends, so the prompt has no typed line breaks; on
+  macOS 14 a Return without modifiers sends and Shift-Return breaks the line (macOS 13 keeps Return
+  as a line break).
+- `LumenReasoning` opens while `status` is `.streaming`, shimmers its label, and closes once when
+  streaming ends unless `collapseOnComplete` is false. Once the person toggles it, it stays where
+  they left it. Pass `isExpanded` to own the state.
+- `LumenMessageActions` shows Copy (when `copyValue` is set), Retry (with `retry: true`) and a good
+  and bad rating. Pressing the current rating clears it. `disabled` or an empty `messageId` turns off
+  Retry and the ratings; Copy stays available, writes the system pasteboard and announces the result.
+  `onCopy` receives the message id and the copied value after a successful write.
+- `LumenPromptSuggestions` trims suggestions like JavaScript's `trim()`, drops empty labels, falls
+  back to the label as the value and keeps duplicates. `onSelect` receives the value; the host fills its composer.
+- `LumenToolActivity` is a collapsible record of one tool call whose `statusLabel` is announced
+  politely when it changes.
+- `LumenApprovalCard` asks for a decision. Approve and Reject respond only while the request is
+  `.pending` with a non-empty `requestId`; the host updates `status` and must still authorize the
+  operation itself.
+- `LumenSourceCitation` links only absolute `http` and `https` URLs without credentials, through the
+  environment's `openURL` so hosts can route it in-app. Anything else renders the same chip as inert
+  text.
+
+`LumenMessage`, `LumenStreamMessage`, `LumenApprovalCard` and `LumenSourceCitation` are available on
+every Apple platform; citations are always inert on tvOS, which has no browser. The composer,
+reasoning, message actions, suggestions and tool activity are available on iOS, iPadOS, macOS and
+visionOS.
+
+```swift
+LumenStreamMessage(status: reply.status, statusLabel: reply.statusLabel) {
+    Text(verbatim: reply.text)
+} actions: {
+    LumenMessageActions(messageId: reply.id, copyValue: reply.text, retry: true,
+                        onRetry: regenerate, onFeedback: { id, rating in store(rating, for: id) })
+} sources: {
+    LumenSourceCitation("Release notes", href: reply.sourceURL)
+}
+LumenPromptComposer(text: $draft, pending: reply.status == .streaming, submitOnEnter: true,
+                    onSubmit: { prompt in send(prompt); draft = "" }, onStop: cancel)
+```
+
 ## Maintainer checks
 
 Maintainers can prove semantic-tag resolution, clean consumer builds for every declared Apple
@@ -806,15 +1214,388 @@ The Swift release version follows the umbrella version in `registry/release-mani
 `pnpm run sync:swift-version` updates every public Swift installation example, and
 `pnpm run check:swift-version` prevents release validation from passing with a stale tag or pin.
 
+## Everyday controls and content
+
+Lumen 6 adds `LumenAccordion`, `.lumenPopover`, `LumenToggleButton`, `LumenToggleGroup`,
+`LumenCheckboxGroup`, `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`,
+`LumenDescriptions`, and `LumenStatusDot` on iOS, macOS, and visionOS. Their string properties
+accept application-localized runtime text. Collections require unique, nonblank IDs; invalid
+collections render no controls instead of routing an action to an ambiguous item.
+
+```swift
+LumenAccordion(items: [
+    .init(id: "shipping", title: "Where can I use Lumen?")
+], expanded: $expanded, mode: .single) { _ in
+    LumenText("Use shared foundations across web and native apps.")
+}
+
+LumenToggleGroup("Formatting", selection: $formatting, items: [
+    .init(id: "italic", label: "Italic", icon: .italic),
+    .init(id: "underline", label: "Underline", icon: .underline)
+])
+
+LumenCheckboxGroup("Channels", selection: $channels, options: [
+    .init("Email", value: "email"), .init("Community", value: "community")
+], required: true)
+
+LumenCheckboxCard("Release updates", isOn: $subscribed, description: "A concise email summary.")
+
+LumenRadioCardGroup("Plan", selection: $plan, options: [
+    .init(id: "personal", label: "Personal"), .init(id: "team", label: "Team")
+])
+
+LumenTagGroup("Topics", tags: tags, removeLabel: { "Remove \($0)" }) { id in
+    tags.removeAll { $0.id == id }
+}
+
+LumenDescriptions(items: [.init("Project", value: "Lumen UI")], columns: 2, label: "Project details")
+LumenStatusDot(tone: .success, pulse: true, label: "Available")
+```
+
+Accordion expansion uses a `Binding<Set<String>>`, or `defaultExpanded` for internal state.
+Single mode closes the previous section when another opens; disabled headers cannot change
+selection. Toggle groups are independent multiple selection; use `LumenSegmentedControl` for
+one choice. Groups use the platform's normal keyboard focus order rather than web roving arrows.
+Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Required and error copy
+is descriptive; the host owns validation and selection. Multiple-selection updates preserve unrelated
+host IDs. A tag removal callback changes no data itself; after the host removes the tag, focus
+moves to the next available remove button, then the previous one, or the empty group.
+
+```swift
+LumenButton("Sharing options") { showingSharing = true }
+    .lumenPopover(isPresented: $showingSharing, placement: .bottomStart) {
+        LumenCheckbox("Email updates", isChecked: $subscribed)
+        LumenButton("Done") { showingSharing = false }
+    }
+```
+
+The native popover owns collision avoidance, arrow spacing, outside-press and keyboard dismissal,
+and presentation focus. Start/end placement follows layout direction. The panel scrolls when its
+content exceeds the available presentation space, with a 480-point preferred height cap. Dismissal
+restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths retain the system's
+adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
+decorative without a nonblank label, and stop pulsing under Reduce Motion.
+
+## Workflow components
+
+Eleven components cover form feedback, filtering, bulk actions, files and guidance. They share the
+pure rules of `@santi020k/lumen-core`, so counting, error normalization, announcements and numbering
+match the web and the other native adapters. String properties are shown verbatim, so pass
+application-localized text.
+
+`LumenCharacterCount`, `LumenErrorSummary`, `LumenAttachment`, `LumenAttachmentList`,
+`LumenFloatingBadge`, `LumenStatGroup` and `LumenSteps` are available on every Apple platform.
+`LumenInputGroup`, `LumenFilterBar`, `LumenSelectionBar` and `LumenSpeedDial` are available on iOS,
+iPadOS, macOS and visionOS.
+
+```swift
+LumenInputGroup("Website", text: $site, leadingText: "https://", trailingText: ".com")
+LumenInputGroup("Search", text: $query, leading: { LumenIcon(name: .search, size: .sm) })
+
+LumenTextField("Bio", text: $bio)
+LumenCharacterCount(text: bio, max: 160)
+
+LumenErrorSummary(errors: LumenFormErrors(
+    fields: [.init(name: "email", message: "Enter an email address.")],
+    form: ["We couldn't save your profile."]
+)) { error in focusedField = Field(rawValue: error.name) }
+
+LumenFilterBar(filters: filters, resultLabel: "24 projects",
+               onRemoveFilter: { id in filters.removeAll { $0.id == id } },
+               onReset: { filters.removeAll() }) {
+    LumenTextField("Search projects", text: $query)
+}
+```
+
+- `LumenInputGroup` joins one field with muted text addons and leading or trailing slots in a single
+  frame with the shared field focus ring, invalid border and read-only fill. `label` names the field
+  for assistive technologies and is not drawn; addon text joins the field's hint. Pass a slot with
+  its `leading:` or `trailing:` label, or both with trailing-closure syntax. Keyboard modifiers such
+  as `.keyboardType(_:)` applied to the group reach the field.
+- `LumenCharacterCount` counts grapheme clusters (`String.count`) and never truncates. It turns
+  warning at or below the highest `announceAt` threshold below `max` (default 20, 10, 0) and danger
+  over it. Crossing a threshold while typing, going over the limit and coming back within it are
+  announced politely; the first value, deletions and a changed `max` are silent. Pass
+  `remainingLabel` and `overLabel` closures for languages other than English.
+- `LumenErrorSummary` lists form messages first, then field errors; `LumenFormErrors` trims both and
+  drops blank entries, and a field can repeat to list several messages. A field error with
+  `focusable` (the default) calls `onSelectError`, where the host moves focus to that field. When
+  errors appear, including when they return after being cleared, accessibility focus moves to the
+  heading unless `focusOnAppear` is false. With no errors it draws nothing.
+- `LumenFilterBar` toggles its controls from a summary that reports its expanded state; pass
+  `isExpanded` to own it. Active filters are pills, removable with `onRemoveFilter` and named by
+  `removeLabel`; Reset appears with `onReset` while filters are active. A changed `resultLabel` is
+  announced politely. `pending` disables removal and reset. A repeated filter id keeps its first
+  filter only.
+- `LumenSelectionBar` hides at 0 and announces count changes politely at most every `announceDelay`
+  seconds (default 0.75, capped at 60; negative or non-finite values use the default), latest count
+  last, and `clearedLabel` when the count drops to 0. The host
+  places it, for example with `.safeAreaInset(edge: .bottom)`, and empties its selection in
+  `onClear`.
+- `LumenAttachment` is a file row with an icon tile or a custom leading view, a truncated filename,
+  metadata and trailing actions. With `action` the row's summary is one button; trailing actions
+  stay separate. `busy` draws a sweeping upload bar, still under Reduce Motion, and reports
+  `busyLabel`. Inside `LumenAttachmentList`, rows share one frame with hairline dividers.
+- `LumenFloatingBadge` hangs a danger count pill on an anchor's top-trailing corner; counts above
+  `max` read `99+` and zero hides unless `showZero`. It is decorative unless you pass `label`, so put
+  the count in the anchor's own name.
+- `LumenStatGroup` lays stats in as many columns of at least `minimumWidth` points (default 160) as
+  fit, with equal row heights. `dividers: true` puts them on one framed surface split by hairlines.
+- `LumenSteps` numbers `LumenStep` values from `start` (values beyond one million either way fall
+  back to 1), as a list or a `rail` joined by a connector. Titles are headings read with their
+  displayed number, such as "3. Invite your team"; the markers are hidden from assistive
+  technologies. Every step is shown, even when ids repeat.
+- `LumenSpeedDial` is a floating action button whose actions open toward `direction`, nearest first;
+  `left` and `right` mirror under right-to-left layout. Choosing an action, an outside press, Escape
+  and the accessibility escape gesture close it. Focus moves to the first action on open and back to
+  the trigger on close. The actions float over neighboring content, so leave room on that side.
+  Across it they center on the trigger, or line up with its edge to stay inside the window. A
+  repeated action value keeps its first action only.
+
+```swift
+LumenSelectionBar(count: selection.count, onClear: { selection.removeAll() }) {
+    LumenButton("Archive", intent: .secondary, size: .sm) { archive(selection) }
+}
+
+LumenAttachmentList("Files") {
+    LumenAttachment("Report.pdf", meta: "PDF · 2.4 MB", action: { open(report) })
+    LumenAttachment("Photo.heic", meta: "Uploading", icon: .image, busy: true)
+}
+
+LumenFloatingBadge(count: unread) {
+    LumenIconButton(name: .mail, label: "Inbox, \(unread) unread") { showInbox() }
+}
+
+LumenStatGroup("Usage", dividers: true) {
+    LumenStat("Projects", value: "42")
+    LumenStat("Members", value: "18")
+}
+
+LumenSteps([.init(title: "Add the package"), .init(title: "Apply a theme")], layout: .rail)
+
+LumenSpeedDial("Create", actions: [.init("New project", value: "project", icon: .folder)]) { value in
+    create(value)
+}
+```
+
+## Utility components
+
+Eight components cover metrics, review lists, compact controls, secrets, inline option lists and
+queued notifications. Their rules match the web: number formatting, locale cycling, masks, toast
+queue order and list box navigation. String properties are shown verbatim, so pass
+application-localized text.
+
+`LumenAnimatedNumber`, `LumenChangeSummary`, `LumenThemeToggle`, `LumenLanguageToggle`,
+`LumenSecretValue` and `LumenToastViewport` are available on every Apple platform. `LumenToolbar`
+and `LumenListBox` are available on iOS, iPadOS, macOS and visionOS.
+
+```swift
+LumenAnimatedNumber(1280, prefix: "$")
+    .font(.title.weight(.semibold))
+LumenAnimatedNumber(2014, grouping: false, variant: .odometer)
+
+LumenChangeSummary("Review changes", items: [
+    .init(id: "owner", label: "Owner", before: "Alice", after: "Bob", changed: true),
+    .init(id: "status", label: "Status", before: "Active", after: "Active", changed: false)
+], summary: "1 changed field")
+
+LumenToolbar("Text formatting") {
+    LumenButtonGroup {
+        LumenToggleButton("Italic", isPressed: $italic, icon: .italic, iconOnly: true)
+        LumenToggleButton("Inline code", isPressed: $code, icon: .code, iconOnly: true)
+    }
+    LumenDivider()
+    LumenIconButton(name: .link, label: "Insert link") { insertLink() }
+}
+
+LumenThemeToggle(scheme: $scheme)
+LumenLanguageToggle(value: $language)
+```
+
+- `LumenAnimatedNumber` counts from `from` (default 0), or rolls `odometer` reels, the first time it
+  appears, and animates later changes from what is on screen. It formats with exactly `decimals`
+  fraction digits, optional grouping, the environment or given `locale`, and `prefix` and `suffix`.
+  The number takes the surrounding font and color with tabular digits, stays left to right and is
+  read as its final value. Reduce Motion shows the final value at once.
+- `LumenChangeSummary` is a static before and after list. The host decides which rows `changed`
+  and supplies any `summary`; rows keep their order, repeated ids included. Lists 768 points wide
+  or more use three columns; narrower ones put the field above its two values.
+- `LumenToolbar` frames a wrapping row, or a column with `orientation: .vertical`, of compact
+  controls named `label`. Inside it `LumenButton`, `LumenIconButton` and `LumenToggleButton` take
+  the 32-point toolbar size, with a touch target that reaches halfway to each neighbor (44 points
+  across a column), `LumenButtonGroup` and `LumenToggleGroup` drop their frame, and `LumenDivider`
+  draws a 20-point hairline between groups. Lumen popovers, sheets, tooltips and tours opened from
+  the toolbar keep their usual sizes. A sheet or popover of your own inherits the toolbar look, so
+  attach it outside the toolbar.
+- `LumenThemeToggle` shows the sun in light mode and the moon in dark mode, and pressing switches
+  `scheme`; the host applies it. Dark reads as on to assistive technologies.
+- `LumenLanguageToggle` shows the next locale's label, and pressing selects it. Blank and repeated
+  locale values are dropped (the first wins), an empty list falls back to English and Spanish, and
+  `labelTemplate` names the action with `{current}` and `{next}`. Each locale label in the text and
+  the accessible name carries its language identifier, and Voice Control answers to the visible
+  label or the whole name.
+
+```swift
+LumenSecretValue("API key", value: apiKey, autoHideAfter: 30)
+LumenSecretValue("Recovery code", loadValue: { try await vault.recoveryCode() })
+
+LumenListBox("Assignee", selection: $assignee, options: [
+    LumenListBoxOption("Amina", value: "amina", section: "Design"),
+    LumenListBoxOption("Theo", value: "theo", section: "Engineering", description: "Lead")
+])
+
+@StateObject private var toasts = LumenToastQueue()
+
+ContentView()
+    .lumenToastViewport(toasts, placement: .bottomRight)
+
+toasts.show("Changes saved", variant: .success)
+toasts.show("Sync paused", variant: .warning, duration: 0,
+            action: LumenToastAction("Resume") { resumeSync() })
+```
+
+- `LumenSecretValue` masks a value behind Show and Hide. Pass the `value`, or `loadValue` to fetch
+  it on reveal. Any error the load throws, including your own cancellation or timeout, shows a retry
+  row and calls `onLoadError`; loads the view itself supersedes are dropped silently, and neither
+  the value nor the error is logged. `autoHideAfter` hides a revealed value after that many seconds
+  and announces it, and a loaded value is dropped on hide unless `cacheOnHide` is on. A nonblank
+  `mask` replaces the dots, which never reflect the value's length.
+- Unless `hidesWhenInactive` is false, a revealed value hides when the app leaves the foreground. A
+  load in progress, such as one behind a Face ID prompt, keeps running and shows its value once the
+  app is active again. The text can't be selected, so `copy: false` leaves no way to copy it; Copy
+  (iOS, iPadOS, macOS and visionOS) marks the pasteboard item local-only or concealed. `label`
+  identifies the source: changing it resets the view and drops a cached value. To switch sources
+  under the same label, give the view a new identity with `.id(source.id)`.
+- `LumenListBox` is an always-visible option list bound to one optional value (single selection,
+  which can't be cleared) or a set (multiple selection, which toggles). Consecutive options with
+  the same `section` share a header, disabled options can't be chosen, and repeated values keep the
+  first option. `loading` and an empty list show status rows. The list is as tall as its rows,
+  descriptions and Dynamic Type included, up to `maxHeight`, and scrolls inside it past that. With
+  a hardware keyboard (iPadOS 17 and macOS 14 or later) the list is one focus stop that takes keys
+  without Full Keyboard Access: arrow keys, Home and End move the highlight, Space or Return selects
+  it, and typing jumps to a matching label.
+- `LumenToastQueue` holds the toasts, oldest first. Keep one per window in a `@StateObject` and
+  call `show`, `update`, `dismiss` or `dismissAll` on the main actor. Showing a queued id replaces
+  that toast and moves it to the newest place; `update` changes it where it is. Both restart its
+  timer and announce it again. A `duration` of zero or less keeps a toast until it is dismissed.
+- `LumenToastViewport`, or `.lumenToastViewport(_:)`, stacks up to `maxCount` toasts (default 3)
+  16 points inside the safe area at `placement`, newest nearest the edge; the oldest close first.
+  Touching or hovering a toast, or moving keyboard, focus-engine or VoiceOver focus into it, pauses
+  its timer, and toasts with an action stay while VoiceOver runs. Destructive toasts are announced
+  assertively and the rest politely unless `announce` says otherwise. On compact widths, left and
+  right placements span the width.
+
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                                | What you will find                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [Native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) | Component coverage and native API responsibilities. |
-| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md) | Supported operating systems, peers, and toolchains. |
-| [WidgetKit package](https://github.com/santi020k/lumen/blob/main/packages/swift-widget/README.md) | WidgetKit package guidance and examples. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md)    | Supported operating systems, peers, and toolchains. |
+| [WidgetKit package](https://github.com/santi020k/lumen/blob/main/packages/swift-widget/README.md)    | WidgetKit package guidance and examples.            |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                         | Setup, checks, and contribution workflow.           |
+| [Release history](https://github.com/santi020k/lumen/releases)                                       | Published releases and version notes.               |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The v6 default and Glass presets and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. `LumenNamedTheme.santi020k` uses Inter too, with the default heading style. Dynamic Type and explicitly supplied text styles remain supported. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
+
+## Lumen Classic
+
+Use `LumenTheme(.classic, scheme: .light)` for the previous warm neutrals, teal actions, Montserrat,
+and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
+The redesigned default remains unchanged. Native charts use the existing named-theme teal
+scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
+Status colors use the v6 accessible values, so status text meets AA
+contrast. Classic preserves appearance, not old runtime behavior.
+
+### Optional native v6 details
+
+`LumenStat` accepts a `trend: LumenStatTrend?` with localized text, an `.up` or `.down`
+arrow, and an independent `.neutral`, `.success`, `.warning`, or `.danger` tone. A decrease
+can therefore use the success tone. Include the meaning of the change in the label for VoiceOver.
+
+```swift
+LumenStat("Revenue", value: "$12,400",
+          trend: .init("Up 12% this month", direction: .up, tone: .success))
+LumenSettingsGroup {
+    LumenSettingsRow("Notifications") { LumenToggle("Enabled", isOn: $notifications) }
+    LumenSettingsRow("Sync") { LumenToggle("Enabled", isOn: $sync) }
+}
+```
+
+Pass `closeLabel: "Close details"` to `lumenSheet` to display an accessible close icon.
+The button follows the binding and respects `dismissible: false`; `onDismiss` remains the system
+sheet dismissal callback. Omitting the label preserves the previous presentation. Confirmation
+alerts use SwiftUI's native alert and its explicit cancel action; the system alert does not allow a
+custom close icon.
+
+`LumenSchedule` accepts `now: LumenScheduleNow(day: day, minute: 615, label: "Now, 10:15")`.
+The host owns time-zone conversion, localized label, and clock updates. Invalid minutes or times
+outside the visible range are omitted. `LumenKanbanCard` accepts optional host-localized `meta`
+text beneath its content. Visible movement controls remain available.
+
+Classic and Studio use the named theme's `flatCards` treatment: full line borders and no card shadow.
+Color overrides preserve this treatment. Classic keeps its overlay depth; Studio uses ring
+elevation, so like Voltage it draws no blurred shadows.
+
+### Visual parity in Lumen 6
+
+The default theme's secondary actions use brand-soft fill with brand text. The optional `.outline`
+button intent uses a surface fill and line border; quiet actions remain unfilled. Loading buttons
+keep their label beside the spinner. Named themes retain their own treatments.
+
+`LumenBadge` accepts `variant: .soft` (the existing default), `.solid` or `.outline`.
+On iOS, macOS, and visionOS, `LumenEmptyState` accepts an explicit optional `illustration`, such as
+`.empty`, replacing its decorative icon with the matching Lumen illustration. Passing `nil` keeps
+the icon. The original icon-based overloads remain available on all five Apple platforms, including
+tvOS and watchOS. Alerts include their tone's catalog icon; toned alerts
+use a flat fill. Switch knobs use on-brand over brand-solid in both appearances. Sliders use the
+brand track and thumb, with step ticks only when ten or fewer intervals fit. Field labels share
+the semibold treatment; date and time triggers retain the system picker behind a bordered field.
+
+`LumenCheckbox` accepts `isIndeterminate: true` for a mixed selection. Activation requests a checked
+value; the host clears its controlled indeterminate flag when updating the selection. `LumenTextField`
+and every `LumenTextarea` initializer accept `readOnly: true`: native editing and host-binding writes
+are blocked while the existing value keeps readable field styling. Both options default to `false`.
+
+`LumenCalendar` formats its month header in the environment locale. A supplied `formatMonth`
+overrides it. `LumenBreadcrumb` collapses intermediate locations into an overflow menu before
+truncating the current location; `overflowLabel` localizes the menu's accessible name.
+`LumenTreeGrid` renders a framed table with indented disclosure controls. Set `treeColumnLabel`
+for its hierarchy header and `badgeTone` to render status cells as badges, or use `cellContent`.
+Media thumbnails keep bounded, equal-height tiles, selection and order overlays, and one-line
+captions. The schedule draws its current-time line beneath events so their text remains readable.
+
+Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
+round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and
+ticks share the same numeric positions.
+
+### Countdown and elapsed time
+
+`LumenTimer("Time remaining", to: deadline, announce: .minute, completeLabel: "Finished")`
+counts toward a stable `Date`. Use `mode: .elapsed, from: started` to count elapsed time.
+`format: .units` and `units: [.hours, .minutes, .seconds]` customize the display; the environment
+locale formats numbers and durations. Countdown seconds round up and elapsed seconds round down.
+Invalid dates display `--:--`; future elapsed starts display zero.
+
+The timer pauses ticks in inactive scenes and refreshes on return without losing elapsed time.
+`onComplete` fires once when a running countdown completes, including across backgrounding.
+Initially expired and newly retargeted timers stay silent. `announce` defaults to `.off`;
+`.complete` speaks only completion and `.minute` speaks minute changes plus completion, using the
+host-localized `completeLabel`. No animation is used. watchOS 9 has no polite announcement API;
+its accessible value still updates. This component is UI feedback, not a background alarm.
+
+### Segmented gauges and detailed board moves
+
+`LumenGauge("Seats", value: 3, max: 5, valueLabel: "3 of 5 seats", segments: 5)` draws a quota
+ring. Counts from 2 through 24 match web Meter; other counts preserve a continuous ring. Partial
+values remain proportional, and the host-localized `valueLabel` describes one accessible measurement.
+
+Both `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove`, called after updating their binding
+for a valid drag or accessible-control request. `LumenKanbanMoveDetail` provides the original `card`,
+`fromColumnId`, `toColumnId`, `fromIndex` and `toIndex`. Indices are zero-based, with the destination
+measured after removing the card. No-op, disabled, read-only or capacity-blocked moves emit nothing.
+The host owns persistence and confirmation; this callback reports a request, not a successful save.

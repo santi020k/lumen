@@ -1,6 +1,9 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formatGenerated } from './format-generated.mjs'
+import { readCrateVersion } from './sync-dioxus-version.mjs'
+import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -40,12 +43,22 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
-const releaseMajor = Number.parseInt(umbrellaVersion, 10)
+// The release contract for the umbrella major lists the public exports it removes, as module#name.
+const releaseContract = await readJson(
+  join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`)
+).catch(error => {
+  if (error?.code === 'ENOENT') return {}
 
-const defaultMigration = {
+  throw error
+})
+
+const removedExports = Array.isArray(releaseContract.removedExports)
+  ? releaseContract.removedExports.filter(name => typeof name === 'string').sort()
+  : []
+
+const migration = {
   codemod: null,
-  deprecatedExports: [],
-  removedExports: [],
+  removedExports,
   runtime: {
     astro: 'Mount UIPrimitives once when an imported component declares the ui-primitives runtime.',
     elements: 'Call defineLumenElements once before rendering lumen-* elements.',
@@ -53,32 +66,49 @@ const defaultMigration = {
   }
 }
 
-let migration = defaultMigration
-
-if (releaseMajor === 2) {
-  const contract = await readJson(join(repositoryRoot, 'registry', 'lumen-2-contract.json'))
-
-  if (!contract.releaseMigration) {
-    throw new Error('The Lumen 2 contract must define releaseMigration before generating a version 2 manifest.')
-  }
-
-  migration = contract.releaseMigration
-}
-
 const gradleProperties = await readFile(join(repositoryRoot, 'packages', 'compose', 'gradle.properties'), 'utf8')
 const composeVersion = /^lumenComposeVersion=(.+)$/m.exec(gradleProperties)?.[1]
 
 if (!composeVersion) throw new Error('Unable to resolve lumenComposeVersion from Gradle properties.')
 
+const dioxusVersion = readCrateVersion(await readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'))
+const gpuiVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui', 'Cargo.toml'), 'utf8'),
+  'packages/gpui/Cargo.toml'
+)
+
+const gpuiCeVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui-ce', 'Cargo.toml'), 'utf8'),
+  'packages/gpui-ce/Cargo.toml'
+)
+
+const gpuiThemeVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
+  'packages/gpui-theme/Cargo.toml'
+)
+
 const manifest = {
   schemaVersion: 1,
   release: {
     compose: {
-      artifacts: [
-        'com.santi020k:lumen-compose',
-        'com.santi020k:lumen-compose-wear'
-      ],
+      artifacts: ['com.santi020k:lumen-compose', 'com.santi020k:lumen-compose-wear'],
       version: composeVersion
+    },
+    dioxus: {
+      crate: 'lumen-dioxus',
+      version: dioxusVersion
+    },
+    gpui: {
+      crate: 'lumen-gpui',
+      version: gpuiVersion
+    },
+    gpuiCe: {
+      crate: 'lumen-gpui-ce',
+      version: gpuiCeVersion
+    },
+    gpuiTheme: {
+      crate: 'lumen-gpui-theme',
+      version: gpuiThemeVersion
     },
     npm: {
       packages
@@ -97,7 +127,6 @@ const manifest = {
       elements: '@santi020k/lumen-elements/styles.css',
       react: '@santi020k/lumen-react/styles.css'
     },
-    deprecatedExports: migration.deprecatedExports,
     removedExports: migration.removedExports,
     runtime: migration.runtime
   }
@@ -109,10 +138,10 @@ if (check) {
   for (const outputPath of outputPaths) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-    if (current !== desired) {
+    if (current !== formatGenerated(outputPath, desired)) {
       throw new Error(`${relative(repositoryRoot, outputPath)} is stale. Run pnpm run generate:release-manifest.`)
     }
   }
 } else {
-  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, desired)))
+  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, formatGenerated(outputPath, desired))))
 }

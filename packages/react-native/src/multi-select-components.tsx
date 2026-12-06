@@ -1,12 +1,16 @@
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
-import { FlatList, type TextInput, View } from 'react-native'
+import { FlatList, Platform, type PressableProps, type TextInput, View } from 'react-native'
 
-import { LumenFieldGroup } from './additional-components.js'
+import { LumenChip, LumenFieldGroup } from './additional-components.js'
 import type { LumenAutocompleteOption } from './advanced-form-components.js'
 import { LumenSearchField } from './form-components.js'
-import { LumenButton, LumenText } from './foundation-primitives.js'
+import { LumenButton } from './foundation-primitives.js'
+import { LumenListBoxOptionRow, LumenListBoxStatus } from './list-box.js'
 import { LumenSheet, type LumenSheetProps } from './overlay-components.js'
-import { LumenCheckbox } from './selection-components.js'
+import { resolveLumenKeyName } from './radio-keyboard.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
+import { useLumenTheme } from './theme-context.js'
+import { LumenTreeFieldTrigger } from './tree-select-components.js'
 
 export interface LumenMultiSelectProps {
   chooseLabel?: string
@@ -35,80 +39,122 @@ export interface LumenMultiSelectProps {
 }
 
 const validateOptions = (options: readonly LumenAutocompleteOption[]): void => {
-  if (options.some(option => !option.value.trim() || !option.label.trim()) ||
-    new Set(options.map(option => option.value)).size !== options.length) {
+  if (
+    options.some(option => !option.value.trim() || !option.label.trim()) ||
+    new Set(options.map(option => option.value)).size !== options.length
+  ) {
     throw new Error('MultiSelect options require unique, nonempty values and nonempty labels')
   }
 }
 
-const Results = (props: LumenMultiSelectProps): ReactElement => {
-  if (props.loading) return <LumenText accessibilityLiveRegion="polite">{props.loadingLabel ?? 'Loading options'}</LumenText>
+type OptionKeyEvent = Parameters<NonNullable<PressableProps['onKeyDown']>>[0]
 
-  if (props.resultsErrorMessage) return (
-    <View>
-      <LumenText accessibilityLiveRegion="polite">{props.resultsErrorMessage}</LumenText>
-      {props.onRetry ?
-        (
-          <LumenButton onPress={() => {
-            if (props.enabled !== false && !props.readOnly) props.onRetry?.()
-          }}
+const toggleValue = (props: LumenMultiSelectProps, value: string): void => {
+  const proposal = new Set(props.values)
+
+  if (proposal.has(value)) proposal.delete(value)
+  else proposal.add(value)
+
+  props.onValuesChange(proposal)
+}
+
+interface ResultOptionProps {
+  item: LumenAutocompleteOption
+  props: LumenMultiSelectProps
+}
+
+const ResultOption = ({ item, props }: ResultOptionProps): ReactElement => {
+  const checked = props.values.has(item.value)
+  const disabled = item.disabled ?? false
+
+  const toggle = (): void => {
+    if (disabled || props.enabled === false || props.readOnly) return
+
+    toggleValue(props, item.value)
+  }
+
+  return (
+    <LumenListBoxOptionRow
+      accessibilityHint={item.description}
+      accessibilityLabel={item.label}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled }}
+      aria-checked={checked}
+      aria-disabled={disabled}
+      aria-label={item.label}
+      description={item.description}
+      disabled={disabled}
+      label={item.label}
+      // Like LumenCheckbox, web rows also toggle with Space.
+      onKeyDown={(event: OptionKeyEvent) => {
+        const key = resolveLumenKeyName(event)
+
+        if (Platform.OS !== 'web' || event.defaultPrevented || (key !== ' ' && key !== 'Spacebar')) return
+
+        event.preventDefault()
+
+        if (!('repeat' in event.nativeEvent && event.nativeEvent.repeat === true)) toggle()
+      }}
+      onPress={toggle}
+      selected={checked}
+    />
+  )
+}
+
+const Results = (props: LumenMultiSelectProps): ReactElement => {
+  if (props.loading)
+    return (
+      <LumenListBoxStatus accessibilityLiveRegion="polite">
+        {props.loadingLabel ?? 'Loading options'}
+      </LumenListBoxStatus>
+    )
+
+  if (props.resultsErrorMessage)
+    return (
+      <View>
+        <LumenListBoxStatus accessibilityLiveRegion="polite">{props.resultsErrorMessage}</LumenListBoxStatus>
+        {props.onRetry ? (
+          <LumenButton
+            onPress={() => {
+              if (props.enabled !== false && !props.readOnly) props.onRetry?.()
+            }}
           >
             {props.retryLabel ?? 'Retry'}
           </LumenButton>
-        ) :
-        null}
-    </View>
-  )
+        ) : null}
+      </View>
+    )
 
   return (
     <FlatList
       data={props.options}
       style={{ maxHeight: 280, flexShrink: 1 }}
       keyExtractor={option => option.value}
-      ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No matching options'}</LumenText>}
+      ListEmptyComponent={<LumenListBoxStatus>{props.emptyLabel ?? 'No matching options'}</LumenListBoxStatus>}
       keyboardShouldPersistTaps="handled"
-      renderItem={({ item }) => (
-        <LumenCheckbox
-          accessibilityLabel={item.label}
-          aria-label={item.label}
-          checked={props.values.has(item.value)}
-          aria-checked={props.values.has(item.value)}
-          aria-disabled={item.disabled ?? false}
-          disabled={item.disabled ?? false}
-          label={item.label}
-          {...(item.description === undefined ? {} : { description: item.description })}
-          onCheckedChange={() => {
-            if (item.disabled || props.enabled === false || props.readOnly) return
-
-            const proposal = new Set(props.values)
-
-            if (proposal.has(item.value)) proposal.delete(item.value)
-            else proposal.add(item.value)
-
-            props.onValuesChange(proposal)
-          }}
-        />
-      )}
+      renderItem={({ item }) => <ResultOption item={item} props={props} />}
     />
   )
 }
 
-const SelectedValues = (props: LumenMultiSelectProps & { editable: boolean }): ReactElement => {
+const SelectedValues = (props: LumenMultiSelectProps & { editable: boolean }): ReactElement | null => {
+  const theme = useLumenTheme()
   const removeLabel = props.removeLabel ?? (label => `Remove ${label}`)
 
+  if (props.values.size === 0) return null
+
   return (
-    <>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
       {Array.from(props.values, value => {
         const option = props.options.find(candidate => candidate.value === value)
         const label = option?.label ?? value
 
         return (
-          <LumenButton
-            accessibilityLabel={removeLabel(label)}
+          <LumenChip
             disabled={!props.editable || (option?.disabled ?? false)}
-            intent="quiet"
             key={value}
-            onPress={() => {
+            label={label}
+            onRemove={() => {
               if (!props.editable || option?.disabled) return
 
               const proposal = new Set(props.values)
@@ -117,12 +163,11 @@ const SelectedValues = (props: LumenMultiSelectProps & { editable: boolean }): R
 
               props.onValuesChange(proposal)
             }}
-          >
-            {removeLabel(label)}
-          </LumenButton>
+            removeLabel={removeLabel(label)}
+          />
         )
       })}
-    </>
+    </View>
   )
 }
 
@@ -138,23 +183,26 @@ const MultiSelectControl = (props: LumenMultiSelectProps): ReactElement => {
   const searchRef = useRef<ComponentRef<typeof TextInput>>(null)
   const editable = props.enabled !== false && !props.readOnly
   const selectionLabel = props.selectionLabel ?? (count => `${count} selected`)
+  const chooseLabel = props.chooseLabel ?? 'Choose options'
 
   validateOptions(props.options)
 
   return (
-    <LumenFieldGroup
-      {...fieldGroupProps(props)}
-    >
-      <LumenButton
+    <LumenFieldGroup {...fieldGroupProps(props)}>
+      <LumenTreeFieldTrigger
+        accessibilityLabel={`${chooseLabel} · ${selectionLabel(props.values.size)}`}
         disabled={!editable}
-        ref={triggerRef}
-        intent="secondary"
+        expanded={open && editable}
+        icon={LumenChevronDownIconGraphic}
+        invalid={Boolean(props.errorMessage)}
         onPress={() => {
           if (editable) setOpen(true)
         }}
-      >
-        {`${props.chooseLabel ?? 'Choose options'} · ${selectionLabel(props.values.size)}`}
-      </LumenButton>
+        placeholder={props.values.size === 0}
+        readOnly={props.readOnly ?? false}
+        ref={triggerRef}
+        text={props.values.size === 0 ? chooseLabel : selectionLabel(props.values.size)}
+      />
       <SelectedValues {...props} editable={editable} />
       <LumenSheet
         avoidKeyboard
@@ -167,14 +215,15 @@ const MultiSelectControl = (props: LumenMultiSelectProps): ReactElement => {
           setOpen(false)
         }}
         scrollable={false}
-        actions={(
-          <LumenButton onPress={() => {
-            setOpen(false)
-          }}
+        actions={
+          <LumenButton
+            onPress={() => {
+              setOpen(false)
+            }}
           >
             {props.doneLabel ?? 'Done'}
           </LumenButton>
-        )}
+        }
       >
         <LumenSearchField
           ref={searchRef}

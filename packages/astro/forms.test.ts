@@ -94,9 +94,13 @@ test('defers reset cleanup until after dispatch, clears runtime validation, and 
 
   email.disabled = true
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.dispatchEvent(new Event('reset', { bubbles: true, cancelable: true }))
   await new Promise(resolve => setTimeout(resolve, 0))
 
@@ -191,4 +195,61 @@ test('flushes completed reset before external control focusout validation', asyn
   expect(external.getAttribute('aria-invalid')).toBe('true')
   expect(externalField.dataset.invalid).toBe('true')
   expect(externalError.hidden).toBe(false)
+})
+
+test('focuses the first invalid control without the browser bubble when its FieldError shows the message', () => {
+  document.body.innerHTML = `
+    <form data-ui-form>
+      <div class="ui-field">
+        <input id="name" name="name" required data-error-required="Enter their name." />
+        <p class="ui-field__error" hidden></p>
+      </div>
+      <div class="ui-field">
+        <input id="email" name="email" required />
+      </div>
+    </form>
+  `
+
+  initFields(document)
+  initForms(document)
+
+  const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+  const form = getRequiredForm('form')
+  const name = getRequiredInput('#name')
+  const email = getRequiredInput('#email')
+
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+
+  expect(document.activeElement).toBe(name)
+  expect(getRequiredElement('.ui-field__error').textContent).toBe('Enter their name.')
+  expect(report).not.toHaveBeenCalled()
+
+  // A field without a visible Lumen message still gets the browser's own report.
+  name.value = 'Ada'
+
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+
+  expect(document.activeElement).toBe(email)
+  expect(report).toHaveBeenCalledOnce()
+})
+
+test('keeps focusing an error summary instead of a control when one is visible', () => {
+  document.body.innerHTML = `
+    <form data-ui-form>
+      <div data-ui-error-summary tabindex="-1"><h2>There is a problem</h2></div>
+      <div class="ui-field">
+        <input id="email" name="email" required />
+      </div>
+    </form>
+  `
+
+  initFields(document)
+  initForms(document)
+
+  const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+
+  getRequiredForm('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+
+  expect(document.activeElement).toBe(getRequiredElement('[data-ui-error-summary]'))
+  expect(report).not.toHaveBeenCalled()
 })

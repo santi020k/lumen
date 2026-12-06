@@ -4,22 +4,24 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/bar-chart.css'
 
-import {   alignLumenChartSeries,
+import {
+  alignLumenChartSeries,
   createLumenBarGeometry,
-createLumenChartDatumActivation,
+  createLumenChartDatumActivation,
   formatLumenChartSummary,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
   getLumenChartMotionKey,
-  getLumenChartTicks,
   getLumenChartToneClassName,
   hasLumenChartData,
   type LumenBarChartLayout,
   type LumenChartLabels,
   type LumenChartOrientation,
   type LumenChartSeries,
+  type LumenChartSizeOptions,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
@@ -28,7 +30,7 @@ import { createChartDatumAction } from '../runtime/chart-actions'
 import Chart from './Chart.astro'
 import ChartDatumActions from './ChartDatumActions.astro'
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props extends HTMLAttributes<'figure'>, LumenChartSizeOptions {
   caption?: string
   categoryWidth?: number
   class?: string | null
@@ -62,6 +64,8 @@ const {
   formatValue = String,
   glass = false,
   heading,
+  height: requestedHeight,
+  width: requestedWidth,
   labels,
   layout = 'grouped',
   orientation = 'vertical',
@@ -73,53 +77,69 @@ const {
 } = Astro.props
 
 const resolvedLabels = resolveLumenChartLabels(labels)
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
 const categories = getLumenChartCategories(series)
 const alignedSeries = series.map(item => alignLumenChartSeries(item, categories))
 
-const motionKeys = new Map(alignedSeries.flatMap(item => item.data.map(point => [
-  JSON.stringify([item.id, point.x]), getLumenChartMotionKey(item.id, point)
-] as const)))
+const motionKeys = new Map(
+  alignedSeries.flatMap(item =>
+    item.data.map(point => [JSON.stringify([item.id, point.x]), getLumenChartMotionKey(item.id, point)] as const)
+  )
+)
 
 const summary = summaryProp ?? formatLumenChartSummary(alignedSeries, formatValue, resolvedLabels)
 
 const geometry = createLumenBarGeometry(alignedSeries, {
-  width: 480,
-  height: 240,
+  axisFontSize: 22,
+  ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
   categoryWidth: categoryWidth ?? 160,
   ...(formatCategory === undefined ? {} : { formatCategory }),
-  formatValue,
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(locale ? { locale } : {}),
   layout,
   orientation
 })
 
 const hasData = hasLumenChartData(alignedSeries)
-const ticks = getLumenChartTicks(geometry.domain)
+const { tickLabels, ticks } = geometry
 const margin = geometry.margin
+const labelBounds = { end: geometry.width, start: 0 }
 
-const categoryTicks = getLumenChartCategoryTicks(geometry.categories.map(category => String(category.label)), {
-  end: geometry.width - margin.right,
-  positions: geometry.categories.map(category => category.x),
-  start: margin.left
-})
+const categoryTicks = getLumenChartCategoryTicks(
+  geometry.categories.map(category => String(category.label)),
+  {
+    bounds: labelBounds,
+    end: geometry.width - margin.right,
+    positions: geometry.categories.map(category => category.x),
+    start: margin.left
+  }
+)
 
-const valueTicks = getLumenChartCategoryTicks(ticks.map(tick => formatValue(tick)), {
+const compactCategoryTicks = getLumenChartCategoryTicks(
+  geometry.categories.map(category => String(category.label)),
+  {
+    bounds: labelBounds,
+    end: geometry.width - margin.right,
+    fontSize: 22,
+    positions: geometry.categories.map(category => category.x),
+    start: margin.left
+  }
+)
+
+// Value labels are culled at the larger compact label size so no width needs a second pass.
+const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
+  bounds: labelBounds,
   end: geometry.width - margin.right,
-  minimumGap: 48,
+  fontSize: 22,
   positions: ticks.map(tick => scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)),
   start: margin.left
 })
 
-const datumFor = (item: LumenChartSeries, category: number | string) => (
-  item.data.find(datum => datum.x === category)
-)
+const datumFor = (item: LumenChartSeries, category: number | string) => item.data.find(datum => datum.x === category)
 
-const valueFor = (item: LumenChartSeries, category: number | string) => (
-  datumFor(item, category)?.y ?? null
-)
+const valueFor = (item: LumenChartSeries, category: number | string) => datumFor(item, category)?.y ?? null
 
-const labelFor = (item: LumenChartSeries, category: number | string) => (
-  datumFor(item, category)?.label
-)
+const labelFor = (item: LumenChartSeries, category: number | string) => datumFor(item, category)?.label
 
 const formattedValueFor = (item: LumenChartSeries, category: number | string) => {
   const value = valueFor(item, category)
@@ -127,23 +147,23 @@ const formattedValueFor = (item: LumenChartSeries, category: number | string) =>
   return value === null || !Number.isFinite(value) ? resolvedLabels.notAvailable : formatValue(value)
 }
 
-const categoryLabelFor = (category: number | string) => getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
+const categoryLabelFor = (category: number | string) =>
+  getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
 
-const datumActions = drilldown ?
-geometry.marks.map(mark => {
-  const item = alignedSeries.find(candidate => candidate.id === mark.seriesId)
-  const datum = item?.data.find(candidate => candidate.x === mark.category)
+const datumActions = drilldown
+  ? geometry.marks.map(mark => {
+      const item = alignedSeries.find(candidate => candidate.id === mark.seriesId)
+      const datum = item?.data.find(candidate => candidate.x === mark.category)
 
-  return item && datum ?
-createChartDatumAction(
-    createLumenChartDatumActivation(item.id, datum),
-    `${categoryLabelFor(mark.category)} · ${mark.seriesLabel}: ${formatValue(mark.value)}`,
-    resolvedLabels
-  ) :
-null
-}) :
-[]
-
+      return item && datum
+        ? createChartDatumAction(
+            createLumenChartDatumActivation(item.id, datum),
+            `${categoryLabelFor(mark.category)} · ${mark.seriesLabel}: ${formatValue(mark.value)}`,
+            resolvedLabels
+          )
+        : null
+    })
+  : []
 ---
 
 <Chart
@@ -169,15 +189,16 @@ null
     )
   }
   {!hasData && <p class="ui-chart__empty" role="status">{emptyLabel ?? resolvedLabels.empty}</p>}
-  <div aria-label={resolvedLabels.chartData} class="ui-chart__plot" role="region" tabindex="0" hidden={!hasData}>
+  <div aria-label={rest['aria-label'] ?? heading ?? resolvedLabels.chartData} class="ui-chart__plot" role="region" tabindex="0" hidden={!hasData}>
     <svg
       aria-hidden="true"
       preserveAspectRatio="xMidYMid meet"
+      style={`--ui-chart-viewbox-width: ${geometry.width}`}
       viewBox={`0 0 ${geometry.width} ${geometry.height}`}
     >
       <g class="ui-chart__grid">
         {
-          ticks.map(tick => {
+          ticks.map((tick, index) => {
             const coordinate =
               orientation === 'horizontal' ?
                 scaleLumenChartValue(
@@ -199,7 +220,7 @@ null
               (
                 <>
                   <line x1={margin.left} x2={geometry.width - margin.right} y1={coordinate} y2={coordinate} />
-                  <text x={margin.left - 8} y={coordinate}>{formatValue(tick)}</text>
+                  <text x={margin.left - 8} y={coordinate}>{tickLabels[index]}</text>
                 </>
               )
           })
@@ -213,10 +234,21 @@ geometry.categories.map(category => (
               {getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label}
             </text>
           )) :
-categoryTicks.map(tick => (
-            <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
-          ))
-        }
+(
+<>
+            <g class="ui-chart__category-labels--regular">
+              {categoryTicks.map(tick => (
+                <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
+              ))}
+            </g>
+            <g class="ui-chart__category-labels--compact">
+              {compactCategoryTicks.map(tick => (
+                <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
+              ))}
+            </g>
+          </>
+)
+}
       </g>
       {orientation === 'horizontal' && (
 <g class="ui-chart__axis-labels">{valueTicks.map(tick => (

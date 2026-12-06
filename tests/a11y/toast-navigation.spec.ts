@@ -1,19 +1,28 @@
 import { expect, type Page, test } from '@playwright/test'
 
-const dispatchToastEvent = (page: Page, type: string, detail: Record<string, unknown>): Promise<void> => page.evaluate(({ type, detail }) => {
-  document.dispatchEvent(new CustomEvent(type, { detail }))
-}, { type, detail })
+const dispatchToastEvent = (page: Page, type: string, detail: Record<string, unknown>): Promise<void> =>
+  page.evaluate(
+    ({ type, detail }) => {
+      document.dispatchEvent(new CustomEvent(type, { detail }))
+    },
+    { type, detail }
+  )
 
-const invokeLumenInitUiPrimitives = (page: Page): Promise<void> => page.evaluate(async () => {
-  const initialize = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+const invokeLumenInitUiPrimitives = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
-  if (!initialize) throw new Error('Expected runtime initializer')
+    if (!initialize) throw new Error('Expected runtime initializer')
 
-  await initialize()
-})
+    await initialize()
+  })
 
 const navigateViaHeader = async (page: Page, label: string, urlPattern: RegExp): Promise<void> => {
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: label, exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: label, exact: true })
+    .click()
 
   await expect(page).toHaveURL(urlPattern)
 }
@@ -35,7 +44,9 @@ test('a single ui:toast event creates exactly one toast after one client-side na
   await expect(toasts).toContainText('One event should create one toast')
 })
 
-test('a single ui:toast event still creates exactly one toast after several client-side page changes', async ({ page }) => {
+test('a single ui:toast event still creates exactly one toast after several client-side page changes', async ({
+  page
+}) => {
   await page.goto('/docs')
   await navigateViaHeader(page, 'Guides', /\/guides$/)
   await navigateViaHeader(page, 'Templates', /\/templates$/)
@@ -51,7 +62,9 @@ test('a single ui:toast event still creates exactly one toast after several clie
   await expect(page.locator('[data-ui-toast]')).toHaveCount(1)
 })
 
-test('create, update, and dismiss toast events stay idempotent after navigation and repeated LumenInitUiPrimitives calls', async ({ page }) => {
+test('create, update, and dismiss toast events stay idempotent after navigation and repeated LumenInitUiPrimitives calls', async ({
+  page
+}) => {
   await page.goto('/docs')
   await navigateViaHeader(page, 'Guides', /\/guides$/)
 

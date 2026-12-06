@@ -1,5 +1,32 @@
 import { expect, test } from '@playwright/test'
 
+test('theme typography remains the default and can be restored after an override', async ({ page }) => {
+  await page.goto('/docs/theme-playground')
+  await expect(page.locator('[data-theme-playground]')).toHaveAttribute('data-ui-theme-builder-bound', 'true')
+  const font = page.locator('#theme-font-family')
+  const preview = page.locator('#theme-playground-preview')
+  const opposite = page.locator('[data-theme-comparison]')
+  const output = page.locator('[data-ui-theme-output]')
+
+  await expect(font).toHaveValue('default')
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(opposite).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(output).toHaveValue(/--ui-font: "Lumen Inter"/u)
+
+  await font.selectOption('sans', { force: true })
+  await expect(preview).toHaveCSS('--ui-font', 'ui-sans-serif, system-ui, sans-serif')
+  await expect(output).toHaveValue(/--ui-font: ui-sans-serif, system-ui, sans-serif;/u)
+  await font.selectOption('default', { force: true })
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(output).toHaveValue(/--ui-font: "Lumen Inter"/u)
+
+  await page.locator('[data-ui-theme-preset="glass"]').click()
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await page.locator('[data-ui-theme-preset="default"]').click()
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(opposite).toHaveCSS('--ui-font', /Lumen Inter/u)
+})
+
 test('font and elevation update independently and generated comparison follows the chosen hue', async ({ page }) => {
   await page.goto('/docs/theme-playground')
   await expect(page.locator('[data-theme-playground]')).toHaveAttribute('data-ui-theme-builder-bound', 'true')
@@ -21,14 +48,16 @@ test('font and elevation update independently and generated comparison follows t
   await expect(opposite).toHaveCSS('--brand', /^180 /u)
 })
 
-for (const preset of ['studio', 'custom']) {
+for (const preset of ['glass', 'custom']) {
   test(`shared ${preset} workbench reload preserves preview, export and controls`, async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
-        value: { writeText: (value: string) => {
-          document.documentElement.dataset.testCopiedLink = value
-          return Promise.resolve()
-        } }
+        value: {
+          writeText: (value: string) => {
+            document.documentElement.dataset.testCopiedLink = value
+            return Promise.resolve()
+          }
+        }
       })
     })
     await page.goto('/docs/theme-playground')
@@ -92,4 +121,51 @@ test('workbench controls reconnect after client navigation away and back', async
   await expect(page.locator('#theme-state-field')).toBeDisabled()
   await page.locator('#theme-brand-hue-value').fill('90')
   await expect(page.locator('[data-theme-comparison]')).toHaveCSS('--brand', /^90 /u)
+})
+
+test('appearance gallery compares every scoped Lumen 6 theme in light and dark', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'lumen-light')
+  })
+  await page.goto('/docs/theme-playground')
+
+  const gallery = page.locator('[data-theme-gallery]')
+  const tiles = gallery.locator('li[data-lumen-preset]')
+
+  await expect(gallery).toHaveAttribute('data-ready', 'true')
+  await expect(tiles).toHaveCount(9)
+  await expect(gallery.getByRole('heading', { level: 3, name: 'Classic' })).toBeVisible()
+  await expect(gallery.locator('li[data-lumen-preset="signal"]')).toHaveAttribute('data-lumen-scheme', 'light')
+
+  await gallery
+    .getByRole('group', { name: 'Appearance gallery color scheme' })
+    .getByRole('radio', { name: 'Dark' })
+    .check()
+
+  for (const tile of await tiles.all()) {
+    await expect(tile).toHaveAttribute('data-lumen-scheme', 'dark')
+    await expect(tile).toHaveCSS('color-scheme', 'dark')
+  }
+
+  const paperCanvas = await gallery
+    .locator('li[data-lumen-preset="paper"]')
+    .evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim())
+  const voltageCanvas = await gallery
+    .locator('li[data-lumen-preset="voltage"]')
+    .evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim())
+
+  expect(paperCanvas).not.toBe(voltageCanvas)
+
+  // Studio's dark tile uses its pure grey canvas and the compact 32px control height.
+  const studio = gallery.locator('li[data-lumen-preset="studio"]')
+  await expect(studio.getByRole('heading', { level: 3, name: 'Studio' })).toBeVisible()
+  await expect(studio).toHaveCSS('--canvas', '0 0% 4%')
+  await expect(studio).toHaveCSS('--ui-density-control-height', '2rem')
+
+  // Aura's dark tile paints its publish action with the light-stop gradient over the solid brand.
+  const aura = gallery.locator('li[data-lumen-preset="aura"]')
+  await expect(aura.getByRole('heading', { level: 3, name: 'Aura' })).toBeVisible()
+  await expect(aura).toHaveCSS('--canvas', '246 30% 6%')
+  await expect(aura.locator('.ui-button--default')).toHaveCSS('background-image', /^linear-gradient\(/u)
+  await expect(aura.locator('.ui-button--default')).toHaveCSS('background-color', 'rgb(147, 145, 247)')
 })

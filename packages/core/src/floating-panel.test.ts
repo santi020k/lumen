@@ -21,16 +21,22 @@ beforeEach(() => {
   popoverStyles = document.createElement('style')
   popoverStyles.textContent = '[popover][data-native-open="true"] { display: block !important; }'
   document.head.append(popoverStyles)
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true,
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       this.dataset.nativeOpen = 'true'
-    } })
-  Object.defineProperty(HTMLElement.prototype, 'hidePopover', { configurable: true,
+    }
+  })
+  Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       delete this.dataset.nativeOpen
-    } })
+    }
+  })
   vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
-    return selector === ':popover-open' ? this.dataset.nativeOpen === 'true' : Element.prototype.matches.call(this, selector)
+    return selector === ':popover-open'
+      ? this.dataset.nativeOpen === 'true'
+      : Element.prototype.matches.call(this, selector)
   })
   anchor = new DOMRect(40, 60, 120, 32)
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
@@ -84,6 +90,29 @@ test('dismisses when its containing dialog closes, even without a focus change',
   dialog.dispatchEvent(new Event('close'))
 
   expect(onDismiss).toHaveBeenCalledTimes(1)
+})
+
+test('ignores focus falling back to the document but still dismisses on real outside focus', () => {
+  const onDismiss = vi.fn()
+  const outside = document.createElement('button')
+
+  document.body.append(outside)
+
+  const disconnect = connectLumenFloatingPanel(panel, trigger, { onDismiss })
+
+  try {
+    document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.documentElement.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+    expect(onDismiss).not.toHaveBeenCalled()
+
+    outside.focus()
+
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  } finally {
+    disconnect()
+    outside.remove()
+  }
 })
 
 test('follows its trigger after an enclosing transform transition or animation settles', () => {

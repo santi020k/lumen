@@ -1,8 +1,9 @@
 # Native API audit
 
 This audit records the reviewed native API inventory and the external evidence required for
-publication. The [v4 readiness record](lumen-4-readiness.md) describes the current candidate;
-[Lumen 2 readiness](archive/lumen-2-readiness.md) preserves the original graduation history.
+publication. The [current release policy](native-release-runbook.md#current-release-policy) governs
+native publication; the archived [v4 readiness record](archive/lumen-4-readiness.md) and
+[Lumen 2 readiness](archive/lumen-2-readiness.md) preserve earlier graduation history.
 
 The reviewed defaults, state semantics, ownership boundaries, and intentional platform differences
 are recorded in the [Native contract review](archive/native-contract-review.md).
@@ -23,14 +24,16 @@ the same way as handwritten exports; their generator remains the editing source 
 
 ## Adapter progress
 
-| Adapter | Public inventory | Classification | Compatibility enforcement | Remaining work |
-| --- | --- | --- | --- | --- |
-| React Native | Public exports across the package root, datetime, foundations, graphics, optional themes and per-icon entrypoints | 3078 Supported; 0 Experimental phone exports; 0 Deprecated | `pnpm run check:native-api-baseline` compares the TypeScript entrypoints and every classified icon-family member with `registry/native-api-baseline.json` | Retain the approved baseline across two ordinary stability iterations |
-| SwiftUI | Current symbol graphs: 4,014 macOS, 4,009 iOS, 3,609 tvOS, 4,009 visionOS, 3,629 watchOS symbols | Every classified symbol is Supported on each platform; 0 Experimental, Deprecated, or Unclassified | `pnpm run check:swift-api-baseline` rebuilds every declared platform and compares it with `registry/swift-api-baseline.json`; `pnpm run check:swift-source-compatibility` checks the reviewed initializer replacements, seven sheet diagnostics, and four icon enum additions relative to `v3.0.1` for the v4 candidate | Keep the current major contract and migration guidance aligned with intentional signature changes |
+| Adapter      | Public inventory                                                                                                  | Classification                                                                                     | Compatibility enforcement                                                                                                                                                                                                                           | Remaining work                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| React Native | Public exports across the package root, datetime, foundations, graphics, optional themes and per-icon entrypoints | 3328 Supported; 0 Experimental phone exports; 0 Deprecated                                         | `pnpm run check:native-api-baseline` compares the TypeScript entrypoints and every classified icon-family member with `registry/native-api-baseline.json`                                                                                           | Retain the approved baseline across two ordinary stability iterations                                                      |
+| SwiftUI      | Current symbol graphs: 4,645 macOS, 4,640 iOS, 4,079 tvOS, 4,640 visionOS, 4,115 watchOS symbols                  | Every classified symbol is Supported on each platform; 0 Experimental, Deprecated, or Unclassified | `pnpm run check:swift-api-baseline` rebuilds every declared platform and compares it with `registry/swift-api-baseline.json`; `pnpm run check:swift-source-compatibility` checks reviewed source changes against the v6 contract baseline, `v5.4.0` | Keep the current major contract and migration guidance aligned with intentional signature changes                          |
+| WidgetKit    | Reviewed `LumenWidgetUI` symbol graphs: 74 each on macOS, iOS, and watchOS                                        | 74 Supported; 0 Experimental, Deprecated, or Unclassified on every supported widget platform       | `pnpm run check:swift-api-baseline` rebuilds both Swift products and compares `registry/swift-widget-api-baseline.json`                                                                                                                             | Keep the focused product independent from the complete `LumenUI` application catalog                                       |
+| Compose      | 446 classified public declarations in `packages/compose/api/lumen-compose.api`                                    | 446 Supported; 0 Experimental or Deprecated                                                        | `./gradlew apiCheck` compares the release artifact with the reviewed binary API dump; `pnpm run check:compose-api-classification` enforces declaration maturity                                                                                     | Retain the approved baseline across two ordinary stability iterations                                                      |
+| Wear OS      | 10 classified declarations in `packages/compose/wear/api/wear.api`                                                | 10 Supported; 0 Experimental; 6 implementation helpers made Internal                               | Root `./gradlew apiCheck` compares the separate artifact dump; `pnpm run check:wear-api-classification` enforces classifications                                                                                                                    | Confirm active-product and physical-watch behavior, then retain the approved dump across two ordinary stability iterations |
 
-| WidgetKit | Reviewed `LumenWidgetUI` symbol graphs: 71 each on macOS, iOS, and watchOS | 71 Supported; 0 Experimental, Deprecated, or Unclassified on every supported widget platform | `pnpm run check:swift-api-baseline` rebuilds both Swift products and compares `registry/swift-widget-api-baseline.json` | Keep the focused product independent from the complete `LumenUI` application catalog |
-| Compose | 337 classified public declarations in `packages/compose/api/lumen-compose.api` | 337 Supported; 0 Experimental or Deprecated | `./gradlew apiCheck` compares the release artifact with the reviewed binary API dump; `pnpm run check:compose-api-classification` enforces declaration maturity | Retain the approved baseline across two ordinary stability iterations |
-| Wear OS | 7 classified declarations in `packages/compose/wear/api/wear.api` | 7 Supported; 0 Experimental; 3 implementation helpers made Internal | Root `./gradlew apiCheck` compares the separate artifact dump; `pnpm run check:wear-api-classification` enforces classifications | Confirm active-product and physical-watch behavior, then retain the approved dump across two ordinary stability iterations |
+SwiftUI, WidgetKit, Compose, and Wear OS inventories were regenerated from the combined v6
+sources. Platform-specific symbol counts reflect their intentional availability differences.
 
 ## React Native baseline rules
 
@@ -79,17 +82,16 @@ removed, added, changed, duplicated, or unclassified declarations. The update co
 existing classifications and places new identifiers in Unclassified for deliberate review.
 
 Swift Package Manager's API diagnostic compares the current `LumenUI` product with the immutable
-baseline named by the current major contract. For v4 this is `v3.0.1`: the reviewed initializer
-replacements add defaulted chart, chart-data label and formatter, slider, symbol-picker, phone, appearance and material parameters. `pnpm run
-check:swift-source-compatibility` rejects additional or missing diagnostics. The v3 contract retains
-its historical icon-catalog comparison against `v2.1.0`. Together, these checks cover repository
+baseline named by the current major contract. The v6 contract uses `v5.4.0` and records its reviewed
+source changes. `pnpm run check:swift-source-compatibility` rejects additional or missing diagnostics.
+Earlier major contracts retain their historical baselines. Together, these checks cover repository
 history and target-conditional APIs that a host-only package build cannot see.
 
-The v4 changes are deliberately classified Supported in the generated symbol inventories; the
+The v6 changes are deliberately classified Supported in the generated symbol inventories; the
 release contract remains draft until its exact final revision is approved. Existing calls generally
 retain default behavior, but function references and binary clients must adopt the new signatures.
 The changed Swift and Compose baselines restart native stability qualification; no historical
-consumer or physical-device evidence is relabeled as v4 evidence.
+consumer or physical-device evidence is relabeled as v6 evidence.
 
 The comparison-chart addition introduces `LumenComparisonDatum`, `LumenLollipopChart`, and
 `LumenDumbbellChart` on all three native adapters, plus React Native's shared props type. The
@@ -109,13 +111,20 @@ The native contract-freeze gate remains In progress until:
 - the approved baselines remain free of unapproved breakage through two consecutive ordinary
   stability iterations.
 
-The machine-readable soak record is `registry/native-stability-soak.json`.
-`pnpm run check:native-stability-soak` verifies that its recorded hashes still match every reviewed
-API baseline and the Wear classification registry. `pnpm run check:native-stability-readiness`
-passes after two chronological release iterations recorded their full revision, native artifact
-versions, baseline hashes, and immutable release and active-consumer evidence URLs. Consumer
-completeness and device readiness remain separate gates.
+The stability-soak ledger and its checkers were retired with the
+[current release policy](native-release-runbook.md#current-release-policy); the last recorded soak
+ledger is available at the
+[`v5.4.0` tag](https://github.com/santi020k/lumen/blob/v5.4.0/registry/native-stability-soak.json).
 
 Studio adds Supported controlled media viewport, thumbnail and filmstrip contracts with focused
 behavior tests. Native device captures and consuming application qualification remain separate
 from API classification. See [Studio media workspaces](studio-media-workspaces.md).
+
+## Native v6 visual additions
+
+Optional trend labels, labeled sheet close actions, framed settings groups, current-time markers,
+and Kanban metadata preserve existing calls and host state ownership. React Native menus additionally
+support decorative separators. React Native and Compose dialogs support a labeled close button;
+SwiftUI system confirmation alerts retain their native cancel action, while `lumenSheet` supports a
+custom labeled close button. Labels are supplied by the host for localization. Visible Kanban move
+controls remain available. Classic named themes opt into flat cards and full-strength surface borders.

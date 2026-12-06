@@ -1,7 +1,16 @@
 'use client'
 
-import type { ComponentPropsWithRef, Dispatch, JSX, RefObject, SetStateAction  } from 'react'
-import { useCallback, useRef, useState   } from 'react'
+import { isLumenDialogDismissLocked } from '@santi020k/lumen-core/dialog-form'
+import {
+  type ComponentPropsWithRef,
+  type Dispatch,
+  type JSX,
+  type RefObject,
+  type SetStateAction,
+  useCallback,
+  useRef,
+  useState
+} from 'react'
 
 import { useDialogLifecycle } from './dialog-lifecycle.js'
 
@@ -9,8 +18,7 @@ export type ChangeHandler<T> = (value: T) => void
 
 export type DataAttributes = Record<`data-${string}`, unknown>
 
-export type LumenProps<Tag extends keyof JSX.IntrinsicElements> =
-  ComponentPropsWithRef<Tag> & DataAttributes
+export type LumenProps<Tag extends keyof JSX.IntrinsicElements> = ComponentPropsWithRef<Tag> & DataAttributes
 
 export interface ControllableOptions<T> {
   defaultValue: T
@@ -63,30 +71,38 @@ export const useControllableState = <T extends string | number | boolean | undef
       }
 
       onChange?.(resolvedValue)
-    }, [currentValue, onChange, value]
+    },
+    [currentValue, onChange, value]
   )
 
-  const restoreValue = useCallback((next: T) => {
-    if (value !== undefined) return
+  const restoreValue = useCallback(
+    (next: T) => {
+      if (value !== undefined) return
 
-    pendingValueRef.current = next
+      pendingValueRef.current = next
 
-    setUncontrolledValue(next)
-  }, [value])
+      setUncontrolledValue(next)
+    },
+    [value]
+  )
 
   return [currentValue, setValue, restoreValue]
 }
 
 export const isDialogBackdropPoint = (
   dialog: HTMLDialogElement | null,
-  event: { clientX: number, clientY: number, target: EventTarget | null }
+  event: { clientX: number; clientY: number; target: EventTarget | null }
 ): boolean => {
   if (!dialog || event.target !== dialog) return false
 
   const bounds = dialog.getBoundingClientRect()
 
-  return event.clientX < bounds.left || event.clientX >= bounds.right ||
-    event.clientY < bounds.top || event.clientY >= bounds.bottom
+  return (
+    event.clientX < bounds.left ||
+    event.clientX >= bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY >= bounds.bottom
+  )
 }
 
 export const useDialog = (options: DialogOptions = {}): DialogController => {
@@ -106,6 +122,9 @@ export const useDialog = (options: DialogOptions = {}): DialogController => {
     setOpen(false)
   }, [setOpen])
 
+  // A pending DialogForm locks the surface; dismissal waits until the request settles.
+  const isLocked = (): boolean => isLumenDialogDismissLocked(dialogRef.current)
+
   const dialogProps: LumenProps<'dialog'> = {
     'aria-modal': true,
     'data-ui-alert-dialog': options.alert ? true : undefined,
@@ -118,7 +137,7 @@ export const useDialog = (options: DialogOptions = {}): DialogController => {
 
       event.stopPropagation()
 
-      if (options.dismissOnEscape !== false) close()
+      if (options.dismissOnEscape !== false && !isLocked()) close()
     },
     onClick: event => {
       const startedOutside = outsidePointerRef.current
@@ -127,7 +146,7 @@ export const useDialog = (options: DialogOptions = {}): DialogController => {
 
       if (event.defaultPrevented || startedOutside === false || event.detail === 0) return
 
-      if (!(options.dismissOnOutsidePress ?? !options.alert)) return
+      if (!(options.dismissOnOutsidePress ?? !options.alert) || isLocked()) return
 
       if (isDialogBackdropPoint(dialogRef.current, event)) close()
     },
@@ -135,6 +154,11 @@ export const useDialog = (options: DialogOptions = {}): DialogController => {
       if (event.target !== dialogRef.current || consumeProgrammaticClose()) return
 
       close()
+    },
+    // Refuse Escape before the browser turns it into a close request: after one canceled request,
+    // a repeated Escape may arrive as a cancel event that can't be canceled.
+    onKeyDown: event => {
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing && isLocked()) event.preventDefault()
     },
     onPointerDown: event => {
       outsidePointerRef.current = isDialogBackdropPoint(dialogRef.current, event)

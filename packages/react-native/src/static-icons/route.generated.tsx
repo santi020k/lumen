@@ -24,9 +24,9 @@ const LumenRouteIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Circle cx="6" cy="19" r="3" />
-      <Path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-      <Circle cx="18" cy="5" r="3" />
+      <Path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15" />
+      <Circle cx="18" cy="19" r="3" />
+      <Circle cx="6" cy="5" r="3" />
   </Svg>
 )
 

@@ -28,7 +28,15 @@
         "menu",
         "share-button",
         "tooltip",
-        "command"
+        "command",
+        "toggle-button",
+        "toggle-group",
+        "popover",
+        "selection-bar",
+        "speed-dial",
+        "toolbar",
+        "theme-toggle",
+        "language-toggle"
       ]
     },
     {
@@ -63,7 +71,16 @@
         "color-picker",
         "tree-select",
         "transfer",
-        "mentions"
+        "mentions",
+        "checkbox-group",
+        "checkbox-card",
+        "radio-card",
+        "input-group",
+        "character-count",
+        "error-summary",
+        "filter-bar",
+        "secret-value",
+        "list-box"
       ]
     },
     {
@@ -82,7 +99,11 @@
         "error-state",
         "banner",
         "stepper",
-        "timeline"
+        "timeline",
+        "timer",
+        "status-dot",
+        "floating-badge",
+        "toast-viewport"
       ]
     },
     {
@@ -128,20 +149,39 @@
         "kanban-column",
         "schedule",
         "carousel",
-        "tree-grid"
+        "tree-grid",
+        "accordion",
+        "descriptions",
+        "tag-group",
+        "attachment",
+        "attachment-list",
+        "stat-group",
+        "steps",
+        "animated-number",
+        "change-summary"
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI",
+      "description": "Chat messages, prompts, reasoning, tool activity, and approvals.",
+      "componentIds": [
+        "message",
+        "stream-message",
+        "prompt-composer",
+        "reasoning",
+        "message-actions",
+        "prompt-suggestions",
+        "tool-activity",
+        "approval-card",
+        "source-citation"
       ]
     },
     {
       "id": "navigation",
       "label": "Navigation",
       "description": "Dialogs, sheets, destination bars, and accessories.",
-      "componentIds": [
-        "alert-dialog",
-        "sheet",
-        "navigation-bar",
-        "breadcrumb",
-        "tour"
-      ]
+      "componentIds": ["alert-dialog", "sheet", "navigation-bar", "breadcrumb", "tour"]
     }
   ],
   "platformComponents": {
@@ -160,6 +200,26 @@
         "id": "collapsible-navigation-bar",
         "label": "Collapsible navigation bar",
         "category": "navigation"
+      },
+      {
+        "id": "screen",
+        "label": "Screen",
+        "category": "foundations"
+      },
+      {
+        "id": "entrance",
+        "label": "Entrance",
+        "category": "foundations"
+      },
+      {
+        "id": "adaptive-modal",
+        "label": "Adaptive modal",
+        "category": "navigation"
+      },
+      {
+        "id": "text-link",
+        "label": "Text link",
+        "category": "actions"
       }
     ],
     "swiftUI": [

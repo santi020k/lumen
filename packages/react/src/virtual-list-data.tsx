@@ -1,9 +1,16 @@
 'use client'
 
-import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-
 import { composeClassName, getLumenVirtualWindow, observeLumenVirtualWindow } from '@santi020k/lumen-core'
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 
 import type { LumenGlassProp } from './components.js'
 
@@ -18,9 +25,12 @@ export interface VirtualListDataProps<T> extends Omit<ComponentPropsWithRef<'div
 }
 
 const getRenderedIndexes = (
-  visible: readonly number[], focusedKey: string | null, indexesByKey: ReadonlyMap<string, number>, count: number
+  visible: readonly number[],
+  focusedKey: string | null,
+  indexesByKey: ReadonlyMap<string, number>,
+  count: number
 ): number[] => {
-  const focusedIndex = focusedKey === null ? -1 : indexesByKey.get(focusedKey) ?? -1
+  const focusedIndex = focusedKey === null ? -1 : (indexesByKey.get(focusedKey) ?? -1)
   const indexes = new Set(visible)
 
   if (focusedIndex >= 0) {
@@ -33,8 +43,20 @@ const getRenderedIndexes = (
 }
 
 export const VirtualListData = <T,>({
-  className, getKey, glass = false, items, itemSize = 44, overscan = 4, renderItem,
-  ref, role = 'list', style, tabIndex = 0, onFocusCapture, onBlurCapture, ...props
+  className,
+  getKey,
+  glass = false,
+  items,
+  itemSize = 44,
+  overscan = 4,
+  renderItem,
+  ref,
+  role = 'list',
+  style,
+  tabIndex = 0,
+  onFocusCapture,
+  onBlurCapture,
+  ...props
 }: VirtualListDataProps<T>) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const focusedElementRef = useRef<HTMLElement | null>(null)
@@ -62,36 +84,47 @@ export const VirtualListData = <T,>({
     return { initial, snapshot: initial }
   }, [itemSize, items.length, overscan])
 
-  const setRootRef = useCallback((element: HTMLDivElement | null) => {
-    rootRef.current = element
+  const setRootRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      rootRef.current = element
 
-    if (typeof ref === 'function') ref(element)
-    else if (ref) ref.current = element
-  }, [ref])
+      if (typeof ref === 'function') ref(element)
+      else if (ref) ref.current = element
+    },
+    [ref]
+  )
 
-  const subscribe = useCallback((notify: () => void) => {
-    const root = rootRef.current
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      const root = rootRef.current
 
-    if (!root) return () => undefined
+      if (!root) return () => undefined
 
-    const observer = observeLumenVirtualWindow(root, {
-      itemCount: items.length,
-      itemSize,
-      overscan,
-      onChange: next => {
-        store.snapshot = next
+      const observer = observeLumenVirtualWindow(root, {
+        itemCount: items.length,
+        itemSize,
+        overscan,
+        onChange: next => {
+          store.snapshot = next
 
-        notify()
-      }
-    })
+          notify()
+        }
+      })
 
-    return observer.destroy
-  }, [itemSize, items.length, overscan, store])
+      return observer.destroy
+    },
+    [itemSize, items.length, overscan, store]
+  )
 
-  const window = useSyncExternalStore(subscribe, () => store.snapshot, () => store.initial)
+  const window = useSyncExternalStore(
+    subscribe,
+    () => store.snapshot,
+    () => store.initial
+  )
   const indexes = getRenderedIndexes(window.indexes, focusedKey, indexesByKey, items.length)
 
   // Browser DOM moves can drop focus during a keyed reorder; restore the retained control afterward.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus is restored after the rendered entries or window change.
   useLayoutEffect(() => {
     const root = rootRef.current
     const focused = focusedElementRef.current
@@ -105,7 +138,13 @@ export const VirtualListData = <T,>({
   return (
     <div
       {...props}
-      className={composeClassName('ui-virtual-list', glass && 'ui-virtual-list--glass', glass === 'subtle' && 'ui-glass-subtle', glass === 'strong' && 'ui-glass-strong', className)}
+      className={composeClassName(
+        'ui-virtual-list',
+        glass && 'ui-virtual-list--glass',
+        glass === 'subtle' && 'ui-glass-subtle',
+        glass === 'strong' && 'ui-glass-strong',
+        className
+      )}
       data-ui-virtual-list
       data-ui-virtual-list-mode="data"
       onFocusCapture={event => {
@@ -139,6 +178,7 @@ export const VirtualListData = <T,>({
           if (!entry) return null
 
           return (
+            // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="listitem" in list mode from a conditional role, which this rule can't resolve.
             <div
               aria-posinset={role === 'list' ? index + 1 : undefined}
               aria-setsize={role === 'list' ? items.length : undefined}
@@ -146,7 +186,13 @@ export const VirtualListData = <T,>({
               data-ui-virtual-list-key={entry.key}
               key={entry.key}
               role={role === 'list' ? 'listitem' : undefined}
-              style={{ boxSizing: 'border-box', height: window.itemSize, insetInline: 0, position: 'absolute', top: index * window.itemSize }}
+              style={{
+                boxSizing: 'border-box',
+                height: window.itemSize,
+                insetInline: 0,
+                position: 'absolute',
+                top: index * window.itemSize
+              }}
             >
               {renderItem(entry.item, index)}
             </div>

@@ -1,0 +1,18 @@
+---
+import { ButtonLink, Graphic, Hero, Icon, InstallCommand } from '@santi020k/lumen-astro'
+---
+
+<Hero
+  description="Accessible primitives for Astro, React, and Web Components, with one set of semantic tokens."
+  eyebrow="Open source"
+  headingLevel={2}
+  id="docs-hero-example"
+  title="Build interfaces that ship"
+>
+  <ButtonLink slot="actions" href="/docs">Get started</ButtonLink>
+  <ButtonLink slot="actions" href="/docs/components" variant="secondary">Browse components</ButtonLink>
+  <InstallCommand slot="footnote" command="pnpm add @santi020k/lumen" label="Install Lumen" />
+  <Graphic slot="aside" size="lg" tone="accent" variant="orbit">
+    <Icon name="sparkles" decorative size="xl" />
+  </Graphic>
+</Hero>

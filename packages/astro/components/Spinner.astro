@@ -23,9 +23,7 @@ const {
 
 const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-spinner'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-spinner'], classProp, className)
 ---
 
 <span

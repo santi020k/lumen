@@ -24,16 +24,10 @@ const packageDirectories = [
 const subscribeOnly = process.argv.includes('--subscribe-form')
 const requestedPackagesSource = process.env.LUMEN_RELEASE_PACKAGES
 
-const requestedPackages = !subscribeOnly && requestedPackagesSource
-  ? new Set(JSON.parse(requestedPackagesSource))
-  : undefined
+const requestedPackages =
+  !subscribeOnly && requestedPackagesSource ? new Set(JSON.parse(requestedPackagesSource)) : undefined
 
-const run = (
-  command,
-  args,
-  cwd = repositoryRoot,
-  environment = {}
-) => {
+const run = (command, args, cwd = repositoryRoot, environment = {}) => {
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
@@ -79,26 +73,30 @@ const checkEditedButton = async () => {
 const testCli = !requestedPackages || requestedPackages.has('@santi020k/lumen')
 const reactDependencies = ['react@19.2.3', 'react-dom@19.2.3']
 
-const consumerDependencies = subscribeOnly ? reactDependencies : [
-  ...reactDependencies,
-  '@hookform/resolvers@5.9.1',
-  '@types/node@26.6.4',
-  '@types/react@19.2.18',
-  '@types/react-dom@19.2.7',
-  'astro@7.3.5',
-  'jsdom@30.1.1',
-  'next@16.3.8',
-  'react-hook-form@7.89.0',
-  'typescript@6.0.3',
-  'yup@1.7.1',
-  'zod@4.6.7'
-]
+const consumerDependencies = subscribeOnly
+  ? reactDependencies
+  : [
+      ...reactDependencies,
+      '@hookform/resolvers@5.9.1',
+      '@types/node@26.6.4',
+      '@types/react@19.2.18',
+      '@types/react-dom@19.2.7',
+      'astro@7.3.5',
+      'jsdom@30.1.1',
+      'next@16.3.8',
+      'react-hook-form@7.89.0',
+      'typescript@6.0.3',
+      'yup@1.7.1',
+      'zod@4.6.7'
+    ]
 
 const checkAstroConsumer = async () => {
   if (testCli) {
-    await writeFile(join(consumerDirectory, 'astro.config.mjs'),
+    await writeFile(
+      join(consumerDirectory, 'astro.config.mjs'),
       "import { lumenBuildReport } from '@santi020k/lumen/vite/build-report'\n" +
-      "export default { vite: { plugins: [lumenBuildReport()] } }\n")
+        'export default { vite: { plugins: [lumenBuildReport()] } }\n'
+    )
   }
 
   run(
@@ -111,8 +109,10 @@ const checkAstroConsumer = async () => {
 
   const graph = JSON.parse(await readFile(join(consumerDirectory, '.cache/lumen/build-report.json'), 'utf8'))
 
-  assert.ok(graph.assets.some(asset => asset.imports.some(chain => chain.at(-1)?.startsWith('@santi020k/lumen-elements/'))),
-    'Astro client build must trace packed Elements imports')
+  assert.ok(
+    graph.assets.some(asset => asset.imports.some(chain => chain.at(-1)?.startsWith('@santi020k/lumen-elements/'))),
+    'Astro client build must trace packed Elements imports'
+  )
 }
 
 const smoke = async () => {
@@ -123,7 +123,9 @@ const smoke = async () => {
   ])
 
   const publishedPackageSpecs = []
-  const fixtures = subscribeOnly ? packageDirectories.filter(pkg => ['core', 'lumen', 'react', 'elements'].includes(pkg.directory)) : packageDirectories
+  const fixtures = subscribeOnly
+    ? packageDirectories.filter(pkg => ['core', 'lumen', 'react', 'elements'].includes(pkg.directory))
+    : packageDirectories
 
   for (const package_ of fixtures) {
     if (requestedPackages && !requestedPackages.has(package_.name)) {
@@ -136,11 +138,7 @@ const smoke = async () => {
       continue
     }
 
-    run(
-      'pnpm',
-      ['pack', '--pack-destination', archiveDirectory],
-      join(repositoryRoot, 'packages', package_.directory)
-    )
+    run('pnpm', ['pack', '--pack-destination', archiveDirectory], join(repositoryRoot, 'packages', package_.directory))
   }
 
   const archives = (await readdir(archiveDirectory))
@@ -503,7 +501,12 @@ export default function Page() {
     access(join(consumerDirectory, 'dist', 'index.html')),
     access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen', 'styles.css')),
     access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-elements', 'styles.css')),
-    access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-react', 'styles.css'))
+    access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-react', 'styles.css')),
+    // Adapters packed from this revision ship their agent guide; an installed published version may predate it.
+    ...fixtures
+      .filter(({ directory }) => ['astro', 'elements', 'react'].includes(directory))
+      .filter(({ name }) => !requestedPackages || requestedPackages.has(name))
+      .map(({ name }) => access(join(consumerDirectory, 'node_modules', name, 'AGENTS.md')))
   ])
 
   const astroHtml = await readFile(join(consumerDirectory, 'dist', 'index.html'), 'utf8')

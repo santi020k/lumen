@@ -1,0 +1,453 @@
+---
+import { lumenRegistry } from '@santi020k/lumen/registry'
+import { Badge, Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DocsActionLink from '../../../components/DocsActionLink.astro'
+import DocsPageHero from '../../../components/DocsPageHero.astro'
+import {
+  dioxusBrandIconsToml,
+  dioxusCargoToml,
+  dioxusCliInstallCommand,
+  dioxusCrate,
+  dioxusExampleCommands,
+  dioxusIconExample,
+  dioxusInstallCommand,
+  dioxusLinks,
+  dioxusQuickStart,
+  dioxusRendererNotes,
+  dioxusRenderers,
+  dioxusServerRendering,
+  dioxusSummary,
+  dioxusThemeExample,
+  dioxusThemePresets,
+  groupDioxusCoverage
+} from '../../../data/dioxus'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+
+const registryComponents = lumenRegistry.components ?? []
+const coverageGroups = groupDioxusCoverage(registryComponents)
+const exampleCount = coverageGroups.flatMap(group => group.components).filter(component => component.hasExample).length
+const categoryId = (category: string) => `coverage-${category.toLowerCase().replaceAll(' ', '-')}`
+const crateMajor = dioxusCrate.requirement.split('.')[0]
+---
+
+<DocsLayout
+  breadcrumbs={[
+    { href: '/docs', label: 'Docs' },
+    { href: '/docs/web', label: 'Web' },
+    { href: '/docs/frameworks/dioxus', label: 'Dioxus' }
+  ]}
+  description="Use Lumen UI in Rust with lumen-dioxus. Install the crate, render on web, desktop, mobile, or Dioxus Native, and set up themes and icons."
+  pageNavigation={[
+    { id: 'install-title', label: 'Installation' },
+    { id: 'quick-start-title', label: 'Quick start' },
+    { id: 'renderers-title', label: 'Renderers' },
+    { id: 'theming-title', label: 'Theming' },
+    { id: 'icons-title', label: 'Icons' },
+    { id: 'coverage-title', label: 'Component coverage' },
+    { id: 'native-title', label: 'Dioxus Native support' },
+    { id: 'examples-title', label: 'Examples' },
+    { id: 'versioning-title', label: 'Versioning and MSRV' }
+  ]}
+  title="Dioxus (Rust): Installation & Setup - Lumen UI"
+>
+  <div class="framework-page dioxus-page">
+    <Breadcrumb class="docs-breadcrumb">
+      <ol>
+        <li><a href="/docs">Docs</a></li>
+        <li><span aria-current="page">Dioxus</span></li>
+      </ol>
+    </Breadcrumb>
+
+    <DocsPageHero
+      compact
+      description={dioxusSummary}
+      eyebrow="Framework guide"
+      stats={[
+        { label: 'Language', value: 'Rust' },
+        { label: 'Dioxus', value: dioxusCrate.dioxusVersion },
+        { label: 'Components', value: registryComponents.length }
+      ]}
+      title="Dioxus"
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#install-title">
+          Install the crate
+        </DocsActionLink>
+        <DocsActionLink href="https://docs.rs/lumen-dioxus" variant="outline">
+          API on docs.rs
+        </DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <Note>
+      <p>
+        Lumen 6 introduces the stable <code>lumen-dioxus</code> 6.0 release line, which shares the Lumen major.
+        The setup below follows the current release contract; check crates.io for publication before
+        installing. Existing experimental consumers should rename <code>ToggleProps</code> to{' '}
+        <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the{' '}
+        <code>glass</code> prop. See the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link>.
+      </p>
+    </Note>
+
+    <section class="docs-section space-y-4" aria-labelledby="install-title">
+      <div class="docs-section-heading">
+        <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Add <code>{dioxusCrate.name}</code> from crates.io. Your app picks its renderer through the{' '}
+          <code>features</code> of its own <code>dioxus</code> dependency; the crate itself only uses
+          Dioxus components, signals, and hooks.
+        </p>
+      </div>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="
+            text-xs font-black tracking-[0.14em] text-ink-muted uppercase
+          "
+          >Cargo
+          </p>
+          <CodeBlock code={dioxusInstallCommand} lang="bash" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="
+            text-xs font-black tracking-[0.14em] text-ink-muted uppercase
+          "
+          >Or edit Cargo.toml
+          </p>
+          <CodeBlock code={dioxusCargoToml} lang="toml" />
+        </Card>
+      </div>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="quick-start-title">
+      <div class="docs-section-heading">
+        <h2 id="quick-start-title" class="text-xl font-bold text-ink">Quick start</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Import the prelude, render <code>LumenStyles</code> once near the root, and compose
+          components. <code>LumenStyles</code> embeds the complete Lumen stylesheet in a{' '}
+          <code>&lt;style&gt;</code> element; if you load styles another way,{' '}
+          <code>lumen_dioxus::LUMEN_CSS</code> holds the same CSS as a string.
+        </p>
+      </div>
+      <CodeBlock code={dioxusQuickStart} lang="rust" title="src/main.rs" />
+      <p class="max-w-3xl text-sm/7 text-ink-soft">
+        Components render the same classes and attributes as{' '}
+        <Link href="/docs/frameworks/react">the React adapter</Link>, so Lumen CSS styles them the
+        same way. Every component also accepts <code>class</code>, appended after the Lumen classes,
+        and any attribute its HTML element accepts, such as <code>id</code>, <code>aria_label</code>,
+        or <code>r#for</code>.
+      </p>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="renderers-title">
+      <div class="docs-section-heading">
+        <h2 id="renderers-title" class="text-xl font-bold text-ink">Renderers</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Choose a renderer with the <code>dioxus</code> features in your app’s Cargo.toml. Web and
+          mobile builds use the Dioxus CLI: install it with <code>{dioxusCliInstallCommand}</code>{' '}
+          and keep it on the same 0.7 release line as your <code>dioxus</code> dependency.
+        </p>
+      </div>
+      <Table class="dioxus-renderers" layout="records">
+        <table role="table" class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Dioxus renderers, their feature flags, and run commands</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Renderer</th>
+              <th scope="col" role="columnheader"><code>dioxus</code> features</th>
+              <th scope="col" role="columnheader">Run your app</th>
+              <th scope="col" role="columnheader">Crate example</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {dioxusRenderers.map(renderer => (
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  <span class="dioxus-renderer__name">{renderer.label}</span>
+                  <span class="dioxus-renderer__target">{renderer.target}</span>
+                </th>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">dioxus features</span>
+                  <code>{renderer.features}</code>
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Run your app</span>
+                  {renderer.runCommands.map(command => (
+                    <code class="dioxus-command">{command}</code>
+                  ))}
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Crate example</span>
+                  {renderer.exampleCommand ?
+                    <code class="dioxus-command">{renderer.exampleCommand}</code> :
+                    <span>No mobile example yet</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+      <div class="space-y-2">
+        <h3 class="text-base font-bold text-ink">Render on the server</h3>
+        <p class="max-w-3xl text-sm/7 text-ink-soft">
+          With the <code>ssr</code> feature, <code>dioxus::ssr</code> renders Lumen components to an
+          HTML string for servers and static sites. Include <code>LumenStyles</code> in the rendered
+          tree, or serve <code>LUMEN_CSS</code> as a stylesheet.
+        </p>
+        <CodeBlock code={dioxusServerRendering} lang="rust" />
+      </div>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="theming-title">
+      <div class="docs-section-heading">
+        <h2 id="theming-title" class="text-xl font-bold text-ink">Theming</h2>
+        <p class="text-sm/6 text-ink-soft">
+          <code>LumenTheme</code> applies a color scheme and an appearance preset to its children
+          and paints the canvas, text color, and font. It sets the same <code>data-theme</code>,{' '}
+          <code>data-lumen-scheme</code>, and <code>data-lumen-preset</code> attributes the other
+          adapters set on <code>&lt;html&gt;</code>, so it works on every renderer, including Dioxus
+          Native. Wrap the whole app, or nest it to theme one section.
+        </p>
+      </div>
+      <CodeBlock code={dioxusThemeExample} lang="rust" />
+      <p class="max-w-3xl text-sm/7 text-ink-soft">
+        <code>LumenScheme</code> is <code>Light</code> or <code>Dark</code>, and{' '}
+        <code>toggled()</code> flips it. Every <code>LumenPreset</code> has light and dark variants:
+      </p>
+      <ul class="dioxus-presets" aria-label="LumenPreset variants">
+        {dioxusThemePresets.map(preset => <li><code>{`LumenPreset::${preset}`}</code></li>)}
+      </ul>
+      <p class="max-w-3xl text-sm/7 text-ink-soft">
+        <code>LumenPreset::Default</code> uses the v6 cool neutrals, graphite actions, violet
+        emphasis and Inter. Choose <code>LumenPreset::Classic</code> for the earlier warm palette
+        and Montserrat, or <code>LumenPreset::Studio</code> for dense, quiet surfaces in editors,
+        consoles and admin tools. <code>LumenStyles</code> embeds the default font bytes with its CSS.
+        Compare the presets in the <Link href="/docs/theme-playground">theme playground</Link>.
+      </p>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="icons-title">
+      <div class="docs-section-heading">
+        <h2 id="icons-title" class="text-xl font-bold text-ink">Icons</h2>
+        <p class="text-sm/6 text-ink-soft">
+          <code>Icon</code> draws inline SVG that follows the text color. Pass a constant from{' '}
+          <code>icons::lucide</code> so only the icons you use reach the binary, or resolve a name
+          from the <Link href="/docs/icons">Lumen icon catalog</Link> at runtime. Give meaningful
+          icons a <code>label</code>; unnamed icons are decorative.
+        </p>
+      </div>
+      <CodeBlock code={dioxusIconExample} lang="rust" />
+      <p class="max-w-3xl text-sm/7 text-ink-soft">
+        <Link href="/docs/brand-icons">Brand icons</Link> (Font Awesome Free, CC BY 4.0) are behind
+        the <code>brand-icons</code> feature. Enable it to use <code>icons::brand</code> constants and{' '}
+        <code>brand:</code> names:
+      </p>
+      <CodeBlock code={dioxusBrandIconsToml} lang="toml" title="Cargo.toml" />
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="coverage-title">
+      <div class="docs-section-heading">
+        <h2 id="coverage-title" class="text-xl font-bold text-ink">Component coverage</h2>
+        <p class="text-sm/6 text-ink-soft">
+          <code>{dioxusCrate.name}</code> exports a component for each of the Lumen registry’s
+          components, {registryComponents.length} in all, with the same names as the React adapter.
+          Each name links to its component page for behavior, props, and accessibility guidance.
+          Pages marked <strong>Rust example</strong> ({exampleCount} so far) include a compiled Dioxus
+          tab in their code example.
+        </p>
+      </div>
+      <div class="dioxus-coverage">
+        {coverageGroups.map(group => (
+          <section class="dioxus-coverage__group" aria-labelledby={categoryId(group.category)}>
+            <h3 class="dioxus-coverage__heading" id={categoryId(group.category)}>
+              {group.category} <span class="dioxus-coverage__count">{group.components.length}</span>
+            </h3>
+            <ul class="dioxus-coverage__list">
+              {group.components.map(component => (
+                <li>
+                  <Link href={component.href}>{component.name}</Link>
+                  {component.hasExample && <Badge variant="secondary">Rust example</Badge>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="native-title">
+      <div class="docs-section-heading">
+        <h2 id="native-title" class="text-xl font-bold text-ink">Dioxus Native support and limits</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Dioxus Native draws HTML and CSS with the Blitz engine instead of a webview. The components
+          keep one markup contract across renderers, so a few behaviors follow what Blitz supports
+          today.
+        </p>
+      </div>
+      <dl class="dioxus-notes">
+        {dioxusRendererNotes.map(note => (
+          <Card variant="muted">
+            <dt class="text-sm font-bold text-ink">{note.title}</dt>
+            <dd class="text-sm/6 text-ink-soft">{note.description}</dd>
+          </Card>
+        ))}
+      </dl>
+      <Note>
+        <p>
+          The <Link href="https://github.com/santi020k/lumen/tree/main/packages/dioxus">crate README</Link>{' '}
+          tracks the current Blitz gaps as Dioxus Native support grows.
+        </p>
+      </Note>
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="examples-title">
+      <div class="docs-section-heading">
+        <h2 id="examples-title" class="text-xl font-bold text-ink">Examples</h2>
+        <p class="text-sm/6 text-ink-soft">
+          The crate ships a component gallery for each renderer and a server-rendering example. Run
+          them from <code>packages/dioxus</code> in a clone of the repository. Every Dioxus example
+          on this site compiles as a crate test, so it stays in step with the crate API.
+        </p>
+      </div>
+      <CodeBlock code={dioxusExampleCommands} lang="bash" />
+    </section>
+
+    <section class="docs-section mt-10 space-y-4" aria-labelledby="versioning-title">
+      <div class="docs-section-heading">
+        <h2 id="versioning-title" class="text-xl font-bold text-ink">Versioning and MSRV</h2>
+      </div>
+      <ul class="m-0 grid list-disc gap-2 pl-4 text-sm/6 text-ink-soft">
+        <li>
+          <code>{dioxusCrate.name}</code> shares the Lumen major with every published package and follows
+          semantic versioning within it. <code>{`${dioxusCrate.name} = "${dioxusCrate.requirement}"`}</code>{' '}
+          accepts every compatible {crateMajor}.x release.
+        </li>
+        <li>It requires Dioxus {dioxusCrate.dioxusMinimum} or a later {dioxusCrate.dioxusVersion} release.</li>
+        <li>The minimum supported Rust version is {dioxusCrate.msrv}, and the crate uses the 2024 edition.</li>
+        <li>Parity tests render each component with Dioxus SSR and compare it with the React adapter’s markup.</li>
+      </ul>
+      <div class="
+        grid gap-4
+        md:grid-cols-3
+      "
+      >
+        {dioxusLinks.map(link => (
+          <Card variant="muted" class="space-y-2">
+            <h3 class="text-base font-bold text-ink"><Link href={link.href}>{link.label}</Link></h3>
+            <p class="text-sm/6 text-ink-soft">{link.description}</p>
+          </Card>
+        ))}
+      </div>
+    </section>
+  </div>
+</DocsLayout>
+
+<style>
+  .dioxus-page code {
+    overflow-wrap: break-word;
+  }
+
+  .dioxus-page :global(.dioxus-renderers th),
+  .dioxus-page :global(.dioxus-renderers td) {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+
+  .dioxus-renderer__name,
+  .dioxus-renderer__target {
+    display: block;
+  }
+
+  .dioxus-renderer__name {
+    color: hsl(var(--ink));
+    font-weight: 700;
+  }
+
+  .dioxus-renderer__target {
+    margin-top: 0.25rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .dioxus-command {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  .dioxus-command + .dioxus-command {
+    margin-top: 0.35rem;
+  }
+
+  .dioxus-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dioxus-coverage {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .dioxus-coverage__group {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .dioxus-coverage__heading {
+    color: hsl(var(--ink));
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .dioxus-coverage__count {
+    color: hsl(var(--ink-muted));
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .dioxus-coverage__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    list-style: none;
+  }
+
+  .dioxus-coverage__list :global(.ui-link) {
+    overflow-wrap: anywhere;
+  }
+
+  .dioxus-coverage__list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+  }
+
+  .dioxus-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .dioxus-notes :global(.ui-card) {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+
+  .dioxus-notes dd {
+    margin: 0;
+  }
+</style>

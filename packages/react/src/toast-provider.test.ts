@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { ToastProvider, useToast } from './index.js'
+import { Toast, ToastProvider, useToast } from './index.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -12,38 +12,98 @@ let root: Root
 const ToastActions = () => {
   const toast = useToast()
 
-  return createElement('div', null, createElement('button', {
-    onClick: () => toast.create({ duration: 0, id: 'save', title: 'Saving' })
-  }, 'Save'), createElement('button', {
-    onClick: () => {
-      toast.update('save', { title: 'Saved', variant: 'success' })
-    }
-  }, 'Complete'), createElement('button', {
-    onClick: () => toast.create({ duration: 1000, id: 'timed', title: 'Temporary', action: { label: 'Retry' } })
-  }, 'Timed'), createElement('button', {
-    onClick: () => {
-      toast.dismiss()
-    }
-  }, 'Dismiss latest'), createElement('button', {
-    onClick: () => {
-      toast.dismiss('save')
-    }
-  }, 'Dismiss save'), createElement('button', {
-    onClick: () => {
-      toast.update('timed', { title: 'Reopened' })
-    }
-  }, 'Reopen timed'), createElement('button', {
-    onClick: () => toast.create({ id: 'top', duration: 0, placement: 'top-left', title: 'Top' })
-  }, 'Top'), createElement('button', {
-    onClick: () => {
-      toast.update('save', { placement: 'top-left', title: 'Moved' })
-    }
-  }, 'Move save'))
+  return createElement(
+    'div',
+    null,
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => toast.create({ duration: 0, id: 'save', title: 'Saved', announce: 'off' })
+      },
+      'Save silently'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => toast.create({ duration: 0, id: 'save', title: 'Saving' })
+      },
+      'Save'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          toast.update('save', { title: 'Saved', variant: 'success' })
+        }
+      },
+      'Complete'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => toast.create({ duration: 1000, id: 'timed', title: 'Temporary', action: { label: 'Retry' } })
+      },
+      'Timed'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          toast.dismiss()
+        }
+      },
+      'Dismiss latest'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          toast.dismiss('save')
+        }
+      },
+      'Dismiss save'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          toast.update('timed', { title: 'Reopened' })
+        }
+      },
+      'Reopen timed'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => toast.create({ id: 'top', duration: 0, placement: 'top-left', title: 'Top' })
+      },
+      'Top'
+    ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          toast.update('save', { placement: 'top-left', title: 'Moved' })
+        }
+      },
+      'Move save'
+    )
+  )
 }
 
 const clickButton = async (label: string) => {
-  const button = [...container.querySelectorAll('button')]
-    .find(element => element.textContent === label || element.getAttribute('aria-label') === label)
+  const button = [...container.querySelectorAll('button')].find(
+    element => element.textContent === label || element.getAttribute('aria-label') === label
+  )
 
   if (!button) throw new Error(`Missing button: ${label}`)
 
@@ -90,6 +150,32 @@ test('provides the toast API to mounted children and updates and dismisses feedb
 
   await act(() => vi.advanceTimersByTimeAsync(240))
   expect(container.querySelector('#save')).toBeNull()
+})
+
+test('silent notifications preserve visible controls and stay silent through updates', async () => {
+  await clickButton('Save silently')
+  expect(container.querySelector('#save')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('#save')?.getAttribute('role')).toBe('group')
+  expect(container.querySelector('[data-ui-toast-viewport]')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('#save button')?.getAttribute('aria-label')).toBe('Dismiss notification')
+
+  await clickButton('Complete')
+  expect(container.querySelector('#save')?.textContent).toContain('Saved')
+  expect(container.querySelector('#save')?.getAttribute('aria-live')).toBe('off')
+})
+
+test('standalone Toast supports silent announcements and preserves explicit ARIA overrides', async () => {
+  await act(async () => {
+    root.render(createElement(Toast, { announce: 'off', variant: 'destructive' }, 'Failed'))
+  })
+  expect(container.querySelector('aside')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('aside')?.getAttribute('role')).toBe('group')
+
+  await act(async () => {
+    root.render(createElement(Toast, { announce: 'off', 'aria-live': 'polite', role: 'status' }, 'Ready'))
+  })
+  expect(container.querySelector('aside')?.getAttribute('aria-live')).toBe('polite')
+  expect(container.querySelector('aside')?.getAttribute('role')).toBe('status')
 })
 
 test('enforces the viewport limit and expires timed notifications', async () => {

@@ -1,0 +1,27 @@
+/* Dialog's responsive layout owns placement and motion: the same dialog and content tree become a
+   bottom drawer at 40rem and narrower, keeping draft, scroll and focus while resizing. This file
+   only widens the centered dialog and lets its header wrap. */
+.adaptive-overlay {
+  overflow-wrap: anywhere;
+}
+
+/* Wide screens only: this unlayered size would otherwise override the phone drawer. */
+@media (width > 40rem) {
+  .adaptive-overlay {
+    inline-size: min(40rem, calc(100% - 2rem));
+    max-inline-size: none;
+  }
+}
+
+.adaptive-overlay__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-related);
+}
+
+.adaptive-overlay__heading :is(button, lumen-button) {
+  min-block-size: 2.75rem;
+  white-space: normal;
+}

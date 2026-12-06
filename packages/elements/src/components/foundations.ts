@@ -19,8 +19,12 @@ type ManagedLoadingAttribute = 'aria-hidden' | 'role'
 const loadingSemanticAttributes = ['aria-hidden', 'aria-label', 'aria-labelledby', 'role'] as const
 // Internal ownership record that survives cloning and HTML serialization, unlike private fields.
 const loadingOwnershipAttribute = 'data-ui-loading-managed'
-const generatedLoadingValues: Readonly<Record<ManagedLoadingAttribute, string>> = { 'aria-hidden': 'true', role: 'status' }
-const isManagedLoadingAttribute = (value: string): value is ManagedLoadingAttribute => value === 'aria-hidden' || value === 'role'
+const generatedLoadingValues: Readonly<Record<ManagedLoadingAttribute, string>> = {
+  'aria-hidden': 'true',
+  role: 'status'
+}
+const isManagedLoadingAttribute = (value: string): value is ManagedLoadingAttribute =>
+  value === 'aria-hidden' || value === 'role'
 const skeletonSizeProperties = { height: '--ui-skeleton-height', width: '--ui-skeleton-width' } as const
 
 /**
@@ -331,6 +335,9 @@ export const lumenTypographyElementConfig = {
 } as const satisfies LumenElementConfig
 
 export const lumenVisuallyHiddenElementConfig = {
+  attributeClasses: {
+    focusable: { true: 'ui-visually-hidden--focusable' }
+  },
   baseClassName: 'ui-visually-hidden',
   defaults: { 'data-ui-visually-hidden': '' },
   tagName: 'lumen-visually-hidden'
@@ -399,9 +406,7 @@ const foundationDefinitions = [
   visuallyHidden
 ] as const
 
-export const defineLumenFoundations = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenFoundations = (registry?: LumenCustomElementRegistry): void => {
   for (const definition of foundationDefinitions) {
     defineLumenElement(definition.config, definition.element, registry)
   }

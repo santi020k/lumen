@@ -101,20 +101,20 @@ const Heading = `h${headingLevel}` as const
 
   @container editorial-contact (width < 27.5rem) {
     .editorial-contact__label {
-      padding: 1.25rem;
+      padding: 1.25rem min(1.25rem, 5cqi);
     }
     .editorial-contact-container :global(.editorial-contact__title) {
-      padding: 1.375rem 1.25rem 0;
+      padding: 1.375rem min(1.25rem, 5cqi) 0;
     }
     .editorial-contact-container :global(.editorial-contact__title :is(h2, h3, h4)) {
       font-size: 1.625rem;
       line-height: 1.3;
     }
     .editorial-contact-container :global(.editorial-contact__copy) {
-      padding: 1rem 1.25rem 1.375rem;
+      padding: 1rem min(1.25rem, 5cqi) 1.375rem;
     }
     .editorial-contact-container :global(.editorial-contact__note) {
-      padding: 1.125rem 1.25rem 1.375rem;
+      padding: 1.125rem min(1.25rem, 5cqi) 1.375rem;
     }
   }
 </style>

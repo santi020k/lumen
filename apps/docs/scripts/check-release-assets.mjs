@@ -16,7 +16,11 @@ assert.equal(captures.length, 16, 'Expected eight web/Expo captures in each appe
 
 assert.equal(artwork.length, 11, 'Expected nine carousel cards, a cover, and a feature graphic')
 
-assert.equal(nativeCaptures.length, 30, 'Expected six captures each for large iPhone, medium iPhone, iPad, Android, and Mac')
+assert.equal(
+  nativeCaptures.length,
+  30,
+  'Expected six captures each for large iPhone, medium iPhone, iPad, Android, and Mac'
+)
 
 const macCaptures = nativeCaptures.filter(capture => capture.file.includes('/macOS/Screenshots/'))
 
@@ -31,7 +35,10 @@ for (const capture of macCaptures) {
 
   assert.match(capture.rawSha256, /^[a-f0-9]{64}$/)
 
-  assert.ok(assets.some(asset => asset.file === capture.file), `Missing Mac inventory entry: ${capture.file}`)
+  assert.ok(
+    assets.some(asset => asset.file === capture.file),
+    `Missing Mac inventory entry: ${capture.file}`
+  )
 }
 
 assert.equal(new Set(assets.map(asset => asset.file)).size, assets.length, 'Duplicate asset paths')
@@ -48,7 +55,8 @@ for (const asset of assets) {
 
   assert.equal(metadata.height, asset.height, asset.file)
 
-  if (asset.file.includes('/Store/')) assert.equal(metadata.hasAlpha, false, `Store screenshot contains alpha: ${asset.file}`)
+  if (asset.file.includes('/Store/'))
+    assert.equal(metadata.hasAlpha, false, `Store screenshot contains alpha: ${asset.file}`)
 }
 
 for (const asset of artwork) {
@@ -93,4 +101,6 @@ for (const capture of nativeCaptures) {
   assert.ok(capture.alt.length > 20, capture.file)
 }
 
-console.log(`Verified ${assets.length} image checksums, capture dimensions, and ${artwork.length} artwork descriptions.`)
+process.stdout.write(
+  `Verified ${assets.length} image checksums, capture dimensions, and ${artwork.length} artwork descriptions.\n`
+)

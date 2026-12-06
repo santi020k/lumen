@@ -1,8 +1,28 @@
-import { bindLumenApprovalCard, createLumenPromptComposerController, normalizeLumenPromptLimit, resolveLumenCitationHref } from '@santi020k/lumen-core'
+import {
+  bindLumenApprovalCard,
+  bindLumenMessageActions,
+  bindLumenPromptSuggestions,
+  bindLumenReasoning,
+  createLumenPromptComposerController,
+  type LumenMessageFeedback,
+  type LumenPromptSuggestion,
+  type LumenResolvedPromptSuggestion,
+  type LumenStreamStatus,
+  normalizeLumenMessageFeedback,
+  normalizeLumenPromptLimit,
+  normalizeLumenPromptSuggestions,
+  normalizeLumenStreamStatus,
+  resolveLumenCitationHref
+} from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
+import { syncLumenCopyStateText } from '../parse-ready.js'
 
-const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, className = ''): HTMLElementTagNameMap[K] => {
+const node = <K extends keyof HTMLElementTagNameMap>(
+  root: HTMLElement,
+  tag: K,
+  className = ''
+): HTMLElementTagNameMap[K] => {
   const element = root.ownerDocument.createElement(tag)
 
   element.className = className
@@ -10,8 +30,42 @@ const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, 
   return element
 }
 
-const booleanAttribute = (root: HTMLElement, name: string): boolean => root.hasAttribute(name) && root.getAttribute(name) !== 'false'
-const approvalDisabled = (root: HTMLElement): boolean => booleanAttribute(root, 'disabled') || root.dataset.status !== 'pending' || !root.dataset.requestId
+/** Writes a button label into its content span, as Astro and React Button markup does. */
+const setButtonLabel = (button: HTMLButtonElement, label: string): void => {
+  let content = button.querySelector<HTMLSpanElement>(':scope > .ui-button__content')
+
+  if (!content) {
+    content = node(button, 'span', 'ui-button__content')
+
+    button.replaceChildren(content)
+  }
+
+  content.textContent = label
+}
+
+/**
+ * Keeps generated controls first, in order, ahead of authored children. A control moves only when it
+ * is out of place, so a focused button keeps focus across updates.
+ */
+const placeLeading = (root: HTMLElement, controls: readonly Element[]): void => {
+  let previous: Element | undefined
+
+  for (const control of controls) {
+    const expected = previous ? previous.nextSibling : root.firstChild
+
+    if (control !== expected) {
+      if (previous) previous.after(control)
+      else root.prepend(control)
+    }
+
+    previous = control
+  }
+}
+
+const booleanAttribute = (root: HTMLElement, name: string): boolean =>
+  root.hasAttribute(name) && root.getAttribute(name) !== 'false'
+const approvalDisabled = (root: HTMLElement): boolean =>
+  booleanAttribute(root, 'disabled') || root.dataset.status !== 'pending' || !root.dataset.requestId
 
 abstract class LumenAiSurfaceElement extends LumenElement {
   protected cleanup: (() => void) | undefined
@@ -42,7 +96,17 @@ abstract class LumenAiSurfaceElement extends LumenElement {
 export const lumenPromptComposerElementConfig = {
   baseClassName: 'ui-prompt-composer',
   defaults: { 'data-ui-prompt-composer': '' },
-  observedAttributes: ['action', 'disabled', 'label', 'max-length', 'pending', 'send-label', 'stop-label', 'submit-on-enter', 'value'],
+  observedAttributes: [
+    'action',
+    'disabled',
+    'label',
+    'max-length',
+    'pending',
+    'send-label',
+    'stop-label',
+    'submit-on-enter',
+    'value'
+  ],
   tagName: 'lumen-prompt-composer'
 } as const satisfies LumenElementConfig
 
@@ -91,16 +155,16 @@ export class LumenPromptComposerElement extends LumenAiSurfaceElement {
 
     const action = this.getAttribute('action')
 
-    if (action !== null) form.setAttribute('action', action)
-    else form.removeAttribute('action')
+    if (action === null) form.removeAttribute('action')
+    else form.setAttribute('action', action)
 
     input.maxLength = normalizeLumenPromptLimit(Number(this.getAttribute('max-length')))
 
     label.textContent = this.getAttribute('label') ?? 'Message'
 
-    send.textContent = this.getAttribute('send-label') ?? 'Send'
+    setButtonLabel(send, this.getAttribute('send-label') ?? 'Send')
 
-    stop.textContent = this.getAttribute('stop-label') ?? 'Stop'
+    setButtonLabel(stop, this.getAttribute('stop-label') ?? 'Stop')
 
     const controller = createLumenPromptComposerController(this)
 
@@ -110,7 +174,7 @@ export class LumenPromptComposerElement extends LumenAiSurfaceElement {
   }
 
   private elements() {
-    if (!this.form || !this.input || !this.label || !this.send || !this.stop) return undefined
+    if (!this.form || !this.input || !this.label || !this.send || !this.stop) return
 
     return { form: this.form, input: this.input, label: this.label, send: this.send, stop: this.stop }
   }
@@ -271,7 +335,7 @@ export class LumenToolActivityElement extends LumenAiSurfaceElement {
 
     if (!this.details || !this.summary || !this.statusText) return
 
-    this.details.open = this.hasAttribute('open')
+    this.details.open = booleanAttribute(this, 'open')
 
     this.summary.textContent = this.getAttribute('label') ?? 'Tool activity'
 
@@ -309,7 +373,8 @@ export class LumenToolActivityElement extends LumenAiSurfaceElement {
   }
 }
 
-const approvalStatusLabel = (root: HTMLElement): string => root.getAttribute('status-label') ?? `Decision: ${root.getAttribute('status') ?? 'pending'}`
+const approvalStatusLabel = (root: HTMLElement): string =>
+  root.getAttribute('status-label') ?? `Decision: ${root.getAttribute('status') ?? 'pending'}`
 
 export const lumenApprovalCardElementConfig = {
   baseClassName: 'ui-approval-card ui-card',
@@ -363,7 +428,7 @@ export class LumenApprovalCardElement extends LumenAiSurfaceElement {
   }
 
   private elements() {
-    if (!this.titleElement || !this.statusText || !this.approve || !this.reject) return undefined
+    if (!this.titleElement || !this.statusText || !this.approve || !this.reject) return
 
     return { title: this.titleElement, statusText: this.statusText, approve: this.approve, reject: this.reject }
   }
@@ -394,5 +459,367 @@ export class LumenApprovalCardElement extends LumenAiSurfaceElement {
     actions.append(this.approve, this.reject)
 
     this.append(this.titleElement, ...children, this.statusText, actions)
+  }
+}
+
+export const lumenReasoningElementConfig = {
+  baseClassName: '',
+  observedAttributes: ['collapse-on-complete', 'label', 'open', 'status'],
+  tagName: 'lumen-reasoning'
+} as const satisfies LumenElementConfig
+
+interface ReasoningParts {
+  details: HTMLDetailsElement
+  label: HTMLSpanElement
+}
+
+/**
+ * Collapsible model reasoning in a native `<details class="ui-reasoning">`. It opens while
+ * `status="streaming"` and closes once when streaming ends, unless `collapse-on-complete="false"`;
+ * the person's own toggle always wins. Children become the reasoning content, and the host's `open`
+ * attribute follows the disclosure.
+ */
+export class LumenReasoningElement extends LumenAiSurfaceElement {
+  static override config = lumenReasoningElementConfig
+  private parts: ReasoningParts | undefined
+
+  override attributeChangedCallback(name?: string): void {
+    super.attributeChangedCallback()
+
+    // Only an `open` change moves the disclosure; status changes go through the core transition.
+    if (name === 'open' && this.parts) this.parts.details.open = booleanAttribute(this, 'open')
+  }
+
+  protected override render(): void {
+    const status = normalizeLumenStreamStatus(this.getAttribute('status'), 'complete')
+    const { details, label } = this.parts ?? this.create(status)
+
+    // Bind once per connection and before syncing, so a status changed while disconnected still
+    // runs its transition.
+    if (!this.cleanup) this.bind(details)
+
+    label.textContent = this.getAttribute('label') ?? 'Reasoning'
+
+    details.dataset.collapseOnComplete = String(this.getAttribute('collapse-on-complete') !== 'false')
+
+    // The core binding watches data-status, so updates keep the open state and the person's choice.
+    details.dataset.status = status
+  }
+
+  private bind(details: HTMLDetailsElement): void {
+    const release = bindLumenReasoning(details)
+    const reflect = (): void => {
+      if (details.open === booleanAttribute(this, 'open')) return
+
+      if (details.open) this.setAttribute('open', '')
+      else this.removeAttribute('open')
+    }
+
+    details.addEventListener('toggle', reflect)
+
+    this.cleanup = () => {
+      release()
+
+      details.removeEventListener('toggle', reflect)
+    }
+  }
+
+  private create(status: LumenStreamStatus): ReasoningParts {
+    const children = [...this.childNodes]
+    const details = node(this, 'details', 'ui-reasoning')
+    const summary = this.ownerDocument.createElement('summary')
+    const label = node(this, 'span', 'ui-reasoning__label')
+    const content = node(this, 'div', 'ui-reasoning__content')
+
+    details.dataset.uiReasoning = ''
+
+    details.dataset.status = status
+
+    details.open = this.hasAttribute('open') ? booleanAttribute(this, 'open') : status === 'streaming'
+
+    content.dataset.uiReasoningContent = ''
+
+    content.setAttribute('aria-busy', String(status === 'streaming'))
+
+    content.setAttribute('aria-live', 'off')
+
+    content.append(...children)
+
+    summary.append(label)
+
+    details.append(summary, content)
+
+    this.append(details)
+
+    this.parts = { details, label }
+
+    return this.parts
+  }
+}
+
+export const lumenMessageActionsElementConfig = {
+  baseClassName: 'ui-message-actions',
+  defaults: { 'data-ui-message-actions': '' },
+  observedAttributes: [
+    'copied-label',
+    'copy-error-label',
+    'copy-label',
+    'copy-value',
+    'disabled',
+    'feedback',
+    'label',
+    'message-id',
+    'negative-label',
+    'positive-label',
+    'retry',
+    'retry-label',
+    'show-feedback'
+  ],
+  role: 'group',
+  tagName: 'lumen-message-actions'
+} as const satisfies LumenElementConfig
+
+interface MessageActionControls {
+  copy: HTMLElement
+  negative: HTMLButtonElement
+  positive: HTMLButtonElement
+  retry: HTMLButtonElement
+}
+
+const messageAction = (root: HTMLElement, action: 'negative' | 'positive' | 'retry'): HTMLButtonElement => {
+  const button = node(root, 'button', 'ui-button ui-button--ghost ui-button--icon')
+
+  button.type = 'button'
+
+  button.dataset.slot = 'button'
+
+  button.dataset.uiMessageAction = action
+
+  return button
+}
+
+/**
+ * Copy, retry, and rating actions for one message. The copy action renders a `lumen-copy-button`, so
+ * registering MessageActions also registers CopyButton. Retry dispatches `ui:message-retry` and a
+ * rating dispatches the cancelable `ui:message-feedback` from the host; an uncanceled rating updates
+ * `data-feedback` and the `feedback` property. Authored children follow the built-in actions.
+ */
+export class LumenMessageActionsElement extends LumenAiSurfaceElement {
+  static override config = lumenMessageActionsElementConfig
+  private controls: MessageActionControls | undefined
+
+  /** The current rating, including one the person chose; null when the message is unrated. */
+  get feedback(): LumenMessageFeedback | null {
+    return normalizeLumenMessageFeedback(this.dataset.feedback ?? this.getAttribute('feedback'))
+  }
+
+  /** Replaces the rating, as an application does after canceling `ui:message-feedback`. */
+  set feedback(value: LumenMessageFeedback | null) {
+    this.setAttribute('feedback', normalizeLumenMessageFeedback(value) ?? '')
+  }
+
+  override attributeChangedCallback(name?: string): void {
+    // Only a `feedback` change replaces the rating, so other updates keep the person's choice.
+    if (name === 'feedback' && this.controls) this.applyFeedback()
+
+    super.attributeChangedCallback()
+  }
+
+  protected override render(): void {
+    const { copy, negative, positive, retry } = this.controls ?? this.create()
+    const copyValue = this.getAttribute('copy-value')
+    const shown: Element[] = []
+
+    this.setAttribute('aria-label', this.getAttribute('label') ?? 'Message actions')
+
+    this.dataset.messageId = this.getAttribute('message-id') ?? ''
+
+    this.dataset.disabled = String(booleanAttribute(this, 'disabled'))
+
+    if (copyValue !== null) {
+      this.configureCopy(copy, copyValue)
+
+      shown.push(copy)
+    }
+
+    if (booleanAttribute(this, 'retry')) shown.push(retry)
+
+    if (this.getAttribute('show-feedback') !== 'false') shown.push(positive, negative)
+
+    setButtonLabel(retry, this.getAttribute('retry-label') ?? 'Retry')
+
+    setButtonLabel(positive, this.getAttribute('positive-label') ?? 'Good response')
+
+    setButtonLabel(negative, this.getAttribute('negative-label') ?? 'Bad response')
+
+    for (const control of [copy, retry, positive, negative]) {
+      if (!shown.includes(control)) control.remove()
+    }
+
+    placeLeading(this, shown)
+
+    // Binding syncs the disabled and pressed states of the controls just placed.
+    this.cleanup?.()
+
+    this.cleanup = bindLumenMessageActions(this)
+  }
+
+  private applyFeedback(): void {
+    this.dataset.feedback = normalizeLumenMessageFeedback(this.getAttribute('feedback')) ?? ''
+  }
+
+  /** Updates the copy action in place, before and after CopyButton moves its text into slots. */
+  private configureCopy(copy: HTMLElement, value: string): void {
+    const label = this.getAttribute('copy-label') ?? 'Copy'
+    const copiedLabel = this.getAttribute('copied-label') ?? 'Copied'
+    const errorLabel = this.getAttribute('copy-error-label') ?? 'Could not copy'
+    const idle = copy.querySelector('[data-slot="copy-idle"]')
+
+    copy.setAttribute('aria-label', label)
+
+    copy.setAttribute('label', label)
+
+    copy.setAttribute('copied-label', copiedLabel)
+
+    copy.setAttribute('error-label', errorLabel)
+
+    copy.setAttribute('value', value)
+
+    if (idle) idle.textContent = label
+    else copy.textContent = label
+
+    syncLumenCopyStateText(copy, copiedLabel, errorLabel)
+  }
+
+  private create(): MessageActionControls {
+    const copy = this.ownerDocument.createElement('lumen-copy-button')
+
+    copy.setAttribute('size', 'icon')
+
+    copy.setAttribute('variant', 'ghost')
+
+    this.controls = {
+      copy,
+      negative: messageAction(this, 'negative'),
+      positive: messageAction(this, 'positive'),
+      retry: messageAction(this, 'retry')
+    }
+
+    this.applyFeedback()
+
+    return this.controls
+  }
+}
+
+export const lumenPromptSuggestionsElementConfig = {
+  baseClassName: 'ui-prompt-suggestions',
+  defaults: { 'data-ui-prompt-suggestions': '' },
+  observedAttributes: ['disabled', 'label', 'submit-on-select', 'suggestions', 'target'],
+  role: 'group',
+  tagName: 'lumen-prompt-suggestions'
+} as const satisfies LumenElementConfig
+
+/** Reads the `suggestions` JSON attribute; invalid JSON and entries without a label are dropped. */
+const parseSuggestionsAttribute = (value: string | null): LumenResolvedPromptSuggestion[] => {
+  if (value === null) return []
+
+  try {
+    const parsed: unknown = JSON.parse(value)
+
+    return normalizeLumenPromptSuggestions(parsed)
+  } catch {
+    return []
+  }
+}
+
+const suggestionButton = (root: HTMLElement): HTMLButtonElement => {
+  const button = node(root, 'button', 'ui-button ui-button--outline ui-button--sm')
+
+  button.type = 'button'
+
+  button.dataset.slot = 'button'
+
+  button.dataset.uiPromptSuggestion = ''
+
+  return button
+}
+
+const isVisibleChild = (child: ChildNode): boolean =>
+  child.nodeType === child.ELEMENT_NODE || (child.nodeType === child.TEXT_NODE && Boolean(child.textContent?.trim()))
+
+/**
+ * Starter prompts. Pass `suggestions` as a JSON array of `{ label, value? }` objects or through the
+ * `suggestions` property. Choosing one dispatches the cancelable `ui:prompt-suggestion` from the host;
+ * unless it is canceled, a `target` naming a PromptComposer (its host, form, or textarea id) is filled,
+ * and `submit-on-select` sends it. The host is hidden while it has no suggestions and no children.
+ */
+export class LumenPromptSuggestionsElement extends LumenAiSurfaceElement {
+  static override config = lumenPromptSuggestionsElementConfig
+  private readonly buttons: HTMLButtonElement[] = []
+  /** True while this element, not the author, set `hidden` for an empty group. */
+  private hiddenWhileEmpty = false
+  private suggestionData: readonly LumenResolvedPromptSuggestion[] | undefined
+
+  get suggestions(): readonly LumenResolvedPromptSuggestion[] {
+    const items = this.suggestionData ?? parseSuggestionsAttribute(this.getAttribute('suggestions'))
+
+    return items.map(item => ({ ...item }))
+  }
+
+  /** Takes precedence over the `suggestions` attribute; `undefined` returns to it. */
+  set suggestions(value: readonly LumenPromptSuggestion[] | undefined) {
+    this.suggestionData = value === undefined ? undefined : normalizeLumenPromptSuggestions(value)
+
+    if (this.isConnected) this.render()
+  }
+
+  protected override render(): void {
+    const items = this.suggestions
+    const target = this.getAttribute('target')
+
+    for (const button of this.buttons.splice(items.length)) button.remove()
+
+    for (const [index, item] of items.entries()) {
+      const button = this.buttons[index] ?? suggestionButton(this)
+
+      button.dataset.value = item.value
+
+      setButtonLabel(button, item.label)
+
+      this.buttons[index] = button
+    }
+
+    placeLeading(this, this.buttons)
+
+    this.setAttribute('aria-label', this.getAttribute('label') ?? 'Suggested prompts')
+
+    this.dataset.disabled = String(booleanAttribute(this, 'disabled'))
+
+    this.dataset.submitOnSelect = String(booleanAttribute(this, 'submit-on-select'))
+
+    if (target === null) this.removeAttribute('data-target')
+    else this.dataset.target = target
+
+    this.syncHidden()
+
+    // Binding syncs the disabled state of the buttons just placed.
+    this.cleanup?.()
+
+    this.cleanup = bindLumenPromptSuggestions(this)
+  }
+
+  /** Hides an empty group, as Astro and React render nothing, without overriding an author's `hidden`. */
+  private syncHidden(): void {
+    const empty = this.buttons.length === 0 && ![...this.childNodes].some(isVisibleChild)
+
+    if (empty && !this.hidden) {
+      this.hidden = true
+
+      this.hiddenWhileEmpty = true
+    } else if (!empty && this.hiddenWhileEmpty) {
+      this.hidden = false
+
+      this.hiddenWhileEmpty = false
+    }
   }
 }

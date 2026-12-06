@@ -1,12 +1,20 @@
 ---
-import { Button, ButtonGroup, Icon, RichTextEditor } from '@santi020k/lumen-astro'
+import { Button, ButtonGroup, Icon, RichTextEditor, Toolbar } from '@santi020k/lumen-astro'
 ---
 
 <RichTextEditor>
-  <div role="toolbar" aria-label="Editor toolbar">
-    <ButtonGroup>
+  <Toolbar aria-label="Editor toolbar">
+    <ButtonGroup role="group" aria-label="History">
+      <Button data-ui-editor-command="undo" type="button" variant="ghost" size="icon" aria-label="Undo">
+        <Icon name="undo-2" decorative />
+      </Button>
+      <Button data-ui-editor-command="redo" type="button" variant="ghost" size="icon" aria-label="Redo">
+        <Icon name="redo-2" decorative />
+      </Button>
+    </ButtonGroup>
+    <ButtonGroup role="group" aria-label="Text style">
       <Button data-ui-editor-command="bold" type="button" variant="ghost" size="icon" aria-label="Bold">
-        <Icon name="bold" decorative />
+        <Icon name="letter-b" decorative />
       </Button>
       <Button data-ui-editor-command="italic" type="button" variant="ghost" size="icon" aria-label="Italic">
         <Icon name="italic" decorative />
@@ -19,7 +27,7 @@ import { Button, ButtonGroup, Icon, RichTextEditor } from '@santi020k/lumen-astr
         <Icon name="strikethrough" decorative />
       </Button>
     </ButtonGroup>
-    <ButtonGroup>
+    <ButtonGroup role="group" aria-label="Lists">
       <Button data-ui-editor-command="insertUnorderedList" type="button" variant="ghost" size="icon" aria-label="Bullet List">
         <Icon name="list" decorative />
       </Button>
@@ -27,18 +35,18 @@ import { Button, ButtonGroup, Icon, RichTextEditor } from '@santi020k/lumen-astr
         <Icon name="list-ordered" decorative />
       </Button>
     </ButtonGroup>
-    <ButtonGroup>
+    <ButtonGroup role="group" aria-label="Alignment">
       <Button data-ui-editor-command="justifyLeft" type="button" variant="ghost" size="icon" aria-label="Align left">
-        <Icon name="align-left" decorative />
+        <Icon name="text-align-start" decorative />
       </Button>
       <Button data-ui-editor-command="justifyCenter" type="button" variant="ghost" size="icon" aria-label="Align center">
-        <Icon name="align-center" decorative />
+        <Icon name="text-align-center" decorative />
       </Button>
       <Button data-ui-editor-command="justifyRight" type="button" variant="ghost" size="icon" aria-label="Align right">
-        <Icon name="align-right" decorative />
+        <Icon name="text-align-end" decorative />
       </Button>
     </ButtonGroup>
-    <ButtonGroup>
+    <ButtonGroup role="group" aria-label="Clear">
       <Button data-ui-editor-command="unlink" type="button" variant="ghost" size="icon" aria-label="Remove link">
         <Icon name="unlink" decorative />
       </Button>
@@ -46,15 +54,7 @@ import { Button, ButtonGroup, Icon, RichTextEditor } from '@santi020k/lumen-astr
         <Icon name="remove-formatting" decorative />
       </Button>
     </ButtonGroup>
-    <ButtonGroup>
-      <Button data-ui-editor-command="undo" type="button" variant="ghost" size="icon" aria-label="Undo">
-        <Icon name="undo-2" decorative />
-      </Button>
-      <Button data-ui-editor-command="redo" type="button" variant="ghost" size="icon" aria-label="Redo">
-        <Icon name="redo-2" decorative />
-      </Button>
-    </ButtonGroup>
-  </div>
+  </Toolbar>
   <div
     contenteditable="true"
     data-ui-rich-text-editable

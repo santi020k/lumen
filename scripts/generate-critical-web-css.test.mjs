@@ -29,7 +29,10 @@ test('critical CSS outputs stay identical, focused, and materially smaller', asy
 
   assert.match(canonical, /\.ui-table__label/u)
 
-  assert.doesNotMatch(canonical, /\.ui-animated-portrait/u)
+  // The base theme-font rule names the portrait root, but none of its component rules may load.
+  assert.doesNotMatch(canonical, /\.ui-animated-portrait(?:__|\s*\{)/u)
+
+  assert.match(canonical, /\.ui-animated-portrait,/u)
 
   assert.ok(Buffer.byteLength(canonical) < Buffer.byteLength(full) * 0.7)
 })
@@ -45,7 +48,6 @@ test('critical Select styles retain the inherited direction definitions they con
     assert.match(styles, /\[dir="ltr"\]\s*\{\s*--_ui-select-chevron:/u)
   }
 })
-
 
 test('critical Skeleton styles retain the keyframes used by every animation variant', async () => {
   for (const output of outputs) {

@@ -2,17 +2,18 @@
 
 Lumen 3 is a coordinated release across web and native adapters. Its intentional source break is
 Swift's expanded `LumenIconName` enum: 70 new cases relative to `v2.1.0`. Existing icon cases,
-raw values, and component signatures remain available. The [approved v3 contract](../registry/lumen-3-contract.json)
+raw values, and component signatures remain available. The [approved v3 contract][v3-contract]
 is the complete list of new cases and reviewed diagnostics.
 
 This guide covers v2 → v3. A v1 application must first apply the
-[v1 → v2 contract changes](migrating-v1-to-v2.md). The command
-`lumen migrate v2` handles that earlier transition; it does not migrate v2 → v3.
+[v1 → v2 contract changes](migrating-v1-to-v2.md). The Lumen 5 CLI command
+`npx @santi020k/lumen@5 migrate v2` handles that earlier transition; it does not migrate v2 → v3.
 
-The v4 umbrella CLI also provides a v3 migration review:
+> **Note:** Lumen 6 removed the automated `lumen migrate v3` review from the `lumen` CLI. This
+> guide remains as a manual reference. To run the review, use the Lumen 5 CLI:
 
 ```sh
-lumen migrate v3 --dry-run
+npx @santi020k/lumen@5 migrate v3 --dry-run
 ```
 
 It reports native rebuild and exhaustive icon-switch review points without rewriting web source.
@@ -107,14 +108,14 @@ frameworks that reference icons. See the [Swift package guide](../packages/swift
 No web, React Native, or Compose component rename is required solely for this major transition.
 Keep the v2 integration contracts:
 
-| Surface | Keep in v3 |
-| --- | --- |
-| Astro runtime | Default import from `@santi020k/lumen-astro/runtime`, mounted once |
-| Web styles | Matching adapter `styles.css` loaded once; preserve the Tailwind layer order if used |
-| Toasts | `ToastViewport` and `<lumen-toast-viewport>` |
-| Input / NativeSelect | `visualSize` in Astro; `visual-size` in Elements; native `size` stays numeric |
-| React Native dates | Imports from `@santi020k/lumen-react-native/datetime` with its optional picker peer when used |
-| Elements setup | Register `defineLumenElements` once |
+| Surface              | Keep in v3                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| Astro runtime        | Default import from `@santi020k/lumen-astro/runtime`, mounted once                            |
+| Web styles           | Matching adapter `styles.css` loaded once; preserve the Tailwind layer order if used          |
+| Toasts               | `ToastViewport` and `<lumen-toast-viewport>`                                                  |
+| Input / NativeSelect | `visualSize` in Astro; `visual-size` in Elements; native `size` stays numeric                 |
+| React Native dates   | Imports from `@santi020k/lumen-react-native/datetime` with its optional picker peer when used |
+| Elements setup       | Register `defineLumenElements` once                                                           |
 
 V3 also includes additive tree-shakeable icon entrypoints, opt-in responsive Table record layouts,
 and native-sheet refinements. They are opportunities to evaluate, not prerequisites to upgrade.
@@ -139,3 +140,5 @@ this UI update with an unrelated data migration that would prevent a straightfor
 
 When the v3 application passes, continue with [v3 → v4](migrating-v3-to-v4.md) if evaluating the
 v4 candidate. For initial adoption, return to [Migrating to Lumen](migrating-to-lumen.md).
+
+[v3-contract]: https://github.com/santi020k/lumen/blob/v3.0.0/registry/lumen-3-contract.json

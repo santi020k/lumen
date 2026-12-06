@@ -32,11 +32,20 @@ export interface LumenRegistryComponent {
 
 export interface LumenRegistryItem {
   dependencies?: readonly string[]
-  setup?: Readonly<Partial<Record<'astro' | 'react' | 'elements', {
-    dependencies?: readonly string[]
-    runtime?: string
-    instructions: readonly string[]
-  }>>>
+  /** One-line summary that `lumen list recipes` and the MCP recipe results show. */
+  description?: string
+  setup?: Readonly<
+    Partial<
+      Record<
+        'astro' | 'react' | 'elements',
+        {
+          dependencies?: readonly string[]
+          runtime?: string
+          instructions: readonly string[]
+        }
+      >
+    >
+  >
   components?: readonly string[]
   files?: readonly (LumenRegistryFile | string)[]
   name: string

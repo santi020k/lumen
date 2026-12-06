@@ -21,12 +21,12 @@ image and prevents its internal artwork from becoming noisy accessibility output
 
 ## Shared contract
 
-| Option | Values | Default |
-| --- | --- | --- |
-| Variant | `glow`, `grid`, `orbit` | `orbit` |
-| Tone | `brand`, `accent`, `neutral` | `brand` |
-| Size | `sm` (160), `md` (240), `lg` (320) | `md` |
-| Label | Optional accessible image name | Decorative |
+| Option  | Values                             | Default    |
+| ------- | ---------------------------------- | ---------- |
+| Variant | `glow`, `grid`, `orbit`            | `orbit`    |
+| Tone    | `brand`, `accent`, `neutral`       | `brand`    |
+| Size    | `sm` (160), `md` (240), `lg` (320) | `md`       |
+| Label   | Optional accessible image name     | Decorative |
 
 The child content remains application-owned, so each platform can use its native image, vector,
 SVG, or view system. Avoid placing controls inside `Graphic`; it is one visual composition rather
@@ -43,7 +43,7 @@ Astro and React export `Graphic`; Elements registers `lumen-graphic`.
 ```
 
 ```tsx
-<Graphic size="lg" tone="accent" variant="grid">
+;<Graphic size="lg" tone="accent" variant="grid">
   <BrandMark aria-hidden="true" />
 </Graphic>
 ```
@@ -60,7 +60,7 @@ React Native, SwiftUI, and Compose expose the matching `LumenGraphic` name and p
 rendering through their native view and drawing APIs.
 
 ```tsx
-<LumenGraphic size="lg" tone="accent" variant="orbit">
+;<LumenGraphic size="lg" tone="accent" variant="orbit">
   <BrandMark />
 </LumenGraphic>
 ```
@@ -90,12 +90,12 @@ surfaces—not as a replacement for readable surface and text tokens.
 
 ```astro
 <Backdrop intensity="medium" tone="brand" variant="aurora">
-  <Card variant="glass">Project overview</Card>
+  <Card glass>Project overview</Card>
 </Backdrop>
 ```
 
 ```tsx
-<LumenBackdrop intensity="medium" tone="brand" variant="dots">
+;<LumenBackdrop intensity="medium" tone="brand" variant="dots">
   <ProjectOverview />
 </LumenBackdrop>
 ```
@@ -128,7 +128,7 @@ name.
 ```
 
 ```tsx
-<LumenIllustration label="Saved successfully" size="md" variant="success" />
+;<LumenIllustration label="Saved successfully" size="md" variant="success" />
 ```
 
 ```swift
@@ -151,12 +151,7 @@ and React keep their framework optimizer, React Native uses its native image sou
 accepts application-provided content, and Compose accepts a `Painter`.
 
 ```tsx
-<LumenImage
-  aspectRatio={16 / 9}
-  fit="cover"
-  label="Mountain valley at sunrise"
-  source={{ uri: imageUrl }}
-/>
+;<LumenImage aspectRatio={16 / 9} fit="cover" label="Mountain valley at sunrise" source={{ uri: imageUrl }} />
 ```
 
 ```swift

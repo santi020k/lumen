@@ -27,9 +27,7 @@ for (let index = 0; index < arguments_.length; index += 1) {
 }
 
 if (!baseURL) {
-  throw new Error(
-    'Usage: pnpm check:rendered-migration -- --url <url> [--route <path> ...]'
-  )
+  throw new Error('Usage: pnpm check:rendered-migration -- --url <url> [--route <path> ...]')
 }
 
 const routes = routeArguments.length > 0 ? routeArguments : ['/']
@@ -62,20 +60,24 @@ try {
         const documentWidth = document.documentElement.scrollWidth
         const viewportWidth = document.documentElement.clientWidth
 
-        const overflowing = [...document.querySelectorAll('body *')].flatMap(element => {
-          const bounds = element.getBoundingClientRect()
-          const before = getComputedStyle(element, '::before')
-          const after = getComputedStyle(element, '::after')
+        const overflowing = [...document.querySelectorAll('body *')]
+          .flatMap(element => {
+            const bounds = element.getBoundingClientRect()
+            const before = getComputedStyle(element, '::before')
+            const after = getComputedStyle(element, '::after')
 
-          if (bounds.left >= -0.5 && bounds.right <= viewportWidth + 0.5) return []
+            if (bounds.left >= -0.5 && bounds.right <= viewportWidth + 0.5) return []
 
-          return [{
-            after: `${after.position} ${after.width}`,
-            before: `${before.position} ${before.width}`,
-            bounds: `${Math.round(bounds.left)}..${Math.round(bounds.right)}`,
-            selector: element.id ? `#${element.id}` : element.className || element.tagName.toLowerCase()
-          }]
-        }).slice(0, 10)
+            return [
+              {
+                after: `${after.position} ${after.width}`,
+                before: `${before.position} ${before.width}`,
+                bounds: `${Math.round(bounds.left)}..${Math.round(bounds.right)}`,
+                selector: element.id ? `#${element.id}` : element.className || element.tagName.toLowerCase()
+              }
+            ]
+          })
+          .slice(0, 10)
 
         return { documentWidth, overflowing, viewportWidth }
       })

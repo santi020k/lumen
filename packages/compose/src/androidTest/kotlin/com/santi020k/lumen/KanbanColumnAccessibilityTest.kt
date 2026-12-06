@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,12 +34,12 @@ class KanbanColumnAccessibilityTest {
             }
         } }
         rule.onNodeWithText("2 tasks").assertExists()
-        rule.onNodeWithText("Move A to position 2").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Move A to position 2").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(listOf("b", "a"), column.value.cards.map { it.id }) }
         rule.onNodeWithText("Open A").performScrollTo().performClick()
         rule.onNodeWithText("Add card").performScrollTo().performClick()
         rule.runOnIdle { assertEquals("a", opened); assertEquals(1, adds); readOnly.value = true }
-        rule.onNodeWithText("Move A to position 1").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Move A to position 1").assertIsNotEnabled()
         rule.onNodeWithText("Add card").assertIsNotEnabled()
         rule.onNodeWithText("Open A").performScrollTo().performClick()
     }
@@ -52,16 +53,16 @@ class KanbanColumnAccessibilityTest {
                 LumenKanbanColumn(column.value, { column.value = it })
             }
         } }
-        rule.onNodeWithText("Move A to position 0").assertDoesNotExist()
-        rule.onNodeWithText("Move C to position 4").assertDoesNotExist()
-        rule.onNodeWithText("Move B to position 1").assertExists()
-        rule.onNodeWithText("Move B to position 3").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Move A to position 0").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move C to position 4").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move B to position 1").assertExists()
+        rule.onNodeWithContentDescription("Move B to position 3").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(listOf("a", "c", "b"), column.value.cards.map { it.id }) }
-        rule.onNodeWithText("Move B to position 2").assertExists()
-        rule.onNodeWithText("Move B to position 4").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move B to position 2").assertExists()
+        rule.onNodeWithContentDescription("Move B to position 4").assertDoesNotExist()
         rule.runOnIdle { column.value = column.value.copy(cards = listOf(LumenKanbanCard("b", "B"))) }
-        rule.onNodeWithText("Move B to position 0").assertDoesNotExist()
-        rule.onNodeWithText("Move B to position 2").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move B to position 0").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Move B to position 2").assertDoesNotExist()
     }
 
     @Test fun capacityEmptyAndStatusStatesExposeOnlyCurrentControls() {

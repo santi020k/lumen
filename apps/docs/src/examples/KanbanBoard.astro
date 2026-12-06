@@ -1,36 +1,47 @@
 ---
-import {
-  Badge,
-  Button,
-  Card,
-  KanbanBoard,
-  KanbanColumn
-} from '@santi020k/lumen-astro'
+import { Badge, Button, Card, Icon, KanbanBoard, KanbanColumn, Stack } from '@santi020k/lumen-astro'
 
 const columns = [
-  { label: 'Planned', value: 'planned' },
-  { label: 'In progress', value: 'active' },
-  { label: 'Released', value: 'released' }
+  {
+    cards: [
+      { id: 'release-notes', tag: 'Docs', title: 'Release notes' },
+      { id: 'token-audit', tag: 'Design', title: 'Token contrast audit' }
+    ],
+    label: 'Planned',
+    value: 'planned'
+  },
+  {
+    cards: [{ id: 'menu-motion', tag: 'Motion', title: 'Menu enter animation' }],
+    label: 'In progress',
+    value: 'active'
+  },
+  {
+    cards: [{ id: 'password-toggle', tag: 'Forms', title: 'Password eye toggle' }],
+    label: 'Released',
+    value: 'released'
+  }
 ]
 ---
 
 <KanbanBoard aria-label="Editorial workflow" style="--ui-kanban-column-min-height: 12rem">
-  {columns.map((column, index) => (
+  {columns.map(column => (
     <KanbanColumn value={column.value}>
-      <h3>{column.label}</h3>
-      {index === 0 && (
-        <Card data-ui-kanban-item="release-notes">
-          <Button
-            aria-label="Move Release notes"
-            data-ui-kanban-handle
-            draggable="true"
-            size="sm"
-            variant="ghost"
-          >Move</Button>
-          <strong>Release notes</strong>
-          <Badge variant="secondary">Docs</Badge>
+      <h3><span data-ui-kanban-column-label>{column.label}</span> <Badge variant="secondary">{column.cards.length}</Badge></h3>
+      {column.cards.map(card => (
+        <Card data-ui-kanban-item={card.id}>
+          <Stack align="center" direction="horizontal" gap="sm" justify="between">
+            <strong>{card.title}</strong>
+            <Button
+              aria-label={`Move ${card.title}`}
+              data-ui-kanban-handle
+              draggable="true"
+              size="icon"
+              variant="ghost"
+            ><Icon name="grip-vertical" decorative /></Button>
+          </Stack>
+          <Badge variant="secondary">{card.tag}</Badge>
         </Card>
-      )}
+      ))}
     </KanbanColumn>
   ))}
 </KanbanBoard>

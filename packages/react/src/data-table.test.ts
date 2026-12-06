@@ -3,7 +3,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test as it } from 'vitest'
 
 import { DataTable, type DataTableRow } from './index.js'
 
@@ -34,9 +34,8 @@ const renderDataTable = () => {
   return { container, rows }
 }
 
-const rowLabels = (container: HTMLElement): string[] => Array.from(container.querySelectorAll('tbody tr')).map(
-  row => row.querySelector('td')?.textContent ?? ''
-)
+const rowLabels = (container: HTMLElement): string[] =>
+  Array.from(container.querySelectorAll('tbody tr')).map(row => row.querySelector('td')?.textContent ?? '')
 
 const requireElement = (root: ParentNode, selector: string): Element => {
   const element = root.querySelector(selector)
@@ -65,7 +64,7 @@ afterEach(() => {
 })
 
 describe('DataTable', () => {
-  test('sorts rows from accessible header buttons without mutating input rows', () => {
+  it('sorts rows from accessible header buttons without mutating input rows', () => {
     const { container, rows } = renderDataTable()
     const nameHeader = requireElement(container, 'th:nth-child(1)')
     const countHeader = requireElement(container, 'th:nth-child(2)')
@@ -93,5 +92,27 @@ describe('DataTable', () => {
     expect(countHeader.getAttribute('aria-sort')).toBe('ascending')
     expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
     expect(rows.map(row => row.id)).toEqual(['beta', 'alpha'])
+  })
+
+  it('cycles a column through ascending, descending and the original order', () => {
+    const { container } = renderDataTable()
+    const nameHeader = requireElement(container, 'th:nth-child(1)')
+    const nameButton = requireElement(nameHeader, 'button')
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('ascending')
+    expect(rowLabels(container)).toEqual(['Alpha', 'Beta'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('descending')
+    expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('none')
+    expect(nameHeader.hasAttribute('data-ui-datatable-sort-direction')).toBe(false)
+    expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('ascending')
   })
 })

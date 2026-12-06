@@ -25,11 +25,38 @@ the bundled stdio command. Submission copy, test cases, and the release checklis
 [`docs/openai-plugin-submission.md`](../../docs/openai-plugin-submission.md).
 
 Claude Code users can add this repository as the `lumen` marketplace and install
-`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@5.4.0` so both clients receive the same catalog contract. Plugin 1.1.0 is a local candidate until the pinned MCP package is published and the directory update is approved. See the
+`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@6.0.0` so both clients receive the same catalog contract. Plugin 1.1.0 is a local candidate until the pinned MCP package is published and the directory update is approved. See the
 [`Claude Code plugin guide`](../../docs/claude-code-plugin.md) for installation, validation, and
 community-marketplace submission steps.
 
 Run `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing canonical skills or portable manifests.
+
+## Platform guidance
+
+Codex and Claude receive the same canonical build, review, and migration skills. The local v6
+catalog and skills cover these targets:
+
+| Target                       | Setup target                 | Scope                                                                          |
+| ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
+| Astro, React, Web Components | `astro`, `react`, `elements` | Web component contracts, recipe starters, and static source validation         |
+| Dioxus                       | `dioxus`                     | Rust contracts for web, desktop, mobile, and Native, with renderer limitations |
+| React Native / Expo          | `react-native`               | Native components; HarmonyOS through RNOH remains a preview                    |
+| SwiftUI                      | `swiftui`                    | Apple application controls with per-component OS availability                  |
+| WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
+| Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
+| Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
+| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; unpublished pilot                           |
+
+Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
+React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the
+returned product or artifact rather than assuming every adapter component supports every device.
+`lumen_validate` checks only Astro, React, and Elements; Rust and native workflows use their own
+compilers and renderers. Recipe starters remain web-only.
+
+This is source coverage, not proof that the directory bundle, pinned npm package, or hosted MCP
+already contains it. Verify the connected catalog's metadata and the consumer's resolved versions.
+The [agent benchmark fixtures](../../docs/agent-benchmarks.md) provide bounded web evidence;
+they do not establish native agent or device results.
 
 ## Distribution archives
 
@@ -40,6 +67,6 @@ destination; existing archives are preserved and must be moved before generating
 The Codex archive uses the production HTTPS MCP endpoint and contains the portable manifest,
 three skills, and brand assets. The Claude archive retains both compatibility manifests, the
 exact npm catalog pin, and the optional read-only reviewer. Upload or install only after the
-matching v5 MCP package and hosted catalog have been released and verified. Request
-`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 guidance or `"4.0.0"` for v4.
-The default follows the bundled release manifest, which selects v5 in this candidate.
+matching v6 MCP package and hosted catalog have been released and verified. Request
+`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 guidance or `"6.0.0"` for v6.
+The default is `"6.0.0"`.

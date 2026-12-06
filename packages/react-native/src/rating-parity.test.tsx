@@ -5,20 +5,36 @@ import { afterEach, expect, type Mock, test, vi } from 'vitest'
 
 import { LumenRating, type LumenRatingProps } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
+import { createLumenTheme } from './theme.js'
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const nativePlatform = vi.hoisted(() => ({ OS: 'web' }))
 const nativeFocus = vi.hoisted(() => vi.fn<() => void>())
-interface ChoiceProps extends Record<string, unknown> { ref?: Ref<{ focus: () => void }> }
-vi.mock('react-native', () => ({ Platform: nativePlatform,
+interface ChoiceProps extends Record<string, unknown> {
+  ref?: Ref<{ focus: () => void }>
+}
+vi.mock('react-native', () => ({
+  Platform: nativePlatform,
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
   Pressable: (props: ChoiceProps): ReactElement => {
     const { ref, ...rest } = props
     useImperativeHandle(ref, () => ({ focus: nativeFocus }))
     return createElement('Choice', rest)
-  } }))
-vi.mock('./primitives.js', () => ({ LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props) }))
-vi.mock('./static-icons/star.generated.js', () => ({ LumenStarIconGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props) }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { brandSolid: '#08f', inkMuted: '#888' }, spacing: { xs: 4 } }) }))
+  }
+}))
+vi.mock('./primitives.js', () => ({
+  LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
+vi.mock('./rating-star.js', () => ({
+  LumenSolidStarGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props)
+}))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
+const theme = createLumenTheme('light')
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -59,16 +75,25 @@ test('unrated and maximum options expose checked radio semantics without mutatin
     root.render(<LumenRating {...input} value={5} />)
   })
   expect(choices(root).map(choice => read(choice, 'aria-checked'))).toEqual([false, false, false, false, true])
-  expect(read(choices(root)[4] ?? root.container, 'accessibilityState')).toEqual({ checked: true, selected: true, disabled: false })
+  expect(read(choices(root)[4] ?? root.container, 'accessibilityState')).toEqual({
+    checked: true,
+    selected: true,
+    disabled: false
+  })
 })
 test('localized choices retain 44-unit targets and disabled/readOnly direct action guards', () => {
   const onValueChange = vi.fn<(value: number) => void>()
-  const input = { label: 'Calificación', value: 3, onValueChange, formatOption: (value: number, max: number): string => `Calificar ${value} de ${max}` }
+  const input = {
+    label: 'Calificación',
+    value: 3,
+    onValueChange,
+    formatOption: (value: number, max: number): string => `Calificar ${value} de ${max}`
+  }
   const root = render(input)
   const third = choices(root)[2]
   if (!third) throw new Error('Missing third rating')
   expect(read(third, 'accessibilityLabel')).toBe('Calificar 3 de 5')
-  expect(read(third, 'style')).toMatchObject({ minWidth: 44, minHeight: 44 })
+  expect(read(third, 'style')).toMatchObject({ minWidth: 44, minHeight: 44, opacity: 1 })
   for (const locked of [{ readOnly: true }, { disabled: true }]) {
     act(() => {
       root.render(<LumenRating {...input} {...locked} />)
@@ -79,6 +104,35 @@ test('localized choices retain 44-unit targets and disabled/readOnly direct acti
     })
   }
   expect(onValueChange).not.toHaveBeenCalled()
+})
+test('stars up to the score are solid warning stars and the rest use the line color', () => {
+  const root = render({ label: 'Score', value: 2, onValueChange: vi.fn() })
+  const stars = root.container.queryAll(instance => instance.type === 'Star')
+
+  const { line, warning } = theme.colors
+
+  expect(warning).not.toBe(line)
+  expect(stars.map(star => read(star, 'color'))).toEqual([warning, warning, line, line, line])
+  expect(stars.every(star => read(star, 'size') === 24)).toBe(true)
+  const group = root.container.queryAll(instance => read(instance, 'accessibilityRole') === 'radiogroup')[0]
+  if (!group) throw new Error('Missing rating group')
+  // The 44pt targets touch, so no gap separates the stars.
+  expect(read(group, 'style')).toEqual({ flexDirection: 'row', flexWrap: 'wrap' })
+  act(() => {
+    root.render(<LumenRating label="Score" value={2} onValueChange={vi.fn()} disabled />)
+  })
+  for (const choice of choices(root)) expect(read(choice, 'style')).toMatchObject({ opacity: 0.55 })
+})
+test('the label uses the label text style and sits an extra-small gap above the stars; host styles still apply', () => {
+  const root = render({ label: 'Score', value: 0, onValueChange: vi.fn(), style: { marginTop: 8 } })
+  const label = root.container.queryAll(
+    instance => instance.type === 'Text' && read(instance, 'children') === 'Score'
+  )[0]
+  if (!label) throw new Error('Missing rating label')
+  expect(read(label, 'variant')).toBe('label')
+  const frame = label.parent
+  if (!frame) throw new Error('Missing rating frame')
+  expect(read(frame, 'style')).toEqual([{ gap: theme.spacing.xs }, { marginTop: 8 }])
 })
 test('invalid inputs and extreme maxima bound choices and preserve zero selection', () => {
   const input = { label: 'Score', onValueChange: vi.fn(), value: Number.NaN, max: 0 }
@@ -109,7 +163,10 @@ test('web Space and radio navigation request controlled values; native/locked/pr
   const input = { label: 'Score', value: 2, onValueChange }
   const root = render(input)
   const invokeKey = (
-    choice: TestInstance | undefined, key: string, prevented = false, repeat = false
+    choice: TestInstance | undefined,
+    key: string,
+    prevented = false,
+    repeat = false
   ): Mock<() => void> => {
     if (!choice) throw new Error('Missing rating choice')
     const callback = read(choice, 'onKeyDown')

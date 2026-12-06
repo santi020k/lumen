@@ -13,12 +13,17 @@ export const siteNavigationItems: readonly SiteNavigationItem[] = [
   {
     href: '/guides',
     label: 'Guides',
-    matches: ['/guides']
+    matches: ['/guides', '/benchmark']
   },
   {
     href: '/templates',
     label: 'Templates',
     matches: ['/templates']
+  },
+  {
+    href: '/blog',
+    label: 'Blog',
+    matches: ['/blog']
   },
   {
     href: '/community',
@@ -27,10 +32,8 @@ export const siteNavigationItems: readonly SiteNavigationItem[] = [
   }
 ]
 
-const matchesRoute = (pathname: string, prefix: string): boolean => (
+const matchesRoute = (pathname: string, prefix: string): boolean =>
   pathname === prefix || pathname.startsWith(`${prefix}/`)
-)
 
-export const getActiveSiteNavigationIndex = (pathname: string): number => (
+export const getActiveSiteNavigationIndex = (pathname: string): number =>
   siteNavigationItems.findIndex(item => item.matches.some(prefix => matchesRoute(pathname, prefix)))
-)

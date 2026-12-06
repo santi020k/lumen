@@ -5,44 +5,67 @@ const announce = (root: HTMLElement, text: string): void => {
   if (status) status.textContent = text
 }
 
-const dispatch = (root: HTMLElement, name: string, detail: Readonly<Record<string, string>>): boolean => (
+const dispatch = (root: HTMLElement, name: string, detail: Readonly<Record<string, string>>): boolean =>
   root.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: true, detail }))
-)
 
+/** Shows the prices for one billing period and hides the others. A free plan has no period and stays visible. */
 const updateBilling = (root: HTMLElement, billing: string): void => {
-  for (const button of root.querySelectorAll<HTMLElement>('[data-billing]')) button.setAttribute('aria-pressed', String(button.dataset.billing === billing))
+  for (const price of root.querySelectorAll<HTMLElement>('[data-billing-period]'))
+    price.hidden = price.dataset.billingPeriod !== billing
+}
 
-  for (const amount of root.querySelectorAll<HTMLElement>('[data-monthly][data-annual]')) {
-    const price = (billing === 'annual' ? amount.dataset.annual : amount.dataset.monthly) ?? '0'
+/** The status element carries the wording for each period, so the recipe markup owns its copy. */
+const announceBilling = (root: HTMLElement, billing: string): void => {
+  const message = root.querySelector('[data-block-status]')?.getAttribute(`data-status-${billing}`)
 
-    amount.textContent = `$${price} / ${billing === 'annual' ? 'year' : 'month'}`
-  }
+  if (message) announce(root, message)
 }
 
 const bindPricingBlock = (root: HTMLElement): (() => void) => {
-  let billing = 'monthly'
+  // Browsers can restore a checked radio after a reload or history navigation, so start from the control.
+  const checked = root.querySelector<HTMLInputElement>('[data-billing-control] input:checked')
+  let billing = checked?.value ?? 'monthly'
+
+  updateBilling(root, billing)
+
+  if (checked && !checked.defaultChecked) announceBilling(root, billing)
+
+  // The billing control is a Segmented: native radios that fire `change` for pointer and keyboard input.
+  const change = (event: Event): void => {
+    const { target } = event
+
+    if (!(target instanceof HTMLInputElement) || !target.checked) return
+
+    if (target.closest('[data-billing-control]')?.closest('[data-product-block]') !== root) return
+
+    billing = target.value
+
+    updateBilling(root, billing)
+
+    announceBilling(root, billing)
+  }
 
   const click = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return
 
-    const control = event.target.closest<HTMLElement>('[data-billing], [data-plan]')
+    const control = event.target.closest<HTMLElement>('[data-plan]')
+    const plan = control?.dataset.plan
 
-    if (control?.closest('[data-product-block]') !== root) return
+    if (!control || !plan || control.closest('[data-product-block]') !== root) return
 
-    if (control.dataset.billing) {
-      billing = control.dataset.billing
+    // A canceled selection leaves the status to the application, for example while it opens checkout.
+    if (!dispatch(root, 'ui:plan-select', { billing, plan })) return
 
-      updateBilling(root, billing)
-    } else if (control.dataset.plan) {
-      dispatch(root, 'ui:plan-select', { billing, plan: control.dataset.plan })
-
-      announce(root, `Selected ${control.dataset.plan}, ${billing}.`)
-    }
+    announce(root, `Selected ${control.dataset.planName ?? plan} with ${billing} billing.`)
   }
+
+  root.addEventListener('change', change)
 
   root.addEventListener('click', click)
 
   return () => {
+    root.removeEventListener('change', change)
+
     root.removeEventListener('click', click)
   }
 }
@@ -57,9 +80,11 @@ const bindFeatureBlock = (root: HTMLElement): (() => void) => {
 
     const feature = button.dataset.feature ?? 'plan'
 
-    for (const control of root.querySelectorAll<HTMLElement>('[data-feature]')) control.setAttribute('aria-pressed', String(control.dataset.feature === feature))
+    for (const control of root.querySelectorAll<HTMLElement>('[data-feature]'))
+      control.setAttribute('aria-pressed', String(control.dataset.feature === feature))
 
-    for (const panel of root.querySelectorAll<HTMLElement>('[data-feature-panel]')) panel.hidden = panel.dataset.featurePanel !== feature
+    for (const panel of root.querySelectorAll<HTMLElement>('[data-feature-panel]'))
+      panel.hidden = panel.dataset.featurePanel !== feature
 
     announce(root, `Previewing ${feature}.`)
   }
@@ -84,8 +109,6 @@ export const bindOnboardingBlock = (root: HTMLElement): (() => void) => {
     const disabled = !input.value.trim()
 
     next?.toggleAttribute('disabled', disabled)
-
-    next?.classList.toggle('ui-button--disabled', disabled)
   }
 
   input.addEventListener('input', updateValidity)
@@ -93,7 +116,8 @@ export const bindOnboardingBlock = (root: HTMLElement): (() => void) => {
   updateValidity()
 
   const sync = (): void => {
-    for (const panel of root.querySelectorAll<HTMLElement>('[data-onboarding-step]')) panel.hidden = Number(panel.dataset.onboardingStep) !== step
+    for (const panel of root.querySelectorAll<HTMLElement>('[data-onboarding-step]'))
+      panel.hidden = Number(panel.dataset.onboardingStep) !== step
 
     const review = root.querySelector<HTMLElement>('[data-workspace-review]')
 
@@ -188,19 +212,23 @@ export const mountProductBlocks = (scope: ParentNode): (() => void) => {
     let binding: (() => void) | undefined
 
     switch (root.dataset.productBlock) {
-      case 'pricing': binding = bindPricingBlock(root)
+      case 'pricing':
+        binding = bindPricingBlock(root)
 
         break
 
-      case 'feature': binding = bindFeatureBlock(root)
+      case 'feature':
+        binding = bindFeatureBlock(root)
 
         break
 
-      case 'onboarding': binding = bindOnboardingBlock(root)
+      case 'onboarding':
+        binding = bindOnboardingBlock(root)
 
         break
 
-      case 'command': binding = bindCommandBlock(root)
+      case 'command':
+        binding = bindCommandBlock(root)
 
         break
     }

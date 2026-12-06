@@ -82,20 +82,39 @@ const {
 } = Astro.props
 
 const resolvedLabels = resolveLumenChartLabels(labels)
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
 
 const model = createLumenLineChartModel(series, {
   annotations,
-xScale,
+  xScale,
   ...(requestedDomain ? { domain: requestedDomain } : {}),
   ...(requestedHeight === undefined ? {} : { height: requestedHeight }),
   ...(requestedWidth === undefined ? {} : { width: requestedWidth }),
   ...(xDomain ? { xDomain } : {}),
   ...(referenceValue === undefined ? {} : { referenceValue }),
   ...(formatCategory ? { formatCategory } : {}),
-  formatValue
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(locale ? { locale } : {})
 })
 
-const { width, height, padding, paddingLeft, categories, categoryTicks, domain, geometries, ticks, series: alignedSeries } = model
+const {
+  width,
+  height,
+  clip,
+  paddingBottom,
+  paddingLeft,
+  paddingRight,
+  paddingTop,
+  categories,
+  categoryTicks,
+  domain,
+  geometries,
+  tickLabels,
+  ticks,
+  series: alignedSeries
+} = model
+const plotBottom = height - paddingBottom
+const plotRight = width - paddingRight
 const hasData = hasLumenChartData(alignedSeries)
 const summary = summaryProp ?? formatLumenChartSummary(alignedSeries, formatValue, resolvedLabels)
 let markerStep = 1
@@ -105,29 +124,29 @@ else if (typeof markers === 'number') markerStep = Math.max(1, Math.round(marker
 else if (markers === 'auto') markerStep = Math.max(1, Math.ceil(categories.length / 24))
 
 const valueFor = (item: LumenChartSeries, category: number | string) => item.data.find(datum => datum.x === category)
-const categoryLabelFor = (category: number | string) => getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
+const categoryLabelFor = (category: number | string) =>
+  getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
 
 const referenceY =
-  referenceValue === undefined ?
-    undefined :
-    scaleLumenChartValue(referenceValue, domain, height - padding, padding)
+  referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, plotBottom, paddingTop)
 
-const pointActions = drilldown ?
-geometries.map((geometry, index) => {
-  const item = alignedSeries[index]
+const pointActions = drilldown
+  ? geometries.map((geometry, index) => {
+      const item = alignedSeries[index]
 
-  return geometry.points.map(point => item ?
-createChartDatumAction(
-    createLumenChartDatumActivation(item.id, point),
-    `${categoryLabelFor(point.x)} · ${item.label}: ${formatValue(point.y ?? 0)}`,
-    resolvedLabels
-  ) :
-null)
-}) :
-[]
+      return geometry.points.map(point =>
+        item
+          ? createChartDatumAction(
+              createLumenChartDatumActivation(item.id, point),
+              `${categoryLabelFor(point.x)} · ${item.label}: ${formatValue(point.y ?? 0)}`,
+              resolvedLabels
+            )
+          : null
+      )
+    })
+  : []
 
 const datumActions = pointActions.flat()
-
 ---
 
 <Chart
@@ -165,20 +184,21 @@ hidden={!hasData}
     <svg
       aria-hidden="true"
       preserveAspectRatio="xMidYMid meet"
+      style={`--ui-chart-viewbox-width: ${width}`}
       viewBox={`0 0 ${width} ${height}`}
     >
       <g class="ui-chart__grid">
         {
-          ticks.map(tick => {
+          ticks.map((tick, index) => {
             const y = scaleLumenChartValue(
-              tick, domain, height - padding, padding
+              tick, domain, plotBottom, paddingTop
             )
 
             return (
               <>
-                <line x1={paddingLeft} x2={width - padding} y1={y} y2={y} />
+                <line x1={paddingLeft} x2={plotRight} y1={y} y2={y} />
                 <text x={paddingLeft - 8} y={y}>
-                  {formatValue(tick)}
+                  {tickLabels[index]}
                 </text>
               </>
             )
@@ -195,11 +215,11 @@ hidden={!hasData}
         }
       </g>
       <svg
-x={paddingLeft}
-y={padding}
-width={width - padding - paddingLeft}
-height={height - 2 * padding}
-        viewBox={`${paddingLeft} ${padding} ${width - padding - paddingLeft} ${height - 2 * padding}`}
+x={clip.x}
+y={clip.y}
+width={clip.width}
+height={clip.height}
+        viewBox={`${clip.x} ${clip.y} ${clip.width} ${clip.height}`}
         overflow="hidden"
       >
       {
@@ -207,7 +227,7 @@ height={height - 2 * padding}
           <line
             class="ui-chart__reference"
             x1={paddingLeft}
-            x2={width - padding}
+            x2={plotRight}
             y1={referenceY}
             y2={referenceY}
           />
@@ -236,6 +256,7 @@ class:list={['ui-line-chart__series', getLumenChartToneClassName(tone)]}
               <path
 data-ui-chart-motion-key={JSON.stringify(['path', item.id])}
 class="ui-line-chart__line"
+data-ui-chart-dash={item.dash}
 d={geometry.path}
               />
               {Number.isFinite(markerStep) &&
@@ -269,10 +290,10 @@ r="10"
       </svg>
       {model.annotationMarks.map(mark => (
 <g class:list={['ui-chart__annotation', getLumenChartToneClassName(mark.tone)]}>
-        {mark.axis === 'x' ? <><line x1={mark.coordinate} x2={mark.coordinate} y1={padding} y2={height - padding} /><text x={mark.coordinate + 4} y={padding - 8}>{mark.label}</text></> : <><line x1={paddingLeft} x2={width - padding} y1={mark.coordinate} y2={mark.coordinate} /><text text-anchor="end" x={width - padding} y={mark.coordinate - 8}>{mark.label}</text></>}
+        {mark.axis === 'x' ? <><line x1={mark.coordinate} x2={mark.coordinate} y1={paddingTop} y2={plotBottom} /><text x={mark.coordinate + 4} y={paddingTop - 8}>{mark.label}</text></> : <><line x1={paddingLeft} x2={plotRight} y1={mark.coordinate} y2={mark.coordinate} /><text text-anchor="end" x={plotRight} y={mark.coordinate - 8}>{mark.label}</text></>}
       </g>
 ))}
-      {interactive && <line class="ui-chart__crosshair" data-ui-chart-crosshair style="display: none" y1={padding} y2={height - padding} />}
+      {interactive && <line class="ui-chart__crosshair" data-ui-chart-crosshair style="display: none" y1={paddingTop} y2={plotBottom} />}
     </svg>
   </div>
   {model.annotationMarks.length > 0 && <ul class="ui-sr-only">{model.annotationMarks.map(mark => <li>{mark.label}: {mark.axis === 'x' ? categoryLabelFor(mark.value) : formatValue(Number(mark.value))}</li>)}</ul>}

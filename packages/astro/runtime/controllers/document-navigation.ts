@@ -1,4 +1,9 @@
-import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress } from '@santi020k/lumen-core'
+import {
+  activateLumenAnchor,
+  decodeLumenAnchorFragment,
+  getLumenActiveAnchorIndex,
+  getLumenScrollProgress
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -19,17 +24,20 @@ const updateProgress = (roots: Iterable<HTMLElement> = bars()): void => {
     root.setAttribute('aria-valuenow', String(Math.round(ratio * 100)))
 
     if (bar) bar.style.transform = `scaleX(${ratio})`
+
+    delete root.dataset.uiScrollProgressPending
   }
 }
 
-const refreshers = new WeakMap<Document, () => void>()
+const refreshers = new Map<Document, { cleanup: () => void; refresh: () => void }>()
 
-const bindRefresh = (doc: Document) => {
+const bindRefresh = (doc: Document): (() => void) => {
   const existing = refreshers.get(doc)
 
-  if (existing) return existing
+  if (existing) return existing.refresh
 
   let frame = 0
+  const view = doc.defaultView
 
   const refresh = (): void => {
     if (frame) return
@@ -43,9 +51,19 @@ const bindRefresh = (doc: Document) => {
     })
   }
 
-  for (const event of ['resize', 'scroll']) doc.defaultView?.addEventListener(event, refresh, { passive: true })
+  const events = ['resize', 'scroll'] as const
 
-  refreshers.set(doc, refresh)
+  for (const event of events) view?.addEventListener(event, refresh, { passive: true })
+
+  const cleanup = (): void => {
+    if (frame) cancelAnimationFrame(frame)
+
+    frame = 0
+
+    for (const event of events) view?.removeEventListener(event, refresh)
+  }
+
+  refreshers.set(doc, { cleanup, refresh })
 
   return refresh
 }
@@ -87,11 +105,12 @@ const initAnchors = (scope: ParentNode): void => {
       if (active) setActive(active)
     }
 
-    for (const { link } of targets) link.addEventListener('click', event => {
-      setTimeout(() => {
-        if (activateLumenAnchor(link, event)) setActive(link)
+    for (const { link } of targets)
+      link.addEventListener('click', event => {
+        setTimeout(() => {
+          if (activateLumenAnchor(link, event)) setActive(link)
+        })
       })
-    })
 
     anchors.set(root, update)
 
@@ -128,6 +147,10 @@ const initScrollProgress = (scope: ParentNode): void => {
 }
 
 export const cleanupDocumentNavigationControllers = (): void => {
+  for (const entry of refreshers.values()) entry.cleanup()
+
+  refreshers.clear()
+
   observer?.disconnect()
 
   observer = undefined

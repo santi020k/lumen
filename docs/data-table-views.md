@@ -29,8 +29,15 @@ export function LoansTable() {
       columns={[
         { key: 'client', label: 'Client', value: row => row.client, canHide: false },
         { key: 'balance', label: 'Balance', value: row => row.balance, sortable: true },
-        { key: 'status', label: 'Status', value: row => row.status,
-          filterOptions: [{ value: 'overdue', label: 'Overdue' }, { value: 'active', label: 'Active' }] }
+        {
+          key: 'status',
+          label: 'Status',
+          value: row => row.status,
+          filterOptions: [
+            { value: 'overdue', label: 'Overdue' },
+            { value: 'active', label: 'Active' }
+          ]
+        }
       ]}
     >
       {view => (
@@ -38,24 +45,36 @@ export function LoansTable() {
           <table role="table" aria-label="Loans">
             <thead role="rowgroup">
               <tr role="row">
-                <th scope="col">Client</th>
-                <th scope="col" hidden={!view.isColumnVisible('balance')}>
+                <th className="ui-table__cell--title" scope="col">
+                  Client
+                </th>
+                <th data-numeric="true" scope="col" hidden={!view.isColumnVisible('balance')}>
                   <Button type="button" onClick={event => view.toggleSort('balance', event.shiftKey)}>
                     Balance
                   </Button>
                 </th>
-                <th scope="col" hidden={!view.isColumnVisible('status')}>Status</th>
+                <th scope="col" hidden={!view.isColumnVisible('status')}>
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody role="rowgroup">
               {view.rows.map(row => (
                 <tr role="row" key={row.id}>
-                  <td role="cell"><span className="ui-table__label" aria-hidden="true">Client</span>{row.client}</td>
-                  <td role="cell" hidden={!view.isColumnVisible('balance')}>
-                    <span className="ui-table__label" aria-hidden="true">Balance</span>{row.balance}
+                  <td className="ui-table__cell--title" role="cell">
+                    {row.client}
+                  </td>
+                  <td data-numeric="true" role="cell" hidden={!view.isColumnVisible('balance')}>
+                    <span className="ui-table__label" aria-hidden="true">
+                      Balance
+                    </span>
+                    {row.balance}
                   </td>
                   <td role="cell" hidden={!view.isColumnVisible('status')}>
-                    <span className="ui-table__label" aria-hidden="true">Status</span>{row.status}
+                    <span className="ui-table__label" aria-hidden="true">
+                      Status
+                    </span>
+                    {row.status}
                   </td>
                 </tr>
               ))}
@@ -99,9 +118,15 @@ and touch users do not depend on Shift-click.
 - Localize every control through `labels`, including the `page(page, pages, matchingRows)` callback.
   `disabled` disables the built-in controls while a query is pending.
 
-The scroll region has sticky headers, and the density control changes the shared cell-padding
-variable. Applications with custom cell padding should consume that variable. Mobile record
-layouts retain labeled cells and avoid freezing headers inside their card layout.
+A `Table` or `DataTable` returned from the render callback defaults to `stickyHeader`, so its
+header stays visible while rows scroll inside a region capped at 36rem through
+`--ui-table-max-height`; pass `stickyHeader={false}` to opt out, or set the variable to change the
+cap. A `DataTable` there also skips its own empty row, because the view announces the empty status.
+Compact density sets `data-ui-density="compact"` on the view root, which tightens the shared
+cell-padding variable for every table inside it and the control heights of the view's search,
+filters and pagination. Applications with custom cell padding should
+consume that variable. Record layouts keep labeled cells, and on viewports 48rem wide or narrower
+drop the height cap so stacked cards scroll with the page.
 
 ## Cartera adoption boundary
 
@@ -113,7 +138,9 @@ These library capabilities and recipes do not deliver that application integrati
 
 Lumen 4 publication is a prerequisite for a reproducible Cartera dependency upgrade from 2.1.0.
 Local packed-package checks are consumer evidence, not a published package or production release.
-Column resizing/reordering/pinning, grouping and virtualization remain follow-up capabilities.
+Column widths, ordering and logical pinning are available through the optional `layout` companion.
+See [complete workbenches](workbench-recipes.md#optional-table-layout) for the required header/cell
+rendering contract. Grouping and virtualization remain follow-up capabilities.
 Page-scoped selection and batch-action presentation are now opt-in, as described below.
 
 ## Saved operational views

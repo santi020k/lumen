@@ -10,9 +10,24 @@ const installCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
 const skillUrl = 'https://github.com/santi020k/lumen/tree/main/skills/lumen-ui'
 
 const workflow = [
-  ['01', 'Understand the app', 'The skill detects the web or native target and preserves the project’s architecture.', 'scan-search'],
-  ['02', 'Use real contracts', 'It retrieves current components, props, tokens, and rules instead of inventing a parallel UI system.', 'blocks'],
-  ['03', 'Compose and verify', 'It maps product intent to accessible Lumen primitives, then checks the edited surface.', 'shield-check']
+  [
+    '01',
+    'Understand the app',
+    'The skill detects the web or native target and preserves the project’s architecture.',
+    'scan-search'
+  ],
+  [
+    '02',
+    'Use real contracts',
+    'It retrieves current components, props, tokens, and rules instead of inventing a parallel UI system.',
+    'blocks'
+  ],
+  [
+    '03',
+    'Compose and verify',
+    'It maps product intent to accessible Lumen primitives, then checks the edited surface.',
+    'shield-check'
+  ]
 ] as const
 
 const targetPackages = [
@@ -28,7 +43,7 @@ const platformPrompts = [
   {
     code: `Use $lumen-ui to build an accessible account settings screen in this Astro app.
 Use public Lumen components and mount UIPrimitives once at the root.
-For Lumen 5, components load their CSS automatically; preserve the full stylesheet on older versions.`,
+Components load their own CSS in Lumen 5 and later; keep the full stylesheet on Lumen 4 and earlier.`,
     label: 'Astro',
     value: 'astro'
   },
@@ -52,19 +67,16 @@ Use the lumen-compose module and LumenTheme, and preserve TalkBack and native st
   }
 ] as const
 
-const compatibleAgents = [
-  'Codex',
-  'Claude Code',
-  'Cursor',
-  'Gemini CLI',
-  'GitHub Copilot',
-  'Windsurf'
-] as const
+const compatibleAgents = ['Codex', 'Claude Code', 'Cursor', 'Gemini CLI', 'GitHub Copilot', 'Windsurf'] as const
 
 const installJourney = [
   ['1', 'Run the command', 'Open a terminal anywhere and run the installation command shown above.'],
   ['2', 'Choose your AI tools', 'Follow the installer prompts and select each compatible coding tool you use.'],
-  ['3', 'Open your application', 'Open the project in that tool and ask for Lumen by name or invoke $lumen-ui explicitly.']
+  [
+    '3',
+    'Open your application',
+    'Open the project in that tool and ask for Lumen by name or invoke $lumen-ui explicitly.'
+  ]
 ] as const
 
 const examplePrompt = `Use $lumen-ui to build an account settings page in this app.
@@ -74,14 +86,14 @@ and include validation, loading, success, and platform-native accessibility stat
 
 <DocsLayout
   description="Build accessible interfaces with AI coding agents using Lumen skills, focused MCP context, and real component APIs. Start with a working Astro or React example."
-  title="Build UI with AI coding agents - Lumen UI"
+  title="Build UI with AI Coding Agents - Lumen UI"
 >
   <div class="skill-page">
     <DocsPageHero
       description="Give your coding agent reusable components and precise API guidance. The portable Lumen skill teaches it to select, compose, theme, and verify interfaces across web and native applications."
       eyebrow="AI-native UI"
       stats={[
-        { label: 'Install', value: '1 command' },
+        { label: 'Install commands', value: 1 },
         { label: 'Targets', value: 6 },
         { label: 'Format', value: 'SKILL.md' }
       ]}
@@ -92,7 +104,7 @@ and include validation, loading, success, and platform-native accessibility stat
           Build a working example
           <Icon decorative name="arrow-right" size="sm" />
         </DocsActionLink>
-        <DocsActionLink href="#install">
+        <DocsActionLink href="#install" variant="outline">
           Install the skill
           <Icon decorative name="arrow-down" size="sm" />
         </DocsActionLink>
@@ -363,7 +375,7 @@ and include validation, loading, success, and platform-native accessibility stat
     min-width: 2rem;
     place-items: center;
     color: hsl(var(--brand));
-    font: 800 .6rem/1 ui-monospace, monospace;
+    font: 800 .6rem/1 var(--docs-font-mono);
   }
 
   .skill-hero-card p {
@@ -376,7 +388,7 @@ and include validation, loading, success, and platform-native accessibility stat
 
   .skill-hero-card strong {
     color: hsl(var(--ink));
-    font-family: ui-monospace, monospace;
+    font-family: var(--docs-font-mono);
   }
 
   .skill-hero-card small {
@@ -500,7 +512,7 @@ and include validation, loading, success, and platform-native accessibility stat
 
   .skill-workflow span {
     color: hsl(var(--ink-muted));
-    font: 700 .68rem/1 ui-monospace, monospace;
+    font: 700 .68rem/1 var(--docs-font-mono);
   }
 
   .skill-workflow :global(.ui-icon) {

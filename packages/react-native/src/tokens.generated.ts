@@ -2,130 +2,171 @@
 
 export const lumenColorTokens = {
   light: {
-    canvas: "#F5F4EF",
-    surface: "#FDFDFB",
-    surfaceMuted: "#ECEAE4",
-    surfaceStrong: "#DEDAD4",
-    line: "#C9C4BB",
-    ink: "#182325",
-    inkSoft: "#424F52",
-    inkMuted: "#546163",
-    brand: "#0E6077",
-    brandSolid: "#115869",
-    brandSoft: "#D8E9E9",
+    canvas: "#F9F9FB",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F0F0F4",
+    surfaceStrong: "#E3E3E8",
+    line: "#CDCDD5",
+    ink: "#1A1A23",
+    inkSoft: "#4B4B58",
+    inkMuted: "#636370",
+    brand: "#4A2CDD",
+    brandSolid: "#1A1A23",
+    brandSoft: "#EFEDFD",
     onBrand: "#FFFFFF",
-    accent: "#22624D",
-    success: "#16A249",
-    warning: "#F59F0A",
-    danger: "#EF4343",
-    onDanger: "#000000"
+    accent: "#6D2BCA",
+    success: "#1A704B",
+    warning: "#AD640B",
+    danger: "#BF2A22",
+    onDanger: "#FFFFFF"
   },
   dark: {
-    canvas: "#121617",
-    surface: "#1B2122",
-    surfaceMuted: "#252C2C",
-    surfaceStrong: "#343C3D",
-    line: "#4C5757",
-    ink: "#F2F1ED",
-    inkSoft: "#C5CECB",
-    inkMuted: "#A8B3B0",
-    brand: "#90D9E0",
-    brandSolid: "#1A707F",
-    brandSoft: "#1E3638",
-    onBrand: "#FFFFFF",
-    accent: "#89D1B1",
-    success: "#24C25E",
-    warning: "#F6A823",
-    danger: "#F15B5B",
+    canvas: "#101014",
+    surface: "#19191F",
+    surfaceMuted: "#232329",
+    surfaceStrong: "#323239",
+    line: "#484851",
+    ink: "#F4F4F6",
+    inkSoft: "#C8C8D0",
+    inkMuted: "#A3A3AE",
+    brand: "#AA99FF",
+    brandSolid: "#F4F4F6",
+    brandSoft: "#292442",
+    onBrand: "#1A1A23",
+    accent: "#CCA1F7",
+    success: "#59C592",
+    warning: "#F0B042",
+    danger: "#F0736A",
     onDanger: "#121617"
   }
 } as const
 
 export const lumenCssColorTokens = {
   light: {
-    canvas: "45 24% 95%",
-    surface: "48 40% 99%",
-    surfaceMuted: "42 17% 91%",
-    surfaceStrong: "40 13% 85%",
-    line: "39 11% 76%",
-    ink: "190 22% 12%",
-    inkSoft: "190 11% 29%",
-    inkMuted: "189 8% 36%",
-    brand: "193 79% 26%",
-    brandSolid: "192 72% 24%",
-    brandSoft: "179 28% 88%",
+    canvas: "240 20% 98%",
+    surface: "0 0% 100%",
+    surfaceMuted: "240 14% 95%",
+    surfaceStrong: "240 10% 90%",
+    line: "240 8% 82%",
+    ink: "240 16% 12%",
+    inkSoft: "240 8% 32%",
+    inkMuted: "240 6% 41%",
+    brand: "250 72% 52%",
+    brandSolid: "240 16% 12%",
+    brandSoft: "250 80% 96%",
     onBrand: "0 0% 100%",
-    accent: "160 48% 26%",
-    success: "142 76% 36%",
-    warning: "38 92% 50%",
-    danger: "0 84% 60%",
-    onDanger: "0 0% 0%"
+    accent: "265 65% 48%",
+    success: "154 62% 27%",
+    warning: "33 88% 36%",
+    danger: "3 70% 44%",
+    onDanger: "0 0% 100%"
   },
   dark: {
-    canvas: "190 14% 8%",
-    surface: "188 11% 12%",
-    surfaceMuted: "185 9% 16%",
-    surfaceStrong: "182 8% 22%",
-    line: "182 7% 32%",
-    ink: "45 18% 94%",
-    inkSoft: "160 8% 79%",
-    inkMuted: "166 7% 68%",
-    brand: "185 56% 72%",
-    brandSolid: "189 66% 30%",
-    brandSoft: "185 30% 17%",
-    onBrand: "0 0% 100%",
-    accent: "153 44% 68%",
-    success: "142 69% 45%",
-    warning: "38 92% 55%",
-    danger: "0 84% 65%",
+    canvas: "240 12% 7%",
+    surface: "240 10% 11%",
+    surfaceMuted: "240 8% 15%",
+    surfaceStrong: "240 7% 21%",
+    line: "240 6% 30%",
+    ink: "240 12% 96%",
+    inkSoft: "240 8% 80%",
+    inkMuted: "240 6% 66%",
+    brand: "250 100% 80%",
+    brandSolid: "240 12% 96%",
+    brandSoft: "250 30% 20%",
+    onBrand: "240 16% 12%",
+    accent: "270 85% 80%",
+    success: "152 48% 56%",
+    warning: "38 85% 60%",
+    danger: "4 82% 68%",
     onDanger: "190 14% 8%"
+  }
+} as const
+
+export const lumenOklchColorTokens = {
+  light: {
+    canvas: "oklch(0.9827 0.0026 286.35)",
+    surface: "oklch(1 0 0)",
+    surfaceMuted: "oklch(0.9563 0.0053 286.3)",
+    surfaceStrong: "oklch(0.9173 0.0067 286.27)",
+    line: "oklch(0.8507 0.011 286.16)",
+    ink: "oklch(0.222 0.0175 284.89)",
+    inkSoft: "oklch(0.4178 0.0215 285.43)",
+    inkMuted: "oklch(0.5043 0.0205 285.64)",
+    brand: "oklch(0.4666 0.2456 278.73)",
+    brandSolid: "oklch(0.222 0.0175 284.89)",
+    brandSoft: "oklch(0.9523 0.0215 291.73)",
+    onBrand: "oklch(1 0 0)",
+    accent: "oklch(0.4796 0.2235 295.29)",
+    success: "oklch(0.4856 0.0997 159.84)",
+    warning: "oklch(0.5737 0.1287 62.01)",
+    danger: "oklch(0.5268 0.1864 28.55)",
+    onDanger: "oklch(1 0 0)"
+  },
+  dark: {
+    canvas: "oklch(0.1749 0.0082 285.52)",
+    surface: "oklch(0.2161 0.0117 285.38)",
+    surfaceMuted: "oklch(0.2587 0.0112 285.59)",
+    surfaceStrong: "oklch(0.3199 0.0123 285.68)",
+    line: "oklch(0.405 0.0149 285.71)",
+    ink: "oklch(0.9677 0.0027 286.35)",
+    inkSoft: "oklch(0.8352 0.011 286.16)",
+    inkMuted: "oklch(0.7189 0.0158 286)",
+    brand: "oklch(0.7391 0.1451 290.03)",
+    brandSolid: "oklch(0.9677 0.0027 286.35)",
+    brandSoft: "oklch(0.2813 0.0544 290.1)",
+    onBrand: "oklch(0.222 0.0175 284.89)",
+    accent: "oklch(0.7792 0.1272 306.6)",
+    success: "oklch(0.7462 0.1254 160.55)",
+    warning: "oklch(0.7985 0.1427 77.22)",
+    danger: "oklch(0.7009 0.1559 26.02)",
+    onDanger: "oklch(0.1964 0.0065 214.46)"
   }
 } as const
 
 export const lumenChartColorTokens = {
   light: {
-    axis: "#546163",
-    grid: "#C9C4BB",
-    reference: "#424F52",
-    selection: "#0E6077",
-    tooltipBackground: "#182325",
-    tooltipForeground: "#FDFDFB",
-    sequentialLow: "#D8E9E9",
-    sequentialMid: "#57AABC",
-    sequentialHigh: "#0E4453",
-    divergingNegative: "#EF4343",
-    divergingMid: "#DEDAD4",
-    divergingPositive: "#0E6077",
-    series1: "#0E6077",
+    axis: "#636370",
+    grid: "#CDCDD5",
+    reference: "#4B4B58",
+    selection: "#4A2CDD",
+    tooltipBackground: "#1A1A23",
+    tooltipForeground: "#FFFFFF",
+    sequentialLow: "#EFEDFD",
+    sequentialMid: "#998AE5",
+    sequentialHigh: "#4A2CDD",
+    divergingNegative: "#BF2A22",
+    divergingMid: "#E3E3E8",
+    divergingPositive: "#4A2CDD",
+    series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#A43FDF",
-    series4: "#FA6A14",
-    series5: "#E73270",
-    series6: "#13A3C3",
-    series7: "#DCBD09",
-    series8: "#657187"
+    series3: "#AE8513",
+    series4: "#257D9D",
+    series5: "#B93163",
+    series6: "#8943B1",
+    series7: "#D1631A",
+    series8: "#657386"
   },
   dark: {
-    axis: "#A8B3B0",
-    grid: "#4C5757",
-    reference: "#C5CECB",
-    selection: "#90D9E0",
-    tooltipBackground: "#F2F1ED",
-    tooltipForeground: "#121617",
-    sequentialLow: "#1E3638",
-    sequentialMid: "#448E97",
-    sequentialHigh: "#B6EAEC",
-    divergingNegative: "#F15B5B",
-    divergingMid: "#343C3D",
-    divergingPositive: "#90D9E0",
-    series1: "#90D9E0",
+    axis: "#A3A3AE",
+    grid: "#484851",
+    reference: "#C8C8D0",
+    selection: "#AA99FF",
+    tooltipBackground: "#F4F4F6",
+    tooltipForeground: "#101014",
+    sequentialLow: "#292442",
+    sequentialMid: "#624DCB",
+    sequentialHigh: "#AA99FF",
+    divergingNegative: "#F0736A",
+    divergingMid: "#323239",
+    divergingPositive: "#AA99FF",
+    series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CE81ED",
-    series4: "#FD9A3F",
-    series5: "#F26A94",
-    series6: "#2DC9E7",
-    series7: "#F7D832",
-    series8: "#A2AABD"
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
+    series5: "#EA86A7",
+    series6: "#CA95E4",
+    series7: "#F19E55",
+    series8: "#A0ABBA"
   }
 } as const
 
@@ -137,20 +178,20 @@ export const lumenChartCssColorTokens = {
     selection: "var(--brand)",
     tooltipBackground: "var(--ink)",
     tooltipForeground: "var(--surface)",
-    sequentialLow: "179 28% 88%",
-    sequentialMid: "191 43% 54%",
-    sequentialHigh: "193 71% 19%",
-    divergingNegative: "0 84% 60%",
-    divergingMid: "40 13% 85%",
-    divergingPositive: "193 79% 26%",
-    series1: "193 79% 26%",
+    sequentialLow: "250 80% 96%",
+    sequentialMid: "250 64% 72%",
+    sequentialHigh: "250 72% 52%",
+    divergingNegative: "3 70% 44%",
+    divergingMid: "240 10% 90%",
+    divergingPositive: "250 72% 52%",
+    series1: "250 72% 52%",
     series2: "160 48% 26%",
-    series3: "280 72% 56%",
-    series4: "25 95% 53%",
-    series5: "340 82% 55%",
-    series6: "190 82% 42%",
-    series7: "52 92% 45%",
-    series8: "215 16% 47%"
+    series3: "44 80% 38%",
+    series4: "196 62% 38%",
+    series5: "338 58% 46%",
+    series6: "278 45% 48%",
+    series7: "24 78% 46%",
+    series8: "215 14% 46%"
   },
   dark: {
     axis: "var(--ink-muted)",
@@ -159,20 +200,67 @@ export const lumenChartCssColorTokens = {
     selection: "var(--brand)",
     tooltipBackground: "var(--ink)",
     tooltipForeground: "var(--canvas)",
-    sequentialLow: "185 30% 17%",
-    sequentialMid: "187 38% 43%",
-    sequentialHigh: "182 58% 82%",
-    divergingNegative: "0 84% 65%",
-    divergingMid: "182 8% 22%",
-    divergingPositive: "185 56% 72%",
-    series1: "185 56% 72%",
+    sequentialLow: "250 30% 20%",
+    sequentialMid: "250 55% 55%",
+    sequentialHigh: "250 100% 80%",
+    divergingNegative: "4 82% 68%",
+    divergingMid: "240 7% 21%",
+    divergingPositive: "250 100% 80%",
+    series1: "250 100% 80%",
     series2: "153 44% 68%",
-    series3: "285 82% 72%",
-    series4: "31 96% 62%",
-    series5: "342 88% 68%",
-    series6: "188 86% 54%",
-    series7: "52 94% 58%",
-    series8: "215 18% 68%"
+    series3: "48 80% 62%",
+    series4: "190 65% 58%",
+    series5: "340 70% 72%",
+    series6: "280 60% 74%",
+    series7: "28 85% 64%",
+    series8: "215 16% 68%"
+  }
+} as const
+
+export const lumenChartOklchColorTokens = {
+  light: {
+    axis: "oklch(0.5043 0.0205 285.64)",
+    grid: "oklch(0.8507 0.011 286.16)",
+    reference: "oklch(0.4178 0.0215 285.43)",
+    selection: "oklch(0.4666 0.2456 278.73)",
+    tooltipBackground: "oklch(0.222 0.0175 284.89)",
+    tooltipForeground: "oklch(1 0 0)",
+    sequentialLow: "oklch(0.9523 0.0215 291.73)",
+    sequentialMid: "oklch(0.6841 0.132 290.02)",
+    sequentialHigh: "oklch(0.4666 0.2456 278.73)",
+    divergingNegative: "oklch(0.5268 0.1864 28.55)",
+    divergingMid: "oklch(0.9173 0.0067 286.27)",
+    divergingPositive: "oklch(0.4666 0.2456 278.73)",
+    series1: "oklch(0.4666 0.2456 278.73)",
+    series2: "oklch(0.4488 0.074 168.02)",
+    series3: "oklch(0.639 0.1263 85.77)",
+    series4: "oklch(0.5532 0.094 227.05)",
+    series5: "oklch(0.5348 0.1755 3.13)",
+    series6: "oklch(0.521 0.1743 311.13)",
+    series7: "oklch(0.6235 0.1592 48.09)",
+    series8: "oklch(0.5509 0.0341 256.08)"
+  },
+  dark: {
+    axis: "oklch(0.7189 0.0158 286)",
+    grid: "oklch(0.405 0.0149 285.71)",
+    reference: "oklch(0.8352 0.011 286.16)",
+    selection: "oklch(0.7391 0.1451 290.03)",
+    tooltipBackground: "oklch(0.9677 0.0027 286.35)",
+    tooltipForeground: "oklch(0.1749 0.0082 285.52)",
+    sequentialLow: "oklch(0.2813 0.0544 290.1)",
+    sequentialMid: "oklch(0.5136 0.1867 285.39)",
+    sequentialHigh: "oklch(0.7391 0.1451 290.03)",
+    divergingNegative: "oklch(0.7009 0.1559 26.02)",
+    divergingMid: "oklch(0.3199 0.0123 285.68)",
+    divergingPositive: "oklch(0.7391 0.1451 290.03)",
+    series1: "oklch(0.7391 0.1451 290.03)",
+    series2: "oklch(0.8041 0.0858 164.68)",
+    series3: "oklch(0.8523 0.1442 95.04)",
+    series4: "oklch(0.7579 0.1081 213.81)",
+    series5: "oklch(0.7365 0.1272 359.56)",
+    series6: "oklch(0.7482 0.1239 314.17)",
+    series7: "oklch(0.7685 0.1329 60.07)",
+    series8: "oklch(0.7373 0.025 256.13)"
   }
 } as const
 
@@ -211,7 +299,7 @@ export const lumenRadii = {
 } as const
 
 export const lumenFontFamilies = {
-  sans: ["Montserrat","Avenir Next","Segoe UI","sans-serif"]
+  sans: ["Lumen Inter","Inter","ui-sans-serif","system-ui","sans-serif"]
 } as const
 
 export const lumenFontSizes = {
@@ -233,12 +321,23 @@ export const lumenFontWeights = {
 export const lumenDurations = {
   fast: 120,
   standard: 160,
-  slow: 300
+  slow: 300,
+  entrance: 700,
+  scene: 1000
 } as const
 
 export const lumenEasings = {
   standard: [0.32,0.72,0,1],
-  emphasized: [0.22,1,0.36,1]
+  emphasized: [0.22,1,0.36,1],
+  inOut: [0.76,0,0.24,1],
+  accelerate: [0.4,0,1,1]
+} as const
+
+export const lumenSprings = {
+  fast: { damping: 67.3498, dampingRatio: 0.9, durationMs: 230, easing: "linear(0, 0.0059 1.3%, 0.022 2.61%, 0.0464 3.91%, 0.0885 5.65%, 0.1255 6.96%, 0.1796 8.7%, 0.3978 15.22%, 0.4942 18.26%, 0.5936 21.74%, 0.6695 24.78%, 0.7349 27.83%, 0.7972 31.3%, 0.8475 34.78%, 0.8874 38.26%, 0.9249 42.61%, 0.9516 46.96%, 0.973 52.17%, 0.987 57.83%, 0.9957 64.35%, 1.0001 72.17%, 1)", mass: 1, stiffness: 1400 },
+  standard: { damping: 47.6235, dampingRatio: 0.9, durationMs: 320, easing: "linear(0, 0.0053 1.25%, 0.0246 2.81%, 0.055 4.38%, 0.0936 5.94%, 0.1768 8.75%, 0.3928 15.31%, 0.4905 18.44%, 0.5877 21.88%, 0.6723 25.31%, 0.7379 28.44%, 0.7981 31.87%, 0.847 35.31%, 0.886 38.75%, 0.9213 42.81%, 0.9504 47.5%, 0.9713 52.5%, 0.9864 58.44%, 0.9953 65%, 1 72.81%, 1)", mass: 1, stiffness: 700 },
+  slow: { damping: 31.1769, dampingRatio: 0.9, durationMs: 490, easing: "linear(0, 0.0051 1.22%, 0.0222 2.65%, 0.0488 4.08%, 0.0881 5.71%, 0.1281 7.14%, 0.1783 8.78%, 0.3938 15.31%, 0.4959 18.57%, 0.5881 21.84%, 0.6689 25.1%, 0.7379 28.37%, 0.7955 31.63%, 0.8454 35.1%, 0.8872 38.78%, 0.9239 43.06%, 0.9513 47.55%, 0.9722 52.65%, 0.9869 58.57%, 0.9956 65.1%, 1.0001 73.06%, 1)", mass: 1, stiffness: 300 },
+  bouncy: { damping: 33.9411, dampingRatio: 0.6, durationMs: 360, easing: "linear(0, 0.0061 1.11%, 0.0292 2.5%, 0.0665 3.89%, 0.1259 5.56%, 0.1847 6.94%, 0.2492 8.33%, 0.5274 13.89%, 0.6462 16.39%, 0.7535 18.89%, 0.8462 21.39%, 0.923 23.89%, 0.9839 26.39%, 1.0296 28.89%, 1.0645 31.67%, 1.0802 33.61%, 1.0898 35.56%, 1.0942 37.5%, 1.0942 39.72%, 1.0805 44.72%, 1.0191 58.61%, 1.0065 62.78%, 0.998 66.94%, 0.9925 71.94%, 0.991 77.78%, 1)", mass: 1, stiffness: 800 }
 } as const
 
 export const lumenElevation = {
@@ -269,6 +368,51 @@ export const lumenGraphicOpacities = {
   orbit: 0.24
 } as const
 
+/** Default surface depth per scheme; draw one layer at `opacity` over `color`. */
+export const lumenShadows = {
+  light: {
+    sm: { color: "#1A1A23", opacity: 0.05, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#1A1A23", opacity: 0.14, offsetX: 0, offsetY: 4, blur: 12, spread: -3 },
+    lg: { color: "#1A1A23", opacity: 0.2, offsetX: 0, offsetY: 16, blur: 40, spread: -10 }
+  },
+  dark: {
+    sm: { color: "#000000", opacity: 0.24, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#000000", opacity: 0.36, offsetX: 0, offsetY: 4, blur: 14, spread: -3 },
+    lg: { color: "#000000", opacity: 0.48, offsetX: 0, offsetY: 18, blur: 44, spread: -10 }
+  }
+} as const
+
+/** Minimum control heights on touch platforms. */
+export const lumenControlHeights = {
+  sm: 36,
+  md: 44,
+  lg: 48
+} as const
+
+export const lumenControlMetrics = {
+  disabledOpacity: 0.55,
+  focusHaloOpacity: 0.18,
+  focusHaloWidth: 3,
+  focusRingWidth: 2
+} as const
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+export const lumenColorMix = {
+  cardBorder: 0.55,
+  invalidBorder: 0.7,
+  toneBorder: {
+    danger: 0.24,
+    success: 0.24,
+    warning: 0.3
+  },
+  toneSurface: {
+    danger: 0.06,
+    success: 0.06,
+    warning: 0.08
+  }
+} as const
+
 export type LumenColorScheme = keyof typeof lumenColorTokens
 export type LumenChartColor = keyof typeof lumenChartColorTokens.light
 export type LumenSemanticColor = keyof typeof lumenColorTokens.light
+export type LumenSpringName = keyof typeof lumenSprings

@@ -1,9 +1,11 @@
 export {
   LumenBadge,
   type LumenBadgeProps,
+  type LumenBadgeVariant,
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,
+  type LumenButtonTone,
   type LumenControlSize,
   LumenDivider,
   type LumenDividerProps,
@@ -20,8 +22,24 @@ export {
   type LumenTextFieldProps,
   type LumenTextProps,
   type LumenTextTone,
-  type LumenTextVariant } from './foundation-primitives.js'
+  type LumenTextVariant
+} from './foundation-primitives.js'
 export { LumenProvider, type LumenProviderProps, LumenThemeScope, type LumenThemeScopeProps } from './provider.js'
-export { createLumenTheme, lumenDarkTheme, lumenLightTheme, type LumenTheme } from './theme.js'
-export { type LumenAppearance, type LumenSurfaceMaterial, type LumenThemeDefinition, type LumenThemeOptions, type LumenThemePreset } from './theme.js'
+export {
+  createLumenTheme,
+  type LumenAppearance,
+  type LumenBrandGradient,
+  type LumenControlShape,
+  type LumenSurfaceMaterial,
+  type LumenTheme,
+  type LumenThemeBrandGradient,
+  type LumenThemeDefinition,
+  type LumenThemeDensity,
+  type LumenThemeElevation,
+  type LumenThemeOptions,
+  type LumenThemePreset,
+  type LumenThemeTypography,
+  lumenDarkTheme,
+  lumenLightTheme
+} from './theme.js'
 export { useLumenTheme } from './theme-context.js'

@@ -74,7 +74,7 @@ test.each([
   const root = createRoot(container)
 
   act(() => {
-    root.render(createElement(DeviceFrame, { device }, createElement('button', {}, 'Open demo')))
+    root.render(createElement(DeviceFrame, { device }, createElement('button', { type: 'button' }, 'Open demo')))
   })
   expect(container.querySelector<HTMLElement>('.ui-device-frame')?.dataset.device).toBe(device)
   expect(container.querySelector<HTMLElement>('.ui-device-frame__screen')?.style.aspectRatio).toBe(ratio)

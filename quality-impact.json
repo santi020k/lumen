@@ -11,6 +11,9 @@
     "pnpm-workspace.yaml",
     "turbo.json",
     "eslint.config.js",
+    "pawl.config.ts",
+    "biome.json",
+    ".pawl/",
     "vitest.config.ts",
     "tsconfig.json",
     "tsconfig.base.json",
@@ -32,10 +35,7 @@
       "inputs": [],
       "always": true,
       "command": "pnpm",
-      "args": [
-        "run",
-        "ci:preflight"
-      ]
+      "args": ["run", "ci:preflight"]
     },
     "web": {
       "inputs": [
@@ -57,7 +57,6 @@
         "run",
         "build",
         "typecheck",
-        "lint",
         "test",
         "--filter=@santi020k/lumen-astro",
         "--filter=@santi020k/lumen-elements",
@@ -69,25 +68,10 @@
       ]
     },
     "mcp": {
-      "inputs": [
-        "packages/mcp/",
-        "skills/",
-        "plugins/"
-      ],
-      "depends_on": [
-        "web"
-      ],
+      "inputs": ["packages/mcp/", "skills/", "plugins/"],
+      "depends_on": ["web"],
       "command": "pnpm",
-      "args": [
-        "exec",
-        "turbo",
-        "run",
-        "build",
-        "typecheck",
-        "lint",
-        "test",
-        "--filter=@santi020k/lumen-mcp"
-      ]
+      "args": ["exec", "turbo", "run", "build", "typecheck", "test", "--filter=@santi020k/lumen-mcp"]
     },
     "swift": {
       "inputs": [
@@ -98,25 +82,15 @@
         "apps/playground-apple/"
       ],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
-      "args": [
-        "swift"
-      ]
+      "args": ["swift"]
     },
     "react-native": {
-      "inputs": [
-        "packages/react-native/",
-        "apps/playground-react-native/"
-      ],
+      "inputs": ["packages/react-native/", "apps/playground-react-native/"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
-      "args": [
-        "react-native"
-      ]
+      "args": ["react-native"]
     },
     "android": {
-      "inputs": [
-        "packages/compose/",
-        "apps/playground-android/"
-      ],
+      "inputs": ["packages/compose/", "apps/playground-android/"],
       "command": "packages/compose/gradlew",
       "args": [
         "-p",
@@ -129,92 +103,46 @@
       ]
     },
     "apple-captures": {
-      "inputs": [
-        "apps/docs/src/assets/native-components/",
-        "apps/docs/src/data/native-component-captures.json"
-      ],
-      "depends_on": [
-        "swift"
-      ],
+      "inputs": ["apps/docs/public/native-components/", "apps/docs/src/data/native-component-captures.json"],
+      "depends_on": ["swift"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
-      "args": [
-        "captures"
-      ]
+      "args": ["captures"]
     },
     "docs": {
-      "inputs": [
-        "apps/docs/",
-        "docs/",
-        "packages/react-native/",
-        "apps/playground-react-native/"
-      ],
-      "depends_on": [
-        "web"
-      ],
+      "inputs": ["apps/docs/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
+      "depends_on": ["web"],
       "command": "pnpm",
-      "args": [
-        "exec",
-        "turbo",
-        "run",
-        "build",
-        "typecheck",
-        "lint",
-        "test",
-        "--filter=@santi020k/lumen-docs"
-      ]
+      "args": ["exec", "turbo", "run", "build", "typecheck", "test", "--filter=@santi020k/lumen-docs"]
     },
     "visual": {
       "inputs": [],
-      "depends_on": [
-        "docs"
-      ],
+      "depends_on": ["docs"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
-      "args": [
-        "visual"
-      ]
+      "args": ["visual"]
     },
     "framework-visual": {
       "inputs": [],
-      "depends_on": [
-        "web"
-      ],
+      "depends_on": ["web"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
-      "args": [
-        "framework-visual"
-      ]
+      "args": ["framework-visual"]
     },
     "figma": {
-      "inputs": [
-        "apps/figma-plugin/",
-        "figma/"
-      ],
-      "depends_on": [
-        "web"
-      ],
+      "inputs": ["apps/figma-plugin/", "figma/"],
+      "depends_on": ["web"],
       "command": "pnpm",
-      "args": [
-        "exec",
-        "turbo",
-        "run",
-        "build",
-        "typecheck",
-        "lint",
-        "test",
-        "--filter=@santi020k/lumen-figma-plugin"
-      ]
+      "args": ["exec", "turbo", "run", "build", "typecheck", "test", "--filter=@santi020k/lumen-figma-plugin"]
     },
     "mcp-evaluation": {
       "inputs": [],
-      "depends_on": [
-        "mcp"
-      ],
+      "depends_on": ["mcp"],
       "command": "pnpm",
-      "args": [
-        "--filter",
-        "@santi020k/lumen-mcp",
-        "run",
-        "eval"
-      ]
+      "args": ["--filter", "@santi020k/lumen-mcp", "run", "eval"]
+    },
+    "lint": {
+      "inputs": ["apps/", "packages/", "examples/"],
+      "depends_on": ["web"],
+      "command": "pnpm",
+      "args": ["run", "lint"]
     }
   }
 }

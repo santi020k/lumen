@@ -8,7 +8,8 @@ import { JSDOM } from 'jsdom'
 /** @typedef {{page: AuditedPage, ids: Set<string>, links: string[]}} NavigationDocument */
 
 const normalizePath = pathname => pathname.replace(/\/$/u, '') || '/'
-const previewSelector = '[data-playground-preview], .framework-example__preview, .template-preview, [data-component-preview]'
+const previewSelector =
+  '[data-playground-preview], .framework-example__preview, .template-preview, [data-component-preview]'
 /** @param {AuditedPage} page @param {string} code @param {string} message @returns {AuditIssue} */
 const issueFor = (page, code, message) => ({ code, file: page.file, message, route: page.route, severity: 'error' })
 
@@ -26,9 +27,9 @@ const readNavigationDocument = async (directory, page) => {
 }
 
 /** @param {unknown} value @returns {value is {href: string}[]} */
-const isSearchIndex = value => Array.isArray(value) && value.every(item => (
-  item !== null && typeof item === 'object' && 'href' in item && typeof item.href === 'string'
-))
+const isSearchIndex = value =>
+  Array.isArray(value) &&
+  value.every(item => item !== null && typeof item === 'object' && 'href' in item && typeof item.href === 'string')
 
 /** @param {string} directory @returns {Promise<string[]>} */
 const readSearchLinks = async directory => {
@@ -46,7 +47,12 @@ const isBuiltFile = async (directory, pathname, assets) => {
 
   const file = path.resolve(directory, `.${decodeURIComponent(pathname)}`)
   const insideBuild = file.startsWith(`${path.resolve(directory)}${path.sep}`)
-  const exists = insideBuild && await stat(file).then(info => info.isFile(), () => false)
+  const exists =
+    insideBuild &&
+    (await stat(file).then(
+      info => info.isFile(),
+      () => false
+    ))
 
   assets.set(pathname, exists)
 
@@ -55,7 +61,7 @@ const isBuiltFile = async (directory, pathname, assets) => {
 
 /** @param {URL} destination @param {string} href @param {AuditedPage} page @param {NavigationDocument} target */
 const checkFragment = (destination, href, page, target) => {
-  if (!destination.hash || target.page.redirect) return undefined
+  if (!destination.hash || target.page.redirect) return
 
   let id
 
@@ -65,9 +71,9 @@ const checkFragment = (destination, href, page, target) => {
     return issueFor(page, 'invalid-navigation-fragment', `Invalid encoded internal-link fragment: ${href}`)
   }
 
-  return target.ids.has(id) ?
-    undefined :
-    issueFor(page, 'missing-navigation-fragment', `Internal-link fragment has no rendered target: ${href}`)
+  return target.ids.has(id)
+    ? undefined
+    : issueFor(page, 'missing-navigation-fragment', `Internal-link fragment has no rendered target: ${href}`)
 }
 
 /**
@@ -85,15 +91,15 @@ const checkDestination = async (href, page, context) => {
     return issueFor(page, 'invalid-navigation-url', `Invalid internal-link destination: ${href}`)
   }
 
-  if (destination.origin !== context.origin) return undefined
+  if (destination.origin !== context.origin) return
 
   const target = context.documents.get(normalizePath(destination.pathname))
 
   if (!target) {
     try {
-      return await isBuiltFile(context.directory, destination.pathname, context.assets) ?
-        undefined :
-        issueFor(page, 'missing-navigation-route', `Internal link has no built page or file: ${href}`)
+      return (await isBuiltFile(context.directory, destination.pathname, context.assets))
+        ? undefined
+        : issueFor(page, 'missing-navigation-route', `Internal link has no built page or file: ${href}`)
     } catch {
       return issueFor(page, 'invalid-navigation-url', `Invalid encoded internal-link path: ${href}`)
     }
@@ -120,12 +126,24 @@ export const auditNavigationDestinations = async ({ directory, pages, siteUrl })
   const issues = []
   const sources = Array.from(documents.values())
   /** @type {AuditedPage} */
-  const searchPage = { file: 'docs-search.json', route: '/docs-search.json', indexable: true, alternates: [], schemaTypes: [] }
+  const searchPage = {
+    file: 'docs-search.json',
+    route: '/docs-search.json',
+    indexable: true,
+    alternates: [],
+    schemaTypes: []
+  }
 
   try {
     sources.push({ page: searchPage, ids: new Set(), links: await readSearchLinks(directory) })
   } catch {
-    issues.push(issueFor(searchPage, 'invalid-search-index', 'Build a valid docs-search.json before auditing search destinations.'))
+    issues.push(
+      issueFor(
+        searchPage,
+        'invalid-search-index',
+        'Build a valid docs-search.json before auditing search destinations.'
+      )
+    )
   }
 
   const context = { origin, directory, documents, assets: new Map() }

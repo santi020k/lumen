@@ -55,4 +55,6 @@ if (errors.length > 0) {
   throw new Error(`registry/lumen.registry.json failed validation:\n${errors.map(error => `- ${error}`).join('\n')}\n`)
 }
 
-process.stdout.write(`registry/lumen.registry.json is valid (${components.length} components, ${manifest.items.length} items)\n`)
+process.stdout.write(
+  `registry/lumen.registry.json is valid (${components.length} components, ${manifest.items.length} items)\n`
+)

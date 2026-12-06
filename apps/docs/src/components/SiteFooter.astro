@@ -1,12 +1,6 @@
 ---
-import {
-  ButtonLink,
-  Icon,
-  Link,
-  Separator
-} from '@santi020k/lumen-astro'
+import { ButtonLink, Icon, Link, Separator } from '@santi020k/lumen-astro'
 
-import GitHubIcon from './GitHubIcon.astro'
 import LumenLogo from './LumenLogo.astro'
 
 const footerGroups = [
@@ -25,6 +19,7 @@ const footerGroups = [
       { href: '/docs/frameworks/astro', label: 'Astro' },
       { href: '/docs/frameworks/react', label: 'React' },
       { href: '/docs/frameworks/elements', label: 'Web Components' },
+      { href: '/docs/frameworks/dioxus', label: 'Dioxus' },
       { href: '/docs/react-native', label: 'React Native' },
       { href: '/docs/apple', label: 'SwiftUI' },
       { href: '/docs/android', label: 'Compose' }
@@ -34,9 +29,11 @@ const footerGroups = [
     title: 'Resources',
     links: [
       { href: '/guides', label: 'Guides' },
+      { href: '/blog', label: 'Blog' },
       { href: '/docs/figma', label: 'Figma' },
       { href: '/docs/ai-skill', label: 'AI skill' },
       { href: '/docs/mcp', label: 'MCP server' },
+      { href: '/benchmark', label: 'AI agent benchmark' },
       { href: '/changelog', label: 'Changelog' }
     ]
   },
@@ -53,6 +50,18 @@ const footerGroups = [
 ] as const
 
 const currentYear = new Date().getFullYear()
+const currentPath = Astro.url.pathname
+
+const getPrimaryAction = (path: string): { href: string; label: string } => {
+  // Point readers who are already in the docs at the next useful place instead of back to /docs.
+  if (path.startsWith('/docs/components')) return { href: '/guides', label: 'Explore guides' }
+
+  if (path.startsWith('/docs') || path === '/changelog') return { href: '/docs/components', label: 'Browse components' }
+
+  return { href: '/docs', label: 'Read the docs' }
+}
+
+const primaryAction = getPrimaryAction(currentPath)
 ---
 
 <footer class="docs-site-footer">
@@ -71,15 +80,15 @@ const currentYear = new Date().getFullYear()
         <p>Accessible primitives, thoughtful defaults, and room to make it yours.</p>
       </div>
         <div class="docs-site-footer__actions">
-          <ButtonLink href="/docs" showArrow variant="primary">
-            Read the docs
+          <ButtonLink href={primaryAction.href} showArrow variant="primary">
+            {primaryAction.label}
           </ButtonLink>
           <ButtonLink
             href="https://github.com/santi020k/lumen"
             newTab
             variant="secondary"
           >
-            <GitHubIcon />
+            <Icon decorative name="brand:github" size="sm" />
             View on GitHub
           </ButtonLink>
         </div>
@@ -132,9 +141,9 @@ const currentYear = new Date().getFullYear()
       <p>
         © {currentYear} Lumen UI. Crafted by{' '}
         <Link href="https://santi020k.com" rel="noopener noreferrer" target="_blank">
-          Santi020k
+          santi020k
           <Icon name="arrow-up-right" size="sm" />
-        </Link>.
+        </Link>
       </p>
       <div class="docs-site-footer__status">
         <Link href="/privacy">Privacy</Link>

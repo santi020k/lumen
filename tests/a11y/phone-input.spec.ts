@@ -14,10 +14,13 @@ for (const width of [390, 1280]) {
     await expect(input).toHaveAttribute('required', '')
     // Another component can append its shared Input styles after PhoneInput's chunk.
     await page.addStyleTag({ path: 'packages/core/styles/parts/input.css' })
-    const sizes = await preview.locator('.ui-phone-input').evaluateAll(elements => (
-      elements.map(element => element.getBoundingClientRect().height)
-    ))
-    expect(sizes).toEqual([44, 40, 48, 44, 44, 44])
+    const sizes = await preview
+      .locator('.ui-phone-input')
+      .evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height))
+    // Outside a density scope fields are 40px with a fine pointer and 44px on narrow viewports and touch
+    // screens; the small and large sizes stay 40px and 48px.
+    const control = width <= 640 ? 44 : 40
+    expect(sizes).toEqual([control, 40, 48, control, control, control])
     const geometry = await field.evaluate(element => {
       const number = element.querySelector('input')
       const country = element.querySelector('.ui-phone-input__picker')
@@ -32,7 +35,8 @@ for (const width of [390, 1280]) {
     const picker = field.locator('.ui-phone-input__picker')
     const normalBackground = await picker.evaluate(element => getComputedStyle(element).backgroundColor)
     await picker.hover()
-    await expect.poll(() => picker.evaluate(element => getComputedStyle(element).backgroundColor))
+    await expect
+      .poll(() => picker.evaluate(element => getComputedStyle(element).backgroundColor))
       .not.toBe(normalBackground)
     await selector.focus()
     await expect(selector).toBeFocused()

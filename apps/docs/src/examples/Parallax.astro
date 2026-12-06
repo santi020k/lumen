@@ -1,0 +1,15 @@
+---
+import { Card, Grid, Image, Parallax } from '@santi020k/lumen-astro'
+---
+
+<Grid style="align-items: start;">
+  <Parallax clip from={-8} to={8} zoom={1.2} style="border-radius: var(--ui-radius-lg);">
+    <Image alt="A still mountain lake at dusk with warm light on the peaks" height={960} radius="none" src="/demo-media/lake-dusk.webp" width={1440} />
+  </Parallax>
+  <Parallax from={10} to={-10}>
+    <Card>
+      <strong>Depth without JavaScript</strong>
+      <p>The framed image drifts inside its clipped frame and this card moves past it while the section scrolls. Reduced motion keeps both still.</p>
+    </Card>
+  </Parallax>
+</Grid>

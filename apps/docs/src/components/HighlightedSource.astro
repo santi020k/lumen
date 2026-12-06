@@ -1,9 +1,7 @@
 ---
-import type { CodeLanguage } from 'astro'
-
 import { Code as AstroCode } from 'astro:components'
-
 import { Code } from '@santi020k/lumen-astro'
+import type { CodeLanguage } from 'astro'
 
 import { cachedLumenThemes, cachedSanti020kThemes } from '../lib/lumen-shiki-themes'
 
@@ -52,7 +50,7 @@ const themes = {
     background: var(--shiki-light-bg, var(--ui-code-bg));
   }
 
-  :global(:root:is([data-theme='dark'], [data-theme='lumen-dark'])) :global(.docs-code-source pre) {
+  :global(:root:is([data-theme='dark'], [data-theme='lumen-dark'], [data-theme='santi020k-mono-dark'])) :global(.docs-code-source pre) {
     background: var(--shiki-dark-bg, var(--ui-code-bg));
   }
 

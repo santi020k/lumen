@@ -1,7 +1,16 @@
+import { LumenRating, resolveLumenRating } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenCheckbox, LumenRating, LumenText, resolveLumenRating } from '@santi020k/lumen-react-native'
+import {
+  DemoAction,
+  DemoActions,
+  DemoCheckbox,
+  DemoChoice,
+  DemoControls,
+  DemoLanguage,
+  DemoReadout
+} from './DemoControls'
 
 const englishCopy = {
   readOnly: 'Read only',
@@ -10,7 +19,7 @@ const englishCopy = {
   label: 'Example rating',
   clear: 'Clear rating',
   maximum: 'Set maximum rating',
-  maxLabel: (value: number): string => `Maximum: ${value}`,
+  scale: 'Maximum',
   option: (value: number, max: number): string => `Rate ${value} of ${max}`,
   valueLabel: (value: number, max: number): string => `Rating: ${value} of ${max}`
 }
@@ -22,21 +31,15 @@ const spanishCopy = {
   label: 'Calificación del ejemplo',
   clear: 'Sin calificar',
   maximum: 'Calificación máxima',
-  maxLabel: (value: number): string => `Máximo: ${value}`,
+  scale: 'Máximo',
   option: (value: number, max: number): string => `Calificar ${value} de ${max}`,
   valueLabel: (value: number, max: number): string => `Calificación: ${value} de ${max}`
 }
 
-const nextMaximum = (value: number): number => {
-  if (value === 5) return 10
-
-  if (value === 10) return 1
-
-  return 5
-}
+const scaleOptions = ['1', '5', '10'].map(scale => ({ label: scale, value: scale }))
 
 export const RatingParityExample = (): ReactElement => {
-  const [value, setValue] = useState(0)
+  const [value, setValue] = useState(3)
   const [max, setMax] = useState(5)
   const [readOnly, setReadOnly] = useState(false)
   const [disabled, setDisabled] = useState(false)
@@ -52,28 +55,7 @@ export const RatingParityExample = (): ReactElement => {
   }
 
   return (
-    <View style={{ gap: 12 }}>
-      <LumenButton
-        intent="secondary"
-        onPress={() => {
-          setSpanish(current => !current)
-        }}
-      >
-        <LumenText>English / Español</LumenText>
-      </LumenButton>
-      <LumenCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label={copy.disabled} checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
-      <LumenButton
-        intent="secondary"
-        onPress={() => {
-          setInvalid(false)
-
-          setMax(nextMaximum)
-        }}
-      >
-        <LumenText>{copy.maxLabel(max)}</LumenText>
-      </LumenButton>
+    <View style={{ gap: 16 }}>
       <LumenRating
         label={copy.label}
         value={invalid ? -3 : value}
@@ -83,29 +65,41 @@ export const RatingParityExample = (): ReactElement => {
         disabled={disabled}
         formatOption={copy.option}
       />
-      <LumenText accessibilityLiveRegion="polite">{copy.valueLabel(displayed.value, displayed.max)}</LumenText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
+      <DemoReadout text={copy.valueLabel(displayed.value, displayed.max)} />
+      <DemoControls>
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoChoice
+          label={copy.scale}
+          value={String(max)}
+          options={scaleOptions}
+          onValueChange={scale => {
             setInvalid(false)
 
-            setValue(0)
+            setMax(Number(scale))
           }}
-        >
-          <LumenText>{copy.clear}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setInvalid(false)
+        />
+        <DemoCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label={copy.disabled} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
+        <DemoActions>
+          <DemoAction
+            label={copy.clear}
+            onPress={() => {
+              setInvalid(false)
 
-            setValue(max)
-          }}
-        >
-          <LumenText>{copy.maximum}</LumenText>
-        </LumenButton>
-      </View>
+              setValue(0)
+            }}
+          />
+          <DemoAction
+            label={copy.maximum}
+            onPress={() => {
+              setInvalid(false)
+
+              setValue(max)
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

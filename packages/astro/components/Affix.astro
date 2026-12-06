@@ -25,13 +25,15 @@ const {
   ...rest
 } = Astro.props
 
-const position = positionProp ?? (offsetBottom !== undefined ? 'bottom' : 'top')
+const position = positionProp ?? (offsetBottom === undefined ? 'top' : 'bottom')
 const resolvedOffset = offsetBottom ?? offsetTop ?? offset
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-affix',
-  position === 'bottom' && 'ui-affix--bottom'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-affix', position === 'bottom' && 'ui-affix--bottom'],
+  classProp,
+  className
+)
 ---
 
 <div

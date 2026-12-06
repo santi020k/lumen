@@ -7,7 +7,9 @@ import AiSettingsExample from '../../components/AiSettingsExample.astro'
 import astroExample from '../../components/AiSettingsExample.astro?raw'
 import reactExample from '../../components/AiSettingsReact.tsx?raw'
 import { getGuide } from '../../data/guides'
+import { astroLayoutExample } from '../../data/snippets/build-ui-with-ai'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-ui-with-ai')
 
@@ -17,19 +19,18 @@ const installExamples = [
 ] as const
 
 const setupExamples = [
-  { label: 'Astro layout', value: 'astro', language: 'astro', code: `---
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-<html lang="en">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Preferences</title></head>
-  <body><main><h1>Account settings</h1><slot /></main><UIPrimitives /></body>
-</html>` },
-  { label: 'React entry', value: 'react', language: 'tsx', code: `import '@santi020k/lumen-react/styles.css'
+  { label: 'Astro layout', value: 'astro', language: 'astro', code: astroLayoutExample },
+  {
+    label: 'React entry',
+    value: 'react',
+    language: 'tsx',
+    code: `import '@santi020k/lumen-react/styles.css'
 import NotificationPreferences from './NotificationPreferences'
 
 export default function App() {
   return <main><h1>Account settings</h1><NotificationPreferences /></main>
-}` }
+}`
+  }
 ] as const
 
 const prompt = `Use Lumen UI to build a notification preferences panel in this app's existing framework.
@@ -48,7 +49,7 @@ Verify the keyboard flow, invalid input, status announcement, and layout at 390p
   article={{ author: guide.author, publishedAt: guide.publishedAt }}
   breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
   description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <Container as="main" class="ai-guide" size="md">
     <Stack gap="section">
@@ -76,10 +77,10 @@ Verify the keyboard flow, invalid input, status announcement, and layout at 390p
           <p>
             Follow the <Link href="/docs/mcp">MCP connection guide</Link>{' '}for structured component
             discovery. Without MCP, your agent can read installed types and documentation.
-            In Lumen 5, Astro components load their CSS automatically and the layout mounts the
+            Since Lumen 5, Astro components load their CSS automatically and the layout mounts the
             progressive runtime once. This React example uses full CSS for convenience; selective
-            foundation and component CSS are also supported. Existing v4 apps keep their full
-            stylesheet until they follow the <Link href="/docs/migrations/v4-to-v5">v5 migration guide</Link>.
+            foundation and component CSS are also supported. Upgrading an existing app? Follow the{' '}
+            <Link href="/docs/migrations">migration guide</Link> for its starting version.
           </p>
         </Prose>
         <CodeTabs ariaLabel="Set up styles and runtime" items={setupExamples} />

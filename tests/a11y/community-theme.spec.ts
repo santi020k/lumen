@@ -26,7 +26,10 @@ test('the downloadable theme follows the nearest scheme and keeps overrides loca
   const inherited = page.locator('#inherited')
   await expect(workspace).toHaveCSS('color-scheme', 'dark')
   await expect(preview).toHaveCSS('color-scheme', 'light')
-  await expect(inherited).toHaveCSS('background-color', await preview.evaluate(element => getComputedStyle(element).backgroundColor))
+  await expect(inherited).toHaveCSS(
+    'background-color',
+    await preview.evaluate(element => getComputedStyle(element).backgroundColor)
+  )
   await expect(page.locator('#sibling')).toHaveCSS('--brand', '0 0% 50%')
   const darkCanvas = await workspace.evaluate(element => getComputedStyle(element).backgroundColor)
   await expect(preview).not.toHaveCSS('background-color', darkCanvas)
@@ -42,5 +45,8 @@ test('the downloadable theme follows the nearest scheme and keeps overrides loca
   await page.locator('html').evaluate(element => {
     element.setAttribute('data-theme', 'light')
   })
-  await expect(workspace).toHaveCSS('background-color', await preview.evaluate(element => getComputedStyle(element).backgroundColor))
+  await expect(workspace).toHaveCSS(
+    'background-color',
+    await preview.evaluate(element => getComputedStyle(element).backgroundColor)
+  )
 })

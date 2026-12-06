@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   getNativeGuideLegacyDestination,
@@ -11,11 +11,13 @@ import {
 import { getPlatformGuide } from './platforms'
 
 describe('native guide routes', () => {
-  test('publish one focused installation, theming, and AI route for each native platform', () => {
+  it('publish one focused installation, theming, and AI route for each native platform', () => {
     expect(nativeGuideTopics).toHaveLength(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.href)).size).toBe(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.title)).size).toBe(9)
+    expect(new Set(nativeGuideTopics.map(topic => topic.metaTitle)).size).toBe(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.description)).size).toBe(9)
+    expect(new Set(nativeGuideTopics.map(topic => topic.metaDescription)).size).toBe(9)
 
     for (const platform of nativeGuidePlatforms) {
       const guide = getPlatformGuide(platform)
@@ -31,11 +33,23 @@ describe('native guide routes', () => {
         expect(getNativeGuideTopic(platform, topic.id)).toBe(topic)
         expect(topic.title).toContain(guide.shortLabel)
         expect(topic.description).toContain(guide.label)
+        expect(topic.summary).not.toContain(guide.label)
+        expect(topic.description.startsWith(topic.summary)).toBe(true)
+        expect(`${topic.metaTitle} - Lumen UI`.length).toBeLessThanOrEqual(60)
+        expect(topic.metaDescription.length).toBeGreaterThanOrEqual(120)
+        expect(topic.metaDescription.length).toBeLessThanOrEqual(160)
       }
     }
+
+    expect(getNativeGuideTopic('apple', 'theming').metaTitle).toBe('SwiftUI Theming and Dark Mode')
+    expect(getNativeGuideTopic('android', 'theming').metaTitle).toBe('Jetpack Compose Theming and Dark Mode')
+    expect(getNativeGuideTopic('react-native', 'installation').metaTitle).toBe(
+      'React Native Components: Installation & Setup'
+    )
+    expect(getNativeGuideTopic('apple', 'ai').metaDescription).toContain('SwiftUI')
   })
 
-  test('map moved native section links without redirecting sections that still live on the overview', () => {
+  it('map moved native section links without redirecting sections that still live on the overview', () => {
     for (const platform of nativeGuidePlatforms) {
       expect(getNativeGuideLegacyDestination(platform, '#installation')).toBe(`/docs/${platform}/installation`)
       expect(getNativeGuideLegacyDestination(platform, '#theme')).toBe(`/docs/${platform}/theming`)

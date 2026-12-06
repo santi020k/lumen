@@ -31,9 +31,7 @@ const resolveBase = () => {
   const base = candidates.find(refExists)
 
   if (!base) {
-    throw new Error(
-      'Unable to resolve a comparison base. Set TURBO_SCM_BASE to the branch or commit to compare.'
-    )
+    throw new Error('Unable to resolve a comparison base. Set TURBO_SCM_BASE to the branch or commit to compare.')
   }
 
   return base
@@ -43,14 +41,11 @@ const splitNullDelimited = value => value.split('\0').filter(Boolean)
 // cspell:ignore ACMRT
 const changedFileFilter = 'ACMRT'
 
-const getAffectedFiles = () => {
-  const base = resolveBase()
+const getAffectedFiles = base => {
   const head = process.env.TURBO_SCM_HEAD || 'HEAD'
 
   const files = new Set(
-    splitNullDelimited(
-      runGit(['diff', '--name-only', `--diff-filter=${changedFileFilter}`, '-z', `${base}...${head}`])
-    )
+    splitNullDelimited(runGit(['diff', '--name-only', `--diff-filter=${changedFileFilter}`, '-z', `${base}...${head}`]))
   )
 
   if (head === 'HEAD') {
@@ -66,9 +61,7 @@ const getAffectedFiles = () => {
       files.add(file)
     }
 
-    for (const file of splitNullDelimited(
-      runGit(['ls-files', '--others', '--exclude-standard', '-z'])
-    )) {
+    for (const file of splitNullDelimited(runGit(['ls-files', '--others', '--exclude-standard', '-z']))) {
       files.add(file)
     }
   }
@@ -84,24 +77,46 @@ const run = (command, args) => {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
-const files = getAffectedFiles()
+const base = resolveBase()
+const files = getAffectedFiles(base)
 
 if (files.length === 0) {
-  console.log('No affected files require repository-level linting or spelling checks.')
+  process.stdout.write('No affected files require linting or spelling checks.\n')
 
   process.exit(0)
 }
 
-const repositoryFiles = files.filter(file => !/^(?:apps|packages)\//u.test(file))
+const workspaceFile = /^(?:apps|packages)\//u
+const repositoryFiles = files.filter(file => !workspaceFile.test(file))
+// A change to the lint policy, an engine config, TypeScript settings or the dependency graph can change findings in
+// files nobody touched, so it lints the whole repository.
+const sharedLintInput =
+  /^(?:pawl\.config\.ts|biome\.json|eslint\.config\.js|\.pawl\/|tsconfig[^/]*\.json$|package\.json$|pnpm-(?:lock|workspace)\.yaml$)/u
 
-if (repositoryFiles.length > 0) {
-  run('pnpm', [
-    'exec',
-    'eslint',
-    '--no-warn-ignored',
-    '--max-warnings=0',
-    ...repositoryFiles
-  ])
+// Typed rules read the declarations of workspace dependencies, so an affected package's dependents are linted whole.
+const affectedWorkspaces = () => {
+  const result = spawnSync('pnpm', ['exec', 'turbo', 'ls', '--affected', '--output=json'], {
+    encoding: 'utf8',
+    env: { ...process.env, TURBO_SCM_BASE: base },
+    stdio: ['ignore', 'pipe', 'inherit']
+  })
+
+  if (result.error) throw result.error
+
+  if (result.status !== 0) process.exit(result.status ?? 1)
+
+  const listing = JSON.parse(result.stdout)
+
+  return listing.packages.items.map(item => item.path)
+}
+
+// Pawl skips files no engine reads, and its policy sets the zero-warning limit. The lint script runs `pawl check`
+// with the heap one ESLint run over every workspace project needs; Node's default heap aborts it.
+if (files.some(file => sharedLintInput.test(file))) run('pnpm', ['run', 'lint'])
+else {
+  const workspaces = files.some(file => workspaceFile.test(file)) ? affectedWorkspaces() : []
+
+  run('pnpm', ['run', 'lint', ...repositoryFiles, ...workspaces])
 }
 
 if (repositoryFiles.some(file => file.startsWith('figma/') || /^tsconfig[^/]*\.json$/.test(file))) {

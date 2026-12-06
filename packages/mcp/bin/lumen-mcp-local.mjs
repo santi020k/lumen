@@ -10,11 +10,13 @@ const filesIn = async directory => {
   const fs = await import('node:fs/promises')
   const entries = await fs.readdir(directory, { withFileTypes: true })
 
-  const nested = await Promise.all(entries.map(entry => {
-    const path = join(directory, entry.name)
+  const nested = await Promise.all(
+    entries.map(entry => {
+      const path = join(directory, entry.name)
 
-    return entry.isDirectory() ? filesIn(path) : [path]
-  }))
+      return entry.isDirectory() ? filesIn(path) : [path]
+    })
+  )
 
   return nested.flat()
 }
@@ -36,12 +38,10 @@ const needsBuild = async () => {
 }
 
 if (await needsBuild()) {
-  const build = spawnSync(
-    'pnpm', ['--filter', '@santi020k/lumen-mcp', 'build'], {
-      cwd: repoRoot,
-      stdio: ['ignore', process.stderr, process.stderr]
-    }
-  )
+  const build = spawnSync('pnpm', ['--filter', '@santi020k/lumen-mcp', 'build'], {
+    cwd: repoRoot,
+    stdio: ['ignore', process.stderr, process.stderr]
+  })
 
   if (build.status !== 0) {
     process.exitCode = build.status ?? 1
@@ -51,5 +51,6 @@ if (await needsBuild()) {
 if (!process.exitCode) {
   const { startLumenMcp } = await import('../dist/index.js')
 
-  await startLumenMcp()
+  // Maintainers work across every target, and the repository root would otherwise scope the server to Astro.
+  await startLumenMcp({ envTarget: process.env.LUMEN_MCP_TARGET ?? 'all' })
 }

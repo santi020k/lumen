@@ -11,7 +11,17 @@ const binary = process.env.QUALITY_BIN || 'quality'
 const config = await readFile(resolve(import.meta.dirname, '../quality-impact.json'), 'utf8')
 const gitEnvironment = { ...process.env }
 
-for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_PARAMETERS']) delete gitEnvironment[key]
+for (const key of [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_CONFIG_COUNT',
+  'GIT_CONFIG_PARAMETERS'
+])
+  delete gitEnvironment[key]
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', env: gitEnvironment }).trim()
 const selected = plan => plan.selected.map(node => node.id)
@@ -50,7 +60,23 @@ const fixture = async callback => {
       git(directory, 'commit', '--quiet', '-m', 'Changed fixture')
     }
 
-    const plan = (...args) => JSON.parse(execFileSync(binary, ['--root', directory, 'impact', 'plan', ...(args.includes('--base') ? [] : ['--base', base]), '--format', 'json', ...args], { encoding: 'utf8', env: gitEnvironment }))
+    const plan = (...args) =>
+      JSON.parse(
+        execFileSync(
+          binary,
+          [
+            '--root',
+            directory,
+            'impact',
+            'plan',
+            ...(args.includes('--base') ? [] : ['--base', base]),
+            '--format',
+            'json',
+            ...args
+          ],
+          { encoding: 'utf8', env: gitEnvironment }
+        )
+      )
 
     await callback({ directory, write, commit, plan })
   } finally {
@@ -72,7 +98,17 @@ test('web changes include consumers and keep unrelated native checks out', async
 
     assert.equal(result.mode, 'affected')
 
-    for (const id of ['repository-checks', 'web', 'docs', 'visual', 'framework-visual', 'mcp', 'mcp-evaluation', 'figma']) assert.ok(selected(result).includes(id), id)
+    for (const id of [
+      'repository-checks',
+      'web',
+      'docs',
+      'visual',
+      'framework-visual',
+      'mcp',
+      'mcp-evaluation',
+      'figma'
+    ])
+      assert.ok(selected(result).includes(id), id)
 
     assert.ok(!selected(result).includes('android'))
 
@@ -83,7 +119,13 @@ test('web changes include consumers and keep unrelated native checks out', async
 })
 
 test('shared foundations, unknown inputs and missing history retain the complete gate', async () => {
-  for (const path of ['packages/core/src/tokens.ts', 'tokens/new.json', '.github/workflows/quality-impact.yml', 'scripts/quality-impact.test.mjs', 'unknown/new.txt']) {
+  for (const path of [
+    'packages/core/src/tokens.ts',
+    'tokens/new.json',
+    '.github/workflows/quality-impact.yml',
+    'scripts/quality-impact.test.mjs',
+    'unknown/new.txt'
+  ]) {
     await fixture(async ({ write, commit, plan }) => {
       await write(path)
 
@@ -138,7 +180,10 @@ test('malformed policy cannot create a green empty plan', async () => {
   await fixture(async ({ directory, write }) => {
     await write('quality-impact.json', '{"schema_version":1,"nodes":{}}')
 
-    const result = spawnSync(binary, ['--root', directory, 'impact', 'plan', '--full', '--format', 'json'], { encoding: 'utf8', env: gitEnvironment })
+    const result = spawnSync(binary, ['--root', directory, 'impact', 'plan', '--full', '--format', 'json'], {
+      encoding: 'utf8',
+      env: gitEnvironment
+    })
 
     assert.notEqual(result.status, 0)
 

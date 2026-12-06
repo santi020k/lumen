@@ -31,20 +31,17 @@ const run = (command, args, cwd) => {
 }
 
 try {
-  await Promise.all([
-    mkdir(archiveDirectory, { recursive: true }),
-    mkdir(consumerDirectory, { recursive: true })
-  ])
+  await Promise.all([mkdir(archiveDirectory, { recursive: true }), mkdir(consumerDirectory, { recursive: true })])
 
   run('pnpm', ['pack', '--pack-destination', archiveDirectory], packageRoot)
 
-  const archiveName = (await readdir(archiveDirectory))
-    .find(name => name.endsWith('.tgz'))
+  const archiveName = (await readdir(archiveDirectory)).find(name => name.endsWith('.tgz'))
 
   assert.ok(archiveName, 'pnpm pack did not create a package archive')
 
   run(
-    'npm', [
+    'npm',
+    [
       'install',
       '--ignore-scripts',
       '--no-audit',
@@ -52,16 +49,13 @@ try {
       '--prefix',
       consumerDirectory,
       join(archiveDirectory, archiveName)
-    ], consumerDirectory
+    ],
+    consumerDirectory
   )
 
-  const executable = join(
-    consumerDirectory, 'node_modules', '@santi020k', 'lumen-mcp', 'bin', 'lumen-mcp.mjs'
-  )
+  const executable = join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-mcp', 'bin', 'lumen-mcp.mjs')
 
-  const httpExecutable = join(
-    consumerDirectory, 'node_modules', '@santi020k', 'lumen-mcp', 'bin', 'lumen-mcp-http.mjs'
-  )
+  const httpExecutable = join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-mcp', 'bin', 'lumen-mcp-http.mjs')
 
   await access(httpExecutable)
 
@@ -110,9 +104,9 @@ try {
 
     assert.ok(Number(search.structuredContent?.total) > 0)
 
-    assert.match(String(dialog.content[0]?.text), /useDialog/)
+    assert.match(String(dialog.content[0]?.text), /onOpenChange/)
 
-    assert.match(String(dialog.content[0]?.text), /triggerProps/)
+    assert.match(String(dialog.content[0]?.text), /### DialogClose/)
 
     assert.match(String(recipe.structuredContent?.recipe?.examples?.react), /<CardHeader>/)
 
@@ -162,10 +156,7 @@ try {
   try {
     await httpClient.connect(httpTransport)
 
-    const [httpTools, health] = await Promise.all([
-      httpClient.listTools(),
-      fetch(new URL('/health', httpUrl))
-    ])
+    const [httpTools, health] = await Promise.all([httpClient.listTools(), fetch(new URL('/health', httpUrl))])
 
     assert.ok(httpTools.tools.some(tool => tool.name === 'lumen_diagnose'))
 

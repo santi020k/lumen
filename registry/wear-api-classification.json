@@ -2,17 +2,23 @@
   "schemaVersion": 1,
   "supported": [
     "LumenWearActionButton",
+    "LumenWearActionRow",
     "LumenWearListRow",
     "LumenWearMetric",
     "LumenWearProgressRing",
     "LumenWearStatus",
     "LumenWearTheme",
-    "LumenWearTone"
+    "LumenWearToggle",
+    "LumenWearTone",
+    "LumenWearValueStepper"
   ],
   "experimental": [],
   "internal": [
+    "lumenWearActionForeground",
     "LumenWearActionMetrics",
     "lumenWearColor",
-    "LumenWearProgressValue"
+    "LumenWearProgressValue",
+    "lumenWearReadableForeground",
+    "LumenWearValueStepperState"
   ]
 }

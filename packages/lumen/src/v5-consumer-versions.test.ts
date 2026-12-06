@@ -7,7 +7,12 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { consumerPackageVersion, consumerReleaseVersions } from './consumer-release-versions.js'
-import { inspectLumenConsumer, runConsumerRollout, updateLumenManifestSource, updateLumenWorkspaceSource } from './consumer-rollout.js'
+import {
+  inspectLumenConsumer,
+  runConsumerRollout,
+  updateLumenManifestSource,
+  updateLumenWorkspaceSource
+} from './consumer-rollout.js'
 import { inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
 import { migrateLumenVersion } from './version-migration.js'
 
@@ -16,19 +21,25 @@ const bundledManifest = vi.hoisted(() => ({ source: undefined as string | undefi
 vi.mock('node:fs/promises', async original => {
   const actual = await original<typeof FileSystem>()
 
-  return { ...actual,
+  return {
+    ...actual,
     readFile: (...args: Parameters<typeof FileSystem.readFile>) => {
-      if (args[0] instanceof URL && args[0].pathname.endsWith('/lumen/release-manifest.json') &&
-        bundledManifest.source !== undefined) return Promise.resolve(bundledManifest.source)
+      if (
+        args[0] instanceof URL &&
+        args[0].pathname.endsWith('/lumen/release-manifest.json') &&
+        bundledManifest.source !== undefined
+      )
+        return Promise.resolve(bundledManifest.source)
 
       return actual.readFile(...args)
-    } }
+    }
+  }
 })
 
 const execution = vi.hoisted(() => ({
-  run: vi.fn<(
-    executable: string, args: string[], options: { cwd: string }
-  ) => Promise<{ stdout: string, stderr: string }>>()
+  run: vi.fn<
+    (executable: string, args: string[], options: { cwd: string }) => Promise<{ stdout: string; stderr: string }>
+  >()
 }))
 
 vi.mock('node:child_process', async original => {
@@ -50,32 +61,41 @@ const expected = {
   '@santi020k/lumen-react-native': '4.1.0',
   '@santi020k/lumen-tokens': '4.1.0'
 }
-const releaseManifestSource = (versions: Readonly<Record<string, string>>) => JSON.stringify({
-  release: { npm: { packages: Object.fromEntries(
-    Object.entries(versions).map(([name, version]) => [name, { version }])
-  ) } }
-})
-const lock = (versions: Readonly<Record<string, string>>) => `packages:\n${Object.entries(versions)
-  .map(([name, version]) => `  '${name}@${version}': {}`).join('\n')}\n`
+const releaseManifestSource = (versions: Readonly<Record<string, string>>) =>
+  JSON.stringify({
+    release: {
+      npm: { packages: Object.fromEntries(Object.entries(versions).map(([name, version]) => [name, { version }])) }
+    }
+  })
+const lock = (versions: Readonly<Record<string, string>>) =>
+  `packages:\n${Object.entries(versions)
+    .map(([name, version]) => `  '${name}@${version}': {}`)
+    .join('\n')}\n`
 const roots: string[] = []
 const fixture = async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-v5-versions-'))
 
   roots.push(root)
-  await writeFile(join(root, 'package.json'), JSON.stringify({
-    name: 'consumer',
-    packageManager: 'pnpm@12.8.1',
-    engines: { node: '>=22' },
-    dependencies: {
-      '@santi020k/lumen-astro': '^4.4.0',
-      '@santi020k/lumen-react-hook-form': '^4.0.1',
-      '@santi020k/lumen-icons-brand': '~4.0.0',
-      '@santi020k/lumen-react-native': 'catalog:native',
-      '@santi020k/lumen-tokens': 'catalog:',
-      '@santi020k/lumen-core': 'workspace:*'
-    }
-  }))
-  await writeFile(join(root, 'pnpm-workspace.yaml'), 'catalog:\n  \'@santi020k/lumen-tokens\': ^4.0.0\ncatalogs:\n  native:\n    \'@santi020k/lumen-react-native\': ~4.0.2\nminimumReleaseAgeExclude:\n  - "webpack"\n  - "@santi020k/lumen-react-hook-form@4.0.1"\n  - "@santi020k/lumen-react-native@4.0.2"\n  - "@santi020k/lumen-tokens@4.0.0"\n')
+  await writeFile(
+    join(root, 'package.json'),
+    JSON.stringify({
+      name: 'consumer',
+      packageManager: 'pnpm@12.8.1',
+      engines: { node: '>=22' },
+      dependencies: {
+        '@santi020k/lumen-astro': '^4.4.0',
+        '@santi020k/lumen-react-hook-form': '^4.0.1',
+        '@santi020k/lumen-icons-brand': '~4.0.0',
+        '@santi020k/lumen-react-native': 'catalog:native',
+        '@santi020k/lumen-tokens': 'catalog:',
+        '@santi020k/lumen-core': 'workspace:*'
+      }
+    })
+  )
+  await writeFile(
+    join(root, 'pnpm-workspace.yaml'),
+    'catalog:\n  \'@santi020k/lumen-tokens\': ^4.0.0\ncatalogs:\n  native:\n    \'@santi020k/lumen-react-native\': ~4.0.2\nminimumReleaseAgeExclude:\n  - "webpack"\n  - "@santi020k/lumen-react-hook-form@4.0.1"\n  - "@santi020k/lumen-react-native@4.0.2"\n  - "@santi020k/lumen-tokens@4.0.0"\n'
+  )
   await writeFile(join(root, 'pnpm-lock.yaml'), lock({ '@santi020k/lumen-react-hook-form': '4.0.1' }))
   await writeFile(join(root, 'Package.swift'), 'let version = "4.4.0"\n')
   await writeFile(join(root, 'build.gradle.kts'), 'implementation("io.github.santi020k:lumen-compose:4.0.1")\n')
@@ -111,10 +131,14 @@ test('updates direct ranges and named/default catalogs idempotently without chan
   expect(updated).toContain('"catalog:native"')
   expect(updated).toContain('"workspace:*"')
   expect(updateLumenManifestSource(updated, '5.0.0', expected)).toBe(updated)
-  const workspace = updateLumenWorkspaceSource(await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8'), '5.0.0', expected)
+  const workspace = updateLumenWorkspaceSource(
+    await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8'),
+    '5.0.0',
+    expected
+  )
 
-  expect(workspace).toContain('\'@santi020k/lumen-react-native\': ~4.1.0')
-  expect(workspace).toContain('\'@santi020k/lumen-tokens\': ^4.1.0')
+  expect(workspace).toContain("'@santi020k/lumen-react-native': ~4.1.0")
+  expect(workspace).toContain("'@santi020k/lumen-tokens': ^4.1.0")
   expect(updateLumenWorkspaceSource(workspace, '5.0.0', expected)).toBe(workspace)
 })
 
@@ -135,7 +159,7 @@ test('applies exact mixed targets, restores range styles, cleans stale release-a
   const workspacePath = join(root, 'pnpm-workspace.yaml')
   const sibling = 'allowedDeprecatedVersions:\n  unrelated:\n    - "@santi020k/lumen-react-native@4.0.2"\n'
 
-  await writeFile(workspacePath, await readFile(workspacePath, 'utf8') + sibling)
+  await writeFile(workspacePath, (await readFile(workspacePath, 'utf8')) + sibling)
 
   execution.run.mockImplementation(async (executable, args, options) => {
     if (executable === 'corepack' && args.includes('update')) {
@@ -145,7 +169,13 @@ test('applies exact mixed targets, restores range styles, cleans stale release-a
 
     return { stdout: '', stderr: '' }
   })
-  const report = await migrateLumenVersion({ cwd: root, version: 'v5', dependencies: true, apply: true, allowDirty: true })
+  const report = await migrateLumenVersion({
+    cwd: root,
+    version: 'v5',
+    dependencies: true,
+    apply: true,
+    allowDirty: true
+  })
   const update = execution.run.mock.calls.find(([command, args]) => command === 'corepack' && args.includes('update'))
 
   for (const [name, version] of Object.entries(expected).filter(([name]) => name !== '@santi020k/lumen')) {
@@ -157,7 +187,9 @@ test('applies exact mixed targets, restores range styles, cleans stale release-a
   expect(update?.[1]).toContain('@santi020k/lumen-tokens@4.1.0')
   expect(update?.[1]).not.toContain('@santi020k/lumen-react-hook-form@5.0.0')
   expect(report.dependencies?.repositories[0]?.warnings).toEqual([])
-  expect(report.consumerAudit?.findings.filter(finding => finding.classification === 'compatibility-failure')).toEqual([])
+  expect(report.consumerAudit?.findings.filter(finding => finding.classification === 'compatibility-failure')).toEqual(
+    []
+  )
   const workspace = await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8')
 
   expect(workspace).toContain('"webpack"')
@@ -173,8 +205,14 @@ test('applies exact mixed targets, restores range styles, cleans stale release-a
 test('rejects wrong resolved companion versions even when declared ranges include their correct targets', async () => {
   const root = await fixture()
 
-  await writeFile(join(root, 'package.json'), updateLumenManifestSource(await readFile(join(root, 'package.json'), 'utf8'), '5.0.0', expected))
-  await writeFile(join(root, 'pnpm-workspace.yaml'), updateLumenWorkspaceSource(await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8'), '5.0.0', expected))
+  await writeFile(
+    join(root, 'package.json'),
+    updateLumenManifestSource(await readFile(join(root, 'package.json'), 'utf8'), '5.0.0', expected)
+  )
+  await writeFile(
+    join(root, 'pnpm-workspace.yaml'),
+    updateLumenWorkspaceSource(await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8'), '5.0.0', expected)
+  )
   await writeFile(join(root, 'pnpm-lock.yaml'), lock({ ...expected, '@santi020k/lumen-react-hook-form': '5.0.0' }))
   const audit = await inspectLumenConsumerUpgrade(root, '5.0.0')
 
@@ -183,8 +221,12 @@ test('rejects wrong resolved companion versions even when declared ranges includ
   expect(failures).toHaveLength(1)
   expect(failures[0]?.message).toContain('target is 4.0.2')
   expect(failures[0]?.classification).toBe('compatibility-failure')
-  expect((await inspectLumenConsumer(root, '5.0.0')).warnings).toContain('@santi020k/lumen-react-hook-form resolves 5.0.0 instead of only 4.0.2.')
-  await expect(runConsumerRollout({ repositories: [root], targetVersion: '5.1.0', apply: true })).rejects.toThrow('does not describe')
+  expect((await inspectLumenConsumer(root, '5.0.0')).warnings).toContain(
+    '@santi020k/lumen-react-hook-form resolves 5.0.0 instead of only 4.0.2.'
+  )
+  await expect(runConsumerRollout({ repositories: [root], targetVersion: '5.1.0', apply: true })).rejects.toThrow(
+    'does not describe'
+  )
 })
 
 test('mapped workspace updates stay line-bounded across adversarial blank lines', () => {
@@ -208,7 +250,7 @@ test('future v5 CLI uses its bundled publication graph for source-only, dry-run 
     return { stdout: '', stderr: '' }
   })
 
-  const results: { root: string, report: Awaited<ReturnType<typeof migrateLumenVersion>> }[] = []
+  const results: { root: string; report: Awaited<ReturnType<typeof migrateLumenVersion>> }[] = []
 
   for (const mode of [{}, { dependencies: true }, { dependencies: true, apply: true, allowDirty: true }]) {
     const root = await fixture()
@@ -221,7 +263,9 @@ test('future v5 CLI uses its bundled publication graph for source-only, dry-run 
     results.push({ root, report })
 
     await expect(inspectLumenConsumerUpgrade(root, '5.0.0')).rejects.toThrow('does not describe')
-    await expect(runConsumerRollout({ repositories: [root], targetVersion: '5.0.0' })).rejects.toThrow('does not describe')
+    await expect(runConsumerRollout({ repositories: [root], targetVersion: '5.0.0' })).rejects.toThrow(
+      'does not describe'
+    )
   }
 
   const applied = results.at(-1)
@@ -229,11 +273,56 @@ test('future v5 CLI uses its bundled publication graph for source-only, dry-run 
   if (!applied) throw new Error('Expected applied migration result.')
 
   expect(applied.report.dependencies?.repositories[0]?.warnings).toEqual([])
-  expect(applied.report.consumerAudit?.findings.filter(finding => finding.classification === 'compatibility-failure')).toEqual([])
+  expect(
+    applied.report.consumerAudit?.findings.filter(finding => finding.classification === 'compatibility-failure')
+  ).toEqual([])
   expect(await readFile(join(applied.root, 'package.json'), 'utf8')).toContain('"^5.0.1"')
 
-  expect(execution.run.mock.calls.filter(([command, args]) => command === 'corepack' && args.includes('update')))
-    .toHaveLength(1)
-  expect(execution.run.mock.calls.find(([command, args]) => command === 'corepack' && args.includes('update'))?.[1])
-    .toContain('@santi020k/lumen-astro@5.0.1')
+  expect(
+    execution.run.mock.calls.filter(([command, args]) => command === 'corepack' && args.includes('update'))
+  ).toHaveLength(1)
+  expect(
+    execution.run.mock.calls.find(([command, args]) => command === 'corepack' && args.includes('update'))?.[1]
+  ).toContain('@santi020k/lumen-astro@5.0.1')
+})
+
+test('a v6 CLI retains the immutable v5 targets separately from its current release graph', async () => {
+  const current = { ...expected, '@santi020k/lumen': '6.0.0', '@santi020k/lumen-astro': '6.0.0' }
+
+  bundledManifest.source = releaseManifestSource(current)
+
+  expect(await consumerReleaseVersions('6.0.0')).toEqual(current)
+  expect(await consumerReleaseVersions('5.0.0')).toMatchObject(expected)
+  await expect(consumerReleaseVersions('5.4.0')).rejects.toThrow('does not describe')
+  await expect(consumerReleaseVersions('6.1.0')).rejects.toThrow('does not describe')
+
+  const root = await fixture()
+  const report = await migrateLumenVersion({ cwd: root, version: 'v5', dependencies: true })
+
+  expect(report.dependencyVersion).toBe('5.0.0')
+  expect(report.packageVersions).toMatchObject(expected)
+  expect(report.consumerAudit?.contract?.targetVersion).toBe('5.0.0')
+  expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
+})
+
+test('a v6 CLI cannot apply the historical v5 graph over a newer v5 consumer', async () => {
+  bundledManifest.source = releaseManifestSource({ ...expected, '@santi020k/lumen': '6.0.0' })
+  const root = await fixture()
+  const manifestPath = join(root, 'package.json')
+  const lockPath = join(root, 'pnpm-lock.yaml')
+  const manifest = JSON.stringify({
+    packageManager: 'pnpm@12.8.1',
+    dependencies: { '@santi020k/lumen-astro': '^5.4.0' }
+  })
+  const installed = lock({ '@santi020k/lumen-astro': '5.4.0' })
+
+  await writeFile(manifestPath, manifest)
+  await writeFile(lockPath, installed)
+  await expect(
+    migrateLumenVersion({ cwd: root, version: 'v5', dependencies: true, apply: true, allowDirty: true })
+  ).rejects.toThrow('would downgrade @santi020k/lumen-astro')
+
+  expect(await readFile(manifestPath, 'utf8')).toBe(manifest)
+  expect(await readFile(lockPath, 'utf8')).toBe(installed)
+  expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
 })

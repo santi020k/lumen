@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The canonical 64-unit Lumen mark (apps/docs/public/icon.svg) on a round tile, laid out like the
+     watchOS icon: the 64-unit canvas fills the circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
-        android:fillColor="#2563EB"
-        android:pathData="M24,2 A22,22 0,1 0,24 46 A22,22 0,1 0,24 2 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M16,11 H21 V31 H33 V37 H16 Z" />
+        android:fillColor="#0F172A"
+        android:pathData="M24 2A22 22 0 1 0 24 46A22 22 0 1 0 24 2Z" />
+    <group
+        android:translateX="2"
+        android:translateY="2"
+        android:scaleX="0.6875"
+        android:scaleY="0.6875">
+        <path
+            android:pathData="M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28"
+            android:strokeColor="#F8FAFC"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#F59E0B"
+            android:pathData="M47 16A4 4 0 1 0 55 16A4 4 0 1 0 47 16Z" />
+    </group>
 </vector>

@@ -1,4 +1,9 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
+// Code copy controls keep a 2rem minimum, above WCAG 2.2 AA's 24px target. A data-ui-density scope raises it
+// to 2.75rem on touch and narrow screens; these docs pages don't set one.
+const copyTargetMinimum = async (page: Page): Promise<number> =>
+  2 * (await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize)))
 
 for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark', 'santi020k-light', 'santi020k-dark']) {
@@ -8,14 +13,18 @@ for (const width of [390, 1440]) {
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', {
           configurable: true,
-          value: { writeText: (value: string) => {
-            document.body.dataset.copiedSource = value
-            return Promise.resolve()
-          } }
+          value: {
+            writeText: (value: string) => {
+              document.body.dataset.copiedSource = value
+              return Promise.resolve()
+            }
+          }
         })
       })
       await page.goto('/internal/editorial-code')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const code = page.locator('.docs-code-block').first()
       const summary = code.locator('summary')
       const preview = code.locator('.docs-code-block__preview')
@@ -26,8 +35,9 @@ for (const width of [390, 1440]) {
       const button = code.locator('[data-ui-code-copy]')
       await expect(button).toHaveAttribute('data-ui-copy-button-bound', 'true')
       const box = await button.boundingBox()
-      expect(box?.width).toBeGreaterThanOrEqual(44)
-      expect(box?.height).toBeGreaterThanOrEqual(44)
+      const minimum = await copyTargetMinimum(page)
+      expect(box?.width).toBeGreaterThanOrEqual(minimum)
+      expect(box?.height).toBeGreaterThanOrEqual(minimum)
       await button.click()
       await expect(button).toHaveAccessibleName('Copied')
       await expect(button).toContainText('Copied')
@@ -70,10 +80,12 @@ test('clipboard failure exposes complete source and a successful retry clears re
     let attempts = 0
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: () => {
-        attempts += 1
-        return attempts === 1 ? Promise.reject(new Error('Permission denied')) : Promise.resolve()
-      } }
+      value: {
+        writeText: () => {
+          attempts += 1
+          return attempts === 1 ? Promise.reject(new Error('Permission denied')) : Promise.resolve()
+        }
+      }
     })
   })
   await page.goto('/internal/editorial-code')
@@ -101,7 +113,10 @@ for (const width of [240, 390, 1440]) {
   test(`code header keeps metadata and copy control separate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/internal/editorial-code')
-    if (width === 240) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    if (width === 240)
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%'
+      })
     const code = page.locator('.docs-code-block').first()
     const title = code.locator('> figcaption .ui-code__label')
     const copy = code.locator('> figcaption button')
@@ -111,7 +126,7 @@ for (const width of [240, 390, 1440]) {
     const separateRows = titleBox.y + titleBox.height <= copyBox.y
     const separateColumns = titleBox.x + titleBox.width <= copyBox.x
     expect(separateRows || separateColumns).toBe(true)
-    expect(copyBox.height).toBeGreaterThanOrEqual(44)
+    expect(copyBox.height).toBeGreaterThanOrEqual(await copyTargetMinimum(page))
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
 }

@@ -14,7 +14,8 @@ afterEach(() => {
 })
 
 const fixture = () => {
-  document.body.innerHTML = '<form><div data-ui-phone-input data-error-id="phone-error"><span data-slot="country-flag"><img alt=""></span><span data-ui-phone-code></span><select class="ui-phone-input__country"><option value="CO" selected>Colombia</option><option value="US">United States</option></select><input class="ui-phone-input__number" value="3"></div><span id="phone-error" role="alert" hidden></span></form>'
+  document.body.innerHTML =
+    '<form><div data-ui-phone-input data-error-id="phone-error"><span data-slot="country-flag"><img alt=""></span><span data-ui-phone-code></span><select class="ui-phone-input__country"><option value="CO" selected>Colombia</option><option value="US">United States</option></select><input class="ui-phone-input__number" value="3"></div><span id="phone-error" role="alert" hidden></span></form>'
   const input = document.querySelector('input')
   const select = document.querySelector('select')
   const root = document.querySelector<HTMLElement>('[data-ui-phone-input]')
@@ -93,7 +94,8 @@ test('inherits phone locale from the owning iframe document', () => {
   const destination = iframe.contentDocument
   if (!destination) throw new Error('Missing iframe document')
   destination.documentElement.lang = 'es'
-  destination.body.innerHTML = '<div data-ui-phone-input><select class="ui-phone-input__country"><option value="US">US</option></select><input class="ui-phone-input__number" value="3"></div>'
+  destination.body.innerHTML =
+    '<div data-ui-phone-input><select class="ui-phone-input__country"><option value="US">US</option></select><input class="ui-phone-input__number" value="3"></div>'
   const root = destination.querySelector<HTMLElement>('[data-ui-phone-input]')
   const input = destination.querySelector('input')
   if (!root || !input) throw new Error('Missing phone input')
@@ -102,7 +104,9 @@ test('inherits phone locale from the owning iframe document', () => {
     if (event instanceof CustomEvent) phoneDetail = event.detail
   })
   initPhoneInputControllers(destination)
-  expect(phoneDetail).toMatchObject({ country: { displayName: new Intl.DisplayNames('es', { type: 'region' }).of('US') } })
+  expect(phoneDetail).toMatchObject({
+    country: { displayName: new Intl.DisplayNames('es', { type: 'region' }).of('US') }
+  })
 })
 
 test('refreshes inherited locale after an initialized phone is adopted', () => {

@@ -23,6 +23,7 @@ apiValidation {
             "com.santi020k.lumen.ComposableSingletons\$AppBarComponentsKt",
             "com.santi020k.lumen.R",
             "com.santi020k.lumen.R\$drawable",
+            "com.santi020k.lumen.R\$font",
             "com.santi020k.lumen.R\$raw",
             "com.santi020k.lumen.wear.R"
         )
@@ -105,12 +106,15 @@ android {
 
     lint {
         warningsAsErrors = true
+        // These checks look up Maven Central and Google Maven, so a release built from a fixed revision
+        // would fail on the day upstream publishes. The report still lists newer versions.
+        informational += listOf("GradleDependency", "NewerVersionAvailable")
     }
 }
 
 dependencies {
     constraints {
-        implementation("androidx.lifecycle:lifecycle-runtime:2.11.0") {
+        implementation("androidx.lifecycle:lifecycle-runtime:2.11.1") {
             because("Android Gradle Plugin 9.5 requires compatible Lifecycle lint checks")
         }
     }
@@ -124,11 +128,13 @@ dependencies {
     implementation("androidx.compose.material3.adaptive:adaptive-layout:1.3.0")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("com.googlecode.libphonenumber:libphonenumber:9.0.44")
     implementation("com.google.zxing:core:3.5.4")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4-accessibility")
+    androidTestImplementation("androidx.lifecycle:lifecycle-runtime-testing:2.11.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
