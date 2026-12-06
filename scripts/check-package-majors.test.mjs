@@ -4,9 +4,11 @@ import { test } from 'node:test'
 import {
   analyzePendingChangesets,
   checkPackageMajors,
+  claudePluginMemberName,
   collectFamilyMembers,
   composeMemberName,
   dioxusMemberName,
+  figmaPluginMemberName,
   findMajorMismatches,
   formatMismatch,
   gpuiCeMemberName,
@@ -15,7 +17,9 @@ import {
   isChangesetFileName,
   parseChangesetFrontmatter,
   parseMajor,
+  playgroundAppsMemberName,
   readComposeVersion,
+  readManifestVersion,
   readSwiftTag,
   swiftMemberName
 } from './check-package-majors.mjs'
@@ -36,8 +40,10 @@ const npmFamilyNames = npmFamily.map(({ name }) => name)
  */
 const sources = (overrides = {}) => ({
   changesets: [],
+  claudePluginVersion: '6.3.0',
   composeVersion: '6.1.0',
   dioxusVersion: '6.0.1',
+  figmaPluginVersion: '6.0.0',
   gpuiCeVersion: '6.0.3',
   gpuiThemeVersion: '6.0.0',
   gpuiVersion: '6.0.2',
@@ -48,6 +54,7 @@ const sources = (overrides = {}) => ({
     { name: '@santi020k/lumen-root', private: true, version: '0.0.0' },
     { name: 'unrelated-package', version: '1.0.0' }
   ],
+  playgroundAppsVersion: '6.1.0',
   swiftTag: 'v6.2.0',
   ...overrides
 })
@@ -81,7 +88,10 @@ test('accepts a family that shares the umbrella major with different minors and 
 
   assert.deepEqual(result.notes, [])
 
-  assert.equal(result.summary, 'All 9 Lumen release members share major 6; no pending Changeset makes a major release.')
+  assert.equal(
+    result.summary,
+    'All 12 Lumen release members share major 6; no pending Changeset makes a major release.'
+  )
 })
 
 test('reports npm package drift from the umbrella major', () => {
@@ -163,6 +173,32 @@ test('lists every mismatch in one report', () => {
   ])
 })
 
+test('rejects distributed apps that do not share the umbrella major', () => {
+  const result = checkPackageMajors(
+    sources({ claudePluginVersion: '1.1.6', figmaPluginVersion: '1.2.0', playgroundAppsVersion: '1.0.4' })
+  )
+
+  assert.equal(result.errors.length, 1)
+
+  for (const line of [
+    `${figmaPluginMemberName} 1.2.0 (expected major 6)`,
+    `${claudePluginMemberName} 1.1.6 (expected major 6)`,
+    `${playgroundAppsMemberName} 1.0.4 (expected major 6)`
+  ]) {
+    assert.ok(result.errors[0]?.includes(line), line)
+  }
+})
+
+test('reads app manifest versions and rejects manifests without one', () => {
+  assert.equal(readManifestVersion({ name: 'lumen-ui', version: '6.0.0' }, 'plugins/lumen-ui/plugin.json'), '6.0.0')
+
+  for (const manifest of [{}, { version: '' }, { version: 6 }, null, []]) {
+    assert.throws(() => readManifestVersion(manifest, 'apps/playground-apple/release.json'), {
+      message: 'apps/playground-apple/release.json must define a version.'
+    })
+  }
+})
+
 test('ignores private packages and packages outside the Lumen family', () => {
   const members = collectFamilyMembers(sources())
 
@@ -173,7 +209,7 @@ test('ignores private packages and packages outside the Lumen family', () => {
 
   assert.deepEqual(
     members.filter(member => member.kind !== 'npm').map(member => member.kind),
-    ['compose', 'dioxus', 'gpui', 'gpui-ce', 'gpui-theme', 'swift']
+    ['compose', 'dioxus', 'gpui', 'gpui-ce', 'gpui-theme', 'swift', 'figma-plugin', 'claude-plugin', 'playground-apps']
   )
 })
 
