@@ -339,6 +339,9 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
   WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
   runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
+- Default the remaining Compose `locale` parameters (LumenTimer, LumenNumberField, comparison,
+  utility and workflow form components) and the utility typeahead to the composition locale, as
+  6.0.0 did for time fields, badges, steps and option-list headers.
 
 ### Web delivery
 
