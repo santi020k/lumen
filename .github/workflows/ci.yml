@@ -194,6 +194,17 @@ jobs:
             --name lumen-ci \
             --path "$ANDROID_AVD_HOME/lumen-ci.avd" \
             --package "system-images;android-35;google_apis;x86_64"
+          # The docs captures come from a 448 x 997 dp phone. The same layout at 160 dpi keeps the capture
+          # comparison about the components rather than the screen shape, and software rendering cheap.
+          avd_config="$ANDROID_AVD_HOME/lumen-ci.avd/config.ini"
+          sed -i -E \
+            -e 's/^hw\.lcd\.width=.*/hw.lcd.width=448/' \
+            -e 's/^hw\.lcd\.height=.*/hw.lcd.height=997/' \
+            -e 's/^hw\.lcd\.density=.*/hw.lcd.density=160/' \
+            "$avd_config"
+          grep -Fx 'hw.lcd.width=448' "$avd_config"
+          grep -Fx 'hw.lcd.height=997' "$avd_config"
+          grep -Fx 'hw.lcd.density=160' "$avd_config"
 
           "$emulator" -list-avds | grep -Fx lumen-ci # cspell:ignore avds
 
