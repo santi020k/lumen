@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { evaluatePawl, repositoryFiles, requiredEngines, runPawl } from './check-pawl.mjs'
+import {
+  buildRepositoryWorkspaceImports,
+  evaluatePawl,
+  repositoryFiles,
+  repositoryWorkspaceImports,
+  requiredEngines,
+  runPawl
+} from './check-pawl.mjs'
 
 // cspell:words baselined
 
@@ -165,6 +172,54 @@ test('runner rejects a baseline, even an empty one, and an empty file scope', as
 
     assert.equal((await runPawl(directory, [])).code, 2)
   })
+})
+
+test('builds every workspace package that repository TypeScript imports', async () => {
+  const workspaceNames = new Set()
+
+  for (const entry of await readdir(join(root, 'packages'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+
+    const manifest = join(root, 'packages', entry.name, 'package.json')
+
+    try {
+      workspaceNames.add(JSON.parse(await readFile(manifest, 'utf8')).name)
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+    }
+  }
+
+  const imported = new Set()
+
+  // pawl.config.ts ignores the recorded benchmark apps and harness, so their imports aren't linted.
+  const linted = repositoryFiles(root).filter(
+    file => /\.(?:[cm]?ts|tsx)$/u.test(file) && !/^examples\/ai-benchmark\/(?:apps|harness)\//u.test(file)
+  )
+
+  for (const file of linted) {
+    const source = await readFile(join(root, file), 'utf8')
+
+    for (const [, name] of source.matchAll(/(?:from |import\()'(@santi020k\/[a-z0-9-]+)'/gu))
+      if (workspaceNames.has(name)) imported.add(name)
+  }
+
+  assert.ok(imported.size > 0, 'Expected the Astro starter to import a workspace package')
+
+  assert.deepEqual([...imported].sort(), [...repositoryWorkspaceImports].sort())
+})
+
+test('reports a failed workspace build as a setup failure', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-pawl-build-'))
+
+  try {
+    const result = buildRepositoryWorkspaceImports(directory, ['@santi020k/missing-package'])
+
+    assert.equal(result?.code, 2)
+
+    assert.equal(result.reports[0]?.messages[0]?.ruleId, 'pawl/setup')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 test('canonical validation and Quality run the Pawl gate', async () => {

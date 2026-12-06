@@ -15,6 +15,10 @@ const rootDirectory = fileURLToPath(new URL('../', import.meta.url))
 const setupFile = 'pawl.config.ts'
 const workspaceDirectory = /^(?:apps|packages)\//u
 
+// Typed rules read workspace packages through their built declarations. The Astro starter's scripts import
+// @santi020k/lumen-core, so it is built before the check; a fresh checkout or CI has no dist yet.
+export const repositoryWorkspaceImports = Object.freeze(['@santi020k/lumen-core'])
+
 const diagnostic = (ruleId, message, severity = 2, line = 1, column = 1) => ({
   ruleId,
   message,
@@ -89,7 +93,7 @@ export const evaluatePawl = result => {
   return { reports: reportsFor(entries), code: exitCode(result, true) }
 }
 
-// Repository-level files sit outside the workspace packages, so they check before any package is built.
+// Repository-level files sit outside the workspace packages, so they check before the full build.
 export const repositoryFiles = root =>
   execFileSync('git', ['ls-files', '-z', '--cached'], {
     cwd: root,
@@ -99,6 +103,25 @@ export const repositoryFiles = root =>
     .split('\0')
     .filter(file => file.length > 0 && !workspaceDirectory.test(file) && existsSync(join(root, file)))
 
+const setupFailure = (error, fallback) => {
+  const message = error instanceof Error ? error.message : fallback
+
+  return { reports: reportsFor([{ file: setupFile, message: diagnostic('pawl/setup', message) }]), code: 2 }
+}
+
+// Returns a setup failure when the build fails, and nothing when it succeeds.
+export const buildRepositoryWorkspaceImports = (root = rootDirectory, packages = repositoryWorkspaceImports) => {
+  try {
+    // Turbo prints progress on stdout, which carries the JSON report, so its output goes to stderr.
+    execFileSync('pnpm', ['exec', 'turbo', 'run', 'build', ...packages.map(name => `--filter=${name}`)], {
+      cwd: root,
+      stdio: ['ignore', 2, 2]
+    })
+  } catch (error) {
+    return setupFailure(error, `Could not build ${packages.join(', ')}`)
+  }
+}
+
 export const runPawl = async (root = rootDirectory, files = repositoryFiles(root)) => {
   try {
     assert.equal(existsSync(join(root, BASELINE_FILE)), false, 'Remove the Pawl baseline; every finding must pass')
@@ -107,14 +130,12 @@ export const runPawl = async (root = rootDirectory, files = repositoryFiles(root
 
     return evaluatePawl(await check({ root, files, maxWarnings: 0 }))
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Pawl failed with an unknown error'
-
-    return { reports: reportsFor([{ file: setupFile, message: diagnostic('pawl/setup', message) }]), code: 2 }
+    return setupFailure(error, 'Pawl failed with an unknown error')
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = await runPawl()
+  const result = buildRepositoryWorkspaceImports() ?? (await runPawl())
 
   process.stdout.write(`${JSON.stringify(result.reports)}\n`)
 

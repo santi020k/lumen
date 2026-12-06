@@ -210,7 +210,9 @@ pnpm run check:pawl      # repository-level gate
 
 Run `pnpm run lint` after `pnpm run build`, because the typed rules read the built declarations of
 workspace packages. `pnpm run check:pawl` covers files outside `apps/` and `packages/`, so it runs
-before the build. `ci:preflight` and `pnpm run validate` run it, and Quality runs it as the required
+before the full build. It first builds `@santi020k/lumen-core`, because the Astro starter's scripts
+import it; `test:pawl` fails if a repository file starts importing another workspace package.
+`ci:preflight` and `pnpm run validate` run it, and Quality runs it as the required
 `pawl` task; `quality check --only pawl --require-checks` exercises that integration.
 `pnpm run test:pawl` covers its reporting.
 It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't execute.
