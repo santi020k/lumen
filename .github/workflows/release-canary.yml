@@ -330,7 +330,8 @@ jobs:
     needs: [classify, preflight]
     if: needs.classify.outputs.browser == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The a11y shard alone takes about 14 minutes; five suites run one after another.
+    timeout-minutes: 35
     strategy:
       fail-fast: true
       matrix:
