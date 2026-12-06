@@ -2,11 +2,4 @@
 packages:
   - .
 allowBuilds:
-  esbuild: true
   sharp: true
-catalog:
-  "@astrojs/check": ^0.9.12
-  "@astrojs/sitemap": ^3.7.7
-  "@santi020k/lumen-astro": ^6.0.0
-  astro: ^7.4.13
-  typescript: ^6.0.3
