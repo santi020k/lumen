@@ -31,7 +31,7 @@ export const gpuiCeMemberName = 'lumen-gpui-ce'
 export const gpuiThemeMemberName = 'lumen-gpui-theme'
 export const swiftMemberName = 'Swift package tag'
 export const figmaPluginMemberName = 'Lumen for Figma plugin (apps/figma-plugin/package.json)'
-export const claudePluginMemberName = 'Lumen UI Claude plugin (plugins/lumen-ui/plugin.json)'
+export const claudePluginMemberName = 'Lumen UI Claude and Codex plugin (plugins/lumen-ui/plugin.json)'
 export const playgroundAppsMemberName = 'Store playground apps (apps/playground-apple/release.json)'
 
 const familyNamePrefix = '@santi020k/lumen'
@@ -388,8 +388,10 @@ export const analyzePendingChangesets = ({ changesets, npmFamilyNames }) => {
  *
  * @param {{
  *   changesets: readonly ChangesetSource[],
+ *   claudePluginVersion: string,
  *   composeVersion: string,
  *   dioxusVersion: string,
+ *   figmaPluginVersion: string,
  *   gpuiCeVersion: string,
  *   gpuiThemeVersion: string,
  *   gpuiVersion: string,

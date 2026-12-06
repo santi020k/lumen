@@ -14,8 +14,9 @@ const installationDiagnostic = result => [result.stdout, result.stderr].filter(B
 
 /**
  * Whether npm failed only because a new tarball isn't served everywhere yet. The 6.0.0 release saw
- * npm list a version and then get a cached 404 for its tarball. A missing package or version fails
- * on the metadata request instead, which isn't a `.tgz` URL, so it still fails at once.
+ * npm list a version and then get a cached 404 for its tarball. A missing package fails on the
+ * metadata request instead, which isn't a `.tgz` URL, so it still fails at once; a missing version
+ * of an existing package reports ETARGET and is retried as propagation.
  *
  * @param {string} diagnostic
  * @returns {boolean}
