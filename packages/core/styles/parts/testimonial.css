@@ -79,7 +79,7 @@
 }
 
 @layer lumen.components {
-  .ui-testimonial__avatar {
+  .ui-testimonial__caption > .ui-testimonial__avatar {
     width: 2.75rem;
     height: 2.75rem;
     border-color: transparent;
@@ -256,7 +256,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-testimonial__avatar {
+    .ui-testimonial__caption > .ui-testimonial__avatar {
       border-color: CanvasText;
     }
   }

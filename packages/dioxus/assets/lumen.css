@@ -22660,7 +22660,8 @@ lumen-sidebar-trigger {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .ui-testimonial__avatar {
+  /* The caption scope outranks Avatar's own rule, so the order the two stylesheets load in can't undo it. */
+  .ui-testimonial__caption > .ui-testimonial__avatar {
     width: 2.75rem;
     height: 2.75rem;
     border-color: transparent;
@@ -22794,7 +22795,7 @@ lumen-sidebar-trigger {
     .ui-testimonial__caption {
       border-top-color: CanvasText;
     }
-    .ui-testimonial__avatar {
+    .ui-testimonial__caption > .ui-testimonial__avatar {
       border-color: CanvasText;
     }
   }
