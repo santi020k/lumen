@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 const releasePath = new URL('../apps/playground-apple/release.json', import.meta.url)
 const projectPath = new URL('../apps/playground-apple/project.yml', import.meta.url)
-const versionPattern = /^\d+\.\d+(?:\.\d+)?$/
+const versionPattern = /^\d+\.\d+\.\d+$/
 const release = JSON.parse(await readFile(releasePath, 'utf8'))
 
 if (

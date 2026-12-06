@@ -12,7 +12,7 @@ No separate Lumen account, API key, or local MCP configuration is required.
 
 ## Package contents
 
-- `plugin.json` and `mcp.json` are the canonical portable package manifests (plugin 1.1.0).
+- `plugin.json` and `mcp.json` are the canonical portable package manifests (plugin 6.0.0).
 - `.codex-plugin/plugin.json` contains install-surface metadata.
 - `.claude-plugin/plugin.json` contains Claude Code plugin metadata.
 - `.mcp.json` starts the published stdio MCP server for local installs.
@@ -25,7 +25,7 @@ the bundled stdio command. Submission copy, test cases, and the release checklis
 [`docs/openai-plugin-submission.md`](../../docs/openai-plugin-submission.md).
 
 Claude Code users can add this repository as the `lumen` marketplace and install
-`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@6.0.0` so both clients receive the same catalog contract. Plugin 1.1.0 is a local candidate until the pinned MCP package is published and the directory update is approved. See the
+`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@6.0.0` so both clients receive the same catalog contract. The plugin shares the Lumen major version: a Lumen major release moves it to `X.0.0`, and its minor and patch versions stay independent of the library. Stable Lumen release tags publish the Claude Code mirror, so plugin 6.0.0 reaches it with the first stable release that contains this manifest. Directory listing updates need separate approval. See the
 [`Claude Code plugin guide`](../../docs/claude-code-plugin.md) for installation, validation, and
 community-marketplace submission steps.
 

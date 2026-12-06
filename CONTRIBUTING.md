@@ -490,7 +490,8 @@ tracks catalog content and migration rules, excluding publication status and app
    versions and changelogs, including any generated `changeset-release/main` work in the selected
    release branch. `pnpm run version-packages` also refreshes native playground catalogs when core
    changes and synchronizes the portable plugin's exact MCP pin and generated package when MCP
-   changes. The plugin's own version and directory publication remain separate decisions.
+   changes. The plugin's own version follows the shared major; directory publication remains a separate
+   decision.
 2. For a coordinated major release, fold stabilization notes into the prepared, unpublished
    version. Consume its Changesets so publishing does not introduce another version bump.
 3. Run the canonical validation and release gates, complete the independent pre-push review, and
@@ -541,9 +542,9 @@ variable use a separate task identity.
 
 ### Shared major versions
 
-Every published Lumen package shares the major version of the umbrella package, `@santi020k/lumen`
-in `packages/lumen`. Minor and patch versions may differ between packages, but a major release
-publishes every member at exactly `X.0.0`. The family is:
+Every published Lumen package and every Lumen app listed below shares the major version of the
+umbrella package, `@santi020k/lumen` in `packages/lumen`. Minor and patch versions may differ
+between members, but a major release publishes every member at exactly `X.0.0`. The family is:
 
 - every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
@@ -553,16 +554,21 @@ publishes every member at exactly `X.0.0`. The family is:
   `packages/gpui-theme/Cargo.toml`;
 - the `lumen-gpui` crate, versioned in the `[package]` table of `packages/gpui/Cargo.toml`;
 - the `lumen-gpui-ce` crate, versioned in the `[package]` table of `packages/gpui-ce/Cargo.toml`;
-- the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`.
+- the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`;
+- the Lumen for Figma plugin, versioned in `apps/figma-plugin/package.json`;
+- the Lumen UI Claude and Codex plugin, versioned in `plugins/lumen-ui/plugin.json`;
+- the iOS, macOS and Android store playground apps, versioned in `apps/playground-apple/release.json`
+  (the Android release workflow requires the same version name).
 
-Private packages, such as the apps, `@santi020k/lumen-templates` and the ArkUI pilot, are outside
-the policy. A private pilot joins at the current major when it first publishes.
+The apps joined at 6.0.0, after the Lumen 6.0.0 release; their earlier 1.x versions predate the
+policy. Other private packages and apps, such as the docs app, the Expo Go React Native playground, `@santi020k/lumen-templates` and the ArkUI
+pilot, are outside the policy. A private pilot joins at the current major when it first publishes.
 
 Three checks enforce the policy:
 
 - `pnpm run check:package-majors` fails when a member's major differs from the umbrella's, or when
-  pending Changesets give only part of the npm family a `major` bump. Pull request CI (next to the
-  changeset requirement), `validate:repo`, the release canary and the release workflow run it.
+  pending Changesets give only part of the npm family a `major` bump. Every pull request CI run,
+  `validate:repo`, the release canary and the release workflow run it.
 - The npm members share one `linked` group in `.changeset/config.json`, so packages released
   together converge on the same version.
 - `scripts/check-published-package-family.mjs` verifies that every initial `X.0.0` release
@@ -579,6 +585,13 @@ For a major release:
    `node scripts/sync-gpui-version.mjs`.
 3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
    follows the umbrella version, and runs `sync:swift-version`.
+4. In the same change, move the apps to `X.0.0` by hand: `apps/figma-plugin/package.json`,
+   `plugins/lumen-ui/plugin.json` (then run `pnpm run generate:plugin-package`), and the store
+   playground apps' `apps/playground-apple/release.json` and every `MARKETING_VERSION` in
+   `apps/playground-apple/project.yml` (then run `xcodegen generate` in `apps/playground-apple`;
+   `node scripts/check-playground-apple-release.mjs` checks them). Merging a `release.json` change
+   into `main` starts App Store delivery for iOS, which requires a current approved contract.
+   The Claude plugin mirror publishes the new version from the release tag.
 
 ### Growing theme types in minor releases
 

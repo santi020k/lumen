@@ -15,7 +15,7 @@
 
 **On this page:** [Build and try](#build-and-try) · [Supported conversion](#supported-conversion) · [Local preview and validation](#local-preview-and-validation) · [Maintenance](#maintenance) · [Automated candidates](#automated-candidates) · [Resources](#resources)
 
-**Plugin 1.2.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
+**Plugin 6.0.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
 Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 6.0.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. The handoff asks the coding agent to check the installed version before using the bundled contract.
 
@@ -235,11 +235,11 @@ produces a development candidate, never a claim of Community readiness.
 
 - **1.0.0** adds Astro starters for Lumen 5.0 and 4.4, appearance-specific setup, and fifteen additional verified component mappings. The v5 export preserves Card and Dialog overrides, Code appearance and copy labels, Tabs indicators and Stack gaps.
 - **1.1.0** adds React and Web Components for both Lumen releases, plus React Native, Android Compose and SwiftUI starters for iPhone and Mac. Native onboarding exports include labeled inputs, editable checkboxes, single-select workspace choices, determinate progress and validation for nonempty email fields. Back and Continue preserve the workspace and teammate-email drafts across Workspace, Preferences and Invite, including the Invite email format hint. In Figma Desktop, development builds receive the selection with or without a registered ID. Linked components inside ordinary frames retain their identity. Generated React theme switches preserve the project’s named light and dark palette. The editor-themed Setup, Design review and Handoff flow includes filterable findings, separate appearance and starting-mode settings, retained output tabs and scroll positions, and downloads for every generated file.
-- **1.2.0** defaults every web and native target to Lumen 6.0.0 and retains the Lumen 5 and 4.4 web targets and the previous native targets. It adds the Lumen, Classic, Luminous, Voltage, Signal, Aura and santi020k Mono appearances, exports Studio as the v6 product theme, preserves independent danger/success Button tones and the Button / Tone wrapper, and offers explicit starting modes. Brand palettes replace the retired Field, Clay and KinJar themes: start from their palettes or generate one from a brand color. Every public library component is now recognized by key.
+- **6.0.0** follows the Lumen major version: the unpublished 1.2.0 build ships as 6.0.0, and later minor and patch releases stay independent of the library. It defaults every web and native target to Lumen 6.0.0 and retains the Lumen 5 and 4.4 web targets and the previous native targets. It adds the Lumen, Classic, Luminous, Voltage, Signal, Aura and santi020k Mono appearances, exports Studio as the v6 product theme, preserves independent danger/success Button tones and the Button / Tone wrapper, and offers explicit starting modes. Brand palettes replace the retired Field, Clay and KinJar themes: start from their palettes or generate one from a brand color. Every public library component is now recognized by key.
 
 ## Figma Community publication
 
-Plugin 1.2.0 is a local build. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
+Plugin 6.0.0 is a local build. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
 
 1. Verify availability of each target package, Maven artifact or Swift tag and its public setup documentation. Keep the registered ID from the source manifest and select **Santi020k Individual creator** under **Author (Share as)** in Figma Desktop. The [@santi020k Community profile](https://www.figma.com/@santi020k) also publishes the Lumen UI Library.
 2. From the approved merged `main` revision, download the Actions candidate, check its ZIP against the adjacent SHA-256 file and verify the revision, plugin version, ID and clean status in `release.json`.
@@ -248,10 +248,11 @@ Plugin 1.2.0 is a local build. Figma Community submission, approval and public i
 
 ### Updates and recovery
 
-For subsequent updates, increment this app's version, describe changes in the reviewed release PR,
-and repeat the automated candidate and desktop publishing steps. Preserve the approved ZIP and
-checksums before Actions retention expires. Follow the repository release workflow; do not publish
-from an unmerged local checkout. No GitHub secret, remote JavaScript loader, or paid runner is needed.
+The plugin shares the Lumen major version: a Lumen major release moves it to `X.0.0`. For later
+updates within a major, increment this app's minor or patch version, describe changes in the
+reviewed release PR, and repeat the automated candidate and desktop publishing steps. Preserve the
+approved ZIP and checksums before Actions retention expires. Follow the repository release workflow;
+do not publish from an unmerged local checkout. No GitHub secret, remote JavaScript loader, or paid runner is needed.
 
 For recovery, republish the last verified bundle through Figma desktop, retaining its source
 revision and recording the rollback in the listing's version notes. Figma distributes updates to
