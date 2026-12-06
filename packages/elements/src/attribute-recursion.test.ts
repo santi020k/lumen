@@ -226,6 +226,8 @@ test('no element re-renders itself when role, aria-live, or announce change', ()
   expect(failures).toEqual([])
 })
 
+// Walks every registered element and every attribute it observes: about a second alone, but over
+// five under a parallel turbo run such as the pre-push hook, so it gets its own timeout.
 test('no element re-renders itself when any attribute it observes changes', () => {
   const failures: string[] = []
 
@@ -246,4 +248,4 @@ test('no element re-renders itself when any attribute it observes changes', () =
   }
 
   expect(failures).toEqual([])
-})
+}, 30_000)
