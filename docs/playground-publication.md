@@ -192,6 +192,8 @@ Xcode 27 (27A266a)/iOS 27.0 toolchain and a
 non-beta macOS image. Other private Xcode Cloud workflows retain the committed development versions.
 For that private-repository flow, GitHub holds no Apple certificates, provisioning profiles, or
 App Store Connect keys; the `app-store` environment is an approval boundary for creating the tag.
+Like the public delivery workflow, each launcher runs
+`check-approved-release-revision.mjs --require-current-approval` before it pushes the tag.
 
 Public open-source repositories run Apple validation and delivery on standard GitHub-hosted
 `macos-26` runners; private repositories retain Xcode Cloud. Standard runners are free for public
