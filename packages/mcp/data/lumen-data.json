@@ -80831,17 +80831,7 @@
   "migrationV6": {
     "schemaVersion": 1,
     "targetVersion": "6.0.0",
-    "status": "approved",
-    "approval": {
-      "approver": "Santiago Molina (santi020k, release owner)",
-      "date": "2026-12-06",
-      "decision": "Approve the Lumen Playground 6.0.0 App Store (iOS and macOS) and Google Play store delivery reviewed in pull request 140, which aligns the store playground apps, the Lumen for Figma plugin and the lumen-ui plugin with the Lumen 6 major after the published 6.0.0 release.",
-      "reviewedRevision": "fb778b0133d6d71e690dd8e3bf8be697b2d9a18b",
-      "evidence": [
-        "https://github.com/santi020k/lumen/pull/140",
-        "https://github.com/santi020k/lumen/commit/fb778b0133d6d71e690dd8e3bf8be697b2d9a18b"
-      ]
-    },
+    "status": "draft",
     "publication": "unverified",
     "swiftApiBaseline": "v5.4.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
