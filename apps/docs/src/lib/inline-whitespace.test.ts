@@ -51,7 +51,7 @@ const gaps = (source: string) => findInlineWhitespaceGaps(source, compiler.parse
 const contexts = (source: string) => gaps(source).map(gap => gap.context)
 const fix = (source: string) => fixInlineWhitespaceGaps(source, gaps(source))
 
-/** Keeps the text outside tags, the same as an element's textContent for this markup. */
+/** Keeps the text outside tags. Entities stay encoded; the rendered fixtures have none. */
 const textOutsideTags = (html: string): string => {
   let text = ''
   let insideTag = false
