@@ -11,6 +11,14 @@ import { expect, test } from 'vitest'
 
 const execute = promisify(execFile)
 const digest = (contents: Buffer): string => createHash('sha256').update(contents).digest('hex')
+const nativeComponentsFixture = [
+  "import { readFileSync } from 'node:fs'",
+  '',
+  "const components = JSON.parse(readFileSync(new URL('./native-components.json', import.meta.url), 'utf8'))",
+  '',
+  "export const getNativeComponentsForPlatform = (platform: string) => (platform === 'apple' ? components : [])",
+  ''
+].join('\n')
 
 test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])(
   '%s sync requires a WidgetKit host capture instead of a standalone primitive preview',
@@ -31,10 +39,9 @@ test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])
         await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
       )
       await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
-      await writeFile(
-        join(dirname(manifest), 'native-components.ts'),
-        `export const getNativeComponentsForPlatform = (platform: string) => platform === 'apple' ? [{ name: 'Widget', slug: ${JSON.stringify(slug)} }] : []\n`
-      )
+      // The fixture module is fixed code; the component list it returns is data in a JSON file.
+      await writeFile(join(dirname(manifest), 'native-components.json'), JSON.stringify([{ name: 'Widget', slug }]))
+      await writeFile(join(dirname(manifest), 'native-components.ts'), nativeComponentsFixture)
       await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
       const preview = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#ffffff' } })
         .png()

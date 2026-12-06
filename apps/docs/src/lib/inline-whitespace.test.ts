@@ -51,6 +51,20 @@ const gaps = (source: string) => findInlineWhitespaceGaps(source, compiler.parse
 const contexts = (source: string) => gaps(source).map(gap => gap.context)
 const fix = (source: string) => fixInlineWhitespaceGaps(source, gaps(source))
 
+/** Keeps the text outside tags, the same as an element's textContent for this markup. */
+const textOutsideTags = (html: string): string => {
+  let text = ''
+  let insideTag = false
+
+  for (const character of html) {
+    if (insideTag) insideTag = character !== '>'
+    else if (character === '<') insideTag = true
+    else text += character
+  }
+
+  return text
+}
+
 /** Renders a template with Astro 7's default `compressHTML: 'jsx'` and returns its normalized text. */
 const renderText = async (source: string, name: string): Promise<string> => {
   const { code } = compiler.transform(source, {
@@ -72,10 +86,7 @@ const renderText = async (source: string, name: string): Promise<string> => {
   const container = await AstroContainer.create()
   const html = await container.renderToString(component)
 
-  return html
-    .replaceAll(/<[^>]*>/gu, '')
-    .replaceAll(/\s+/gu, ' ')
-    .trim()
+  return textOutsideTags(html).replaceAll(/\s+/gu, ' ').trim()
 }
 
 describe('findInlineWhitespaceGaps', () => {
