@@ -1,15 +1,23 @@
 ---
 import { Card, Icon, Link } from '@santi020k/lumen-astro'
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 
 import type { ChartGuide } from '../data/chart-guides'
-import { getExample } from '../lib/examples'
 
 interface Props {
   guide: ChartGuide
 }
 
+// Only the chart guides' examples: a page gets the CSS of every component it imports.
+const previews = import.meta.glob<{ default: AstroComponentFactory }>(
+  '../examples/{BarChart,BoxPlot,BulletChart,CalendarHeatmap,ComboChart,DumbbellChart,FunnelChart,Heatmap,Histogram,LineChart,LollipopChart,PieChart,RangeChart,ScatterChart,Sparkline,WaterfallChart}.astro',
+  { eager: true }
+)
+
 const { guide } = Astro.props
-const { component: Preview } = getExample(guide.name)
+const Preview = previews[`../examples/${guide.name}.astro`]?.default
+
+if (!Preview) throw new Error(`Add the ${guide.name} example to the chart preview list`)
 ---
 <Card as="article" class="chart-tile" variant="interactive" id={`${guide.slug}-usage`} data-chart-tile data-chart-category={guide.category} data-chart-search={`${guide.name} ${guide.category} ${guide.question} ${guide.description}`.toLowerCase()}>
   <div class="chart-tile-preview" aria-hidden="true" inert data-docs-toc-ignore>

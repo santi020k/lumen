@@ -2,35 +2,37 @@
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
 import { Badge, Breadcrumb, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
 import { lumenComponentBehavior } from '@santi020k/lumen-core'
-import type { InferGetStaticPropsType } from 'astro'
+import { chartGuides, getChartGuide } from '../data/chart-guides'
+import { componentExampleVariants } from '../data/component-example-variants'
+import { deviceFrameQuickStart } from '../data/device-frame'
+import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../data/docs'
+import { astroImageOptimizationExample } from '../data/snippets/component-image'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { getWebComponentMetadata } from '../lib/component-seo'
+import { createExampleLookup, type LiveExamples } from '../lib/examples'
+import { toSlug } from '../lib/routes'
+import { buildSnippets } from '../lib/snippets'
+import ChartUsageDetails from './ChartUsageDetails.astro'
+import CodeBlock from './CodeBlock.astro'
+import CommunityFeedback from './CommunityFeedback.astro'
+import DeviceFrameUsage from './DeviceFrameUsage.astro'
+import DocsActionLink from './DocsActionLink.astro'
+import DocsReferenceTable from './DocsReferenceTable.astro'
+import FrameworkExample from './FrameworkExample.astro'
 
-import ChartUsageDetails from '../../../components/ChartUsageDetails.astro'
-import CodeBlock from '../../../components/CodeBlock.astro'
-import CommunityFeedback from '../../../components/CommunityFeedback.astro'
-import DeviceFrameUsage from '../../../components/DeviceFrameUsage.astro'
-import DocsActionLink from '../../../components/DocsActionLink.astro'
-import DocsReferenceTable from '../../../components/DocsReferenceTable.astro'
-import FrameworkExample from '../../../components/FrameworkExample.astro'
-import { chartGuides, getChartGuide } from '../../../data/chart-guides'
-import { componentExampleVariants } from '../../../data/component-example-variants'
-import { deviceFrameQuickStart } from '../../../data/device-frame'
-import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../../../data/docs'
-import { astroImageOptimizationExample } from '../../../data/snippets/component-image'
-import DocsLayout from '../../../layouts/DocsLayout.astro'
-import { getWebComponentMetadata } from '../../../lib/component-seo'
-import { getExample, getGlassExample } from '../../../lib/examples'
-import { toSlug } from '../../../lib/routes'
-import { buildSnippets } from '../../../lib/snippets'
+interface Props {
+  /** The documented component's name. */
+  name: string
+  /** The live examples the route imported for this page. */
+  examples: LiveExamples
+}
 
-export const getStaticPaths = () =>
-  componentDocs.map(component => ({
-    params: { slug: toSlug(component.name) },
-    props: { component }
-  }))
+const { examples, name } = Astro.props
+const component = componentDocs.find(entry => entry.name === name)
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>
+if (!component) throw new Error(`Unknown component "${name}"`)
 
-const { component } = Astro.props
+const { getExample, getGlassExample } = createExampleLookup(examples)
 const { component: Example, source } = getExample(component.name)
 const componentSlug = toSlug(component.name)
 const chartGuide = getChartGuide(component.name)

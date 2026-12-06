@@ -28,7 +28,12 @@
       ]
     },
     "apps/docs": {
-      "entry": ["src/pages/**/*.astro", "scripts/**/*.{js,mjs}"],
+      "entry": [
+        "src/pages/**/*.astro",
+        "src/components/ComponentDocPage.astro",
+        "src/components/ReactHookDocPage.astro",
+        "scripts/**/*.{js,mjs}"
+      ],
       "ignoreDependencies": ["@santi020k/lumen-playground-react-native"],
       "project": ["src/**/*.{astro,css,ts,tsx}", "scripts/**/*.{js,mjs}"]
     },

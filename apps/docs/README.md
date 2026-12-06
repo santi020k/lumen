@@ -55,6 +55,22 @@ Use the public Lumen primitive whenever an equivalent exists. Keep a working pre
 copyable example. Update navigation and search metadata with new routes; follow the
 [documentation contribution guide](../../CONTRIBUTING.md#documentation-and-guides).
 
+## Page stylesheets
+
+Astro gives a route the CSS of every component its module graph reaches, so a page that could reach
+every Lumen component would load all of their stylesheets. Two build steps keep each page to the
+components it renders:
+
+- `src/lib/lumen-astro-imports.ts` rewrites named imports from `@santi020k/lumen-astro` to each
+  component's own module, after Astro compiles a file.
+- `src/lib/example-routes.ts` writes one route per component and React hook page to
+  `.astro/example-routes/`, and each route imports only the live examples its page renders: the
+  main example, its variants from `src/data/component-example-variants.ts`, and its glass example.
+  The dev server restarts when that route data changes.
+
+`src/lib/examples.ts` only serves example sources. A page that renders a live example imports it
+directly.
+
 ## Code examples
 
 `CodeBlock` composes the public editorial `Code` appearance with themed Shiki output. It

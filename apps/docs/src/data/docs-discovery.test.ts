@@ -5,6 +5,7 @@ import ts from 'typescript'
 import { describe, expect, test as it } from 'vitest'
 
 import { getMatchedSearchItems, normalizeSearchText } from '../lib/docs-search'
+import { exampleRoutes } from '../lib/example-routes'
 import { toSlug } from '../lib/routes'
 
 import { chartGuides } from './chart-guides'
@@ -91,12 +92,8 @@ const staticPageRoutes = (directory: URL, prefix = ''): string[] =>
 
 const routes = new Set([
   ...staticPageRoutes(pagesDirectory),
-  ...[
-    'docs/components/[slug].astro',
-    'docs/frameworks/react/hooks/[slug].astro',
-    'docs/[platform]/[topic].astro',
-    'docs/[platform]/components/[slug].astro'
-  ].flatMap(dynamicPageRoutes)
+  ...exampleRoutes().map(route => route.pattern),
+  ...['docs/[platform]/[topic].astro', 'docs/[platform]/components/[slug].astro'].flatMap(dynamicPageRoutes)
 ])
 
 const searchDestinations = (query: string): string[] =>

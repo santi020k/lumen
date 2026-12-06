@@ -5,6 +5,8 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
+import { exampleRoutesIntegration } from './src/lib/example-routes'
+import { lumenAstroComponentImports } from './src/lib/lumen-astro-imports'
 import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
 import { heroDocumentTitles, repositoryMarkdownLinks } from './src/lib/repository-markdown'
 import { isIndexablePath } from './src/lib/seo'
@@ -17,6 +19,7 @@ export default defineConfig({
     shikiConfig: { theme: cachedLumenThemes.dark }
   },
   integrations: [
+    exampleRoutesIntegration(),
     sitemap({
       filter: page => isIndexablePath(new URL(page).pathname)
     })
@@ -35,6 +38,6 @@ export default defineConfig({
         }
       ]
     },
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss(), lumenAstroComponentImports()]
   }
 })

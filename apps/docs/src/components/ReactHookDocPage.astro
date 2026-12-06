@@ -1,26 +1,27 @@
 ---
 import { Badge, Breadcrumb, Link, Note, PageNav } from '@santi020k/lumen-astro'
-import type { InferGetStaticPropsType } from 'astro'
+import { reactHookGuides } from '../data/react-hooks'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { createExampleLookup, type LiveExamples } from '../lib/examples'
+import { siteTitleSuffix } from '../lib/seo'
+import CodeBlock from './CodeBlock.astro'
+import DocsActionLink from './DocsActionLink.astro'
+import DocsPageHero from './DocsPageHero.astro'
+import DocsReferenceTable from './DocsReferenceTable.astro'
 
-import CodeBlock from '../../../../../components/CodeBlock.astro'
-import DocsActionLink from '../../../../../components/DocsActionLink.astro'
-import DocsPageHero from '../../../../../components/DocsPageHero.astro'
-import DocsReferenceTable from '../../../../../components/DocsReferenceTable.astro'
-import { reactHookGuides } from '../../../../../data/react-hooks'
-import DocsLayout from '../../../../../layouts/DocsLayout.astro'
-import { getExample } from '../../../../../lib/examples'
-import { siteTitleSuffix } from '../../../../../lib/seo'
+interface Props {
+  /** The hook guide's slug. */
+  slug: string
+  /** The live examples the route imported for this page. */
+  examples: LiveExamples
+}
 
-export const getStaticPaths = () =>
-  reactHookGuides.map(hook => ({
-    params: { slug: hook.slug },
-    props: { hook }
-  }))
+const { examples, slug } = Astro.props
+const hook = reactHookGuides.find(item => item.slug === slug)
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>
+if (!hook) throw new Error(`Unknown React hook guide "${slug}"`)
 
-const { hook } = Astro.props
-const { component: Preview } = getExample(hook.componentName)
+const { component: Preview } = createExampleLookup(examples).getExample(hook.componentName)
 const index = reactHookGuides.findIndex(item => item.name === hook.name)
 const previous = reactHookGuides[index - 1]
 const next = reactHookGuides[index + 1]

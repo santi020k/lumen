@@ -5,12 +5,12 @@ import CodeBlock from '../../../../components/CodeBlock.astro'
 import DocsGuideContent from '../../../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../../../components/DocsPageHero.astro'
 import FrameworkExample from '../../../../components/FrameworkExample.astro'
+import WorldMapRegions from '../../../../examples/WorldMapRegions.astro'
 import DocsLayout from '../../../../layouts/DocsLayout.astro'
-import { getExample } from '../../../../lib/examples'
+import { getExampleSource } from '../../../../lib/examples'
 import { buildSnippets } from '../../../../lib/snippets'
 
-const { component: Example, source } = getExample('WorldMapRegions')
-const snippets = buildSnippets('WorldMapRegions', source)
+const snippets = buildSnippets('WorldMapRegions', getExampleSource('WorldMapRegions'))
 ---
 <DocsLayout breadcrumbLabel="WorldMap destination examples" title="Interactive World Map Destination Examples - Lumen UI" description="Copy regional WorldMap examples for Astro, React, and Web Components, and customize country highlights, labels, and colors.">
   <DocsGuideContent>
@@ -18,7 +18,7 @@ const snippets = buildSnippets('WorldMapRegions', source)
   <section aria-labelledby="regional-map">
     <h2 id="regional-map">Fit a regional view.</h2>
     <p><code>initialView="highlighted"</code> fits the highlighted country geometry when the map is enhanced. Without JavaScript, Astro still renders the full map and the country list.</p>
-    <FrameworkExample componentName="WorldMap" examplePath="apps/docs/src/examples/WorldMapRegions.astro" groupId="code-world-map-regions" snippets={snippets}><Example /></FrameworkExample>
+    <FrameworkExample componentName="WorldMap" examplePath="apps/docs/src/examples/WorldMapRegions.astro" groupId="code-world-map-regions" snippets={snippets}><WorldMapRegions /></FrameworkExample>
   </section>
   <section aria-labelledby="country-data">
     <h2 id="country-data">Keep destination metadata in your application.</h2>

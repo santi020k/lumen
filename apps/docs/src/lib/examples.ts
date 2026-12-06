@@ -1,15 +1,12 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 
-const liveModules = import.meta.glob<{ default: AstroComponentFactory }>('../examples/*.astro', { eager: true })
-
+// Sources are plain strings, so importing every one adds no stylesheet to the pages that read them. Live
+// examples are different: Astro gives a page the CSS of every component its module graph reaches, so each
+// page imports only the examples it renders (see example-routes.ts).
 const rawModules = import.meta.glob<string>('../examples/*.astro', {
   eager: true,
   import: 'default',
   query: '?raw'
-})
-
-const glassLiveModules = import.meta.glob<{ default: AstroComponentFactory }>('../examples/glass/*.astro', {
-  eager: true
 })
 
 const glassRawModules = import.meta.glob<string>('../examples/glass/*.astro', {
@@ -23,36 +20,42 @@ const nameFromPath = (path: string) => path.split('/').pop()?.replace('.astro', 
 const toEntries = <Value>(modules: Record<string, Value>) =>
   Object.fromEntries(Object.entries(modules).map(([path, module]) => [nameFromPath(path), module]))
 
-const exampleComponents = toEntries(
-  Object.fromEntries(Object.entries(liveModules).map(([path, module]) => [path, module.default]))
-)
-
 const exampleSources = toEntries(rawModules)
-
-const glassExampleComponents = toEntries(
-  Object.fromEntries(Object.entries(glassLiveModules).map(([path, module]) => [path, module.default]))
-)
 
 const glassExampleSources = toEntries(glassRawModules)
 
-export const getExample = (name: string) => {
-  const component = exampleComponents[name]
+/** Live examples a page imports itself, keyed by their path in src/examples without `.astro`. */
+export type LiveExamples = Readonly<Record<string, AstroComponentFactory>>
+
+export const getExampleSource = (name: string) => {
   const source = exampleSources[name]
 
-  if (!component || source === undefined) {
-    throw new Error(`Missing example for component "${name}"`)
-  }
+  if (source === undefined) throw new Error(`Missing example source for "${name}"`)
 
-  return { component, source }
+  return source
 }
 
-export const getGlassExample = (name: string) => {
-  const component = glassExampleComponents[name]
+const getGlassExampleSource = (name: string) => {
   const source = glassExampleSources[name]
 
-  if (!component || source === undefined) {
-    throw new Error(`Missing glass example for component "${name}"`)
-  }
+  if (source === undefined) throw new Error(`Missing glass example source for "${name}"`)
 
-  return { component, source }
+  return source
 }
+
+const getLiveExample = (examples: LiveExamples, key: string) => {
+  const component = examples[key]
+
+  if (!component) throw new Error(`The page doesn't import the live example "${key}"`)
+
+  return component
+}
+
+/** Pair the live examples a page imported with their sources. */
+export const createExampleLookup = (examples: LiveExamples) => ({
+  getExample: (name: string) => ({ component: getLiveExample(examples, name), source: getExampleSource(name) }),
+  getGlassExample: (name: string) => ({
+    component: getLiveExample(examples, `glass/${name}`),
+    source: getGlassExampleSource(name)
+  })
+})
