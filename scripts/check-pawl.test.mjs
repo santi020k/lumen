@@ -199,7 +199,7 @@ test('builds every workspace package that repository TypeScript imports', async 
   for (const file of linted) {
     const source = await readFile(join(root, file), 'utf8')
 
-    for (const [, name] of source.matchAll(/(?:from |import\()'(@santi020k\/[a-z0-9-]+)(?:\/[^']*)?'/gu))
+    for (const [, name] of source.matchAll(/(?:from |import\(|import )'(@santi020k\/[a-z0-9-]+)(?:\/[^']*)?'/gu))
       if (workspaceNames.has(name)) imported.add(name)
   }
 
