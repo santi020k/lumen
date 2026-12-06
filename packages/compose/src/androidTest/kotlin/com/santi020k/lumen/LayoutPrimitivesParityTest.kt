@@ -158,7 +158,11 @@ class LayoutPrimitivesParityTest {
         val frame = rule.onNodeWithTag("disclosure").captureToImage().toPixelMap()
         // No surface, border or rounded corner: the host shows through at every edge.
         for (point in listOf(Offset(0f, 0f), Offset(0f, frame.height / 2f), Offset(frame.width - 1f, frame.height - 1f))) {
-            assertEquals(Color.Red, frame[point.x.toInt(), point.y.toInt()])
+            // Software rendering can round a channel by 1/255.
+            val pixel = frame[point.x.toInt(), point.y.toInt()]
+            assertEquals(Color.Red.red, pixel.red, 0.01f)
+            assertEquals(Color.Red.green, pixel.green, 0.01f)
+            assertEquals(Color.Red.blue, pixel.blue, 0.01f)
         }
         rule.onNodeWithContentDescription("Test controls")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
@@ -172,7 +176,7 @@ class LayoutPrimitivesParityTest {
     @Test fun segmentedControlHugsItsSegmentsUnlessGivenAFixedWidth() {
         val options = listOf(LumenSelectionOption("day", "Day"), LumenSelectionOption("fortnight", "Fortnight"))
         rule.setContent { LumenTheme(darkTheme = false) {
-            Column(Modifier.width(360.dp)) {
+            Column(Modifier.unclampedTestWidth(360.dp)) {
                 LumenSegmentedControl("Hugging range", options, "day", {}, Modifier.testTag("hug"), showLabel = false)
                 LumenSegmentedControl(
                     "Filling range", options, "day", {}, Modifier.testTag("fill").fillMaxWidth(), showLabel = false

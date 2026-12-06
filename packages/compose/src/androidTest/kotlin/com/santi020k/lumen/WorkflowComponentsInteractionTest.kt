@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -236,7 +235,7 @@ class WorkflowComponentsInteractionTest {
     }
 
     @Test fun statGroupNamesItselfAndFitsColumnsToTheWidth() {
-        rule.setContent { LumenTheme { Box(Modifier.width(360.dp)) {
+        rule.setContent { LumenTheme { Box(Modifier.unclampedTestWidth(360.dp)) {
             LumenStatGroup("Revenue summary") {
                 LumenStat("Revenue", "48K")
                 LumenStat("Orders", "1,204", detail = "Since Monday")

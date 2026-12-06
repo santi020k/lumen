@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -46,7 +47,7 @@ class BreadcrumbInteractionTest {
         var lastId = "none"
         val items = (0..12).map { LumenBreadcrumbItem("location-$it", "Long location $it") }
         rule.setContent { LumenTheme {
-            Box(Modifier.width(360.dp)) {
+            Box(Modifier.unclampedTestWidth(360.dp)) {
                 LumenBreadcrumb("Long trail", if (invalid.value) listOf(items[0], items[0]) else items, { lastId = it },
                     overflowLabel = "More locations")
             }
@@ -71,7 +72,11 @@ class BreadcrumbInteractionTest {
         } }
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("Current location").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertFalse(layouts.single().hasVisualOverflow)
+        // A clipped single line is laid out at unbounded width, so hasVisualOverflow is always set.
+        // The whole label must fit its own measured width without an ellipsis instead.
+        val layout = layouts.single()
+        assertFalse(layout.isLineEllipsized(0))
+        assertTrue(layout.getLineRight(0) <= layout.size.width)
         rule.onNodeWithContentDescription("Show hidden locations").assertExists()
     }
 }

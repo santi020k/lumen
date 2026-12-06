@@ -9,6 +9,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -56,7 +57,11 @@ class ButtonTextContrastTest {
             composeRule.waitForIdle()
             val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
             assertTextColor("quiet-label", lumenColorMix(colors.danger, colors.ink, LumenToneTextMix))
-            assertTextColor("positive-label", if (isDark) Color.Black else colors.onBrand)
+            // Success keeps the brand foreground wherever it reads at 4.5:1 on the success fill.
+            val positive = lumenReadableButtonForeground(colors.success, colors.onBrand)
+            val (light, dark) = listOf(colors.success.luminance(), positive.luminance()).sortedDescending()
+            assertTrue((light + 0.05f) / (dark + 0.05f) >= 4.5f)
+            assertTextColor("positive-label", positive)
             composeRule.onNodeWithTag("quiet-action").assertHasClickAction()
             composeRule.onNodeWithTag("loading-action").assertIsNotEnabled()
         }
