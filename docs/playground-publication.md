@@ -313,3 +313,17 @@ Apple now accepts the stable Xcode 27 SDKs for submissions; see
 The toolchain guard admits verified Xcode 27 build 27A266a and keeps prerelease rejection.
 The phone component capture list is generated from the canonical catalog, with Mac-only controls
 excluded, so the native capture gate compares all current iPhone components.
+
+## Lumen 6 store preparation — December 6, 2026
+
+Every Lumen project now shares the umbrella major version, while minor versions stay independent.
+The public playground apps therefore move from 1.0.4 to 6.0.0. `release.json` and every
+`MARKETING_VERSION` in `project.yml` use 6.0.0; the watch target follows because the release
+check covers every target, but the watchOS and Wear OS apps stay unpublished.
+
+App Store Connect last received iOS 1.0.4 from `playground-ios-v1.0.4-gh42440150623-1` and macOS
+1.0.3 from `playground-macos-v1.0.3-gh37706242836-1`; delivery resolves each platform's next build
+number from live records. Google Play's latest upload is 1.0.4 (7); the next Android candidate is
+6.0.0 (8). Store delivery checks the Lumen 6 contract with `--require-current-approval`, so these
+uploads need the contract's reviewed revision refreshed to cover the merged source while its target
+version stays 6.0.0. These are preparation records, not publication or review-submission evidence.
