@@ -1,3 +1,7 @@
+// LumenWearTheme installs Lumen typography and shapes into androidx.compose.material3.MaterialTheme
+// (see the wear README); Wear Material stays application-owned, so these reads are intentional.
+@file:Suppress("WearMaterialTheme")
+
 package com.santi020k.lumen
 
 import androidx.compose.foundation.background

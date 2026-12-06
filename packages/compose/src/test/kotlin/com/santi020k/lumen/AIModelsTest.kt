@@ -1,3 +1,4 @@
+// cspell:ignore FEFF
 package com.santi020k.lumen
 
 import org.junit.Assert.assertEquals
@@ -22,7 +23,7 @@ class AIModelsTest {
         assertFalse(canSubmitLumenPrompt(""))
         assertFalse(canSubmitLumenPrompt(" \n\t "))
         // JavaScript trim also removes the byte order mark and Unicode space separators.
-        assertFalse(canSubmitLumenPrompt("﻿  　"))
+        assertFalse(canSubmitLumenPrompt("\uFEFF\u00A0\u2003\u3000"))
         // ...but not the information separators that Kotlin's own trim would remove.
         assertTrue(canSubmitLumenPrompt("\u001C"))
         assertTrue(canSubmitLumenPrompt("abc", 3))
@@ -31,7 +32,7 @@ class AIModelsTest {
         assertFalse(canSubmitLumenPrompt(" abc", 3))
         // An invalid limit falls back to the default instead of blocking every prompt.
         assertTrue(canSubmitLumenPrompt("abc", 0))
-        assertEquals("Ship it", trimLumenPrompt("\n  Ship it ﻿"))
+        assertEquals("Ship it", trimLumenPrompt("\n  Ship it \uFEFF"))
     }
 
     @Test

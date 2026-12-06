@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -55,7 +56,7 @@ fun LumenTimer(
     val lifecycle = view.findViewTreeLifecycleOwner()?.lifecycle
     var active by remember(lifecycle) { mutableStateOf(lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) ?: true) }
     val session = remember { LumenTimerSession() }
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var announcement by remember(mode, config.instant) { mutableStateOf("") }
     val currentComplete by rememberUpdatedState(onComplete)
     val currentUnitFormatter by rememberUpdatedState(formatUnit)

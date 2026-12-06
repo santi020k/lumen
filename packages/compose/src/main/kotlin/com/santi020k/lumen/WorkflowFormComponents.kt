@@ -143,7 +143,7 @@ internal fun lumenKeyboardFocusVisible(): Boolean = LocalInputModeManager.curren
  * height; Compose extends its touch bounds to the 48 dp minimum without a larger layout box.
  */
 @Composable
-internal fun LumenWorkflowGhostButton(label: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
+internal fun LumenWorkflowGhostButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         LumenButton(onClick = onClick, modifier = modifier, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm, enabled = enabled) {
             Text(label, maxLines = 1, softWrap = false)

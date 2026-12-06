@@ -164,7 +164,7 @@ private fun LumenVerticalStep(
     state: LumenStepState,
     last: Boolean,
     colors: LumenColorPalette,
-    semantics: Modifier
+    modifier: Modifier
 ) {
     val connector = lumenStepConnectorColor(colors, state)
     Row(
@@ -184,7 +184,7 @@ private fun LumenVerticalStep(
                     }
                 }
             }
-            .then(semantics)
+            .then(modifier)
             .padding(bottom = LumenStepperMetrics.VerticalStepPadding),
         verticalAlignment = Alignment.Top
     ) {
@@ -200,14 +200,14 @@ private fun LumenHorizontalStep(
     state: LumenStepState,
     last: Boolean,
     colors: LumenColorPalette,
-    semantics: Modifier
+    modifier: Modifier
 ) {
     val metrics = LumenStepperMetrics
     // Each step but the last is a fixed column whose connector fills the space after its text.
     val textMax = metrics.HorizontalStepWidth - metrics.MarkerSize - metrics.ConnectorMinLength - metrics.ConnectorMargin * 2
     Row(
         modifier = (if (last) Modifier.widthIn(max = metrics.HorizontalStepWidth) else Modifier.width(metrics.HorizontalStepWidth))
-            .then(semantics),
+            .then(modifier),
         verticalAlignment = Alignment.Top
     ) {
         LumenStepMarker(index, state, colors)

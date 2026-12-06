@@ -20,6 +20,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,7 @@ internal class LumenToastEntry(
     var title: String by mutableStateOf(title)
     var description: String? by mutableStateOf(description)
     var variant: LumenBannerVariant by mutableStateOf(variant)
-    var durationMillis: Long by mutableStateOf(durationMillis)
+    var durationMillis: Long by mutableLongStateOf(durationMillis)
     var action: LumenToastAction? by mutableStateOf(action)
     var requestedAnnounce: LumenToastAnnouncement? by mutableStateOf(requestedAnnounce)
     var open: Boolean by mutableStateOf(true)

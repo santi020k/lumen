@@ -207,12 +207,12 @@ private fun LumenNativeTableContent(
 @Composable
 private fun LumenScrollTable(
     columns: List<LumenTableColumn>, rows: List<LumenTableRow>, missingLabel: String, header: LumenTableHeaderState,
-    selectedIds: Set<String>, onSelectionChange: ((Set<String>) -> Unit)?, ruleWidth: Dp, frame: Modifier
+    selectedIds: Set<String>, onSelectionChange: ((Set<String>) -> Unit)?, ruleWidth: Dp, modifier: Modifier
 ) {
     val colors = LocalLumenTheme.current.colors
     val divider = lumenTableRowDivider(colors)
     val firstKey = columns.first().key
-    BoxWithConstraints(frame) {
+    BoxWithConstraints(modifier) {
         val contentWidth = LumenTableColumnWidth * (columns.size + if (onSelectionChange != null) 1 else 0)
         val tableWidth = if (constraints.hasBoundedWidth) maxOf(maxWidth, contentWidth) else contentWidth
         Column(Modifier.horizontalScroll(rememberScrollState()).width(tableWidth)) {
@@ -252,12 +252,12 @@ private fun LumenScrollTable(
 @Composable
 private fun LumenRecordsTable(
     columns: List<LumenTableColumn>, rows: List<LumenTableRow>, missingLabel: String, header: LumenTableHeaderState,
-    selectedIds: Set<String>, onSelectionChange: ((Set<String>) -> Unit)?, ruleWidth: Dp, frame: Modifier
+    selectedIds: Set<String>, onSelectionChange: ((Set<String>) -> Unit)?, ruleWidth: Dp, modifier: Modifier
 ) {
     val colors = LocalLumenTheme.current.colors
     val firstKey = columns.first().key
     val sortable = columns.filter { it.sortable }
-    BoxWithConstraints(frame) {
+    BoxWithConstraints(modifier) {
         val available = if (constraints.hasBoundedWidth) maxWidth - LumenTableRecordPadding * 2 else Dp.Infinity
         val perLine = lumenTableRecordColumns(available, columns.size)
         Column(Modifier.fillMaxWidth()) {

@@ -32,6 +32,9 @@ android {
 
     lint {
         warningsAsErrors = true
+        // This check asks Maven Central on every run, so a release built from a fixed revision would
+        // fail on the day upstream publishes. The report still lists newer versions.
+        informational += "NewerVersionAvailable"
     }
 }
 

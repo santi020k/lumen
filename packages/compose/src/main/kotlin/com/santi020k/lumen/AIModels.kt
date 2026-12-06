@@ -1,3 +1,4 @@
+// cspell:ignore FEFF
 package com.santi020k.lumen
 
 /** The state of a streamed assistant reply or of a reasoning disclosure. */
@@ -40,9 +41,9 @@ internal data class LumenPromptComposerControls(
  * own trim differs at the edges (it removes U+001C–U+001F and keeps U+FEFF), so prompts trim here.
  */
 private fun isLumenPromptWhitespace(character: Char): Boolean = when (character) {
-    '\t', '\n', '\u000B', '\u000C', '\r', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
-    '　', '﻿' -> true
-    else -> character in ' '..' '
+    '\t', '\n', '\u000B', '\u000C', '\r', ' ', '\u00A0', '\u1680', '\u2028', '\u2029', '\u202F', '\u205F',
+    '\u3000', '\uFEFF' -> true
+    else -> character in '\u2000'..'\u200A'
 }
 
 /** Trims [text] as the web adapters do. */
