@@ -110,6 +110,7 @@ describe('benchmark replicate results', () => {
     // One sentence names Ant Design's median for both libraries, and says Lumen's held in every run.
     expect(mantine.teamOnlyStyleValues.median).toBe(antd.teamOnlyStyleValues.median)
     expect(antd.teamOnlyStyleValues.median).toBeLessThan(lumen.teamOnlyStyleValues.min)
+    expect(shadcn.teamOnlyStyleValues.median).toBeLessThan(lumen.teamOnlyStyleValues.min)
     expect(lumen.teamOnlyStyleValues.min).toBe(lumen.teamOnlyStyleValues.max)
 
     const sessionSpread = (phase: BenchmarkPhase): number => {

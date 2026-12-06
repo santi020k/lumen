@@ -296,13 +296,14 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
             <li>
               <strong>Fewer calls.</strong> Material UI made {count(mui.mcpCalls.median)} MCP calls a run
               at the median, against Lumen’s {count(lumen.mcpCalls.median)}. Ant Design sent{' '}
-              {count(antd.requests.median)} model requests a run, against Lumen’s{' '}
+              {count(antd.requests.median)} model requests a run at the median, against Lumen’s{' '}
               {count(lumen.requests.median)}.
             </li>
             <li>
               <strong>Team page consistency.</strong> At the median, Ant Design’s and Mantine’s Team pages
-              used {count(antd.teamOnlyStyleValues.median)} style values that no other page used. Lumen’s
-              used {describeRange(lumen.teamOnlyStyleValues, count)} in every run.
+              added {count(antd.teamOnlyStyleValues.median)} style values that no other page used, and
+              shadcn/ui’s added {count(shadcn.teamOnlyStyleValues.median)}. Lumen’s added{' '}
+              {describeRange(lumen.teamOnlyStyleValues, count)} in every run.
             </li>
             <li>
               <strong>Overlapping ranges.</strong> Ant Design’s lowest run

@@ -38,7 +38,7 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
 
       await page.addScriptTag({ path: axePath })
       const violations: unknown = await page.evaluate(
-        'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+        'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
       )
 
       expect(violations).toEqual([])
