@@ -79,7 +79,8 @@ for (const width of [390, 1440]) {
       const markerTransforms = await page
         .locator('[data-motion-marker]')
         .evaluateAll(markers => markers.map(marker => getComputedStyle(marker).transform))
-      expect(markerTransforms).toEqual(['none', 'none', 'none'])
+      // One marker per duration token: fast, default, slow, entrance and scene.
+      expect(markerTransforms).toEqual(['none', 'none', 'none', 'none', 'none'])
       await checkOverflow()
 
       await visit('/docs/migrations/v3-to-v4')
@@ -101,7 +102,7 @@ test('motion replay follows the live timing tokens', async ({ page }) => {
   const durations = await page
     .locator('[data-motion-marker]')
     .evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
-  expect(durations).toEqual([120, 160, 300])
+  expect(durations).toEqual([120, 160, 300, 700, 1000])
   await page.locator('[data-motion-marker]').evaluateAll(markers => {
     for (const marker of markers) {
       if (marker instanceof HTMLElement) marker.style.setProperty('--example-duration', '240ms')
@@ -111,7 +112,7 @@ test('motion replay follows the live timing tokens', async ({ page }) => {
   const customDurations = await page
     .locator('[data-motion-marker]')
     .evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
-  expect(customDurations).toEqual([240, 240, 240])
+  expect(customDurations).toEqual([240, 240, 240, 240, 240])
 })
 
 test('form simulator stays inert without JavaScript', async ({ browser }) => {
