@@ -15,7 +15,8 @@ const componentCount = documentedComponentCount
 
 <div class="docs-site-header">
   <header class="docs-header-shell" data-site-header>
-    <Link class="docs-header-brand no-underline" href="/" aria-label="Lumen UI home">
+    {/* The name includes the visible count, so voice users can say what they see (WCAG 2.5.3). */}
+    <Link class="docs-header-brand no-underline" href="/" aria-label={`Lumen UI home, ${componentCount} components`}>
       <LumenLogo markClass="size-7" />
       <Badge class="docs-header-count" variant="outline">{componentCount}</Badge>
     </Link>
