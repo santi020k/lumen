@@ -178,7 +178,13 @@ try {
 
   await page.goto(url.href, { waitUntil: 'load' })
 
-  await expect(page.getByRole('img', { name: 'Violet hills under a soft sun' })).toBeVisible()
+  // Once the photo loads, react-native-web adds an inner <img> with the same alt. Its role="img" wrapper makes
+  // that child presentational, so assistive technology meets one image, but getByRole would match both.
+  const landscape = page.getByLabel('Violet hills under a soft sun', { exact: true })
+
+  await expect(landscape).toBeVisible()
+
+  await expect(landscape).toHaveRole('img')
 
   await expect(page.getByText('Graphic', { exact: true })).toHaveCount(0)
 
