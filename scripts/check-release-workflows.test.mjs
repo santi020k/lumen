@@ -267,6 +267,27 @@ test('Apple delivery callers allow canonical workflow checks before credentials'
   )
 })
 
+test('private Xcode Cloud launchers verify the approved release source before pushing a tag', () => {
+  for (const [name, workflow] of [
+    ['iOS Xcode Cloud launch', playgroundAppleWorkflow],
+    ['macOS Xcode Cloud launch', playgroundMacWorkflow]
+  ]) {
+    const launch = workflow.slice(workflow.indexOf('  launch:'), workflow.indexOf('  monitor:'))
+
+    assert.match(launch, /if: github\.event\.repository\.private == true/u)
+
+    assertOrderedCommands(launch, name, [
+      'fetch-depth: 0',
+      'node-version: 22.x',
+      'node scripts/check-approved-release-revision.mjs --require-current-approval',
+      'node scripts/check-playground-apple-release.mjs',
+      'git push origin "refs/tags/$RELEASE_TAG"'
+    ])
+
+    assert.ok(launch.includes('^[0-9]+\\.[0-9]+\\.[0-9]+$'), `${name} must require a three-part version`)
+  }
+})
+
 test('iOS version bumps do not implicitly launch a macOS store upload', () => {
   assert.match(playgroundAppleWorkflow, /push:[\s\S]*apps\/playground-apple\/release\.json/u)
 
@@ -373,15 +394,16 @@ test('release pull requests run source checks and social-image regressions', asy
     `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`
   ])
 
-  // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests.
+  // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests
+  // and with the full Playwright suites.
   const nodeMatrix = buildJob.split('    strategy:\n')[1]?.split('    env:')[0]
 
   assert.ok(nodeMatrix, 'CI must keep the build job Node matrix')
   assert.ok(!nodeMatrix.includes('release-pr'), 'release source checks must retain Node compatibility coverage')
   assert.match(
     buildJob.split('    strategy:\n')[0],
-    /timeout-minutes: \$\{\{ needs\.classify\.outputs\.release-pr == 'true' && 45 \|\| 20 \}\}/u,
-    'release pull requests need time for the full build, type-check, test and lint run'
+    /timeout-minutes: \$\{\{ needs\.classify\.outputs\.release-pr == 'true' && 45 \|\| needs\.classify\.outputs\.playwright == 'true' && 35 \|\| 20 \}\}/u,
+    'release pull requests and full Playwright runs need more than the 20-minute default'
   )
 
   for (const job of ['browser-contracts', 'react-native-captures', 'mcp-node-20']) {

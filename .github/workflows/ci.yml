@@ -441,7 +441,8 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
-    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 20 }}
+    # The full Playwright accessibility and editorial suites alone take about 17 minutes.
+    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || needs.classify.outputs.playwright == 'true' && 35 || 20 }}
     strategy:
       matrix:
         node-version: '${{ fromJSON(needs.classify.outputs.compatibility != ''true'' && ''["22.x"]'' || ''["22.x","24.x"]'') }}'
