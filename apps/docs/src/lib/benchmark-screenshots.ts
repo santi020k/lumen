@@ -3,11 +3,11 @@ import type { ImageMetadata } from 'astro'
 import type { BenchmarkLibrary } from '../data/ai-benchmark-replicates'
 
 export const benchmarkScreenshotViews = [
-  { alt: 'Fieldnote dashboard, light theme, 1200 pixels wide', id: 'light', label: 'Dashboard' },
-  { alt: 'Fieldnote dashboard, dark theme, 1200 pixels wide', id: 'dark', label: 'Dark theme' },
+  { alt: 'Fieldnote dashboard, light theme, in a 1440-pixel window', id: 'light', label: 'Dashboard' },
+  { alt: 'Fieldnote dashboard, dark theme, in a 1440-pixel window', id: 'dark', label: 'Dark theme' },
   { alt: 'Fieldnote dashboard on a 390-pixel phone screen', id: 'phone', label: 'Phone' },
-  { alt: 'Team page added in the second session, 1200 pixels wide', id: 'team', label: 'Team page' },
-  { alt: 'Ledger, the second app built in the third session, 1200 pixels wide', id: 'ledger', label: 'Ledger' }
+  { alt: 'Team page added in the second session, in a 1440-pixel window', id: 'team', label: 'Team page' },
+  { alt: 'Ledger, the second app built in the third session, in a 1440-pixel window', id: 'ledger', label: 'Ledger' }
 ] as const
 
 type BenchmarkScreenshotView = (typeof benchmarkScreenshotViews)[number]['id']

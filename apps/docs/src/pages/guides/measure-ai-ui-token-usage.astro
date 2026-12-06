@@ -93,13 +93,16 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
         <Prose>
           <h2 id="latest-title">The latest round compares five UI libraries.</h2>
           <p>
-            On {replicateDate}, Claude Code built and extended the same apps with Lumen, shadcn/ui,
-            Material UI, Ant Design and Mantine, each with the agent skill and MCP server it publishes,
-            three runs per library with Claude Sonnet 5.5 at medium effort. Lumen passed all{' '}
-            {replicateChecks} checks with no axe findings in every run, and its CLI cost estimate ran
-            from {formatUsd(replicateLumen.costUsd.min)} to {formatUsd(replicateLumen.costUsd.max)} a
-            run; the other libraries’ lowest run was {formatUsd(replicateLowestOtherCost)}. The token
-            ranges overlap, and other libraries used fewer tokens on the later sessions.
+            On {replicateDate}, Claude Code {benchmarkReplicates.provenance.claudeCode} ran the same three
+            app sessions with Lumen, shadcn/ui, Material UI, Ant Design and Mantine, each with the agent
+            skill and MCP server it publishes: three runs per library with Claude Sonnet 5.5 at medium
+            effort. Lumen ran from an unpublished 6.0 build,{' '}
+            <Code>{benchmarkReplicates.provenance.lumenCommit}</Code>. It passed all {replicateChecks}{' '}
+            checks with no axe findings in every run. Its CLI cost estimate, at API prices and not a
+            bill, ran from {formatUsd(replicateLumen.costUsd.min)} to{' '}
+            {formatUsd(replicateLumen.costUsd.max)} a run; the other libraries’ lowest run was{' '}
+            {formatUsd(replicateLowestOtherCost)}. The token ranges overlap, and other libraries used
+            fewer tokens on the later sessions.
           </p>
           <p><Link href="/benchmark">See the benchmark results, ranges and screenshots</Link>.</p>
         </Prose>

@@ -429,7 +429,7 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
-    category: 'Adoption',
+    category: 'Guides',
     description:
       'Five React UI libraries with their agent skills and MCP servers, three runs each: tokens, time, cost, checks and axe results.',
     href: '/benchmark',

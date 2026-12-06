@@ -110,6 +110,11 @@ export interface BenchmarkRun {
   failedChecks: readonly string[]
   /** Fieldnote's gzipped JavaScript. */
   fieldnoteJsGzipBytes: number
+  /**
+   * Computed style values (colors, backgrounds, type, radii, shadows, spacing, button and field
+   * sizes) that appear on the Team page and on no other Fieldnote page.
+   */
+  teamOnlyStyleValues: number
 }
 
 export interface BenchmarkSpread {
@@ -132,6 +137,7 @@ export interface BenchmarkLibraryResult {
   checksPassed: BenchmarkSpread
   axeViolationNodes: BenchmarkSpread
   fieldnoteJsGzipBytes: BenchmarkSpread
+  teamOnlyStyleValues: BenchmarkSpread
 }
 
 interface BenchmarkProvenance {
@@ -182,6 +188,12 @@ const readNumber = (value: unknown, path: string): number =>
     ? value
     : fail(`${path} must be a non-negative number`)
 
+const readCount = (value: unknown, path: string): number => {
+  const count = readNumber(value, path)
+
+  return Number.isInteger(count) ? count : fail(`${path} must be a whole number`)
+}
+
 const readSession = (value: unknown, path: string): BenchmarkSession => {
   const session = readRecord(value, path)
   const usage = readRecord(session.usage, `${path}.usage`)
@@ -194,22 +206,26 @@ const readSession = (value: unknown, path: string): BenchmarkSession => {
   const failedChecks = Object.entries(checks)
     .filter(([name, check]) => readRecord(check, `${path}.checks.${name}`).ok !== true)
     .map(([name]) => name)
+  const checksPassed = readCount(summary.checksPassed, `${path}.summary.checksPassed`)
+  const checksTotal = readCount(summary.checksTotal, `${path}.summary.checksTotal`)
+
+  if (checksPassed > checksTotal) return fail(`${path}.summary.checksPassed must not exceed checksTotal`)
 
   return {
-    axeViolationNodes: readNumber(summary.axeViolationNodes, `${path}.summary.axeViolationNodes`),
+    axeViolationNodes: readCount(summary.axeViolationNodes, `${path}.summary.axeViolationNodes`),
     axeViolationRules: readStrings(summary.axeViolationRules, `${path}.summary.axeViolationRules`),
-    checksPassed: readNumber(summary.checksPassed, `${path}.summary.checksPassed`),
-    checksTotal: readNumber(summary.checksTotal, `${path}.summary.checksTotal`),
+    checksPassed,
+    checksTotal,
     costUsd: readNumber(usage.costUsd, `${path}.usage.costUsd`),
     durationMs: readNumber(usage.durationMs, `${path}.usage.durationMs`),
     failedChecks,
-    jsGzipBytes: readNumber(bundle.jsGzipBytes, `${path}.bundle.jsGzipBytes`),
+    jsGzipBytes: readCount(bundle.jsGzipBytes, `${path}.bundle.jsGzipBytes`),
     maxOverflowPx: readNumber(summary.maxOverflowPx, `${path}.summary.maxOverflowPx`),
-    mcpCalls: readNumber(tools.mcpCalls, `${path}.tools.mcpCalls`),
-    mcpResultChars: readNumber(tools.mcpResultChars, `${path}.tools.mcpResultChars`),
-    peakContextTokens: readNumber(usage.peakContextTokens, `${path}.usage.peakContextTokens`),
-    requests: readNumber(usage.requests, `${path}.usage.requests`),
-    tokens: readNumber(tokens.total, `${path}.usage.usage.total`)
+    mcpCalls: readCount(tools.mcpCalls, `${path}.tools.mcpCalls`),
+    mcpResultChars: readCount(tools.mcpResultChars, `${path}.tools.mcpResultChars`),
+    peakContextTokens: readCount(usage.peakContextTokens, `${path}.usage.peakContextTokens`),
+    requests: readCount(usage.requests, `${path}.usage.requests`),
+    tokens: readCount(tokens.total, `${path}.usage.usage.total`)
   }
 }
 
@@ -217,6 +233,17 @@ const unique = (values: readonly string[]): readonly string[] => [...new Set(val
 
 const sum = (sessions: readonly BenchmarkSession[], value: (session: BenchmarkSession) => number): number =>
   sessions.reduce((total, session) => total + value(session), 0)
+
+/** Sums the Team page's style values that no other page uses, as `harness/replicate-tables.mjs` does. */
+const readTeamOnlyStyleValues = (session: unknown, path: string): number => {
+  const drift = readRecord(readRecord(session, path).drift, `${path}.drift`)
+  const team = readRecord(drift.Team, `${path}.drift.Team`)
+
+  return Object.entries(team).reduce(
+    (total, [category, value]) => total + readCount(value, `${path}.drift.Team.${category}`),
+    0
+  )
+}
 
 const readRun = (value: unknown, run: string, path: string): BenchmarkRun => {
   const record = readRecord(value, path)
@@ -241,6 +268,7 @@ const readRun = (value: unknown, run: string, path: string): BenchmarkRun => {
     requests: sum(sessions, session => session.requests),
     run,
     sessions: { build, grow, ledger },
+    teamOnlyStyleValues: readTeamOnlyStyleValues(record.grow, `${path}.grow`),
     tokens: sum(sessions, session => session.tokens)
   }
 }
@@ -299,6 +327,7 @@ export const readBenchmarkReplicates = (input: unknown): BenchmarkReplicateRound
         grow: spread(libraryRuns, run => run.sessions.grow.tokens),
         ledger: spread(libraryRuns, run => run.sessions.ledger.tokens)
       },
+      teamOnlyStyleValues: spread(libraryRuns, run => run.teamOnlyStyleValues),
       tokens: spread(libraryRuns, run => run.tokens)
     }
   })

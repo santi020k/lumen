@@ -16,7 +16,7 @@
 }
 
 .benchmark td .benchmark-issue {
-  color: var(--ink-soft);
+  color: hsl(var(--ink-soft));
   font-size: 0.875rem;
 }
 
@@ -33,13 +33,13 @@
 }
 
 .benchmark-shot img {
-  border: 1px solid var(--line);
+  border: 1px solid hsl(var(--line));
   width: 100%;
   height: auto;
 }
 
 .benchmark-shot figcaption {
-  color: var(--ink-soft);
+  color: hsl(var(--ink-soft));
   font-size: 0.875rem;
   font-weight: 600;
 }

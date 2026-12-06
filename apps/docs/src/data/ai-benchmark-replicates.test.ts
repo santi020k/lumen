@@ -1,6 +1,7 @@
 import { describe, expect, test as it } from 'vitest'
 
 import {
+  type BenchmarkPhase,
   benchmarkLibraries,
   benchmarkReplicates,
   formatMillions,
@@ -70,9 +71,27 @@ describe('benchmark replicate results', () => {
     expect(formatMillions(antd.sessionTokens.ledger.median)).toBe('0.34M')
   })
 
+  it('matches the README Team-only style values', () => {
+    expect(
+      benchmarkReplicates.libraries.map(result => [
+        result.library.id,
+        result.teamOnlyStyleValues.median,
+        result.teamOnlyStyleValues.min,
+        result.teamOnlyStyleValues.max
+      ])
+    ).toEqual([
+      ['lumen', 2, 2, 2],
+      ['shadcn', 1, 0, 2],
+      ['mui', 2, 0, 2],
+      ['antd', 0, 0, 1],
+      ['mantine', 0, 0, 1]
+    ])
+  })
+
   it('supports every comparison the /benchmark page states', () => {
     const lumen = getBenchmarkLibraryResult('lumen')
     const shadcn = getBenchmarkLibraryResult('shadcn')
+    const mui = getBenchmarkLibraryResult('mui')
     const antd = getBenchmarkLibraryResult('antd')
     const mantine = getBenchmarkLibraryResult('mantine')
     const others = benchmarkReplicates.libraries.filter(result => result.library.id !== 'lumen')
@@ -86,8 +105,14 @@ describe('benchmark replicate results', () => {
     expect(antd.tokens.min).toBeLessThan(lumen.tokens.max)
     expect(shadcn.tokens.median).toBeGreaterThanOrEqual(lumen.tokens.min)
     expect(shadcn.tokens.median).toBeLessThanOrEqual(lumen.tokens.max)
+    expect(mui.mcpCalls.median).toBeLessThan(lumen.mcpCalls.median)
+    expect(antd.requests.median).toBeLessThan(lumen.requests.median)
+    // One sentence names Ant Design's median for both libraries, and says Lumen's held in every run.
+    expect(mantine.teamOnlyStyleValues.median).toBe(antd.teamOnlyStyleValues.median)
+    expect(antd.teamOnlyStyleValues.median).toBeLessThan(lumen.teamOnlyStyleValues.min)
+    expect(lumen.teamOnlyStyleValues.min).toBe(lumen.teamOnlyStyleValues.max)
 
-    const sessionSpread = (phase: 'build' | 'grow' | 'ledger'): number => {
+    const sessionSpread = (phase: BenchmarkPhase): number => {
       const medians = benchmarkReplicates.libraries.map(result => result.sessionTokens[phase].median)
 
       return Math.max(...medians) - Math.min(...medians)
@@ -128,6 +153,41 @@ describe('benchmark replicate results', () => {
           }
         }
       })
-    ).toThrow('replicates.r1.lumen-tools.build.summary.axeViolationNodes must be a non-negative number')
+    ).toThrow('replicates.r1.lumen-tools.build.summary.checksPassed must be a non-negative number')
+  })
+
+  it('rejects fractional counts, impossible check totals and a missing Team page drift', () => {
+    const session = (summary: Readonly<Record<string, unknown>>, drift: unknown = { Team: { colors: 0 } }) => ({
+      bundle: { jsGzipBytes: 1 },
+      checks: {},
+      drift,
+      summary: {
+        axeViolationNodes: 0,
+        axeViolationRules: [],
+        checksPassed: 1,
+        checksTotal: 1,
+        maxOverflowPx: 0,
+        ...summary
+      },
+      tools: { mcpCalls: 1, mcpResultChars: 1 },
+      usage: { costUsd: 0.1, durationMs: 1, peakContextTokens: 1, requests: 1, usage: { total: 1 } }
+    })
+    const document = (build: unknown, grow: unknown = session({})) => ({
+      provenance: { replicates: ['r1'] },
+      replicates: { r1: { 'lumen-tools': { build, grow, ledger: session({}) } } }
+    })
+
+    expect(() => readBenchmarkReplicates(document(session({ checksPassed: 1.5 })))).toThrow(
+      'replicates.r1.lumen-tools.build.summary.checksPassed must be a whole number'
+    )
+    expect(() => readBenchmarkReplicates(document(session({ checksPassed: 2 })))).toThrow(
+      'replicates.r1.lumen-tools.build.summary.checksPassed must not exceed checksTotal'
+    )
+    expect(() => readBenchmarkReplicates(document(session({}), session({}, {})))).toThrow(
+      'replicates.r1.lumen-tools.grow.drift.Team must be an object'
+    )
+    expect(() => readBenchmarkReplicates(document(session({}), session({}, { Team: { colors: 0.5 } })))).toThrow(
+      'replicates.r1.lumen-tools.grow.drift.Team.colors must be a whole number'
+    )
   })
 })

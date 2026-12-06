@@ -6,6 +6,7 @@ import {
   Alert,
   Badge,
   ButtonLink,
+  Code,
   Container,
   DumbbellChart,
   Grid,
@@ -47,6 +48,7 @@ const lumen = getBenchmarkLibraryResult('lumen')
 const shadcn = getBenchmarkLibraryResult('shadcn')
 const antd = getBenchmarkLibraryResult('antd')
 const mantine = getBenchmarkLibraryResult('mantine')
+const mui = getBenchmarkLibraryResult('mui')
 const others = round.libraries.filter(result => result.library.id !== 'lumen')
 const lowestOtherCost = Math.min(...others.map(result => result.costUsd.min))
 const checksPerRun = Math.max(...lumen.runs.map(run => run.checksTotal))
@@ -156,7 +158,11 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
 
 <BaseLayout
   article={{ author: 'Santiago Molina', publishedAt: provenance.date, type: 'TechArticle' }}
-  breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/benchmark', label: 'AI agent benchmark' }]}
+  breadcrumbs={[
+    { href: '/', label: 'Home' },
+    { href: '/guides', label: 'Guides' },
+    { href: '/benchmark', label: 'AI agent benchmark' }
+  ]}
   description="Five React UI libraries, each with its own agent skill and MCP server, ran the same three app sessions three times: tokens, time, cost, checks and axe."
   title={`UI library benchmark for AI coding agents${siteTitleSuffix}`}
 >
@@ -177,7 +183,7 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
       <Alert>
         One model at one setting: {modelName} at {provenance.effort} effort in Claude Code{' '}
         {provenance.claudeCode}, three runs per library, {round.sessionCount} sessions. Lumen ran from
-        an unpublished 6.0 build, <code>{provenance.lumenCommit}</code>. Three runs show the spread,
+        an unpublished 6.0 build, <Code>{provenance.lumenCommit}</Code>. Three runs show the spread,
         not a statistical difference, and the token ranges overlap.
       </Alert>
 
@@ -223,6 +229,7 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
               domain={chartDomain(chart)}
               formatValue={chart.format}
               heading={chart.heading}
+              labels={{ category: 'Library' }}
               referenceLabel="Lowest run"
               summary={chartSummary(chart)}
               valueLabel="Highest run"
@@ -236,7 +243,7 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
               <tr>
                 <th scope="col">Library</th>
                 <th scope="col">Total tokens</th>
-                {benchmarkPhases.map(phase => <th scope="col">{benchmarkPhaseLabels[phase]}</th>)}
+                {benchmarkPhases.map(phase => <th scope="col">{benchmarkPhaseLabels[phase]} tokens</th>)}
                 <th scope="col">Requests</th>
                 <th scope="col">Minutes</th>
                 <th scope="col">Cost estimate</th>
@@ -283,8 +290,19 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
             </li>
             <li>
               <strong>Lookup size.</strong> shadcn/ui’s MCP results came to{' '}
-              {formatThousands(shadcn.mcpResultChars.median)} characters a run; Lumen’s came to{' '}
-              {formatThousands(lumen.mcpResultChars.median)}.
+              {formatThousands(shadcn.mcpResultChars.median)} characters a run at the median; Lumen’s came
+              to {formatThousands(lumen.mcpResultChars.median)}.
+            </li>
+            <li>
+              <strong>Fewer calls.</strong> Material UI made {count(mui.mcpCalls.median)} MCP calls a run
+              at the median, against Lumen’s {count(lumen.mcpCalls.median)}. Ant Design sent{' '}
+              {count(antd.requests.median)} model requests a run, against Lumen’s{' '}
+              {count(lumen.requests.median)}.
+            </li>
+            <li>
+              <strong>Team page consistency.</strong> At the median, Ant Design’s and Mantine’s Team pages
+              used {count(antd.teamOnlyStyleValues.median)} style values that no other page used. Lumen’s
+              used {describeRange(lumen.teamOnlyStyleValues, count)} in every run.
             </li>
             <li>
               <strong>Overlapping ranges.</strong> Ant Design’s lowest run
@@ -294,8 +312,8 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
             </li>
           </ul>
           <p>
-            Fieldnote, the session that starts from an empty project, has the widest spread between
-            libraries. The later sessions, which can reuse Fieldnote’s code, are closer.
+            At the median, Fieldnote, the session that starts from an empty project, has the widest
+            spread between libraries. The later sessions, which can reuse Fieldnote’s code, are closer.
           </p>
         </Prose>
       </Stack>
@@ -362,7 +380,7 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
           </p>
         </Prose>
         <Tabs initialValue="light">
-          <TabsList aria-label="Screen">
+          <TabsList aria-label="Screenshot view">
             {benchmarkScreenshotViews.map(view => <TabsTrigger value={view.id}>{view.label}</TabsTrigger>)}
           </TabsList>
           {benchmarkScreenshotViews.map(view => (
@@ -448,8 +466,8 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
             </li>
             <li>
               The sessions could read this machine’s global Git settings, so in run 3 the shadcn/ui
-              settings page in Fieldnote and Grow prefills the Git user name. Later runs hide those
-              settings.
+              settings page in Fieldnote and the Team page prefills the Git user name. The harness now
+              hides those settings from future runs.
             </li>
             <li>
               Lumen’s maintainer wrote and ran this benchmark. The other setups follow each library’s
