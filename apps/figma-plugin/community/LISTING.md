@@ -1,6 +1,6 @@
 # Lumen for Figma listing materials
 
-These are prepared **Lumen for Figma 1.2.0** (Lumen 6) listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
+These are prepared **Lumen for Figma 6.0.0** (Lumen 6) listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
 Publish only after the target packages and documentation are live and verified, following the [publication workflow](../README.md#figma-community-publication).
 
 ## Listing fields
