@@ -112,7 +112,15 @@ jobs:
           browsers: chromium
       - name: Ensure watchOS simulator support
         if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
-        run: xcodebuild -downloadPlatform watchOS
+        # CoreSimulator can still be starting on a fresh runner, which fails the download with
+        # "Unable to connect to simulator".
+        run: |
+          for attempt in 1 2 3; do
+            xcodebuild -downloadPlatform watchOS && exit 0
+            echo "::warning::The watchOS platform download failed on attempt ${attempt}."
+            sleep 30
+          done
+          exit 1
       - name: Run equivalent Apple gate
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
