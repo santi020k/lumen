@@ -40,8 +40,8 @@ jobs:
 
           node scripts/check-playground-apple-release.mjs
           release_version="$(node -p "require('./apps/playground-apple/release.json').version")"
-          if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error title=Invalid version::Use a version such as 1.0 or 1.0.0."
+          if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error title=Invalid version::Use a three-part version such as 6.0.0."
             exit 1
           fi
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
