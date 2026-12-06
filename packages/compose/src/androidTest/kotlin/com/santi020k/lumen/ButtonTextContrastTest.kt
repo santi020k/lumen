@@ -57,11 +57,10 @@ class ButtonTextContrastTest {
             composeRule.waitForIdle()
             val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
             assertTextColor("quiet-label", lumenColorMix(colors.danger, colors.ink, LumenToneTextMix))
-            // Success keeps the brand foreground wherever it reads at 4.5:1 on the success fill.
-            val positive = lumenReadableButtonForeground(colors.success, colors.onBrand)
-            val (light, dark) = listOf(colors.success.luminance(), positive.luminance()).sortedDescending()
-            assertTrue((light + 0.05f) / (dark + 0.05f) >= 4.5f)
-            assertTextColor("positive-label", positive)
+            // Both v6 default schemes keep the brand foreground, which reads at 4.5:1 on the success fill.
+            val (lighter, darker) = listOf(colors.success.luminance(), colors.onBrand.luminance()).sortedDescending()
+            assertTrue((lighter + 0.05f) / (darker + 0.05f) >= 4.5f)
+            assertTextColor("positive-label", colors.onBrand)
             composeRule.onNodeWithTag("quiet-action").assertHasClickAction()
             composeRule.onNodeWithTag("loading-action").assertIsNotEnabled()
         }

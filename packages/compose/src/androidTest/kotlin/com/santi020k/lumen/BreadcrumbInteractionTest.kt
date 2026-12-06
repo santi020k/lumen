@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -73,10 +74,11 @@ class BreadcrumbInteractionTest {
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("Current location").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         // A clipped single line is laid out at unbounded width, so hasVisualOverflow is always set.
-        // The whole label must fit its own measured width without an ellipsis instead.
-        val layout = layouts.single()
-        assertFalse(layout.isLineEllipsized(0))
-        assertTrue(layout.getLineRight(0) <= layout.size.width)
+        // The label must keep its ellipsis off and end inside the trail instead.
+        assertFalse(layouts.single().isLineEllipsized(0))
+        val trail = rule.onNodeWithContentDescription("Location").getUnclippedBoundsInRoot()
+        val current = rule.onNodeWithText("Current location").getUnclippedBoundsInRoot()
+        assertTrue(current.right <= trail.right)
         rule.onNodeWithContentDescription("Show hidden locations").assertExists()
     }
 }
