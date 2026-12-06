@@ -1,6 +1,23 @@
 {
   "generatorVersion": "1.2.2",
   "routes": {
+    "/benchmark": {
+      "alt": "UI library benchmark for AI coding agents — Community & resources social preview from Lumen UI",
+      "description": "Five React UI libraries, each with its own agent skill and MCP server, ran the same three app sessions three times: tokens, time, cost, checks and axe.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "benchmark.webp",
+          "primary": true,
+          "url": "/og/pages/benchmark.webp?v=8653454d68ad",
+          "version": "8653454d68ad",
+          "width": 1200
+        }
+      ],
+      "pathname": "/benchmark",
+      "title": "UI library benchmark for AI coding agents - Lumen UI"
+    },
     "/blog/accessible-by-default-keyboard-and-focus": {
       "alt": "Accessible by default: keyboard and focus in every component — Blog social preview from Lumen UI",
       "description": "How Lumen components handle Tab and arrow keys, Escape, focus return, visible focus, target size and reduced motion, and the tests that enforce them.",
