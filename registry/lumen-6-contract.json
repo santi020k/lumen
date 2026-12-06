@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
   "targetVersion": "6.0.0",
-  "status": "draft",
+  "status": "approved",
+  "approval": {
+    "approver": "Santiago Molina (santi020k, release owner)",
+    "date": "2026-12-06",
+    "decision": "Approve the Lumen 6.0.0 coordinated major release reviewed in pull request 137 for publication after it merges into main: the npm packages, the Swift package tag, the Compose and Wear artifacts, and the lumen-dioxus, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates.",
+    "reviewedRevision": "0fa3e46ec14b87b2d764c5b010846fb80b003a3d",
+    "evidence": [
+      "https://github.com/santi020k/lumen/pull/137",
+      "https://github.com/santi020k/lumen/commit/0fa3e46ec14b87b2d764c5b010846fb80b003a3d"
+    ]
+  },
   "publication": "unverified",
   "swiftApiBaseline": "v5.4.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
