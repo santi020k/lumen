@@ -199,7 +199,7 @@ test('builds every workspace package that repository TypeScript imports', async 
   for (const file of linted) {
     const source = await readFile(join(root, file), 'utf8')
 
-    for (const [, name] of source.matchAll(/(?:from |import\()'(@santi020k\/[a-z0-9-]+)'/gu))
+    for (const [, name] of source.matchAll(/(?:from |import\()'(@santi020k\/[a-z0-9-]+)(?:\/[^']*)?'/gu))
       if (workspaceNames.has(name)) imported.add(name)
   }
 
@@ -220,6 +220,10 @@ test('reports a failed workspace build as a setup failure', async () => {
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+test('skips the workspace build when no package needs it', () => {
+  assert.equal(buildRepositoryWorkspaceImports(root, []), undefined)
 })
 
 test('canonical validation and Quality run the Pawl gate', async () => {

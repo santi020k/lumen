@@ -111,6 +111,9 @@ const setupFailure = (error, fallback) => {
 
 // Returns a setup failure when the build fails, and nothing when it succeeds.
 export const buildRepositoryWorkspaceImports = (root = rootDirectory, packages = repositoryWorkspaceImports) => {
+  // Without a filter Turbo would build the whole monorepo.
+  if (packages.length === 0) return
+
   try {
     // Turbo prints progress on stdout, which carries the JSON report, so its output goes to stderr.
     execFileSync('pnpm', ['exec', 'turbo', 'run', 'build', ...packages.map(name => `--filter=${name}`)], {
