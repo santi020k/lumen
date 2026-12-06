@@ -1930,6 +1930,9 @@ behaviorTest(
       content: element.scrollHeight
     }))
     expect(dimensions.content).toBeGreaterThan(dimensions.visible)
+    // Let the open transition settle first. On a slow CI runner WebKit could focus the last field while
+    // the dialog was still moving into place and leave it scrolled out of view.
+    await dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
     await page.getByLabel('Record field 20', { exact: true }).focus()
     await expect(page.getByLabel('Record field 20', { exact: true })).toBeInViewport()
     await expect(dialog.getByRole('button', { name: 'Save changes' })).toBeInViewport()
