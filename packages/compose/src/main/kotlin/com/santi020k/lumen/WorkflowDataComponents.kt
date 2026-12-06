@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
@@ -67,7 +68,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.Locale
 
 // Attachment ------------------------------------------------------------------------------------
 
@@ -414,7 +414,7 @@ fun LumenSteps(
     content: (@Composable (LumenStepsItem) -> Unit)? = null
 ) {
     val first = resolveLumenStepsStart(start)
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     Column(
         modifier
             .fillMaxWidth()

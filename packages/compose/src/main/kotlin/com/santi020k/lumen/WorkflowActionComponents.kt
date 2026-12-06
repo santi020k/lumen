@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -253,7 +254,7 @@ fun LumenFloatingBadge(
     label: String? = null,
     content: @Composable () -> Unit
 ) {
-    val text = lumenFloatingBadgeText(count, max, showZero, Locale.getDefault())
+    val text = lumenFloatingBadgeText(count, max, showZero, LocalLocale.current.platformLocale)
     Box(modifier) {
         content()
         if (text != null) {

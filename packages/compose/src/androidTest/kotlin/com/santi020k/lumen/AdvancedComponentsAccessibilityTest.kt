@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalProvidableLocaleList
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +32,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.util.Locale
@@ -63,6 +66,22 @@ class AdvancedComponentsAccessibilityTest {
         composeRule.onNodeWithText("Confirm").performClick()
         composeRule.runOnIdle { assertEquals(LumenTimeSelection(8, 30), value.value); assertEquals(1, changes) }
         composeRule.onNodeWithContentDescription("Meeting time: 08:30").assertHasClickAction()
+    }
+
+    @Test
+    fun timeFieldFollowsCompositionLocaleChanges() {
+        val locales = mutableStateOf(LocaleList("en-US"))
+        composeRule.setContent {
+            LumenTheme {
+                CompositionLocalProvider(LocalProvidableLocaleList provides locales.value) {
+                    LumenTimeField("Meeting", LumenTimeSelection(14, 30), {}, is24Hour = false)
+                }
+            }
+        }
+        composeRule.onNodeWithContentDescription("Meeting: 2:30 PM").assertExists()
+        // A per-app language change recomposes the field with Korean's afternoon marker.
+        composeRule.runOnIdle { locales.value = LocaleList("ko-KR") }
+        composeRule.onNodeWithContentDescription("Meeting: 2:30 \uC624\uD6C4").assertExists()
     }
 
     @Test

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -126,7 +127,8 @@ fun LumenTimeField(
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) visible = false }
 
-    val displayValue = value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) }
+    val locale = LocalLocale.current.platformLocale
+    val displayValue = value?.let { formatLumenTime(it, use24Hour, locale) }
 
     LumenFieldGroup(label = label, description = description.takeIf { errorMessage == null }, modifier = modifier) {
         // The select field chrome with a trailing clock, as a web time input shows its picker.

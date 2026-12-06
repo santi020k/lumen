@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
-import java.util.Locale
 
 /** The inset between an option list's frame and its rows, as the web list box. */
 internal val LumenListSurfacePadding: Dp = 6.dp
@@ -239,7 +239,7 @@ internal fun LumenListOption(
 @Composable
 internal fun LumenListSectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text.uppercase(Locale.getDefault()),
+        text = text.uppercase(LocalLocale.current.platformLocale),
         modifier = modifier
             .fillMaxWidth()
             .padding(start = LumenSpacing.Md, end = LumenSpacing.Md, top = LumenSpacing.Sm, bottom = LumenSpacing.Xs)
