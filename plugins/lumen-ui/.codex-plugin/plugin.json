@@ -1,6 +1,6 @@
 {
   "name": "lumen-ui",
-  "version": "1.1.0",
+  "version": "6.0.0",
   "description": "Build accessible web and native interfaces from Lumen's real component contracts.",
   "author": {
     "name": "Santiago Molina",
