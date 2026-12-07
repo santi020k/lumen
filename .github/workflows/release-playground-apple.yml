@@ -32,6 +32,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 #v7.1.0  v7
+        with:
+          node-version: 22.x
+
+      - name: Require approved merged release source
+        run: node scripts/check-approved-release-revision.mjs --require-current-approval
+
       - name: Verify release request
         id: release
         shell: bash
@@ -40,8 +47,8 @@ jobs:
 
           node scripts/check-playground-apple-release.mjs
           release_version="$(node -p "require('./apps/playground-apple/release.json').version")"
-          if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error title=Invalid version::Use a version such as 1.0 or 1.0.0."
+          if [[ ! "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error title=Invalid version::Use a three-part version such as 6.0.0."
             exit 1
           fi
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then

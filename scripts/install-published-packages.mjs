@@ -8,7 +8,37 @@ import { pathToFileURL } from 'node:url'
 // manual rerun when the window was six 20-second waits. Sixteen 30-second waits cover about 8 minutes.
 const propagationAttempts = 16
 
+const tarballNotFoundMarker = ' 404 Not Found - GET '
+
 const installationDiagnostic = result => [result.stdout, result.stderr].filter(Boolean).join('\n')
+
+/**
+ * Whether npm failed only because a new tarball isn't served everywhere yet. The 6.0.0 release saw
+ * npm list a version and then get a cached 404 for its tarball. A missing package fails on the
+ * metadata request instead, which isn't a `.tgz` URL, so it still fails at once; a missing version
+ * of an existing package reports ETARGET and is retried as propagation.
+ *
+ * @param {string} diagnostic
+ * @returns {boolean}
+ */
+const isTarballPropagationFailure = diagnostic =>
+  /^npm (?:error|ERR!) code E404$/mu.test(diagnostic) &&
+  diagnostic.split('\n').some(line => {
+    const markerStart = line.indexOf(tarballNotFoundMarker)
+
+    if (markerStart === -1) return false
+
+    const [url = ''] = line.slice(markerStart + tarballNotFoundMarker.length).split(' ', 1)
+
+    return url.startsWith('https://') && url.endsWith('.tgz')
+  })
+
+/**
+ * @param {string} diagnostic
+ * @returns {boolean}
+ */
+const isPropagationFailure = diagnostic =>
+  /^npm (?:error|ERR!) code ETARGET$/mu.test(diagnostic) || isTarballPropagationFailure(diagnostic)
 
 export const installPublishedPackages = async (
   specs,
@@ -41,7 +71,7 @@ export const installPublishedPackages = async (
 
     const diagnostic = installationDiagnostic(result)
 
-    if (!/^npm (?:error|ERR!) code ETARGET$/mu.test(diagnostic) || attempt === propagationAttempts) {
+    if (!isPropagationFailure(diagnostic) || attempt === propagationAttempts) {
       throw new Error(`Published package installation failed (exit ${result.status}).\n${diagnostic}`)
     }
 

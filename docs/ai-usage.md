@@ -1240,7 +1240,7 @@ See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 The portable skills are `lumen-ui` for implementation, `lumen-review` for a read-only audit, and
 `lumen-migrate` for an explicitly requested upgrade. Their canonical sources live under `skills/`;
 `pnpm run generate:plugin-package` produces the client snapshots. Both client manifests use plugin
-1.1.0 and pin the v6 catalog. The source manifests do not establish registry availability or directory approval.
+6.0.0, which follows the Lumen major, and pin the v6 catalog. The source manifests do not establish registry availability or directory approval.
 
 Before applying MCP contracts, call `lumen_check_compatibility` with resolved versions from installed
 metadata or native lock files. A manifest range is not an installed version. When versions differ,

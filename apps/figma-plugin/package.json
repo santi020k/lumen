@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-figma-plugin",
-  "version": "1.2.0",
+  "version": "6.0.0",
   "private": true,
   "description": "Offline Figma plugin for versioned Lumen web and native starters and design handoff.",
   "author": {

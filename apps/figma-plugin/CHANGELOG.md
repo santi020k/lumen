@@ -1,7 +1,8 @@
 # Lumen for Figma
 
-## 1.2.0
+## 6.0.0
 
+- Follow the Lumen major version. This release, prepared locally as 1.2.0 and never published, ships as 6.0.0 to match Lumen 6. A Lumen major release moves the plugin to `X.0.0`; its minor and patch versions stay independent of the library.
 - Add the santi020k Mono appearance (Light or Dark starting mode) for v6 web exports, including the matching ThemeToggle pair.
 - Add **Brand palette** for v6 web exports: start from the Field, Clay or KinJar palette, or generate one from a brand color with `createLumenPalette`. Exports set `data-lumen-palette` (the starter name, or `brand-<hex>` for a custom color) over the chosen appearance and include the contrast-checked light and dark CSS; the handoff records the seeds and notes that a palette replaces Aura's gradient with a solid fill.
 - Recognize every public component in the canonical Lumen UI Library by its library key: all 239 component families, including SearchDialog, SearchDialogTrigger, DialogForm, InlineEdit and SidebarTrigger and the Pill, Table, DataTable and Skeleton presentation sets. Sheet and SectionHeader resolve through their new component sets and their former standalone keys. Components without a property mapping are no longer reported as unverified; web starters include a named placeholder and the handoff asks the agent to implement them with the public contract, or warns that an older target may predate the component. Renamed instances are still recognized; copied libraries, detached instances and layer names alone still require review.

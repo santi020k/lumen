@@ -145,7 +145,9 @@ const starterDraft = (name: string | undefined): Draft | null => {
 }
 
 /** A saved palette made from a starting point reopens as that starting point. */
-const storedDraft = ({ brand, accent = null }: StoredStarterPalette): Draft => {
+const storedDraft = ({ brand, accent: storedAccent }: StoredStarterPalette): Draft => {
+  const accent = storedAccent ?? null
+
   const match = starterEntries.find(([name]) => {
     const draft = starterDraft(name)
 

@@ -204,10 +204,10 @@ updates, deletes, sends, publishes, enqueues, logs user content, or changes exte
 - Once publication is confirmed, replace the under-review notice in the README and documentation
   site with the public directory link.
 
-## Next candidate: plugin 1.1.0 and Lumen 6
+## Next candidate: plugin 6.0.0 and Lumen 6
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
-wrappers. Both client manifests carry version 1.1.0. The local stdio configuration pins
+wrappers. Both client manifests carry version 6.0.0, which follows the Lumen major. The local stdio configuration pins
 `@santi020k/lumen-mcp@6.0.0`; publish that package before distributing the plugin update.
 
 The candidate includes three skills (build, review, migration), seventeen read-only catalog tools,
@@ -223,7 +223,7 @@ plugin capabilities in the disclosure. Publication, deployment, and directory re
 gates; local validation does not establish that the candidate is publicly available.
 
 Generate the upload with `pnpm run package:plugin`. The Codex archive at
-`dist/plugins/lumen-ui-1.1.0-codex.zip` replaces the local stdio connection with the production
+`dist/plugins/lumen-ui-6.0.0-codex.zip` replaces the local stdio connection with the production
 HTTPS endpoint while retaining the canonical metadata and three skills. It excludes Claude
 agents and local compatibility files. The command also produces a Claude archive for installation
 checks. Archive generation validates snapshots first, includes only explicit plugin assets, and

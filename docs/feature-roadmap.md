@@ -341,6 +341,12 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
   WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
   runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
+- Split the `phone-input` runtime chunk of `@santi020k/lumen-astro` (517 kB, mostly phone metadata).
+  The runtime loads it only for pages with `[data-ui-phone-input]`, but every consumer build, such
+  as the Astro starter, warns about a chunk over 500 kB.
+- Publish the Lumen UI plugin mirror at 6.0.0: `sync-claude-plugin.yml` exports the plugin from the
+  release tag, and the `v6.0.0` tag still carries plugin 1.1.0 (mirrored as 1.1.6). The next stable
+  release tag publishes 6.0.0.
 - Default the remaining Compose `locale` parameters (LumenTimer, LumenNumberField, comparison,
   utility and workflow form components) and the utility typeahead to the composition locale, as
   6.0.0 did for time fields, badges, steps and option-list headers.

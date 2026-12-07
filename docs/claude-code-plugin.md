@@ -90,7 +90,7 @@ public marketplace:
 claude --plugin-dir ./plugins/lumen-ui
 ```
 
-`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-1.1.0-claude.zip` for a clean
+`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-6.0.0-claude.zip` for a clean
 installation fixture. Test a fresh install and an upgrade using a temporary local marketplace
 and `--scope local`, then verify all three cached skills and the exact MCP pin. Remove only that
 test installation and marketplace after verification. A successful cache install does not prove
@@ -126,7 +126,11 @@ pinned local MCP. The directory mirror sends catalog queries to the hosted servi
 through a separate [connector submission](https://claude.com/docs/connectors/building/submission).
 
 The first sync uses the source plugin version. Later syncs use a newer source version when
-available and otherwise increment the mirror's patch version. Each mirror commit names the source
+available and otherwise increment the mirror's patch version. The source version follows the Lumen
+major (see [Shared major versions](../CONTRIBUTING.md#shared-major-versions)), so a major Lumen
+release publishes the plugin at `X.0.0`. Lumen 6 is the exception: the plugin joined the shared major
+after the `v6.0.0` tag, which still carries plugin 1.1.0, so the mirror stays at 1.1.6 until the
+next stable release tag publishes 6.0.0. Each mirror commit names the source
 Lumen tag. Rerun the workflow from `main` to sync the latest stable release after a setup or delivery
 failure.
 

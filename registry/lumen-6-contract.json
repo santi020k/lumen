@@ -5,11 +5,11 @@
   "approval": {
     "approver": "Santiago Molina (santi020k, release owner)",
     "date": "2026-12-06",
-    "decision": "Approve the Lumen 6.0.0 coordinated major release reviewed in pull request 137 for publication after it merges into main: the npm packages, the Swift package tag, the Compose and Wear artifacts, and the lumen-dioxus, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates.",
-    "reviewedRevision": "0fa3e46ec14b87b2d764c5b010846fb80b003a3d",
+    "decision": "Approve the Lumen Playground 6.0.0 App Store (iOS and macOS) and Google Play store delivery reviewed in pull request 140, which aligns the store playground apps, the Lumen for Figma plugin and the lumen-ui plugin with the Lumen 6 major after the published 6.0.0 release, and gives full Playwright CI runs enough time to finish.",
+    "reviewedRevision": "ef5fc783440cddf75a73cb7214cd81867dab71e3",
     "evidence": [
-      "https://github.com/santi020k/lumen/pull/137",
-      "https://github.com/santi020k/lumen/commit/0fa3e46ec14b87b2d764c5b010846fb80b003a3d"
+      "https://github.com/santi020k/lumen/pull/140",
+      "https://github.com/santi020k/lumen/commit/ef5fc783440cddf75a73cb7214cd81867dab71e3"
     ]
   },
   "publication": "unverified",
