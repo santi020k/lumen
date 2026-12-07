@@ -56,6 +56,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -78,7 +79,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -629,6 +629,8 @@ fun LumenListBox(
     var active by remember { mutableIntStateOf(-1) }
     val style = lumenListSurfaceStyle()
     val name = if (required) "$label, $requiredLabel" else label
+    // Type-ahead matching folds case in the app language, such as Turkish dotted and dotless I.
+    val locale = LocalLocale.current.platformLocale
 
     fun choose(index: Int) {
         val option = normalized.getOrNull(index) ?: return
@@ -651,7 +653,7 @@ fun LumenListBox(
                 if (time - typeahead.last > LumenListBoxTypeaheadMillis) typeahead.query = ""
                 typeahead.last = time
                 typeahead.query += String(Character.toChars(codePoint))
-                val match = findLumenListBoxTypeahead(normalized, typeahead.query, active, Locale.getDefault())
+                val match = findLumenListBoxTypeahead(normalized, typeahead.query, active, locale)
                 if (match >= 0) active = match
             }
         }

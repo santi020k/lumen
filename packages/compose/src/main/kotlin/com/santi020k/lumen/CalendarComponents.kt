@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -103,7 +104,8 @@ fun LumenCalendar(
     loadingLabel: String = "Loading", emptyLabel: String = "No dates", invalidLabel: String = "Invalid calendar",
     previousMonthLabel: String = "Previous month", nextMonthLabel: String = "Next month", todayLabel: String = "Today",
     weekdayLabels: List<String> = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-    formatDay: (LumenCalendarDay) -> String = { it.key }, formatMonth: (LumenCalendarDay) -> String = { lumenCalendarMonthLabel(it) }
+    formatDay: (LumenCalendarDay) -> String = { it.key }, formatMonth: (LumenCalendarDay) -> String =
+        LocalLocale.current.platformLocale.let { locale -> { day: LumenCalendarDay -> lumenCalendarMonthLabel(day, locale) } }
 ) {
     val colors = LocalLumenTheme.current.colors
     val named = LocalLumenNamedTheme.current

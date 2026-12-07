@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -78,10 +79,10 @@ internal fun lumenParseCalendarDate(value: String): Long? {
     val formatter = lumenUtcDateFormat()
     return try { formatter.parse(value)?.takeIf { formatter.format(it) == value }?.time } catch (_: java.text.ParseException) { null }
 }
-private fun lumenFormatCalendarDate(date: String): String {
+private fun lumenFormatCalendarDate(date: String, locale: Locale): String {
     val epoch = lumenParseCalendarDate(date) ?: return date
-    return DateFormat.getDateInstance(DateFormat.MEDIUM).apply {
-        calendar = GregorianCalendar(TimeZone.getTimeZone("UTC")).apply { gregorianChange = Date(Long.MIN_VALUE) }
+    return DateFormat.getDateInstance(DateFormat.MEDIUM, locale).apply {
+        calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply { gregorianChange = Date(Long.MIN_VALUE) }
     }.format(Date(epoch))
 }
 internal fun lumenCalendarModel(data: List<LumenCalendarHeatmapDatum>, startDate: String, endDate: String, weekStartsOn: Int, domain: ClosedFloatingPointRange<Double>?): LumenCalendarModel {
@@ -153,7 +154,7 @@ internal data class LumenCalendarMonthLabel(val week: Int, val text: String)
  * One label per month in the range, placed at the week column holding the month's first day (the
  * first month starts at week 0). Names are the localized short stand-alone month, such as "Jan".
  */
-internal fun lumenCalendarMonthLabels(model: LumenCalendarModel, locale: Locale = Locale.getDefault()): List<LumenCalendarMonthLabel> {
+internal fun lumenCalendarMonthLabels(model: LumenCalendarModel, locale: Locale): List<LumenCalendarMonthLabel> {
     val format = SimpleDateFormat("LLL", locale).apply {
         calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply { gregorianChange = Date(Long.MIN_VALUE) }
     }
@@ -179,7 +180,7 @@ internal fun lumenCalendarHeatmapCellSize(available: Float, weeks: Int, minimum:
     if (weeks <= 0 || !available.isFinite()) minimum else (available / weeks).coerceIn(minimum, max(minimum, maximum))
 
 @Composable
-fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: String, endDate: String, label: String, modifier: Modifier = Modifier, weekStartsOn: Int = 0, domain: ClosedFloatingPointRange<Double>? = null, heading: String? = null, description: String? = null, labels: LumenChartLabels = LumenChartLabels(), showData: Boolean = true, formatDate: (String) -> String = ::lumenFormatCalendarDate, weekdayLabels: List<String> = DateFormatSymbols.getInstance().shortWeekdays.drop(1)) {
+fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: String, endDate: String, label: String, modifier: Modifier = Modifier, weekStartsOn: Int = 0, domain: ClosedFloatingPointRange<Double>? = null, heading: String? = null, description: String? = null, labels: LumenChartLabels = LumenChartLabels(), showData: Boolean = true, formatDate: (String) -> String = LocalLocale.current.platformLocale.let { locale -> { date: String -> lumenFormatCalendarDate(date, locale) } }, weekdayLabels: List<String> = DateFormatSymbols.getInstance(LocalLocale.current.platformLocale).shortWeekdays.drop(1)) {
     val theme = LocalLumenTheme.current
     val model = lumenCalendarModel(data, startDate, endDate, weekStartsOn, domain)
     val available = model.cells.count { it.value != null }
@@ -187,7 +188,8 @@ fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: Strin
     val axisStyle = lumenChartAxisTextStyle()
     val density = LocalDensity.current
     val days = (0..6).map { measurer.measure(weekdayLabels.getOrNull((it + weekStartsOn) % 7) ?: "", axisStyle) }
-    val months = remember(model) { lumenCalendarMonthLabels(model) }
+    val locale = LocalLocale.current.platformLocale
+    val months = remember(model, locale) { lumenCalendarMonthLabels(model, locale) }
     val monthTexts = months.map { measurer.measure(it.text, axisStyle) }
     val labelWidth = (days.maxOfOrNull { it.size.width } ?: 0).toFloat()
     val labelHeight = (days.maxOfOrNull { it.size.height } ?: 0).toFloat()

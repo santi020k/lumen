@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -160,7 +161,7 @@ fun LumenDataTable(
                     intent = LumenButtonIntent.Secondary
                 ) { LumenText(if (allSelected) deselectAllLabel else selectAllLabel) }
             }
-            LumenNativeTableContent(columns, LumenTableModel.sorted(rows, columns, sort, sortMode), layout, missingLabel,
+            LumenNativeTableContent(columns, LumenTableModel.sorted(rows, columns, sort, sortMode, LocalLocale.current.platformLocale), layout, missingLabel,
                 sort, onSortChange, selectedIds, onSelectionChange, enabled && !readOnly, formatSort)
         }
     }

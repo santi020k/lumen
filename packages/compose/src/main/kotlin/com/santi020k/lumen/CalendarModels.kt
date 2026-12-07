@@ -72,7 +72,7 @@ internal fun lumenCalendarMonthPattern(locale: Locale): String =
  */
 internal fun lumenCalendarMonthLabel(
     day: LumenCalendarDay,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale,
     pattern: String = lumenCalendarMonthPattern(locale)
 ): String {
     val calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply {

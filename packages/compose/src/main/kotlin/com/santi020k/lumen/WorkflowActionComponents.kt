@@ -98,7 +98,7 @@ private class LumenSelectionMemory(var previous: Int)
 fun LumenSelectionBar(
     count: Int,
     modifier: Modifier = Modifier,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     label: (Int) -> String = { lumenSelectionCountText(it, locale) },
     onClear: (() -> Unit)? = null,
     clearLabel: String = "Clear selection",

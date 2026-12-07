@@ -56,6 +56,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -297,7 +298,7 @@ fun LumenCharacterCount(
     max: Int,
     modifier: Modifier = Modifier,
     announceAt: List<Int> = listOf(20, 10, 0),
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     remainingLabel: (Int) -> String = { lumenCharacterCountRemainingText(it, locale) },
     overLabel: (Int) -> String = { lumenCharacterCountOverText(it, locale) }
 ) {
