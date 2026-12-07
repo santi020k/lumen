@@ -1,9 +1,0 @@
-body {
-  min-width: 320px;
-}
-
-/* The filled indigo is too dark to read as a focus ring on the dark page: use a lighter shade. */
-[data-mantine-color-scheme='dark'] .mantine-focus-auto:focus-visible,
-[data-mantine-color-scheme='dark'] .mantine-focus-always:focus {
-  outline-color: var(--mantine-color-indigo-4);
-}

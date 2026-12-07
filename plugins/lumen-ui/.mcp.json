@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "lumen": {
-      "command": "npx",
-      "args": ["-y", "@santi020k/lumen-mcp@6.0.0"]
-    }
-  }
-}

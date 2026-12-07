@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Lumen dark canvas, so a dark-mode launch never flashes a light window. -->
-    <color name="lumen_canvas">#101014</color>
-</resources>

@@ -1,6 +1,0 @@
-.adaptive-elements-trigger:not(:defined) {
-  display: none;
-}
-.adaptive-elements-owner:has(.adaptive-elements-trigger:defined) .adaptive-elements-fallback {
-  display: none;
-}

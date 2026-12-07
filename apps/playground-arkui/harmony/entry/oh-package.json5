@@ -1,7 +1,0 @@
-{
-  "name": "entry",
-  "version": "1.0.0",
-  "dependencies": {
-    "@santi020k/lumen-arkui": "file:../libs/lumen_arkui.har"
-  }
-}

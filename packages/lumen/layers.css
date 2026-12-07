@@ -1,5 +1,0 @@
-/*
- * Import before Tailwind and Lumen so Tailwind base styles run before Lumen components while
- * Tailwind utilities remain able to override component presentation.
- */
-@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;

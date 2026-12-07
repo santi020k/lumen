@@ -1,5 +1,0 @@
-# A workspace of one keeps this starter independent when it sits inside the Lumen monorepo.
-packages:
-  - .
-allowBuilds:
-  sharp: true

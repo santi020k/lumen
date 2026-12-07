@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "lumen": {
-      "command": "node",
-      "args": ["<LUMEN_REPO>/packages/mcp/bin/lumen-mcp.mjs"]
-    }
-  }
-}

@@ -1,4 +1,0 @@
-/* SearchDialog and SearchDialogTrigger bring their own styles; this file holds product layout. */
-.site-search-trigger > a {
-  flex-shrink: 0;
-}

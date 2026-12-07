@@ -1,6 +1,0 @@
-{
-  "identifier": "lumen-ai-workbench",
-  "description": "Least-privilege Tauri v2 capability for the Lumen AI Workbench main window.",
-  "windows": ["main"],
-  "permissions": ["core:default"]
-}
