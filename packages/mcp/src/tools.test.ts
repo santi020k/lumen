@@ -715,6 +715,7 @@ describe('native component tools', () => {
     expect(component && 'source' in component ? component.source : '').toContain(`export struct ${symbol}`)
     expect(result.text).toContain('Platform: harmonyos')
     expect(result.text).toContain('Maturity: Pilot')
+    expect(result.text).toContain('ohpm install @santi020k/lumen-arkui')
     expect(result.text).toContain('file:../path/to/lumen/packages/arkui')
     expect(result.text).toContain('```arkts')
     expect(result.text).toContain('LumenTheme')
@@ -766,7 +767,7 @@ describe('native component tools', () => {
     expect(result.text).toContain('not available for harmonyos')
   })
 
-  it('does not claim a published ArkUI release', () => {
+  it('keeps the hand-published ArkUI pilot out of the coordinated release versions', () => {
     const data = loadLumenData()
 
     expect(Object.keys(data.meta.packageVersions)).not.toContain('@santi020k/lumen-arkui')

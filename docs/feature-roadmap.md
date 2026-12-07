@@ -144,16 +144,18 @@ composition when needed. Toast can disable its own announcement for a host-owned
 ### ArkUI graduation
 
 The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
-catalog, four bundled font families, and generated examples shared by documentation and the
-[native consumer harness](../apps/playground-arkui/README.md). Keep pilot maturity until the
+catalog, five bundled font families, and generated examples shared by documentation and the
+[native consumer harness](../apps/playground-arkui/README.md). Its initial 6.0.0 release was
+published to ohpm by hand. Keep pilot maturity until the
 [HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
 
 - **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
   then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
   phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
-- **P1: Establish supported delivery.** The owner deferred publishing setup. Configure an authorized
-  ohpm publisher and licensed SDK runner for the GitHub release workflow, with exact-revision
-  evidence and immutable artifact verification before publication.
+- **P1: Automate ohpm releases.** The ohpm publisher is configured and 6.0.0 is published. Later
+  releases need a GitHub release workflow on a licensed HarmonyOS SDK runner, which isn't set up and
+  whose licensing is unverified, with exact-revision evidence and immutable artifact verification
+  before each publication.
 
 ### Docs site content
 

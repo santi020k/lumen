@@ -35,7 +35,7 @@ Review actual interactions and states: keyboard/focus and dismissal, accessible 
 loading/error/empty feedback, touch targets, reduced motion, and phone/desktop layout. Use existing
 project checks and rendered evidence when permitted; distinguish source findings from verified
 behavior. Native reviews use platform semantics and `supportedPlatforms`: WidgetKit is a separate
-Swift product, Wear OS is a separate Compose artifact, and ArkUI is an unpublished pilot. Do not
+Swift product, Wear OS is a separate Compose artifact, and ArkUI is a pilot on ohpm. Do not
 apply iPhone or Android phone contracts to every Apple or wearable target. Use
 [the interaction checklist](../lumen-ui/references/verification.md) for the reviewed behavior;
 report unavailable checks without treating source inspection as rendered verification.

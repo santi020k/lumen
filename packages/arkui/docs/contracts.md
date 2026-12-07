@@ -1,9 +1,9 @@
 # ArkUI component contracts
 
 ArkUI has source implementations for all 120 phone/tablet components in the incoming Lumen 6 native
-catalog. It remains an unpublished pilot until the final release revision passes native builds,
-phone rendering and accessibility verification, and supported ohpm delivery. Wearable components
-are outside this adapter's declared scope.
+catalog. It is published to ohpm and remains a pilot until the final release revision passes native
+builds plus phone rendering and accessibility verification, and later releases ship through an
+automated ohpm workflow. Wearable components are outside this adapter's declared scope.
 
 ## Controlled state and native naming
 
@@ -132,4 +132,5 @@ The native harness records source hashes and builds both the HAR and an unsigned
 A successful compile does not prove touch behavior, screen-reader output, rendering, font fidelity,
 or API 12 device behavior. Verify the final revision on a supported phone at normal and large text
 sizes, light/dark appearance, keyboard input and reduced motion. Huawei's phone-image installer
-currently blocks this machine by region, and publishing setup is intentionally deferred.
+currently blocks this machine by region. Version 6.0.0 was published to ohpm by hand; later releases
+need an automated workflow on a licensed HarmonyOS SDK runner.

@@ -1594,9 +1594,9 @@ const nativePlatformConfigs = {
     docsPlatform: 'harmonyos',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-arkui'`,
     install: () =>
-      'Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
+      'Pilot, published to ohpm. From the consuming module\'s directory, run ohpm install @santi020k/lumen-arkui. To build from a checkout of https://github.com/santi020k/lumen instead, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
     setup:
-      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. The full phone/tablet catalog and four canonical font families have source implementations. Keep Pilot maturity until exact-release native build, phone rendering, interaction, accessibility, and ohpm delivery evidence are recorded. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
+      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. The full phone/tablet catalog and five canonical font families have source implementations. Keep Pilot maturity until exact-release native build, phone rendering, interaction, and accessibility evidence is recorded and ohpm releases are automated. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
   },
   'react-native': {
     adapter: 'reactNative',

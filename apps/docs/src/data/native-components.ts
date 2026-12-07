@@ -5,8 +5,8 @@ import { arkuiComponentExamples } from './arkui-components.generated.ts'
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
 /**
- * Every native platform with component usage data. HarmonyOS (ArkUI) is an unpublished pilot that
- * covers the phone/tablet catalog and has no dedicated documentation routes yet.
+ * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot published to ohpm
+ * that covers the phone/tablet catalog and has no dedicated documentation routes yet.
  */
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
 
@@ -103,7 +103,7 @@ const platformLanguages: Record<NativeCatalogPlatformId, NativeComponentImplemen
   'react-native': 'tsx'
 }
 
-// The ArkUI adapter is an unpublished pilot, so every HarmonyOS implementation reports that status.
+// The ArkUI adapter is a pilot, so every HarmonyOS implementation reports that status.
 const platformDefaultMaturity: Record<NativeCatalogPlatformId, NativeComponentMaturity> = {
   android: 'Supported',
   apple: 'Supported',

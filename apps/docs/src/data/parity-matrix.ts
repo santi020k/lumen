@@ -46,7 +46,7 @@ interface ParityAdapter {
   guideHref?: string
   id: ParityAdapterId
   label: string
-  /** Pilot adapters are unpublished and cover a declared subset of the contracts. */
+  /** Pilot adapters have no stability guarantee and cover a declared subset of the contracts. */
   pilot: boolean
   runsOn: string
 }

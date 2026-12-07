@@ -185,7 +185,7 @@ const pageNavigation = [
           <span class="parity-cell">
             <Icon decorative name="flask-conical" size="sm" /><code>LumenText</code><Badge variant="outline">Pilot</Badge>
           </span>
-          <span>An unpublished pilot adapter exports it.</span>
+          <span>A pilot adapter, without a stability guarantee, exports it.</span>
         </li>
         <li>
           <span class="parity-cell parity-cell--none" aria-hidden="true">—</span>
@@ -423,8 +423,8 @@ const pageNavigation = [
         </li>
         {pilotAdapters.length > 0 && (
           <li>
-            <strong>Pilot adapters.</strong> {pilotSummary} {pilotAdapters.length === 1 ? 'is an' : 'are'} unpublished
-            pilot{pilotAdapters.length === 1 ? '. Its cells carry' : 's. Their cells carry'} a Pilot label.
+            <strong>Pilot adapters.</strong> {pilotSummary} {pilotAdapters.length === 1 ? 'is a pilot' : 'are pilots'} without a
+            stability guarantee. {pilotAdapters.length === 1 ? 'Its cells carry' : 'Their cells carry'} a Pilot label.
           </li>
         )}
       </ul>

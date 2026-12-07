@@ -65,7 +65,7 @@ The Claude and Codex packages share the same skills and catalog contract. Their 
 covers Astro, React, Web Components, Dioxus, React Native, SwiftUI, Compose, WidgetKit, Wear OS,
 and the HarmonyOS ArkUI pilot. SwiftUI contracts identify supported Apple OS targets; widgets and
 Wear use their separate products. React Native on HarmonyOS remains a preview and uses React Native
-contracts, while `harmonyos` selects the unpublished ArkUI pilot.
+contracts, while `harmonyos` selects the ArkUI pilot published to ohpm.
 
 See the [plugin platform table](../plugins/lumen-ui/README.md#platform-guidance) for setup targets
 and lookup boundaries. Recipe starters and `lumen_validate` cover Astro, React, and Elements only;

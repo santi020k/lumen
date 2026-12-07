@@ -259,7 +259,7 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.0.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
 | Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.0.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
 | Rust / Dioxus              | crates.io `lumen-dioxus = "6.0"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
-| HarmonyOS / ArkUI pilot    | Local source module; not published to npm or OHPM                     | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
+| HarmonyOS / ArkUI pilot    | ohpm `@santi020k/lumen-arkui`, or a local `file:` source module       | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
 | Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 
@@ -277,8 +277,8 @@ WidgetKit extensions use `LumenWidgetUI`, and Wear OS apps use the dedicated Wea
 `LumenWearTheme`; their focused presentation and wearable components are not the full app catalog.
 Read the returned native `supportedPlatforms` before selecting a component for iOS, macOS, tvOS,
 visionOS, watchOS, widgets, or Wear OS. The [HarmonyOS guide](harmonyos.md) distinguishes the
-unpublished ArkUI pilot from the separate React Native Harmony preview; neither implies device
-qualification or a stable public package.
+ArkUI pilot, published to ohpm, from the separate React Native Harmony preview; neither implies
+device qualification or a stable public package.
 
 React Native can use ordinary React hooks and platform-neutral application hooks. Import native
 Lumen controllers such as `useDialog`, `useTabs`, `useSelect`, `useLanguageToggle`,

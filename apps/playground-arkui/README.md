@@ -114,7 +114,7 @@ unless a narrower diagnostic run is explicitly requested.
 Edit `registry/arkui-examples/*.json` and run `pnpm run generate:arkui-examples`. The generator
 creates the native example components, the catalog selector and documentation/MCP snippets from
 the same input. Do not edit generated `.ets` examples or the generated documentation API by hand.
-The app provides one root theme and a picker for all four bundled fonts plus the system font.
+The app provides one root theme and a picker for all five bundled fonts plus the system font.
 EntryAbility publishes its typed context for the native ShareButton example.
 
 The canonical examples use local SVG resources, deterministic chart/data fixtures and explicit
