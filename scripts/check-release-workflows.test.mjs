@@ -724,6 +724,75 @@ test('initial Compose publication verifies the shared release commit before cred
   ])
 })
 
+test('Compose publication scopes signing and Maven Central secrets to the steps that use them', () => {
+  const stepsIndex = composeWorkflow.indexOf('\n    steps:\n')
+
+  assert.ok(stepsIndex >= 0, 'Compose publication must declare its steps')
+
+  assert.ok(
+    !composeWorkflow.slice(0, stepsIndex).includes('secrets.'),
+    'Compose publication must not give secrets to every step through workflow or job env'
+  )
+
+  const steps = composeWorkflow
+    .slice(stepsIndex)
+    .split(/\n(?= {6}- )/u)
+    .slice(1)
+    .map(source => ({ name: /^ {6}- (?:name|uses): (.+)$/mu.exec(source)?.[1], source }))
+
+  const findStep = name => {
+    const step = steps.find(candidate => candidate.name === name)
+
+    assert.ok(step, `Compose publication must run the ${name} step`)
+
+    return step
+  }
+
+  const stepsUsing = secret => steps.filter(step => step.source.includes(`secrets.${secret}`)).map(step => step.name)
+
+  for (const secret of ['MAVEN_SIGNING_KEY', 'MAVEN_SIGNING_PASSWORD']) {
+    assert.deepEqual(
+      stepsUsing(secret),
+      ['Validate publication credentials', 'Build signed Central Portal bundle'],
+      `${secret} must reach only the signing step`
+    )
+  }
+
+  for (const secret of ['MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD']) {
+    assert.deepEqual(
+      stepsUsing(secret),
+      ['Validate publication credentials', 'Upload to Maven Central', 'Wait for Maven Central validation'],
+      `${secret} must reach only the Maven Central requests`
+    )
+  }
+
+  assert.doesNotMatch(
+    findStep('Validate publication credentials').source,
+    /\$\{\{ secrets\.\w+ \}\}/u,
+    'the credential check must receive only whether each secret is set'
+  )
+
+  const checks = findStep('Test and check Compose').source
+
+  assert.ok(checks.includes('run: ./gradlew clean test lint apiCheck\n'), 'tests and lint must run before signing')
+
+  assert.ok(!checks.includes('secrets.'), 'tests and lint must run without publication secrets')
+
+  assert.match(
+    findStep('Build signed Central Portal bundle').source,
+    /^ {8}run: \.\/gradlew --no-daemon centralPortalBundle$/mu,
+    'the signing step must build only the bundle, in a Gradle process that exits with the step'
+  )
+
+  assertOrderedCommands(composeWorkflow, 'Compose publication', [
+    'name: Validate publication credentials',
+    'name: Test and check Compose',
+    'name: Build signed Central Portal bundle',
+    'name: Upload to Maven Central',
+    'name: Wait for Maven Central validation'
+  ])
+})
+
 test('Dioxus publication verifies the approved release commit before crates.io credentials', async () => {
   const dioxusWorkflow = await readWorkflow('publish-dioxus.yml')
 
