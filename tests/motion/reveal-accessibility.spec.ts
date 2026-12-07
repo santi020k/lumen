@@ -91,6 +91,53 @@ for (const framework of ['astro', 'react', 'elements']) {
     await page.screenshot({ path: testInfo.outputPath('tall-group.png') })
   })
 
+  test(`${framework} keeps a pressed control under the pointer and settles it for the keyboard`, async ({
+    browserName,
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(`/internal/reveal-regressions/${framework}`)
+    const press = page.locator('[data-case="press"]')
+    const button = press.getByRole('button')
+
+    await expect(press).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+    await press.evaluate(element => {
+      if (element instanceof HTMLElement) element.style.setProperty('--ui-motion-duration', '10s')
+      element.scrollIntoView({ block: 'center' })
+    })
+    await expect(press).toHaveClass(/is-revealed/)
+    // Hold the slide-up entrance mid-flight, so the press lands on a control that is still rising.
+    const held = await press.evaluate(element => {
+      const animations = element.getAnimations({ subtree: true })
+
+      for (const animation of animations) animation.pause()
+
+      return animations.length
+    })
+
+    expect(held).toBeGreaterThan(0)
+    const before = await button.boundingBox()
+
+    if (!before) throw new Error('Expected the pressed control to render')
+    await button.evaluate(element => {
+      element.addEventListener('click', () => {
+        element.setAttribute('data-clicked', 'true')
+      })
+    })
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
+    await page.mouse.down()
+    // The press can focus the control. Settling the entrance then would move it before the release.
+    expect(await button.boundingBox()).toEqual(before)
+    await expect(press).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+    await page.mouse.up()
+    await expect(button).toHaveAttribute('data-clicked', 'true')
+    // Keyboard focus still finishes the entrance at once.
+    await page.locator('[data-case="resize"]').getByRole('button').focus()
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+    await expect(button).toBeFocused()
+    await visibleContent(press)
+  })
+
   test(`${framework} keeps reduced-motion and no-script content visible`, async ({ page, browser }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`/internal/reveal-regressions/${framework}`)

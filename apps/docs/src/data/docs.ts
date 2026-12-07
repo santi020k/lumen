@@ -6795,7 +6795,7 @@ const apiReferenceByComponent = {
       'scroll-driven animation / reduced motion',
       'view-timeline on the root, range cover',
       '-',
-      'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Content order, reading order and focus never change.'
+      'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Under either reduced-motion signal the zoom is dropped too, so media shows whole. Content order, reading order and focus never change.'
     ),
     apiRow(
       'CSS variables',

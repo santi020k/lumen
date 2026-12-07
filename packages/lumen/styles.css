@@ -3597,7 +3597,8 @@
    view timeline and never moves, so its observed box stays stable; the children use the
    individual translate and scale properties so a consumer transform still composes. Captions
    and nested Parallax roots stay put, and :where keeps the child selector easy to override.
-   Children rest in place where scroll-driven animations are unsupported or motion is reduced. */
+   Children rest in place where scroll-driven animations are unsupported or motion is reduced, and
+   reduced motion drops the zoom too: it only covers the drift, so at rest it would just crop. */
   .ui-parallax {
     display: block;
     view-timeline: --ui-parallax y;
@@ -3608,8 +3609,10 @@
   }
 
   /* Zoom is unset at 1, so resting children keep scale: none and create no stacking context. */
-  .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
-    scale: var(--ui-parallax-zoom, none);
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      scale: var(--ui-parallax-zoom, none);
+    }
   }
 
   @supports (animation-timeline: view()) {
@@ -3683,6 +3686,11 @@
   [data-ui-motion="reduce"] .ui-view-progress,
   [data-ui-motion="reduce"].ui-view-progress {
     animation: none;
+  }
+
+  :is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax)
+    > :not(:where(figcaption, .ui-parallax)) {
+    scale: none;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
 
