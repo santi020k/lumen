@@ -5211,8 +5211,10 @@ lumen-button-link {
     overflow: clip;
   }
 
-.ui-parallax > :not(:where(figcaption, .ui-parallax)) {
-    scale: var(--ui-parallax-zoom, none);
+@media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      scale: var(--ui-parallax-zoom, none);
+    }
   }
 
 @supports (animation-timeline: view()) {
@@ -5281,6 +5283,11 @@ lumen-button-link {
   [data-ui-motion="reduce"] .ui-view-progress,
   [data-ui-motion="reduce"].ui-view-progress {
     animation: none;
+  }
+
+:is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax)
+    > :not(:where(figcaption, .ui-parallax)) {
+    scale: none;
   }
 
 .ui-split-text {

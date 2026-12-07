@@ -231,7 +231,7 @@
       "Testimonial": "76a1bf6d6d93ee6ec63f6583a0952c887186de13eceea02ea67f59bbbba8c877",
       "TestimonialGroup": "795882f4f4a674241e25afdc3f26934ca2a416b47d60847904fe80bee6668d05",
       "TextRoll": "d6c1f264300b9bd53f32d621bfd0d7a16ee22886628ae7fb86f5de325cb33801",
-      "Parallax": "92587c110ca7bf98b560c4e8ac115f7eb16962186c66d69ec25c9a5de27bb660",
+      "Parallax": "802d229abd6e216d4b71e7c8bbc5514631f8463efd069bd19567f4210ba078f8",
       "ViewProgress": "2f29e6abb374dae753a3a591a895827ef505983af5fc7d555c8a2514e33b21f5",
       "StreamMessage": "b41d3427ce618513e9643b375e4858fb0f11000066cfd2adcc69b6ca13a7bfab",
       "ToolActivity": "c5169455f777b8dfb54554c049ac74c9527db207ad765c28e816697513cc9010",
@@ -73142,7 +73142,7 @@
         {
           "attribute": "scroll-driven animation / reduced motion",
           "defaultValue": "-",
-          "description": "Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion=\"reduce\" ancestor. Content order, reading order and focus never change.",
+          "description": "Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion=\"reduce\" ancestor. Under either reduced-motion signal the zoom is dropped too, so media shows whole. Content order, reading order and focus never change.",
           "values": "view-timeline on the root, range cover"
         },
         {
@@ -80193,7 +80193,7 @@
     }
   },
   "meta": {
-    "catalogHash": "177132e6f8f1beb96f8e816decd142a51f41d87df85254a6afad06aab274630c",
+    "catalogHash": "01bf6f9b54f5e7f6e5f64dd6210e3bdf38aa8c84477599a1cffdef6bb2a060da",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [

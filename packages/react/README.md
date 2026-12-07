@@ -1017,11 +1017,11 @@ Their roots are `div` elements. With selective styles, import
 
 `Parallax` moves its direct children with the individual `translate` and `scale` properties while
 the root crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
-child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when `clip`
-is set, so use at least 1 + 2 × the largest offset. A `style` prop is merged with the generated
-`--ui-parallax-*` properties. Lumen owns `translate`, `scale`, and `animation` on the direct
-children, so wrap a child that already sets them, and keep unclipped drift modest because a moving
-child paints above its neighbors.
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when `clip` is
+set, so use at least 1 + 2 × the largest offset. Reduced motion drops the zoom with the drift. A
+`style` prop is merged with the generated `--ui-parallax-*` properties. Lumen owns `translate`,
+`scale`, and `animation` on the direct children, so wrap a child that already sets them, and keep
+unclipped drift modest because a moving child paints above its neighbors.
 
 `ViewProgress` runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on its own
 root across the `range` (`cover`, `contain`, `entry`, or `exit`). Style the root through
@@ -1831,6 +1831,8 @@ for framework examples, source detection, and Preflight choices.
 An intersecting element waits until that ratio is reached. If its size or a clipping ancestor makes
 the threshold unreachable, it stays visible without animation. Resizing and enlarged text are
 rechecked. Keyboard focus within a reveal and reduced motion bypass decorative hiding immediately.
+A pointer press that focuses a control inside a reveal keeps the entrance running instead, so the
+control stays under the pointer and the click lands; the reveal then stays shown.
 Content stays readable without JavaScript; navigation, unmount, and disconnection clean up observers.
 
 The subscribe-form components have individual entries under `/components/button`, `/components/card`,

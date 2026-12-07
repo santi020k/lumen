@@ -41,6 +41,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  // The latest input is tracked per document, so a press must not leak into the next test.
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
   document.body.replaceChildren()
   Reflect.deleteProperty(HTMLElement.prototype, 'animate')
   Reflect.deleteProperty(document, 'startViewTransition')
@@ -310,6 +312,42 @@ test('focusing an item that is still waiting to enter shows it at once', () => {
   root
     .querySelector<HTMLElement>('[data-ui-motion-key="three"]')
     ?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  expect(finish).toHaveBeenCalledOnce()
+
+  controller.destroy()
+})
+
+test('a pointer press leaves an entering item in place until keyboard focus asks for it', () => {
+  const root = fixture()
+  const finish = vi.fn()
+
+  animate.mockImplementationOnce(() => {
+    const animation = { cancel: vi.fn(), finish, finished: new Promise<void>(() => undefined) }
+
+    animations.push(animation)
+
+    return animation
+  })
+
+  const controller = createLumenMotionGroupController(root, { stagger: 40 })
+
+  controller.update(() => {
+    appendKeyed(root, ['three'])
+  })
+
+  const entering = root.querySelector<HTMLElement>('[data-ui-motion-key="three"]')
+
+  if (!entering) throw new Error('Expected entering item')
+
+  // A press focuses its target before the release; finishing the entrance then would move it.
+  entering.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+  entering.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  expect(finish).not.toHaveBeenCalled()
+
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+  entering.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
   expect(finish).toHaveBeenCalledOnce()
 

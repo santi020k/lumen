@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server'
 
 import '@santi020k/lumen/styles.css'
 
-import { Button, RevealGroup, ScrollReveal } from '@santi020k/lumen-astro'
+import { Button, Parallax, RevealGroup, ScrollReveal } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
 import { RevealRegressions } from '../../../components/internal/RevealRegressions'
@@ -39,6 +39,13 @@ const { framework } = Astro.params
           <p>Enlarged content remains readable.</p>
           <Button>Reach the enlarged group</Button>
         </RevealGroup>
+        <ScrollReveal data-case="press" animation="slide-up">
+          <p>Pressed controls stay under the pointer.</p>
+          <Button>Press the entering control</Button>
+        </ScrollReveal>
+        <Parallax data-parallax-case zoom={1.2}>
+          <div class="parallax-frame"></div>
+        </Parallax>
       </>
 )}
       {framework === 'react' && <div id="reveal-react" set:html={renderToString(createElement(RevealRegressions))} />}
@@ -56,6 +63,13 @@ const { framework } = Astro.params
           <p>Enlarged content remains readable.</p>
           <lumen-button>Reach the enlarged group</lumen-button>
         </lumen-reveal-group>
+        <lumen-scroll-reveal data-case="press" animation="slide-up">
+          <p>Pressed controls stay under the pointer.</p>
+          <lumen-button>Press the entering control</lumen-button>
+        </lumen-scroll-reveal>
+        <lumen-parallax data-parallax-case zoom="1.2">
+          <div class="parallax-frame"></div>
+        </lumen-parallax>
       </>
 )}
       <div style="min-height:100vh" aria-hidden="true"></div>
@@ -74,7 +88,7 @@ const { framework } = Astro.params
       if (island) hydrateRoot(island, createElement(RevealRegressions))
 
       if (document.querySelector('lumen-reveal-group')) {
-        defineLumenElements(['Button', 'ScrollReveal', 'RevealGroup'])
+        defineLumenElements(['Button', 'Parallax', 'ScrollReveal', 'RevealGroup'])
       }
     </script>
   </body>
@@ -84,4 +98,5 @@ const { framework } = Astro.params
   body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }
   main { max-width: 50rem; margin-inline: auto; padding: 1rem; }
   [data-case] { display: block; }
+  .parallax-frame { height: 12rem; background: hsl(var(--surface-muted)); }
 </style>

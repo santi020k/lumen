@@ -798,10 +798,10 @@ animation, so wrap a child that already sets them or runs its own animation, suc
 and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
 (1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
 zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
-offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
-cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
-and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
-accepts `div`, `figure`, or `section`.
+offsets at ±25. Reduced motion drops the zoom with the drift, so media shows whole. Keep unclipped
+drift modest: a moving child paints above its neighbors and can cover their links. Children must be
+block or replaced boxes (give a `picture` `display: block`), and an `overflow: hidden` ancestor
+becomes the scroll container that drives the timeline. `as` accepts `div`, `figure`, or `section`.
 
 ```astro
 <Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
@@ -1494,6 +1494,8 @@ Mount `UIPrimitives` once to enable the reading and clipboard controls.
 An intersecting element waits until that ratio is reached. If its size or a clipping ancestor makes
 the threshold unreachable, it stays visible without animation. Resizing and enlarged text are
 rechecked. Keyboard focus within a reveal and reduced motion bypass decorative hiding immediately.
+A pointer press that focuses a control inside a reveal keeps the entrance running instead, so the
+control stays under the pointer and the click lands; the reveal then stays shown.
 Content stays readable without JavaScript; navigation, unmount, and disconnection clean up observers.
 
 ## Editorial code blocks

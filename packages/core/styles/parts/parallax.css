@@ -14,8 +14,10 @@
 }
 
 @layer lumen.components {
-  .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
-    scale: var(--ui-parallax-zoom, none);
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      scale: var(--ui-parallax-zoom, none);
+    }
   }
 }
 
@@ -46,5 +48,12 @@
 @layer lumen.components {
   :is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax) > * {
     animation: none;
+  }
+}
+
+@layer lumen.components {
+  :is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax)
+    > :not(:where(figcaption, .ui-parallax)) {
+    scale: none;
   }
 }
