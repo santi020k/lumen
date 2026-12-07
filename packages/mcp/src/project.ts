@@ -39,19 +39,45 @@ export const lumenProjectScanLimits = {
 
 export type LumenProjectScanLimits = { [Key in keyof typeof lumenProjectScanLimits]: number }
 
+/**
+ * Bounds on the summary, so a large app still gets a reply of tens of kilobytes. Each list keeps its
+ * first or most used entries, and `scan.omitted` counts what a cap left out.
+ */
+export const lumenProjectOutputLimits = {
+  /** Lumen appearance attribute selectors listed for each global CSS file. */
+  maxAttributeSelectors: 12,
+  /** Components listed, most used first. */
+  maxComponents: 80,
+  /** Global CSS files listed. */
+  maxCssFiles: 10,
+  /** Custom property names listed for each global CSS file. */
+  maxCustomProperties: 40,
+  /** Root documents with an `<html>` element listed. */
+  maxDocuments: 5,
+  /** Files listed for each component, most used first. */
+  maxListedFiles: 3,
+  /** Prop values listed across all components, filled in component rank order. */
+  maxListedPropValues: 400,
+  /** `@santi020k/lumen*` packages listed from package.json. */
+  maxPackages: 40,
+  /** Values listed for each component prop, most used first. */
+  maxPropValues: 12,
+  /** Runtime appearance setters listed. */
+  maxRuntimeSetters: 20,
+  /** Files with Lumen stylesheet imports listed. */
+  maxStyleImportFiles: 20,
+  /** Stylesheet imports listed for each file. */
+  maxStyleImports: 12,
+  /** Characters kept from each value, name, import source and selector condition. */
+  maxValueLength: 120
+} as const
+
+export type LumenProjectOutputLimits = { [Key in keyof typeof lumenProjectOutputLimits]: number }
+
 /** Upper bound on a requested project path. */
 export const maxProjectPathLength = 4_096
 
-const maxListedFiles = 3
-const maxComponents = 80
-const maxDocuments = 5
-const maxRuntimeSetters = 20
-const maxCustomProperties = 40
-const maxStyleImports = 12
-const maxCssFiles = 10
-const maxAttributeSelectors = 12
 const maxExcerptLength = 120
-const maxValueLength = 120
 const maxRangeLength = 200
 const maxSkippedNames = 5
 const maxScanBack = 32
@@ -128,6 +154,33 @@ const classListMethods = ['add', 'remove', 'toggle']
 
 // --- Output contract ------------------------------------------------------------------------------
 
+/**
+ * Summary lists an output limit can shorten, with the words its note uses, in the order of the text
+ * report. The first item is the stable key in `scan.omitted`.
+ */
+const omittedLists = [
+  ['packages', 'Lumen package', 'Lumen packages'],
+  ['appearance.documents', 'root document', 'root documents'],
+  ['appearance.runtime', 'runtime setter', 'runtime setters'],
+  ['styles.lumenImports', 'file with Lumen stylesheet imports', 'files with Lumen stylesheet imports'],
+  ['styles.lumenImports.imports', 'stylesheet import of a listed file', 'stylesheet imports of listed files'],
+  ['styles.globalCss', 'global CSS file', 'global CSS files'],
+  [
+    'styles.globalCss.customProperties',
+    'custom property of a listed CSS file',
+    'custom properties of listed CSS files'
+  ],
+  [
+    'styles.globalCss.attributeSelectors',
+    'attribute selector of a listed CSS file',
+    'attribute selectors of listed CSS files'
+  ],
+  ['components', 'component', 'components'],
+  ['propValues', 'prop value of a listed component', 'prop values of listed components']
+] as const
+
+type OmittedList = (typeof omittedLists)[number][0]
+
 const countsSchema = z.record(z.string(), z.int().min(1))
 
 const componentUsageSchema = z.strictObject({
@@ -153,7 +206,14 @@ export const lumenProjectSummarySchema = z.strictObject({
   name: z.string().nullable(),
   packages: z.array(z.strictObject({ installed: z.string().optional(), name: z.string(), range: z.string() })),
   root: z.string(),
-  scan: z.strictObject({ files: z.int().min(0), notes: z.array(z.string()), truncated: z.boolean() }),
+  scan: z.strictObject({
+    files: z.int().min(0),
+    notes: z.array(z.string()),
+    /** Entries the output limits left out, by list, such as `components` or `styles.lumenImports`; absent when none. */
+    omitted: countsSchema.optional(),
+    /** Whether the scan stopped early at the input limits. */
+    truncated: z.boolean()
+  }),
   styles: z.strictObject({
     globalCss: z.array(
       z.strictObject({
@@ -241,6 +301,23 @@ const byteSize = (bytes: number): string => {
   if (bytes % (1024 * 1024) === 0) return `${bytes / 1024 / 1024} MB`
 
   return bytes % 1024 === 0 ? `${bytes / 1024} KB` : counted(bytes, 'byte', 'bytes')
+}
+
+/** The output limits of one scan, and how many entries each list has left out so far. */
+interface OutputBudget {
+  limits: LumenProjectOutputLimits
+  omitted: Map<OmittedList, number>
+}
+
+const addOmitted = (output: OutputBudget, list: OmittedList, count: number): void => {
+  if (count > 0) output.omitted.set(list, (output.omitted.get(list) ?? 0) + count)
+}
+
+/** The first `limit` values, each clipped to the value length limit; the rest count as omitted from `list`. */
+const cappedList = (output: OutputBudget, list: OmittedList, values: readonly string[], limit: number): string[] => {
+  addOmitted(output, list, values.length - limit)
+
+  return values.slice(0, limit).map(value => clip(value, output.limits.maxValueLength))
 }
 
 const fileKind = (name: string): FileKind | null => {
@@ -482,7 +559,12 @@ const installedVersion = async (root: string, name: string, maxBytes: number): P
   }
 }
 
-const readManifest = async (root: string, limits: LumenProjectScanLimits, notes: string[]): Promise<ManifestFacts> => {
+const readManifest = async (
+  root: string,
+  limits: LumenProjectScanLimits,
+  output: OutputBudget,
+  notes: string[]
+): Promise<ManifestFacts> => {
   const facts: ManifestFacts = { adapters: [], appFrameworks: [], name: null, packages: [] }
   const text = await readBoundedFile(join(root, 'package.json'), limits.maxFileBytes)
 
@@ -516,19 +598,27 @@ const readManifest = async (root: string, limits: LumenProjectScanLimits, notes:
 
   facts.adapters = lumenAdapters.filter(([name]) => ranges.has(name)).map(([, adapter]) => adapter)
 
-  for (const [name, range] of [...ranges].sort(([left], [right]) => left.localeCompare(right))) {
-    if (!lumenPackageName.test(name)) continue
+  const lumenPackages = [...ranges]
+    .filter(([name]) => lumenPackageName.test(name))
+    .sort(([left], [right]) => left.localeCompare(right))
 
+  addOmitted(output, 'packages', lumenPackages.length - output.limits.maxPackages)
+
+  for (const [name, range] of lumenPackages.slice(0, output.limits.maxPackages)) {
     const installed = await installedVersion(root, name, limits.maxFileBytes)
 
-    facts.packages.push({ ...(installed ? { installed } : {}), name, range: clip(range, maxRangeLength) })
+    facts.packages.push({
+      ...(installed ? { installed } : {}),
+      name: clip(name, output.limits.maxValueLength),
+      range: clip(range, maxRangeLength)
+    })
   }
 
   const unresolved = facts.packages.filter(entry => !entry.installed).map(entry => entry.name)
 
   if (unresolved.length > 0)
     notes.push(
-      `No installed version was found inside the project folder for ${unresolved.join(', ')}. Workspaces and hoisted installs keep packages outside it; ask the package manager for the resolved versions.`
+      `No installed version was found inside the project folder for ${listWithMore(unresolved)}. Workspaces and hoisted installs keep packages outside it; ask the package manager for the resolved versions.`
     )
 
   return facts
