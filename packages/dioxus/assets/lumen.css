@@ -6890,6 +6890,24 @@ lumen-date-picker.ui-date-picker-field {
     display: none;
   }
 
+@keyframes ui-copy-button-feedback {
+    from {
+      opacity: 0;
+      transform: translateY(0.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ui-copy-button[data-state="copied"] [data-slot="copy-copied"]:not([hidden]),
+    .ui-copy-button[data-state="error"] [data-slot="copy-error"]:not([hidden]) {
+      animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+    }
+  }
+
 .ui-skeleton {
     /* A default height, not a minimum, lets explicit styles and classes size placeholders below 1rem. */
     width: var(--ui-skeleton-width, auto);

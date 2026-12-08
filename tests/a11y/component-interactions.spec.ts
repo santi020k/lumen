@@ -1460,7 +1460,7 @@ behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completio
 
   expect(await successEvent).toContain('Join the Lumen workspace')
   await expect(button).toHaveAttribute('data-state', 'copied')
-  await expect(button).toHaveAttribute('aria-label', 'Copied to clipboard')
+  await expect(button).toHaveAttribute('aria-label', 'Message copied')
   await expect(button.locator('[data-slot="copy-idle"]')).toBeHidden()
   await expect(button.locator('[data-slot="copy-copied"]')).toBeVisible()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Join the Lumen workspace')

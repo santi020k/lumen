@@ -3,6 +3,7 @@ export interface StarterTheme {
   /** Saved preference and picker option value. */
   value: string
   label: string
+  description: string
   /** Prefix of the `data-theme` value. The santi020k families select their palette here. */
   root: 'lumen' | 'santi020k' | 'santi020k-mono'
   /** `data-lumen-preset` value, or `null` when `data-theme` alone selects the family. */
@@ -14,19 +15,43 @@ export interface StarterTheme {
  * the saved choice before paint and imports each preset's stylesheet; `theme.ts` applies later changes.
  */
 export const starterThemes = [
-  { value: 'lumen', label: 'Lumen', root: 'lumen', preset: null },
-  { value: 'classic', label: 'Lumen Classic', root: 'lumen', preset: 'classic' },
-  { value: 'santi020k', label: 'Santi020k', root: 'santi020k', preset: null },
-  { value: 'santi020k-mono', label: 'Santi020k Mono', root: 'santi020k-mono', preset: null },
-  { value: 'paper', label: 'Paper', root: 'lumen', preset: 'paper' },
-  { value: 'luminous', label: 'Luminous', root: 'lumen', preset: 'luminous' },
-  { value: 'voltage', label: 'Voltage', root: 'lumen', preset: 'voltage' },
-  { value: 'studio', label: 'Studio', root: 'lumen', preset: 'studio' },
-  { value: 'aura', label: 'Aura', root: 'lumen', preset: 'aura' },
-  { value: 'signal', label: 'Signal', root: 'lumen', preset: 'signal' },
-  { value: 'glass', label: 'Glass', root: 'lumen', preset: 'glass' },
+  { value: 'lumen', label: 'Lumen', description: 'Balanced and versatile', root: 'lumen', preset: null },
+  {
+    value: 'classic',
+    label: 'Lumen Classic',
+    description: 'The original Lumen look',
+    root: 'lumen',
+    preset: 'classic'
+  },
+  { value: 'santi020k', label: 'Santi020k', description: 'Expressive violet accents', root: 'santi020k', preset: null },
+  {
+    value: 'santi020k-mono',
+    label: 'Santi020k Mono',
+    description: 'A monospaced signature',
+    root: 'santi020k-mono',
+    preset: null
+  },
+  { value: 'paper', label: 'Paper', description: 'Warm and editorial', root: 'lumen', preset: 'paper' },
+  { value: 'luminous', label: 'Luminous', description: 'Soft and spacious', root: 'lumen', preset: 'luminous' },
+  { value: 'voltage', label: 'Voltage', description: 'Bold and high energy', root: 'lumen', preset: 'voltage' },
+  { value: 'studio', label: 'Studio', description: 'Quiet, compact pro tools', root: 'lumen', preset: 'studio' },
+  { value: 'aura', label: 'Aura', description: 'Glowing and atmospheric', root: 'lumen', preset: 'aura' },
+  { value: 'signal', label: 'Signal', description: 'Crisp and purposeful', root: 'lumen', preset: 'signal' },
+  {
+    value: 'glass',
+    label: 'Glass',
+    description: 'Translucent layered surfaces',
+    root: 'lumen',
+    preset: 'glass'
+  },
   // Harbor stays last: it is the editable community example in `src/styles/harbor.css`.
-  { value: 'harbor', label: 'Harbor', root: 'lumen', preset: 'example-harbor' }
+  {
+    value: 'harbor',
+    label: 'Harbor',
+    description: 'A calm coastal palette',
+    root: 'lumen',
+    preset: 'example-harbor'
+  }
 ] as const satisfies readonly StarterTheme[]
 
 export const defaultStarterTheme = starterThemes[0]

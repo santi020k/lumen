@@ -6,8 +6,10 @@ import {
   ButtonLink,
   Card,
   Checkbox,
+  CopyButton,
   Field,
   Form,
+  Icon,
   Input,
   Label,
   Select,
@@ -74,7 +76,13 @@ options={[
           ]}
                                                                        /></Field>
           <p class="create-help">Native starters use the essential screen and named themes. Custom hue exports and dashboard templates target web apps.</p>
-          <Button type="button" variant="outline" data-create-share>Copy configuration link</Button>
+          <Stack align="start" gap="related">
+            <CopyButton label="Copy configuration link" copiedLabel="Configuration link copied" errorLabel="Could not copy configuration link" recoveryLabel="Copy configuration link manually" disabled data-create-share>
+              <Icon name="link" decorative /> Copy configuration link
+              <Fragment slot="copied"><Icon name="check" decorative /> Configuration link copied</Fragment>
+              <Fragment slot="error"><Icon name="x" decorative /> Could not copy configuration link</Fragment>
+            </CopyButton>
+          </Stack>
         </Form>
       </Card>
 
@@ -102,13 +110,20 @@ options={[
       <Stack gap="group">
         <div class="create-delivery-heading"><Badge variant="outline">Ready when you are</Badge><h2>Preview the files. Then create.</h2><p data-create-output-note>Your editable app includes framework setup, the selected theme, and a working screen.</p></div>
         <Field><Label for="create-command">Preview command</Label><Textarea id="create-command" data-create-command readonly rows={4}>{lumenCreateCommand(config)}</Textarea></Field>
-        <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-copy>Copy preview command</Button><Button type="button" variant="outline" data-create-download>Download configuration</Button><ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink></Stack>
+        <Stack direction="horizontal" align="start" gap="related" wrap>
+          <Stack align="start" gap="related" class="create-copy-action">
+            <CopyButton target="#create-command" variant="default" label="Copy preview command" copiedLabel="Preview command copied" errorLabel="Could not copy preview command" recoveryLabel="Copy preview command manually" disabled data-create-copy>
+              <Icon name="copy" decorative /> Copy preview command
+              <Fragment slot="copied"><Icon name="check" decorative /> Preview command copied</Fragment>
+              <Fragment slot="error"><Icon name="x" decorative /> Could not copy preview command</Fragment>
+            </CopyButton>
+          </Stack>
+          <Button type="button" variant="outline" data-create-download>Download configuration</Button>
+          <ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink>
+        </Stack>
         <p class="create-help">Run the preview in your terminal. Remove <code>--dry-run</code> to write files into <code>my-lumen-app</code>. Existing files cause a conflict before writing; dependencies are installed separately.</p>
         <p class="create-help">To use your downloaded configuration: <code>pnpm dlx @santi020k/lumen create --config ./lumen-create.json --cwd ./my-lumen-app --dry-run</code>.</p>
         <p role="status" aria-live="polite" data-create-status></p>
-        <div data-create-copy-recovery hidden>
-          <Field><Label for="create-copy-fallback">Copy manually</Label><Textarea id="create-copy-fallback" data-create-copy-fallback readonly rows={4}></Textarea></Field>
-        </div>
       </Stack>
     </Card>
   </main>
@@ -145,6 +160,8 @@ options={[
   .create-check { display: flex; align-items: center; gap: var(--ui-space-related); }
   .create-help { color: hsl(var(--ink-soft)); font-size: 0.875rem; line-height: 1.6; }
   [data-create-command] { font-family: var(--docs-font-mono); overflow-wrap: anywhere; }
+  .create-copy-action { min-inline-size: 0; max-inline-size: 100%; }
+  [data-create-share], [data-create-copy] { inline-size: 17rem; max-inline-size: 100%; }
   [hidden] { display: none; }
   @media (max-width: 48rem) { .create-workbench { grid-template-columns: minmax(0, 1fr); } }
 </style>

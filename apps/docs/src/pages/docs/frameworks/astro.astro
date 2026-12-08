@@ -1,6 +1,7 @@
 ---
-import { Breadcrumb } from '@santi020k/lumen-astro'
+import { Breadcrumb, CodeTabs } from '@santi020k/lumen-astro'
 
+import { astroThemesUrl, starterSetupCommands } from '../../../../../../examples/astro-starter/src/lib/setup'
 import releaseManifest from '../../../../../../registry/release-manifest.json'
 import AstroRouteDelivery from '../../../components/AstroRouteDelivery.astro'
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -60,10 +61,17 @@ if (!guide || !setup) {
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
-        <DocsActionLink href="/starters/astro">Preview the templates</DocsActionLink>
-        <DocsActionLink href="/downloads/lumen-astro-starter.zip" download variant="outline">Download starter</DocsActionLink>
+        <DocsActionLink href="/starters/astro#get-started">Use the Astro starter</DocsActionLink>
+        <DocsActionLink href={astroThemesUrl} variant="outline">View on Astro Themes</DocsActionLink>
+        <DocsActionLink href="/downloads/lumen-astro-starter.zip" download variant="outline">Download ZIP</DocsActionLink>
         <DocsActionLink href="/guides/build-an-astro-starter" variant="outline">Follow the walkthrough</DocsActionLink>
       </div>
+      <p class="text-sm/6 text-ink-soft">
+        With Node.js 22.23.4 or newer, use the official Astro CLI to fetch the starter from GitHub.
+        The <code>--install</code> flag installs dependencies; answer the wizard's Git initialization
+        prompt, then run the remaining commands and open the local address printed by Astro.
+      </p>
+      <CodeTabs ariaLabel="Create and run the Astro starter" items={starterSetupCommands} />
     </section>
 
     <section class="docs-section space-y-4" aria-labelledby="install-title">

@@ -54,7 +54,17 @@ _Real Lumen components with illustrative data. [Open the web playground →](htt
 includes landing page, storefront, dashboard, portfolio, and blog templates with twelve Lumen theme
 families, including the dense Studio theme for pro tools and the gradient-led Aura theme, and
 light/dark modes. Use it for personal or
-commercial projects under the MIT license.
+commercial projects under the MIT license. Create a project with Astro’s official CLI (Node.js
+22.23.4 or newer):
+
+```bash
+npm create astro@latest my-lumen-site -- --template santi020k/lumen/examples/astro-starter --install
+cd my-lumen-site
+npm run dev
+```
+
+The wizard copies the starter from GitHub and installs its dependencies. No ZIP or global install is
+required. See the [starter README](examples/astro-starter/README.md) for pnpm and manual setup.
 
 [View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·
 [Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·

@@ -4,6 +4,7 @@ import '@santi020k/lumen-templates/styles.css'
 import { Badge, ButtonLink, Card, Stack } from '@santi020k/lumen-astro'
 import TemplateGallery from '@santi020k/lumen-templates/TemplateGallery.astro'
 
+import { astroThemesUrl } from '../../../../../examples/astro-starter/src/lib/setup'
 import FigmaCommunityCover from '../../components/FigmaCommunityCover.astro'
 import FigmaCommunityLink from '../../components/FigmaCommunityLink.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -14,7 +15,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
   title="Free Astro Templates & App UI Recipes - Lumen UI"
 >
   <TemplateGallery>
-    <ButtonLink href="/starters/astro" slot="actions" variant="secondary">Free Astro starter</ButtonLink>
+    <ButtonLink href="/starters/astro#get-started" slot="actions" variant="secondary">Use the Astro starter</ButtonLink>
     <FigmaCommunityLink file="templates" slot="actions" />
     <section aria-labelledby="astro-starter-title" class="starter-entry" slot="starter">
       <Card class="starter-entry__card" variant="muted">
@@ -26,8 +27,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
             Lumen themes in light or dark mode, then take the editable project into your own app.
           </p>
           <Stack direction="horizontal" gap="related" wrap>
-            <ButtonLink href="/starters/astro" showArrow>Explore the Astro starter</ButtonLink>
-            <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download free starter</ButtonLink>
+            <ButtonLink href="/starters/astro#get-started" showArrow>Use the Astro starter</ButtonLink>
+            <ButtonLink href={astroThemesUrl} variant="secondary">View on Astro Themes</ButtonLink>
+            <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download ZIP</ButtonLink>
             <ButtonLink href="/guides/build-an-astro-starter" variant="inline">Follow the walkthrough</ButtonLink>
           </Stack>
         </Stack>

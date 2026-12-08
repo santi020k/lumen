@@ -681,6 +681,19 @@
   }
 }
 
+@layer lumen.components {
+  @keyframes ui-copy-button-feedback {
+    from {
+      opacity: 0;
+      transform: translateY(0.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */

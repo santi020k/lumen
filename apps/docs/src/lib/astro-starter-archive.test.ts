@@ -1,6 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
+import { astroThemesUrl, starterSetupCommands, starterTemplate } from '../../../../examples/astro-starter/src/lib/setup'
 import { buildAstroStarterArchive } from './astro-starter-archive'
 
 test('ships a standalone source project with every route, its content, and installable dependencies', () => {
@@ -25,7 +26,12 @@ test('ships a standalone source project with every route, its content, and insta
     'src/pages/rss.xml.ts',
     'src/pages/robots.txt.ts',
     'src/content.config.ts',
-    'src/site.ts'
+    'src/site.ts',
+    'src/lib/setup.ts',
+    'src/scripts/theme.ts',
+    'src/scripts/route-motion.ts',
+    'src/styles/route-motion.css',
+    'src/styles/theme-picker.css'
   ]) {
     expect(archive[`${prefix}${file}`]?.length).toBeGreaterThan(0)
   }
@@ -41,4 +47,21 @@ test('ships a standalone source project with every route, its content, and insta
   expect(Object.keys(archive).every(path => path.startsWith(prefix))).toBe(true)
   expect(Object.keys(archive).some(path => /(?:node_modules|\.env|\/dist\/|\.astro\/)/u.test(path))).toBe(false)
   expect(buildAstroStarterArchive()).toEqual(buildAstroStarterArchive())
+})
+
+test('distributed instructions match the shared CLI commands and Astro Themes listing', () => {
+  const archive = unzipSync(buildAstroStarterArchive())
+  const readme = archive['lumen-astro-starter/README.md']
+
+  if (!readme) throw new Error('The starter README is missing from its download.')
+
+  const instructions = strFromU8(readme)
+
+  expect(instructions).toContain(astroThemesUrl)
+  expect(starterTemplate).toBe('santi020k/lumen/examples/astro-starter')
+
+  for (const command of starterSetupCommands) {
+    expect(command.code).toContain(`--template ${starterTemplate} --install`)
+    expect(instructions).toContain(command.code)
+  }
 })

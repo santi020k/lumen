@@ -75,7 +75,62 @@ test('Create restores a shared configuration and generates its exact command', a
   await expect(page.locator('[data-create-preview-status]')).toContainText('Your preview is ready')
 })
 
-test('clipboard denial exposes the requested share URL and preserves the setup command', async ({ page }) => {
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`Create copy actions show specific feedback with ${reducedMotion} motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (value: string) => {
+            document.documentElement.dataset.copiedValue = value
+
+            return Promise.resolve()
+          }
+        }
+      })
+    })
+
+    await page.goto('/create?theme=custom&hue=190')
+    await page.getByLabel('Brand hue', { exact: true }).fill('210')
+
+    const share = page.locator('[data-create-share]')
+    const command = page.locator('[data-create-copy]')
+
+    for (const button of [share, command]) {
+      await expect(button).toHaveAttribute('data-ui-copy-button-bound', 'true')
+    }
+
+    await share.focus()
+    await page.keyboard.press('Enter')
+    await expect(share).toHaveAttribute('data-state', 'copied')
+    await expect(share).toHaveAccessibleName('Configuration link copied')
+    await expect(share).toContainText('Configuration link copied')
+    await expect(share).toBeFocused()
+    await expect(command).toHaveAttribute('data-state', 'idle')
+    await expect(page.locator('html')).toHaveAttribute('data-copied-value', page.url())
+
+    await command.focus()
+    await page.keyboard.press('Enter')
+    await expect(command).toHaveAttribute('data-state', 'copied')
+    await expect(command).toHaveAccessibleName('Preview command copied')
+    await expect(command.locator('[data-slot="copy-copied"]')).toBeVisible()
+    await expect(command).toBeFocused()
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-copied-value',
+      await page.getByRole('textbox', { name: 'Preview command', exact: true }).inputValue()
+    )
+    await expect(command.locator('[data-slot="copy-copied"]')).toHaveCSS(
+      'animation-name',
+      reducedMotion === 'reduce' ? 'none' : 'ui-copy-button-feedback'
+    )
+
+    await expect(command).toHaveAttribute('data-state', 'idle')
+    await expect(command).toHaveAccessibleName('Copy preview command')
+  })
+}
+
+test('clipboard denial exposes local recovery without moving focus or changing the setup command', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -89,19 +144,40 @@ test('clipboard denial exposes the requested share URL and preserves the setup c
   const command = page.getByRole('textbox', { name: 'Preview command' })
   const original = await command.inputValue()
 
-  await page.getByRole('button', { name: 'Copy configuration link' }).click()
+  const share = page.locator('[data-create-share]')
 
-  const recovery = page.getByRole('textbox', { name: 'Copy manually' })
+  await expect(share).toHaveAttribute('data-ui-copy-button-bound', 'true')
+
+  await share.focus()
+
+  await page.keyboard.press('Enter')
+  const recovery = page.getByRole('textbox', { name: 'Copy configuration link manually' })
+
+  await expect(share).toHaveAttribute('data-state', 'error')
+
+  await expect(share).toHaveAccessibleName('Could not copy configuration link')
 
   await expect(recovery).toHaveValue(/\/create\?framework=swiftui&theme=paper&template=blank&scheme=dark/)
 
-  await expect(recovery).toBeFocused()
+  await expect(share).toBeFocused()
 
   await expect(command).toHaveValue(original)
 
+  await recovery.focus()
+
+  expect(
+    await recovery.evaluate(element =>
+      element instanceof HTMLTextAreaElement ? element.selectionEnd - element.selectionStart : 0
+    )
+  ).toBe((await recovery.inputValue()).length)
+
   await page.getByRole('button', { name: 'Copy preview command' }).click()
 
-  await expect(recovery).toHaveValue(original)
+  await expect(page.locator('[data-create-copy]')).toHaveAttribute('data-state', 'error')
+
+  await expect(page.getByRole('textbox', { name: 'Copy preview command manually' })).toHaveValue(original)
+
+  await expect(recovery).toHaveValue(/\/create\?framework=swiftui/)
 })
 
 test('native templates expose their actual output and reject unsupported combinations', async ({ page }) => {
@@ -116,6 +192,10 @@ test('native templates expose their actual output and reject unsupported combina
   await expect(page.locator('[data-create-status]')).toContainText('Custom hue export currently targets web')
 
   await expect(page.getByRole('textbox', { name: 'Preview command' })).toHaveValue('')
+
+  await expect(page.getByRole('button', { name: 'Copy configuration link' })).toBeDisabled()
+
+  await expect(page.getByRole('button', { name: 'Copy preview command' })).toBeDisabled()
 })
 
 for (const width of [390, 1440]) {

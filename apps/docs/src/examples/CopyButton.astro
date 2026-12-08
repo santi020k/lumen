@@ -5,19 +5,22 @@ import { CopyButton, Icon, Stack, Typography } from '@santi020k/lumen-astro'
 <Stack align="start" gap="related">
   <Typography><p id="share-message">Join the Lumen workspace at https://lumen.santi020k.com</p></Typography>
   <Stack align="center" direction="horizontal" gap="sm">
-    <CopyButton target="#share-message" recoveryLabel="Select and copy the complete message">
+    <CopyButton target="#share-message" label="Copy message" copiedLabel="Message copied" errorLabel="Could not copy message" recoveryLabel="Select and copy the complete message">
       <Icon name="copy" decorative /> Copy message
-      <Fragment slot="copied"><Icon name="check" decorative /> Copied</Fragment>
+      <Fragment slot="copied"><Icon name="check" decorative /> Message copied</Fragment>
     </CopyButton>
     <CopyButton
       value="https://lumen.santi020k.com"
+      label="Copy link"
+      copiedLabel="Link copied"
+      errorLabel="Could not copy link"
       variant="default"
       toast
       recoveryLabel="Select and copy the link"
     >
       <Icon name="link" decorative /> Copy link
       <Fragment slot="copied"><Icon name="check" decorative /> Link copied</Fragment>
-      <span slot="error">Copy failed</span>
+      <span slot="error">Could not copy link</span>
     </CopyButton>
   </Stack>
 </Stack>

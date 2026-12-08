@@ -35,6 +35,15 @@ const syncModeToggle = () => {
   modeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`)
 }
 
+const syncThemeSelect = (theme: StarterTheme): void => {
+  if (!themeSelect) return
+
+  themeSelect.value = theme.value
+
+  // Let Lumen update both the visible value and the selected option.
+  themeSelect.dispatchEvent(new Event('change'))
+}
+
 const applyTheme = (theme: StarterTheme, mode: Mode) => {
   root.dataset.starterFamily = theme.value
 
@@ -48,6 +57,7 @@ const applyTheme = (theme: StarterTheme, mode: Mode) => {
   root.classList.toggle('dark', mode === 'dark')
 
   syncModeToggle()
+  syncThemeSelect(theme)
 
   try {
     localStorage.setItem('lumen-starter-family', theme.value)
@@ -62,12 +72,49 @@ const applyTheme = (theme: StarterTheme, mode: Mode) => {
   )
 }
 
+let themeTransition: ViewTransition | undefined
+let themeRevision = 0
+let requestedTheme = currentTheme()
+let requestedMode = currentMode()
+
+/** Keep rapid selections last-write-wins, including a mode toggle during a family change. */
+const changeTheme = (theme: StarterTheme, mode: Mode): void => {
+  requestedTheme = theme
+  requestedMode = mode
+
+  const revision = ++themeRevision
+  const update = (): void => {
+    if (revision === themeRevision) applyTheme(theme, mode)
+  }
+
+  themeTransition?.skipTransition()
+
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    delete root.dataset.starterThemeTransition
+    update()
+
+    return
+  }
+
+  root.dataset.starterThemeTransition = ''
+  themeTransition = document.startViewTransition(update)
+
+  themeTransition.finished
+    .finally(() => {
+      if (revision !== themeRevision) return
+
+      delete root.dataset.starterThemeTransition
+      themeTransition = undefined
+    })
+    .catch(() => undefined)
+}
+
 /** The active family and mode, for controls outside the header. */
 export const readStarterTheme = (): StarterThemeChangeDetail => ({ family: currentTheme().value, mode: currentMode() })
 
 /** Switches between light and dark in the current family, as the header toggle does. */
 export const toggleStarterMode = () => {
-  applyTheme(currentTheme(), currentMode() === 'dark' ? 'light' : 'dark')
+  changeTheme(requestedTheme, requestedMode === 'dark' ? 'light' : 'dark')
 }
 
 /**
@@ -100,24 +147,13 @@ export const resetStarterPalette = () => {
   document.dispatchEvent(new CustomEvent<null>(starterPaletteChangeEvent, { detail: null }))
 }
 
-/**
- * Selects a family from anywhere on the page. The header picker stays the single source of truth: it
- * hears the change, applies the family, and saves it.
- */
+/** Selects a family from the header, gallery, or command palette, keeping every control in sync. */
 export const chooseStarterTheme = (value: string) => {
   const theme = findStarterTheme(value)
 
   if (!theme) return
 
-  if (!themeSelect) {
-    applyTheme(theme, currentMode())
-
-    return
-  }
-
-  themeSelect.value = theme.value
-
-  themeSelect.dispatchEvent(new Event('change'))
+  if (theme.value !== requestedTheme.value) changeTheme(theme, requestedMode)
 }
 
 if (themeSelect) {
@@ -132,7 +168,35 @@ syncModeToggle()
 themeSelect?.addEventListener('change', () => {
   const theme = findStarterTheme(themeSelect.value)
 
-  if (theme && theme.value !== root.dataset.starterFamily) applyTheme(theme, currentMode())
+  if (theme && theme.value !== requestedTheme.value) changeTheme(theme, requestedMode)
 })
 
 modeToggle?.addEventListener('click', toggleStarterMode)
+
+/** Decorate Lumen's enhanced options without changing their labels or typeahead text. */
+const decorateThemeOptions = (): void => {
+  for (const option of document.querySelectorAll<HTMLElement>('#starter-theme-listbox [data-ui-select-option]')) {
+    const theme = findStarterTheme(option.dataset.value)
+
+    if (!theme || option.querySelector('.starter-theme-preview')) continue
+
+    option.setAttribute('aria-label', theme.label)
+    option.setAttribute('aria-description', theme.description)
+    option.dataset.description = theme.description
+
+    const preview = document.createElement('span')
+
+    preview.className = 'starter-theme-preview'
+    preview.setAttribute('aria-hidden', 'true')
+    preview.dataset.lumenPalette = 'none'
+    preview.dataset.lumenPreset = theme.preset ?? 'default'
+    preview.dataset.starterThemeRoot = theme.root
+    option.append(preview)
+  }
+}
+
+// Lumen may enhance after this module runs; decorate the current options on interaction, not a timer.
+const picker = themeSelect?.closest('[data-ui-select]')
+
+picker?.addEventListener('focusin', decorateThemeOptions, { capture: true })
+picker?.addEventListener('pointerdown', decorateThemeOptions, { capture: true })

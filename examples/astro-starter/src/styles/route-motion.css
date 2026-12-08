@@ -1,0 +1,202 @@
+/* Native MPA transitions: only main content moves; the header and canvas stay in place. */
+:root {
+  --starter-motion-pan: clamp(0.75rem, 2vw, 1.5rem);
+  --starter-motion-rise: clamp(0.75rem, 2vh, 1.5rem);
+  --starter-motion-recede: calc(var(--starter-motion-rise) * -0.35);
+  --starter-motion-out: none;
+  --starter-motion-in: none;
+}
+
+:root:dir(rtl) {
+  --starter-motion-pan: calc(clamp(0.75rem, 2vw, 1.5rem) * -1);
+}
+
+:root[data-ui-route-motion="next"] {
+  --starter-motion-out: translateX(calc(var(--starter-motion-pan) * -1));
+  --starter-motion-in: translateX(var(--starter-motion-pan));
+}
+
+:root[data-ui-route-motion="prev"] {
+  --starter-motion-out: translateX(var(--starter-motion-pan));
+  --starter-motion-in: translateX(calc(var(--starter-motion-pan) * -1));
+}
+
+:root[data-ui-route-motion="deeper"] {
+  --starter-motion-out: translateY(var(--starter-motion-recede));
+  --starter-motion-in: translateY(var(--starter-motion-rise));
+}
+
+:root[data-ui-route-motion="up"] {
+  --starter-motion-out: translateY(var(--starter-motion-rise));
+  --starter-motion-in: translateY(var(--starter-motion-recede));
+}
+
+/* Parts only participate when named by the outgoing page or its incoming hand-over. */
+[data-starter-motion-part] {
+  view-transition-class: starter-motion-shared;
+}
+
+[data-starter-motion-part="cover"] {
+  view-transition-class: starter-motion-shared starter-motion-cover;
+}
+
+[data-starter-motion-part="title"] {
+  view-transition-class: starter-motion-shared starter-motion-title;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .starter-main {
+    view-transition-name: starter-motion-main;
+  }
+
+  .starter-header {
+    view-transition-name: starter-motion-header;
+  }
+
+  /* Do not morph the canvas, header, or main's box geometry between differently sized pages. */
+  ::view-transition-group(root),
+  ::view-transition-group(starter-motion-header),
+  ::view-transition-group(starter-motion-main) {
+    animation: none;
+  }
+
+  ::view-transition-group(root) {
+    z-index: 0;
+  }
+
+  ::view-transition-group(starter-motion-main) {
+    z-index: 1;
+  }
+
+  ::view-transition-group(.starter-motion-shared) {
+    z-index: 2;
+    animation-duration: 320ms;
+    animation-timing-function: var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  ::view-transition-group(.starter-motion-title) {
+    z-index: 3;
+  }
+
+  ::view-transition-group(starter-motion-header) {
+    z-index: 4;
+  }
+
+  /* Show just the destination canvas/header, rather than fading or translating either snapshot. */
+  ::view-transition-old(root),
+  ::view-transition-old(starter-motion-header) {
+    animation: none;
+    opacity: 0;
+  }
+
+  ::view-transition-new(root),
+  ::view-transition-new(starter-motion-header) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* Without the direction hand-over (or Navigation API), main still has a short, stationary fade. */
+  ::view-transition-old(starter-motion-main),
+  ::view-transition-new(starter-motion-main) {
+    animation-duration: 180ms;
+    mix-blend-mode: normal;
+  }
+
+  :root[data-ui-route-motion]::view-transition-old(starter-motion-main) {
+    animation:
+      starter-motion-fade-out 120ms ease-out both,
+      starter-motion-move-out 180ms var(--ui-ease-accelerate, cubic-bezier(0.4, 0, 1, 1)) both;
+  }
+
+  :root[data-ui-route-motion]::view-transition-new(starter-motion-main) {
+    animation:
+      starter-motion-fade-in 180ms ease-out both,
+      starter-motion-move-in 260ms var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  ::view-transition-old(.starter-motion-shared) {
+    animation-duration: 120ms;
+  }
+
+  ::view-transition-new(.starter-motion-shared) {
+    animation-duration: 180ms;
+  }
+
+  ::view-transition-group(.starter-motion-cover) {
+    overflow: clip;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  /* Covers fill the morphing frame; titles scale with line height instead of box width. */
+  ::view-transition-old(.starter-motion-cover),
+  ::view-transition-new(.starter-motion-cover) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ::view-transition-old(.starter-motion-title),
+  ::view-transition-new(.starter-motion-title) {
+    width: auto;
+    height: 100%;
+  }
+
+  /* Unmatched parts fade locally instead of flying from an off-screen counterpart. */
+  ::view-transition-old(.starter-motion-shared):only-child {
+    animation: starter-motion-fade-out 120ms ease-out both;
+  }
+
+  ::view-transition-new(.starter-motion-shared):only-child {
+    animation: starter-motion-fade-in 180ms ease-out both;
+  }
+}
+
+/* Also cover a preference change during an already-running transition and pre-paint inline names. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  :root,
+  .starter-main,
+  .starter-header,
+  [data-starter-motion-part] {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override inline shared-part names */
+    view-transition-name: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must stop every transition animation */
+    animation: none !important;
+  }
+}
+
+@keyframes starter-motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes starter-motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes starter-motion-move-out {
+  to {
+    transform: var(--starter-motion-out);
+  }
+}
+
+@keyframes starter-motion-move-in {
+  from {
+    transform: var(--starter-motion-in);
+  }
+}

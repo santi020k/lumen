@@ -93,32 +93,6 @@ const updatePreview = (root: HTMLElement, config: LumenCreateConfig): void => {
   )
 }
 
-const copyText = async (root: HTMLElement, value: string): Promise<void> => {
-  const recovery = root.querySelector<HTMLElement>('[data-create-copy-recovery]')
-
-  try {
-    await navigator.clipboard.writeText(value)
-
-    if (recovery) recovery.hidden = true
-
-    text(root, '[data-create-status]', 'Copied.')
-  } catch {
-    const fallback = root.querySelector<HTMLTextAreaElement>('[data-create-copy-fallback]')
-
-    if (recovery) recovery.hidden = false
-
-    if (fallback) {
-      fallback.value = value
-
-      fallback.focus()
-
-      fallback.select()
-    }
-
-    text(root, '[data-create-status]', 'Clipboard access was unavailable. Select and copy the text manually.')
-  }
-}
-
 const downloadConfig = (config: LumenCreateConfig): void => {
   const url = URL.createObjectURL(
     new Blob([`${JSON.stringify({ schemaVersion: 1, ...config }, null, 2)}\n`], { type: 'application/json' })
@@ -160,6 +134,8 @@ export const initializeLumenCreate = (): void => {
   initialized.add(root)
 
   const controller = new AbortController()
+  const copyButtons = root.querySelectorAll<HTMLButtonElement>('[data-create-copy], [data-create-share]')
+  const shareButton = root.querySelector<HTMLButtonElement>('[data-create-share]')
   let config: LumenCreateConfig | undefined
 
   const status = (message: string) => {
@@ -180,11 +156,19 @@ export const initializeLumenCreate = (): void => {
 
       updatePreview(root, config)
 
-      history.replaceState(history.state, '', `/create?${lumenCreateQuery(config)}`)
+      const path = `/create?${lumenCreateQuery(config)}`
+
+      history.replaceState(history.state, '', path)
+
+      if (shareButton) shareButton.dataset.copyValue = `${location.origin}${path}`
+
+      for (const button of copyButtons) button.disabled = false
 
       status('')
     } catch (error) {
       config = undefined
+
+      for (const button of copyButtons) button.disabled = true
 
       const command = root.querySelector<HTMLTextAreaElement>('[data-create-command]')
 
@@ -209,22 +193,6 @@ export const initializeLumenCreate = (): void => {
   form.addEventListener('input', update, { signal: controller.signal })
 
   form.addEventListener('change', update, { signal: controller.signal })
-
-  root.querySelector('[data-create-copy]')?.addEventListener(
-    'click',
-    () => {
-      if (config) copyText(root, lumenCreateCommand(config)).catch(reportError)
-    },
-    { signal: controller.signal }
-  )
-
-  root.querySelector('[data-create-share]')?.addEventListener(
-    'click',
-    () => {
-      if (config) copyText(root, `${location.origin}/create?${lumenCreateQuery(config)}`).catch(reportError)
-    },
-    { signal: controller.signal }
-  )
 
   root.querySelector('[data-create-download]')?.addEventListener(
     'click',

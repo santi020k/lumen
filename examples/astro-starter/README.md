@@ -6,24 +6,50 @@ in twelve theme families, light and dark. Use it for personal or commercial proj
 included MIT license.
 
 [Live demo](https://lumen.santi020k.com/starters/astro) ·
+[Astro Themes](https://astro.build/themes/details/lumen-astro-starter/) ·
 [Walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
 [Lumen Astro docs](https://lumen.santi020k.com/docs/frameworks/astro)
 
 ## Create a project
 
-Use Node.js 22.23.4 or newer.
-
-[Download the ZIP](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip), unzip it, and
-run:
+Use Node.js 22.23.4 or newer. Create a project with the official Astro generator and npm:
 
 ```bash
-pnpm install
+npm create astro@latest my-lumen-site -- --template santi020k/lumen/examples/astro-starter --install
+cd my-lumen-site
+npm run dev
+```
+
+Or use pnpm:
+
+```bash
+pnpm create astro@latest my-lumen-site --template santi020k/lumen/examples/astro-starter --install
+cd my-lumen-site
 pnpm dev
 ```
 
-The starter declares plain version ranges, so npm and Bun can install it too. pnpm 12 is the
-reference toolchain: `pnpm-lock.yaml` pins every version, and `pnpm install --frozen-lockfile`
-reproduces it.
+`--install` asks the wizard to install dependencies; choose your Git initialization preference
+when prompted. If dependency installation is skipped, run `npm install` (or `pnpm install`)
+inside the generated project before starting the dev server.
+
+The generator fetches this starter subdirectory from the remote repository's `main` branch,
+not your local checkout. Changes made here become available through these commands after merging
+to `main`. Installation requires `@santi020k/lumen-astro` and the directly used
+`@santi020k/lumen-core` 6.0.0 or compatible versions to be available on npm.
+
+The starter pins pnpm 12.25.1 in `packageManager`, but uses plain dependency version ranges:
+npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable
+is unavailable in your environment.
+
+### Download or clone manually
+
+Alternatively, [download the ZIP](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip),
+unzip it, and open the extracted project directory:
+
+```bash
+npm install
+npm run dev
+```
 
 To work from Git without downloading the whole Lumen repository, use a sparse clone:
 
@@ -32,18 +58,24 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/santi020k/lum
 cd lumen
 git sparse-checkout set examples/astro-starter
 cd examples/astro-starter
+npm install
+npm run dev
 ```
+
+For either manual option, pnpm users can run `pnpm install` and `pnpm dev` instead. The standalone
+`pnpm-lock.yaml` was refreshed with a lockfile-only install; a frozen dependency install has not
+been validated.
 
 Check and preview the static build with:
 
 ```bash
-pnpm check
-pnpm build
-pnpm preview
+npm run check
+npm run build
+npm run preview
 ```
 
-Browser editors are not supported: WebContainers cannot run the native pnpm 12 executable the
-starter declares.
+Browser editors are not a supported setup. In particular, WebContainers cannot run the native
+pnpm 12 executable; use npm in a local Node.js environment instead.
 
 ## Choose a template
 
@@ -116,7 +148,10 @@ Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xm
 Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura,
 Signal, Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
 between light and dark. A first visit follows the system color scheme, and choices persist across
-pages when browser storage is available.
+pages when browser storage is available. The header picker includes miniature theme previews and
+short descriptions, with keyboard typeahead and a native select fallback. Family and mode changes
+use a brief whole-page View Transition dissolve when supported; reduced-motion preferences apply
+changes immediately.
 
 Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
 Studio, Aura, and Signal load their open-licensed fonts only when selected, or when the landing
@@ -144,9 +179,12 @@ top of any theme family. Applied colors persist across pages in this browser. **
 palette for your own stylesheet: load it after the Lumen styles and set `data-lumen-palette` on the
 `html` element.
 
-Pages use cross-document view transitions: the header stays in place, moving between templates slides
-in the direction of travel, and a blog card's cover and title carry over into the post. Browsers
-without view transitions, and visitors who prefer reduced motion, get instant navigation.
+Pages use native cross-document View Transitions without a client-side router: the header and canvas
+stay in place while the main content makes a short, directional slide. A blog card's cover and title
+carry over into the post, including back/forward navigation. Route motion lives in
+`src/scripts/route-motion.ts` and `src/styles/route-motion.css`; theme picker presentation and the
+whole-page theme dissolve live in `src/styles/theme-picker.css`. Browsers without View Transitions,
+and visitors who prefer reduced motion, get instant navigation.
 
 ## Sample data
 
