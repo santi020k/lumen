@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -64,7 +65,7 @@ fun LumenImageComparison(
     afterLabel: String = "After",
     aspectRatio: Float = 16f / 9f,
     fit: LumenImageFit = LumenImageFit.Cover,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     enabled: Boolean = true,
     mode: LumenImageComparisonMode = LumenImageComparisonMode.Reveal
 ) {
