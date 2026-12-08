@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -113,7 +114,7 @@ data class LumenMediaViewportLabels(
 fun LumenMediaViewport(
     label: String, value: LumenMediaViewportValue, onValueChange: (LumenMediaViewportValue) -> Unit,
     modifier: Modifier = Modifier, maxZoom: Float = 4f, aspectRatio: Float = 16f / 9f, enabled: Boolean = true,
-    labels: LumenMediaViewportLabels = LumenMediaViewportLabels(), locale: Locale = Locale.getDefault(),
+    labels: LumenMediaViewportLabels = LumenMediaViewportLabels(), locale: Locale = LocalLocale.current.platformLocale,
     content: @Composable () -> Unit
 ) {
     val current = value.normalized(maxZoom)

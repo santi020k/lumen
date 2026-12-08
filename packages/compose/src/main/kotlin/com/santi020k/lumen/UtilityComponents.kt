@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -101,7 +102,7 @@ fun LumenAnimatedNumber(
     from: Double = 0.0,
     decimals: Int = 0,
     grouping: Boolean = true,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     prefix: String = "",
     suffix: String = "",
     variant: LumenAnimatedNumberVariant = LumenAnimatedNumberVariant.Count,
