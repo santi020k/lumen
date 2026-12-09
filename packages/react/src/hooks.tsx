@@ -2509,6 +2509,7 @@ export const useInputOTP = ({
       disabled: props.disabled ?? disabled,
       onClick: composeHandlers(props.onClick, () => {
         setSelection(index)
+        inputRef.current?.setSelectionRange(index, index + 1)
       }),
       tabIndex: props.tabIndex ?? -1,
       type: 'button'

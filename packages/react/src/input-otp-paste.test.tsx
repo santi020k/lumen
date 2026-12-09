@@ -359,3 +359,52 @@ test('InputOTP follows live form ownership changes and ignores stale resets from
   expect(native().value).toBe('12')
   expect(segments().startsWith('12')).toBe(true)
 })
+
+test.each([true, false])('clicked OTP segments select their character with controlled=%s', async controlled => {
+  const changes = vi.fn()
+
+  for (const initialValue of ['123456', '7', '']) {
+    await run(() => {
+      root.render(
+        <form key={initialValue}>
+          <InputOTP
+            aria-label="Selectable code"
+            name="code"
+            onChange={changes}
+            {...(controlled ? { value: initialValue } : { defaultValue: initialValue })}
+          />
+        </form>
+      )
+    })
+
+    const input = native()
+    const buttons = container.querySelectorAll<HTMLButtonElement>('[data-ui-input-otp-segment]')
+
+    for (const [index, button] of buttons.entries()) {
+      await run(() => {
+        button.click()
+      })
+
+      expect(document.activeElement).toBe(input)
+      expect(input.selectionStart).toBe(Math.min(index, initialValue.length))
+      expect(input.selectionEnd).toBe(Math.min(index + 1, initialValue.length))
+      expect(input.value).toBe(initialValue)
+      expect(segments().trim()).toBe(initialValue)
+      expect(new FormData(input.form ?? undefined).get('code')).toBe(initialValue)
+    }
+
+    for (const [key, position] of [
+      ['Home', 0],
+      ['End', initialValue.length]
+    ] as const) {
+      await run(() => {
+        input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key }))
+      })
+
+      expect(input.selectionStart).toBe(position)
+      expect(input.selectionEnd).toBe(position)
+    }
+  }
+
+  expect(changes).not.toHaveBeenCalled()
+})
