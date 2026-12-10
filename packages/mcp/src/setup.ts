@@ -888,7 +888,7 @@ const verificationSteps = (
       'Keep Cargo build artifacts outside the repository when validating locally and run cargo test --all-features and cargo clippy --all-targets --all-features -- -D warnings.'
     ],
     harmonyos: [
-      'Confirm ohpm resolves @santi020k/lumen-arkui from the ohpm registry, or from the intended checkout when using the local source module; the ArkUI pilot is not an npm install.',
+      'Confirm ohpm resolves @santi020k/lumen-arkui from the pinned checkout; the ArkUI pilot is not an npm install.',
       'Compile the consuming ArkTS application with its configured DevEco Studio SDK and validate rendering, interaction, and accessibility on a HarmonyOS device.',
       'Render one LumenTheme inside a built-in root container; its palette is application-wide, not scoped per subtree.'
     ],

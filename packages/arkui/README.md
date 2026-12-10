@@ -56,8 +56,7 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 
 ## Status
 
-**Pilot, published to ohpm.** The package is on the OpenHarmony central repository, has no
-stability guarantee, and its API can change in any release.
+**Pilot.** Install the source module from a pinned Lumen checkout. Its API can change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
@@ -69,22 +68,15 @@ application with SDK 24 and API 12 compatibility. Its 120 canonical examples als
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
-or accessibility pass is claimed. Version 6.0.0 is the package's first ohpm release, published by hand;
-later releases need an automated workflow.
+or accessibility pass is claimed. The 6.0.0 release record describes a manual ohpm publication. On December 10, 2026,
+the public registry returned HTTP 404 for the package. Use a pinned source checkout.
 
 See [component contracts](docs/contracts.md) and the
 [graduation requirements](../../docs/harmonyos.md#native-arkui-adapter-pilot).
 
 ## Install
 
-The minimum is HarmonyOS NEXT 5.0 (API 12). Install the package from the consuming module's
-directory:
-
-```sh
-ohpm install @santi020k/lumen-arkui
-```
-
-To build against a checkout of this repository instead, add the source module to the consuming
+The minimum is HarmonyOS NEXT 5.0 (API 12). Pin a checkout of this repository and add the source module to the consuming
 module's `oh-package.json5`:
 
 ```json5

@@ -25,7 +25,7 @@ the bundled stdio command. Submission copy, test cases, and the release checklis
 [`docs/openai-plugin-submission.md`](../../docs/openai-plugin-submission.md).
 
 Claude Code users can add this repository as the `lumen` marketplace and install
-`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@6.0.0` so both clients receive the same catalog contract. The plugin shares the Lumen major version: a Lumen major release moves it to `X.0.0`, and its minor and patch versions stay independent of the library. Stable Lumen release tags publish the Claude Code mirror, so plugin 6.0.0 reaches it with the first stable release that contains this manifest. Directory listing updates need separate approval. See the
+`lumen-ui@lumen`. The package pins `@santi020k/lumen-mcp@6.1.0` so both clients receive the same catalog contract. The plugin shares the Lumen major version: a Lumen major release moves it to `X.0.0`, and its minor and patch versions stay independent of the library. Stable Lumen release tags publish the Claude Code mirror, so plugin 6.0.0 reaches it with the first stable release that contains this manifest. Directory listing updates need separate approval. See the
 [`Claude Code plugin guide`](../../docs/claude-code-plugin.md) for installation, validation, and
 community-marketplace submission steps.
 
@@ -45,7 +45,7 @@ catalog and skills cover these targets:
 | WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
 | Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
 | Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
-| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; pilot published to ohpm                     |
+| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; pilot installed from source                     |
 
 Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
 React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the

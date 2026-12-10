@@ -5,7 +5,7 @@ import { arkuiComponentExamples } from './arkui-components.generated.ts'
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
 /**
- * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot published to ohpm
+ * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot installed from source
  * that covers the phone/tablet catalog and has no dedicated documentation routes yet.
  */
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'

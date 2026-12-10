@@ -21,7 +21,7 @@ const setupFor = (args: LumenSetupArgs) => {
 const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')
 
 describe('focused platform setup', () => {
-  it('installs the ArkUI pilot from ohpm with a source alternative and no npm or CLI scaffolding', () => {
+  it('installs the pinned ArkUI source module with ohpm', () => {
     const setup = setupFor({
       components: ['Button', 'Tabs', 'Icon'],
       packageManager: 'npm',
@@ -30,9 +30,9 @@ describe('focused platform setup', () => {
     })
 
     expect(setup.label).toContain('pilot')
-    expect(setup.install.commands).toEqual(['ohpm install @santi020k/lumen-arkui'])
+    expect(setup.install.commands).toEqual(['ohpm install'])
     expect(setup.install.snippets[0]?.code).toContain('file:../path/to/lumen/packages/arkui')
-    expect(setup.install.notes.join(' ')).toContain('Pilot published to ohpm')
+    expect(setup.install.notes.join(' ')).toContain('Pilot source module')
     expect(setup.install.notes.join(' ')).toContain('npm does not distribute ArkUI')
     expect(setup.packages).toContainEqual(
       expect.objectContaining({ ecosystem: 'ohpm', name: '@santi020k/lumen-arkui' })
@@ -272,7 +272,7 @@ describe('focused platform prompts', () => {
   })
 
   it.each([
-    ['harmonyos', 'harmonyos', 'pilot published to ohpm'],
+    ['harmonyos', 'harmonyos', 'pilot installed from a pinned source checkout'],
     ['widgetkit', 'swiftui', 'LumenWidgetUI'],
     ['wearos', 'compose', 'com.santi020k:lumen-compose-wear']
   ] as const)('routes %s workflows through %s contracts', (target, platform, boundary) => {

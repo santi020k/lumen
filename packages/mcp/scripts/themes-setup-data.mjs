@@ -543,7 +543,7 @@ const focusedThemeEntries = async p => {
       importStatement:
         "import { LumenTheme, LumenColorSchemePreference, LumenFontFamily } from '@santi020k/lumen-arkui'",
       notes: [
-        'ArkUI pilot published to ohpm. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
+        'ArkUI pilot source module. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
         'The default semantic palette follows system light/dark appearance. Named presets and a glass preset are not exported; lightColors and darkColors accept application-provided palettes, read when the theme appears.',
         'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, Geist, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
       ],
@@ -1327,12 +1327,6 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
   const arkReadme = await readFile(p('packages/arkui/README.md'), 'utf8')
   const arkManifest = await readFile(p('packages/arkui/oh-package.json5'), 'utf8')
   const arkWorkspace = await readJson(p('packages/arkui/package.json'))
-  const arkCommand = requireBlock(
-    arkReadme,
-    '## Install',
-    block => block.code.startsWith(`ohpm install ${arkWorkspace.name}`),
-    'ohpm install'
-  )
   const arkInstall = requireBlock(
     arkReadme,
     '## Install',
@@ -1389,10 +1383,10 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
     harmonyos: {
       docs: arkDocs,
       ecosystem: 'ohpm',
-      installCommands: [arkCommand.code.split('\n')[0]],
+      installCommands: ['ohpm install'],
       installNotes: [
-        'Pilot published to ohpm without a stability guarantee: run the install command from the consuming module directory. npm does not distribute ArkUI.',
-        'To build against a pinned Lumen checkout instead, add the local source module snippet to the consuming module before running ohpm install. Neither path establishes device qualification.'
+        'Pilot source module. Add the file dependency below before running ohpm install in the consuming module. npm does not distribute ArkUI.',
+        'Pin the Lumen checkout to a release revision. Public ohpm resolution of 6.0.0 could not be verified.'
       ],
       installSnippets: [{ code: arkInstall.code, language: 'json5' }],
       label: 'HarmonyOS ArkUI (pilot)',

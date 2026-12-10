@@ -152,7 +152,7 @@ published to ohpm by hand. Keep pilot maturity until the
 - **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
   then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
   phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
-- **P1: Automate ohpm releases.** The ohpm publisher is configured and 6.0.0 is published. Later
+- **P1: Automate ohpm releases.** Verify public resolution of the manually submitted 6.0.0 HAR. The public registry returned HTTP 404 on December 10. Later
   releases need a GitHub release workflow on a licensed HarmonyOS SDK runner, which isn't set up and
   whose licensing is unverified, with exact-revision evidence and immutable artifact verification
   before each publication.

@@ -52,8 +52,8 @@ describe('platform documentation', () => {
     const guide = getPlatformGuide('android')
     const examples = guide.codeExamples.map(example => example.code).join('\n')
 
-    expect(examples).toContain('com.santi020k:lumen-compose:6.0.0')
-    expect(examples).toContain('com.santi020k:lumen-compose-wear:6.0.0')
+    expect(examples).toContain('com.santi020k:lumen-compose:6.1.0')
+    expect(examples).toContain('com.santi020k:lumen-compose-wear:6.1.0')
     expect(guide.installNote).toContain('only to a Wear OS module')
     expect(guide.prerequisites).toContain('Android Studio with JDK 21 or newer')
     expect(guide.prerequisites?.some(item => item.includes('minSdk 30'))).toBe(true)

@@ -4,7 +4,7 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
-## Unreleased
+## 6.1.0
 
 ### Fixed
 

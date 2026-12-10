@@ -118,8 +118,8 @@ indicators use the resolved foreground, and disabled/loading semantics and targe
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and use **Exact Version** `6.0.0` for a reproducible production
-build. Choose **Up to Next Major Version** from `6.0.0` when the application intentionally accepts
+`https://github.com/santi020k/lumen`, and use **Exact Version** `6.1.0` for a reproducible production
+build. Choose **Up to Next Major Version** from `6.1.0` when the application intentionally accepts
 compatible Lumen updates. Reserve the `main` branch for local evaluation. Add the `LumenUI` product
 to your application target. The package manifest lives at the repository root, so the Git
 dependency works directly; no npm package, CocoaPod, or copied source is required.
@@ -130,7 +130,7 @@ For a project managed with `Package.swift`, add the package and product explicit
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen",
-        exact: "6.0.0"
+        exact: "6.1.0"
     )
 ],
 targets: [
@@ -143,11 +143,11 @@ targets: [
 ]
 ```
 
-Use `.package(url: "https://github.com/santi020k/lumen", from: "6.0.0")` instead when the
+Use `.package(url: "https://github.com/santi020k/lumen", from: "6.1.0")` instead when the
 application's update policy accepts later compatible releases. Commit `Package.resolved` for
-applications, generated Xcode projects, and CI builds, then verify its `version` is `6.0.0` and its
-`revision` matches the `v6.0.0` tag before shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 6.0.0` for compatible updates or `exactVersion: 6.0.0` for an exact
+applications, generated Xcode projects, and CI builds, then verify its `version` is `6.1.0` and its
+`revision` matches the `v6.1.0` tag before shipping. XcodeGen projects use the same policy in
+`project.yml` with `version: 6.1.0` for compatible updates or `exactVersion: 6.1.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 

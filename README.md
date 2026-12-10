@@ -81,7 +81,7 @@ Choose your framework, install its adapter, and follow the setup guide for style
 | **React Native**                                | [React Native guide](https://lumen.santi020k.com/docs/react-native)                               |
 | **SwiftUI**                                     | [Apple guide](https://lumen.santi020k.com/docs/apple)                                             |
 | **Jetpack Compose**                             | [Android guide](https://lumen.santi020k.com/docs/android)                                         |
-| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "6.0"`       |
+| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "6.1"`       |
 | **GPUI** (Rust native desktop themes & tokens)  | [GPUI guide](https://lumen.santi020k.com/docs/frameworks/gpui) · `lumen-gpui-theme = "6.0"`       |
 | **Tauri v2** (Rust desktop + web/Dioxus UI)     | [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri) · `tauri-ai-workbench` recipe |
 

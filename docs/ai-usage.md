@@ -254,12 +254,12 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | React Hook Form composites | `@santi020k/lumen-react-hook-form`                                    | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
 | Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.1.0` | `LumenUI`                                    | Not applicable                                   |
 | Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension      | `LumenWidgetUI`                              | Not applicable                                   |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.0.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.0.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "6.0"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
-| HarmonyOS / ArkUI pilot    | ohpm `@santi020k/lumen-arkui`, or a local `file:` source module       | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.1.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.1.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "6.1"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module       | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
 | Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 
@@ -270,14 +270,14 @@ adapters do not install the `lumen` command since v5.
 For React Native, mount one `LumenProvider` near the app root. For SwiftUI, attach the `LumenUI`
 Swift Package product to the application target, use an exact or compatible release-version rule,
 and apply `.lumenTheme(...)` near the root. For Compose, install
-`com.santi020k:lumen-compose:6.0.0` from Maven Central and wrap content in `LumenTheme`. Native
+`com.santi020k:lumen-compose:6.1.0` from Maven Central and wrap content in `LumenTheme`. Native
 adapters do not load CSS or the Astro runtime.
 
 WidgetKit extensions use `LumenWidgetUI`, and Wear OS apps use the dedicated Wear artifact and
 `LumenWearTheme`; their focused presentation and wearable components are not the full app catalog.
 Read the returned native `supportedPlatforms` before selecting a component for iOS, macOS, tvOS,
 visionOS, watchOS, widgets, or Wear OS. The [HarmonyOS guide](harmonyos.md) distinguishes the
-ArkUI pilot, published to ohpm, from the separate React Native Harmony preview; neither implies
+ArkUI pilot, installed from source, from the separate React Native Harmony preview; neither implies
 device qualification or a stable public package.
 
 React Native can use ordinary React hooks and platform-neutral application hooks. Import native
@@ -288,7 +288,7 @@ import DOM-dependent hooks from `@santi020k/lumen-react` into a native bundle. S
 in an application workspace package and keep the Lumen rendering adapter at each app boundary.
 
 For watchOS, use the focused `LumenWatch*` contracts from the same Swift package. For Wear OS,
-install `com.santi020k:lumen-compose-wear:6.0.0` and wrap wearable content in `LumenWearTheme`
+install `com.santi020k:lumen-compose-wear:6.1.0` and wrap wearable content in `LumenWearTheme`
 inside the application-owned Wear Material theme. Keep complications, tiles, rotary input,
 Always On behavior, haptics, synchronization, navigation, and health or safety logic app-owned.
 
@@ -675,7 +675,7 @@ container.
 
 Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
 Native. It covers the complete component catalog with the same markup as the React adapter and
-runs interactions in Rust. Add `lumen-dioxus = "6.0"` to `Cargo.toml`, keep the renderer choice in
+runs interactions in Rust. Add `lumen-dioxus = "6.1"` to `Cargo.toml`, keep the renderer choice in
 the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
 
 ```rust

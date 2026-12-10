@@ -189,7 +189,7 @@ export interface LumenNativeImplementationSnapshot {
   symbol: string
 }
 
-/** Native platform keys in reporting order. `harmonyos` is the ArkUI pilot published to ohpm. */
+/** Native platform keys in reporting order. `harmonyos` is the ArkUI pilot installed from source. */
 export const lumenNativePlatforms = ['react-native', 'swiftui', 'compose', 'harmonyos'] as const
 
 export type LumenNativePlatform = (typeof lumenNativePlatforms)[number]

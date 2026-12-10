@@ -3,11 +3,11 @@
   "release": {
     "compose": {
       "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
-      "version": "6.0.0"
+      "version": "6.1.0"
     },
     "dioxus": {
       "crate": "lumen-dioxus",
-      "version": "6.0.0"
+      "version": "6.1.0"
     },
     "gpui": {
       "crate": "lumen-gpui",
@@ -27,17 +27,17 @@
           "peerDependencies": {
             "astro": ">=5"
           },
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-core": {
           "peerDependencies": {
             "@rive-app/canvas": "^2.44.0"
           },
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-elements": {
           "peerDependencies": {},
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
@@ -48,18 +48,18 @@
             "react": ">=19",
             "vite": "*"
           },
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
             "motion": "^14.0.0",
             "react": ">=19"
           },
-          "version": "6.0.0"
+          "version": "6.1.0"
         },
         "@santi020k/lumen-react-hook-form": {
           "peerDependencies": {
@@ -87,9 +87,9 @@
     "swift": {
       "package": "https://github.com/santi020k/lumen.git",
       "revision": null,
-      "tag": "v6.0.0"
+      "tag": "v6.1.0"
     },
-    "version": "6.0.0"
+    "version": "6.1.0"
   },
   "migration": {
     "codemod": null,

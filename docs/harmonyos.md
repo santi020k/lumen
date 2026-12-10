@@ -136,9 +136,8 @@ components being integrated into Lumen 6. Wearables are outside its declared sco
 The [native playground](../apps/playground-arkui/README.md) builds a HAR and a consuming app with
 SDK 24 and API 12 compatibility. Its canonical examples also feed the HarmonyOS documentation and
 MCP catalog. Read [component contracts](../packages/arkui/docs/contracts.md) for controlled state,
-localization, native naming, motion and platform limitations. Install the package with
-`ohpm install @santi020k/lumen-arkui`; the [package README](../packages/arkui/README.md#install) also
-shows how to build against a local `file:` source module.
+localization, native naming, motion and platform limitations. Install the local source module from a pinned checkout as described in the
+[package README](../packages/arkui/README.md#install).
 
 | Layer                   | State                             | Verification                                                                                                       |
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -147,9 +146,9 @@ shows how to build against a local `file:` source module.
 | Public catalog          | Full phone/tablet source coverage | Native registry, exported structs and shared consumer examples identify the implemented API.                       |
 | Native package          | SDK 24 harness                    | Build the final revision and retain source/artifact hashes and compiler diagnostics.                               |
 | Phone runtime           | Blocked locally                   | No connected device; Huawei refuses the API 24 phone image outside the Chinese mainland.                           |
-| Publication             | Published to ohpm                 | 6.0.0 was published by hand. No release workflow on a licensed SDK runner is set up yet.                           |
+| Publication             | Registry lookup returned 404      | The release record reports a manual upload. Public resolution failed on December 10, 2026.                           |
 
-Version 6.0.0 is on ohpm, and the package remains marked `"maturity": "pilot"`. Graduation requires:
+The package remains marked `"maturity": "pilot"`. Graduation requires:
 
 1. Build the module and all canonical consumer examples from the final release revision, without
    ArkTS warnings, using the documented SDK. Keep the packaged font, phone and QR notices.
