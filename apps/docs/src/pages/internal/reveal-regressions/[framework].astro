@@ -98,5 +98,7 @@ const { framework } = Astro.params
   body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }
   main { max-width: 50rem; margin-inline: auto; padding: 1rem; }
   [data-case] { display: block; }
+  /* Leave room for the pressed control throughout its slide-up entrance. */
+  [data-case="press"] { margin-block-end: 4rem; }
   .parallax-frame { height: 12rem; background: hsl(var(--surface-muted)); }
 </style>
