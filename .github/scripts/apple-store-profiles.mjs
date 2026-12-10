@@ -17,11 +17,20 @@ const targets = {
   macOS: { [app]: 'LUMEN_MAC_APP_STORE_PROFILE' }
 }
 
-const readProfiles = async request => {
+const readProfiles = async (type, request) => {
   const records = []
   const included = new Map()
   const visited = new Set()
-  let url = new URL('/v1/profiles?limit=200&include=bundleId,certificates', origin)
+  let url = new URL('/v1/profiles', origin)
+
+  url.search = new URLSearchParams({
+    'filter[profileType]': type,
+    'filter[profileState]': 'ACTIVE',
+    'fields[bundleIds]': 'identifier',
+    'fields[certificates]': 'certificateContent',
+    include: 'bundleId,certificates',
+    limit: '20'
+  }).toString()
 
   while (url) {
     if (url.origin !== origin || visited.has(url.href)) throw new Error('Invalid profile pagination')
@@ -45,8 +54,8 @@ const readProfiles = async request => {
 export const selectDistributionProfiles = async (platform, request, fingerprints, now = Date.now()) => {
   if (!Object.hasOwn(targets, platform)) throw new Error('Unsupported Apple platform')
 
-  const { records, included } = await readProfiles(request)
   const type = platform === 'iOS' ? 'IOS_APP_STORE' : 'MAC_APP_STORE'
+  const { records, included } = await readProfiles(type, request)
 
   return Object.keys(targets[platform]).map(identifier => {
     const matching = records
@@ -192,7 +201,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}.${signature}` },
         redirect: 'error',
-        signal: AbortSignal.timeout(30_000)
+        signal: AbortSignal.timeout(90_000)
       })
 
       if (!response.ok) throw new Error(`App Store profile lookup failed: HTTP ${response.status}`)
