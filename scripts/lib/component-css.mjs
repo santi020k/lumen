@@ -137,6 +137,8 @@ const keyframeFamily = header => {
 
   if (/^@keyframes ui-(?:aurora|path-draw|effect-depth)$/u.test(header)) return 'visual-effect'
 
+  if (header === '@keyframes ui-copy-button-feedback') return 'copy-button'
+
   if (header === '@keyframes ui-date-picker-enter') return 'date-picker'
 
   if (header === '@keyframes ui-chart-state') return 'chart'

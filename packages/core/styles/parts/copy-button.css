@@ -30,6 +30,19 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-copy-button-feedback {
+    from {
+      opacity: 0;
+      transform: translateY(0.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
     .ui-copy-button[data-state="copied"] [data-slot="copy-copied"]:not([hidden]) {
       animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
