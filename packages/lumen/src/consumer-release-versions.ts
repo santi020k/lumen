@@ -101,8 +101,10 @@ export const consumerReleaseVersions = async (
 
   const versions = major(targetVersion) === 5 ? await bundledV5ReleaseVersions() : await bundledReleaseVersions()
 
-  if (versions['@santi020k/lumen'] !== targetVersion) {
-    if (targetVersion === '6.0.0' && major(versions['@santi020k/lumen']) >= 6) return initialV6Versions
+  const bundledTarget = consumerPackageVersion('@santi020k/lumen', targetVersion, versions)
+
+  if (bundledTarget !== targetVersion) {
+    if (targetVersion === '6.0.0' && major(bundledTarget) >= 6) return initialV6Versions
 
     throw new Error(`The bundled release manifest does not describe requested target ${targetVersion}.`)
   }
