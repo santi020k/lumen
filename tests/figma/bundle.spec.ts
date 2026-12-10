@@ -71,9 +71,9 @@ test('the built sandbox and offline UI exchange versioned web exports', async ({
 
 for (const [label, extension, version, previous] of [
   ['React Native', 'tsx', '6.0.0', '4.1.0'],
-  ['Android · Jetpack Compose', 'kt', '6.0.0', '4.1.0'],
-  ['iPhone · SwiftUI', 'swift', '6.0.0', '5.0.0'],
-  ['Mac · SwiftUI', 'swift', '6.0.0', '5.0.0']
+  ['Android · Jetpack Compose', 'kt', '6.1.0', '4.1.0'],
+  ['iPhone · SwiftUI', 'swift', '6.1.0', '5.0.0'],
+  ['Mac · SwiftUI', 'swift', '6.1.0', '5.0.0']
 ] as const)
   test(`the offline inspector exports a ${label} starter`, async ({ page }) => {
     const { panel, errors } = await openBundle(page)

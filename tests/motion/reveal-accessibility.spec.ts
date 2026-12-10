@@ -101,21 +101,17 @@ for (const framework of ['astro', 'react', 'elements']) {
     const button = press.getByRole('button')
 
     await expect(press).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+    await expect(press).toHaveCSS('opacity', '0')
     await press.evaluate(element => {
-      if (element instanceof HTMLElement) element.style.setProperty('--ui-motion-duration', '10s')
+      if (element instanceof HTMLElement) {
+        element.style.setProperty('--ui-motion-duration', '30s')
+        // Hold the natural CSS transition halfway through its slide until after the press.
+        element.style.transitionTimingFunction = 'steps(2, jump-start)'
+      }
       element.scrollIntoView({ block: 'center' })
     })
     await expect(press).toHaveClass(/is-revealed/)
-    // Hold the slide-up entrance mid-flight, so the press lands on a control that is still rising.
-    const held = await press.evaluate(element => {
-      const animations = element.getAnimations({ subtree: true })
-
-      for (const animation of animations) animation.pause()
-
-      return animations.length
-    })
-
-    expect(held).toBeGreaterThan(0)
+    await expect(press).toHaveCSS('opacity', '0.5')
     const before = await button.boundingBox()
 
     if (!before) throw new Error('Expected the pressed control to render')
@@ -127,7 +123,12 @@ for (const framework of ['astro', 'react', 'elements']) {
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
     await page.mouse.down()
     // The press can focus the control. Settling the entrance then would move it before the release.
-    expect(await button.boundingBox()).toEqual(before)
+    const pressed = await button.boundingBox()
+
+    if (!pressed) throw new Error('Expected the control to remain visible during the press')
+    // Buttons scale around their center while active.
+    expect(pressed.x + pressed.width / 2).toBeCloseTo(before.x + before.width / 2, 1)
+    expect(pressed.y + pressed.height / 2).toBeCloseTo(before.y + before.height / 2, 1)
     await expect(press).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
     await page.mouse.up()
     await expect(button).toHaveAttribute('data-clicked', 'true')

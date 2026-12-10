@@ -5040,6 +5040,7 @@ lumen-button-link {
 
 .ui-scroll-reveal {
     display: block;
+    transition-property: none;
   }
 
 .ui-scroll-reveal[data-ui-scroll-reveal-bound="true"] {

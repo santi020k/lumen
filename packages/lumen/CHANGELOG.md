@@ -8,6 +8,8 @@
 
 ### Patch Changes
 
+- Finish an in-progress ScrollReveal transition immediately when keyboard focus enters the control.
+
 - Preserve the published npm package versions for explicit 6.0.0 consumer audits after the CLI advances to 6.1.0.
 
 - [`b9e69fd`](https://github.com/santi020k/lumen/commit/b9e69fdea50bd53be098f0049fa0f35edbd56365) Thanks [@santi020k](https://github.com/santi020k)! - Use the app locale for Compose date and number formatting, phone country labels, table sorting, and list-box typeahead instead of the JVM default. Calendar heatmap labels now update when the app locale changes; explicit locale and formatter overrides remain supported.

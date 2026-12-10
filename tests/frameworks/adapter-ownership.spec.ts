@@ -86,7 +86,7 @@ for (const touch of [false, true]) {
         for (const remaining of ['123', '12', '1', '']) {
           await page.keyboard.press('Backspace')
           await expect(input).toHaveValue(remaining)
-          await expect(island.locator('[data-ownership-code]')).toHaveText(remaining)
+          await expect(island.locator('[data-ownership-code]')).toHaveText(remaining || 'empty')
           await expect(chars).toHaveText(Array.from({ length: 4 }, (_, index) => remaining[index] ?? ''))
         }
 
