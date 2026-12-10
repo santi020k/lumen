@@ -45,7 +45,7 @@ catalog and skills cover these targets:
 | WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
 | Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
 | Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
-| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; pilot installed from source                     |
+| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; pilot installed from source                 |
 
 Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
 React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the

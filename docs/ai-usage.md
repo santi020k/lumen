@@ -259,7 +259,7 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.1.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
 | Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.1.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
 | Rust / Dioxus              | crates.io `lumen-dioxus = "6.1"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
-| HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module       | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
+| HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module                    | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
 | Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 

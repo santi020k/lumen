@@ -146,7 +146,7 @@ localization, native naming, motion and platform limitations. Install the local 
 | Public catalog          | Full phone/tablet source coverage | Native registry, exported structs and shared consumer examples identify the implemented API.                       |
 | Native package          | SDK 24 harness                    | Build the final revision and retain source/artifact hashes and compiler diagnostics.                               |
 | Phone runtime           | Blocked locally                   | No connected device; Huawei refuses the API 24 phone image outside the Chinese mainland.                           |
-| Publication             | Registry lookup returned 404      | The release record reports a manual upload. Public resolution failed on December 10, 2026.                           |
+| Publication             | Registry lookup returned 404      | The release record reports a manual upload. Public resolution failed on December 10, 2026.                         |
 
 The package remains marked `"maturity": "pilot"`. Graduation requires:
 

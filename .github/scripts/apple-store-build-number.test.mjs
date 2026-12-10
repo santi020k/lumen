@@ -9,7 +9,10 @@ const page = (numbers, next = null) => ({
 })
 
 test('build lookup requests only the selected platform and follows every page', async () => {
-  for (const [platform, filter] of [['iOS', 'IOS'], ['macOS', 'MAC_OS']]) {
+  for (const [platform, filter] of [
+    ['iOS', 'IOS'],
+    ['macOS', 'MAC_OS']
+  ]) {
     const urls = []
     const next = '/v1/builds?cursor=2'
     const number = await nextBuildNumber(platform, async url => {
