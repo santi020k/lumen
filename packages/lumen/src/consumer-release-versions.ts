@@ -77,6 +77,20 @@ export const bundledV5ReleaseVersions = async (): Promise<Readonly<Record<string
   return historical
 }
 
+// The initial v6 publication predates independent minor releases of its adapters.
+const initialV6Versions = {
+  '@santi020k/lumen': '6.0.0',
+  '@santi020k/lumen-astro': '6.0.0',
+  '@santi020k/lumen-core': '6.0.0',
+  '@santi020k/lumen-elements': '6.0.0',
+  '@santi020k/lumen-icons-brand': '6.0.0',
+  '@santi020k/lumen-mcp': '6.0.0',
+  '@santi020k/lumen-react': '6.0.0',
+  '@santi020k/lumen-react-hook-form': '6.0.0',
+  '@santi020k/lumen-react-native': '6.0.0',
+  '@santi020k/lumen-tokens': '6.0.0'
+}
+
 /** A release target identifies a release manifest, not a shared version for every npm package. */
 export const consumerReleaseVersions = async (
   targetVersion: string
@@ -84,6 +98,8 @@ export const consumerReleaseVersions = async (
   if (!valid(targetVersion)) throw new Error('Consumer rollout requires an exact semantic target version.')
 
   if (major(targetVersion) < 5) return undefined
+
+  if (targetVersion === '6.0.0') return initialV6Versions
 
   const versions = major(targetVersion) === 5 ? await bundledV5ReleaseVersions() : await bundledReleaseVersions()
 

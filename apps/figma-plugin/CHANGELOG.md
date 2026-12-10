@@ -1,5 +1,9 @@
 # Lumen for Figma
 
+## 6.1.0
+
+Web, Compose and Swift exports default to 6.1.0. Existing 6.0.0 targets remain available, including the current React Native adapter.
+
 ## 6.0.0
 
 - Follow the Lumen major version. This release, prepared locally as 1.2.0 and never published, ships as 6.0.0 to match Lumen 6. A Lumen major release moves the plugin to `X.0.0`; its minor and patch versions stay independent of the library.

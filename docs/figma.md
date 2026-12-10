@@ -12,10 +12,10 @@ AI agents maintaining the library itself should follow the reusable
 
 ## Figma plugin
 
-Lumen for Figma 6.0.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0** target adds the current named appearances, santi020k Mono, generated brand palettes and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin recognizes all 239 public component families of the canonical library by key and maps the properties of its supported controls, editorial content, timelines and reveal groups. Other recognized components become named placeholders in the starter. Review detached instances, custom layers, responsive behavior and application actions before integration.
+Lumen for Figma 6.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.1.0** target adds the current named appearances, santi020k Mono, generated brand palettes and independent Button tones. Select **6.0.0** for the first v6 release, **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin recognizes all 239 public component families of the canonical library by key and maps the properties of its supported controls, editorial content, timelines and reveal groups. Other recognized components become named placeholders in the starter. Review detached instances, custom layers, responsive behavior and application actions before integration.
 
-Native targets use React Native **6.0.0**, Android Compose **6.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Each handoff asks the agent to check the installed version against the bundled contract.
-Native packages share the Lumen major with the web packages, so the Lumen 6 targets are all 6.0.0; see [shared major versions](../CONTRIBUTING.md#shared-major-versions).
+Native targets use React Native **6.0.0**, Android Compose **6.1.0** and Swift **v6.1.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Each handoff asks the agent to check the installed version against the bundled contract.
+Native packages share the Lumen major with the web packages, with independent minor versions; see [shared major versions](../CONTRIBUTING.md#shared-major-versions).
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
 
@@ -26,7 +26,7 @@ alongside the starter. Changing the selection or export settings clears the prev
 The plugin runs offline; review selected text before sharing it with an agent. See
 [setup, component coverage and version compatibility](../apps/figma-plugin/README.md).
 
-Plugin 6.0.0 remains a local build until its Community submission is approved. Its bundled version
+Plugin 6.1.0 remains a local build until its Community submission is approved. Its bundled version
 choices do not establish npm, Maven or Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
 separate publication steps; the [AI client guide](https://lumen.santi020k.com/docs/mcp/clients)
 covers the ChatGPT, Codex and Claude Code plugin.

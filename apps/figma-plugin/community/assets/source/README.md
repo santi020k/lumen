@@ -1,6 +1,6 @@
 # Figma listing artwork sources
 
-These are source assets for the prepared Lumen for Figma 6.0.0 (Lumen 6) listing. They do not establish publication.
+These are source assets for the prepared Lumen for Figma 6.1.0 (Lumen 6) listing. They do not establish publication.
 
 ## Shared foundations
 
