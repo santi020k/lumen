@@ -4247,6 +4247,12 @@
       display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 
+  lumen-dialog.ui-dialog[hidden],
+  lumen-alert-dialog.ui-alert-dialog[hidden] {
+    display: none;
+    transition: none;
+  }
+
   .ui-dialog:not([open]),
   .ui-alert-dialog:not([open]) {
     opacity: 0;
