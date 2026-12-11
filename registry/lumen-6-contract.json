@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
   "targetVersion": "6.0.0",
-  "status": "draft",
+  "status": "approved",
+  "approval": {
+    "approver": "Santiago Molina (santi020k, release owner)",
+    "date": "2026-12-10",
+    "decision": "Approve production delivery of the independently reviewed Lumen 6.1 release in pull request 141 once the required GitHub checks pass.",
+    "reviewedRevision": "1ad8a5c00878239337d16617e1601b664aa1cf02",
+    "evidence": [
+      "https://github.com/santi020k/lumen/pull/141",
+      "https://github.com/santi020k/lumen/commit/1ad8a5c00878239337d16617e1601b664aa1cf02"
+    ]
+  },
   "publication": "unverified",
   "swiftApiBaseline": "v5.4.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
