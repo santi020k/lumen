@@ -234,8 +234,9 @@ and `LumenTimer`. Wearable components remain outside its scope.
 
 The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
 examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
-or accessibility: Huawei's emulator installer is region-blocked on this machine. Version 6.0.0 was
-published by hand; later releases need an automated workflow. See the
+or accessibility: Huawei's emulator installer is region-blocked on this machine. The release record reports a manual
+6.0.0 submission. The public registry returned HTTP 404 on December 10, 2026. Use the pinned
+source checkout until a clean public install succeeds. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
 limits.
 The tables below describe the React Native, SwiftUI, and Compose adapters;

@@ -51,6 +51,10 @@ const applyTheme = (theme: StarterTheme, mode: Mode) => {
 
   root.dataset.theme = `${theme.root}-${mode}`
 
+  for (const preview of document.querySelectorAll<HTMLElement>('.starter-theme-preview[data-theme]')) {
+    preview.dataset.theme = `${preview.dataset.starterThemeRoot}-${mode}`
+  }
+
   if (theme.preset) root.dataset.lumenPreset = theme.preset
   else delete root.dataset.lumenPreset
 
@@ -189,7 +193,8 @@ const decorateThemeOptions = (): void => {
     preview.className = 'starter-theme-preview'
     preview.setAttribute('aria-hidden', 'true')
     preview.dataset.lumenPalette = 'none'
-    preview.dataset.lumenPreset = theme.preset ?? 'default'
+    if (theme.root === 'lumen') preview.dataset.lumenPreset = theme.preset ?? 'default'
+    else preview.dataset.theme = `${theme.root}-${currentMode()}`
     preview.dataset.starterThemeRoot = theme.root
     option.append(preview)
   }

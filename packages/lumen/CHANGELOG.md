@@ -8,6 +8,8 @@
 
 ### Patch Changes
 
+- Hide closed Elements dialogs immediately and respect local reduced-motion settings for CopyButton feedback.
+
 - Finish an in-progress ScrollReveal transition immediately when keyboard focus enters the control.
 
 - Preserve the published npm package versions for explicit 6.0.0 consumer audits after the CLI advances to 6.1.0.

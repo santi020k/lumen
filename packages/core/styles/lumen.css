@@ -5333,8 +5333,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ui-copy-button[data-state="copied"] [data-slot="copy-copied"]:not([hidden]),
-    .ui-copy-button[data-state="error"] [data-slot="copy-error"]:not([hidden]) {
+    .ui-copy-button[data-state="copied"]
+      [data-slot="copy-copied"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)),
+    .ui-copy-button[data-state="error"]
+      [data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)) {
       animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
     }
   }
@@ -14581,6 +14583,12 @@
       transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
       overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+  }
+
+  lumen-dialog.ui-dialog[hidden],
+  lumen-alert-dialog.ui-alert-dialog[hidden] {
+    display: none;
+    transition: none;
   }
 
   .ui-dialog:not([open]),

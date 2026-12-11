@@ -66,6 +66,10 @@ test('theme picker previews preserve accessible names and keyboard typeahead', a
 
     await expect(option).toHaveAttribute('aria-description', theme.description)
     await expect(option.locator('.starter-theme-preview')).toHaveAttribute('aria-hidden', 'true')
+    if (theme.root !== 'lumen') {
+      const mode = await page.locator('html').getAttribute('data-lumen-scheme')
+      await expect(option.locator('.starter-theme-preview')).toHaveAttribute('data-theme', `${theme.root}-${mode}`)
+    }
     await expect(option).toHaveText(theme.label)
   }
 

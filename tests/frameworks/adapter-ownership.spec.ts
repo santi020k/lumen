@@ -70,6 +70,8 @@ for (const touch of [false, true]) {
       test(`${prefix} React OTP replaces and deletes clicked digits without trapping the final digit`, async ({
         page
       }) => {
+        // Mobile WebKit scrolls each target into view between keyboard edits.
+        test.slow()
         await openPage(page)
         const island = page.locator(`[data-ownership-island="${prefix}"]`)
         const input = island.getByRole('textbox', { name: `${prefix} code` })

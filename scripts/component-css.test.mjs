@@ -455,7 +455,11 @@ test('component keyframes and property registrations stay out of the shared foun
   const owners = {
     'animated-number': ['@keyframes ui-odometer-roll'],
     chart: ['@keyframes ui-chart-state'],
-    'copy-button': ['@keyframes ui-copy-button-feedback'],
+    'copy-button': [
+      '@keyframes ui-copy-button-feedback',
+      '[data-slot="copy-copied"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))',
+      '[data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))'
+    ],
     'date-picker': ['@keyframes ui-date-picker-enter'],
     dialog: ['@keyframes ui-dialog-edge-end'],
     'dialog-header': ['@keyframes ui-dialog-edge-start'],

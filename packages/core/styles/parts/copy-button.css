@@ -44,7 +44,8 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
-    .ui-copy-button[data-state="copied"] [data-slot="copy-copied"]:not([hidden]) {
+    .ui-copy-button[data-state="copied"]
+      [data-slot="copy-copied"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)) {
       animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
     }
   }
@@ -52,7 +53,8 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
-    .ui-copy-button[data-state="error"] [data-slot="copy-error"]:not([hidden]) {
+    .ui-copy-button[data-state="error"]
+      [data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)) {
       animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
     }
   }

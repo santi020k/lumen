@@ -529,6 +529,20 @@
 }
 
 @layer lumen.components {
+  lumen-dialog.ui-dialog[hidden] {
+    display: none;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  lumen-alert-dialog.ui-alert-dialog[hidden] {
+    display: none;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
   .ui-dialog:not([open]) {
     opacity: 0;
     transform: translate(-50%, calc(-50% + 0.5rem)) scale(0.98);

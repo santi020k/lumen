@@ -192,7 +192,7 @@
     "test:coordinated-release-revision": "node --test scripts/check-coordinated-release-revision.test.mjs",
     "test:coverage": "vitest run --coverage",
     "test:editorial": "pnpm --filter @santi020k/lumen --filter @santi020k/lumen-astro... run build && node packages/lumen/scripts/prepare-editorial-consumer.mjs && playwright test -c playwright.editorial.config.ts",
-    "test:figma-plugin": "playwright test -c playwright.figma.config.ts",
+    "test:figma-plugin": "pnpm --filter @santi020k/lumen-figma-plugin run verify:generated && playwright test -c playwright.figma.config.ts",
     "test:framework-conformance": "pnpm run prepare:frameworks && playwright test -c playwright.conformance.config.ts",
     "test:framework-visual": "pnpm run prepare:frameworks && playwright test -c playwright.frameworks.config.ts",
     "test:framework-visual:update": "pnpm run prepare:frameworks && playwright test -c playwright.frameworks.config.ts --update-snapshots",
