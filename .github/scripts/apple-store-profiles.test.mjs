@@ -145,7 +145,21 @@ const page = (platform = 'iOS') => ({
 
 test('selects each iOS target and the separate Mac distribution profile', async () => {
   for (const platform of ['iOS', 'macOS']) {
-    const profiles = await selectDistributionProfiles(platform, async () => page(platform), [fingerprint], now)
+    const profiles = await selectDistributionProfiles(
+      platform,
+      async url => {
+        assert.equal(
+          url.searchParams.get('filter[profileType]'),
+          platform === 'iOS' ? 'IOS_APP_STORE' : 'MAC_APP_STORE'
+        )
+        assert.equal(url.searchParams.get('filter[profileState]'), 'ACTIVE')
+        assert.equal(url.searchParams.get('limit'), '20')
+
+        return page(platform)
+      },
+      [fingerprint],
+      now
+    )
 
     assert.equal(profiles.length, platform === 'iOS' ? 2 : 1)
 

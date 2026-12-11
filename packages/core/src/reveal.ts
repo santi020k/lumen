@@ -1,3 +1,5 @@
+import { trackLumenPointerInput } from './pointer-input.js'
+
 /** Entrance styles shared by ScrollReveal and RevealGroup across web adapters. */
 export type LumenRevealAnimation = 'fade' | 'slide-up' | 'scale' | 'curtain' | 'rule'
 
@@ -131,7 +133,11 @@ const observeRevealGeometry = (
   return observer
 }
 
-/** Decorative enhancement must never strand content behind an unreachable threshold or keyboard focus. */
+/**
+ * Decorative enhancement must never strand content behind an unreachable threshold or focus.
+ * Keyboard focus finishes the entrance at once. A pointer press keeps it running instead, so the
+ * pressed target is not moved between the press and the release and the click lands.
+ */
 export const createLumenRevealController = (
   root: HTMLElement,
   options: LumenRevealOptions = {}
@@ -141,6 +147,7 @@ export const createLumenRevealController = (
     view && typeof view.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : null
   const threshold = normalizeLumenRevealThreshold(options.threshold)
   const once = options.once !== false
+  const pointerInput = trackLumenPointerInput(root.ownerDocument)
   const observers: { intersection?: IntersectionObserver; resize?: ResizeObserver | undefined } = {}
   let finished = false
 
@@ -158,6 +165,25 @@ export const createLumenRevealController = (
     delete root.dataset.uiScrollRevealBound
 
     stopObserving()
+  }
+
+  /**
+   * Leaves the content revealed for good without removing its entrance: a running entrance keeps
+   * going and a waiting one starts from where the content already is.
+   */
+  const revealInPlace = (): void => {
+    if (finished) return
+
+    finished = true
+
+    root.classList.add('is-revealed')
+
+    stopObserving()
+  }
+
+  const onFocusIn = (): void => {
+    if (pointerInput()) revealInPlace()
+    else showWithoutAnimation()
   }
 
   // Geometry is read once its bounds are known and again after each resize, not on every
@@ -238,7 +264,7 @@ export const createLumenRevealController = (
 
     stopObserving()
 
-    root.removeEventListener('focusin', showWithoutAnimation)
+    root.removeEventListener('focusin', onFocusIn)
 
     view?.removeEventListener('resize', onResize)
 
@@ -263,7 +289,7 @@ export const createLumenRevealController = (
 
   observers.resize = observeRevealGeometry(root, view, onResize)
 
-  root.addEventListener('focusin', showWithoutAnimation)
+  root.addEventListener('focusin', onFocusIn)
 
   view.addEventListener('resize', onResize)
 

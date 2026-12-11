@@ -140,7 +140,8 @@ describe.each(nativeTargets)('%s catalog identity', platform => {
   })
 
   test('names an older native target that may predate the recognized component', () => {
-    const version = nativeVersionsFor(platform)[1]
+    const version = nativeVersionsFor(platform).find(option => !option.startsWith('6.'))
+    if (!version) throw new Error('Missing prior-major export target.')
     const result = analyzeSelection(
       instance('Avatar'),
       readTarget(platform, version, 'project') ?? defaultFor(platform)

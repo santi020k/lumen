@@ -4,16 +4,17 @@ Use this reference for native ArkTS/ArkUI. For React Native on HarmonyOS NEXT, u
 [React Native](react-native.md); these adapters have different contracts and installation paths.
 
 `@santi020k/lumen-arkui` has source implementations for the full phone/tablet native catalog.
-It remains an unpublished pilot without a stability guarantee; wearable components are outside
-its scope. Source coverage does not establish native runtime qualification or ohpm availability.
+It is a source pilot without a stability guarantee; wearable components are outside its
+scope. Source coverage and publication do not establish native runtime qualification.
 Use `lumen_get_setup` with `target: "harmonyos"` and native component lookup with
 `platform: "harmonyos"`. Read the selected component's usage contract and `supportedPlatforms`.
 
-For an explicitly selected pilot, add the source module from a pinned Lumen checkout to the
-consumer's `oh-package.json5` as a `file:` dependency, then use `ohpm install`. Follow the
+The minimum is HarmonyOS NEXT 5.0 (API 12), and npm does not distribute ArkUI.
+To build against a pinned Lumen checkout, add the source module to the consumer's
+`oh-package.json5` as a `file:` dependency, then run `ohpm install`, and keep that revision
+reproducible. Follow the
 [ArkUI package README](https://github.com/santi020k/lumen/blob/main/packages/arkui/README.md)
-for the module layout and installed revision's exports. Keep the checkout revision reproducible;
-a local version field does not mean that the package is published.
+for the module layout and installed version's exports.
 
 Render one `LumenTheme` inside the entry component's built-in root container. Its palette is
 application-wide through AppStorage; a second theme replaces it rather than scoping a subtree.

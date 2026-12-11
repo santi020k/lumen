@@ -12,25 +12,6 @@ const numericBuild = number => {
   return Number(number)
 }
 
-const matchingBuildNumber = (build, versions, platform) => {
-  const buildPlatform = versions.get(build.relationships?.preReleaseVersion?.data?.id)
-
-  if (!buildPlatform) throw new Error('Missing build platform')
-
-  return buildPlatform === platform ? numericBuild(build.attributes?.version) : 0
-}
-
-const maximumOnPage = (page, platform) => {
-  if (!Array.isArray(page?.data) || !Array.isArray(page.included)) throw new Error('Invalid App Store build response')
-
-  const versions = new Map(page.included.map(item => [item.id, item.attributes?.platform]))
-  let maximum = 0
-
-  for (const build of page.data) maximum = Math.max(maximum, matchingBuildNumber(build, versions, platform))
-
-  return maximum
-}
-
 export const nextBuildNumber = async (platform, request) => {
   if (!['iOS', 'macOS'].includes(platform)) throw new Error('Unsupported Apple platform')
 
@@ -38,7 +19,9 @@ export const nextBuildNumber = async (platform, request) => {
 
   url.searchParams.set('filter[app]', '6805250815')
 
-  url.searchParams.set('include', 'preReleaseVersion')
+  url.searchParams.set('filter[preReleaseVersion.platform]', platform === 'iOS' ? 'IOS' : 'MAC_OS')
+
+  url.searchParams.set('fields[builds]', 'version')
 
   url.searchParams.set('limit', '200')
 
@@ -52,7 +35,9 @@ export const nextBuildNumber = async (platform, request) => {
 
     const page = await request(url)
 
-    maximum = Math.max(maximum, maximumOnPage(page, platform === 'iOS' ? 'IOS' : 'MAC_OS'))
+    if (!Array.isArray(page?.data)) throw new Error('Invalid App Store build response')
+
+    for (const build of page.data) maximum = Math.max(maximum, numericBuild(build.attributes?.version))
 
     url = page.links?.next ? new URL(page.links.next, origin) : null
   }
@@ -85,7 +70,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       signal: AbortSignal.timeout(30_000)
     })
 
-    if (!response.ok) throw new Error(`App Store build lookup failed: HTTP ${response.status}`)
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      const code = body?.errors?.[0]?.code
+      const reason = typeof code === 'string' && /^[A-Z0-9_.-]{1,100}$/u.test(code) ? ` (${code})` : ''
+      throw new Error(`App Store build lookup failed: HTTP ${response.status}${reason}`)
+    }
 
     return response.json()
   })

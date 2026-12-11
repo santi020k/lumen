@@ -34,7 +34,7 @@ or in `Cargo.toml`:
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "6.0"
+lumen-dioxus = "6.1"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -180,7 +180,7 @@ Runtime names come from the default `icon-names` feature, which links the whole 
 a web bundle small, can drop it:
 
 ```toml
-lumen-dioxus = { version = "6.0", default-features = false }
+lumen-dioxus = { version = "6.1", default-features = false }
 ```
 
 ## Number localization

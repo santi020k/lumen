@@ -4,6 +4,13 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## 6.1.0
+
+### Fixed
+
+- `Parallax` drops its `zoom` under `prefers-reduced-motion: reduce` and inside
+  `data-ui-motion="reduce"`, so resting media shows whole instead of cropped (`assets/lumen.css`).
+
 ## 6.0.0
 
 The first stable release, part of Lumen 6. It is versioned 6.0.0 rather than 1.0.0 so the crate

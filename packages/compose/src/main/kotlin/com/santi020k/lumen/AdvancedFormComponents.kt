@@ -389,7 +389,7 @@ fun LumenNumberField(
     min: BigDecimal? = null,
     max: BigDecimal? = null,
     step: BigDecimal = BigDecimal.ONE,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     description: String? = null,
     errorMessage: String? = null,
     invalidNumberLabel: String = "Enter a valid number",

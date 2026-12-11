@@ -11,6 +11,8 @@ import '@santi020k/lumen-astro/styles/themes/signal.css'
 import '@santi020k/lumen-astro/styles/effects/glass.css'
 import '../styles/harbor.css'
 import '../styles/starter.css'
+import '../styles/route-motion.css'
+import '../styles/theme-picker.css'
 
 import {
   Button,
@@ -51,7 +53,7 @@ interface Props {
   article?: Article | undefined
   /** Keeps the page out of search results, as on the 404 page. */
   noindex?: boolean
-  /** Adds the download button and source link used by the hosted Lumen demo. */
+  /** Adds setup, download, and source links used by the hosted Lumen demo. */
   showStarterLinks?: boolean
   /** Absolute URL of the social preview image. */
   socialImage?: string | undefined
@@ -194,7 +196,11 @@ const structuredData = JSON.stringify(
 
         sessionStorage.removeItem('lumen-starter-route-motion')
 
-        if (move?.url === location.href && typeof move.motion === 'string') {
+        if (
+          move?.url === location.href &&
+          typeof move.motion === 'string' &&
+          window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+        ) {
           document.documentElement.dataset.uiRouteMotion = move.motion
 
           if (typeof move.css === 'string' && move.css !== '') {
@@ -239,10 +245,20 @@ const structuredData = JSON.stringify(
           <span class="starter-command-trigger-label">Search</span>
           <Kbd class="starter-command-trigger-kbd" data-starter-command-shortcut>⌘K</Kbd>
         </Button>
-        <VisuallyHidden>
-          <Label for="starter-theme">Theme family</Label>
-        </VisuallyHidden>
-        <Select id="starter-theme" options={themeOptions} value={defaultStarterTheme.value} visualSize="sm" />
+        <div class="starter-theme-picker">
+          <Icon name="palette" size="sm" decorative />
+          <VisuallyHidden>
+            <Label for="starter-theme">Theme family</Label>
+            <span id="starter-theme-hint">Restyles every template. Your choice is saved in this browser.</span>
+          </VisuallyHidden>
+          <Select
+            id="starter-theme"
+            aria-describedby="starter-theme-hint"
+            options={themeOptions}
+            value={defaultStarterTheme.value}
+            visualSize="sm"
+          />
+        </div>
         <ThemeToggle controlled data-starter-mode aria-label="Switch to dark mode" />
       </div>
     </SiteHeader>
@@ -260,11 +276,10 @@ const structuredData = JSON.stringify(
         <ButtonLink
           slot="brand"
           class="starter-footer-action"
-          href="/downloads/lumen-astro-starter.zip"
+          href={`${starterHref(basePath)}#get-started`}
           variant="secondary"
-          download
         >
-          Download starter
+          Use this starter
         </ButtonLink>
       )}
       <div data-slot="site-footer-group">
@@ -289,11 +304,14 @@ const structuredData = JSON.stringify(
             </li>
           ))}
           {showStarterLinks && (
-            <li>
-              <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
-                View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-              </a>
-            </li>
+            <>
+              <li><a href="/downloads/lumen-astro-starter.zip" download>Download ZIP</a></li>
+              <li>
+                <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
+                  View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+                </a>
+              </li>
+            </>
           )}
         </ul>
       </div>

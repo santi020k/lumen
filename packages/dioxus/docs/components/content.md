@@ -174,7 +174,7 @@ rsx! {
         storage_key: "package-manager",
         items: vec![
             CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-            CodeTabsItem::new("toml", "lumen-dioxus = \"6.0\"").language("toml"),
+            CodeTabsItem::new("toml", "lumen-dioxus = \"6.1\"").language("toml"),
         ],
     }
 }

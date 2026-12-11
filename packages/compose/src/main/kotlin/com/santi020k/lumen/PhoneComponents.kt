@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -241,7 +242,7 @@ fun LumenPhoneInput(
     label: String,
     modifier: Modifier = Modifier,
     countries: List<LumenPhoneCountry>? = null,
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     description: String? = null,
     errorMessage: String? = null,
     showValidationError: Boolean = true,

@@ -6795,7 +6795,7 @@ const apiReferenceByComponent = {
       'scroll-driven animation / reduced motion',
       'view-timeline on the root, range cover',
       '-',
-      'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Content order, reading order and focus never change.'
+      'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Under either reduced-motion signal the zoom is dropped too, so media shows whole. Content order, reading order and focus never change.'
     ),
     apiRow(
       'CSS variables',
@@ -7027,6 +7027,11 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  CopyButton: {
+    when: 'Use for copying links, commands, identifiers, or arbitrary text. Prefer this over a Button with a custom clipboard handler so success, failure, announcements, and manual recovery stay consistent.',
+    distinction:
+      'Name what was copied with label, copiedLabel, and errorLabel; match custom visible slots to those labels. Feedback animates subtly unless reduced motion is requested. Set recoveryLabel for clipboard denial, and place each action in a vertical Stack so its recovery field stays beside that action. Use target for a changing input or textarea value, value for supplied text, and Code for actual code examples.'
+  },
   ReorderableList: {
     when: 'Use when people set the order of a short list, such as photos in a gallery, steps, or priorities. Every item gets a drag handle that also works by keyboard, and moveButtons adds one-step buttons for people who cannot drag.',
     distinction:

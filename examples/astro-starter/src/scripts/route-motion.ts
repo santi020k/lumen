@@ -1,7 +1,7 @@
 import { resolveLumenRouteMove } from '@santi020k/lumen-core'
 
 /*
- * Route motion for the starter's native cross-document view transitions. `starter.css` opts every page
+ * Route motion for the starter's native cross-document view transitions. `route-motion.css` opts every page
  * in (unless the visitor prefers reduced motion) and holds the header still; this script only decorates
  * the transition the browser already runs:
  *
@@ -17,6 +17,8 @@ import { resolveLumenRouteMove } from '@santi020k/lumen-core'
  * the hand-over before that frame. When this module is ready in time, `pagereveal` decides again from
  * `navigation.activation`, which also covers pages restored from the back-forward cache. Everything clears
  * once the transition finishes. Browsers without these events keep a plain cross-fade or a plain navigation.
+ * The incoming hand-over's shared names remain authoritative until capture finishes, even before scroll
+ * restoration or scroll-reveal visibility has settled.
  */
 
 const root = document.documentElement
@@ -27,7 +29,10 @@ const styleId = 'starter-route-motion'
 const sectionSelector = '.starter-header [data-slot="site-header-nav"] a[href]'
 const groupSelector = '[data-starter-motion-key][data-starter-motion-pair]'
 const named = new Set<HTMLElement>()
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+let activeTransition: ViewTransition | undefined
 let moves = 0
+let swapped = false
 
 /** Pathname without a trailing slash, so `/blog` and `/blog/` compare equal. */
 const pathOf = (value: string): string | undefined => {
@@ -60,16 +65,27 @@ const readSections = (): string[] =>
  * inside a scroll reveal that has not revealed yet would morph into nothing.
  */
 const isOnScreen = (element: Element): boolean => {
-  const { bottom, height, top, width } = element.getBoundingClientRect()
-  const inView = width > 0 && height > 0 && bottom > 0 && top < window.innerHeight
+  const { bottom, height, left, right, top, width } = element.getBoundingClientRect()
+  const inView =
+    width > 0 && height > 0 && bottom > 0 && top < window.innerHeight && right > 0 && left < window.innerWidth
 
-  return inView && element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  if (!inView) return false
+
+  if (typeof element.checkVisibility === 'function') {
+    return element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  }
+
+  const style = getComputedStyle(element)
+
+  return style.visibility === 'visible' && style.opacity !== '0'
 }
 
 const isTransitionAnimation = ({ effect }: Animation): boolean =>
   effect instanceof KeyframeEffect && (effect.pseudoElement?.startsWith('::view-transition') ?? false)
 
 const reset = (): void => {
+  moves += 1
+  activeTransition = undefined
   delete root.dataset.uiRouteMotion
 
   document.getElementById(styleId)?.remove()
@@ -86,8 +102,8 @@ interface SharedPart {
   part: string
 }
 
-/** The on-screen parts of the one group whose counterpart lives on `pairPath`. */
-const findSharedParts = (pairPath: string): SharedPart[] => {
+/** Only the outgoing page filters by visibility; incoming scroll restoration may still be pending. */
+const findSharedParts = (pairPath: string, outgoing: boolean): SharedPart[] => {
   const group = [...document.querySelectorAll<HTMLElement>(groupSelector)].find(
     candidate => pathOf(candidate.dataset.starterMotionPair ?? '') === pairPath
   )
@@ -101,7 +117,7 @@ const findSharedParts = (pairPath: string): SharedPart[] => {
     const part = element.dataset.starterMotionPart ?? ''
     const name = `starter-motion-${toIdent(key)}-${toIdent(part)}`
 
-    if (part && !parts.has(name) && isOnScreen(element)) parts.set(name, { element, key, name, part })
+    if (part && !parts.has(name) && (!outgoing || isOnScreen(element))) parts.set(name, { element, key, name, part })
   }
 
   return [...parts.values()]
@@ -122,6 +138,46 @@ const counterpartRule = ({ key, name, part }: SharedPart): string => {
   return `${selector} { view-transition-name: ${name}; }`
 }
 
+/** The layout consumes this on a fresh document; BFCache restores must consume it here instead. */
+const readHandover = (): void => {
+  try {
+    const move: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null')
+
+    sessionStorage.removeItem(storageKey)
+
+    if (
+      typeof move !== 'object' ||
+      move === null ||
+      !('url' in move) ||
+      move.url !== window.location.href ||
+      !('motion' in move) ||
+      typeof move.motion !== 'string'
+    ) {
+      return
+    }
+
+    root.dataset.uiRouteMotion = move.motion
+
+    if ('css' in move && typeof move.css === 'string' && move.css !== '' && !document.getElementById(styleId)) {
+      const style = document.createElement('style')
+
+      style.id = styleId
+      style.textContent = move.css
+      document.head.append(style)
+    }
+  } catch {
+    /* Storage may be unavailable; the Navigation API or CSS cross-fade is enough. */
+  }
+}
+
+const clearHandover = (): void => {
+  try {
+    sessionStorage.removeItem(storageKey)
+  } catch {
+    /* Storage is optional. */
+  }
+}
+
 /** A history step to an earlier entry replays the forward move in reverse. */
 const isBack = (activation: NavigationActivation): boolean =>
   activation.navigationType === 'traverse' && activation.from !== null && activation.entry.index < activation.from.index
@@ -136,6 +192,8 @@ const resolveMotion = (activation: NavigationActivation, from: string, to: strin
 const settle = (transition: ViewTransition): void => {
   const current = ++moves
 
+  activeTransition = transition
+
   transition.finished
     .finally(() => {
       if (current === moves) reset()
@@ -146,16 +204,25 @@ const settle = (transition: ViewTransition): void => {
 // The old page: name its half of the pair before the browser captures it, and hand the move over.
 window.addEventListener('pageswap', event => {
   reset()
+  clearHandover()
+  swapped = true
 
   const { activation, viewTransition } = event
   const to = activation?.entry.url
 
+  if (reducedMotion.matches) {
+    viewTransition?.skipTransition()
+
+    return
+  }
+
   if (!viewTransition || !activation || !to) return
 
   const pairPath = pathOf(to)
-  const parts = pairPath === undefined ? [] : findSharedParts(pairPath)
+  const parts = pairPath === undefined ? [] : findSharedParts(pairPath, true)
   const motion = resolveMotion(activation, window.location.href, to)
 
+  root.dataset.uiRouteMotion = motion
   nameParts(parts)
 
   try {
@@ -171,32 +238,36 @@ window.addEventListener('pageswap', event => {
 window.addEventListener('pagereveal', event => {
   const { viewTransition } = event
 
-  // The hand-over is for this first frame only. The layout's head has usually taken it already; a page
-  // restored from the back-forward cache never runs its head again.
-  try {
-    sessionStorage.removeItem(storageKey)
-  } catch {
-    /* Nothing was stored. */
+  // A frozen page can retain its outgoing marks; its head does not rerun on a BFCache restore.
+  if (swapped) {
+    reset()
+    swapped = false
   }
 
-  if (!viewTransition) {
+  if (!viewTransition || reducedMotion.matches) {
+    clearHandover()
     reset()
+    viewTransition?.skipTransition()
 
     return
   }
 
-  const activation = 'navigation' in window ? window.navigation.activation : null
+  readHandover()
+
+  const hasHandover = root.dataset.uiRouteMotion !== undefined || document.getElementById(styleId) !== null
+  const activation = window.navigation?.activation
   const from = activation?.from?.url
 
-  // Without the Navigation API, the move the previous page handed over stands.
+  // Keep the pre-paint hand-over intact. Recomputing visibility here can drop a matching cover/title
+  // before the incoming snapshot, especially with history scroll restoration and scroll reveals.
   if (activation && from) {
-    const pairPath = pathOf(from)
+    root.dataset.uiRouteMotion ??= resolveMotion(activation, from, window.location.href)
 
-    reset()
+    if (!hasHandover) {
+      const pairPath = pathOf(from)
 
-    root.dataset.uiRouteMotion = resolveMotion(activation, from, window.location.href)
-
-    if (pairPath !== undefined) nameParts(findSharedParts(pairPath))
+      if (pairPath !== undefined) nameParts(findSharedParts(pairPath, false))
+    }
   }
 
   settle(viewTransition)
@@ -204,15 +275,30 @@ window.addEventListener('pagereveal', event => {
 
 // The browser holds pointer input while a page transition plays; a tap or key press finishes it at once.
 const finishTransition = (): void => {
-  document.activeViewTransition?.skipTransition()
+  const transition = document.activeViewTransition ?? activeTransition
+
+  transition?.skipTransition()
 }
 
 window.addEventListener('pointerdown', finishTransition, { capture: true, passive: true })
 
 window.addEventListener('keydown', finishTransition, { capture: true, passive: true })
 
-// Loaded after the first frame: clear the hand-over once the transition it decorates has finished.
-if (root.dataset.uiRouteMotion !== undefined || document.getElementById(styleId)) {
+const respectReducedMotion = (): void => {
+  if (!reducedMotion.matches) return
+
+  finishTransition()
+  clearHandover()
+  reset()
+}
+
+reducedMotion.addEventListener('change', respectReducedMotion)
+respectReducedMotion()
+
+// Loaded after the first frame: prefer the transition's lifecycle over an animation-only estimate.
+if (document.activeViewTransition) {
+  settle(document.activeViewTransition)
+} else if (root.dataset.uiRouteMotion !== undefined || document.getElementById(styleId)) {
   const current = moves
 
   requestAnimationFrame(() => {

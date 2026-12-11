@@ -3,6 +3,7 @@ import '../../styles/ai-guides.css'
 
 import { Alert, Badge, ButtonLink, Code, CodeTabs, Container, Link, Prose, Stack } from '@santi020k/lumen-astro'
 
+import { astroThemesUrl, starterSetupCommands } from '../../../../../examples/astro-starter/src/lib/setup'
 import { starterThemes } from '../../../../../examples/astro-starter/src/scripts/themes'
 import { getGuide } from '../../data/guides'
 import { compositionExample } from '../../data/snippets/build-an-astro-starter'
@@ -11,21 +12,6 @@ import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-an-astro-starter')
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
-
-const runExamples = [
-  {
-    label: 'Downloaded starter',
-    value: 'download',
-    language: 'bash',
-    code: 'unzip lumen-astro-starter.zip\ncd lumen-astro-starter\npnpm install --frozen-lockfile\npnpm dev'
-  },
-  {
-    label: 'Repository checkout',
-    value: 'checkout',
-    language: 'bash',
-    code: 'git clone --depth 1 --filter=blob:none --sparse https://github.com/santi020k/lumen.git\ncd lumen\ngit sparse-checkout set examples/astro-starter\ncd examples/astro-starter\npnpm install --frozen-lockfile\npnpm dev'
-  }
-] as const
 ---
 
 <BaseLayout
@@ -45,11 +31,11 @@ const runExamples = [
           testing its interactions, and preparing a static build.
         </p>
         <p>By {guide.author} · <time datetime={guide.publishedAt}>November 9, 2026</time></p>
-        <p><Link href="https://astro.build/themes/details/lumen-astro-starter/">Listed on Astro Themes</Link></p>
       </Prose>
 
       <Stack direction="horizontal" gap="related" wrap>
         <ButtonLink href="/starters/astro" showArrow>Explore the starter</ButtonLink>
+        <ButtonLink href={astroThemesUrl} variant="secondary">View on Astro Themes</ButtonLink>
         <ButtonLink href={sourceUrl} newTab variant="secondary">View source</ButtonLink>
         <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download ZIP</ButtonLink>
       </Stack>
@@ -78,20 +64,26 @@ const runExamples = [
         <Prose>
           <h2 id="run-title">2. Open your own copy</h2>
           <p>
-            Download the ZIP, or make a sparse clone of the repository so Git fetches only the starter.
-            Use the Node.js version declared in the starter's <code>package.json</code>, then run the
-            commands below.
+            Use Node.js 22.23.4 or newer, then choose npm or pnpm below. The official Astro CLI
+            (<code>create-astro</code>) fetches the starter's template subfolder from GitHub;
+            there is no separate Lumen starter package to install.
           </p>
         </Prose>
-        <CodeTabs ariaLabel="Run the Astro starter locally" items={runExamples} />
+        <CodeTabs ariaLabel="Create and run the Astro starter" items={starterSetupCommands} />
         <Prose>
           <p>
-            Open the local address printed by Astro. The starter has its own manifest and lockfile,
-            so its published Lumen dependencies install independently of the contributor workspace.
-            Its plain version ranges also install with npm or Bun; keep <code>pnpm-lock.yaml</code>{' '}
-            when you stay on pnpm.
+            The wizard's <code>--install</code> flag installs dependencies for you. Answer its Git
+            initialization prompt, then change into <code>my-lumen-site</code> and start the dev server
+            as shown above. Open the local address printed by Astro in your browser.
+          </p>
+          <h3>Optional: start from the ZIP</h3>
+          <p>
+            Prefer a direct download? <Link href="/downloads/lumen-astro-starter.zip" download>Download the ZIP</Link>,
+            extract it, and open the extracted starter folder in your terminal. Install dependencies
+            and start Astro:
           </p>
         </Prose>
+        <Code code={'npm install\nnpm run dev'} copy label="Run the downloaded starter" language="bash" variant="block" />
       </Stack>
 
       <Stack as="section" gap="group" aria-labelledby="edit-title">

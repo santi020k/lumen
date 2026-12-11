@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,7 +48,7 @@ fun LumenTimer(
     units: List<LumenTimerUnit> = emptyList(),
     announce: LumenTimerAnnounce = LumenTimerAnnounce.Off,
     completeLabel: String = "Timer complete",
-    locale: Locale = Locale.getDefault(),
+    locale: Locale = LocalLocale.current.platformLocale,
     formatUnit: (Long, LumenTimerUnit, Boolean) -> String = { value, unit, spoken -> lumenTimerLocalizedUnitText(value, unit, spoken, locale) },
     onComplete: (() -> Unit)? = null
 ) {

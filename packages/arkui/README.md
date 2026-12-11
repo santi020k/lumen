@@ -56,30 +56,28 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 
 ## Status
 
-**Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
-change in any release.
+**Pilot.** Install the source module from a pinned Lumen checkout. Its API can change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
 Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverage does not establish
-stable support: native compilation, phone rendering/accessibility, and ohpm delivery are separate gates.
+stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
 application with SDK 24 and API 12 compatibility. Its 120 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
-or accessibility pass is claimed. Publishing setup is deferred until an authorized publisher and
-licensed SDK runner are available.
+or accessibility pass is claimed. The 6.0.0 release record describes a manual ohpm publication. On December 10, 2026,
+the public registry returned HTTP 404 for the package. Use a pinned source checkout.
 
 See [component contracts](docs/contracts.md) and the
 [graduation requirements](../../docs/harmonyos.md#native-arkui-adapter-pilot).
 
 ## Install
 
-The minimum is HarmonyOS NEXT 5.0 (API 12). Until the package is published, add the source module
-to a DevEco Studio project from a checkout of this repository. In the consuming module's
-`oh-package.json5`:
+The minimum is HarmonyOS NEXT 5.0 (API 12). Pin a checkout of this repository and add the source module to the consuming
+module's `oh-package.json5`:
 
 ```json5
 {

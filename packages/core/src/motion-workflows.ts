@@ -1,4 +1,5 @@
 import { lumenDurations, lumenEasings } from './foundations.generated.js'
+import { trackLumenPointerInput } from './pointer-input.js'
 import type { LumenRouteMove } from './route-motion.js'
 
 /** Interaction workflows keep the short durations; editorial entrance and scene tokens are for reveals. */
@@ -164,6 +165,7 @@ export const createLumenMotionGroupController = (
   // Entrances never shift where other items are measured, so they do not interrupt later updates.
   const entrances = new Map<HTMLElement, Animation>()
   const preference = root.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+  const pointerInput = trackLumenPointerInput(root.ownerDocument)
 
   const cancel = (): void => {
     for (const [animation, cleanup] of animations) {
@@ -234,8 +236,14 @@ export const createLumenMotionGroupController = (
     }
   }
 
-  /** Focusing or pressing an item that is still waiting to enter shows it at once. */
+  /**
+   * Keyboard focus on an item that is still entering shows it at once. A pointer press leaves the
+   * entrance running: finishing it would move the item between the press and the release, and the
+   * click would land elsewhere.
+   */
   const revealTarget = (event: Event): void => {
+    if (pointerInput()) return
+
     for (const [element, animation] of entrances) {
       if (event.target instanceof Node && element.contains(event.target)) animation.finish()
     }
@@ -312,8 +320,6 @@ export const createLumenMotionGroupController = (
 
   root.addEventListener('focusin', revealTarget)
 
-  root.addEventListener('pointerdown', revealTarget)
-
   return {
     destroy: () => {
       destroyed = true
@@ -323,8 +329,6 @@ export const createLumenMotionGroupController = (
       preference?.removeEventListener('change', reduce)
 
       root.removeEventListener('focusin', revealTarget)
-
-      root.removeEventListener('pointerdown', revealTarget)
 
       previous.clear()
     },

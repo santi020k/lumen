@@ -518,12 +518,26 @@ percentage. Use `CopyButton` to copy arbitrary text or a referenced element with
 non-code content `Code` semantics.
 
 ```astro
+---
+import { CopyButton, Icon, Stack } from '@santi020k/lumen-astro'
+---
+
 <p id="invite">Join the Lumen workspace</p>
-<CopyButton size="sm" target="#invite" toast variant="default">
-  Copy invite
-  <span slot="copied">Invite copied</span>
-  <span slot="error">Copy failed</span>
-</CopyButton>
+<Stack align="start" gap="related">
+  <CopyButton
+    size="sm"
+    target="#invite"
+    label="Copy invite"
+    copiedLabel="Invite copied"
+    errorLabel="Could not copy invite"
+    recoveryLabel="Copy invite manually"
+    variant="outline"
+  >
+    <Icon name="copy" decorative /> Copy invite
+    <Fragment slot="copied"><Icon name="check" decorative /> Invite copied</Fragment>
+    <span slot="error">Could not copy invite</span>
+  </CopyButton>
+</Stack>
 ```
 
 Manual recovery renders beside the trigger in DOM order. Use a vertical Lumen `Stack` with
@@ -532,6 +546,13 @@ Manual recovery renders beside the trigger in DOM order. Use a vertical Lumen `S
 `CopyButton` accepts the same presentation `variant` and `size` vocabulary as `Button`. Its stable
 `copy-idle`, `copy-copied`, and `copy-error` slots keep visible feedback in
 sync with the accessible label; free-form default children remain the idle presentation.
+Prefer it over a custom clipboard handler for links, commands, and identifiers. Name what was copied
+in both `copiedLabel` and any custom `copied` slot, rather than a generic “Copied”. Success and
+failure feedback use a subtle entrance animation that respects reduced-motion preferences; icons
+and text communicate the result without relying on color. Feedback resets after `resetAfter`
+(default: 2000 ms), while keyboard focus stays on the trigger. Use `target` for a changing input or
+textarea value; when supplying dynamic text directly in Astro, update the trigger’s
+`data-copy-value` before copying. Add `toast` only when an additional notification is useful.
 
 ## Data visualization
 
@@ -798,10 +819,10 @@ animation, so wrap a child that already sets them or runs its own animation, suc
 and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
 (1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
 zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
-offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
-cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
-and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
-accepts `div`, `figure`, or `section`.
+offsets at ±25. Reduced motion drops the zoom with the drift, so media shows whole. Keep unclipped
+drift modest: a moving child paints above its neighbors and can cover their links. Children must be
+block or replaced boxes (give a `picture` `display: block`), and an `overflow: hidden` ancestor
+becomes the scroll container that drives the timeline. `as` accepts `div`, `figure`, or `section`.
 
 ```astro
 <Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
@@ -1494,6 +1515,8 @@ Mount `UIPrimitives` once to enable the reading and clipboard controls.
 An intersecting element waits until that ratio is reached. If its size or a clipping ancestor makes
 the threshold unreachable, it stays visible without animation. Resizing and enlarged text are
 rechecked. Keyboard focus within a reveal and reduced motion bypass decorative hiding immediately.
+A pointer press that focuses a control inside a reveal keeps the entrance running instead, so the
+control stays under the pointer and the click lands; the reveal then stays shown.
 Content stays readable without JavaScript; navigation, unmount, and disconnection clean up observers.
 
 ## Editorial code blocks

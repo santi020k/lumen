@@ -14,7 +14,7 @@ import {
 } from './targets.js'
 
 test('defaults each web adapter to its exact v6 release contract and retains prior web releases', () => {
-  expect(versions).toEqual(['6.0.0', '5.0.0', '4.4.0'])
+  expect(versions).toEqual(['6.1.0', '6.0.0', '5.0.0', '4.4.0'])
   for (const platform of ['astro', 'react', 'elements'] as const) {
     const target = defaultFor(platform)
     expect(target.version).toBe(releaseManifest.release.npm.packages[`@santi020k/lumen-${platform}`].version)
@@ -68,17 +68,16 @@ test('offers the explicit Lumen foundation and independent starting modes only i
 test('offers current and retained native targets with matching setup', () => {
   for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
     const available = nativeVersionsFor(platform)
-    // Native adapters share the Lumen major, so their current target matches the web release.
-    expect(available[0]).toBe(versions[0])
+    expect(available).toContain('6.0.0')
     expect(available[0]).toBe(defaultFor(platform).version)
-    expect(available).toHaveLength(2)
+    expect(available).toHaveLength(platform === 'react-native' ? 2 : 3)
     for (const version of available) {
       const target = readTarget(platform, version, 'project')
       if (!target || !isNativeTarget(target)) throw new Error('Missing advertised native export target.')
       expect(target).toEqual({ platform, version, appearance: 'project' })
       const setup = nativeSetupFor(target)
       expect(setup).toContain(version)
-      expect(isV6Target(target)).toBe(version === available[0])
+      expect(isV6Target(target)).toBe(version.startsWith('6.'))
       expect(setup).not.toContain('release candidate')
     }
   }

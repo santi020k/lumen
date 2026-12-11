@@ -61,3 +61,58 @@ for (const prefix of ['early', 'late'] as const) {
     await expect(island.locator('[data-ownership-code]')).toHaveText('1234')
   })
 }
+
+for (const touch of [false, true]) {
+  test.describe(touch ? 'touch OTP editing' : 'mouse OTP editing', () => {
+    test.use({ hasTouch: touch })
+
+    for (const prefix of ['early', 'late'] as const) {
+      test(`${prefix} React OTP replaces and deletes clicked digits without trapping the final digit`, async ({
+        page
+      }) => {
+        // Mobile WebKit scrolls each target into view between keyboard edits.
+        test.slow()
+        await openPage(page)
+        const island = page.locator(`[data-ownership-island="${prefix}"]`)
+        const input = island.getByRole('textbox', { name: `${prefix} code` })
+        const buttons = island.locator('[data-ui-input-otp-segment]')
+        const chars = island.locator('[data-ui-input-otp-char]')
+        const clickSegment = async (index: number) => {
+          if (touch) await buttons.nth(index).tap()
+          else await buttons.nth(index).click()
+        }
+
+        await input.fill('1234')
+        await clickSegment(3)
+
+        for (const remaining of ['123', '12', '1', '']) {
+          await page.keyboard.press('Backspace')
+          await expect(input).toHaveValue(remaining)
+          await expect(island.locator('[data-ownership-code]')).toHaveText(remaining || 'empty')
+          await expect(chars).toHaveText(Array.from({ length: 4 }, (_, index) => remaining[index] ?? ''))
+        }
+
+        for (let index = 0; index < 4; index++) {
+          await input.fill('1234')
+          await clickSegment(index)
+          await page.keyboard.press('9')
+          const replaced = `${'1234'.slice(0, index)}9${'1234'.slice(index + 1)}`
+          await expect(input).toHaveValue(replaced)
+          await expect(chars).toHaveText(Array.from({ length: 4 }, (_, index) => replaced[index] ?? ''))
+          await clickSegment(index)
+          await page.keyboard.press('Delete')
+          await expect(input).toHaveValue(`${'1234'.slice(0, index)}${'1234'.slice(index + 1)}`)
+        }
+
+        await input.fill('7')
+        await clickSegment(0)
+        await page.keyboard.press('Backspace')
+        await expect(input).toHaveValue('')
+        await input.pressSequentially('56')
+        await clickSegment(3)
+        await page.keyboard.press('7')
+        await expect(input).toHaveValue('567')
+      })
+    }
+  })
+}

@@ -56,6 +56,17 @@ const deliver = (root: HTMLElement, ratio: number): void => {
   )
 }
 
+/** A pointer press: the press reaches the document before the focus it moves. */
+const press = (target: HTMLElement): void => {
+  target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+
+  target.focus()
+}
+
+const pressKey = (): void => {
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+}
+
 beforeEach(() => {
   records.length = 0
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
@@ -64,6 +75,9 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const destroy of cleanup.splice(0)) destroy()
+
+  // The latest input is tracked per document, so a press must not leak into the next test.
+  pressKey()
   document.body.replaceChildren()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -290,6 +304,80 @@ test('keyboard focus and reduced motion immediately bypass decorative hiding', (
   media.dispatchEvent(new Event('change'))
   expect(reduced.classList.contains('is-revealed')).toBe(true)
   expect(reduced.dataset.uiScrollRevealBound).toBeUndefined()
+})
+
+test('a pointer press keeps a running entrance under the pointer and leaves it revealed', () => {
+  const root = fixture()
+
+  root.innerHTML = '<button>Page 2</button><button>Page 3</button>'
+
+  const [pressed, next] = root.querySelectorAll('button')
+
+  if (!pressed || !next) throw new Error('Expected pagination controls')
+
+  cleanup.push(createLumenRevealController(root, { once: false }).destroy)
+  deliver(root, 1)
+  expect(root.classList.contains('is-revealed')).toBe(true)
+
+  press(pressed)
+
+  expect(document.activeElement).toBe(pressed)
+  // Unbinding drops the entrance transition, which would snap the control to rest mid-click.
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(records.at(-1)?.observer.disconnect).toHaveBeenCalled()
+
+  // Focused content stays shown after the press, even for a repeating reveal.
+  deliver(root, 0)
+  expect(root.classList.contains('is-revealed')).toBe(true)
+
+  // Keyboard focus still finishes the entrance at once.
+  pressKey()
+  next.focus()
+  expect(root.dataset.uiScrollRevealBound).toBeUndefined()
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+test('a pointer press on content still waiting to enter starts its entrance where it is', () => {
+  const root = fixture()
+
+  root.innerHTML = '<button>Copy link</button>'
+
+  const button = root.querySelector('button')
+
+  if (!button) throw new Error('Expected copy control')
+
+  cleanup.push(createLumenRevealController(root).destroy)
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  press(button)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+
+  deliver(root, 0)
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+test('a press elsewhere followed by a key lets keyboard focus finish the entrance', () => {
+  const outside = document.createElement('button')
+  const root = fixture()
+
+  document.body.prepend(outside)
+  root.innerHTML = '<button>Comments</button>'
+
+  const button = root.querySelector('button')
+
+  if (!button) throw new Error('Expected disclosure control')
+
+  cleanup.push(createLumenRevealController(root).destroy)
+
+  press(outside)
+  pressKey()
+  button.focus()
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBeUndefined()
 })
 
 test('does not move already visible group controls when enhancement binds after first paint', () => {

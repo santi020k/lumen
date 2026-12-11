@@ -21,7 +21,7 @@ const setupFor = (args: LumenSetupArgs) => {
 const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')
 
 describe('focused platform setup', () => {
-  it('installs the ArkUI pilot from source without suggesting npm publication or CLI scaffolding', () => {
+  it('installs the pinned ArkUI source module with ohpm', () => {
     const setup = setupFor({
       components: ['Button', 'Tabs', 'Icon'],
       packageManager: 'npm',
@@ -32,7 +32,8 @@ describe('focused platform setup', () => {
     expect(setup.label).toContain('pilot')
     expect(setup.install.commands).toEqual(['ohpm install'])
     expect(setup.install.snippets[0]?.code).toContain('file:../path/to/lumen/packages/arkui')
-    expect(setup.install.notes.join(' ')).toContain('Unpublished pilot')
+    expect(setup.install.notes.join(' ')).toContain('Pilot source module')
+    expect(setup.install.notes.join(' ')).toContain('npm does not distribute ArkUI')
     expect(setup.packages).toContainEqual(
       expect.objectContaining({ ecosystem: 'ohpm', name: '@santi020k/lumen-arkui' })
     )
@@ -238,13 +239,13 @@ describe('platform contracts and metadata', () => {
     expect(parsed.matches[0]?.usage.widgetkit).toBeNull()
     expect(parsed.matches[0]?.usage.wearos).toContain('LumenIconName.Trash')
     expect(icons.text).toContain('SF Symbols')
-    expect(icons.text).toContain('unpublished pilot includes the shared Lucide and brand catalog')
+    expect(icons.text).toContain('the pilot includes the shared Lucide and brand catalog')
 
     const arkIcons = searchIcons({ framework: 'harmonyos', query: 'trash' })
     const widgetIcons = searchIcons({ framework: 'widgetkit', query: 'trash' })
 
     expect(arkIcons.data.matches[0]).toHaveProperty('code', expect.stringContaining('LumenIconName.Trash'))
-    expect(arkIcons.text).toContain('unpublished pilot includes the shared Lucide and brand catalog')
+    expect(arkIcons.text).toContain('the pilot includes the shared Lucide and brand catalog')
     expect(widgetIcons.data.matches[0]).toMatchObject({ code: null })
     expect(widgetIcons.text).toContain('SF Symbols')
   })
@@ -271,7 +272,7 @@ describe('focused platform prompts', () => {
   })
 
   it.each([
-    ['harmonyos', 'harmonyos', 'unpublished pilot'],
+    ['harmonyos', 'harmonyos', 'pilot installed from a pinned source checkout'],
     ['widgetkit', 'swiftui', 'LumenWidgetUI'],
     ['wearos', 'compose', 'com.santi020k:lumen-compose-wear']
   ] as const)('routes %s workflows through %s contracts', (target, platform, boundary) => {

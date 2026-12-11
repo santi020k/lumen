@@ -3425,6 +3425,7 @@
 
   .ui-scroll-reveal {
     display: block;
+    transition-property: none;
   }
 
   .ui-scroll-reveal[data-ui-scroll-reveal-bound="true"] {
@@ -3597,7 +3598,8 @@
    view timeline and never moves, so its observed box stays stable; the children use the
    individual translate and scale properties so a consumer transform still composes. Captions
    and nested Parallax roots stay put, and :where keeps the child selector easy to override.
-   Children rest in place where scroll-driven animations are unsupported or motion is reduced. */
+   Children rest in place where scroll-driven animations are unsupported or motion is reduced, and
+   reduced motion drops the zoom too: it only covers the drift, so at rest it would just crop. */
   .ui-parallax {
     display: block;
     view-timeline: --ui-parallax y;
@@ -3608,8 +3610,10 @@
   }
 
   /* Zoom is unset at 1, so resting children keep scale: none and create no stacking context. */
-  .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
-    scale: var(--ui-parallax-zoom, none);
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      scale: var(--ui-parallax-zoom, none);
+    }
   }
 
   @supports (animation-timeline: view()) {
@@ -3683,6 +3687,11 @@
   [data-ui-motion="reduce"] .ui-view-progress,
   [data-ui-motion="reduce"].ui-view-progress {
     animation: none;
+  }
+
+  :is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax)
+    > :not(:where(figcaption, .ui-parallax)) {
+    scale: none;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
 
@@ -5309,6 +5318,26 @@
 
   .ui-copy-button [hidden] {
     display: none;
+  }
+
+  @keyframes ui-copy-button-feedback {
+    from {
+      opacity: 0;
+      transform: translateY(0.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-copy-button[data-state="copied"]
+      [data-slot="copy-copied"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)),
+    .ui-copy-button[data-state="error"]
+      [data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)) {
+      animation: ui-copy-button-feedback var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+    }
   }
 
   .ui-skeleton {
@@ -14553,6 +14582,12 @@
       transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
       overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+  }
+
+  lumen-dialog.ui-dialog[hidden],
+  lumen-alert-dialog.ui-alert-dialog[hidden] {
+    display: none;
+    transition: none;
   }
 
   .ui-dialog:not([open]),

@@ -92,7 +92,7 @@ describe('consumer upgrade review signals', () => {
 
       const report = await inspectLumenConsumerUpgrade(root)
 
-      expect(report.targetVersion).toBe('6.0.0')
+      expect(report.targetVersion).toBe(await bundledReleaseTarget())
       expect(
         report.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)
       ).toEqual([

@@ -3,6 +3,7 @@
 @layer lumen.components {
   .ui-scroll-reveal {
     display: block;
+    transition-property: none;
   }
 }
 

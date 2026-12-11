@@ -72,7 +72,7 @@ const presetVariants = (): string[] => {
 describe('Dioxus guide data', () => {
   it('installs the published crate with a semver-compatible requirement', () => {
     expect(dioxusInstallCommand).toBe('cargo add lumen-dioxus')
-    expect(dioxusCargoToml.split('\n')).toContain('lumen-dioxus = "6.0"')
+    expect(dioxusCargoToml.split('\n')).toContain('lumen-dioxus = "6.1"')
     expect(dioxusBrandIconsToml).toContain('features = ["brand-icons"]')
     expect(crateVersion.split('.').slice(0, 2).join('.')).toBe(dioxusCrate.requirement)
   })

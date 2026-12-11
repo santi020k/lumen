@@ -40,7 +40,7 @@ targets the coordinate below; confirm Maven Central availability before upgradin
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:6.0.0")
+    implementation("com.santi020k:lumen-compose-wear:6.1.0")
 }
 ```
 

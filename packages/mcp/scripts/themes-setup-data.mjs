@@ -515,7 +515,7 @@ const focusedThemeEntries = async p => {
   requireText(arkTheme, 'fontFamily: string = LumenFontFamily.Inter', 'ArkUI default font')
   requireText(arkTheme, 'this.getUIContext().getFont().registerFont', 'ArkUI font registration')
   requireText(arkTheme, 'this.onFontRegistrationError(family)', 'ArkUI font failure callback')
-  for (const family of ['System', 'Inter', 'Manrope', 'BricolageGrotesque', 'Montserrat'])
+  for (const family of ['System', 'Inter', 'Manrope', 'BricolageGrotesque', 'Montserrat', 'Geist'])
     requireText(arkFonts, `  ${family} = `, 'ArkUI font catalog')
   requireText(widget, 'public struct LumenWidgetText:', 'WidgetKit components')
   requireText(widget, '.modifier(LumenWidgetForegroundModifier(tone: tone))', 'WidgetKit semantic rendering')
@@ -543,9 +543,9 @@ const focusedThemeEntries = async p => {
       importStatement:
         "import { LumenTheme, LumenColorSchemePreference, LumenFontFamily } from '@santi020k/lumen-arkui'",
       notes: [
-        'Unpublished ArkUI pilot. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
+        'ArkUI pilot source module. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
         'The default semantic palette follows system light/dark appearance. Named presets and a glass preset are not exported; lightColors and darkColors accept application-provided palettes, read when the theme appears.',
-        'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
+        'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, Geist, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
       ],
       platform: 'harmonyos',
       usage:
@@ -1385,8 +1385,8 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
       ecosystem: 'ohpm',
       installCommands: ['ohpm install'],
       installNotes: [
-        'Unpublished pilot: use a local source module from the intended Lumen checkout, not an npm or registry package. Add the dependency snippet to the consuming module before running ohpm install.',
-        'Pin the source checkout revision; a matching module version does not establish publication or device qualification.'
+        'Pilot source module. Add the file dependency below before running ohpm install in the consuming module. npm does not distribute ArkUI.',
+        'Pin the Lumen checkout to a release revision. Public ohpm resolution of 6.0.0 could not be verified.'
       ],
       installSnippets: [{ code: arkInstall.code, language: 'json5' }],
       label: 'HarmonyOS ArkUI (pilot)',

@@ -136,7 +136,8 @@ components being integrated into Lumen 6. Wearables are outside its declared sco
 The [native playground](../apps/playground-arkui/README.md) builds a HAR and a consuming app with
 SDK 24 and API 12 compatibility. Its canonical examples also feed the HarmonyOS documentation and
 MCP catalog. Read [component contracts](../packages/arkui/docs/contracts.md) for controlled state,
-localization, native naming, motion and platform limitations.
+localization, native naming, motion and platform limitations. Install the local source module from a pinned checkout as described in the
+[package README](../packages/arkui/README.md#install).
 
 | Layer                   | State                             | Verification                                                                                                       |
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -145,18 +146,19 @@ localization, native naming, motion and platform limitations.
 | Public catalog          | Full phone/tablet source coverage | Native registry, exported structs and shared consumer examples identify the implemented API.                       |
 | Native package          | SDK 24 harness                    | Build the final revision and retain source/artifact hashes and compiler diagnostics.                               |
 | Phone runtime           | Blocked locally                   | No connected device; Huawei refuses the API 24 phone image outside the Chinese mainland.                           |
-| Publication             | Deferred by owner                 | Publishing account and licensed SDK runner are not configured.                                                     |
+| Publication             | Registry lookup returned 404      | The release record reports a manual upload. Public resolution failed on December 10, 2026.                         |
 
-The package remains unpublished and marked `"maturity": "pilot"`. Graduation requires:
+The package remains marked `"maturity": "pilot"`. Graduation requires:
 
 1. Build the module and all canonical consumer examples from the final release revision, without
    ArkTS warnings, using the documented SDK. Keep the packaged font, phone and QR notices.
 2. Record phone rendering, touch/keyboard, screen-reader, font-scale, light/dark and reduced-motion
    results for that revision and device/OS. Exercise enabled, disabled, loading, error and selection
    states. Compilation is not runtime evidence.
-3. Configure an authorized ohpm publisher and GitHub release workflow using a licensed HarmonyOS
-   SDK runner. Publish the verified immutable HAR and confirm a clean consumer install. Npm
-   publication does not distribute ArkUI. The owner chose to prepare locally and configure delivery later.
+3. Automate ohpm delivery. The ohpm publisher is configured, and 6.0.0 was published by hand as the
+   initial release. Later releases need a GitHub release workflow on a licensed HarmonyOS SDK runner,
+   which isn't set up and whose licensing is unverified. Each release publishes the verified
+   immutable HAR and confirms a clean consumer install. Npm publication does not distribute ArkUI.
 4. Run the repository's final canonical validation and independent release review at the authorized
    push/PR boundary, including the combined native catalog after parallel release integration.
 

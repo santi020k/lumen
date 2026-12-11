@@ -215,8 +215,8 @@ test('audits nested token overrides once below recognized and unsupported instan
 describe('versioned Astro exports', () => {
   it('defaults to the stable v6 contract and still asks the agent to check the installed version', () => {
     const result = analyzeSelection(componentNode('Button', { Label: 'Continue', Variant: 'Default', Size: 'Default' }))
-    expect(defaultTarget.version).toBe('6.0.0')
-    expect(result.lumenVersion).toBe('6.0.0')
+    expect(defaultTarget.version).toBe('6.1.0')
+    expect(result.lumenVersion).toBe('6.1.0')
     expect(result.handoff).not.toContain('release candidate')
     expect(result.handoff).toContain('Check the exact installed version first.')
     expect(result.handoff).toContain('Each Astro component loads its CSS')

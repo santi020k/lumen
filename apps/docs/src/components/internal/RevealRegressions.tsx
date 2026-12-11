@@ -1,4 +1,4 @@
-import { Button, RevealGroup, ScrollReveal } from '@santi020k/lumen-react'
+import { Button, Parallax, RevealGroup, ScrollReveal } from '@santi020k/lumen-react'
 
 export const RevealRegressions = () => (
   <>
@@ -14,5 +14,12 @@ export const RevealRegressions = () => (
       <p>Enlarged content remains readable.</p>
       <Button>Reach the enlarged group</Button>
     </RevealGroup>
+    <ScrollReveal data-case="press" animation="slide-up">
+      <p>Pressed controls stay under the pointer.</p>
+      <Button>Press the entering control</Button>
+    </ScrollReveal>
+    <Parallax data-parallax-case zoom={1.2}>
+      <div className="parallax-frame" />
+    </Parallax>
   </>
 )

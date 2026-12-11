@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 for (const [platform, prefix, version, port] of [
+  ['astro', '', '6.1.0', 4765],
   ['astro', '', '6.0.0', 4764],
-  ['react', 'workspace/', '6.0.0', 4764],
-  ['elements', 'workspace/', '6.0.0', 4764],
+  ['react', '', '6.0.0', 4764],
+  ['elements', '', '6.0.0', 4764],
+  ['react', 'workspace/', '6.1.0', 4765],
+  ['elements', 'workspace/', '6.1.0', 4765],
   ['astro', '', '5.0.0', 4762],
   ['react', '', '5.0.0', 4762],
   ['elements', '', '5.0.0', 4762],
@@ -41,12 +44,13 @@ for (const [platform, prefix, version, port] of [
 const brandFamily = (platform: 'react' | 'elements', version: string) => {
   if (version === '4.4.0') return 'santi020k'
 
-  return version === '6.0.0' && platform === 'elements' ? 'santi020k-mono' : null
+  return version.startsWith('6.') && platform === 'elements' ? 'santi020k-mono' : null
 }
 
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
-    ['6.0.0', 4764, 'workspace/'],
+    ['6.1.0', 4765, 'workspace/'],
+    ['6.0.0', 4764, ''],
     ['5.0.0', 4762, ''],
     ['4.4.0', 4763, ''],
     ['5.0.0', 4762, 'workspace/']
@@ -60,7 +64,7 @@ for (const platform of ['react', 'elements'] as const) {
       await input.fill('Edited workspace')
       await expect(input).toHaveAccessibleDescription('Shown to everyone in your workspace.')
       await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible()
-      if (version === '6.0.0') {
+      if (version.startsWith('6.')) {
         await expect(page.getByRole('button', { name: 'Remove item' })).toHaveClass(/ui-button--tone-danger/u)
         await expect(page.getByRole('button', { name: 'Confirm changes' })).toHaveClass(/ui-button--tone-success/u)
       }

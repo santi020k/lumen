@@ -15,12 +15,13 @@
 
 **On this page:** [Build and try](#build-and-try) · [Supported conversion](#supported-conversion) · [Local preview and validation](#local-preview-and-validation) · [Maintenance](#maintenance) · [Automated candidates](#automated-candidates) · [Resources](#resources)
 
-**Plugin 6.0.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
+**Plugin 6.1.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
-Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 6.0.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. The handoff asks the coding agent to check the installed version before using the bundled contract.
+Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 6.1.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. The handoff asks the coding agent to check the installed version before using the bundled contract.
 
 | Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                        |
 | ------------- | ------------- | ------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 6.1.0         | 6.1.0         | 6.1.0         | 6.1.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette |
 | 6.0.0         | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette |
 | 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                     |
 | 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                   |
@@ -72,12 +73,12 @@ older version or native target removes the v6-only scheme, Mono and palette choi
 
 ### Native targets
 
-| Export target             | Exact contract                                        | Deployment target and output                                                                                              |
-| ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React Native              | `@santi020k/lumen-react-native@6.0.0`; 4.1.0 retained | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
-| Android · Jetpack Compose | `com.santi020k:lumen-compose:6.0.0`; 4.1.0 retained   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
-| iPhone · SwiftUI          | `LumenUI`, Swift package v6.0.0; v5.0.0 retained      | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
-| Mac · SwiftUI             | `LumenUI`, Swift package v6.0.0; v5.0.0 retained      | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
+| Export target             | Exact contract                                                | Deployment target and output                                                                                              |
+| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| React Native              | `@santi020k/lumen-react-native@6.0.0`; 4.1.0 retained         | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
+| Android · Jetpack Compose | `com.santi020k:lumen-compose:6.1.0`; 6.0.0 and 4.1.0 retained | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
+| iPhone · SwiftUI          | `LumenUI`, Swift package v6.1.0; v6.0.0 and v5.0.0 retained   | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
+| Mac · SwiftUI             | `LumenUI`, Swift package v6.1.0; v6.0.0 and v5.0.0 retained   | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 
 The Lumen 6 contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. The canonical **Button / Tone** wrapper exports one Button with the nested Button’s label, variant, size, loading and disabled settings. Icon swaps remain review items. `Tone=Default` keeps the variant’s standard treatment. Older targets retain their existing intent and flag a tone override for review.
 
@@ -239,7 +240,7 @@ produces a development candidate, never a claim of Community readiness.
 
 ## Figma Community publication
 
-Plugin 6.0.0 is a local build. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
+The 6.1.0 candidate adds web, Swift and Compose 6.1.0 exports while retaining 6.0.0 targets. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
 
 1. Verify availability of each target package, Maven artifact or Swift tag and its public setup documentation. Keep the registered ID from the source manifest and select **Santi020k Individual creator** under **Author (Share as)** in Figma Desktop. The [@santi020k Community profile](https://www.figma.com/@santi020k) also publishes the Lumen UI Library.
 2. From the approved merged `main` revision, download the Actions candidate, check its ZIP against the adjacent SHA-256 file and verify the revision, plugin version, ID and clean status in `release.json`.

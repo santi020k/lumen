@@ -1,5 +1,25 @@
 # @santi020k/lumen
 
+## 6.1.0
+
+### Minor Changes
+
+- [`df71645`](https://github.com/santi020k/lumen/commit/df71645bec58a35a983b466f645268bc0090e641) Thanks [@santi020k](https://github.com/santi020k)! - Add a subtle token-driven entrance animation to visible CopyButton copied and error feedback across web adapters, while keeping feedback immediate when reduced motion is preferred. Regenerate shared component styles and the bundled Dioxus stylesheet.
+
+### Patch Changes
+
+- Hide closed Elements dialogs immediately and respect local reduced-motion settings for CopyButton feedback.
+
+- Finish an in-progress ScrollReveal transition immediately when keyboard focus enters the control.
+
+- Preserve the published npm package versions for explicit 6.0.0 consumer audits after the CLI advances to 6.1.0.
+
+- [`b9e69fd`](https://github.com/santi020k/lumen/commit/b9e69fdea50bd53be098f0049fa0f35edbd56365) Thanks [@santi020k](https://github.com/santi020k)! - Use the app locale for Compose date and number formatting, phone country labels, table sorting, and list-box typeahead instead of the JVM default. Calendar heatmap labels now update when the app locale changes; explicit locale and formatter overrides remain supported.
+
+- [`895e54b`](https://github.com/santi020k/lumen/commit/895e54bf4ae38b2ba7772bbddeace032b8c65025) Thanks [@santi020k](https://github.com/santi020k)! - Keep pressed controls under the pointer while a reveal enters. `ScrollReveal`, `RevealGroup`, and `SplitText` finished their entrance whenever focus entered them, so a mouse press that focused a link or button moved it between the press and the release and the click was lost. Keyboard focus still finishes the entrance at once; a pointer press now keeps the entrance running and leaves the reveal shown. `MotionGroup` likewise no longer finishes an entering item on a press. `Parallax` now drops its `zoom` under `prefers-reduced-motion: reduce` and inside `data-ui-motion="reduce"`, so resting media shows whole instead of cropped.
+- Updated dependencies [[`895e54b`](https://github.com/santi020k/lumen/commit/895e54bf4ae38b2ba7772bbddeace032b8c65025), [`df71645`](https://github.com/santi020k/lumen/commit/df71645bec58a35a983b466f645268bc0090e641)]:
+  - @santi020k/lumen-core@6.1.0
+
 ## 6.0.0
 
 ### Major Changes

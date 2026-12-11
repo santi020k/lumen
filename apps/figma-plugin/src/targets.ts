@@ -1,6 +1,6 @@
 import { isPalette, type Palette, paletteCss, paletteName } from './palette.js'
 
-export const versions = ['6.0.0', '5.0.0', '4.4.0'] as const
+export const versions = ['6.1.0', '6.0.0', '5.0.0', '4.4.0'] as const
 export type LumenVersion = (typeof versions)[number]
 
 const appearanceOptions = {
@@ -76,16 +76,17 @@ export type Platform = keyof typeof platforms
 export type NativePlatform = Exclude<Platform, WebPlatform>
 const nativeVersions = {
   'react-native': ['6.0.0', '4.1.0'],
-  compose: ['6.0.0', '4.1.0'],
-  'swiftui-ios': ['6.0.0', '5.0.0'],
-  'swiftui-macos': ['6.0.0', '5.0.0']
+  compose: ['6.1.0', '6.0.0', '4.1.0'],
+  'swiftui-ios': ['6.1.0', '6.0.0', '5.0.0'],
+  'swiftui-macos': ['6.1.0', '6.0.0', '5.0.0']
 } as const satisfies Record<NativePlatform, readonly string[]>
 
 export const nativeVersionsFor = (platform: NativePlatform) => nativeVersions[platform]
 
 export type NativeTarget =
-  | { platform: 'react-native' | 'compose'; version: '6.0.0' | '4.1.0'; appearance: 'project' }
-  | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '6.0.0' | '5.0.0'; appearance: 'project' }
+  | { platform: 'react-native'; version: '6.0.0' | '4.1.0'; appearance: 'project' }
+  | { platform: 'compose'; version: (typeof nativeVersions.compose)[number]; appearance: 'project' }
+  | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '6.1.0' | '6.0.0' | '5.0.0'; appearance: 'project' }
 export type ExportTarget = WebTarget | NativeTarget
 export const isNativeTarget = (target: ExportTarget): target is NativeTarget => {
   const platform = target.platform ?? 'astro'
@@ -98,11 +99,14 @@ export const isPlatform = (value: unknown): value is Platform =>
 export const defaultFor = (platform: Platform): ExportTarget => {
   if (isWebPlatform(platform)) return { ...defaultTarget, platform }
 
-  return { platform, version: '6.0.0', appearance: 'project' }
+  if (platform === 'react-native') return { platform, version: nativeVersions[platform][0], appearance: 'project' }
+
+  return { platform, version: nativeVersions[platform][0], appearance: 'project' }
 }
 
-// Every Lumen 6 adapter, web and native, shares the 6.0.0 release version.
-export const isV6Target = (target: ExportTarget) => target.version === '6.0.0'
+export const isV6Version = (version: unknown): version is '6.0.0' | '6.1.0' =>
+  version === '6.0.0' || version === '6.1.0'
+export const isV6Target = (target: ExportTarget) => isV6Version(target.version)
 
 export const nativeBaseline = {
   'react-native': 'iOS 15.1+ and Android API 24+',
@@ -126,13 +130,13 @@ export const nativeSetupFor = (target: NativeTarget) => nativeSetup[target.platf
 export const isVersion = (value: unknown): value is LumenVersion => versions.some(version => version === value)
 
 export const supportsAppearance = (version: LumenVersion, value: unknown): value is Appearance => {
-  if (isBrandMode(value)) return version === '6.0.0' || brandFamilyOf(value) === 'santi020k'
+  if (isBrandMode(value)) return isV6Version(version) || brandFamilyOf(value) === 'santi020k'
 
   if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false
 
   // Field shipped in Lumen 5; Lumen 6 replaces it with generated palettes. Studio ships in every
   // release: Lumen 6 replaces the color-only Lumen 5 preset with the Studio product theme.
-  if (version === '6.0.0') return !['field', 'clay', 'kinjar'].includes(value)
+  if (isV6Version(version)) return !['field', 'clay', 'kinjar'].includes(value)
 
   // Appearances introduced in Lumen 6.
   if (['lumen', 'classic', 'luminous', 'voltage', 'signal', 'aura'].includes(value)) return false
@@ -142,7 +146,7 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
 
 /** Generated palettes need the Lumen 6 web contract and recolor named presets, not the fixed santi020k themes. */
 export const supportsPalette = (version: LumenVersion, appearance: Appearance) =>
-  version === '6.0.0' && !isBrandMode(appearance)
+  isV6Version(version) && !isBrandMode(appearance)
 
 export const readTarget = (
   platform: unknown,
@@ -156,7 +160,8 @@ export const readTarget = (
   if (isWebPlatform(web)) {
     if (!isVersion(version) || !supportsAppearance(version, appearance)) return null
 
-    if (scheme !== undefined && (version !== '6.0.0' || isBrandMode(appearance) || !isColorScheme(scheme))) return null
+    if (scheme !== undefined && (!isV6Version(version) || isBrandMode(appearance) || !isColorScheme(scheme)))
+      return null
 
     if (palette !== undefined && (!supportsPalette(version, appearance) || !isPalette(palette))) return null
 
@@ -176,7 +181,9 @@ export const readTarget = (
   if ((platform === 'react-native' || platform === 'compose') && (version === '6.0.0' || version === '4.1.0'))
     return { platform, version, appearance }
 
-  if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && (version === '6.0.0' || version === '5.0.0'))
+  if (platform === 'compose' && version === '6.1.0') return { platform, version, appearance }
+
+  if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && (isV6Version(version) || version === '5.0.0'))
     return { platform, version, appearance }
 
   return null

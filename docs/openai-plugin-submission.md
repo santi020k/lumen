@@ -208,7 +208,7 @@ updates, deletes, sends, publishes, enqueues, logs user content, or changes exte
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
 wrappers. Both client manifests carry version 6.0.0, which follows the Lumen major. The local stdio configuration pins
-`@santi020k/lumen-mcp@6.0.0`; publish that package before distributing the plugin update.
+`@santi020k/lumen-mcp@6.1.0`; publish that package before distributing the plugin update.
 
 The candidate includes three skills (build, review, migration), seventeen read-only catalog tools,
 and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v5 and v6
@@ -236,14 +236,15 @@ the released snapshot hash. Check all seventeen tools and the three workflow pro
 [release manifest](../registry/release-manifest.json) and an older consumer: the latter must use
 installed contracts without silently upgrading. Every published package shares the Lumen major;
 the coordinated v6 release prepares the web, native, and companion packages at 6.0.0. Use the
-release manifest for exact versions, and keep store-build and plugin versions separate. ArkUI remains an unpublished pilot.
+release manifest for exact versions, and keep store-build and plugin versions separate. ArkUI is a
+pilot installed from a pinned source checkout, outside the release manifest.
 
 The candidate's shared skills cover Astro, React, Elements, Dioxus, React Native, SwiftUI,
 Compose, WidgetKit, Wear OS and the HarmonyOS pilot/preview paths. Verify setup and build, review,
 and migration prompts for each target, including `widgetkit`, `wearos`, and `harmonyos`. Retrieve
 native contracts under `swiftui`, `compose`, or `harmonyos` as appropriate, and check returned
-operating-system availability. Exercise the ArkUI path without claiming a published package or
-inventing unsupported icons/themes. Native and Rust checks use the consumer's compiler and
+operating-system availability. Exercise the ArkUI path without claiming a stable package, device
+qualification, or unsupported icons/themes. Native and Rust checks use the consumer's compiler and
 renderer; `lumen_validate` and editable recipe starters remain web-only. Platform contract checks
 do not replace the separate authenticated-agent and native-device evidence.
 

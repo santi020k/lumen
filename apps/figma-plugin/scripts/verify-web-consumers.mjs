@@ -43,11 +43,13 @@ const typecheck = async consumer => {
 const manifests = {
   react: {
     current: import.meta.resolve('@santi020k/lumen-react/package.json'),
+    v6: import.meta.resolve('lumen-react-v6/package.json'),
     baseline: import.meta.resolve('lumen-react-v5/package.json'),
     legacy: import.meta.resolve('lumen-react-v4/package.json')
   },
   elements: {
     current: import.meta.resolve('@santi020k/lumen-elements/package.json'),
+    v6: import.meta.resolve('lumen-elements-v6/package.json'),
     baseline: import.meta.resolve('lumen-elements-v5/package.json'),
     legacy: import.meta.resolve('lumen-elements-v4/package.json')
   }
@@ -69,7 +71,10 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
 
-  if (version === '6.0.0') {
+  if (version === '6.0.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'v6', version), version, scope: 'baseline' }]
+
+  if (version === '6.1.0') {
     const adapter = await verifiedAdapter(platform, pkg, 'current', version)
 
     return [{ adapter, version, scope: 'workspace' }]
@@ -140,7 +145,7 @@ const verifyWebConsumer = async ({
   }
 
   // The interactive v6 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
-  const current = version === '6.0.0' && !scenario
+  const current = version.startsWith('6.') && !scenario
   let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
 
   if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }

@@ -1,3 +1,4 @@
+import { astroThemesUrl } from './lib/setup'
 import { starterThemes } from './scripts/themes'
 
 /**
@@ -17,7 +18,8 @@ export const site = {
   footerLinks: [
     { label: 'Astro documentation', href: 'https://lumen.santi020k.com/docs/frameworks/astro' },
     { label: 'Components', href: 'https://lumen.santi020k.com/docs/components' },
-    { label: 'Themes', href: 'https://lumen.santi020k.com/docs/web/themes' }
+    { label: 'Lumen themes', href: 'https://lumen.santi020k.com/docs/web/themes' },
+    { label: 'Astro Themes listing', href: astroThemesUrl }
   ]
 } as const
 

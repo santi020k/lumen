@@ -703,7 +703,7 @@ const leadingMatches = (parsed: ParsedQuery, index: IconIndex, removed: RemovedL
 }
 
 const harmonyOsNote =
-  'HarmonyOS ArkUI: import LumenIcon and LumenIconName from @santi020k/lumen-arkui; the unpublished pilot includes the shared Lucide and brand catalog. Set label for meaningful icons and leave decorative icons unlabeled.'
+  'HarmonyOS ArkUI: import LumenIcon and LumenIconName from @santi020k/lumen-arkui; the pilot includes the shared Lucide and brand catalog. Set label for meaningful icons and leave decorative icons unlabeled.'
 
 const widgetKitNote =
   'WidgetKit: canonical icon usage is unavailable (null). The focused LumenWidgetUI product uses LumenWidgetIcon(systemName:) with SF Symbols; Lucide and brand names are not SF Symbol identifiers.'

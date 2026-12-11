@@ -1,6 +1,7 @@
 // cspell:words spinbutton
 import { expect, test } from '@playwright/test'
 
+import { astroThemesUrl, starterSetupCommands } from '../../examples/astro-starter/src/lib/setup.js'
 import { starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
 
 const starterRoutes = [
@@ -15,6 +16,27 @@ const starterRoutes = [
   '/blog/theme-with-semantic-tokens',
   '/blog/a-design-process-that-fits-on-one-page'
 ]
+
+test('starter offers npm and pnpm setup without requiring a ZIP download', async ({ page }) => {
+  await page.goto('/starters/astro')
+  await page.getByRole('link', { name: 'Use this starter', exact: true }).first().click()
+  await expect(page).toHaveURL(/#get-started$/u)
+
+  const setup = page.locator('#get-started')
+
+  await expect(setup.getByRole('link', { name: 'View on Astro Themes' })).toHaveAttribute('href', astroThemesUrl)
+  await expect(setup.getByRole('link', { name: 'Download ZIP instead' })).toHaveAttribute(
+    'href',
+    'https://lumen.santi020k.com/downloads/lumen-astro-starter.zip'
+  )
+
+  for (const command of starterSetupCommands) {
+    await setup.getByRole('tab', { name: command.label, exact: true }).click()
+    await expect(setup.getByRole('tabpanel')).toContainText(command.code.split('\n')[0] ?? '')
+    await expect(setup.getByRole('tabpanel')).toContainText('cd my-lumen-site')
+    await expect(setup.getByRole('button', { name: 'Copy starter setup commands', exact: true })).toBeVisible()
+  }
+})
 
 test('starter keeps appearance across templates and supports keyboard theme selection', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
@@ -32,6 +54,84 @@ test('starter keeps appearance across templates and supports keyboard theme sele
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
   await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('theme picker previews preserve accessible names and keyboard typeahead', async ({ page }) => {
+  await page.goto('/starters/astro')
+  await page.locator('#starter-theme-trigger').focus()
+  await page.keyboard.press('Enter')
+
+  for (const theme of starterThemes) {
+    const option = page.getByRole('option', { name: theme.label, exact: true })
+
+    await expect(option).toHaveAttribute('aria-description', theme.description)
+    await expect(option.locator('.starter-theme-preview')).toHaveAttribute('aria-hidden', 'true')
+    if (theme.root !== 'lumen') {
+      const mode = await page.locator('html').getAttribute('data-lumen-scheme')
+      await expect(option.locator('.starter-theme-preview')).toHaveAttribute('data-theme', `${theme.root}-${mode}`)
+    }
+    await expect(option).toHaveText(theme.label)
+  }
+
+  await page.keyboard.press('h')
+  await expect(page.getByRole('option', { name: 'Harbor', exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
+})
+
+test('rapid theme and mode changes keep the last choice and clean up the transition', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  await expect(page.locator('#starter-theme-trigger')).toBeVisible()
+
+  await page.evaluate(() => {
+    const select = document.querySelector<HTMLSelectElement>('#starter-theme')
+    const mode = document.querySelector<HTMLButtonElement>('[data-starter-mode]')
+
+    if (!select || !mode) throw new Error('Missing starter appearance controls')
+
+    select.value = 'paper'
+    select.dispatchEvent(new Event('change'))
+    mode.click()
+    select.value = 'harbor'
+    select.dispatchEvent(new Event('change'))
+  })
+
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(page.locator('html')).not.toHaveAttribute('data-starter-theme-transition')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-scheme', 'dark')
+})
+
+test('reduced motion disables route snapshots and applies appearance without a transition', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/starters/astro')
+  await page.locator('#starter-theme-trigger').click()
+  await page.getByRole('option', { name: 'Paper', exact: true }).click()
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(page.locator('html')).not.toHaveAttribute('data-starter-theme-transition')
+  await expect(page.locator('html')).not.toHaveAttribute('data-ui-route-motion')
+  expect(await page.locator('.starter-main').evaluate(element => getComputedStyle(element).viewTransitionName)).toBe(
+    'none'
+  )
+})
+
+test('theme changes still work without the View Transition API', async ({ page }) => {
+  await page.goto('/starters/astro')
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined })
+  })
+  await page.locator('#starter-theme-trigger').click()
+  await page.getByRole('option', { name: 'Paper', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Paper')
+  await expect(page.locator('html')).not.toHaveAttribute('data-starter-theme-transition')
 })
 
 test('starter cart restores quantities and totals and returns to an empty state', async ({ page }) => {
@@ -277,6 +377,39 @@ test('sample pricing switches between monthly and yearly prices', async ({ page 
   )
   await billing.getByRole('radio', { name: 'Monthly' }).check()
   await expect(proPrice).toContainText('$12')
+})
+
+test('route handover marks the outgoing direction and cleans up after settling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  await expect(page.locator('#starter-theme-trigger')).toBeVisible()
+
+  const result = await page.evaluate(async () => {
+    const destination = new URL('/starters/astro/dashboard', location.href).href
+    const finished = Promise.resolve()
+    const event = new Event('pageswap')
+
+    Object.defineProperties(event, {
+      activation: { value: { navigationType: 'push', entry: { url: destination }, from: null } },
+      viewTransition: { value: { finished } }
+    })
+    window.dispatchEvent(event)
+
+    const motion = document.documentElement.dataset.uiRouteMotion
+    const handover = sessionStorage.getItem('lumen-starter-route-motion')
+
+    await finished
+    sessionStorage.removeItem('lumen-starter-route-motion')
+
+    return { motion, handover, settled: !document.documentElement.hasAttribute('data-ui-route-motion') }
+  })
+
+  expect(result.motion).toBe('next')
+  expect(result.handover).toContain('"motion":"next"')
+  expect(result.settled).toBe(true)
+  expect(await page.locator('.starter-main').evaluate(element => getComputedStyle(element).viewTransitionName)).toBe(
+    'starter-motion-main'
+  )
 })
 
 test('view transition names stay unique on every template', async ({ page }) => {

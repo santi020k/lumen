@@ -7,6 +7,7 @@ import {
 } from './runtime/controllers/document-navigation.js'
 
 afterEach(() => {
+  vi.useRealTimers()
   document.body.replaceChildren()
   document.documentElement.removeAttribute('style')
   vi.restoreAllMocks()
@@ -117,7 +118,8 @@ test('marks the final section current at the bottom of a scrollable page', () =>
   expect(last?.getAttribute('aria-current')).toBe('location')
 })
 
-test('isolates malformed fragments while enhancing valid links and scroll progress', async () => {
+test('isolates malformed fragments while enhancing valid links and scroll progress', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   fixture(1000)
   const nav = document.querySelector('nav')
   if (!nav) throw new Error('Expected navigation fixture')
@@ -138,10 +140,10 @@ test('isolates malformed fragments while enhancing valid links and scroll progre
     initDocumentNavigationControllers(document)
   }).not.toThrow()
   nav.querySelector<HTMLAnchorElement>('[href="#100%"]')?.click()
-  await new Promise(resolve => setTimeout(resolve, 0))
+  vi.runAllTimers()
   expect(nav.querySelector('[href="#100%"]')?.getAttribute('aria-current')).toBe('location')
   nav.querySelector<HTMLAnchorElement>('[href="#caf%C3%A9"]')?.click()
-  await new Promise(resolve => setTimeout(resolve, 0))
+  vi.runAllTimers()
   expect(nav.querySelector('[href="#caf%C3%A9"]')?.getAttribute('aria-current')).toBe('location')
   for (const frame of frames) frame(0)
   expect(document.querySelector('[data-ui-scroll-progress]')?.getAttribute('aria-valuenow')).toBe('0')

@@ -1,5 +1,17 @@
 # @santi020k/lumen-react
 
+## 6.1.0
+
+### Patch Changes
+
+- Select the character in a clicked or tapped `InputOTP` segment so typing replaces it and Backspace or Delete removes it, including the last remaining digit. Empty segments still place the caret at the end, and keyboard navigation keeps its collapsed caret behavior.
+
+- [`895e54b`](https://github.com/santi020k/lumen/commit/895e54bf4ae38b2ba7772bbddeace032b8c65025) Thanks [@santi020k](https://github.com/santi020k)! - Keep pressed controls under the pointer while a reveal enters. `ScrollReveal`, `RevealGroup`, and `SplitText` finished their entrance whenever focus entered them, so a mouse press that focused a link or button moved it between the press and the release and the click was lost. Keyboard focus still finishes the entrance at once; a pointer press now keeps the entrance running and leaves the reveal shown. `MotionGroup` likewise no longer finishes an entering item on a press. `Parallax` now drops its `zoom` under `prefers-reduced-motion: reduce` and inside `data-ui-motion="reduce"`, so resting media shows whole instead of cropped.
+
+- [`df71645`](https://github.com/santi020k/lumen/commit/df71645bec58a35a983b466f645268bc0090e641) Thanks [@santi020k](https://github.com/santi020k)! - Add a subtle token-driven entrance animation to visible CopyButton copied and error feedback across web adapters, while keeping feedback immediate when reduced motion is preferred. Regenerate shared component styles and the bundled Dioxus stylesheet.
+- Updated dependencies [[`895e54b`](https://github.com/santi020k/lumen/commit/895e54bf4ae38b2ba7772bbddeace032b8c65025), [`df71645`](https://github.com/santi020k/lumen/commit/df71645bec58a35a983b466f645268bc0090e641)]:
+  - @santi020k/lumen-core@6.1.0
+
 ## 6.0.0
 
 ### Major Changes

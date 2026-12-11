@@ -8,12 +8,12 @@ import {
   CardDescription,
   CardTitle,
   Code,
+  CodeTabs,
   Container,
   FeatureGrid,
   FeatureGridItem,
   Hero,
   Icon,
-  InstallCommand,
   Kbd,
   Link,
   Pill,
@@ -28,6 +28,7 @@ import {
   VisualEffect
 } from '@santi020k/lumen-astro'
 
+import { astroThemesUrl, starterSetupCommands } from '../lib/setup'
 import { starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
 import BrandPalette from './landing/BrandPalette.astro'
@@ -69,7 +70,6 @@ const templateDetails: Record<TemplateId, { pitch: string; highlights: readonly 
 }
 
 const templatePages = starterPages.filter(isTemplatePage)
-const featuredPage = templatePages.find(page => page.id === 'dashboard') ?? templatePages[0]
 const landingPage = starterPages.find(page => page.id === 'landing')
 
 const numberWords = [
@@ -98,7 +98,6 @@ const templateList = listFormat.format(templatePages.map(page => lowercase(page.
 const downloadHref = 'https://lumen.santi020k.com/downloads/lumen-astro-starter.zip'
 const guideHref = 'https://lumen.santi020k.com/guides/build-an-astro-starter'
 const docsHref = 'https://lumen.santi020k.com/docs/frameworks/astro'
-const runCommand = 'pnpm install && pnpm dev'
 
 const stats = [
   { value: String(starterPages.length), label: 'Templates' },
@@ -170,12 +169,8 @@ const features = [
       light and dark modes. Every part is a public Lumen component you can read and change.
     </Fragment>
     <Fragment slot="actions">
-      <ButtonLink href="#templates" showArrow>Browse the templates</ButtonLink>
-      {featuredPage && (
-        <ButtonLink href={starterHref(basePath, featuredPage.path)} variant="secondary">
-          Open the {lowercase(featuredPage.label)}
-        </ButtonLink>
-      )}
+      <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
+      <ButtonLink href="#templates" variant="secondary">Browse the templates</ButtonLink>
     </Fragment>
     <HeroPreview slot="aside" />
   </Hero>
@@ -342,9 +337,10 @@ const features = [
     <details>
       <summary>How do I install it?</summary>
       <p>
-        Download the ZIP at the end of this page, or clone the Lumen repository and open{' '}
-        <Code>examples/astro-starter</Code>. Then install with pnpm, npm, or Bun and run the dev script. The included
-        pnpm lockfile gives you the exact versions the starter was tested with.
+        Use Astro’s official CLI with our template. The <Link href="#get-started">setup commands below</Link>{' '}
+        create your project folder and install its dependencies with npm or pnpm. No ZIP, global install, or
+        repository checkout is needed. You can also <Link href={astroThemesUrl}>find it on Astro Themes</Link> or
+        download the ZIP if you prefer.
       </p>
     </details>
     <details>
@@ -381,7 +377,7 @@ const features = [
   </Accordion>
 </Container>
 
-<Container size="lg" class="starter-section starter-section-tight">
+<Container as="section" id="get-started" size="lg" class="starter-section starter-section-tight">
   <ScrollReveal>
     <VisualEffect class="starter-landing-closing" intensity={0.55} variant="mesh">
       <Hero
@@ -389,23 +385,23 @@ const features = [
         headingLevel={2}
         eyebrow="Free and open source"
         title="Start with the page you need."
-        description="Download the starter, add your identity, and build with the same public components."
+        description="One command creates your project and installs its dependencies. Add your identity and make it yours."
       >
         <Fragment slot="actions">
-          <ButtonLink download href={downloadHref}>
-            <Icon name="download" size="sm" />
-            Download the starter
-          </ButtonLink>
+          <ButtonLink href={astroThemesUrl} showArrow>View on Astro Themes</ButtonLink>
           <ButtonLink href={guideHref} showArrow variant="secondary">Read the walkthrough</ButtonLink>
         </Fragment>
         <div slot="footnote" class="starter-landing-closing-run">
-          <InstallCommand
-            command={runCommand}
-            copyLabel="Copy the commands that run the starter"
-            label="Run the starter locally"
+          <p>Node.js 22.23.4 or newer. No global install required.</p>
+          <CodeTabs
+            ariaLabel="Create your Astro project"
+            codeLabel="Starter setup commands"
+            copyLabel="Copy starter setup commands"
+            items={starterSetupCommands}
           />
+          <p>Choose your Git preference in the wizard, then open the local address printed by Astro.</p>
           <p>
-            Unzip, then run this in the folder. npm and Bun work too.
+            <Link download href={downloadHref}>Download ZIP instead</Link>
             <Link href={docsHref}>Lumen Astro docs</Link>
           </p>
         </div>

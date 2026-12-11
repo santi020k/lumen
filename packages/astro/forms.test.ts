@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { initFields, initForms } from './runtime/features/forms.js'
 
 afterEach(() => {
+  vi.useRealTimers()
   document.body.replaceChildren()
   vi.restoreAllMocks()
 })
@@ -68,7 +69,8 @@ const setupFormFixture = () => {
   }
 }
 
-test('defers reset cleanup until after dispatch, clears runtime validation, and preserves authored errors', async () => {
+test('defers reset cleanup until after dispatch, clears runtime validation, and preserves authored errors', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   const {
     authored,
     authoredError,
@@ -102,14 +104,14 @@ test('defers reset cleanup until after dispatch, clears runtime validation, and 
     { once: true }
   )
   form.dispatchEvent(new Event('reset', { bubbles: true, cancelable: true }))
-  await new Promise(resolve => setTimeout(resolve, 0))
+  vi.runAllTimers()
 
   expect(form.dataset.status).toBe('error')
   expect(email.getAttribute('aria-invalid')).toBe('true')
   expect(emailError.hidden).toBe(false)
 
   form.reset()
-  await new Promise(resolve => setTimeout(resolve, 0))
+  vi.runAllTimers()
 
   expect(form.dataset.status).toBe('idle')
   expect(email.hasAttribute('aria-invalid')).toBe(false)

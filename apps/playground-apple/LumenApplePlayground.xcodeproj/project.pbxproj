@@ -817,7 +817,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.widget;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_WIDGET_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -839,7 +839,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_APP_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -881,7 +881,7 @@
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -905,7 +905,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_APP_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -991,7 +991,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LUMEN_MAC_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LUMEN_MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "Lumen Playground";
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_MAC_APP_STORE_PROFILE)";
@@ -1018,7 +1018,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LUMEN_MAC_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LUMEN_MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "Lumen Playground";
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_MAC_APP_STORE_PROFILE)";
@@ -1097,7 +1097,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.widget;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_WIDGET_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -1119,7 +1119,7 @@
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
-				MARKETING_VERSION = 6.0.0;
+				MARKETING_VERSION = 6.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;

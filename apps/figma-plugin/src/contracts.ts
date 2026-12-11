@@ -1,6 +1,7 @@
 import { type CatalogName, catalogFormerKeys, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationName } from './presentations.js'
+import { isV6Version } from './targets.js'
 
 // Observed in the canonical library on 2026-10-04. Keys identify components even
 // after instances are renamed; copied libraries need explicit remapping.
@@ -220,10 +221,9 @@ export const catalogMatchMessage = (name: CatalogName) =>
  * `omission` says what the starter did with it; both arguments come from validated constants.
  */
 export const catalogReviewMessage = (name: CatalogName, version: string, omission: string) => {
-  const availability =
-    version === '6.0.0'
-      ? `Check that the target adapter provides ${name}, then implement it with the public ${name} contract`
-      : `The library tracks Lumen 6, and Lumen ${version} may not provide ${name}: check the installed adapter, then implement its public contract or build it from the design`
+  const availability = isV6Version(version)
+    ? `Check that the target adapter provides ${name}, then implement it with the public ${name} contract`
+    : `The library tracks Lumen 6, and Lumen ${version} may not provide ${name}: check the installed adapter, then implement its public contract or build it from the design`
 
   return `${omission} ${availability}, mapping its properties, content and behavior from the design context.`
 }

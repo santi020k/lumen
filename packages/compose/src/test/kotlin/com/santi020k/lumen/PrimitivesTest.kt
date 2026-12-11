@@ -72,6 +72,7 @@ class PrimitivesTest {
         assertEquals(2_000L, clampLumenDateMillis(2_500L, 1_000L, 2_000L))
         assertEquals(1_500L, clampLumenDateMillis(1_500L, 1_000L, 2_000L))
         assertEquals("Jan 1, 1970", formatLumenDateMillis(0L, Locale.US))
+        assertEquals("01.01.1970", formatLumenDateMillis(0L, Locale.GERMANY))
         assertEquals(null, formatLumenDateMillis(null, Locale.US))
         assertThrows(IllegalArgumentException::class.java) {
             validateLumenDateBounds(2_000L, 1_000L)

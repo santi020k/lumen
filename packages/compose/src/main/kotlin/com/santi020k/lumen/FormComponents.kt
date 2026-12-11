@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -282,7 +283,7 @@ internal fun validateLumenDateBounds(minDateMillis: Long?, maxDateMillis: Long?)
     }
 }
 
-internal fun formatLumenDateMillis(value: Long?, locale: Locale = Locale.getDefault()): String? {
+internal fun formatLumenDateMillis(value: Long?, locale: Locale): String? {
     if (value == null) return null
 
     return DateFormat.getDateInstance(DateFormat.MEDIUM, locale).run {
@@ -377,7 +378,7 @@ fun LumenDateField(
         if (!enabled) dialogVisible = false
     }
 
-    val displayValue = formatLumenDateMillis(value)
+    val displayValue = formatLumenDateMillis(value, LocalLocale.current.platformLocale)
 
     LumenDateFieldLayout(
         label = label,
@@ -447,8 +448,9 @@ fun LumenDateRangeField(
 
     var dialogVisible by remember { mutableStateOf(false) }
     val selectableDates = rememberLumenSelectableDates(minDateMillis, maxDateMillis)
-    val start = formatLumenDateMillis(value.startDateMillis)
-    val end = formatLumenDateMillis(value.endDateMillis)
+    val locale = LocalLocale.current.platformLocale
+    val start = formatLumenDateMillis(value.startDateMillis, locale)
+    val end = formatLumenDateMillis(value.endDateMillis, locale)
     val displayValue = if (start != null && end != null) "$start – $end" else placeholder
 
     LaunchedEffect(enabled) {
