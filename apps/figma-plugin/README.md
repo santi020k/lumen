@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -11,7 +11,7 @@
 
 <p align="center">Web and native starters · Structured handoff · Local development plugin</p>
 
-<p align="center"><a href="../../docs/figma.md">Figma integration</a> · <a href="community/LISTING.md">Listing materials</a> · <a href="../../packages/astro/README.md">Astro package</a></p>
+<p align="center"><a href="https://lumen.santi020k.com/docs/figma">Figma integration</a> · <a href="community/LISTING.md">Listing materials</a> · <a href="../../packages/astro/README.md">Astro package</a></p>
 
 **On this page:** [Build and try](#build-and-try) · [Supported conversion](#supported-conversion) · [Local preview and validation](#local-preview-and-validation) · [Maintenance](#maintenance) · [Automated candidates](#automated-candidates) · [Resources](#resources)
 

@@ -1,0 +1,9 @@
+---
+import Magazine from '../../../components/challenges/Magazine.astro'
+import source from '../../../components/challenges/Magazine.astro?raw'
+import ChallengeLayout from '../../../layouts/ChallengeLayout.astro'
+---
+
+<ChallengeLayout slug="magazine" {source}>
+  <Magazine />
+</ChallengeLayout>

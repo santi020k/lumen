@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -177,6 +177,10 @@ Core publishes the generated web foundation, full stylesheet, and component CSS.
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
 parts and dependencies. Contributors edit `packages/lumen/styles.css` and `registry/web-css.json`,
 then run `pnpm run generate:component-css`; generated files are never edited directly.
+
+`lumenStylingContracts` lists the public slots of Hero, PageHeader and SectionHeader. Use
+`lumenStylingContracts.Hero.customProperties` to discover the title and spacing controls.
+See [header styling](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 ## Quick start
 

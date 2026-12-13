@@ -409,30 +409,31 @@ public struct LumenListBox: View {
     private let emptyMessage: String
     private let loadingMessage: String
     private let maxHeight: CGFloat
+    private let autoFocus: Bool
 
-    /// Single selection: pressing an option selects it.
+    /// Single selection: pressing an option selects it. Set `autoFocus` to focus the list on presentation.
     public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
                 disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
-                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool = false) {
         self.init(label, selection: .single(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
-                  loadingMessage: loadingMessage, maxHeight: maxHeight)
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
     }
 
-    /// Multiple selection: pressing an option toggles it.
+    /// Multiple selection: pressing an option toggles it. Set `autoFocus` to focus the list on presentation.
     public init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption],
                 showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
-                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool = false) {
         self.init(label, selection: .multiple(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
-                  loadingMessage: loadingMessage, maxHeight: maxHeight)
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
     }
 
     private init(_ label: String, selection: LumenListBoxSelection, options: [LumenListBoxOption], showsLabel: Bool,
                  disabled: Bool, loading: Bool, required: Bool, requiredLabel: String, emptyMessage: String,
-                 loadingMessage: String, maxHeight: CGFloat) {
+                 loadingMessage: String, maxHeight: CGFloat, autoFocus: Bool) {
         self.label = label
         self.selection = selection
         self.options = LumenListBoxRules.options(options)
@@ -444,6 +445,7 @@ public struct LumenListBox: View {
         self.emptyMessage = emptyMessage
         self.loadingMessage = loadingMessage
         self.maxHeight = maxHeight.isFinite && maxHeight > 0 ? maxHeight : LumenListBoxRules.defaultMaxHeight
+        self.autoFocus = autoFocus
     }
 
     public var body: some View {
@@ -478,6 +480,13 @@ public struct LumenListBox: View {
             .lumenOnValueChange(of: active) { index in
                 guard let index else { return }
                 proxy.scrollTo(LumenListBoxRowID(index: index))
+            }
+            .task {
+                guard autoFocus, interactive,
+                      let index = LumenListBoxRules.resolvedActive(options, active: nil, selection: selection.values)
+                else { return }
+                active = index
+                listFocused = true
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

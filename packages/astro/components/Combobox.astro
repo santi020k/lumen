@@ -6,6 +6,9 @@ import '../styles/components/combobox.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Input from './Input.astro'
+import Label from './Label.astro'
+
 interface Props extends HTMLAttributes<'input'> {
   class?: string | null
   className?: string
@@ -33,12 +36,11 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'],
 ---
 
 <div class:list={classList} data-ui-combobox>
-  {label && <label class="ui-label" for={inputId}>{label}</label>}
-  <input
+  {label && <Label for={inputId}>{label}</Label>}
+  <Input
     aria-autocomplete="list"
     aria-controls={list}
     aria-expanded="false"
-    class="ui-input"
     id={inputId}
     role="combobox"
     type={type}

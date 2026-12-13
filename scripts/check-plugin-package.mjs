@@ -3,7 +3,13 @@ import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { validatePluginContracts, validateReviewer, validateSkill } from './lib/plugin-contract.mjs'
+import {
+  assertNoHiddenCharacters,
+  validatePluginContracts,
+  validateReviewer,
+  validateSkill
+} from './lib/plugin-contract.mjs'
+import { claudeDirectoryFiles } from './stage-claude-plugin.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pluginRoot = join(repositoryRoot, 'plugins', 'lumen-ui')
@@ -121,17 +127,22 @@ assert.deepEqual(mcpConfiguration, {
 
 const [pluginIcon, canonicalIcon, pluginLogo, canonicalLogo] = await Promise.all([
   readFile(join(pluginRoot, 'assets', 'icon.png')),
-  readFile(join(publicBrandRoot, 'favicon-32x32.png')),
+  readFile(join(publicBrandRoot, 'icon-512.png')),
   readFile(join(pluginRoot, 'assets', 'logo.svg')),
-  readFile(join(publicBrandRoot, 'logo.svg'))
+  readFile(join(publicBrandRoot, 'icon.svg'))
 ])
 
 assert.deepEqual(pluginIcon, canonicalIcon, 'The packaged plugin icon is stale.')
 
 assert.deepEqual(pluginLogo, canonicalLogo, 'The packaged plugin logo is stale.')
 
-process.stdout.write(
-  `lumen-ui: portable, OpenAI and Claude Code plugin ${portableManifest.version} packages are synchronized and valid\n`
-)
-
 validateReviewer(await readFile(join(pluginRoot, 'agents/lumen-reviewer.md'), 'utf8'))
+
+for (const [path, content] of await claudeDirectoryFiles(repositoryRoot)) {
+  if (path.endsWith('/SKILL.md')) validateSkill(content, path.split('/')[1])
+  else if (typeof content === 'string') assertNoHiddenCharacters(content, path)
+}
+
+process.stdout.write(
+  `lumen-ui: portable, OpenAI, Claude Code and Claude directory packages checked for plugin ${portableManifest.version}\n`
+)

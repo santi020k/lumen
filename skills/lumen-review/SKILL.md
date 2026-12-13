@@ -24,6 +24,8 @@ For Astro, React, and Elements from v5, check component CSS coverage, await Astr
 applicable, and account for lazy first interactions and navigation cleanup. Full stylesheet usage
 is supported, not automatically a defect.
 Keep source-only setup findings separate from measured route requests.
+Flag visible stock browser or platform controls when the adapter or a project component built on
+Lumen covers the interaction. Check required children, fallback behavior, and platform support first.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
 application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
 the catalog matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
@@ -39,6 +41,21 @@ Swift product, Wear OS is a separate Compose artifact, and ArkUI is a pilot on o
 apply iPhone or Android phone contracts to every Apple or wearable target. Use
 [the interaction checklist](../lumen-ui/references/verification.md) for the reviewed behavior;
 report unavailable checks without treating source inspection as rendered verification.
+
+When reviewing a web layout, read the project's [design brief](../lumen-ui/references/design-brief.md)
+if present, including `docs/design-brief.md`, and compare the result with supplied references and
+nearby pages. Distinguish agreed constraints from proposals. Follow the first task at wide and
+narrow widths with realistic content. Try a longer title, a missing image or an extra record
+where placeholders make the layout look unusually tidy.
+
+- Check whether repeated cards, badges and uniform three-column grids help people compare
+  choices or make priority harder to see. Trace captions and actions when columns stack.
+- Check whether a template hero or oversized header pushes the main task behind supporting
+  content. Look for repeated effects or animations that distract from a change or delay input.
+
+Respect intentional repetition. Report only a demonstrated consequence, with the affected
+viewport or state and the smallest fix that serves the task. A missing brief or a different
+aesthetic alone is no defect.
 
 When the surface is a new page or a sibling app, compare it with the existing pages: root
 appearance attributes (`data-theme`, `data-lumen-preset`, `data-lumen-palette`, `data-ui-density`),

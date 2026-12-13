@@ -1334,8 +1334,10 @@
     padding: 0;
   }
 
+  .ui-hero__actions > :is(.ui-button, .ui-button-link),
   .ui-page-header__actions > :is(.ui-button, .ui-button-link),
   .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-hero [data-slot="hero-actions"] > :is(.ui-button, .ui-button-link),
   .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
   .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
     max-width: 100%;

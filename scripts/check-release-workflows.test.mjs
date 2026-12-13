@@ -183,9 +183,9 @@ test('the React Native package smoke builds its package outside the release scop
 test('public Apple checks use free standard GitHub runners and preserve every gate', async () => {
   const appleWorkflow = await readWorkflow('apple-native.yml')
 
-  assert.match(appleWorkflow, /runs-on: macos-26/u)
+  assert.match(appleWorkflow, /runs-on: xcode-27/u)
 
-  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'macos-26' \|\| 'ubuntu-latest'/u)
+  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'xcode-27' \|\| 'ubuntu-latest'/u)
 
   assert.match(appleWorkflow, /github.event.repository.private == false/u)
 
@@ -950,7 +950,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
 
   const verifyJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  verify:'), gpuiWorkflow.indexOf('  publish:'))
 
-  assert.ok(verifyJob.includes('runs-on: macos-latest'), 'gpui-kit builds on a standard GitHub-hosted macOS runner')
+  assert.ok(verifyJob.includes('runs-on: xcode-27'), 'gpui-kit builds on a standard GitHub-hosted macOS runner')
   assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
   assert.ok(
     verifyJob.includes('crates.io/api/v1/crates/lumen-gpui-theme/'),
@@ -964,7 +964,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
 
   assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
   assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
-  assert.ok(smokeJob.includes('runs-on: macos-latest'), 'the smoke test must build gpui-kit on macOS')
+  assert.ok(smokeJob.includes('runs-on: xcode-27'), 'the smoke test must build gpui-kit on macOS')
   assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
   assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
   assert.doesNotMatch(smokeJob, /open_window|application\(\)/u, 'the CI smoke test must not open a window')
@@ -1033,7 +1033,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
 
   const verifyJob = gpuiCeWorkflow.slice(gpuiCeWorkflow.indexOf('  verify:'), gpuiCeWorkflow.indexOf('  publish:'))
 
-  assert.ok(verifyJob.includes('runs-on: macos-latest'), 'gpui-ce builds on a standard GitHub-hosted macOS runner')
+  assert.ok(verifyJob.includes('runs-on: xcode-27'), 'gpui-ce builds on a standard GitHub-hosted macOS runner')
   assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
   assert.ok(
     verifyJob.includes('crates.io/api/v1/crates/lumen-gpui-theme/'),
@@ -1051,7 +1051,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
   )
   assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
   assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
-  assert.ok(smokeJob.includes('runs-on: macos-latest'), 'the smoke test must build gpui-ce on macOS')
+  assert.ok(smokeJob.includes('runs-on: xcode-27'), 'the smoke test must build gpui-ce on macOS')
   assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
   assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
   assert.doesNotMatch(smokeJob, /open_window|application\(\)/u, 'the CI smoke test must not open a window')
@@ -1150,7 +1150,7 @@ test('published React Native consumers bind signed npm provenance to the release
     'the Xcode Cloud monitor must fail closed on unsuccessful builds'
   )
 
-  assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: macos-26/u)
+  assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: xcode-27/u)
 
   assertOrderedCommands(xcodeCloudChecks, 'published Apple checks', [
     'check:react-native-native-release:ios',

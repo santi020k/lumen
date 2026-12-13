@@ -49,7 +49,8 @@ import AppKit
         LumenDivider()
         LumenIconButton(name: .link, label: .verbatim("Link")) {}
     }.body
-    _ = LumenListBox("Assignee", selection: .constant(Optional("amina")), options: ["amina", "bruno"]).body
+    _ = LumenListBox("Assignee", selection: .constant(Optional("amina")), options: ["amina", "bruno"],
+                     autoFocus: true).body
     _ = LumenListBox("Reviewers", selection: .constant(Set(["amina"])), options: [
         LumenListBoxOption("Amina", value: "amina", section: "Design", description: "Lead"),
         LumenListBoxOption("Bruno", value: "bruno", disabled: true)

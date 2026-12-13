@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -397,6 +397,12 @@ SearchField, Badge, Divider, Spinner, Card, Alert, Toast, Banner, Progress, Skel
 Backdrop, Illustration, Image, Disclosure, EmptyState, ErrorState,
 ListRow, Stat, Gauge, SectionHeader, StatusBar, and Avatar. macOS additionally includes a keyboard
 ShortcutRecorder and searchable SF Symbols picker.
+
+On macOS, a focused `LumenTabs` button displays a focus ring. Left and Right move focus and
+selection together, skip disabled tabs, and wrap in the current layout direction. On macOS 14
+and later, Space and Return activate the focused tab. macOS 13 uses native button activation and
+the system keyboard navigation setting.
+
 Native presentation is available through `.lumenAlertDialog`, `.lumenSheet`, `LumenMenu`, and
 `LumenShareButton`; the application continues to own presentation state and shared content.
 Application-resolved MultiSelect labels and SectionHeader count strings remain verbatim, including
@@ -1121,7 +1127,9 @@ and bold/italic/underline spans; full editor parity remains pending. See the
 [limited rich editor contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/rich-text-editor.md).
 
 `LumenCarousel` provides controlled native slide paging and localized navigation.
-`LumenTooltip` provides contextual help with native dismissal and named anchors.
+`LumenTooltip` provides contextual help with native dismissal and named anchors. Pass
+`icon: .info` to show an icon that opens help on activation and uses the supplied label
+as its accessible name.
 See the [Carousel](https://github.com/santi020k/lumen/blob/main/docs/native-parity/carousel.md) and
 [Tooltip](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tooltip.md) contracts for adapter-specific state APIs.
 
@@ -1473,7 +1481,8 @@ toasts.show("Sync paused", variant: .warning, duration: 0,
   descriptions and Dynamic Type included, up to `maxHeight`, and scrolls inside it past that. With
   a hardware keyboard (iPadOS 17 and macOS 14 or later) the list is one focus stop that takes keys
   without Full Keyboard Access: arrow keys, Home and End move the highlight, Space or Return selects
-  it, and typing jumps to a matching label.
+  it, and typing jumps to a matching label. Pass `autoFocus: true` when the list should take focus
+  on presentation and begin at the selected enabled option (or the first enabled option).
 - `LumenToastQueue` holds the toasts, oldest first. Keep one per window in a `@StateObject` and
   call `show`, `update`, `dismiss` or `dismissAll` on the main actor. Showing a queued id replaces
   that toast and moves it to the newest place; `update` changes it where it is. Both restart its

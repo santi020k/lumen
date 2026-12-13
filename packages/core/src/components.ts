@@ -601,6 +601,21 @@ export const lumenStylingContracts = {
     rootSlot: 'context-navigation',
     stability: 'stable'
   },
+  Hero: {
+    customProperties: ['--ui-hero-gap', '--ui-hero-padding-block', '--ui-hero-title-measure', '--ui-hero-title-size'],
+    parts: [
+      'hero-content',
+      'hero-eyebrow',
+      'hero-title',
+      'hero-description',
+      'hero-actions',
+      'hero-footnote',
+      'hero-body',
+      'hero-aside'
+    ],
+    rootSlot: 'hero',
+    stability: 'stable'
+  },
   Link: {
     customProperties: ['--ui-link-font-weight', '--ui-link-underline-offset'],
     parts: [],
@@ -611,6 +626,35 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-navigation-menu-gap', '--ui-navigation-menu-item-padding'],
     parts: [],
     rootSlot: 'navigation-menu',
+    stability: 'stable'
+  },
+  PageHeader: {
+    customProperties: [],
+    parts: [
+      'page-header-leading',
+      'page-header-content',
+      'page-header-eyebrow',
+      'page-header-title',
+      'page-header-description',
+      'page-header-actions',
+      'page-header-body'
+    ],
+    rootSlot: 'page-header',
+    stability: 'stable'
+  },
+  SectionHeader: {
+    customProperties: [],
+    parts: [
+      'section-header-leading',
+      'section-header-content',
+      'section-header-eyebrow',
+      'section-header-title',
+      'section-header-count',
+      'section-header-description',
+      'section-header-actions',
+      'section-header-body'
+    ],
+    rootSlot: 'section-header',
     stability: 'stable'
   },
   Sidebar: {

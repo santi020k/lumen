@@ -18,7 +18,6 @@ import {
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
-import HomeBuildLedger from '../components/HomeBuildLedger.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
@@ -28,6 +27,7 @@ import { getPlatformGuide } from '../data/platforms'
 import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { getBenchmarkScreenshot } from '../lib/benchmark-screenshots'
 
 const componentCount = documentedComponentCount
 const aiSkillInstallCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
@@ -243,7 +243,19 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </div>
         </Card>
       </ScrollReveal>
-      <HomeBuildLedger />
+      <figure class="home-ai__example">
+        <Image
+          alt="Fieldnote dashboard showing project progress and recent activity"
+          sizes="(min-width: 77rem) 74rem, 100vw"
+          src={getBenchmarkScreenshot('lumen', 'light')}
+          widths={[480, 960, 1440]}
+        />
+        <figcaption>
+          Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
+          project added it to the table and showed a confirmation.
+          <ButtonLink href="/benchmark#lumen-title" showArrow variant="inline">See the prompt and results</ButtonLink>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
@@ -797,6 +809,28 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     display: grid;
     justify-items: start;
     gap: 1rem;
+  }
+
+  .home-ai__example {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .home-ai__example :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid hsl(var(--line));
+  }
+
+  .home-ai__example figcaption {
+    display: grid;
+    justify-items: start;
+    gap: .5rem;
+    max-width: 65ch;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
   }
 
   .home-ai__copy > p {

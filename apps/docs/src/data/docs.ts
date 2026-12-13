@@ -1097,7 +1097,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
   ),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the native country chooser.'],
-    ['Arrow keys', 'Choose a country using the native select.']
+    ['Arrow keys', 'Choose a country using the country picker.']
   ),
   MediaViewport: keyboardRows(
     ['+ / -', 'Zoom in or out while the viewport is focused.'],
@@ -1532,7 +1532,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
       name: 'ui:world-map-select',
       target: 'WorldMap root',
       detail: '{ countryId: string, highlighted: boolean, label: string }',
-      when: 'A different country is selected by pointer or native chooser.'
+      when: 'A different country is selected by pointer or country picker.'
     }
   ],
   MediaViewport: runtimeEvents.filter(event => event.name === 'ui:media-viewport-change'),
@@ -3203,7 +3203,7 @@ const apiReferenceByComponent = {
       'labels / listLabel',
       'Record<string, string> / string',
       'country names / "Choose a country"',
-      'Localizes country names and the native chooser. Elements uses labels JSON and list-label.'
+      'Localizes country names and the country picker. Elements uses labels JSON and list-label.'
     ),
     apiRow(
       'selectedCountry',
@@ -7214,7 +7214,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Hero: {
     when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
-    distinction: 'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark.'
+    distinction:
+      'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark. Set --ui-hero-title-size and --ui-hero-title-measure on the root to tune the headline. Use --ui-hero-padding-block for vertical padding and --ui-hero-gap for space between copy and media.'
   },
   HoverCard: {
     when: 'Use to preview richer information about a person, link, or object on hover and keyboard focus.',

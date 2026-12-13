@@ -83,6 +83,9 @@
 @layer lumen.components {
   @scope ([data-lumen-preset="paper"]) to ([data-lumen-preset]) {
     :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4, h5, h6),
+    .ui-hero [data-slot="hero-title"],
+    .ui-page-header [data-slot="page-header-title"],
+    .ui-section-header [data-slot="section-header-title"],
     .ui-card__title,
     .ui-dialog-title {
       font-family: Georgia, "Times New Roman", serif;

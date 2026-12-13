@@ -1,0 +1,9 @@
+---
+import Portfolio from '../../../components/challenges/Portfolio.astro'
+import source from '../../../components/challenges/Portfolio.astro?raw'
+import ChallengeLayout from '../../../layouts/ChallengeLayout.astro'
+---
+
+<ChallengeLayout slug="portfolio" {source}>
+  <Portfolio />
+</ChallengeLayout>

@@ -77,6 +77,51 @@ describe('Lumen workflow prompts', () => {
     })
   })
 
+  it.each(['astro', 'react', 'elements'] as const)('guides layout choices and review for %s', target => {
+    const build = buildPromptText({ request: 'A festival program', target })
+    const review = reviewPromptText({ scope: 'The festival program', target })
+
+    expect(build).toContain('audience, primary task')
+    expect(build).toContain('compare two layouts with different focal points and content grouping')
+    expect(build).toContain('before choosing a theme or palette')
+    expect(build).toContain('Swiss, Editorial, Cinematic, Industrial, Boutique, Playful and Utility')
+    expect(build).toContain('optional art directions')
+    expect(build).toContain('Never use these labels as preset names')
+    expect(build).toContain('start a short Markdown brief if none exists')
+    expect(review).toContain('phone and desktop widths')
+    expect(review).toContain('primary content or action')
+    expect(review).toContain('how each issue affects the task')
+    expect(review).not.toContain('compare two layouts')
+    expect(review).not.toContain('start a short Markdown brief')
+
+    for (const text of [build, review]) {
+      expect(text).toContain('docs/design-brief.md')
+      expect(text).toContain('representative screens, project tokens and supplied references')
+      expect(text).toContain('mobile reading order')
+      expect(text).toContain('existing design system')
+      expect(text).toContain('realistic titles and item counts')
+      expect(text).toContain('help comparison or hide priority')
+      expect(text).toContain('delay the main task')
+      expect(text).not.toContain('Check supportedPlatforms on native contracts')
+    }
+  })
+
+  it('keeps web layout guidance out of detection, migration and non-web workflows', () => {
+    const prompts = [migratePromptText({ target: 'astro', targetVersion: '6.0.0' })]
+
+    for (const target of [undefined, 'swiftui', 'dioxus', 'gpui'] as const) {
+      prompts.push(buildPromptText({ request: 'A program', target }), reviewPromptText({ scope: 'A program', target }))
+    }
+
+    for (const text of prompts) {
+      expect(text).not.toContain('docs/design-brief.md')
+      expect(text).not.toContain('optional art directions')
+      expect(text).not.toContain('mobile reading order')
+      expect(text).not.toContain('compare two layouts')
+      expect(text).not.toContain('three-column grid')
+    }
+  })
+
   it('asks icon searches for one target snippet and tokens without theme detail', () => {
     const react = buildPromptText({ request: 'A toolbar', target: 'react' })
     const detected = buildPromptText({ request: 'A toolbar' })

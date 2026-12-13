@@ -6,6 +6,8 @@ import '../styles/components/tour.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Button from './Button.astro'
+
 interface TourStep {
   content: string
   target: string
@@ -45,9 +47,9 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tour'], cla
         {step.title && <p class="ui-tour__title">{step.title}</p>}
         <p class="ui-tour__content">{step.content}</p>
         <div class="ui-tour__actions">
-          <button class="ui-button ui-button--ghost ui-button--sm" data-ui-tour-close type="button">{closeLabel}</button>
+          <Button variant="ghost" size="sm" data-ui-tour-close type="button">{closeLabel}</Button>
           {index < steps.length - 1 && (
-            <button class="ui-button ui-button--default ui-button--sm" data-ui-tour-next type="button">{nextLabel}</button>
+            <Button variant="default" size="sm" data-ui-tour-next type="button">{nextLabel}</Button>
           )}
         </div>
       </div>

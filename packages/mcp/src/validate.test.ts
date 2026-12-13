@@ -201,12 +201,15 @@ describe('validateCode', () => {
 
   it('suggests Lumen equivalents for native controls', () => {
     const report = validate(
-      '<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="hidden" />'
+      '<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="button" value="Retry" />\n<input type="color" />\n<input type="date" />\n<input type="hidden" />'
     )
 
     expect(report.issues.map(issue => [issue.ruleId, issue.component])).toEqual([
       ['native-element', 'Select'],
-      ['native-element', 'Checkbox']
+      ['native-element', 'Checkbox'],
+      ['native-element', 'Button'],
+      ['native-element', 'ColorPicker'],
+      ['native-element', 'DatePicker']
     ])
   })
 

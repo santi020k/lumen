@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -130,6 +130,9 @@ Settings. **Command-comma** opens Settings in the active playground window. The 
 the native sidebar toggle, and Help links to the playground guide and component documentation.
 Navigation commands are disabled in deterministic component captures, while a native Mac sheet or
 alert is presented, and when no gallery window is active. Each window keeps its own destination and theme controls.
+
+Choose **Examples → Open Desktop Recipes** to try the searchable native sidebar. In that window,
+enable **Preferences → Show in menu bar** to try the activity panel with its pinned footer.
 
 For the distributable macOS application, open `LumenApplePlayground.xcodeproj`, select the shared
 `LumenMacPlayground` scheme, and run on **My Mac**. The target reuses the same gallery sources while

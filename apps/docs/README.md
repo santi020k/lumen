@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -11,7 +11,7 @@
 
 <p align="center">Live examples · Framework guides · Native previews</p>
 
-<p align="center"><a href="https://lumen.santi020k.com">Documentation</a> · <a href="https://lumen.santi020k.com/docs/components">Components</a> · <a href="../../CONTRIBUTING.md">Contributing</a></p>
+<p align="center"><a href="https://lumen.santi020k.com/docs">Documentation</a> · <a href="https://lumen.santi020k.com/docs/components">Components</a> · <a href="../../CONTRIBUTING.md">Contributing</a></p>
 
 **On this page:** [Run locally](#run-locally) · [Find the right source](#find-the-right-source) · [Validate and build](#validate-and-build) · [Preview assets and deployment](#preview-assets-and-deployment) · [Resources](#resources)
 
@@ -36,20 +36,18 @@ ordinary docs development does not require Xcode or Android Studio.
 
 ## Find the right source
 
-| Location                           | Responsibility                                                   |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| `src/pages/docs`                   | Platform setup, component reference, and playground routes       |
-| `src/pages/guides`                 | Task-oriented tutorials                                          |
-| `src/pages/blog` and `src/blog`    | Blog routes and the Markdown body of each post                   |
-| `src/assets/blog`                  | Blog covers, a light and a dark 1600×900 PNG per post            |
-| `src/examples`                     | Live component examples and copyable snippets                    |
-| `src/data`                         | Navigation, guide, component, and search metadata                |
-| `src/components` and `src/layouts` | Documentation shell and shared page composition                  |
-| `src/styles/global.css`            | Documentation theme layered over Lumen tokens                    |
-| `public/native-components`         | Optimized native component captures                              |
-| `public/demo-media`                | AI-generated sample images for the media component examples      |
-| `native-previews`                  | Small native hosts used to produce reference images              |
-| `scripts`                          | Capture synchronization, social images, and deployment packaging |
+- `src/pages/docs` — platform setup, component reference, and playground routes.
+- `src/pages/guides` — task-oriented tutorials.
+- `src/pages/blog` and `src/blog` — blog routes and the Markdown body of each post.
+- `src/assets/blog` — blog covers, a light and a dark 1600×900 PNG per post.
+- `src/examples` — live component examples and copyable snippets.
+- `src/data` — navigation, guide, component, and search metadata.
+- `src/components` and `src/layouts` — documentation shell and shared page composition.
+- `src/styles/global.css` — documentation theme layered over Lumen tokens.
+- `public/native-components` — optimized native component captures.
+- `public/demo-media` — aI-generated sample images for the media component examples.
+- `native-previews` — small native hosts used to produce reference images.
+- `scripts` — capture synchronization, social images, and deployment packaging.
 
 Use the public Lumen primitive whenever an equivalent exists. Keep a working preview next to its
 copyable example. Update navigation and search metadata with new routes; follow the

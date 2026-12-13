@@ -1,0 +1,259 @@
+---
+import { Icon, Link, Prose } from '@santi020k/lumen-astro'
+
+const lead = {
+  id: 'ferry-wake',
+  section: 'Essay',
+  title: 'What the ferry leaves behind',
+  by: 'Mina Calder',
+  paragraphs: [
+    'The ferry leaves at six. Its wake arrives at our kitchen a little later, in the sound of a teaspoon tapping the inside of a glass.',
+    'My father built the kitchen on piles at the end of the old landing. In summer we ate with the trapdoor open. I could look between my knees and see the green ribs of the house go down into the green of the water.',
+    'The year they moved the ferry terminal upstream, we had to learn a new interval. There was time now to butter the toast. There was time, if you were quick, to do both sides.',
+    'I went back last week with a key that still worked. The glass was gone. At six I set a spoon on the bare boards and waited for the small silver turn.'
+  ]
+}
+
+const stories = [
+  {
+    id: 'low-water',
+    section: 'Field notes',
+    title: 'A street at low water',
+    by: 'Theo Bell',
+    paragraphs: [
+      'Two hours before low tide the first granite block breaks the surface. By lunch there is a street, complete with a worn step where a shop once stood.',
+      'A woman in yellow boots walks out to the step. She sits down, takes a sandwich from a paper bag and looks back at the new road. I ask what she can see from there.',
+      '“My window,” she says, pointing to a square of light above the bakery. “I always wondered what the birds saw.”'
+    ]
+  },
+  {
+    id: 'blue-thread',
+    section: 'Objects',
+    title: 'The blue thread',
+    by: 'Ada Park',
+    paragraphs: [
+      'There is a spool of blue thread in the drawer with the charts. The thread is faded at the end and quite dark a few turns in.',
+      'My uncle laid it along the bends of the river, pinning it down with his thumbs at every bridge. Then he pulled it straight against the scale. A day’s journey took less than the length of his hand.',
+      'After he died, I tried to wind it all back on the spool. It kept the shape of the river.'
+    ]
+  },
+  {
+    id: 'last-light',
+    section: 'Letters',
+    title: 'Leave the last light on',
+    by: 'Iris Cole',
+    paragraphs: [
+      'Dear Sam, you asked how I find the inlet in the dark. There are two lights on the hill. One belongs to the bowling club. The other is the bulb above your mother’s sink.',
+      'I steer until the little light sits just below the big one. There is a minute when the whole hillside seems to tip toward me and then the boat slides into the calm.',
+      'Tell her the new shade is beautiful. Tell her I can still see it.'
+    ]
+  }
+]
+---
+
+<div class="journal" id="issue-seven" tabindex="-1">
+  <div class="page">
+    <header class="masthead">
+      <div class="edition">
+        <span>Issue 07</span>
+        <span>Water &amp; place</span>
+        <span>Autumn 2026</span>
+      </div>
+      <h1><em>The</em> Sounding</h1>
+    </header>
+
+    <div class="cover">
+      <section aria-labelledby="lead-headline">
+        <svg class="print" viewBox="0 0 800 410" role="img" aria-label="A lone rower crosses the long reflection of a vermilion sun between wooded hills.">
+          <defs>
+            <pattern id="cut" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(29)">
+              <path d="M2 0V12M5 3V11M9 0V9" stroke="#f3e9cc" stroke-width="1.4" />
+            </pattern>
+            <pattern id="flecks" width="31" height="23" patternUnits="userSpaceOnUse">
+              <path d="M2 4h2M19 11h3M10 17h1M27 19h2M14 2h1" stroke="#f9edcd" stroke-width="1.25" />
+            </pattern>
+            <g id="reeds" fill="currentColor">
+              <path d="M0 0Q-7-71-55-101Q-18-60-7 0M3 0Q-13-88 10-155Q7-112 10 0M11 0Q19-87 54-115Q25-62 18 0M19 0Q38-54 75-59Q54-44 26 0" />
+            </g>
+          </defs>
+          <path fill="#f1dbad" d="M0 0H800V410H0Z" />
+          <circle cx="475" cy="122" r="91" fill="#d34b2b" />
+          <path d="M0 96Q135 26 265 133T580 118T800 96V219H0Z" fill="#8a9c86" />
+          <path d="M0 162Q142 98 286 167T582 155T800 111V222H0Z" fill="#436f71" />
+          <path d="M0 57Q85 42 169 122T366 214H0ZM800 60Q751 51 684 139T526 212H800Z" fill="currentColor" />
+          <path d="M0 68Q83 47 163 126T310 209H0ZM800 72Q752 58 687 144T582 210H800Z" fill="url(#cut)" />
+          <path d="M0 208H800V410H0Z" fill="#417984" />
+          <path d="M0 209Q186 202 434 207T800 206" fill="none" stroke="#f4ddad" stroke-width="6" />
+          {Array.from({ length: 34 }, (_, i) => {
+            const x = 474 + 19 * Math.sin(i * 2)
+            const y = 213 + i * 5.9
+            const w = 14 + i * 2.5 + 18 * Math.cos(i * 0.7)
+            return (
+              <g>
+                <path d={`M${x - w} ${y}q${w} -6 ${2 * w} 0q-${w} 4 -${2 * w} 0`} fill={i % 4 ? '#f6dfae' : '#e59162'} />
+                <path d={`M${60 + (i * 37) % 220} ${y}q52 -4 103 0M${575 + (i * 67) % 155} ${y + 3}q46 -4 89 0`} stroke="#a8c1ad" stroke-width="2" fill="none" />
+              </g>
+            )
+          })}
+          <path d="M285 268Q353 278 438 263L420 282Q374 290 311 282Z" fill="currentColor" />
+          <path d="M290 265Q365 276 437 261" stroke="#f8eac9" stroke-width="4" fill="none" />
+          <circle cx="354" cy="231" r="7" fill="currentColor" />
+          <path d="M341 269Q337 231 356 239L371 249L391 243L390 250L371 256L358 251L368 270Z" fill="currentColor" />
+          <path d="M381 245L322 300" stroke="currentColor" stroke-width="4" />
+          <path d="M295 289Q370 298 456 281M263 299Q299 292 334 302" stroke="#efd59f" stroke-width="3" fill="none" />
+          <path d="M208 66q18 0 24 11q5-15 23-18M260 86q10-2 17 7q8-9 21-6M295 54q14 1 20 9q3-10 16-12" stroke="currentColor" stroke-width="4" fill="none" />
+          <path d="M0 249Q79 305 174 337T400 410H0ZM800 283Q726 351 684 354T549 410H800Z" fill="currentColor" />
+          {Array.from({ length: 11 }, (_, i) => (
+            <use href="#reeds" transform={`translate(${i * 34} ${313 + i * 12}) scale(${1.25 - i * 0.09})`} />
+          ))}
+          {Array.from({ length: 6 }, (_, i) => (
+            <use href="#reeds" transform={`translate(${795 - i * 34} ${343 + i * 15}) scale(${i % 2 === 0 ? 1 : -1} ${1.15 - i * 0.12})`} />
+          ))}
+          <path d="M0 0H800V410H0Z" fill="url(#flecks)" opacity="0.45" />
+        </svg>
+        <div class="intro">
+          <p class="rubric">Opening essay</p>
+          <h2 id="lead-headline">
+            <Link href={`#${lead.id}`} variant="inherit">{lead.title}&nbsp;<Icon class="read" decorative name="arrow-right" /></Link>
+          </h2>
+          <p class="byline">By {lead.by}</p>
+          <Prose><p>{lead.paragraphs[0]}</p></Prose>
+        </div>
+      </section>
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">In this issue</h2>
+        <ol>
+          {stories.map(story => (
+            <li>
+              <p class="rubric">{story.section}</p>
+              <h3>
+                <Link href={`#${story.id}`} variant="inherit">{story.title}&nbsp;<Icon class="read" decorative name="arrow-right" /></Link>
+              </h3>
+              <p class="byline">By {story.by}</p>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+
+    {[lead, ...stories].map(story => (
+      <article id={story.id} tabindex="-1" aria-labelledby={`${story.id}-heading`}>
+        <Link href="#issue-seven">Back to issue 07</Link>
+        <header>
+          <p class="rubric">{story.section}</p>
+          <h2 id={`${story.id}-heading`}>{story.title}</h2>
+          <p class="byline">By {story.by}</p>
+        </header>
+        <Prose appearance="editorial">
+          {story.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+        </Prose>
+        <span aria-hidden="true" class="end">❦</span>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .journal {
+    --canvas: 41 63% 95%;
+    --ink: 194 62% 16%;
+    --ink-soft: 194 46% 20%;
+    --brand: 10 71% 36%;
+    --line: 194 17% 58%;
+    --rule: 1px solid hsl(var(--ink));
+    --gutter: clamp(1rem, 5vw, 5rem);
+    color-scheme: light;
+    color: hsl(var(--ink));
+    background: hsl(var(--canvas));
+    min-height: calc(100svh - 44px);
+    font: 400 1rem/1.4 Georgia, "Times New Roman", serif;
+    overflow-wrap: anywhere;
+  }
+
+  .page {
+    max-width: 86rem;
+    margin-inline: auto;
+    padding: 1.5rem var(--gutter) 4rem;
+  }
+
+  h1, h2, h3, p, ol { margin: 0; padding: 0; }
+  h1, h2, h3 { font-weight: 400; line-height: 1.05; letter-spacing: -0.045em; }
+  .masthead { border-bottom: 4px double; text-align: center; }
+  .edition, .rubric {
+    font: 700 0.75rem/1.5 "Helvetica Neue", Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .edition {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-block: var(--rule);
+    padding-block: 0.55rem;
+  }
+  .edition span:nth-child(2), .rubric, .end { color: hsl(var(--brand)); }
+  h1 { font-size: clamp(2.625rem, 12.5vw, 10rem); letter-spacing: -0.068em; margin: 0.075em 0 0.18em; }
+  h1 em { font-weight: 400; }
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  .print { display: block; width: 100%; }
+  .intro { margin-top: 1.5rem; }
+  h2 { font-size: clamp(2.25rem, 5.3vw, 4.75rem); margin-block: 0.14em; }
+  h3 { font-size: clamp(1.6rem, 2.75vw, 2.375rem); margin-block: 0.25em; }
+  .byline { font-style: italic; font-size: 1.125rem; }
+  .journal :global([data-slot="prose"]) {
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.6;
+    max-inline-size: 56ch;
+    margin-top: 1.25rem;
+  }
+  nav h2 {
+    font-size: clamp(1.75rem, 3.25vw, 2.75rem);
+    border-bottom: var(--rule);
+    margin: 0;
+    padding-bottom: 0.35em;
+    font-style: italic;
+  }
+  ol { list-style: none; }
+  li { padding-block: clamp(1.25rem, 2.25vw, 2.25rem); border-bottom: 1px solid hsl(var(--line)); }
+  .cover :global(a) { text-decoration: none; }
+  .cover :global(.read) { --ui-icon-size: 0.7em; color: hsl(var(--brand)); vertical-align: -0.03em; }
+  .cover :global(a:hover), .cover :global(a:focus-visible), article :global(a) {
+    color: hsl(var(--brand));
+    text-decoration: underline;
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.1em;
+  }
+  .journal :global(:focus-visible) { outline: 2px solid hsl(var(--brand)); outline-offset: 4px; }
+  .journal, article { scroll-margin-top: 4.5rem; }
+  article { max-width: 42rem; margin: 2rem auto 0; }
+  article header { text-align: center; margin-top: 2rem; }
+  article p + p { margin-top: 1em; }
+  article :global([data-slot="prose"]) p:first-child::first-letter {
+    float: left;
+    font-size: 3.35em;
+    line-height: 0.92;
+    padding-inline-end: 0.1em;
+    color: hsl(var(--brand));
+  }
+  .end { display: block; text-align: center; font-size: 2rem; margin-top: 1rem; }
+
+  @supports selector(:has(*)) {
+    .page:has(article:target) .cover, article:not(:target) { display: none; }
+  }
+
+  @media (width >= 49rem) {
+    .cover { grid-template-columns: minmax(0, 2.1fr) minmax(14rem, 1fr); }
+    nav { border-inline-start: var(--rule); padding-inline-start: clamp(1.5rem, 3vw, 3rem); }
+  }
+
+  @media (width < 30rem) {
+    .edition span:nth-child(2) { display: none; }
+  }
+</style>

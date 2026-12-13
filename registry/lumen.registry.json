@@ -461,13 +461,13 @@
       "name": "data-collections",
       "description": "Collection views sampler: command filter, table, file tree, tree grid, virtual list, pagination",
       "type": "recipe",
-      "components": ["DataTable", "Tree", "TreeGrid", "VirtualList", "Pagination", "Command"]
+      "components": ["DataTable", "Tree", "TreeGrid", "VirtualList", "Pagination", "Command", "Input"]
     },
     {
       "name": "theme-builder",
       "description": "Brand theme editor with hue slider, live color preview and copyable CSS tokens",
       "type": "recipe",
-      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input", "Slider"]
+      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input", "Slider", "Textarea"]
     },
     {
       "name": "rich-text-editor",

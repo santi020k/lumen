@@ -9086,6 +9086,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 }
 
+type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextareaFormControlElement
+
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private currentExportFormat: LumenThemeBuilderExportFormat = 'css'
@@ -9130,7 +9132,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     const exportButton = this.querySelector<HTMLButtonElement>('[data-ui-theme-export]')
 
-    const output = this.querySelector<HTMLTextAreaElement | HTMLOutputElement>('[data-ui-theme-output]')
+    const output = this.querySelector<ThemeBuilderOutput>('[data-ui-theme-output]')
 
     const exportFormatButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-ui-theme-export-format]')]
 
@@ -9525,12 +9527,15 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     }
   }
 
-  #writeExport(output: HTMLTextAreaElement | HTMLOutputElement | null): void {
+  #writeExport(output: ThemeBuilderOutput | null): void {
     if (!this.currentTokens) return
 
     this.currentExportValue = exportThemeBuilderValue(this.currentTokens, this.currentScheme, this.currentExportFormat)
 
-    if (output) {
+    if (output?.localName === 'lumen-textarea' && !Reflect.has(output, 'value')) {
+      // Its definition may load after the builder. Seed the value the control reads on upgrade.
+      output.setAttribute('value', this.currentExportValue)
+    } else if (output) {
       output.value = this.currentExportValue
     }
   }

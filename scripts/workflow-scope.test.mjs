@@ -30,7 +30,7 @@ test('Apple required check identities stay present while unaffected modes use Li
 
   assert.match(appleWorkflow, /name: Apple captures/u)
 
-  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'macos-26' \|\| 'ubuntu-latest'/u)
+  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'xcode-27' \|\| 'ubuntu-latest'/u)
 
   assert.match(appleWorkflow, /node scripts\/classify-workflow-paths\.mjs apple/u)
 
@@ -1305,9 +1305,9 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.equal(seed.match(/lookup-only: true/gu).length, 2)
 
-  assert.match(seed, /DEVELOPER_DIR: \/Applications\/Xcode_26\.5\.app\/Contents\/Developer/u)
+  assert.match(seed, /DEVELOPER_DIR: \/Applications\/Xcode_27\.2\.app\/Contents\/Developer/u)
 
-  assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: macos-26/u)
+  assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: xcode-27/u)
 
   assert.ok(gradlePaths(seed))
 

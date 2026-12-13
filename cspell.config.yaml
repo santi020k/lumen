@@ -32,6 +32,7 @@ words:
   - rowspans
   - menuitemcheckbox
   - menuitemradio
+  - spinbutton
   - Sankey
   - lsaquo
   - rsaquo
@@ -974,6 +975,8 @@ words:
   - martes
   - Recraft
   - Lanczos
+  - configurator
+  - watchlist
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool
@@ -1026,6 +1029,41 @@ dictionaryDefinitions:
     path: ./icons/native-icon-words.generated.txt
     addWords: false
 overrides:
+  - filename:
+      - cspell.config.yaml
+      - apps/docs/src/components/ChallengeGallery.astro
+      - apps/docs/src/components/challenges/*.astro
+      - apps/docs/src/data/design-challenges.ts
+    words:
+      - Burrata
+      - Formwerk
+      - León
+      - Neue
+      - Northbridge
+  - filename:
+      - cspell.config.yaml
+      - apps/docs/src/pages/guides/component-stress.astro
+      - apps/docs/src/pages/internal/component-stress.astro
+      - tests/a11y/component-stress.spec.ts
+    words:
+      - العربية
+      - رويز
+      - جوردان
+      - الوصول
+      - المشروع
+      - إشعارات
+      - البريد
+      - الإلكتروني
+      - جارٍ
+      - تحميل
+      - أعضاء
+      - الفريق
+      - يوجد
+      - فريق
+      - تجريبي
+      - تعذّر
+      - إعادة
+      - المحاولة
   - filename:
       - cspell.config.yaml
       - packages/dioxus/src/content/formatted.rs

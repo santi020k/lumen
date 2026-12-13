@@ -173,7 +173,7 @@ For private repositories, create a second Xcode Cloud workflow named **Mac App S
 shared `LumenMacPlayground` scheme:
 
 - Start condition: tag changes matching `playground-macos-v*`.
-- Environment: stable Xcode 26 and a stable compatible macOS image. Keep the environment aligned
+- Environment: stable Xcode 27.2 and a stable compatible macOS image. Keep the environment aligned
   with the repository toolchain check.
 - Action: archive the macOS app with App Store Connect distribution preparation enabled.
 - Signing: automatic signing for team `BY4995HQ3J`; the target uses App Sandbox and hardened runtime.
@@ -187,18 +187,16 @@ Mac application record.
 Xcode Cloud automatically runs `apps/playground-apple/ci_scripts/ci_post_clone.sh`. For release
 tags, the script derives `MARKETING_VERSION` from the tag and uses Xcode Cloud's positive integer
 `CI_BUILD_NUMBER` plus the documented one-build migration offset for `CURRENT_PROJECT_VERSION`.
-Before changing versions, it verifies a supported stable Xcode 26/iOS 26 or the verified
-Xcode 27 (27A266a)/iOS 27.0 toolchain and a
+Before changing versions, it verifies a verified stable Xcode 27.0 or 27.2 toolchain with its matching iOS SDK and a
 non-beta macOS image. Other private Xcode Cloud workflows retain the committed development versions.
 For that private-repository flow, GitHub holds no Apple certificates, provisioning profiles, or
 App Store Connect keys; the `app-store` environment is an approval boundary for creating the tag.
 Like the public delivery workflow, each launcher runs
 `check-approved-release-revision.mjs --require-current-approval` before it pushes the tag.
 
-Public open-source repositories run Apple validation and delivery on standard GitHub-hosted
-`macos-26` runners; private repositories retain Xcode Cloud. Standard runners are free for public
-repositories; larger runners are excluded. The selected stable Xcode 26.5 and iOS 26.5 simulator
-match the native capture environment. The toolchain guard rejects prerelease tools.
+Public open-source repositories use standard GitHub-hosted runners. Apple validation and store delivery use
+Xcode 27.2 on the `xcode-27` image, including the iOS 27.2 simulator for native captures. Private
+repositories use Xcode Cloud. The toolchain guard rejects prerelease tools.
 
 `apple-native.yml` preserves five required checks: Swift tests/API/clean consumers, React Native iOS
 packed consumer, all native component captures, docs visual regressions, and framework visual

@@ -55,14 +55,14 @@ jobs:
     if: always() && github.event.repository.private == false
     # Keep every required check name present. Unaffected ordinary PR checks only
     # validate the plan on Linux; release and manual runs always select macOS.
-    runs-on: ${{ needs.classify.outputs[matrix.check] == 'true' && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.classify.outputs[matrix.check] == 'true' && 'xcode-27' || 'ubuntu-latest' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         check: [swift, react-native, visual, framework-visual]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
       LUMEN_PLAYWRIGHT_READY: "1"
     steps:
@@ -96,15 +96,15 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
-          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-26.5-
+          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
+          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-27.2-
       - name: Restore playground Swift build cache
         if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
-          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-
       - name: Set up cached browsers
         if: needs.classify.outputs[matrix.check] == 'true' && (matrix.check == 'visual' || matrix.check == 'framework-visual')
         uses: ./.github/actions/setup-playwright
@@ -140,10 +140,10 @@ jobs:
     name: Build native capture products
     needs: classify
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -175,14 +175,14 @@ jobs:
     needs: [classify, capture-build]
     name: Apple capture group ${{ matrix.shard }}
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -204,7 +204,7 @@ jobs:
           echo "LUMEN_CAPTURE_PRODUCTS=$RUNNER_TEMP/capture-products" >> "$GITHUB_ENV"
       - name: Select native screenshot device
         run: |
-          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-5)"
+          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
           echo "LUMEN_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Capture assigned native components
         env:

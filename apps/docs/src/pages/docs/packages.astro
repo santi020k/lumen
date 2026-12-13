@@ -46,6 +46,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
                 <InstallCommand command={`pnpm add ${pkg.packageName}`} copyLabel={`Copy the ${pkg.name} install command`} prompt="" />
                 <div class="docs-package-card__links">
                   <Link href={pkg.href}>Setup guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
+                  <Link href={`https://github.com/santi020k/lumen/blob/main/packages/${pkg.directory}/README.md`}>README<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden></Link>
                   <Link href={`https://www.npmjs.com/package/${pkg.packageName}`} rel="noopener noreferrer" target="_blank">
                     <VisuallyHidden>{`${pkg.name} on `}</VisuallyHidden>npm<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden> <Icon decorative name="arrow-up-right" size="sm" />
                   </Link>
@@ -71,6 +72,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
             <p class="docs-package-card__meta"><code>{pkg.packageName}</code> · {pkg.manager}</p>
             <div class="docs-package-card__links">
               <Link href={pkg.href}>Installation guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
+              <Link href={`https://github.com/santi020k/lumen/blob/main/packages/${pkg.directory}/README.md`}>README<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden></Link>
             </div>
           </Card>
         ))}
@@ -149,6 +151,16 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
   .docs-package-card__actions :global(.ui-install-command) {
     flex: 1 1 22rem;
     min-width: 0;
+  }
+
+  .docs-package-card__actions :global([data-slot='install-command-scroll']) {
+    padding-inline-end: 0;
+    mask-image: none;
+  }
+
+  .docs-package-card__actions :global(.ui-install-command__code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .docs-package-card__head h3 {

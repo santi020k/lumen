@@ -1,0 +1,9 @@
+---
+import Restaurant from '../../../components/challenges/Restaurant.astro'
+import source from '../../../components/challenges/Restaurant.astro?raw'
+import ChallengeLayout from '../../../layouts/ChallengeLayout.astro'
+---
+
+<ChallengeLayout slug="restaurant" {source}>
+  <Restaurant />
+</ChallengeLayout>

@@ -183,6 +183,42 @@ Keep crop geometry, undo history, photo rendering, draft ownership, and export c
 application. Do not copy fixed preview sizes between products. Verify minimum-height windows,
 landscape, split view, large text, and long localized action labels in the consuming editor.
 
+## Searchable icon picker for macOS
+
+Copy [SearchableIconPicker.swift](../packages/lumen/templates/swiftui/SearchableIconPicker.swift)
+from the Lumen package into your macOS target. It opens a single-selection popover
+with focus in the search field on macOS 14 and later. Supply identifiable options, a selection
+binding, a display name and an icon view. An optional `detail` closure adds a second line to each result.
+Typing filters the names and preserves the order of the supplied options. Return chooses the first
+match, Down moves focus into the results, and Escape closes the popover.
+
+## macOS desktop shell and menu-bar panel
+
+In the Apple Playground for macOS, choose **Examples → Open Desktop Recipes**. The
+[SwiftUI example](../apps/playground-apple/Sources/LumenApplePlayground/PlaygroundExamplesView.swift)
+uses a native `NavigationSplitView` with a branded header, a `LumenSearchField`, and
+`LumenListRow` navigation grouped by `LumenSectionHeader`. Keep search and the status footer
+outside the sidebar's `ScrollView`. The window owns the selected destination and the search
+query, so filtering the sidebar leaves the current detail open.
+
+In the recipe window, enable **Preferences → Show in menu bar** to try the activity panel.
+Host the panel in a native `MenuBarExtra` with `.menuBarExtraStyle(.window)`, and apply the
+Lumen theme at the scene root. Give the panel a stable frame, scroll the activity body inside
+it, and put the **Open Desktop Recipes** action below the scroll view so it stays visible.
+Size the frame for your app's content and verify that longer lists can scroll without resizing
+the menu-bar window.
+
+In **Preferences → Activity history**, the info icon opens contextual help through
+`LumenTooltip`. The adjacent choice button hosts a `LumenListBox` in a `.lumenPopover`.
+Supply an accessible name for the info icon and keep the selected value in a binding.
+`autoFocus: true` moves keyboard focus to the list and highlights the current choice when
+the popover opens. The selection updates the **Activity** view, and **Done** dismisses the popover.
+
+The **Templates** destination shows a searchable grid built with `LumenSearchField`,
+actionable `LumenCard` tiles, and `LumenEmptyState`. Search matches names and categories.
+Each card has one action, and the selected template remains selected when it is filtered
+out of the grid.
+
 ## Executable consumer workflows
 
 The [consumer workflows preview](https://lumen.santi020k.com/docs/web/consumer-workflows) uses

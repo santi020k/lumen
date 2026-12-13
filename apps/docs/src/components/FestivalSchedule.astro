@@ -1,0 +1,228 @@
+---
+import { Agenda, Form, Segmented } from '@santi020k/lumen-astro'
+
+// One festival day, in local time. Keep the rows in chronological order.
+const sets = [
+  { start: '16:00', act: 'Glass Harbor', stage: 'Yard' },
+  { start: '16:45', act: 'Soft Relay', stage: 'Pier' },
+  { start: '18:30', act: 'Coast to Coast Sound System', stage: 'Pier' },
+  { start: '19:15', act: 'Luna & the Low Tide', stage: 'Yard' },
+  { start: '20:00', act: 'Noon Chorus', stage: 'Pier' },
+  { start: '21:00', act: 'Signal Bloom', stage: 'Yard' }
+]
+---
+
+<section class="festival" aria-label="Low Tide festival">
+  <div class="bill">
+    <header class="poster">
+      <p>18 July · North Quay</p>
+      <h2>Low <span>Tide</span></h2>
+      <svg viewBox="0 0 240 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        {Array.from({ length: 24 }, (_, i) => (
+          <ellipse cx={62 + i * 5} cy={90 + 25 * Math.sin(i * Math.PI / 12)} rx="58" ry="60" />
+        ))}
+      </svg>
+    </header>
+
+    <Agenda class="program" aria-label="Set times" data-festival-program>
+      <Form enhance={false} class="filters" hidden>
+        <div>
+          <span>Stage</span>
+          <Segmented aria-label="Stage" name="stage" options={['All', 'Pier', 'Yard']} value="All" />
+        </div>
+        <div>
+          <span>Arrival time</span>
+          <Segmented aria-label="Arrival time" name="arrival" options={['16:00', '18:30', '21:00']} value="16:00" />
+        </div>
+      </Form>
+      <p role="status">{sets.length} sets · Local time</p>
+      <ol role="list">
+        {sets.map(({ start, act, stage }) => (
+          <li data-stage={stage} data-start={start}>
+            <time datetime={start}>{start}</time>
+            <strong>{act}</strong>
+            <span class="stage">{stage}</span>
+          </li>
+        ))}
+      </ol>
+    </Agenda>
+  </div>
+</section>
+
+<script>
+  const mountSchedules = () => {
+    for (const program of document.querySelectorAll('[data-festival-program]')) {
+      const form = program.querySelector('form')
+      const status = program.querySelector('[role="status"]')
+      const list = program.querySelector('ol')
+      if (!form || !status || !list || !form.hidden) continue
+
+      const rows = Array.from(list.querySelectorAll('li'))
+      const refresh = () => {
+        const filters = new FormData(form)
+        const stage = filters.get('stage')
+        const arrival = filters.get('arrival')
+        if (typeof arrival !== 'string') return
+
+        for (const row of rows) {
+          const onStage = stage === 'All' || row.dataset.stage === stage
+          row.hidden = !onStage || (row.dataset.start ?? '') < arrival
+        }
+        const matches = rows.filter(row => !row.hidden)
+        const [next] = matches
+        list.hidden = !next
+        status.textContent = next?.dataset.start && next.dataset.stage
+          ? `${matches.length} ${matches.length === 1 ? 'set' : 'sets'} · Next at ${next.dataset.start} on ${next.dataset.stage}`
+          : 'No more sets here. Try all stages or an earlier arrival.'
+      }
+
+      form.addEventListener('change', refresh)
+      form.hidden = false
+      refresh()
+    }
+  }
+
+  mountSchedules()
+  document.addEventListener('astro:page-load', mountSchedules)
+</script>
+
+<style>
+  .festival {
+    container: festival / inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  .bill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: hsl(var(--surface));
+    border: 1px solid hsl(var(--line));
+  }
+
+  .poster {
+    --brand-solid: 70 94% 69%;
+    --on-brand: 240 9% 11%;
+    display: grid;
+    grid-template-columns: 1fr 40%;
+    align-items: center;
+    gap: var(--ui-space-group);
+    padding: clamp(1rem, 4cqi, 2rem);
+    color: hsl(var(--on-brand));
+    background: hsl(var(--brand-solid));
+  }
+
+  .poster p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font: 600 0.8125rem/1.4 var(--ui-font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .poster h2 {
+    margin: 0;
+    color: inherit;
+    font-size: min(18cqi, 6rem);
+    font-weight: 900;
+    letter-spacing: -0.08em;
+    line-height: 0.87;
+    text-transform: uppercase;
+  }
+
+  .poster h2 span {
+    display: block;
+  }
+
+  .poster svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .bill :global(.program) {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: clamp(1rem, 3cqi, 2rem);
+  }
+
+  .bill :global(.filters) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .bill :global(.filters) > div {
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .bill :global(.filters [role="group"]) {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block-start: var(--ui-space-xs);
+  }
+
+  .bill :global([hidden]) {
+    display: none;
+  }
+
+  [role="status"] {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    line-height: 1.5;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ui-space-xs) var(--ui-space-group);
+    padding-block: var(--ui-space-md);
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  time {
+    color: hsl(var(--ink));
+    font: 500 1rem/1.4 var(--ui-font-mono);
+    white-space: nowrap;
+  }
+
+  strong {
+    font-size: clamp(1.125rem, 2.3cqi, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .stage {
+    grid-column: 2;
+  }
+
+  @container festival (width >= 34rem) {
+    li {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .stage {
+      grid-column: 3;
+    }
+  }
+
+  @container festival (width >= 54rem) {
+    .bill {
+      grid-template-columns: 34% minmax(0, 1fr);
+    }
+
+    .poster {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: space-between;
+    }
+
+    .poster h2 {
+      font-size: 10cqi;
+    }
+  }
+</style>

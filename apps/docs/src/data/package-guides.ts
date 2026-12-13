@@ -17,6 +17,7 @@ export const packageGroups = [
 ] as const
 
 interface PackageGuidance {
+  directory: string
   description: string
   group: (typeof packageGroups)[number]['id']
   href: string
@@ -24,51 +25,61 @@ interface PackageGuidance {
 
 const packageGuidance: Record<string, PackageGuidance> = {
   '@santi020k/lumen': {
+    directory: 'lumen',
     description: 'Umbrella entry with the shared stylesheet, themes, and the lumen CLI for create and doctor.',
     group: 'foundations',
     href: '/docs'
   },
   '@santi020k/lumen-core': {
+    directory: 'core',
     description: 'Framework-neutral metadata, class helpers, icons, and behavior contracts the adapters share.',
     group: 'foundations',
     href: '/docs/foundations'
   },
   '@santi020k/lumen-tokens': {
+    directory: 'tokens',
     description: 'The canonical design token document for tooling and custom adapters.',
     group: 'foundations',
     href: '/docs/foundations#installation'
   },
   '@santi020k/lumen-icons-brand': {
+    directory: 'icons-brand',
     description: 'Optional brand marks, such as GitHub and Figma, kept out of the interface icon set.',
     group: 'foundations',
     href: '/docs/brand-icons'
   },
   '@santi020k/lumen-astro': {
+    directory: 'astro',
     description: 'Astro components with per-route styles and a progressive-enhancement runtime.',
     group: 'frameworks',
     href: '/docs/frameworks/astro'
   },
   '@santi020k/lumen-react': {
+    directory: 'react',
     description: 'React components and hooks with the same props and markup contracts.',
     group: 'frameworks',
     href: '/docs/frameworks/react'
   },
   '@santi020k/lumen-elements': {
+    directory: 'elements',
     description: 'Standards-based Web Components for any framework or plain HTML.',
     group: 'frameworks',
     href: '/docs/frameworks/elements'
   },
   '@santi020k/lumen-react-native': {
+    directory: 'react-native',
     description: 'Native primitives and theme provider for React Native and Expo.',
     group: 'frameworks',
     href: '/docs/react-native/installation'
   },
   '@santi020k/lumen-react-hook-form': {
+    directory: 'react-hook-form',
     description: 'Field adapters that connect React Hook Form to Lumen composite controls.',
     group: 'integrations',
     href: '/docs/forms/react-hook-form'
   },
   '@santi020k/lumen-mcp': {
+    directory: 'mcp',
     description: 'A Model Context Protocol server that gives coding agents real component contracts.',
     group: 'integrations',
     href: '/docs/mcp'
@@ -102,6 +113,7 @@ export const nativePackages = [
     href: '/docs/apple/installation',
     manager: 'Swift Package Manager',
     name: 'Lumen SwiftUI',
+    directory: 'swift',
     packageName: 'LumenUI',
     version: releaseManifest.release.swift.tag.replace(/^v/u, '')
   },
@@ -110,6 +122,7 @@ export const nativePackages = [
     href: '/docs/android/installation',
     manager: 'Maven',
     name: 'Lumen Compose',
+    directory: 'compose',
     packageName: 'com.santi020k:lumen-compose',
     version: releaseManifest.release.compose.version
   },
@@ -118,6 +131,7 @@ export const nativePackages = [
     href: '/docs/frameworks/dioxus',
     manager: 'Cargo (crates.io)',
     name: 'Lumen Dioxus',
+    directory: 'dioxus',
     packageName: 'lumen-dioxus',
     version: releaseManifest.release.dioxus.version
   }

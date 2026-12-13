@@ -14,15 +14,15 @@ const runChecker = (overrides = {}) =>
     encoding: 'utf8',
     env: {
       ...process.env,
-      LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 26.6\nBuild version 17F113',
-      LUMEN_IPHONEOS_SDK_VERSION: '26.5',
-      LUMEN_MACOS_PRODUCT_VERSION: '26.5',
-      LUMEN_MACOS_BUILD_VERSION: '25F90',
+      LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.2\nBuild version 27B52',
+      LUMEN_IPHONEOS_SDK_VERSION: '27.2',
+      LUMEN_MACOS_PRODUCT_VERSION: '27.2',
+      LUMEN_MACOS_BUILD_VERSION: '26A434',
       ...overrides
     }
   })
 
-test('accepts the stable Xcode 26 App Store toolchain', () => {
+test('accepts the stable Xcode 27.2 App Store toolchain', () => {
   const result = runChecker()
 
   assert.equal(result.status, 0, result.stderr)
@@ -65,6 +65,7 @@ test('accepts the verified stable Xcode 27 release on stable macOS 27', () => {
 
 test('rejects unverified Xcode 27 builds and mismatched SDKs', () => {
   for (const override of [
+    { LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 26.5\nBuild version 17F42', LUMEN_IPHONEOS_SDK_VERSION: '26.5' },
     { LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.0\nBuild version 27A5000a' },
     { LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.0\nBuild version 27A266a', LUMEN_IPHONEOS_SDK_VERSION: '27.2' }
   ]) {

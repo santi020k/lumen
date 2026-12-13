@@ -1,8 +1,8 @@
 ---
 name: lumen-ui
 metadata:
-  guidance-version: "6.0.0"
-description: Build or restyle product interfaces with Lumen UI on web, Rust (Dioxus, GPUI), React Native, Apple, Android, and HarmonyOS targets, including widgets and wearables. Use for implementation requests that use Lumen packages, components, or tokens. Use lumen-review for audits and lumen-migrate for version upgrades.
+  guidance-version: "6.0.1"
+description: Build or restyle product interfaces with Lumen UI on web, Rust (Dioxus, GPUI), React Native, Apple, Android, and HarmonyOS targets, including widgets and wearables. Use for implementation requests that use Lumen packages, components, or tokens, and for deriving a web design brief from an existing site or supplied references. Use lumen-review for audits and lumen-migrate for version upgrades.
 ---
 
 # Lumen UI
@@ -32,7 +32,7 @@ overrides, and conventions. Keep its stack; pick Astro only for a new app with n
 
 Read these only when the task needs them:
 [component-selection](references/component-selection.md) to choose components or work without the
-MCP, [design-system](references/design-system.md) for theming and visual polish,
+MCP, [design-system](references/design-system.md) for layout, theming and visual polish,
 [data-visualization](references/data-visualization.md) for charts, and
 [verification](references/verification.md) for interaction and rendered checks.
 
@@ -41,7 +41,13 @@ MCP, [design-system](references/design-system.md) for theming and visual polish,
 Each model request sends the whole context again. In one measured React build, 46 of 73 requests
 were single lookups made before any code was written.
 
-1. Plan the screens and list their components, recipes, and icons before any lookup.
+1. For a new web page, redesign or brief, read the project's existing design guidance first.
+   [Study existing pages and supplied references](references/design-brief.md) to identify what
+   to keep and where the design can change. Identify the audience, first task and phone reading
+   order. When the layout is open, [compare two compositions](references/design-system.md#choose-a-web-composition)
+   for the same content before picking colors. For additions, follow the existing app.
+   For a brief alone, deliver the brief and stop. For implementation, list components, recipes
+   and icons before lookup.
 2. Send independent lookups together in one message, not one per turn.
 3. Get contracts in two or three MCP calls: `lumen_get_setup` with the target and no component
    names for install, page base, and theme; then one `lumen_get_components` call with every
@@ -77,7 +83,10 @@ The local MCP server registers only the tools and default framework for the proj
   emoji as interface icons.
 - On a version mismatch, use a matching MCP version or the installed types and docs; don't upgrade
   silently. Upgrades follow `lumen-migrate`; audits follow `lumen-review`.
-- Prefer the smallest existing Lumen primitive over a hand-built replacement.
+- For visible controls, reuse the project's component built on Lumen or use the public Lumen
+  component for the target. Check the adapter catalog before reaching for a browser or platform
+  control. Keep native semantics, required compound children, and progressive fallbacks. Use a
+  platform control when the product requires its behavior or the adapter has no equivalent.
 - On web, keep Tailwind optional. Use `Select` for option lists and `Combobox` for searchable
   choices; use `NativeSelect` only when the product requires the native picker.
 - Use only public semantic tokens; don't hardcode a second palette.

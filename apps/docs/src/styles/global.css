@@ -130,14 +130,14 @@
   & :where(p, span, div:not([class])) > .ui-avatar + .ui-avatar,
   & :where(p, span, div:not([class])) > .ui-toggle + .ui-toggle {
     margin-top: 0;
-    margin-left: 0.6rem;
+    margin-inline-start: 0.6rem;
   }
 
   /* Toolbars and button groups own their control spacing; the loose-row margin would split them. */
   &
     :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group, .ui-message-actions, .ui-prompt-suggestions)
     :is(.ui-button, .ui-toggle) {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 

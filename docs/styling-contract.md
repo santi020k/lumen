@@ -38,6 +38,7 @@ focus treatment does not replace public Link or ButtonLink geometry.
 | Card              | `--ui-card-gap`, `--ui-card-padding`, `--ui-card-section-gap`                                                                                |
 | CodeTabs          | `--ui-code-tabs-list-padding`, `--ui-code-tabs-tab-padding`                                                                                  |
 | ContextNavigation | `--ui-context-navigation-gap`, `--ui-context-navigation-min-height`, `--ui-context-navigation-padding`                                       |
+| Hero              | `--ui-hero-gap`, `--ui-hero-padding-block`, `--ui-hero-title-measure`, `--ui-hero-title-size`                                                |
 | Link              | `--ui-link-font-weight`, `--ui-link-underline-offset`                                                                                        |
 | NavigationMenu    | `--ui-navigation-menu-gap`, `--ui-navigation-menu-item-padding`                                                                              |
 | Sidebar           | `--ui-sidebar-gap`, `--ui-sidebar-padding`, `--ui-sidebar-width`                                                                             |
@@ -84,6 +85,30 @@ import Lumen's layer prelude first, Tailwind second, and Lumen styles third. The
 `tailwind.css` export comes last and maps semantic colors to Tailwind v4 utilities using
 `@theme inline`, preserving nested theme scopes. See the
 [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind) for complete framework setup.
+
+### Headers and hero composition
+
+`Hero`, `PageHeader` and `SectionHeader` follow the active preset's heading weight and tracking.
+Paper uses its serif headings. Set `headingLevel` for document order. To change the visual
+hierarchy, use `size="sm"` on a compact SectionHeader or scope the Hero properties to one instance.
+
+```css
+.journal-cover {
+  --ui-hero-title-size: clamp(2.25rem, 1.5rem + 4cqi, 4.5rem);
+  --ui-hero-title-measure: 15ch;
+  --ui-hero-padding-block: var(--ui-space-section);
+  --ui-hero-gap: var(--ui-space-xl);
+}
+```
+
+Apply `journal-cover` to the Hero root. The title uses the Hero's container width. Its default
+maximum line length is `20ch` in split layout and `22ch` when centered. The gap separates the
+copy and aside. Split layouts stack below a container width of `64rem`.
+
+Each root has a matching `data-slot` prefix of `hero`, `page-header` or `section-header`. All three
+expose `-content`, `-eyebrow`, `-title`, `-description`, `-actions` and `-body` parts. For example,
+`[data-slot="hero-title"]` selects the heading. Hero also exposes `hero-footnote` and `hero-aside`.
+The two headers expose `-leading`, and SectionHeader adds `section-header-count`.
 
 ### Phone fields
 

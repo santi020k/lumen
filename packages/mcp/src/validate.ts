@@ -113,7 +113,10 @@ const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<stri
 }
 
 const inputTypeComponents: Readonly<Record<string, string>> = {
+  button: 'Button',
   checkbox: 'Checkbox',
+  color: 'ColorPicker',
+  date: 'DatePicker',
   email: 'Input',
   file: 'FileUpload',
   number: 'NumberField',
@@ -712,7 +715,7 @@ const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void =
     message: `Native <${tag.name}> has a Lumen equivalent: ${component.name}.`,
     ruleId: 'native-element',
     severity: 'warning',
-    suggestion: `${suggestionFor(component, context.framework)} Keep native markup only when a Lumen compound child contract requires it.`
+    suggestion: `${suggestionFor(component, context.framework)} Reuse a project component built on Lumen when it covers this interaction. Keep native controls for required platform behavior, compound children, or progressive fallbacks.`
   })
 }
 

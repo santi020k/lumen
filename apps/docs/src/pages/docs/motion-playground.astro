@@ -7,8 +7,10 @@ import {
   Badge,
   Button,
   Card,
+  Code,
   CodeTabs,
   Collapsible,
+  CopyButton,
   Dialog,
   Drawer,
   Field,
@@ -24,6 +26,8 @@ import {
 } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import MotionCoverPicker from '../../components/MotionCoverPicker.astro'
+import coverSource from '../../components/MotionCoverPicker.astro?raw'
 import MotionPlaygroundVisual from '../../components/MotionPlaygroundVisual.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -116,6 +120,24 @@ const relatedComponents = [
         </Field>
       </Grid>
       <p class="motion-controls__status" data-motion-preference-status role="status">System preference is respected automatically.</p>
+    </Card>
+
+    <Card as="section" id="motion-choreography" aria-label="Motion choreography">
+      <MotionCoverPicker />
+      <Stack gap="related" class="motion-guide">
+        <p>
+          Replay staggers the choices by 60 ms, then brings in the cover with the preset above.
+          Try switching photos mid-replay. Selecting a photo interrupts the sequence, and reduced
+          motion skips it entirely.
+        </p>
+        <Stack direction="horizontal" align="center" gap="group" wrap>
+          <CopyButton value={coverSource.trim()} label="Copy Astro source" size="sm" recoveryLabel="Cover picker source">
+            <Icon decorative name="copy" size="sm" /> Copy Astro source
+            <Fragment slot="copied">Source copied</Fragment>
+          </CopyButton>
+          <p>Replace the three AI-generated landscapes in <Code>/demo-media/</Code> with your own images and alt text.</p>
+        </Stack>
+      </Stack>
     </Card>
 
     <Grid minItemWidth="20rem" gap="lg" class="motion-demos">
@@ -438,6 +460,23 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
     margin: 0;
     color: hsl(var(--ink-soft));
     font-size: 0.875rem;
+  }
+
+  .motion-playground :global(#motion-choreography) {
+    scroll-margin-block-start: 6rem;
+  }
+
+  .motion-playground :global(.motion-guide) {
+    padding-block-start: var(--ui-space-group);
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  .motion-guide p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: hsl(var(--ink-soft));
+    overflow-wrap: anywhere;
   }
 
   .motion-playground :global(.motion-demo) {

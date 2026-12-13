@@ -21,6 +21,8 @@ import { type LumenWorldMapZoomLabels, lumenWorldMapZoomLabels } from '@santi020
 
 import Button from './Button.astro'
 import Icon from './Icon.astro'
+import Label from './Label.astro'
+import Select from './Select.astro'
 
 interface Props extends HTMLAttributes<'figure'> {
   initialView?: 'world' | 'highlighted'
@@ -185,17 +187,20 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
   </div>
   {
     interactive && (
-      <label class="ui-world-map__select-label">
-        <span>{listLabel}</span>
-        <select class="ui-select ui-world-map__select" data-ui-world-map-select disabled>
-          <option value="">{listLabel}</option>
-          {countries.map(country => (
-            <option selected={selected?.id === country.id} value={country.id}>
-              {resolveLumenWorldMapCountryLabel(country, labels)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div class="ui-world-map__select-label">
+        <Label for={`${instanceId}-country`}>{listLabel}</Label>
+        <Select
+          class="ui-world-map__select"
+          data-ui-world-map-select
+          disabled
+          id={`${instanceId}-country`}
+          options={[
+            { label: listLabel, value: '' },
+            ...countries.map(country => ({ label: resolveLumenWorldMapCountryLabel(country, labels), value: country.id }))
+          ]}
+          value={selected?.id ?? ''}
+        />
+      </div>
     )
   }
   {

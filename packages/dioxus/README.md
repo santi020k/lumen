@@ -8,6 +8,8 @@
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
+[Lumen Dioxus setup guide](https://lumen.santi020k.com/docs/frameworks/dioxus)
+
 **Crate:** `lumen-dioxus` · **Dioxus:** 0.7 · **Rust:** 1.88 or later
 
 `lumen-dioxus` brings every [Lumen](https://lumen.santi020k.com) component to

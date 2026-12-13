@@ -259,6 +259,8 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
 
 - Root `skills/` and `plugins/lumen-ui/plugin.json` plus `mcp.json` are canonical; run
   `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing them.
+- The [Claude directory bundle](docs/claude-code-plugin.md#preview-the-directory-bundle) combines
+  `plugins/claude-directory/` with selected skill sections. Keep local setup instructions out of it.
 - `registry/lumen-5-contract.json` supplies the CLI `lumen migrate v5` data and the MCP migration
   tool's v5 contract; run `pnpm run generate:v5-migration` and regenerate the MCP snapshot after
   changing it.

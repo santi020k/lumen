@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -181,6 +181,10 @@ Each public component also ships a small declaration file at `dist/types/<kebab-
 props, import line and stylesheets; [AGENTS.md](AGENTS.md) describes them.
 
 ## Public styling parts
+
+Use `className` on Hero to scope `--ui-hero-title-size`, `--ui-hero-title-measure`,
+`--ui-hero-gap` and `--ui-hero-padding-block`. Hero, PageHeader and SectionHeader follow
+the preset's heading typography. See [header styling](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
@@ -1788,6 +1792,27 @@ renders the value as a heading, and `labels` localizes the buttons and the annou
 Persistence stays in the application: Lumen never awaits a request. Save optimistically, as above,
 or validate first and call `preventDefault()` to reject a value. The React component reports
 changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-change` DOM event.
+
+## Workspace panels
+
+Import `@santi020k/lumen-react/styles/workspace-panel.css` alongside the foundation. A panel
+groups a heading, optional controls and the content they describe. Set `data-layout="rail"` to
+place the header beside the content on wide screens. Omit it for a stacked header at every width.
+The padded body modifier provides spacing for a group of controls or cards.
+
+```tsx
+;<section className="ui-workspace-panel" aria-labelledby="schedule-heading" data-layout="rail">
+  <header className="ui-workspace-panel__header">
+    <div>
+      <h2 className="ui-workspace-panel__title" id="schedule-heading">
+        Schedule
+      </h2>
+      <p className="ui-workspace-panel__description">Upcoming appointments for your team.</p>
+    </div>
+  </header>
+  <div className="ui-workspace-panel__body ui-workspace-panel__body--padded">{children}</div>
+</section>
+```
 
 ## Studio media workspace
 

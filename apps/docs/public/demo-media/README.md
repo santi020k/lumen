@@ -15,9 +15,16 @@ customer, or product photo.
 | `coast-morning.webp`    | AttachmentPreview, MediaFilmstrip, MediaThumbnail, studio workspace                                       |
 | `highland-path.webp`    | MediaViewport, MediaFilmstrip, MediaThumbnail (error state)                                               |
 | `portrait-beard.webp`   | AnimatedPortrait                                                                                          |
-| `portrait-curly.webp`   | Avatar                                                                                                    |
-| `portrait-glasses.webp` | Avatar                                                                                                    |
+| `portrait-curly.webp`   | Avatar, component stress test                                                                             |
+| `portrait-glasses.webp` | Avatar, component stress test                                                                             |
 | `workspace-desk.webp`   | CoverImage                                                                                                |
+
+The [layout guide](../../src/pages/guides/design-with-lumen.astro),
+[Design playground](../../src/pages/guides/design-playground.astro) and
+[motion cover picker](../../src/components/MotionCoverPicker.astro) use the same original coast,
+highland and lake WebP files for a fictional walk and field journal. The
+[design gallery](../../src/components/ChallengeGallery.astro) and
+[Cape Alder rail guide](../../src/components/challenges/Travel.astro) also use the original coast image.
 
 ## Provenance
 

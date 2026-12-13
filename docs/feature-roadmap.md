@@ -127,13 +127,15 @@ for captured browser/native evidence and its limits.
   palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
   acceptance across every native theme.
 
-- **P2: Distinguish editorial secondary headings.** The product templates now use domain table
-  labels, balanced supporting panels and aligned mobile summaries. The editorial reference still
-  sets its secondary headings too close to the hero scale.
-  The December 3 completion pass adds readable, horizontally scrollable chart plots on narrow
-  surfaces, data-driven Elements records tables, explicit Line/Combo dash rendering, and bare Pie
-  presentation. Chart and records examples are captured at mobile and desktop sizes; their authored
-  regression suites remain deferred to the release validation gate.
+The product templates now use domain table labels, balanced supporting panels and aligned mobile
+summaries. The editorial template reserves its largest type for the cover. Collection and methods
+headings share a smaller scale, and the article grid adapts to its container. The enlarged-text
+and heading regression cases await the release validation gate.
+
+The December 3 completion pass adds readable, horizontally scrollable chart plots on narrow
+surfaces, data-driven Elements records tables, explicit Line/Combo dash rendering, and bare Pie
+presentation. Chart and records examples are captured at mobile and desktop sizes. Their authored
+regression suites remain deferred to the release validation gate.
 
 The Astro starter follow-ups now cover submit-press validation timing, one-copy SplitText content,
 block-code backgrounds, delayed ScrollProgress visibility, stable initially visible RevealGroup
@@ -344,9 +346,9 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 - Split the `phone-input` runtime chunk of `@santi020k/lumen-astro` (517 kB, mostly phone metadata).
   The runtime loads it only for pages with `[data-ui-phone-input]`, but every consumer build, such
   as the Astro starter, warns about a chunk over 500 kB.
-- Publish the Lumen UI plugin mirror at 6.0.0: `sync-claude-plugin.yml` exports the plugin from the
-  release tag, and the `v6.0.0` tag still carries plugin 1.1.0 (mirrored as 1.1.6). The next stable
-  release tag publishes 6.0.0.
+- Check the [Claude directory review](claude-code-plugin.md#directory-publication) after the next
+  stable release updates the Lumen UI mirror. Confirm that the hosted workflows clear the automated
+  checks before announcing the plugin listing.
 - Default the remaining Compose `locale` parameters (LumenTimer, LumenNumberField, comparison,
   utility and workflow form components) and the utility typeahead to the composition locale, as
   6.0.0 did for time fields, badges, steps and option-list headers.

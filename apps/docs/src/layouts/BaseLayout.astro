@@ -249,17 +249,19 @@ const structuredData = composeJsonLd(
   <body class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
-    {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
+    <slot name="header">
+      {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
+    </slot>
     <div class="docs-site-content" id="main-content" tabindex="-1">
       <slot />
     </div>
-    {templatePreview ?
-(
-      <footer class="docs-preview-footer">
-        <Link href="https://santi020k.com">Made by santi020k</Link>
-      </footer>
-    ) :
-<SiteFooter />}
+    <slot name="footer">
+      {templatePreview ? (
+        <footer class="docs-preview-footer">
+          <Link href="https://santi020k.com">Made by santi020k</Link>
+        </footer>
+      ) : <SiteFooter />}
+    </slot>
     <ExposureMetrics />
   </body>
 </html>

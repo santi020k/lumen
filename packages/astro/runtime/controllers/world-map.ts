@@ -109,7 +109,11 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
       next?.classList.add('ui-world-map__country--selected')
 
-      if (select) select.value = next ? countryId : ''
+      if (select && select.value !== (next ? countryId : '')) {
+        select.value = next ? countryId : ''
+        const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
+        select.dispatchEvent(new EventConstructor('change'))
+      }
 
       updateSelectionOutline(root, next)
 

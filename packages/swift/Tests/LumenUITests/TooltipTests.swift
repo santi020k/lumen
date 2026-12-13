@@ -19,3 +19,15 @@ import SwiftUI
     _ = LumenTooltip("More information", text: "Context", isPresented: binding, disabled: true)
     #expect(presented)
 }
+
+@MainActor @Test func iconTooltipAcceptsAControlledPresentation() {
+    var presented = true
+    let binding = Binding(get: { presented }, set: { presented = $0 })
+    _ = LumenTooltip("About retention", icon: .info, text: "Events are kept for 30 days.",
+                     isPresented: binding, dismissLabel: "Close explanation")
+    #expect(presented)
+    presented = false
+    _ = LumenTooltip("About retention", icon: .info, text: "Events are kept for 30 days.",
+                     isPresented: binding, disabled: true)
+    #expect(!presented)
+}

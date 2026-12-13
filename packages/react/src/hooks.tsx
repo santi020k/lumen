@@ -2264,16 +2264,15 @@ export const useInputOTP = ({
     [controlledValue, inputMode, length, pattern, value]
   )
 
-  const setSelection = useCallback<InputOTPController['setSelection']>(
-    index => {
+  const setSelection = useCallback(
+    (index: number, selectDigit = false) => {
       const input = inputRef.current
       const position = Math.min(value.length, Math.max(0, index))
 
-      setActiveIndex(getInputOtpActiveIndex(length, value, position))
-
       input?.focus({ preventScroll: true })
+      input?.setSelectionRange(position, selectDigit ? position + 1 : position)
 
-      input?.setSelectionRange(position, position)
+      setActiveIndex(getInputOtpActiveIndex(length, value, position))
     },
     [length, value]
   )
@@ -2508,8 +2507,7 @@ export const useInputOTP = ({
       'data-ui-input-otp-segment': true,
       disabled: props.disabled ?? disabled,
       onClick: composeHandlers(props.onClick, () => {
-        setSelection(index)
-        inputRef.current?.setSelectionRange(index, index + 1)
+        setSelection(index, true)
       }),
       tabIndex: props.tabIndex ?? -1,
       type: 'button'

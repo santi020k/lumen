@@ -5,6 +5,10 @@ import SwiftUI
 
 @main
 struct LumenApplePlaygroundApp: App {
+    #if os(macOS)
+    @State private var showsRecipeMenuBarExtra = false
+    #endif
+
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
             Group {
@@ -34,6 +38,19 @@ struct LumenApplePlaygroundApp: App {
             SidebarCommands()
             PlaygroundMacCommands()
         }
+
+        Window("Desktop Recipes", id: PlaygroundDesktopRecipe.windowID) {
+            PlaygroundDesktopRecipe(showsMenuBarExtra: $showsRecipeMenuBarExtra)
+                .lumenThemeScope(.studio)
+        }
+        .defaultSize(width: 880, height: 560)
+        .commands { SidebarCommands() }
+
+        MenuBarExtra("Lumen Activity", systemImage: "list.bullet", isInserted: $showsRecipeMenuBarExtra) {
+            PlaygroundMenuBarRecipe()
+                .lumenThemeScope(.studio)
+        }
+        .menuBarExtraStyle(.window)
         #endif
     }
 }

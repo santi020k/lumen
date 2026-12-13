@@ -8,6 +8,8 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
 
+import Button from './Button.astro'
+import Checkbox from './Checkbox.astro'
 import Icon from './Icon.astro'
 
 interface TransferItem {
@@ -51,7 +53,7 @@ const targetTitleId = `${baseId}-target-title`
       {items.map(item => (
         <li class="ui-transfer__item">
           <label class="ui-transfer__option">
-            <input class="ui-checkbox" data-ui-transfer-item type="checkbox" value={item.key} />
+            <Checkbox data-ui-transfer-item value={item.key} />
             <span>{item.label}</span>
           </label>
         </li>
@@ -60,22 +62,22 @@ const targetTitleId = `${baseId}-target-title`
     <p class="ui-transfer__empty" data-ui-transfer-empty="source" hidden={items.length > 0}>{emptyLabel}</p>
   </div>
   <div class="ui-transfer__controls">
-    <button
+    <Button
       aria-label={`Move to ${targetTitle}`}
-      class="ui-button ui-button--outline ui-button--icon"
+      variant="outline" size="icon"
       data-ui-transfer-move="target"
       type="button"
     >
       <Icon name="chevron-right" />
-    </button>
-    <button
+    </Button>
+    <Button
       aria-label={`Move to ${sourceTitle}`}
-      class="ui-button ui-button--outline ui-button--icon"
+      variant="outline" size="icon"
       data-ui-transfer-move="source"
       type="button"
     >
       <Icon name="chevron-left" />
-    </button>
+    </Button>
   </div>
   <div class="ui-transfer__panel">
     <p class="ui-transfer__title" id={targetTitleId}>{targetTitle}</p>
@@ -83,7 +85,7 @@ const targetTitleId = `${baseId}-target-title`
       {targetItems.map(item => (
         <li class="ui-transfer__item">
           <label class="ui-transfer__option">
-            <input class="ui-checkbox" data-ui-transfer-item type="checkbox" value={item.key} />
+            <Checkbox data-ui-transfer-item value={item.key} />
             <span>{item.label}</span>
           </label>
         </li>
