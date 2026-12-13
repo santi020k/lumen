@@ -205,7 +205,7 @@
 /* Optional santi020k website appearance. */
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
-  /* Generated from @santi020k/theme/site.css v4.0.0. */
+  /* Generated from @santi020k/theme/site.css v4.1.0. */
   [data-theme="santi020k-light"] {
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
