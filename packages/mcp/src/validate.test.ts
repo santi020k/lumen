@@ -167,6 +167,15 @@ describe('validateCode', () => {
     expect(picker(input('id="when"'))).toEqual(['missing-accessible-name'])
     expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([])
     expect(picker(input('id="when"'), empty, '<label for="when">When</label>')).toEqual(['native-element'])
+    // An empty label names nothing, while an expression may.
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when"></lumen-label>')).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when"> </label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when">{label}</lumen-label>')).toEqual([])
     // Only label elements label a control; another element's for attribute doesn't.
     expect(picker(input('id="when"'), empty, '<output for="when"></output>')).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="Appointment"'))).toEqual([])

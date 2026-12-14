@@ -572,12 +572,15 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
 
 const labelElements = new Set(['label', 'lumen-label'])
 
-/** Ids that a label element's for or htmlFor attribute targets; other elements' for doesn't label. */
-const labelTargets = (tags: readonly ScannedTag[]): Set<string> => {
+/**
+ * Ids that a label element's for or htmlFor attribute targets; other elements' for doesn't label. An
+ * empty label supplies no name, so it doesn't count; expressions and unread content may name.
+ */
+const labelTargets = (code: string, tags: readonly ScannedTag[]): Set<string> => {
   const targets = new Set<string>()
 
   for (const tag of tags) {
-    if (!labelElements.has(tag.name)) continue
+    if (!labelElements.has(tag.name) || lacksAccessibleName(code, tag)) continue
 
     for (const entry of tag.attributes) {
       if ((entry.name === 'for' || entry.name === 'htmlFor') && entry.value) targets.add(entry.value)
@@ -1168,7 +1171,7 @@ export const validateCode = (
 
   const markup = scanMarkup(code)
 
-  context.labelTargets = labelTargets(markup.tags)
+  context.labelTargets = labelTargets(code, markup.tags)
 
   context.datePickerParts = {
     controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
