@@ -45,7 +45,7 @@ test('appearance controls update live and reconnect without duplicate listeners'
   expect(preview.style.getPropertyValue('--ui-font')).toBe('ui-monospace, monospace')
 })
 
-// Runs last: it registers Textarea for the rest of this file.
+// Needs Textarea unregistered, so it stays ahead of the tests that register it.
 test('a Textarea output registered after the builder keeps its authored reset default', async () => {
   expect(customElements.get('lumen-textarea')).toBeUndefined()
   document.body.innerHTML = `
@@ -102,9 +102,9 @@ test('a Textarea output registered after the builder keeps its authored reset de
   expect(former.querySelector('textarea')?.value).toBe('Notes')
 })
 
-// Needs Textarea registered, so it follows the test above.
 test('an upgraded Textarea that connects with the builder keeps its authored reset default', async () => {
-  expect(customElements.get('lumen-textarea')).toBe(LumenTextareaElement)
+  // Registers Textarea itself when it runs alone, such as under a name filter.
+  if (!customElements.get('lumen-textarea')) customElements.define('lumen-textarea', LumenTextareaElement)
   document.body.innerHTML = '<form><div id="joint-preview"></div></form>'
   const form = document.querySelector('form')
   if (!form) throw new Error('Missing joint fixture')
