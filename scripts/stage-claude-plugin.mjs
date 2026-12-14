@@ -25,6 +25,36 @@ export const markdownLinkTargets = source => {
   return targets
 }
 
+// Keeps Markdown links whose target is in `kept` and turns every other link into its text, so a
+// staged reference never points at the hosted site or at a reference the bundle leaves out.
+export const keepMarkdownLinks = (source, kept) => {
+  let output = ''
+  let index = 0
+  let open = -1
+
+  // One forward pass: remember the latest `[`, and finish a link at the next `](...)` after it.
+  for (let position = 0; position < source.length; position++) {
+    if (source[position] === '[') {
+      open = position
+    } else if (source[position] === ']' && source[position + 1] === '(' && open >= index) {
+      const close = source.indexOf(')', position + 2)
+
+      if (close === -1) break
+
+      const target = source.slice(position + 2, close)
+
+      output += kept.has(target)
+        ? source.slice(index, close + 1)
+        : source.slice(index, open) + source.slice(open + 1, position)
+      index = close + 1
+      position = close
+      open = -1
+    }
+  }
+
+  return output + source.slice(index)
+}
+
 // Catch known directory findings in the final text, including examples and negative instructions.
 // Only the listing and structured link fields should contain external addresses.
 export const assertDirectoryText = (path, source) => {
@@ -154,13 +184,20 @@ need an on-device or browser check.
   const guides = {
     'component-selection': ['Choose by Intent', 'Common Product Compositions', 'Selection Tests'],
     'data-visualization': ['Choose by Question'],
-    'design-system': ['Semantic Color Contract', 'Content flow', 'Borders and rounded compositions']
+    'design-system': [
+      'Choose a web composition',
+      'Semantic Color Contract',
+      'Content flow',
+      'Borders and rounded compositions'
+    ]
   }
+  const stagedReferences = new Set(Object.keys(guides).map(id => `${id}.md`))
 
   for (const [id, headings] of Object.entries(guides)) {
     const source = await reference(id)
+    const body = keepMarkdownLinks(sections(source, headings), stagedReferences)
 
-    addText(`skills/lumen-ui/references/${id}.md`, `${source.split('\n')[0]}\n\n${sections(source, headings)}\n`)
+    addText(`skills/lumen-ui/references/${id}.md`, `${source.split('\n')[0]}\n\n${body}\n`)
   }
 
   return files

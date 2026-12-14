@@ -6,7 +6,7 @@ import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
-import { assertDirectoryText, markdownLinkTargets } from './stage-claude-plugin.mjs'
+import { assertDirectoryText, keepMarkdownLinks, markdownLinkTargets } from './stage-claude-plugin.mjs'
 
 const execute = promisify(execFile)
 const root = resolve(import.meta.dirname, '..')
@@ -68,6 +68,12 @@ test('the Claude directory stages only hosted workflows, public metadata and rev
     assert.match(review, /lumen_check_compatibility/u)
     assert.doesNotMatch(review, /fix them before handoff/u)
     assert.match(await read('skills/lumen-migrate/SKILL.md'), /lumen_get_migration/u)
+
+    const designSystem = await read('skills/lumen-ui/references/design-system.md')
+
+    assert.match(designSystem, /^## Choose a web composition$/mu)
+    assert.match(designSystem, /The design playground lets you compare/u)
+    assert.doesNotMatch(designSystem, /\]\((?!(?:component-selection|data-visualization|design-system)\.md\))/u)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
@@ -89,6 +95,24 @@ test('README disclosure matches whole Markdown link targets only', () => {
 
   markdownLinkTargets(adversarial)
   assert.ok(performance.now() - started < 1_000, 'Link scanning stays linear on adversarial input.')
+})
+
+test('staged references keep links to staged references and unlink everything else', () => {
+  const kept = new Set(['design-system.md'])
+
+  assert.equal(
+    keepMarkdownLinks('See [colors](design-system.md) and [a brief](design-brief.md).', kept),
+    'See [colors](design-system.md) and a brief.'
+  )
+  assert.equal(keepMarkdownLinks('The [playground](https://example.org/guide) helps.', kept), 'The playground helps.')
+  assert.equal(keepMarkdownLinks('Keep [x] and a [link](x.md', kept), 'Keep [x] and a [link](x.md')
+  assert.equal(keepMarkdownLinks('Nested [outer [inner](x.md) text', kept), 'Nested [outer inner text')
+
+  const adversarial = `${'](a)'.repeat(50_000)}${'[b]('.repeat(50_000)}`
+  const started = performance.now()
+
+  keepMarkdownLinks(adversarial, kept)
+  assert.ok(performance.now() - started < 1_000, 'Link filtering stays linear on adversarial input.')
 })
 
 test('directory text rejects local instructions even in examples and keeps bundled Markdown links', () => {
