@@ -1096,8 +1096,13 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
   WorldMap: keyboardRows(
-    ['Tab', 'Focus the native country chooser.'],
-    ['Arrow keys', 'Choose a country using the country picker.']
+    ['Tab', 'Focus the country picker.'],
+    [
+      'ArrowDown, ArrowUp',
+      'Move through countries. Astro opens its themed picker; the native select in React and Web Components changes the country.'
+    ],
+    ['Enter, Space', 'In Astro, choose the focused country and close the picker.'],
+    ['Escape', 'In Astro, close the picker and return focus to its trigger.']
   ),
   MediaViewport: keyboardRows(
     ['+ / -', 'Zoom in or out while the viewport is focused.'],

@@ -8,7 +8,8 @@ surface; React and Web Components expose the same class and data contracts.
 - AI discovery: `llms.txt` and `docs/ai-usage.md` point agents at the package map, catalog, styling
   contract, and setup rules.
 - Registry manifest: `registry/lumen.registry.json` describes components, recipes, docs, tokens, and
-  runtime files that `lumen add` installs.
+  the runtime files each item relies on. `lumen add` installs component wrappers and recipe starters;
+  the runtime stays a package import.
 - Registry API and CLI: `@santi020k/lumen/registry` exports typed recipe metadata, and the `lumen`
   binary can list registry items, show recipe contents, print install commands, add recipe starter
   files, and generate component wrappers with `lumen add <item>`. Add supports `--target astro`,

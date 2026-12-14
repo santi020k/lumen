@@ -593,7 +593,8 @@ Lumen 5 CLI's v4 migration for that project.
   Pass `theme`, an id or a label, for one theme's fonts, key colors, stylesheet imports and native
   APIs. An unknown theme is an error that lists the valid ids.
 - `lumen_search_icons` accepts `framework`: each match then carries one `code` snippet for that
-  target instead of a usage map for every target.
+  target instead of a usage map for every target. `code` is `null` when the target has no canonical
+  usage for that icon, such as `widgetkit`; check it before reading the snippet.
 - Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`. The exported
   `IconSearchReport` type is now a union of the two report shapes, so narrow it before reading
   per-target usage. The `loadLumenData().migration` field, the retired 4.0.0 contract, is gone; read

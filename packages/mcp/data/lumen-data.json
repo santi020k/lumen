@@ -235,7 +235,7 @@
       "ViewProgress": "2f29e6abb374dae753a3a591a895827ef505983af5fc7d555c8a2514e33b21f5",
       "StreamMessage": "b41d3427ce618513e9643b375e4858fb0f11000066cfd2adcc69b6ca13a7bfab",
       "ToolActivity": "c5169455f777b8dfb54554c049ac74c9527db207ad765c28e816697513cc9010",
-      "WorldMap": "a5436bf94c773722f10e2af5f1f3bdf928f209a62025efb8ccd796fa14de3d8d",
+      "WorldMap": "50e22771be8845961b0372df975e4caf436822f95e2bea7565eec74010c4c814",
       "SecretValue": "472df8f427879ccf8f0df81536b1e672ffb5e69b8a01d922040bec09d3848301",
       "Reasoning": "0857f700d972f025a2409928c55cb6572c2ea25ca49c4bf94b5b2a94be31724d",
       "MessageActions": "195705fd44fcee65c2aeedbfb3743697e62b1f4fd88c6e69f62dd7756e695db8",
@@ -74830,12 +74830,20 @@
       "kebab": "world-map",
       "keyboardInteractions": [
         {
-          "action": "Focus the native country chooser.",
+          "action": "Focus the country picker.",
           "key": "Tab"
         },
         {
-          "action": "Choose a country using the country picker.",
-          "key": "Arrow keys"
+          "action": "Move through countries. Astro opens its themed picker; the native select in React and Web Components changes the country.",
+          "key": "ArrowDown, ArrowUp"
+        },
+        {
+          "action": "In Astro, choose the focused country and close the picker.",
+          "key": "Enter, Space"
+        },
+        {
+          "action": "In Astro, close the picker and return focus to its trigger.",
+          "key": "Escape"
         }
       ],
       "keywords": [
@@ -80281,7 +80289,7 @@
     }
   },
   "meta": {
-    "catalogHash": "947427f492dc73e48ad9efe2f93a058ce743406baf5008ade97b29dbad50686d",
+    "catalogHash": "cfa877b08526aba5474a2b421f3ce1a829cacdeec0c07e96a740b34b310cf444",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [
