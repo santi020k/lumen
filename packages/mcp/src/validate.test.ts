@@ -191,7 +191,9 @@ describe('validateCode', () => {
 
   it('names a date picker trigger only when the enhancer can bind the picker', () => {
     const named = '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button>'
-    const native = '<input type="date" data-ui-date-picker-native aria-label="Appointment">'
+    const input = (attributes = '') => `<input type="date" data-ui-date-picker-native${attributes}>`
+    const native = input(' aria-label="Appointment"')
+    const unlabelled = input()
     const control = (triggers: string) => `<div data-ui-date-picker-control hidden>${triggers}</div>`
     const popover = '<div data-ui-date-picker-popover hidden></div>'
     const picker = (parts: string) =>
@@ -206,10 +208,7 @@ describe('validateCode', () => {
     // picker's first one, which must sit inside the trigger.
     const decoy =
       '<button type="button" data-ui-date-picker-trigger><span data-note="data-ui-date-picker-value"></span></button>'
-    expect(picker(`${native.replace(' aria-label="Appointment"', '')}${control(decoy)}${popover}`)).toEqual([
-      'missing-accessible-name'
-    ])
-    const unlabelled = native.replace(' aria-label="Appointment"', '')
+    expect(picker(`${unlabelled}${control(decoy)}${popover}`)).toEqual(['missing-accessible-name'])
     expect(picker(`${unlabelled}${control(`<span data-ui-date-picker-value></span>${named}`)}${popover}`)).toEqual([
       'missing-accessible-name'
     ])
@@ -219,7 +218,7 @@ describe('validateCode', () => {
     const hiddenValue =
       '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value aria-hidden="true"></span></button>'
     expect(picker(`${unlabelled}${control(hiddenValue)}${popover}`)).toEqual(['missing-accessible-name'])
-    const withAttributes = (attributes: string) => unlabelled.replace('>', ` ${attributes}>`)
+    const withAttributes = (attributes: string) => input(` ${attributes}`)
     expect(picker(`${withAttributes('placeholder=" "')}${control(named)}${popover}`)).toEqual([
       'missing-accessible-name'
     ])
