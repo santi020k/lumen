@@ -4,6 +4,10 @@ set -euo pipefail
 tag="$1"
 destination="$2"
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+if ! git cat-file -e "refs/tags/$tag:plugins/claude-directory" 2>/dev/null; then
+  echo "$tag predates the Claude directory listing, so it has nothing to stage." >&2
+  exit 1
+fi
 
 # Take all listing and skill content from the release, even on a later workflow rerun.
 source_root="$(mktemp -d)"
