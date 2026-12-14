@@ -90,7 +90,9 @@ import Lumen's layer prelude first, Tailwind second, and Lumen styles third. The
 
 `Hero`, `PageHeader` and `SectionHeader` follow the active preset's heading weight and tracking.
 Paper uses its serif headings. Set `headingLevel` in Astro and React, or the `heading-level`
-attribute on Web Components, for document order. To change the visual
+attribute on Web Components, for document order. On Web Components, `heading-level` applies to the
+title generated from the `heading` attribute; an authored title such as `data-slot="hero-title"`
+keeps its own tag, so write the heading level you need in that markup. To change the visual
 hierarchy, use `size="sm"` on a compact SectionHeader or scope the Hero properties to one instance.
 
 ```css
