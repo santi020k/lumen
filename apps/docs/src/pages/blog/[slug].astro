@@ -258,11 +258,10 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
     .blog-article {
       --blog-header-height: 6rem;
     }
-  }
 
-  @media (max-width: 560px) {
-    .blog-article {
-      --blog-header-height: 8.3rem;
+    /* The site header slides away while reading down on phones; keep the progress bar at the top. */
+    :global(:root[data-docs-header-hidden="true"]) .blog-body :global(.article-progress) {
+      top: 0;
     }
   }
 

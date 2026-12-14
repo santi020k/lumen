@@ -1801,17 +1801,24 @@ place the header beside the content on wide screens. Omit it for a stacked heade
 The padded body modifier provides spacing for a group of controls or cards.
 
 ```tsx
-;<section className="ui-workspace-panel" aria-labelledby="schedule-heading" data-layout="rail">
-  <header className="ui-workspace-panel__header">
-    <div>
-      <h2 className="ui-workspace-panel__title" id="schedule-heading">
-        Schedule
-      </h2>
-      <p className="ui-workspace-panel__description">Upcoming appointments for your team.</p>
-    </div>
-  </header>
-  <div className="ui-workspace-panel__body ui-workspace-panel__body--padded">{children}</div>
-</section>
+import type { ReactNode } from 'react'
+import '@santi020k/lumen-react/styles/workspace-panel.css'
+
+export function SchedulePanel({ children }: { children: ReactNode }) {
+  return (
+    <section className="ui-workspace-panel" aria-labelledby="schedule-heading" data-layout="rail">
+      <header className="ui-workspace-panel__header">
+        <div>
+          <h2 className="ui-workspace-panel__title" id="schedule-heading">
+            Schedule
+          </h2>
+          <p className="ui-workspace-panel__description">Upcoming appointments for your team.</p>
+        </div>
+      </header>
+      <div className="ui-workspace-panel__body ui-workspace-panel__body--padded">{children}</div>
+    </section>
+  )
+}
 ```
 
 ## Studio media workspace

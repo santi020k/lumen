@@ -5241,7 +5241,13 @@ const apiReferenceByComponent = {
   Switch: [
     apiRow('checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'),
     apiRow('role', 'ARIA role', '"switch"', 'Sets the switch role on the checkbox input.'),
-    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.')
+    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.'),
+    apiRow(
+      'dir',
+      '"ltr" | "rtl"',
+      'inherited',
+      'Follows the surrounding text direction. In right-to-left layouts the thumb starts on the right and moves left when checked.'
+    )
   ],
   Table: [
     apiRow(

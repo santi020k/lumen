@@ -202,53 +202,11 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
 
   syncDocsDrawerBreakpoint()
 
-  // Phones: hide the site header while reading downward and restore it on any upward scroll.
-  let headerScrollController: AbortController | undefined
-
-  const syncHeaderVisibility = (): void => {
-    headerScrollController?.abort()
-
-    headerScrollController = new AbortController()
-
-    const root = document.documentElement
-    const compact = window.matchMedia('(max-width: 840px)')
-    let lastY = window.scrollY
-
-    const update = (): void => {
-      const y = window.scrollY
-      const delta = y - lastY
-
-      if (!compact.matches || y < 160 || document.querySelector('.docs-site-header :focus-within, dialog[open]')) {
-        delete root.dataset.docsHeaderHidden
-      } else if (delta > 6) {
-        root.dataset.docsHeaderHidden = 'true'
-      } else if (delta < -6) {
-        delete root.dataset.docsHeaderHidden
-      }
-
-      if (Math.abs(delta) > 6 || y < 160) lastY = y
-    }
-
-    window.addEventListener('scroll', update, { passive: true, signal: headerScrollController.signal })
-
-    compact.addEventListener('change', update, { signal: headerScrollController.signal })
-
-    document.querySelector('.docs-site-header')?.addEventListener('focusin', () => {
-      delete root.dataset.docsHeaderHidden
-    }, { signal: headerScrollController.signal })
-  }
-
-  if (document.querySelector('.docs-shell')) syncHeaderVisibility()
-
+  // SiteHeader hides and restores itself on phones; this layout only tracks its height.
   document.addEventListener('astro:after-swap', () => {
     syncDocsHeaderHeight()
 
     syncDocsDrawerBreakpoint()
-
-    delete document.documentElement.dataset.docsHeaderHidden
-
-    if (document.querySelector('.docs-shell')) syncHeaderVisibility()
-    else headerScrollController?.abort()
   })
 
   document.addEventListener('astro:before-swap', () => {

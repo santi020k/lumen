@@ -1,5 +1,21 @@
 # @santi020k/lumen-mcp
 
+## 6.2.0
+
+### Patch Changes
+
+- Adapt the Claude directory plugin to the hosted Lumen catalog. The build, review and migration
+  skills use public contracts without local setup commands. The optional reviewer reads project
+  files locally. The listing includes the Lumen icon and privacy policy.
+
+- Guide web builds and reviews to inspect existing screens and design briefs, choose a layout around the reader's first task and check its reading order at narrow widths. Review repeated layouts, effects and placeholder content against the actual task. Link seven optional art directions to the design playground. Include the updated Hero guidance and editorial template in the bundled reference.
+  
+  Point agents to eight working Astro examples with copyable briefs and source. Show how to keep key details visible when a visitor changes a product finish or a travel itinerary.
+
+- Use the themed Select for the WorldMap country picker and reuse Lumen buttons and fields in Astro compositions. Guide AI-generated interfaces toward project components built on Lumen and the public controls available in each adapter.
+
+- Use a labeled Lumen Input in the data-collections recipe and a Lumen Textarea for Theme Builder CSS output across Astro, React, and Elements. Include both controls in recipe installation metadata.
+
 ## 6.1.0
 
 ### Patch Changes

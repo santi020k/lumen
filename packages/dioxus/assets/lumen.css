@@ -6830,7 +6830,8 @@ lumen-date-picker.ui-date-picker-field {
     left: auto;
   }
 
-.ui-switch:dir(rtl):checked::before {
+.ui-switch:dir(rtl):checked::before,
+.ui-switch:dir(rtl)[aria-checked="true"]::before {
     transform: translateX(-1.1rem);
   }
 

@@ -74,6 +74,16 @@
   --lumen-logo-mark: 217 30% 20%;
 }
 
+/* Docs chrome shadows. Ink is near-white in dark schemes, where an ink shadow reads as a glow. */
+:root {
+  --docs-shadow-color: var(--ink);
+}
+
+:root:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]),
+:root[data-lumen-scheme="dark"] {
+  --docs-shadow-color: 0 0% 0%;
+}
+
 :root[data-lumen-preset] {
   --app-font-sans: var(--ui-font);
   --app-font-display: var(--ui-font);
@@ -110,7 +120,7 @@
   border-radius: 0.75rem;
   background: hsl(var(--surface));
   padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
-  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
+  box-shadow: 0 1px 2px hsl(var(--docs-shadow-color) / 0.04);
 
   /* Top-layer overlays (dialogs, popovers, menus) are positioned by Lumen; the stacking margin
      would push them below the viewport top. */
@@ -176,7 +186,7 @@ body {
 
 .lumen-logo > svg:first-child {
   overflow: visible;
-  filter: drop-shadow(0 0.45rem 0.95rem hsl(var(--ink) / 0.12));
+  filter: drop-shadow(0 0.45rem 0.95rem hsl(var(--docs-shadow-color) / 0.12));
 }
 
 .lumen-logo__wordmark {
@@ -201,7 +211,7 @@ body {
 
 .docs-site-header:has(.docs-header-shell[data-scrolled="true"]) {
   background: hsl(var(--canvas) / 0.94);
-  box-shadow: 0 16px 40px -28px hsl(var(--ink) / 0.32);
+  box-shadow: 0 16px 40px -28px hsl(var(--docs-shadow-color) / 0.32);
 }
 
 .docs-header-shell {
@@ -358,7 +368,7 @@ body {
   margin: 0;
   padding-right: 3rem;
   color: hsl(var(--ink));
-  font-family: var(--app-font-display), "Montserrat", sans-serif;
+  font-family: var(--app-font-display);
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -558,7 +568,7 @@ body {
 .docs-site-footer__statement h2 {
   margin: 0;
   color: hsl(var(--ink));
-  font-family: var(--app-font-display), "Montserrat", sans-serif;
+  font-family: var(--app-font-display);
   font-size: clamp(2rem, 3vw, 2.65rem);
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -934,7 +944,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   border: 1px solid hsl(var(--line));
   border-radius: 0.8rem;
   background: hsl(var(--surface));
-  box-shadow: 0 1.25rem 3rem hsl(var(--ink) / 0.15);
+  box-shadow: 0 1.25rem 3rem hsl(var(--docs-shadow-color) / 0.15);
 }
 
 .docs-search__empty {
@@ -1803,7 +1813,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   border: 1px solid hsl(var(--line));
   border-radius: 1rem;
   background: hsl(var(--surface) / 0.92);
-  box-shadow: 0 1rem 2.5rem hsl(var(--ink) / 0.08);
+  box-shadow: 0 1rem 2.5rem hsl(var(--docs-shadow-color) / 0.08);
 }
 
 [data-icon-preview-header],

@@ -16,6 +16,16 @@ test('checkbox and switch state rules gain aria-checked twins', () => {
   assert.match(css, /\.ui-switch\[aria-checked="true"\]::before/u)
 })
 
+test('state aliases follow other pseudo-classes in the same compound selector', () => {
+  const css = addAriaStateAliases('.ui-switch:dir(rtl):checked::before { transform: none; }')
+
+  assert.match(css, /\.ui-switch:dir\(rtl\)\[aria-checked="true"\]::before \{/u)
+
+  assert.equal(addAriaStateAliases('.ui-switch-group:checked, .ui-switch:not(:checked) { a: b; }'), null)
+
+  assert.equal(addAriaStateAliases('.ui-switch .other:checked { a: b; }'), null)
+})
+
 test('aliases reach rules nested in at-rules and nested selectors', () => {
   const css = addAriaStateAliases('@layer a { @media (x) { .ui-field { .ui-checkbox:indeterminate { y: 1; } } } }')
 

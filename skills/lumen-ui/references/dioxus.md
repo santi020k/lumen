@@ -6,7 +6,7 @@ Native. It covers every web registry component and renders the same markup as `l
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "6.1"
+lumen-dioxus = "6.2"
 ```
 
 Pick the renderer in the application's own `dioxus` dependency: `web`, `desktop`, `mobile`, or

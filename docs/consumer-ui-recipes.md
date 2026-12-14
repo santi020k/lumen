@@ -186,8 +186,10 @@ landscape, split view, large text, and long localized action labels in the consu
 ## Searchable icon picker for macOS
 
 Copy [SearchableIconPicker.swift](../packages/lumen/templates/swiftui/SearchableIconPicker.swift)
-from the Lumen package into your macOS target. It opens a single-selection popover
-with focus in the search field on macOS 14 and later. Supply identifiable options, a selection
+from the Lumen package into your macOS target. The picker is a template, not part of the Swift
+package, and is marked `@available(macOS 14, *)`: gate it with `if #available(macOS 14, *)` when
+the target still supports macOS 13. It opens a single-selection popover with focus in the search
+field. Supply identifiable options, a selection
 binding, a display name and an icon view. An optional `detail` closure adds a second line to each result.
 Typing filters the names and preserves the order of the supplied options. Return chooses the first
 match, Down moves focus into the results, and Escape closes the popover.

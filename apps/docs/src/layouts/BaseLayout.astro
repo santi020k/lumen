@@ -37,7 +37,13 @@ registerLumenBrandIcons()
 const bootstrapThemePreferences = Object.fromEntries(
   Object.entries(siteThemePreferences).map(([key, theme]) => [
     key,
-    { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
+    {
+      // The first swatch is the canvas, so the browser UI matches the theme before the runtime loads.
+      canvas: theme.family.colors[theme.mode][0],
+      rootTheme: theme.rootTheme,
+      mode: theme.mode,
+      preset: theme.family.preset
+    }
   ])
 )
 
@@ -244,6 +250,8 @@ const structuredData = composeJsonLd(
       if (theme.preset) root.dataset.lumenPreset = theme.preset
 
       root.classList.toggle('dark', theme.mode === 'dark')
+
+      if (theme.canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.canvas)
     </script>
   </head>
   <body class:list={[templatePreview && 'docs-template-preview']}>

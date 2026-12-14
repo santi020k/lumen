@@ -1,6 +1,6 @@
 # Interactive editorial recipes
 
-The existing Astro recipes also support React and Elements in Lumen 5. Install the CLI
+The existing Astro recipes also support React and Elements, as they have since Lumen 5. Install the CLI
 separately with `pnpm add -D @santi020k/lumen`, then install the selected runtime adapter.
 Use `--target react` or `--target elements` with each recipe command below.
 

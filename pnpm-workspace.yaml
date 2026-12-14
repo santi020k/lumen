@@ -12,24 +12,24 @@ catalog:
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
   "@astrojs/markdown-satteri": 0.4.10
-  "@astrojs/sitemap": ^3.7.6
-  "@astrojs/ts-plugin": ^1.11.0
-  "@changesets/changelog-github": ^2.0.0
-  "@changesets/cli": ^3.1.0
+  "@astrojs/sitemap": ^3.7.8
+  "@astrojs/ts-plugin": ^1.11.1
+  "@changesets/changelog-github": ^2.0.1
+  "@changesets/cli": ^3.2.0
   "@commitlint/cli": ^21.3.0
   # Commitprompt 1.1 bundles rules without the new header-breaking-change rule.
   "@commitlint/config-conventional": 21.2.4
   "@eslint/js": ^10.0.1
   "@eslint/markdown": ^9.0.0
-  "@expo/metro-runtime": ~58.0.18
+  "@expo/metro-runtime": ~58.0.19
   "@figma/plugin-typings": 1.143.0
   "@fortawesome/free-brands-svg-icons": ^7.3.1
-  "@hookform/resolvers": 7.0.12
+  "@hookform/resolvers": 7.0.15
   "@lucide/icons": ^1.84.0
-  "@modelcontextprotocol/client": ^2.4.0
+  "@modelcontextprotocol/client": ^2.5.0
   "@modelcontextprotocol/express": ^2.0.2
-  "@modelcontextprotocol/server": ^2.4.0
-  "@next/eslint-plugin-next": ^16.4.6
+  "@modelcontextprotocol/server": ^2.5.0
+  "@next/eslint-plugin-next": ^16.5.1
   "@playwright/test": 1.65.2
   # Expo SDK 58 requires 9.2.1; newer native releases fail expo install --check.
   "@react-native-community/datetimepicker": 9.2.1
@@ -41,20 +41,20 @@ catalog:
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-table": 9.3.1
   "@types/express": ^5.0.6
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   "@types/semver": ^7.8.0
   "@vitest/coverage-v8": ^5.1.2
   "@vitest/eslint-plugin": ^1.6.28
   ajv: ^8.20.0
-  astro: ^7.4.13
+  astro: ^7.5.1
   axe-core: ^4.14.1
-  cspell: ^10.6.0
+  cspell: ^10.7.0
   esbuild: ^0.28.2
-  eslint: ^10.16.0
+  eslint: ^10.17.0
   eslint-plugin-astro: ^3.2.3
-  eslint-plugin-better-tailwindcss: ^4.11.0
+  eslint-plugin-better-tailwindcss: ^4.12.0
   eslint-plugin-jsonc: ^3.4.2
   eslint-plugin-n: ^18.6.0
   eslint-plugin-pnpm: ^1.9.1
@@ -65,18 +65,18 @@ catalog:
   expo-build-properties: ~58.0.12
   expo-font: ~58.0.12
   expo-splash-screen: ~58.0.15
-  expo-status-bar: ~58.0.5
+  expo-status-bar: ~58.0.6
   expo-system-ui: ~58.0.7
   expo-updates: ~58.0.23
   express: ^5.3.0
   fflate: 0.8.4
   gsap: 3.15.1
   hyperframes: 0.10.21
-  jsdom: ^31.0.1
-  knip: ^6.49.0
-  libphonenumber-js: ^1.13.17
+  jsdom: ^31.2.0
+  knip: ^6.55.0
+  libphonenumber-js: ^1.13.18
   lighthouse: 13.7.0
-  lint-staged: ^17.6.3
+  lint-staged: ^17.7.0
   lumen-astro-v4: npm:@santi020k/lumen-astro@4.4.0
   lumen-astro-v5: npm:@santi020k/lumen-astro@5.0.0
   lumen-astro-v6: npm:@santi020k/lumen-astro@6.0.0
@@ -87,29 +87,29 @@ catalog:
   lumen-react-v5: npm:@santi020k/lumen-react@5.0.0
   lumen-react-v6: npm:@santi020k/lumen-react@6.0.0
   motion: 14.14.0
-  next: ^16.4.6
-  postcss: 8.5.34
+  next: ^16.5.1
+  postcss: 8.5.35
   postcss-selector-parser: 7.2.1
   # Keep React aligned with the Expo SDK 58 runtime and the overrides below.
   react: 19.3.0
   react-dom: 19.3.0
-  react-hook-form: ^7.92.0
+  react-hook-form: ^7.93.0
   react-native: 0.88.1
   react-native-web: ^0.21.4
   semver: ^7.8.6
   sharp: ^0.35.6
   tailwindcss: ^4.3.5
-  test-renderer: 1.3.1
-  turbo: ^2.11.13
+  test-renderer: 1.3.3
+  turbo: ^2.11.14
   # TypeScript 7 is held until the current Astro and ESLint peer ranges support it.
   typescript: ~6.0.3
   # 8.73+ adds no-unsafe-class-instance-assignment, which overflows the stack on
   # packages/react-native/src/platform-components.tsx. Hold until upstream fixes it.
   typescript-eslint: 8.72.1
   uqr: ^0.1.3
-  vite: 8.4.1
+  vite: 8.4.2
   vitest: ^5.1.2
-  wrangler: ^4.169.1
+  wrangler: ^4.173.1
   yup: ^1.7.1
   zod: ^4.6.7
 catalogs:
@@ -174,7 +174,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.10: 11.0.10
   nanoid@3: 3.3.18
   node-forge@>=1.0.0 <1.4.4: 1.4.4
-  postcss@8: 8.5.34
+  postcss@8: 8.5.35
   qs@6: 6.16.1
   react: 19.3.0
   react-dom: 19.3.0

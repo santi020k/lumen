@@ -8,7 +8,7 @@ surface; React and Web Components expose the same class and data contracts.
 - AI discovery: `llms.txt` and `docs/ai-usage.md` point agents at the package map, catalog, styling
   contract, and setup rules.
 - Registry manifest: `registry/lumen.registry.json` describes components, recipes, docs, tokens, and
-  runtime files that a future `lumen add` command can install.
+  runtime files that `lumen add` installs.
 - Registry API and CLI: `@santi020k/lumen/registry` exports typed recipe metadata, and the `lumen`
   binary can list registry items, show recipe contents, print install commands, add recipe starter
   files, and generate component wrappers with `lumen add <item>`. Add supports `--target astro`,
@@ -78,12 +78,11 @@ surface; React and Web Components expose the same class and data contracts.
 
 ## Competitive workflow expansion
 
-The local v5.3 candidate connects configuration, native starter paths, paired theme interchange,
-reviewed record editing, AI conversations, collection movement and adaptive overlay recipes.
-See [entry points, contracts and recovery](archive/competitive-improvements.md) and
+Lumen 5.3 connected configuration, native starter paths, paired theme interchange, reviewed record
+editing, AI conversations, collection movement and adaptive overlay recipes. See
+[entry points, contracts and recovery](archive/competitive-improvements.md) and
 [complete React workbenches](workbench-recipes.md). These additions retain the existing primitives
-and application-owned persistence. Candidate source and local verification do not establish
-published-package availability or production adoption.
+and application-owned persistence; production adoption is still unmeasured.
 
 ## Consumer-driven improvements
 
@@ -164,11 +163,13 @@ published to ohpm by hand. Keep pilot maturity until the
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
   planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
   flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
-  that every linked route is live.
+  that every linked route is live. Known gaps: "Six themes, one set of roles" leaves out Aura,
+  the seventh named theme, and its cover and `coverAlt` still show the retired Field and Clay
+  themes. "From Figma to code without a second palette" lists Field, Clay and Kinjar as Figma modes.
 
 ### Rust and Dioxus
 
-`lumen-dioxus` 6.0 covers the complete component catalog and publishes to crates.io through the
+`lumen-dioxus` 6 covers the complete component catalog and publishes to crates.io through the
 [release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
 [crate README](../packages/dioxus/README.md#dioxus-native-support).
 
@@ -197,7 +198,7 @@ Renderer-independent number localization is included in the
 ### Consumer adoption tooling
 
 Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consumer-upgrade-findings.md).
-Re-check each one against the v5 CLI before starting work.
+Re-check each one against the current CLI before starting work.
 
 - **P1: Release-map-aware rollout.** `lumen rollout` and `lumen migrate --dry-run` should read the
   release manifest so companions on a different minor or patch version do not report false
@@ -301,7 +302,7 @@ component.
   docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
   decision before reaching the three-consumer bar in the
   [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
-  components and recount before 6.1.
+  components and recount before the next minor release.
 - **P3: Native mappings for the promoted components.** `SearchDialog`, `DialogForm` and `InlineEdit`
   ship on the web adapters and Dioxus only. DialogForm maps to SwiftUI
   `.interactiveDismissDisabled(pending)` with `@FocusState`, Compose
@@ -317,13 +318,14 @@ component.
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
 
-### Release follow-ups (6.0.1)
+### Release follow-ups
 
-- Scope the Compose publish workflow's signing and Maven Central secrets to the steps that need
-  them. Today one combined Gradle command receives them all.
+Carried from the 6.0 release review; check each against the current branch before starting.
+
 - Confirm that docs.rs builds `lumen-gpui` and `lumen-gpui-ce` after the first publish, and add
   `[package.metadata.docs.rs]` settings if it doesn't.
-- Add `rust-version` to `packages/gpui/Cargo.toml` and an MSRV check for `lumen-gpui-ce` in CI.
+- Add an MSRV check for `lumen-gpui-ce` in CI, as `dioxus.yml` does for `lumen-dioxus`.
+  `lumen-gpui` stays without `rust-version` until `gpui-kit` settles its toolchain floor.
 - Strip ANSI escapes and newlines from user-controlled values that the CLI prints in its
   instructions.
 - Bound the output size of the MCP project and integration-diagnostics scanners.
@@ -349,9 +351,6 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 - Check the [Claude directory review](claude-code-plugin.md#directory-publication) after the next
   stable release updates the Lumen UI mirror. Confirm that the hosted workflows clear the automated
   checks before announcing the plugin listing.
-- Default the remaining Compose `locale` parameters (LumenTimer, LumenNumberField, comparison,
-  utility and workflow form components) and the utility typeahead to the composition locale, as
-  6.0.0 did for time fields, badges, steps and option-list headers.
 
 ### Web delivery
 
