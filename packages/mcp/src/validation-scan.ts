@@ -22,7 +22,14 @@ interface StyleBlock {
   text: string
 }
 
+/** A closing tag such as `</span>`, with the element name as written. */
+export interface ScannedClosingTag {
+  name: string
+  start: number
+}
+
 export interface MarkupScan {
+  closingTags: ScannedClosingTag[]
   styleBlocks: StyleBlock[]
   tags: ScannedTag[]
 }
@@ -334,7 +341,15 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
     let index = next + 1
 
     if (code.startsWith('<!--', next)) index = skipComment(code, next)
-    else if (isTagStart(code, next)) {
+    else if (code[next + 1] === '/' && isLetter(code[next + 2])) {
+      let nameEnd = next + 2
+
+      while (tagNamePattern.test(code[nameEnd] ?? '')) nameEnd++
+
+      scan.closingTags.push({ name: code.slice(next + 2, nameEnd), start: offset + next })
+
+      index = nameEnd
+    } else if (isTagStart(code, next)) {
       const tag = scanTag(code, next)
 
       // The rest of this slice is one unterminated tag; the enclosing level carries on after it.
@@ -362,9 +377,12 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
   }
 }
 
-/** Opening tags in source order, including JSX passed in attribute expressions, and `<style>` bodies. */
+/**
+ * Opening and closing tags in source order, including JSX passed in attribute expressions, and
+ * `<style>` bodies. Text inside comments, attribute values and raw-text bodies holds no tags.
+ */
 export const scanMarkup = (code: string): MarkupScan => {
-  const scan: MarkupScan = { styleBlocks: [], tags: [] }
+  const scan: MarkupScan = { closingTags: [], styleBlocks: [], tags: [] }
 
   scanMarkupSlice(code, 0, 0, scan)
 

@@ -20,6 +20,7 @@ import {
   lumenImportName,
   normalizedName,
   positionOf,
+  type ScannedClosingTag,
   type ScannedTag,
   scanImports,
   scanMarkup,
@@ -231,6 +232,8 @@ interface ValidationContext {
     valueStarts: readonly number[]
     tags: readonly ScannedTag[]
     tagStarts: readonly number[]
+    closingTags: readonly ScannedClosingTag[]
+    closingStarts: readonly number[]
   }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
@@ -544,12 +547,81 @@ const firstPositionWithin = (positions: readonly number[], start: number, end: n
 const hasPositionWithin = (positions: readonly number[], start: number, end: number): boolean =>
   firstPositionWithin(positions, start, end) !== undefined
 
+const namedCharacterReferences = new Map([
+  ['amp', '&'],
+  ['apos', "'"],
+  ['gt', '>'],
+  ['lt', '<'],
+  ['NewLine', '\n'],
+  ['nbsp', '\u00a0'],
+  ['quot', '"'],
+  ['Tab', '\t']
+])
+
+/** A character reference is read only this far past its `&`, so decoding stays linear. */
+const maxCharacterReferenceLength = 32
+
+const decimalDigits = /^\d+$/u
+const hexDigits = /^[\da-f]+$/iu
+
+/** The character a reference such as `#32`, `#x20` or `nbsp` stands for, or null for unknown text. */
+const referencedCharacter = (reference: string): string | null => {
+  if (!reference.startsWith('#')) return namedCharacterReferences.get(reference) ?? null
+
+  const hex = reference[1] === 'x' || reference[1] === 'X'
+  const digits = reference.slice(hex ? 2 : 1)
+
+  if (!(hex ? hexDigits : decimalDigits).test(digits)) return null
+
+  const codePoint = Number.parseInt(digits, hex ? 16 : 10)
+
+  return codePoint > 0 && codePoint <= 0x10_ffff ? String.fromCodePoint(codePoint) : '\ufffd'
+}
+
+/**
+ * Decode the character references in static HTML attribute text, such as `&#32;`, the way a browser
+ * reads them. Numeric and common named references decode; other text stays as written.
+ */
+const decodeCharacterReferences = (text: string): string => {
+  let decoded = ''
+  let copied = 0
+  let ampersand = text.indexOf('&')
+
+  while (ampersand !== -1) {
+    const limit = Math.min(text.length, ampersand + maxCharacterReferenceLength)
+    let end = ampersand + 1
+
+    while (end < limit && text[end] !== ';' && text[end] !== '&') end++
+
+    const character = text[end] === ';' ? referencedCharacter(text.slice(ampersand + 1, end)) : null
+
+    if (character !== null) {
+      decoded += text.slice(copied, ampersand) + character
+      copied = end + 1
+    }
+
+    ampersand = text.indexOf('&', character === null ? ampersand + 1 : end + 1)
+  }
+
+  return decoded + text.slice(copied)
+}
+
+/**
+ * An attribute's text as the page reads it: a static value with its character references decoded, or
+ * the string an expression holds as written. A missing or bare attribute reads as empty.
+ */
+const attributeText = (entry: TagAttribute | undefined): string => {
+  const value = entry?.value ?? ''
+
+  return entry?.expression ? value : decodeCharacterReferences(value)
+}
+
 /**
  * Whether an attribute can supply a name: a nonempty static value, or an expression whose value
  * the validator can't know. An empty or bare attribute names nothing.
  */
 const mayName = (entry: TagAttribute | undefined): boolean =>
-  entry !== undefined && (entry.expression || (entry.value ?? '').trim() !== '')
+  entry !== undefined && (entry.expression || attributeText(entry).trim() !== '')
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/u
 
@@ -572,10 +644,10 @@ const datePickerValueHasText = (input: ScannedTag): boolean => {
   // Only the value attribute sets an HTML input's value; a date input drops one that isn't a real date.
   const value = attribute('value')
 
-  if (value?.expression || isCalendarDate(value?.value ?? '')) return true
+  if (value?.expression || isCalendarDate(attributeText(value))) return true
 
   const placeholder = attribute('placeholder')
-  const prompt = placeholder?.value ?? ''
+  const prompt = attributeText(placeholder)
 
   return !placeholder || placeholder.expression || prompt === '' || prompt.trim() !== ''
 }
@@ -585,7 +657,8 @@ const hiddenFromName = (tag: ScannedTag): boolean =>
   tag.attributes.some(
     entry =>
       !entry.expression &&
-      (entry.name === 'hidden' || (entry.name === 'aria-hidden' && entry.value?.trim().toLowerCase() === 'true'))
+      (entry.name === 'hidden' ||
+        (entry.name === 'aria-hidden' && attributeText(entry).trim().toLowerCase() === 'true'))
   )
 
 const voidElements = new Set([
@@ -604,32 +677,23 @@ const voidElements = new Set([
   'wbr'
 ])
 
-const isTagNameChar = (char: string): boolean => /[\w:.-]/u.test(char)
-
-/** The lowercase element name of a closing tag whose name starts at a position. */
-const closingTagName = (code: string, start: number): string => {
-  let end = start
-
-  while (end < code.length && isTagNameChar(code.charAt(end))) end++
-
-  return code.slice(start, end).toLowerCase()
-}
-
 /**
- * The elements still open at a position, in one pass over the tags and closing tags from a start
- * position. A closing tag ends its innermost open namesake, so nested same-name elements pair up.
- * Void and self-closing elements wrap nothing.
+ * The elements still open at a position, in one pass over the scanned tags and closing tags from a
+ * start position. The scan skips comments, attribute values and raw text, so only real closing tags
+ * count. A closing tag ends its innermost open namesake, so nested same-name elements pair up. Void
+ * and self-closing elements wrap nothing.
  */
 const openElementsBetween = (context: ValidationContext, from: number, to: number): ScannedTag[] => {
-  const { tags, tagStarts } = context.datePickerParts
+  const { closingStarts, closingTags, tags, tagStarts } = context.datePickerParts
   const open: ScannedTag[] = []
   let index = lowerBound(tagStarts, from)
-  let close = context.code.indexOf('</', from)
+  let closeIndex = lowerBound(closingStarts, from)
 
   for (;;) {
     const tag = tags[index]
+    const close = closingTags[closeIndex]
     const tagStart = tag && tag.start < to ? tag.start : to
-    const closeStart = close !== -1 && close < to ? close : to
+    const closeStart = close && close.start < to ? close.start : to
 
     if (tagStart === to && closeStart === to) return open
 
@@ -637,8 +701,8 @@ const openElementsBetween = (context: ValidationContext, from: number, to: numbe
       if (!tag.selfClosing && !voidElements.has(tag.name.toLowerCase())) open.push(tag)
 
       index++
-    } else {
-      const name = closingTagName(context.code, close + 2)
+    } else if (close) {
+      const name = close.name.toLowerCase()
 
       for (let depth = open.length - 1; depth >= 0; depth--) {
         if (open[depth]?.name.toLowerCase() === name) {
@@ -648,7 +712,7 @@ const openElementsBetween = (context: ValidationContext, from: number, to: numbe
         }
       }
 
-      close = context.code.indexOf('</', close + 2)
+      closeIndex++
     }
   }
 }
@@ -692,24 +756,27 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
   if (['aria-label', 'aria-labelledby'].some(name => mayName(input.attributes.find(entry => entry.name === name))))
     return true
 
-  const id = input.attributes.find(entry => entry.name === 'id')?.value
+  const id = input.attributes.find(entry => entry.name === 'id')
 
-  return typeof id === 'string' && context.labelTargets.has(id)
+  return id !== undefined && context.labelTargets.has(attributeText(id))
 }
 
 /**
- * Ids that a native label's for or htmlFor attribute targets. Other elements' for doesn't label,
- * including lumen-label, which only styles its text. An empty label supplies no name, so it doesn't
- * count; expressions and unread content may name.
+ * Ids that a native label's for attribute targets, or its htmlFor prop in React. HTML has no htmlFor
+ * attribute, and other elements' for doesn't label, including lumen-label, which only styles its
+ * text. An empty label supplies no name, so it doesn't count; expressions and unread content may name.
  */
-const labelTargets = (code: string, tags: readonly ScannedTag[]): Set<string> => {
+const labelTargets = (code: string, tags: readonly ScannedTag[], framework: LumenFramework): Set<string> => {
   const targets = new Set<string>()
+  const attributes = framework === 'react' ? ['for', 'htmlFor'] : ['for']
 
   for (const tag of tags) {
     if (tag.name !== 'label' || lacksAccessibleName(code, tag)) continue
 
     for (const entry of tag.attributes) {
-      if ((entry.name === 'for' || entry.name === 'htmlFor') && entry.value) targets.add(entry.value)
+      const id = attributeText(entry)
+
+      if (attributes.includes(entry.name) && id !== '') targets.add(id)
     }
   }
 
@@ -1282,7 +1349,9 @@ export const validateCode = (
       values: new Map(),
       valueStarts: [],
       tags: [],
-      tagStarts: []
+      tagStarts: [],
+      closingTags: [],
+      closingStarts: []
     },
     framework,
     iconSuggestions: new Map(),
@@ -1304,7 +1373,7 @@ export const validateCode = (
 
   const markup = scanMarkup(code)
 
-  context.labelTargets = labelTargets(code, markup.tags)
+  context.labelTargets = labelTargets(code, markup.tags, framework)
 
   const values = new Map(
     markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
@@ -1316,7 +1385,9 @@ export const validateCode = (
     values,
     valueStarts: [...values.keys()],
     tags: markup.tags,
-    tagStarts: markup.tags.map(tag => tag.start)
+    tagStarts: markup.tags.map(tag => tag.start),
+    closingTags: markup.closingTags,
+    closingStarts: markup.closingTags.map(tag => tag.start)
   }
 
   checkImports(context)

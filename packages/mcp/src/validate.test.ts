@@ -179,6 +179,12 @@ describe('validateCode', () => {
       'missing-accessible-name'
     ])
     expect(picker(input('id="when"'), empty, '<label for="when">{label}</label>')).toEqual(['native-element'])
+    // HTML reads character references in attributes, and has no htmlFor attribute; that's a React prop.
+    expect(picker(input('id="when"'), empty, '<label for="&#119;hen">When</label>')).toEqual(['native-element'])
+    expect(picker(input('id="when"'), empty, '<label htmlFor="when">When</label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
     // Only label elements label a control; another element's for attribute doesn't.
     expect(picker(input('id="when"'), empty, '<output for="when"></output>')).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="Appointment"'))).toEqual([])
@@ -188,6 +194,7 @@ describe('validateCode', () => {
     // It copies an empty label as it is, which names nothing; an expression may hold a name.
     expect(picker(input('aria-label=""'))).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="  " aria-labelledby'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="&#32;&nbsp;"'))).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="" aria-labelledby="when-label"'))).toEqual([])
     expect(picker(input('aria-label={label}'))).toEqual([])
   })
@@ -222,9 +229,10 @@ describe('validateCode', () => {
       '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value aria-hidden="true"></span></button>'
     expect(picker(`${unlabelled}${control(hiddenValue)}${popover}`)).toEqual(['missing-accessible-name'])
     const withAttributes = (attributes: string) => input(` ${attributes}`)
-    expect(picker(`${withAttributes('placeholder=" "')}${control(named)}${popover}`)).toEqual([
-      'missing-accessible-name'
-    ])
+    // An encoded space reads as a space, so it's as blank as a literal one.
+    for (const placeholder of ['placeholder=" "', 'placeholder="&#32;"', 'placeholder="&#x20;&Tab;"'])
+      expect(picker(`${withAttributes(placeholder)}${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${withAttributes('placeholder="Pick &amp; go"')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder=" " value="2026-12-14"')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder=""')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder="Pick a day"')}${control(named)}${popover}`)).toEqual([])
@@ -240,6 +248,13 @@ describe('validateCode', () => {
     expect(picker(`${unlabelled}${control(trigger(nested))}${popover}`)).toEqual(['missing-accessible-name'])
     const closed = `<span aria-hidden="true"><span></span></span>${value}`
     expect(picker(`${unlabelled}${control(trigger(closed))}${popover}`)).toEqual([])
+    // A closing tag inside a comment or an attribute value closes nothing.
+    for (const content of [
+      `<span aria-hidden="true"><!-- </span> -->${value}</span>`,
+      `<span aria-hidden="true" title="</span>">${value}</span>`,
+      `<span aria-hidden="&#116;rue">${value}</span>`
+    ])
+      expect(picker(`${unlabelled}${control(trigger(content))}${popover}`)).toEqual(['missing-accessible-name'])
     // A date input keeps only a real calendar date from its value attribute; defaultValue isn't one.
     for (const attributes of ['value="2026-99-99"', 'value="2026-02-29"', 'defaultValue="2026-12-14"'])
       expect(picker(`${withAttributes(`placeholder=" " ${attributes}`)}${control(named)}${popover}`)).toEqual([
@@ -807,6 +822,12 @@ describe('markup and text scanning', () => {
 
     expect(nested.tags.map(tag => tag.name)).toEqual(['Card', 'style', 'Button'])
     expect(nested.styleBlocks).toEqual([{ start: 19, text: '.a{}' }])
+    expect(nested.closingTags).toEqual([{ name: 'style', start: 23 }])
+
+    // Comments, attribute values and raw-text bodies hold no closing tags.
+    const closings = scanMarkup('<a title="</b>"><!-- </c> --><style></d></style></a>').closingTags
+
+    expect(closings.map(tag => tag.name)).toEqual(['style', 'a'])
   })
 
   it('stays linear on unterminated tags inside attribute expressions', () => {
@@ -816,6 +837,21 @@ describe('markup and text scanning', () => {
     expect(unterminated.tags.map(tag => tag.name)).toEqual(['A'])
     expect(scanMarkup('<A x={<style>} />'.repeat(20_000)).tags).toHaveLength(40_000)
     expect(scanMarkup('<A x={<script>} />'.repeat(20_000)).tags).toHaveLength(40_000)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('reads character references in date picker attributes in linear time', () => {
+    const picker = (placeholder: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker><input type="date" data-ui-date-picker-native placeholder="${placeholder}"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const started = performance.now()
+
+    expect(picker('&'.repeat(200_000))).toEqual([])
+    expect(picker('&#'.repeat(100_000))).toEqual([])
+    expect(picker(`&${'x'.repeat(200_000)};`)).toEqual([])
+    expect(picker('&#32;'.repeat(40_000))).toEqual(['missing-accessible-name'])
     expect(performance.now() - started).toBeLessThan(1_500)
   })
 
