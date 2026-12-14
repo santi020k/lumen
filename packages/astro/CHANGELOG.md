@@ -12,6 +12,8 @@
 
 - Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
 - Keep Select options available when a select that started disabled is enabled. Current Chromium and WebKit report every option of a disabled select as disabled, so the WorldMap country picker could not choose a country.
+- Keep a Tab stop in a radio group, toolbar, toggle group or menubar that binds while hidden, so keyboard users can enter it once it is shown.
+- Let a WorldMap selection that a `change` listener starts, including one that rebinds the map, own the outline, label and select event.
 - Updated dependencies [`d89b7fb`, `d89b7fb`]:
   - @santi020k/lumen-core@6.2.0
 
