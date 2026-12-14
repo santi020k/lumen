@@ -1,9 +1,25 @@
 // The workspace panel stylesheet is hand-written, so these checks guard its cascade and layout contract.
-// The React package has no Node types, so it reads files through the TypeScript system host.
+// The React package has no Node types, so it reads files through the TypeScript system host and
+// converts the file URL itself.
 import { sys } from 'typescript'
 import { expect, test } from 'vitest'
 
-const css = sys.readFile(decodeURIComponent(new URL('../styles/workspace-panel.css', import.meta.url).pathname)) ?? ''
+/** A file URL as a local path: `/C:/x` becomes `C:/x` on Windows, and a host becomes a UNC share. */
+const filePath = (url: URL): string => {
+  const path = decodeURIComponent(url.pathname)
+
+  if (url.host) return `//${url.host}${path}`
+
+  return /^\/[A-Za-z]:\//u.test(path) ? path.slice(1) : path
+}
+
+const css = sys.readFile(filePath(new URL('../styles/workspace-panel.css', import.meta.url))) ?? ''
+
+test('file URLs become local paths on every platform', () => {
+  expect(filePath(new URL('file:///home/lumen/a%20b.css'))).toBe('/home/lumen/a b.css')
+  expect(filePath(new URL('file:///C:/lumen/styles.css'))).toBe('C:/lumen/styles.css')
+  expect(filePath(new URL('file://server/share/styles.css'))).toBe('//server/share/styles.css')
+})
 
 test('the workspace panel stylesheet is readable', () => {
   expect(css).toContain('.ui-workspace-panel')
