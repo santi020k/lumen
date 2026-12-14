@@ -93,6 +93,7 @@ test('README disclosure matches whole Markdown link targets only', () => {
   assert.equal(markdownLinkTargets(`](${endpoint})`).size, 0)
   assert.equal(markdownLinkTargets(`Empty label [](${endpoint})`).size, 0)
   assert.equal(markdownLinkTargets(`[text] then ](${endpoint})`).size, 0)
+  assert.equal(markdownLinkTargets(`[](x ](${endpoint})`).size, 0)
 
   const adversarial = `${'](['.repeat(50_000)}${'('.repeat(50_000)}`
   const started = performance.now()
@@ -112,6 +113,7 @@ test('staged references keep links to staged references and unlink everything el
   assert.equal(keepMarkdownLinks('Keep [x] and a [link](x.md', kept), 'Keep [x] and a [link](x.md')
   assert.equal(keepMarkdownLinks('Nested [outer [inner](x.md) text', kept), 'Nested [outer inner text')
   assert.equal(keepMarkdownLinks('[text] then ](x.md)', kept), '[text] then ](x.md)')
+  assert.equal(keepMarkdownLinks('[](x ](x.md)', kept), '[](x ](x.md)')
 
   const adversarial = `${'](a)'.repeat(50_000)}${'[b]('.repeat(50_000)}`
   const started = performance.now()
