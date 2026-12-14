@@ -107,6 +107,10 @@ const nativeElementComponents: Readonly<Record<string, string>> = {
 interface NativeChildContract {
   /** A marker attribute the child must carry, when the wrapper enhances only its marked children. */
   attribute?: string
+  /** The wrapper moves this child's label to the child it names. */
+  labelsNamedChild?: true
+  /** The wrapper names the first such child; later ones keep the ordinary name check. */
+  namedByWrapper?: true
   tag: string
 }
 
@@ -119,8 +123,8 @@ const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<stri
     elements: {
       AlertDialog: [{ tag: 'dialog' }],
       DatePicker: [
-        { attribute: 'data-ui-date-picker-native', tag: 'input' },
-        { attribute: 'data-ui-date-picker-trigger', tag: 'button' }
+        { attribute: 'data-ui-date-picker-native', labelsNamedChild: true, tag: 'input' },
+        { attribute: 'data-ui-date-picker-trigger', namedByWrapper: true, tag: 'button' }
       ],
       Dialog: [{ tag: 'dialog' }],
       Table: [{ tag: 'table' }]
@@ -203,6 +207,10 @@ interface CatalogIndex {
 interface NativeChildScope {
   children: readonly NativeChildContract[]
   end: number
+  /** The first child whose label the wrapper moves to its named child. */
+  labelSource?: ScannedTag
+  /** The first child the wrapper can name, checked once the whole wrapper has been read. */
+  namedChild?: ScannedTag
   start: number
 }
 
@@ -220,6 +228,8 @@ interface ValidationContext {
   iconSuggestions: Map<string, string[]>
   imports: ImportScan
   index: CatalogIndex
+  /** Ids that a label's for or htmlFor attribute targets. */
+  labelTargets: Set<string>
   nativeChildScopes: NativeChildScope[]
   project: LumenProjectUsage | undefined
   report: (offset: number, issue: IssueInput) => void
@@ -429,11 +439,54 @@ const matchesNativeChild = (tag: ScannedTag, child: NativeChildContract): boolea
   child.tag === tag.name &&
   (child.attribute === undefined || tag.attributes.some(entry => entry.name === child.attribute))
 
-const isRequiredNativeChild = (context: ValidationContext, tag: ScannedTag): boolean =>
-  context.nativeChildScopes.some(
-    scope =>
-      tag.start >= scope.start && tag.start < scope.end && scope.children.some(child => matchesNativeChild(tag, child))
-  )
+/** The innermost wrapper whose contract requires this native child, with the matching contract. */
+const requiredNativeChild = (
+  context: ValidationContext,
+  tag: ScannedTag
+): { child: NativeChildContract; scope: NativeChildScope } | undefined => {
+  for (let index = context.nativeChildScopes.length - 1; index >= 0; index--) {
+    const scope = context.nativeChildScopes[index]
+
+    if (!scope || tag.start < scope.start || tag.start >= scope.end) continue
+
+    const child = scope.children.find(contract => matchesNativeChild(tag, contract))
+
+    if (child) return { child, scope }
+  }
+
+  return undefined
+}
+
+/**
+ * Whether the DatePicker enhancer can name its trigger: it writes the chosen date or a prompt into a
+ * value element, and moves the input's id and ARIA labels to the trigger.
+ */
+const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildScope, trigger: ScannedTag): boolean => {
+  if (childrenOf(context.code, trigger)?.includes('data-ui-date-picker-value')) return true
+
+  const input = scope.labelSource
+
+  if (!input) return false
+
+  if (hasAttribute(input, ['aria-label', 'aria-labelledby'])) return true
+
+  const id = input.attributes.find(entry => entry.name === 'id')?.value
+
+  return typeof id === 'string' && context.labelTargets.has(id)
+}
+
+/** Ids that a label's for or htmlFor attribute targets. */
+const labelTargets = (tags: readonly ScannedTag[]): Set<string> => {
+  const targets = new Set<string>()
+
+  for (const tag of tags) {
+    for (const entry of tag.attributes) {
+      if ((entry.name === 'for' || entry.name === 'htmlFor') && entry.value) targets.add(entry.value)
+    }
+  }
+
+  return targets
+}
 
 // --- Lumen 6 removals and icon names --------------------------------------------------------------
 // Data comes from the snapshot: icons (icons/lumen.icons.json plus the lumen doctor removal tables)
@@ -659,6 +712,14 @@ const reportMissingName = (context: ValidationContext, tag: ScannedTag, label: s
   })
 }
 
+const checkWrapperNamedChildren = (context: ValidationContext): void => {
+  for (const scope of context.nativeChildScopes) {
+    const tag = scope.namedChild
+
+    if (tag && !datePickerNamesTrigger(context, scope, tag)) reportMissingName(context, tag, `<${tag.name}>`)
+  }
+}
+
 const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
   const { component, detail } = resolved
 
@@ -711,12 +772,18 @@ const nativeEquivalent = (context: ValidationContext, tag: ScannedTag): LumenCom
 const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void => {
   const handRolled = handRolledComponent(context, tag)
 
-  const required = isRequiredNativeChild(context, tag)
+  const required = requiredNativeChild(context, tag)
+
+  if (required?.child.labelsNamedChild) required.scope.labelSource ??= tag
+
+  // The wrapper can name only its first such child, so its name check waits for the whole wrapper.
+  const namedByWrapper = required?.child.namedByWrapper === true && required.scope.namedChild === undefined
+
+  if (required && namedByWrapper) required.scope.namedChild = tag
 
   if (tag.name === 'img') reportMissingAlt(context, tag, '<img>')
 
-  // A required child takes its name from its wrapper, as the DatePicker trigger does from the input.
-  if (tag.name === 'button' && !required) reportMissingName(context, tag, '<button>')
+  if (tag.name === 'button' && !namedByWrapper) reportMissingName(context, tag, '<button>')
 
   if (handRolled) {
     context.report(handRolled.entry.start, {
@@ -985,6 +1052,7 @@ export const validateCode = (
     iconSuggestions: new Map(),
     imports: scanImports(code),
     index: catalogIndex(data),
+    labelTargets: new Set(),
     nativeChildScopes: [],
     project,
     report: (offset, issue) => {
@@ -998,11 +1066,15 @@ export const validateCode = (
 
   const markup = scanMarkup(code)
 
+  context.labelTargets = labelTargets(markup.tags)
+
   checkImports(context)
 
   checkRemovedImports(context)
 
   for (const tag of markup.tags) checkTag(context, tag)
+
+  checkWrapperNamedChildren(context)
 
   for (const block of markup.styleBlocks)
     reportRawColors(context, block.text, offset => block.start + offset, 'a style block')

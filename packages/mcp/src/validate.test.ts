@@ -150,6 +150,33 @@ describe('validateCode', () => {
     ).toEqual(['missing-accessible-name', 'native-element'])
   })
 
+  it('reports a date picker trigger that the enhancer cannot name', () => {
+    const empty = '<button type="button" data-ui-date-picker-trigger></button>'
+    const picker = (input: string, triggers = empty, before = '') =>
+      ruleIds(
+        `defineLumenElements()\n${before}<lumen-date-picker>${input}<div data-ui-date-picker-control hidden>${triggers}</div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const input = (attributes: string) => `<input type="date" data-ui-date-picker-native ${attributes}>`
+
+    // Without a value element or a label on its input, the enhancer has nothing to name the trigger with.
+    expect(picker(input('id="when"'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([])
+    expect(picker(input('aria-label="Appointment"'))).toEqual([])
+    expect(picker(input('aria-labelledby="when-label"'))).toEqual([])
+    // The enhancer handles only the first marked trigger, so a second one needs its own name.
+    expect(picker(input('aria-label="Appointment"'), `${empty}${empty}`)).toEqual(['missing-accessible-name'])
+  })
+
+  it('stays fast with many unclosed date pickers', () => {
+    const trigger = '<button type="button" data-ui-date-picker-trigger></button>'
+    const code = `defineLumenElements()\n${'<lumen-date-picker>'.repeat(2000)}${trigger}`
+    const started = performance.now()
+
+    expect(ruleIds(code, 'elements')).toEqual(['missing-accessible-name'])
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
   it('stays fast with many unclosed wrappers', () => {
     const imports = "import { Table } from '@santi020k/lumen-react'\n"
     const code = `${imports}${'<Table>'.repeat(2000)}<table />`
