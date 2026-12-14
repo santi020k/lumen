@@ -8,6 +8,8 @@ interface WorldMapBinding {
 }
 
 const boundWorldMaps = new WeakMap<HTMLElement, WorldMapBinding>()
+// Counts selections per map across its bindings, so a newer one, even from a rebind, takes over.
+const worldMapSelections = new WeakMap<HTMLElement, number>()
 
 const findCountryPath = (group: SVGGElement, countryId: string): SVGPathElement | null =>
   [...group.querySelectorAll<SVGPathElement>('[data-ui-world-map-country]')].find(
@@ -99,17 +101,15 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
     const currentSelection = (): SVGPathElement | null =>
       group.querySelector<SVGPathElement>('.ui-world-map__country--selected')
 
-    // Counts selections, so one that a change listener replaced stops before its outline, label and event.
-    // A listener that rebinds the map aborts this binding, which stops the selection the same way.
-    let selections = 0
-
     const selectCountry = (countryId: string): void => {
       const previous = currentSelection()
       const next = countryId ? findCountryPath(group, countryId) : null
 
       if (previous === next) return
 
-      const selection = ++selections
+      const selection = (worldMapSelections.get(root) ?? 0) + 1
+
+      worldMapSelections.set(root, selection)
 
       previous?.classList.remove('ui-world-map__country--selected')
 
@@ -120,7 +120,9 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
         select.dispatchEvent(new EventConstructor('change'))
 
-        if (selection !== selections || signal.aborted) return
+        // A selection that a change listener starts, here or after rebinding the map, owns the outline,
+        // label and event. A rebind that keeps this country leaves this selection to finish.
+        if (selection !== worldMapSelections.get(root) || (next && !root.contains(next))) return
       }
 
       updateSelectionOutline(root, next)
@@ -180,6 +182,9 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         { signal }
       )
     }
+
+    // A rebind can land while a selection is under way, so draw the current outline as well.
+    updateSelectionOutline(root, currentSelection())
 
     showLabel(currentSelection())
   }
