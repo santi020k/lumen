@@ -57,15 +57,18 @@ const createWorldMapAbort = (root: HTMLElement): AbortController => {
   return new AbortConstructor()
 }
 
-/** Marks a country selected in the map's current shapes, which a rebind may have replaced. */
-const findCurrentCountryPath = (root: HTMLElement, countryId: string): SVGPathElement | null => {
+/**
+ * The country's shape in the map's current shapes, which a rebind may have replaced, marked selected.
+ * Null when the rebound map shows another choice in its picker or shapes: the new binding owns it.
+ */
+const keptCountryPath = (root: HTMLElement, countryId: string): SVGPathElement | null => {
   const group = root.querySelector<SVGGElement>('.ui-world-map__countries')
+  const select = root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')
   const path = group ? findCountryPath(group, countryId) : null
 
-  if (!group || !path) return null
+  if (!group || !path || (select && select.value !== countryId)) return null
 
-  for (const selected of group.querySelectorAll('.ui-world-map__country--selected'))
-    if (selected !== path) selected.classList.remove('ui-world-map__country--selected')
+  for (const selected of group.querySelectorAll('.ui-world-map__country--selected')) if (selected !== path) return null
 
   path.classList.add('ui-world-map__country--selected')
 
@@ -143,7 +146,7 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
         // The rebind may have swapped in new country shapes, so finish with this country's current one.
         if (next && !root.contains(next)) {
-          path = findCurrentCountryPath(root, countryId)
+          path = keptCountryPath(root, countryId)
 
           if (!path) return
         }
