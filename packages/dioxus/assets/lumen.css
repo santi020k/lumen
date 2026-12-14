@@ -23130,7 +23130,12 @@ lumen-sidebar-trigger {
       background: color-mix(in srgb, hsl(var(--danger)) 13%, hsl(var(--surface)));
     }
 
-.ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
+.ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ),
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
@@ -23138,13 +23143,12 @@ lumen-sidebar-trigger {
       background-color: hsl(var(--surface));
     }
 
-.ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+.ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]),
     .ui-textarea.ui-textarea.ui-textarea:not(
         :disabled,
         [aria-disabled="true"],
@@ -23169,7 +23173,12 @@ lumen-sidebar-trigger {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
 
-.ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+.ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(
         :disabled,
         [aria-disabled="true"],
         [readonly],
@@ -23208,12 +23217,12 @@ lumen-sidebar-trigger {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
 
-.ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+.ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
     .ui-textarea.ui-textarea.ui-textarea:not(
         :disabled,
         [aria-disabled="true"],
