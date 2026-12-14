@@ -38,7 +38,10 @@ struct LumenApplePlaygroundApp: App {
             SidebarCommands()
             PlaygroundMacCommands()
         }
+        #endif
 
+        // A postfix #if may only hold modifiers, so the Mac-only scenes need their own block.
+        #if os(macOS)
         Window("Desktop Recipes", id: PlaygroundDesktopRecipe.windowID) {
             PlaygroundDesktopRecipe(showsMenuBarExtra: $showsRecipeMenuBarExtra)
                 .lumenThemeScope(.studio)
