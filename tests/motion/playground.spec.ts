@@ -25,6 +25,8 @@ test('presets animate real components and lists retain focus and state', async (
 })
 
 test('the playground reinitializes after client navigation', async ({ page }) => {
+  // Two view transitions may each take up to 15 seconds, plus the page loads and checks around them.
+  test.setTimeout(60_000)
   await page.goto(route)
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/)
   await page.evaluate(() => {
