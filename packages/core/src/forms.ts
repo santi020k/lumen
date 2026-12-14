@@ -377,7 +377,8 @@ export const bindLumenFormBlurValidation = (
   ownerDocument.addEventListener('focusout', event => {
     const control = event.target
 
-    if (!isNativeFormControl(control) || !control.form) return
+    // Disabling a focused control moves focus away; it leaves validation, so keep its last error.
+    if (!isNativeFormControl(control) || !control.form || control.disabled) return
 
     const callback = formBlurCallbacks.get(control.form)
 

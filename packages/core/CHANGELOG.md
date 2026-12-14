@@ -12,6 +12,8 @@
 
 - Update the phone number metadata for validation and formatting, including the bundled data for SwiftUI, ArkUI, and Dioxus.
 
+- Keep a field's error when it is disabled while focused. Browsers move focus off a control that becomes disabled, and Astro and Web Components forms no longer validate it on that blur.
+
 ## 6.1.0
 
 ### Patch Changes

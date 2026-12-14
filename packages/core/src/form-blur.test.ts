@@ -61,6 +61,28 @@ test('retains mouse-only release fallback', async () => {
   expect(validate).toHaveBeenCalledOnce()
 })
 
+test('skips a control that loses focus because it was disabled', async () => {
+  document.body.innerHTML = '<form><input><button>Save</button></form>'
+  const form = document.querySelector('form')
+  const input = document.querySelector('input')
+  if (!form || !input) throw new Error('Missing disabled fixture')
+  const validate = vi.fn()
+  bindLumenFormBlurValidation(form, validate)
+
+  input.focus()
+  input.disabled = true
+  // Browsers run the focus fixup rule at the next rendering update and fire focusout then.
+  input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  await nextTask()
+  expect(validate).not.toHaveBeenCalled()
+
+  input.disabled = false
+  input.focus()
+  input.blur()
+  await nextTask()
+  expect(validate).toHaveBeenCalledExactlyOnceWith(input)
+})
+
 test.each([false, true])('preserves reset cancellation semantics during an identified press: %s', async canceled => {
   document.body.innerHTML = '<form><input><button>Save</button></form>'
   const form = document.querySelector('form')
