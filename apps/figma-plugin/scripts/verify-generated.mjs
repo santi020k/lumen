@@ -60,7 +60,7 @@ for (const version of versions) {
     '4.4.0': import.meta.resolve('lumen-astro-v4/package.json'),
     '5.0.0': import.meta.resolve('lumen-astro-v5/package.json'),
     '6.0.0': import.meta.resolve('lumen-astro-v6/package.json'),
-    '6.1.0': new URL('../../../packages/astro/package.json', import.meta.url)
+    '6.2.0': new URL('../../../packages/astro/package.json', import.meta.url)
   }[version]
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))

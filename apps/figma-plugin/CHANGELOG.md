@@ -1,5 +1,9 @@
 # Lumen for Figma
 
+## 6.2.0
+
+Web and Swift exports default to 6.2.0, the release that adds Hero, PageHeader and SectionHeader styling slots and the mirrored Switch. Compose stays on 6.1.0 and React Native on 6.0.0. The 6.0.0 targets remain available as the Lumen 6 baseline; choose them for a 6.1 project.
+
 ## 6.1.0
 
 Web, Compose and Swift exports default to 6.1.0. Existing 6.0.0 targets remain available, including the current React Native adapter.

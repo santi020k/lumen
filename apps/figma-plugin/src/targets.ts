@@ -1,6 +1,6 @@
 import { isPalette, type Palette, paletteCss, paletteName } from './palette.js'
 
-export const versions = ['6.1.0', '6.0.0', '5.0.0', '4.4.0'] as const
+export const versions = ['6.2.0', '6.0.0', '5.0.0', '4.4.0'] as const
 export type LumenVersion = (typeof versions)[number]
 
 const appearanceOptions = {
@@ -77,16 +77,29 @@ export type NativePlatform = Exclude<Platform, WebPlatform>
 const nativeVersions = {
   'react-native': ['6.0.0', '4.1.0'],
   compose: ['6.1.0', '6.0.0', '4.1.0'],
-  'swiftui-ios': ['6.1.0', '6.0.0', '5.0.0'],
-  'swiftui-macos': ['6.1.0', '6.0.0', '5.0.0']
+  'swiftui-ios': ['6.2.0', '6.0.0', '5.0.0'],
+  'swiftui-macos': ['6.2.0', '6.0.0', '5.0.0']
 } as const satisfies Record<NativePlatform, readonly string[]>
 
 export const nativeVersionsFor = (platform: NativePlatform) => nativeVersions[platform]
 
+const isNativeVersion = <P extends NativePlatform>(
+  platform: P,
+  version: unknown
+): version is (typeof nativeVersions)[P][number] => {
+  const options: readonly unknown[] = nativeVersions[platform]
+
+  return options.includes(version)
+}
+
 export type NativeTarget =
   | { platform: 'react-native'; version: '6.0.0' | '4.1.0'; appearance: 'project' }
   | { platform: 'compose'; version: (typeof nativeVersions.compose)[number]; appearance: 'project' }
-  | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '6.1.0' | '6.0.0' | '5.0.0'; appearance: 'project' }
+  | {
+      platform: 'swiftui-ios' | 'swiftui-macos'
+      version: (typeof nativeVersions)['swiftui-ios'][number]
+      appearance: 'project'
+    }
 export type ExportTarget = WebTarget | NativeTarget
 export const isNativeTarget = (target: ExportTarget): target is NativeTarget => {
   const platform = target.platform ?? 'astro'
@@ -99,13 +112,17 @@ export const isPlatform = (value: unknown): value is Platform =>
 export const defaultFor = (platform: Platform): ExportTarget => {
   if (isWebPlatform(platform)) return { ...defaultTarget, platform }
 
+  // Each adapter defaults to its own newest release, so the branches keep their version types apart.
   if (platform === 'react-native') return { platform, version: nativeVersions[platform][0], appearance: 'project' }
+
+  if (platform === 'compose') return { platform, version: nativeVersions[platform][0], appearance: 'project' }
 
   return { platform, version: nativeVersions[platform][0], appearance: 'project' }
 }
 
-export const isV6Version = (version: unknown): version is '6.0.0' | '6.1.0' =>
-  version === '6.0.0' || version === '6.1.0'
+// Lumen 6 minor releases share one contract; each adapter lists only the 6.x targets it ships.
+export const isV6Version = (version: unknown): version is '6.0.0' | '6.1.0' | '6.2.0' =>
+  version === '6.0.0' || version === '6.1.0' || version === '6.2.0'
 export const isV6Target = (target: ExportTarget) => isV6Version(target.version)
 
 export const nativeBaseline = {
@@ -183,7 +200,7 @@ export const readTarget = (
 
   if (platform === 'compose' && version === '6.1.0') return { platform, version, appearance }
 
-  if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && (isV6Version(version) || version === '5.0.0'))
+  if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && isNativeVersion(platform, version))
     return { platform, version, appearance }
 
   return null
