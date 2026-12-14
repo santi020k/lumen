@@ -25,10 +25,13 @@ test('the gallery links all eight sites with their original files, briefs and as
         ? 'FestivalSchedule'
         : `challenges/${site.slug.charAt(0).toUpperCase()}${site.slug.slice(1)}`
     const source = await readFile(new URL(`../../apps/docs/src/components/${file}.astro`, import.meta.url), 'utf8')
+    // The source stays in escaped text content, so its example markup never reaches an attribute.
+    const sourceField = `#challenge-source-${site.slug}`
     await expect(page.getByRole('button', { name: 'Copy Astro source' })).toHaveAttribute(
-      'data-copy-value',
-      source.trim()
+      'data-copy-target',
+      sourceField
     )
+    await expect(page.locator(sourceField)).toHaveValue(source.trim())
     await expect(page.getByRole('button', { name: 'Copy design brief' })).toHaveAttribute(
       'data-copy-value',
       challengePrompt(site)

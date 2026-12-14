@@ -13805,6 +13805,210 @@
       "pathname": "/guides/build-ui-with-ai",
       "title": "Build accessible UI with AI in Astro and React - Lumen UI"
     },
+    "/guides/component-stress": {
+      "alt": "Component stress test — Product guides social preview from Lumen UI",
+      "description": "Stress-test a team card with long translations, right-to-left text, missing photos, 200% text and loading, empty and error states.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--component-stress.webp",
+          "primary": true,
+          "url": "/og/pages/guides--component-stress.webp?v=fc57997e192b",
+          "version": "fc57997e192b",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/component-stress",
+      "title": "Component stress test - Lumen UI"
+    },
+    "/guides/design-challenges/architecture": {
+      "alt": "Formwerk · Architecture studio example — Product guides social preview from Lumen UI",
+      "description": "Browse architectural drawings, project details and floor plans in a Swiss studio index. Explore the case studies and copy the Astro source.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--architecture.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--architecture.webp?v=8dd48058b264",
+          "version": "8dd48058b264",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/architecture",
+      "title": "Formwerk · Architecture studio example - Lumen UI"
+    },
+    "/guides/design-challenges/festival": {
+      "alt": "Low Tide · Music festival example — Product guides social preview from Lumen UI",
+      "description": "Filter a two-stage festival schedule by arrival time and stage. Try the interactive program and copy the responsive Astro component.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--festival.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--festival.webp?v=0c4b9b4ad87e",
+          "version": "0c4b9b4ad87e",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/festival",
+      "title": "Low Tide · Music festival example - Lumen UI"
+    },
+    "/guides/design-challenges/furniture": {
+      "alt": "Rowan · Luxury furniture example — Product guides social preview from Lumen UI",
+      "description": "Compare three oak finishes on a bench, check availability and measure the fit in a recess. Copy the Astro source and download the sample images.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--furniture.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--furniture.webp?v=f8066fb36365",
+          "version": "f8066fb36365",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/furniture",
+      "title": "Rowan · Luxury furniture example - Lumen UI"
+    },
+    "/guides/design-challenges": {
+      "alt": "Design challenges — Product guides social preview from Lumen UI",
+      "description": "Explore eight working sites built with Lumen, from an architecture studio to a quote terminal. Copy each design brief, Astro source and sample assets.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges.webp?v=ec1dd1076597",
+          "version": "ec1dd1076597",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges",
+      "title": "Design challenges - Lumen UI"
+    },
+    "/guides/design-challenges/magazine": {
+      "alt": "The Sounding · Independent magazine example — Product guides social preview from Lumen UI",
+      "description": "Read a collection of short essays on water and place. Explore an illustrated issue with linked stories and copy the Astro source.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--magazine.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--magazine.webp?v=96b822bc76ba",
+          "version": "96b822bc76ba",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/magazine",
+      "title": "The Sounding · Independent magazine example - Lumen UI"
+    },
+    "/guides/design-challenges/portfolio": {
+      "alt": "Lola Paz · Creative portfolio example — Product guides social preview from Lumen UI",
+      "description": "Explore three original motion studies with project credits and a reel you can pause. Copy the responsive Astro portfolio and try reduced motion.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--portfolio.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--portfolio.webp?v=87ad89136095",
+          "version": "87ad89136095",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/portfolio",
+      "title": "Lola Paz · Creative portfolio example - Lumen UI"
+    },
+    "/guides/design-challenges/restaurant": {
+      "alt": "Fennel · Restaurant example — Product guides social preview from Lumen UI",
+      "description": "Browse a seasonal supper menu and try a local reservation preview. Copy a responsive Astro example with a botanical illustration and sold-out dishes.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--restaurant.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--restaurant.webp?v=34b8aae93820",
+          "version": "34b8aae93820",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/restaurant",
+      "title": "Fennel · Restaurant example - Lumen UI"
+    },
+    "/guides/design-challenges/terminal": {
+      "alt": "Relay · Financial terminal example — Product guides social preview from Lumen UI",
+      "description": "Inspect simulated quotes and try a connection failure in a keyboard-friendly watchlist. Copy the Astro source for a compact data table.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--terminal.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--terminal.webp?v=9f641f12d1e7",
+          "version": "9f641f12d1e7",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/terminal",
+      "title": "Relay · Financial terminal example - Lumen UI"
+    },
+    "/guides/design-challenges/travel": {
+      "alt": "Cape Alder · Travel example — Product guides social preview from Lumen UI",
+      "description": "Choose a coastal rail itinerary, trace the connections and check the time left before the last train. Try the guide and copy the Astro source.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-challenges--travel.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-challenges--travel.webp?v=02a3ed8d4664",
+          "version": "02a3ed8d4664",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-challenges/travel",
+      "title": "Cape Alder · Travel example - Lumen UI"
+    },
+    "/guides/design-playground": {
+      "alt": "Design playground — Product guides social preview from Lumen UI",
+      "description": "Try seven art directions for a field journal. Adjust layout, type and spacing, then export a Markdown design brief, Astro source, CSS or JSON.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-playground.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-playground.webp?v=023c7d908a18",
+          "version": "023c7d908a18",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-playground",
+      "title": "Design playground - Lumen UI"
+    },
+    "/guides/design-with-lumen": {
+      "alt": "One collection, three layouts — Product guides social preview from Lumen UI",
+      "description": "Compare an editorial spread, a photo grid and a time log using the same images and theme. Copy the Astro source and try a design prompt.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "guides--design-with-lumen.webp",
+          "primary": true,
+          "url": "/og/pages/guides--design-with-lumen.webp?v=9a00cadfe866",
+          "version": "9a00cadfe866",
+          "width": 1200
+        }
+      ],
+      "pathname": "/guides/design-with-lumen",
+      "title": "One collection, three layouts - Lumen UI"
+    },
     "/guides": {
       "alt": "Astro & React UI Tutorials — Product guides social preview from Lumen UI",
       "description": "Build accessible settings screens, forms, and articles with Lumen UI. Run the free Astro starter or follow an AI-assisted UI tutorial for Astro and React.",
