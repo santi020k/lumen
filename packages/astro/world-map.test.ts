@@ -250,3 +250,30 @@ test('a change listener that replaces the selection owns the outline, label and 
   expect(selected).toHaveBeenCalledOnce()
   expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'CO' } })
 })
+
+test('a change listener that rebinds the map lets the new binding own the selection', () => {
+  const { label, root, select } = fixture()
+  const selected = vi.fn()
+
+  initWorldMapControllers(root)
+  root.addEventListener('ui:world-map-select', selected)
+  // A consumer swaps in new controls and rebinds the map while it is still handling the click on Japan.
+  select.addEventListener('change', () => {
+    if (select.value !== 'JP') return
+
+    const replacement = select.cloneNode(true)
+    if (!(replacement instanceof HTMLSelectElement)) throw new Error('Expected a select clone')
+    select.replaceWith(replacement)
+    initWorldMapControllers(root)
+    replacement.value = 'CO'
+    replacement.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  root.querySelector('[data-ui-world-map-country="JP"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+  expect(root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')?.value).toBe('CO')
+  expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe('CO')
+  expect(label.textContent).toBe('Colombia')
+  expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M0 0L10 0L10 10Z')
+  expect(selected).toHaveBeenCalledOnce()
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'CO' } })
+})

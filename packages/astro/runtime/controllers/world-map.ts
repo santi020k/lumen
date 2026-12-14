@@ -100,6 +100,7 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
       group.querySelector<SVGPathElement>('.ui-world-map__country--selected')
 
     // Counts selections, so one that a change listener replaced stops before its outline, label and event.
+    // A listener that rebinds the map aborts this binding, which stops the selection the same way.
     let selections = 0
 
     const selectCountry = (countryId: string): void => {
@@ -119,7 +120,7 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
         select.dispatchEvent(new EventConstructor('change'))
 
-        if (selection !== selections) return
+        if (selection !== selections || signal.aborted) return
       }
 
       updateSelectionOutline(root, next)
