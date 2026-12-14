@@ -433,6 +433,8 @@ struct PlaygroundDesktopRecipe: View {
     @State private var query = ""
     @State private var selection = Destination.overview
     @State private var activityLimit: String? = "3"
+    // "View all activity" shows the full history once without changing the saved limit.
+    @State private var showsAllActivity = false
 
     private enum Destination: CaseIterable, Hashable {
         case overview, activity, templates, preferences
@@ -468,7 +470,8 @@ struct PlaygroundDesktopRecipe: View {
                         overview
                     case .activity:
                         let events = PlaygroundRecipeActivity.sampleEvents
-                        PlaygroundRecipeActivity(events: Array(events.prefix(Int(activityLimit ?? "") ?? events.count)))
+                        let limit = showsAllActivity ? nil : Int(activityLimit ?? "")
+                        PlaygroundRecipeActivity(events: Array(events.prefix(limit ?? events.count)))
                     case .templates:
                         PlaygroundTemplateGridRecipe()
                     case .preferences:
@@ -484,6 +487,9 @@ struct PlaygroundDesktopRecipe: View {
         }
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: 470, minHeight: 360)
+        .onChange(of: selection) { destination in
+            if destination != .activity { showsAllActivity = false }
+        }
     }
 
     private var overview: some View {
@@ -492,7 +498,10 @@ struct PlaygroundDesktopRecipe: View {
             LumenCard {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                     LumenSectionHeader("Latest activity") {
-                        LumenButton("View all activity", intent: .quiet, size: .sm) { selection = .activity }
+                        LumenButton("View all activity", intent: .quiet, size: .sm) {
+                            showsAllActivity = true
+                            selection = .activity
+                        }
                     }
                     PlaygroundRecipeActivity(events: Array(PlaygroundRecipeActivity.sampleEvents.prefix(3)))
                 }
