@@ -1797,8 +1797,11 @@ changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-ch
 
 Import `@santi020k/lumen-react/styles/workspace-panel.css` alongside the foundation. A panel
 groups a heading, optional controls and the content they describe. Set `data-layout="rail"` to
-place the header beside the content on wide screens. Omit it for a stacked header at every width.
-The padded body modifier provides spacing for a group of controls or cards.
+place the header beside the content once the panel itself is at least 56rem wide. A rail panel
+measures its own width, so give it a width from its parent, such as a block, a grid track or a
+flex item that grows. Omit the attribute for a stacked header at every width. The padded body
+modifier provides spacing for a group of controls or cards. The rules sit in Lumen's component
+layer, so Tailwind utilities can override them.
 
 ```tsx
 import type { ReactNode } from 'react'
