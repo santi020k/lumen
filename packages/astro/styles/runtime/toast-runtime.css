@@ -393,6 +393,24 @@
 }
 
 @layer lumen.components {
+  /* The Elements host uses display: contents, so its anchor carries the button classes. */
+  :is(
+      .ui-hero__actions,
+      .ui-page-header__actions,
+      .ui-section-header__actions,
+      .ui-hero [data-slot="hero-actions"],
+      .ui-page-header > [data-slot="page-header-actions"],
+      .ui-section-header > [data-slot="section-header-actions"]
+    )
+    > lumen-button-link
+    > .ui-button-link {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer lumen.components {
   .ui-input-group > .ui-button {
     margin-inline-end: 0.25rem;
   }

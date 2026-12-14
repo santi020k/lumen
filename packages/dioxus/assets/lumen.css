@@ -3535,7 +3535,18 @@ lumen-button-link {
   .ui-section-header__actions > :is(.ui-button, .ui-button-link),
   .ui-hero [data-slot="hero-actions"] > :is(.ui-button, .ui-button-link),
   .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
-  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link),
+  /* The Elements host uses display: contents, so its anchor carries the button classes. */
+    :is(
+      .ui-hero__actions,
+      .ui-page-header__actions,
+      .ui-section-header__actions,
+      .ui-hero [data-slot="hero-actions"],
+      .ui-page-header > [data-slot="page-header-actions"],
+      .ui-section-header > [data-slot="section-header-actions"]
+    )
+    > lumen-button-link
+    > .ui-button-link {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;

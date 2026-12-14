@@ -72,6 +72,17 @@ test('Hero honors its documented sizing hooks and keeps long actions inside a na
       link.textContent = 'ReviewTheCompleteCollection'.repeat(4)
     })
   expect(await actions.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+  // Web Components wrap the anchor in a display: contents host, which must not stop the label wrapping.
+  await actions
+    .getByRole('link')
+    .first()
+    .evaluate(link => {
+      const host = document.createElement('lumen-button-link')
+      link.replaceWith(host)
+      host.append(link)
+    })
+  await expect(actions.locator('lumen-button-link > a')).toHaveCSS('white-space', 'normal')
+  expect(await actions.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
   await hero.evaluate(element => {
     element.dataset.lumenPreset = 'studio'
   })
