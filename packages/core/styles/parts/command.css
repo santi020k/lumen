@@ -45,14 +45,16 @@
 
 @layer lumen.components {
   .ui-command > :is(input, .ui-input):first-child:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
   }
 }
 
 @layer lumen.components {
   .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
   }
 }

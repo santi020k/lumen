@@ -11467,9 +11467,12 @@
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 
+  /* Forced colors drop the underline shadow but draw the transparent outline in a system color.
+     The outline sits inside the input so the panel's overflow doesn't clip it. */
   .ui-command > :is(input, .ui-input):first-child:focus-visible,
   .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
   }
 
