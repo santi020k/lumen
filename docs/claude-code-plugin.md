@@ -159,6 +159,11 @@ came from Lumen `v6.1.0`. The new staging script requires a release tag containi
 `plugins/claude-directory/`. Once that tag ships, rerun the workflow from `main` to retry a
 failed delivery of the latest stable release.
 
+The workflow skips a release from before the directory listing, so a rollback to one leaves the
+newer mirror revision in place. To withdraw a bad mirror revision, revert the mirror's `main`
+yourself or ship a corrective release that includes `plugins/claude-directory/`. Anthropic decides
+separately whether the directory publishes that revision.
+
 For one-time setup, create the empty public mirror repository with `main` as its default branch.
 Add a write-enabled deploy key restricted to that repository. Store its private key in the dedicated
 **Lumen Claude Plugin** Infisical project at `prod:/claude-plugin` as `CLAUDE_PLUGIN_DEPLOY_KEY`. Configure
