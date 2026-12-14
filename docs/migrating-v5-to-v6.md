@@ -589,9 +589,10 @@ Lumen 5 CLI's v4 migration for that project.
   stays while an installed Lumen package is older than 6. Pass `--target all` or set
   `LUMEN_MCP_TARGET=all` to keep every tool, or name targets such as `--target react,swiftui`.
   Hosted servers read the same choice from `?target=`.
-- `lumen_get_tokens` and the `lumen://tokens` resource return compact theme summaries by default.
-  Pass `theme`, an id or a label, for one theme's fonts, key colors, stylesheet imports and native
-  APIs. An unknown theme is an error that lists the valid ids.
+- `lumen_get_tokens` and the `lumen://tokens` resource return compact theme summaries. The resource
+  can't select a theme: call `lumen_get_tokens` with `theme`, an id or a label, for one theme's
+  fonts, key colors, stylesheet imports and native APIs. An unknown theme is an error that lists the
+  valid ids.
 - `lumen_search_icons` accepts `framework`: each match then carries one `code` snippet for that
   target instead of a usage map for every target. `code` is `null` when the target has no canonical
   usage for that icon, such as `widgetkit`; check it before reading the snippet.
