@@ -224,7 +224,7 @@ interface ValidationContext {
   code: string
   data: LumenData
   /** Start offsets, in document order, of the parts the DatePicker enhancer requires besides its children. */
-  datePickerParts: { controls: readonly number[]; popovers: readonly number[] }
+  datePickerParts: { controls: readonly number[]; popovers: readonly number[]; values: readonly number[] }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
   iconSuggestions: Map<string, string[]>
@@ -512,8 +512,8 @@ const requiredNativeChild = (
 const attributePositions = (tags: readonly ScannedTag[], name: string): number[] =>
   tags.filter(tag => hasAttribute(tag, [name])).map(tag => tag.start)
 
-/** Whether any sorted position falls in [start, end), by binary search. */
-const hasPositionWithin = (positions: readonly number[], start: number, end: number): boolean => {
+/** The first sorted position in [start, end), found by binary search. */
+const firstPositionWithin = (positions: readonly number[], start: number, end: number): number | undefined => {
   let low = 0
   let high = positions.length
 
@@ -524,8 +524,13 @@ const hasPositionWithin = (positions: readonly number[], start: number, end: num
     else high = middle
   }
 
-  return (positions[low] ?? end) < end
+  const position = positions[low]
+
+  return position !== undefined && position < end ? position : undefined
 }
+
+const hasPositionWithin = (positions: readonly number[], start: number, end: number): boolean =>
+  firstPositionWithin(positions, start, end) !== undefined
 
 /**
  * Whether an attribute can supply a name: a nonempty static value, or an expression whose value
@@ -541,7 +546,7 @@ const mayName = (entry: TagAttribute | undefined): boolean =>
  */
 const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildScope, trigger: ScannedTag): boolean => {
   const input = scope.labelSource
-  const { controls, popovers } = context.datePickerParts
+  const { controls, popovers, values } = context.datePickerParts
 
   if (
     !input ||
@@ -550,7 +555,12 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
   )
     return false
 
-  if (childrenOf(context.code, trigger)?.includes('data-ui-date-picker-value')) return true
+  // The enhancer fills the picker's first value element, which names the trigger only from inside it.
+  const inner = childrenOf(context.code, trigger)
+  const value = firstPositionWithin(values, scope.start, scope.end)
+
+  if (inner !== null && value !== undefined && value >= trigger.openEnd && value < trigger.openEnd + inner.length)
+    return true
 
   if (['aria-label', 'aria-labelledby'].some(name => mayName(input.attributes.find(entry => entry.name === name))))
     return true
@@ -1137,7 +1147,7 @@ export const validateCode = (
     checked: new Set(),
     code,
     data,
-    datePickerParts: { controls: [], popovers: [] },
+    datePickerParts: { controls: [], popovers: [], values: [] },
     framework,
     iconSuggestions: new Map(),
     imports: scanImports(code),
@@ -1162,7 +1172,8 @@ export const validateCode = (
 
   context.datePickerParts = {
     controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
-    popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover')
+    popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover'),
+    values: attributePositions(markup.tags, 'data-ui-date-picker-value')
   }
 
   checkImports(context)

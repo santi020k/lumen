@@ -193,6 +193,18 @@ describe('validateCode', () => {
     expect(picker(`${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
     expect(picker(`${native}${named}${popover}`)).toEqual(['missing-accessible-name'])
     expect(picker(`${native}${control(named)}`)).toEqual(['missing-accessible-name'])
+    // The enhancer fills only an element that carries the value marker as an attribute, and only the
+    // picker's first one, which must sit inside the trigger.
+    const decoy =
+      '<button type="button" data-ui-date-picker-trigger><span data-note="data-ui-date-picker-value"></span></button>'
+    expect(picker(`${native.replace(' aria-label="Appointment"', '')}${control(decoy)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    const unlabelled = native.replace(' aria-label="Appointment"', '')
+    expect(picker(`${unlabelled}${control(`<span data-ui-date-picker-value></span>${named}`)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${unlabelled}${control(named)}${popover}`)).toEqual([])
     // A popover outside the picker doesn't count.
     expect(
       ruleIds(
