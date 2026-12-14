@@ -6,7 +6,7 @@ import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
-import { assertDirectoryText } from './stage-claude-plugin.mjs'
+import { assertDirectoryText, markdownLinkTargets } from './stage-claude-plugin.mjs'
 
 const execute = promisify(execFile)
 const root = resolve(import.meta.dirname, '..')
@@ -71,6 +71,24 @@ test('the Claude directory stages only hosted workflows, public metadata and rev
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+test('README disclosure matches whole Markdown link targets only', () => {
+  const endpoint = 'https://mcp.lumen.santi020k.com/mcp'
+  const links = markdownLinkTargets(
+    `Queries go to [Lumen MCP](${endpoint}). See [privacy](https://lumen.santi020k.com/privacy).`
+  )
+
+  assert.deepEqual([...links], [endpoint, 'https://lumen.santi020k.com/privacy'])
+  assert.equal(markdownLinkTargets(`[Lookalike](https://evil.example/?next=${endpoint})`).has(endpoint), false)
+  assert.equal(markdownLinkTargets(`Plain text ${endpoint} is not a link.`).size, 0)
+  assert.equal(markdownLinkTargets('[unterminated](https://example.com').size, 0)
+
+  const adversarial = `${'](['.repeat(50_000)}${'('.repeat(50_000)}`
+  const started = performance.now()
+
+  markdownLinkTargets(adversarial)
+  assert.ok(performance.now() - started < 1_000, 'Link scanning stays linear on adversarial input.')
 })
 
 test('directory text rejects local instructions even in examples and keeps bundled Markdown links', () => {

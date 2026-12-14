@@ -8,6 +8,23 @@ import { fileURLToPath } from 'node:url'
 const endpoint = 'https://mcp.lumen.santi020k.com/mcp'
 const asJson = value => `${JSON.stringify(value, null, 2)}\n`
 
+// Returns the exact targets of Markdown links, so a disclosure check can't match part of another URL.
+export const markdownLinkTargets = source => {
+  const targets = new Set()
+  let start = source.indexOf('](')
+
+  while (start !== -1) {
+    const end = source.indexOf(')', start + 2)
+
+    if (end === -1) break
+
+    targets.add(source.slice(start + 2, end))
+    start = source.indexOf('](', end + 1)
+  }
+
+  return targets
+}
+
 // Catch known directory findings in the final text, including examples and negative instructions.
 // Only the listing and structured link fields should contain external addresses.
 export const assertDirectoryText = (path, source) => {
@@ -88,10 +105,11 @@ export const claudeDirectoryFiles = async root => {
   files.set('LICENSE', await readFile(join(root, 'LICENSE'), 'utf8'))
 
   const readme = await listing('README')
+  const readmeLinks = markdownLinkTargets(readme)
 
   assert.ok(
-    readme.includes(endpoint) && readme.includes(privacyPolicyURL),
-    'Disclose the hosted catalog and privacy policy.'
+    readmeLinks.has(endpoint) && readmeLinks.has(privacyPolicyURL),
+    'Link the hosted catalog and privacy policy.'
   )
   addText('README.md', readme)
 
