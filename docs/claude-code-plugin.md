@@ -160,9 +160,11 @@ came from Lumen `v6.1.0`. The new staging script requires a release tag containi
 failed delivery of the latest stable release.
 
 The workflow skips a release from before the directory listing, so a rollback to one leaves the
-newer mirror revision in place. To withdraw a bad mirror revision, revert the mirror's `main`
-yourself or ship a corrective release that includes `plugins/claude-directory/`. Anthropic decides
-separately whether the directory publishes that revision.
+newer mirror revision in place. To withdraw a bad mirror revision, ship a corrective release that
+includes `plugins/claude-directory/`. Reverting the mirror's `main` yourself works only until the
+next sync: while the bad release is still the latest stable release, rerunning the workflow restores
+it, so don't rerun it until the corrective release ships. Anthropic decides separately whether the
+directory publishes a revision.
 
 For one-time setup, create the empty public mirror repository with `main` as its default branch.
 Add a write-enabled deploy key restricted to that repository. Store its private key in the dedicated

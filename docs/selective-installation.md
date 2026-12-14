@@ -1,10 +1,10 @@
 # Selective installation
 
 Selective delivery has been available since Lumen 5 and works the same way in Lumen 6. Upgrading an
-existing application? Complete the [Lumen 5 to 6 migration guide](migrating-v5-to-v6.md) first
-(and the [v4-to-v5 guide](migrating-v4-to-v5.md) when coming from Lumen 4). Selective delivery is
-optional; full CSS and existing root exports remain supported. Verify publication before installing a
-registry version.
+existing application? From Lumen 5, complete the [Lumen 5 to 6 migration guide](migrating-v5-to-v6.md)
+first. From Lumen 4, complete the [v4-to-v5 guide](migrating-v4-to-v5.md) before the v5-to-v6 guide.
+Selective delivery is optional; full CSS and existing root exports remain supported. Verify
+publication before installing a registry version.
 
 Install the CLI separately from the runtime adapter, then copy an editable wrapper:
 
