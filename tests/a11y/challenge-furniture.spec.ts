@@ -59,6 +59,9 @@ test.describe('static product view', () => {
     await expect(product.getByRole('img')).toHaveAttribute('src', '/examples/rowan/smoked.webp')
     await expect(product.getByText('£940')).toBeVisible()
     await expect(product.getByRole('spinbutton')).toHaveCount(0)
-    await expect(product.getByText(/centered bench leaves 4 cm/u)).toBeVisible()
+    // Playwright's text matching skips <noscript>, so check the rendered fallback element itself.
+    const clearance = product.locator('noscript')
+    await expect(clearance).toBeVisible()
+    expect(await clearance.textContent()).toMatch(/centered bench leaves 4 cm/u)
   })
 })

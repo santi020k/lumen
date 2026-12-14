@@ -77,7 +77,10 @@ test.describe('static outing guides', () => {
     await page.goto(restaurant)
     const main = page.getByRole('main')
     await expect(main.getByText('Sold out')).toBeVisible()
-    await expect(main.getByText(/Sample tables seat/u)).toBeVisible()
+    // Playwright's text matching skips <noscript>, so check the rendered fallback element itself.
+    const seating = main.locator('noscript')
+    await expect(seating).toBeVisible()
+    expect(await seating.textContent()).toMatch(/Sample tables seat/u)
     await expect(main.getByRole('button')).toHaveCount(0)
     await page.goto(travel)
     await expect(main.getByText('35 min to spare')).toBeVisible()
