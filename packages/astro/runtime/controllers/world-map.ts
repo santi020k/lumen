@@ -57,6 +57,21 @@ const createWorldMapAbort = (root: HTMLElement): AbortController => {
   return new AbortConstructor()
 }
 
+/** Marks a country selected in the map's current shapes, which a rebind may have replaced. */
+const findCurrentCountryPath = (root: HTMLElement, countryId: string): SVGPathElement | null => {
+  const group = root.querySelector<SVGGElement>('.ui-world-map__countries')
+  const path = group ? findCountryPath(group, countryId) : null
+
+  if (!group || !path) return null
+
+  for (const selected of group.querySelectorAll('.ui-world-map__country--selected'))
+    if (selected !== path) selected.classList.remove('ui-world-map__country--selected')
+
+  path.classList.add('ui-world-map__country--selected')
+
+  return path
+}
+
 const updateSelectionOutline = (root: HTMLElement, path: SVGPathElement | null): void => {
   root.querySelector('.ui-world-map__selection')?.setAttribute('d', path?.getAttribute('d') ?? '')
 }
@@ -115,6 +130,8 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
       next?.classList.add('ui-world-map__country--selected')
 
+      let path = next
+
       if (select && select.value !== (next ? countryId : '')) {
         select.value = next ? countryId : ''
         const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
@@ -122,20 +139,27 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
         // A selection that a change listener starts, here or after rebinding the map, owns the outline,
         // label and event. A rebind that keeps this country leaves this selection to finish.
-        if (selection !== worldMapSelections.get(root) || (next && !root.contains(next))) return
+        if (selection !== worldMapSelections.get(root)) return
+
+        // The rebind may have swapped in new country shapes, so finish with this country's current one.
+        if (next && !root.contains(next)) {
+          path = findCurrentCountryPath(root, countryId)
+
+          if (!path) return
+        }
       }
 
-      updateSelectionOutline(root, next)
+      updateSelectionOutline(root, path)
 
-      showLabel(next)
+      showLabel(path)
 
-      if (next) {
+      if (path) {
         const EventConstructor = root.ownerDocument.defaultView?.CustomEvent ?? CustomEvent
 
         root.dispatchEvent(
           new EventConstructor<LumenWorldMapSelectDetail>('ui:world-map-select', {
             bubbles: true,
-            detail: readSelectDetail(next)
+            detail: readSelectDetail(path)
           })
         )
       }
