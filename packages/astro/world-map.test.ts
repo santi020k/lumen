@@ -227,3 +227,26 @@ test('native map selection follows repeated interactive mode changes without dup
   }
   expect(selected).toHaveBeenCalledTimes(2)
 })
+
+test('a change listener that replaces the selection owns the outline, label and event', () => {
+  const { label, root, select } = fixture()
+  const selected = vi.fn()
+
+  initWorldMapControllers(root)
+  root.addEventListener('ui:world-map-select', selected)
+  // A consumer normalizes Japan to Colombia while the map is still handling the click on Japan.
+  select.addEventListener('change', () => {
+    if (select.value !== 'JP') return
+
+    select.value = 'CO'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  root.querySelector('[data-ui-world-map-country="JP"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+  expect(select.value).toBe('CO')
+  expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe('CO')
+  expect(label.textContent).toBe('Colombia')
+  expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M0 0L10 0L10 10Z')
+  expect(selected).toHaveBeenCalledOnce()
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'CO' } })
+})

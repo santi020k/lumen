@@ -99,11 +99,16 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
     const currentSelection = (): SVGPathElement | null =>
       group.querySelector<SVGPathElement>('.ui-world-map__country--selected')
 
+    // Counts selections, so one that a change listener replaced stops before its outline, label and event.
+    let selections = 0
+
     const selectCountry = (countryId: string): void => {
       const previous = currentSelection()
       const next = countryId ? findCountryPath(group, countryId) : null
 
       if (previous === next) return
+
+      const selection = ++selections
 
       previous?.classList.remove('ui-world-map__country--selected')
 
@@ -113,6 +118,8 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         select.value = next ? countryId : ''
         const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
         select.dispatchEvent(new EventConstructor('change'))
+
+        if (selection !== selections) return
       }
 
       updateSelectionOutline(root, next)
