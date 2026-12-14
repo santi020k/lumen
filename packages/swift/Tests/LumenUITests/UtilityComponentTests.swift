@@ -56,6 +56,14 @@ import AppKit
         LumenListBoxOption("Bruno", value: "bruno", disabled: true)
     ], showsLabel: false, disabled: true, loading: true, required: true, requiredLabel: "Obligatorio",
        emptyMessage: "Nobody", loadingMessage: "Loading people", maxHeight: 200).body
+    _ = LumenListBox("Reviewers", selection: .constant(Set<String>()), options: ["amina"], autoFocus: false).body
+    // The 6.1 initializer names stay available as references.
+    let single: (String, Binding<String?>, [LumenListBoxOption], Bool, Bool, Bool, Bool, String, String, String,
+                 CGFloat) -> LumenListBox = LumenListBox.init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)
+    let multiple: (String, Binding<Set<String>>, [LumenListBoxOption], Bool, Bool, Bool, Bool, String, String, String,
+                   CGFloat) -> LumenListBox = LumenListBox.init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)
+    _ = single("Assignee", .constant(nil), ["amina"], true, false, false, false, "Required", "None", "Loading", 200).body
+    _ = multiple("Reviewers", .constant([]), ["amina"], true, false, false, false, "Required", "None", "Loading", 200).body
 }
 #endif
 

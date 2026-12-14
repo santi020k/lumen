@@ -1482,7 +1482,9 @@ toasts.show("Sync paused", variant: .warning, duration: 0,
   a hardware keyboard (iPadOS 17 and macOS 14 or later) the list is one focus stop that takes keys
   without Full Keyboard Access: arrow keys, Home and End move the highlight, Space or Return selects
   it, and typing jumps to a matching label. Pass `autoFocus: true` when the list should take focus
-  on presentation and begin at the selected enabled option (or the first enabled option).
+  on presentation and begin at the selected enabled option (or the first enabled option). A list
+  that appears while loading or disabled doesn't take focus later, so focus stays where the person
+  moved it during the wait.
 - `LumenToastQueue` holds the toasts, oldest first. Keep one per window in a `@StateObject` and
   call `show`, `update`, `dismiss` or `dismissAll` on the main actor. Showing a queued id replaces
   that toast and moves it to the newest place; `update` changes it where it is. Both restart its

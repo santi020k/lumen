@@ -14071,7 +14071,7 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
@@ -14080,13 +14080,31 @@
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
             "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -55514,7 +55532,7 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
@@ -55523,13 +55541,31 @@
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
             "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -133400,7 +133436,7 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
@@ -133409,13 +133445,31 @@
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
             "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
           "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListBox",
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+          ],
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",

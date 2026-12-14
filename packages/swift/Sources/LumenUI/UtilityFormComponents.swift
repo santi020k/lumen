@@ -411,21 +411,43 @@ public struct LumenListBox: View {
     private let maxHeight: CGFloat
     private let autoFocus: Bool
 
-    /// Single selection: pressing an option selects it. Set `autoFocus` to focus the list on presentation.
+    /// Single selection: pressing an option selects it.
     public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
                 disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
-                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool = false) {
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
+        self.init(label, selection: .single(selection), options: options, showsLabel: showsLabel, disabled: disabled,
+                  loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: false)
+    }
+
+    /// Single selection that can take focus on presentation. `autoFocus` applies only to a list that is
+    /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
+                disabled: Bool = false, loading: Bool = false, required: Bool = false,
+                requiredLabel: String = "Required", emptyMessage: String = "No options available",
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool) {
         self.init(label, selection: .single(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
                   loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
     }
 
-    /// Multiple selection: pressing an option toggles it. Set `autoFocus` to focus the list on presentation.
+    /// Multiple selection: pressing an option toggles it.
     public init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption],
                 showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
-                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool = false) {
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
+        self.init(label, selection: .multiple(selection), options: options, showsLabel: showsLabel, disabled: disabled,
+                  loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: false)
+    }
+
+    /// Multiple selection that can take focus on presentation. `autoFocus` applies only to a list that is
+    /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    public init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption],
+                showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false,
+                requiredLabel: String = "Required", emptyMessage: String = "No options available",
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool) {
         self.init(label, selection: .multiple(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
                   loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
