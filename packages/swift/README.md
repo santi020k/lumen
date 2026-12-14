@@ -1484,7 +1484,8 @@ toasts.show("Sync paused", variant: .warning, duration: 0,
   it, and typing jumps to a matching label. Pass `autoFocus: true` when the list should take focus
   on presentation and begin at the selected enabled option (or the first enabled option). A list
   that appears while loading or disabled doesn't take focus later, so focus stays where the person
-  moved it during the wait.
+  moved it during the wait. iOS 16 has no focus modifier for the list, so there `autoFocus` only
+  starts the highlight and focus stays where it was; macOS 13 moves focus to the list.
 - `LumenToastQueue` holds the toasts, oldest first. Keep one per window in a `@StateObject` and
   call `show`, `update`, `dismiss` or `dismissAll` on the main actor. Showing a queued id replaces
   that toast and moves it to the newest place; `update` changes it where it is. Both restart its

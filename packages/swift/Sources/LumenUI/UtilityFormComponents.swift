@@ -423,6 +423,7 @@ public struct LumenListBox: View {
 
     /// Single selection that can take focus on presentation. `autoFocus` applies only to a list that is
     /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    /// iOS 16 has no focus modifier for the list, so there `autoFocus` only starts the highlight.
     public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
                 disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
@@ -444,6 +445,7 @@ public struct LumenListBox: View {
 
     /// Multiple selection that can take focus on presentation. `autoFocus` applies only to a list that is
     /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    /// iOS 16 has no focus modifier for the list, so there `autoFocus` only starts the highlight.
     public init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption],
                 showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false,
                 requiredLabel: String = "Required", emptyMessage: String = "No options available",
