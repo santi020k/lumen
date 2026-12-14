@@ -48,8 +48,17 @@ const isPrintableKey = (event: KeyboardEvent): boolean =>
  * Reads an option's own disabled state. Current Chromium and WebKit also match :disabled on every
  * option of a disabled select, which would keep options disabled after the select is enabled.
  */
-const isOptionDisabled = (option: HTMLOptionElement): boolean =>
-  option.disabled || (option.parentElement instanceof HTMLOptGroupElement && option.parentElement.disabled)
+const isOptionDisabled = (option: HTMLOptionElement): boolean => {
+  const group = option.parentElement
+
+  // Match the group by name, not constructor: a group adopted from another document keeps its own.
+  return (
+    option.disabled ||
+    (group?.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+      group.localName === 'optgroup' &&
+      group.hasAttribute('disabled'))
+  )
+}
 
 const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): void => {
   const items = [...select.options]

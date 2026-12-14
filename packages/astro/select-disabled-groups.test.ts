@@ -7,7 +7,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const fixture = () => {
+const fixture = (prepare?: (select: HTMLSelectElement) => void) => {
   document.body.innerHTML = `<form>
     <div data-ui-select>
       <select aria-label="Plan" data-ui-select-native name="plan">
@@ -22,6 +22,10 @@ const fixture = () => {
       </div>
     </div>
   </form>`
+
+  const native = document.querySelector('select')
+
+  if (native) prepare?.(native)
 
   initSelects(document)
 
@@ -129,4 +133,38 @@ test('options stay enabled when a select that started disabled is enabled', asyn
   japan.click()
   expect(select.value).toBe('JP')
   vi.restoreAllMocks()
+})
+
+test('an optgroup adopted from another document keeps its options disabled', () => {
+  const { option, select, trigger } = fixture(native => {
+    const frame = document.createElement('iframe')
+
+    document.body.append(frame)
+
+    const other = frame.contentDocument
+
+    if (!other) throw new Error('Missing frame document')
+
+    const group = other.createElement('optgroup')
+    const imported = other.createElement('option')
+
+    group.label = 'Imported plans'
+    group.disabled = true
+    imported.value = 'imported'
+    imported.textContent = 'Imported plan'
+    group.append(imported)
+    native.append(document.adoptNode(group))
+
+    // The group keeps the frame's constructor, so an instanceof check would miss it.
+    expect(group instanceof HTMLOptGroupElement).toBe(false)
+  })
+
+  trigger.click()
+
+  const button = option('imported')
+
+  expect(button.disabled).toBe(true)
+  expect(button.getAttribute('aria-disabled')).toBe('true')
+  button.click()
+  expect(select.value).toBe('available')
 })
