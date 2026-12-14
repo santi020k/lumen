@@ -180,6 +180,23 @@ describe('validateCode', () => {
     expect(performance.now() - started).toBeLessThan(2000)
   })
 
+  it('stays linear when many open wrappers precede many native tags', () => {
+    const elements = 'defineLumenElements()\n'
+    const cases = [
+      `${elements}${'<lumen-date-picker>'.repeat(5000)}${'<div>'.repeat(20_000)}`,
+      `${elements}${'<lumen-date-picker>'.repeat(4000)}${'<input type="date">'.repeat(5000)}`,
+      `${elements}<lumen-date-picker>${'<lumen-dialog>'.repeat(4000)}${'<button data-ui-date-picker-trigger>x</button>'.repeat(2000)}`
+    ]
+
+    for (const code of cases) {
+      const started = performance.now()
+
+      validate(code, 'elements')
+      // A quadratic scope search took over 600 ms on the first case; the linear one takes about 50 ms.
+      expect(performance.now() - started).toBeLessThan(500)
+    }
+  })
+
   it('stays fast with many unclosed wrappers', () => {
     const imports = "import { Table } from '@santi020k/lumen-react'\n"
     const code = `${imports}${'<Table>'.repeat(2000)}<table />`

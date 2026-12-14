@@ -230,7 +230,11 @@ interface ValidationContext {
   index: CatalogIndex
   /** Ids that a label's for or htmlFor attribute targets. */
   labelTargets: Set<string>
+  /** The next closing position found per wrapper tag name, or -1 when none follows. */
+  nativeChildCloses: Map<string, number>
   nativeChildScopes: NativeChildScope[]
+  /** Open wrapper scopes by the native child contract they expect, innermost last. */
+  nativeChildStacks: Map<string, NativeChildScope[]>
   project: LumenProjectUsage | undefined
   report: (offset: number, issue: IssueInput) => void
   usesElements: boolean
@@ -425,36 +429,81 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
   return context.framework === 'react' && context.index.reactParts.has(name) ? 'part' : 'unknown'
 }
 
+/** Groups wrapper scopes by the native child they expect: a tag name, plus its required attribute. */
+const nativeChildKey = (tag: string, attribute = ''): string => `${tag} ${attribute}`
+
+/**
+ * The first `</name` at or after `from`. Openers arrive in document order, so a cached result still
+ * answers a later opener before it, and a missing close stays missing: each search starts past the last.
+ */
+const nextClosingTag = (context: ValidationContext, name: string, from: number): number => {
+  const cached = context.nativeChildCloses.get(name)
+
+  if (cached !== undefined && (cached === -1 || cached >= from)) return cached
+
+  const close = context.code.indexOf(`</${name}`, from)
+
+  context.nativeChildCloses.set(name, close)
+
+  return close
+}
+
 const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
   const children = nativeChildContracts[context.framework][component.name]
 
   if (!children || tag.selfClosing) return
 
-  const close = context.code.indexOf(`</${tag.name}`, tag.openEnd)
+  const close = nextClosingTag(context, tag.name, tag.openEnd)
+  const scope: NativeChildScope = { children, end: close === -1 ? context.code.length : close, start: tag.openEnd }
 
-  context.nativeChildScopes.push({ children, end: close === -1 ? context.code.length : close, start: tag.openEnd })
+  context.nativeChildScopes.push(scope)
+
+  for (const key of new Set(children.map(child => nativeChildKey(child.tag, child.attribute)))) {
+    const stack = context.nativeChildStacks.get(key)
+
+    if (stack) stack.push(scope)
+    else context.nativeChildStacks.set(key, [scope])
+  }
 }
 
 const matchesNativeChild = (tag: ScannedTag, child: NativeChildContract): boolean =>
   child.tag === tag.name &&
   (child.attribute === undefined || tag.attributes.some(entry => entry.name === child.attribute))
 
-/** The innermost wrapper whose contract requires this native child, with the matching contract. */
+/** The innermost open wrapper scope on a contract's stack that contains this tag. */
+const openScopeAt = (context: ValidationContext, key: string, tag: ScannedTag): NativeChildScope | undefined => {
+  const stack = context.nativeChildStacks.get(key)
+
+  if (!stack) return undefined
+
+  // Tags arrive in document order, so a wrapper that ended before this tag never contains a later one.
+  while ((stack.at(-1)?.end ?? Number.POSITIVE_INFINITY) <= tag.start) stack.pop()
+
+  const scope = stack.at(-1)
+
+  return scope && scope.start <= tag.start ? scope : undefined
+}
+
+/**
+ * The innermost wrapper whose contract requires this native child, with the matching contract. Scopes
+ * are kept per contract, so each lookup costs one stack check per candidate contract instead of a
+ * walk through every open wrapper.
+ */
 const requiredNativeChild = (
   context: ValidationContext,
   tag: ScannedTag
 ): { child: NativeChildContract; scope: NativeChildScope } | undefined => {
-  for (let index = context.nativeChildScopes.length - 1; index >= 0; index--) {
-    const scope = context.nativeChildScopes[index]
+  let innermost = openScopeAt(context, nativeChildKey(tag.name), tag)
 
-    if (!scope || tag.start < scope.start || tag.start >= scope.end) continue
+  for (const entry of tag.attributes) {
+    const scope = openScopeAt(context, nativeChildKey(tag.name, entry.name), tag)
 
-    const child = scope.children.find(contract => matchesNativeChild(tag, contract))
-
-    if (child) return { child, scope }
+    if (scope && (!innermost || scope.start > innermost.start)) innermost = scope
   }
 
-  return undefined
+  const child = innermost?.children.find(contract => matchesNativeChild(tag, contract))
+
+  return innermost && child ? { child, scope: innermost } : undefined
 }
 
 /**
@@ -1057,7 +1106,9 @@ export const validateCode = (
     imports: scanImports(code),
     index: catalogIndex(data),
     labelTargets: new Set(),
+    nativeChildCloses: new Map(),
     nativeChildScopes: [],
+    nativeChildStacks: new Map(),
     project,
     report: (offset, issue) => {
       truncated ||= issues.length >= maxIssues
