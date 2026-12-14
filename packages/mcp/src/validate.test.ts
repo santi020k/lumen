@@ -225,6 +225,19 @@ describe('validateCode', () => {
     expect(picker(`${withAttributes('placeholder=" " value="2026-12-14"')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder=""')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder="Pick a day"')}${control(named)}${popover}`)).toEqual([])
+    // A hidden element around the value hides it too, while a hidden sibling icon doesn't.
+    const trigger = (content: string) => `<button type="button" data-ui-date-picker-trigger>${content}</button>`
+    const value = '<span data-ui-date-picker-value></span>'
+    expect(picker(`${unlabelled}${control(trigger(`<span aria-hidden="true">${value}</span>`))}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${unlabelled}${control(trigger(`<svg aria-hidden="true"></svg>${value}`))}${popover}`)).toEqual([])
+    // A date input keeps only a real calendar date from its value attribute; defaultValue isn't one.
+    for (const attributes of ['value="2026-99-99"', 'value="2026-02-29"', 'defaultValue="2026-12-14"'])
+      expect(picker(`${withAttributes(`placeholder=" " ${attributes}`)}${control(named)}${popover}`)).toEqual([
+        'missing-accessible-name'
+      ])
+    expect(picker(`${withAttributes('placeholder=" " value="2024-02-29"')}${control(named)}${popover}`)).toEqual([])
     // A popover outside the picker doesn't count.
     expect(
       ruleIds(

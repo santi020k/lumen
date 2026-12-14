@@ -229,6 +229,8 @@ interface ValidationContext {
     popovers: readonly number[]
     values: ReadonlyMap<number, ScannedTag>
     valueStarts: readonly number[]
+    hidden: ReadonlyMap<number, ScannedTag>
+    hiddenStarts: readonly number[]
   }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
@@ -517,19 +519,24 @@ const requiredNativeChild = (
 const attributePositions = (tags: readonly ScannedTag[], name: string): number[] =>
   tags.filter(tag => hasAttribute(tag, [name])).map(tag => tag.start)
 
-/** The first sorted position in [start, end), found by binary search. */
-const firstPositionWithin = (positions: readonly number[], start: number, end: number): number | undefined => {
+/** The index of the first sorted position at or after start, found by binary search. */
+const lowerBound = (positions: readonly number[], start: number): number => {
   let low = 0
   let high = positions.length
 
   while (low < high) {
     const middle = (low + high) >>> 1
 
-    if ((positions[middle] ?? end) < start) low = middle + 1
+    if ((positions[middle] ?? start) < start) low = middle + 1
     else high = middle
   }
 
-  const position = positions[low]
+  return low
+}
+
+/** The first sorted position in [start, end). */
+const firstPositionWithin = (positions: readonly number[], start: number, end: number): number | undefined => {
+  const position = positions[lowerBound(positions, start)]
 
   return position !== undefined && position < end ? position : undefined
 }
@@ -546,6 +553,15 @@ const mayName = (entry: TagAttribute | undefined): boolean =>
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/u
 
+/** Whether text is a real calendar date that a native date input keeps, as Lumen Core parses it. */
+const isCalendarDate = (text: string): boolean => {
+  if (!isoDate.test(text) || text.startsWith('0000-')) return false
+
+  const date = new Date(`${text}T00:00:00.000Z`)
+
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === text
+}
+
 /**
  * Whether the DatePicker enhancer writes text into its value element: the chosen date, or else the
  * input's placeholder. An empty or missing placeholder falls back to the default prompt, while a
@@ -553,9 +569,10 @@ const isoDate = /^\d{4}-\d{2}-\d{2}$/u
  */
 const datePickerValueHasText = (input: ScannedTag): boolean => {
   const attribute = (name: string) => input.attributes.find(entry => entry.name === name)
-  const value = attribute('value') ?? attribute('defaultValue')
+  // Only the value attribute sets an HTML input's value; a date input drops one that isn't a real date.
+  const value = attribute('value')
 
-  if (value?.expression || isoDate.test(value?.value ?? '')) return true
+  if (value?.expression || isCalendarDate(value?.value ?? '')) return true
 
   const placeholder = attribute('placeholder')
   const prompt = placeholder?.value ?? ''
@@ -570,6 +587,29 @@ const hiddenFromName = (tag: ScannedTag): boolean =>
       !entry.expression &&
       (entry.name === 'hidden' || (entry.name === 'aria-hidden' && entry.value?.trim().toLowerCase() === 'true'))
   )
+
+/**
+ * Whether the value element, or an element around it inside the trigger, keeps its text out of the
+ * trigger's name. An element whose end the scan can't find, such as a void element, wraps nothing.
+ */
+const valueHiddenFromName = (context: ValidationContext, trigger: ScannedTag, value: ScannedTag): boolean => {
+  if (hiddenFromName(value)) return true
+
+  const { hidden, hiddenStarts } = context.datePickerParts
+
+  for (let index = lowerBound(hiddenStarts, trigger.openEnd); index < hiddenStarts.length; index++) {
+    const start = hiddenStarts[index]
+
+    if (start === undefined || start >= value.start) break
+
+    const tag = hidden.get(start)
+    const inner = tag ? childrenOf(context.code, tag) : null
+
+    if (tag && inner !== null && value.start < tag.openEnd + inner.length) return true
+  }
+
+  return false
+}
 
 /**
  * Whether the DatePicker enhancer can name its trigger. It binds only a picker that holds a marked
@@ -599,7 +639,7 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
     value.start >= trigger.openEnd &&
     value.start < trigger.openEnd + inner.length &&
     datePickerValueHasText(input) &&
-    !hiddenFromName(value)
+    !valueHiddenFromName(context, trigger, value)
   )
     return true
 
@@ -1191,7 +1231,14 @@ export const validateCode = (
     checked: new Set(),
     code,
     data,
-    datePickerParts: { controls: [], popovers: [], values: new Map(), valueStarts: [] },
+    datePickerParts: {
+      controls: [],
+      popovers: [],
+      values: new Map(),
+      valueStarts: [],
+      hidden: new Map(),
+      hiddenStarts: []
+    },
     framework,
     iconSuggestions: new Map(),
     imports: scanImports(code),
@@ -1217,12 +1264,15 @@ export const validateCode = (
   const values = new Map(
     markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
   )
+  const hidden = new Map(markup.tags.filter(hiddenFromName).map(tag => [tag.start, tag] as const))
 
   context.datePickerParts = {
     controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
     popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover'),
     values,
-    valueStarts: [...values.keys()]
+    valueStarts: [...values.keys()],
+    hidden,
+    hiddenStarts: [...hidden.keys()]
   }
 
   checkImports(context)
