@@ -9088,6 +9088,10 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
 type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextareaFormControlElement
 
+/** A Lumen Textarea takes a current value only once it has upgraded and created its native control. */
+const textareaControlReady = (output: ThemeBuilderOutput): boolean =>
+  Reflect.has(output, 'value') && output.querySelector(':scope > [data-ui-element-control]') !== null
+
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private currentExportFormat: LumenThemeBuilderExportFormat = 'css'
@@ -9534,16 +9538,22 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     this.currentExportValue = exportThemeBuilderValue(this.currentTokens, this.currentScheme, this.currentExportFormat)
 
-    if (output?.localName === 'lumen-textarea' && !Reflect.has(output, 'value')) {
+    if (output?.localName === 'lumen-textarea' && !textareaControlReady(output)) {
       this.#writeExportOnUpgrade(output).catch(() => undefined)
-    } else if (output) {
-      output.value = this.currentExportValue
+
+      return
     }
+
+    // The current output takes this export, so a former output still waiting for Textarea gets none.
+    this.pendingTextareaOutput = null
+
+    if (output) output.value = this.currentExportValue
   }
 
   /**
-   * Textarea may register after the builder. Its value attribute is the authored reset default, so
-   * wait for the upgrade and write the latest export as the current value instead.
+   * Textarea may register after the builder, or connect after it when both connect together. Before
+   * its control exists, a value lands in its value attribute, the authored reset default, so wait for
+   * the control and write the latest export as the current value instead.
    */
   async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
     if (typeof customElements === 'undefined') return
@@ -9561,8 +9571,8 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     this.pendingTextareaOutput = null
 
-    // An output still waiting to upgrade, or moved out of the builder, gets the next export instead.
-    if (latest && Reflect.has(latest, 'value') && this.contains(latest)) latest.value = this.currentExportValue
+    // An output without its control yet, or moved out of the builder, gets the next export instead.
+    if (latest && textareaControlReady(latest) && this.contains(latest)) latest.value = this.currentExportValue
   }
 }
 

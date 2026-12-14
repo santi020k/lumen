@@ -54,11 +54,30 @@ test('a Textarea output registered after the builder keeps its authored reset de
       <lumen-theme-builder data-ui-theme-target="#late-preview">
         <lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea>
       </lumen-theme-builder>
+    </form>
+    <form id="retained">
+      <div id="retained-preview"></div>
+      <lumen-theme-builder data-ui-theme-target="#retained-preview">
+        <lumen-textarea data-ui-theme-output aria-label="Notes">Notes</lumen-textarea>
+      </lumen-theme-builder>
     </form>`
   const form = document.querySelector('form')
   const builder = document.querySelector('lumen-theme-builder')
   const original = document.querySelector('lumen-textarea')
-  if (!form || !builder || !original) throw new Error('Missing late Textarea fixture')
+  const retainedForm = document.querySelector('#retained')
+  const retainedBuilder = retainedForm?.querySelector('lumen-theme-builder')
+  const former = retainedForm?.querySelector('lumen-textarea')
+  if (!form || !builder || !original || !retainedForm || !retainedBuilder || !former)
+    throw new Error('Missing late Textarea fixture')
+
+  // The other builder reconnects with a native output and keeps its former output as a plain field.
+  const native = document.createElement('textarea')
+  native.setAttribute('data-ui-theme-output', '')
+  retainedBuilder.remove()
+  former.removeAttribute('data-ui-theme-output')
+  retainedBuilder.append(native)
+  retainedForm.append(retainedBuilder)
+  expect(native.value).toContain('--ui-')
 
   expect(original.hasAttribute('value')).toBe(false)
 
@@ -80,4 +99,35 @@ test('a Textarea output registered after the builder keeps its authored reset de
   expect(control.value).toContain('--ui-')
   expect(output.hasAttribute('value')).toBe(false)
   expect(control.defaultValue).toBe('Authored')
+  expect(former.querySelector('textarea')?.value).toBe('Notes')
+})
+
+// Needs Textarea registered, so it follows the test above.
+test('an upgraded Textarea that connects with the builder keeps its authored reset default', async () => {
+  expect(customElements.get('lumen-textarea')).toBe(LumenTextareaElement)
+  document.body.innerHTML = '<form><div id="joint-preview"></div></form>'
+  const form = document.querySelector('form')
+  if (!form) throw new Error('Missing joint fixture')
+
+  // createElement upgrades the Textarea, but it creates its control only when it connects.
+  const builder = document.createElement('lumen-theme-builder')
+  builder.setAttribute('data-ui-theme-target', '#joint-preview')
+  const output = document.createElement('lumen-textarea')
+  output.setAttribute('data-ui-theme-output', '')
+  output.setAttribute('aria-label', 'Theme CSS')
+  output.textContent = 'Authored'
+  builder.append(output)
+  // The builder connects first and writes its export before the Textarea connects.
+  form.append(builder)
+  await Promise.resolve()
+  await Promise.resolve()
+
+  const control = output.querySelector('textarea')
+  if (!control) throw new Error('Textarea did not connect')
+
+  expect(control.value).toContain('--ui-')
+  expect(output.hasAttribute('value')).toBe(false)
+  expect(control.defaultValue).toBe('Authored')
+  form.reset()
+  expect(control.value).toBe('Authored')
 })
