@@ -57,8 +57,10 @@ Move `@santi020k/lumen-core` to 6 as well if you import it directly, as the Phon
 examples below do: `pnpm add @santi020k/lumen-core@6`.
 
 Native packages move to the 6 line the same way; the Rust crates made their first release at 6.0.0.
-Swift Package Manager and Cargo resolve the newest 6.x release from these requirements. Gradle needs
-an exact version: the snippet shows the first 6.x release, and the
+Swift Package Manager and Cargo pick the newest 6.x release when they resolve these requirements
+fresh. An existing `Package.resolved` or `Cargo.lock` keeps its pinned version, so update the
+package (`swift package update`, `cargo update -p <crate>`) to move to a newer 6.x release. Gradle
+needs an exact version: the snippet shows the first 6.x release, and the
 [native components guide](native-components.md) lists the newest one.
 
 ```swift
