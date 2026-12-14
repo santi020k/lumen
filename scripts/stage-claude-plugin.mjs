@@ -8,19 +8,31 @@ import { fileURLToPath } from 'node:url'
 const endpoint = 'https://mcp.lumen.santi020k.com/mcp'
 const asJson = value => `${JSON.stringify(value, null, 2)}\n`
 
+// Visits each complete inline link `[label](target)` in one forward pass. A `](` counts only after an
+// opening `[` and a non-empty label, so stray delimiters never produce a target.
+const forEachMarkdownLink = (source, visit) => {
+  let open = -1
+
+  for (let position = 0; position < source.length; position++) {
+    if (source[position] === '[') {
+      open = position
+    } else if (source[position] === ']' && source[position + 1] === '(' && open !== -1 && position > open + 1) {
+      const close = source.indexOf(')', position + 2)
+
+      if (close === -1) return
+
+      visit({ close, label: position, open, target: source.slice(position + 2, close) })
+      position = close
+      open = -1
+    }
+  }
+}
+
 // Returns the exact targets of Markdown links, so a disclosure check can't match part of another URL.
 export const markdownLinkTargets = source => {
   const targets = new Set()
-  let start = source.indexOf('](')
 
-  while (start !== -1) {
-    const end = source.indexOf(')', start + 2)
-
-    if (end === -1) break
-
-    targets.add(source.slice(start + 2, end))
-    start = source.indexOf('](', end + 1)
-  }
+  forEachMarkdownLink(source, ({ target }) => targets.add(target))
 
   return targets
 }
@@ -30,27 +42,13 @@ export const markdownLinkTargets = source => {
 export const keepMarkdownLinks = (source, kept) => {
   let output = ''
   let index = 0
-  let open = -1
 
-  // One forward pass: remember the latest `[`, and finish a link at the next `](...)` after it.
-  for (let position = 0; position < source.length; position++) {
-    if (source[position] === '[') {
-      open = position
-    } else if (source[position] === ']' && source[position + 1] === '(' && open >= index) {
-      const close = source.indexOf(')', position + 2)
-
-      if (close === -1) break
-
-      const target = source.slice(position + 2, close)
-
-      output += kept.has(target)
-        ? source.slice(index, close + 1)
-        : source.slice(index, open) + source.slice(open + 1, position)
-      index = close + 1
-      position = close
-      open = -1
-    }
-  }
+  forEachMarkdownLink(source, ({ close, label, open, target }) => {
+    output += kept.has(target)
+      ? source.slice(index, close + 1)
+      : source.slice(index, open) + source.slice(open + 1, label)
+    index = close + 1
+  })
 
   return output + source.slice(index)
 }

@@ -89,6 +89,9 @@ test('README disclosure matches whole Markdown link targets only', () => {
   assert.equal(markdownLinkTargets(`[Lookalike](https://evil.example/?next=${endpoint})`).has(endpoint), false)
   assert.equal(markdownLinkTargets(`Plain text ${endpoint} is not a link.`).size, 0)
   assert.equal(markdownLinkTargets('[unterminated](https://example.com').size, 0)
+  assert.equal(markdownLinkTargets(`Missing opening bracket](${endpoint})`).size, 0)
+  assert.equal(markdownLinkTargets(`](${endpoint})`).size, 0)
+  assert.equal(markdownLinkTargets(`Empty label [](${endpoint})`).size, 0)
 
   const adversarial = `${'](['.repeat(50_000)}${'('.repeat(50_000)}`
   const started = performance.now()
