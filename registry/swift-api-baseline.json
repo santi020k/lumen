@@ -14071,22 +14071,22 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -14464,6 +14464,15 @@
             "LumenTooltip"
           ],
           "precise": "s:7LumenUI0A7TooltipV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:text:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
@@ -55505,22 +55514,22 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -55898,6 +55907,15 @@
             "LumenTooltip"
           ],
           "precise": "s:7LumenUI0A7TooltipV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:text:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
@@ -133382,22 +133400,22 @@
           "precise": "s:7LumenUI0A7ListBoxV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVyShySSGGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288)",
+          "declaration": "@MainActor init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false, requiredLabel: String = \"Required\", emptyMessage: String = \"No options available\", loadingMessage: String = \"Loading options\", maxHeight: CGFloat = 288, autoFocus: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenListBox",
-            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)"
+            "init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:autoFocus:)"
           ],
-          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeightACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVtcfc"
+          "precise": "s:7LumenUI0A7ListBoxV_9selection7options10showsLabel8disabled7loading8required0kH012emptyMessage0jM09maxHeight9autoFocusACSS_05SwiftB07BindingVySSSgGSayAA0acD6OptionVGS4bS3S14CoreFoundation7CGFloatVSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -133775,6 +133793,15 @@
             "LumenTooltip"
           ],
           "precise": "s:7LumenUI0A7TooltipV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:text:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
