@@ -162,6 +162,9 @@ describe('validateCode', () => {
     // Without a value element or a label on its input, the enhancer has nothing to name the trigger with.
     expect(picker(input('id="when"'))).toEqual(['missing-accessible-name'])
     expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([])
+    expect(picker(input('id="when"'), empty, '<label for="when">When</label>')).toEqual(['native-element'])
+    // Only label elements label a control; another element's for attribute doesn't.
+    expect(picker(input('id="when"'), empty, '<output for="when"></output>')).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="Appointment"'))).toEqual([])
     expect(picker(input('aria-labelledby="when-label"'))).toEqual([])
     // The enhancer handles only the first marked trigger, so a second one needs its own name.

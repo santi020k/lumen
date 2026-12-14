@@ -475,11 +475,15 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
   return typeof id === 'string' && context.labelTargets.has(id)
 }
 
-/** Ids that a label's for or htmlFor attribute targets. */
+const labelElements = new Set(['label', 'lumen-label'])
+
+/** Ids that a label element's for or htmlFor attribute targets; other elements' for doesn't label. */
 const labelTargets = (tags: readonly ScannedTag[]): Set<string> => {
   const targets = new Set<string>()
 
   for (const tag of tags) {
+    if (!labelElements.has(tag.name)) continue
+
     for (const entry of tag.attributes) {
       if ((entry.name === 'for' || entry.name === 'htmlFor') && entry.value) targets.add(entry.value)
     }
