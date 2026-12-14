@@ -26,6 +26,8 @@ is supported, not automatically a defect.
 Keep source-only setup findings separate from measured route requests.
 Flag visible stock browser or platform controls when the adapter or a project component built on
 Lumen covers the interaction. Check required children, fallback behavior, and platform support first.
+Don't flag a control whose native behavior the product requires, such as `NativeSelect` for a
+required native picker.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
 application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
 the catalog matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
