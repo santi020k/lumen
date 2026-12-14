@@ -68,7 +68,8 @@
   /* A rail panel measures its own width, so a narrow panel in a wide viewport stays stacked. */
   .ui-workspace-panel[data-layout="rail"] {
     container-type: inline-size;
-    grid-template-columns: minmax(min(12rem, 100%), 0.32fr) minmax(0, 1fr);
+    /* No minimum widths: stacked children span both tracks and the gap, which must fit a narrow panel. */
+    grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
   }
 
   .ui-workspace-panel[data-layout="rail"] > * {

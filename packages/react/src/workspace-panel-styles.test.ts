@@ -40,6 +40,10 @@ test('rail panels choose their layout from their own width', () => {
   expect(css).toContain('@container (min-width: 56rem)')
 })
 
+test('rail tracks have no minimum width, so a narrow stacked panel fits its gap', () => {
+  expect(css).toContain('grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);')
+})
+
 test('header text can shrink and break long words', () => {
   expect(css).toMatch(/\.ui-workspace-panel__header > \* \{\s*min-width: 0;/u)
   expect(css).toMatch(/\.ui-workspace-panel__description \{[^}]*overflow-wrap: anywhere;/u)
