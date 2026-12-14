@@ -17,7 +17,7 @@
 
 **Plugin 6.2.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
-Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 6.2.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. The handoff asks the coding agent to check the installed version before using the bundled contract.
+Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 6.2.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. Lumen 6 minor releases share one contract, so a 6.1 web or SwiftUI project chooses the 6.0.0 target. The handoff asks the coding agent to check the installed version before using the bundled contract.
 
 | Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                        |
 | ------------- | ------------- | ------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
