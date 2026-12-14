@@ -223,6 +223,8 @@ interface ValidationContext {
   checked: Set<string>
   code: string
   data: LumenData
+  /** Start offsets, in document order, of the parts the DatePicker enhancer requires besides its children. */
+  datePickerParts: { controls: readonly number[]; popovers: readonly number[] }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
   iconSuggestions: Map<string, string[]>
@@ -506,18 +508,52 @@ const requiredNativeChild = (
   return innermost && child ? { child, scope: innermost } : undefined
 }
 
+/** Start offsets of the tags that carry an attribute; tags arrive in document order. */
+const attributePositions = (tags: readonly ScannedTag[], name: string): number[] =>
+  tags.filter(tag => hasAttribute(tag, [name])).map(tag => tag.start)
+
+/** Whether any sorted position falls in [start, end), by binary search. */
+const hasPositionWithin = (positions: readonly number[], start: number, end: number): boolean => {
+  let low = 0
+  let high = positions.length
+
+  while (low < high) {
+    const middle = (low + high) >>> 1
+
+    if ((positions[middle] ?? end) < start) low = middle + 1
+    else high = middle
+  }
+
+  return (positions[low] ?? end) < end
+}
+
 /**
- * Whether the DatePicker enhancer can name its trigger: it writes the chosen date or a prompt into a
- * value element, and moves the input's id and ARIA labels to the trigger.
+ * Whether an attribute can supply a name: a nonempty static value, or an expression whose value
+ * the validator can't know. An empty or bare attribute names nothing.
+ */
+const mayName = (entry: TagAttribute | undefined): boolean =>
+  entry !== undefined && (entry.expression || (entry.value ?? '').trim() !== '')
+
+/**
+ * Whether the DatePicker enhancer can name its trigger. It binds only a picker that holds a marked
+ * native input, a control and a popover. It then writes the chosen date or a prompt into a value
+ * element, and moves the input's id and ARIA labels to the trigger.
  */
 const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildScope, trigger: ScannedTag): boolean => {
+  const input = scope.labelSource
+  const { controls, popovers } = context.datePickerParts
+
+  if (
+    !input ||
+    !hasPositionWithin(controls, scope.start, scope.end) ||
+    !hasPositionWithin(popovers, scope.start, scope.end)
+  )
+    return false
+
   if (childrenOf(context.code, trigger)?.includes('data-ui-date-picker-value')) return true
 
-  const input = scope.labelSource
-
-  if (!input) return false
-
-  if (hasAttribute(input, ['aria-label', 'aria-labelledby'])) return true
+  if (['aria-label', 'aria-labelledby'].some(name => mayName(input.attributes.find(entry => entry.name === name))))
+    return true
 
   const id = input.attributes.find(entry => entry.name === 'id')?.value
 
@@ -1101,6 +1137,7 @@ export const validateCode = (
     checked: new Set(),
     code,
     data,
+    datePickerParts: { controls: [], popovers: [] },
     framework,
     iconSuggestions: new Map(),
     imports: scanImports(code),
@@ -1122,6 +1159,11 @@ export const validateCode = (
   const markup = scanMarkup(code)
 
   context.labelTargets = labelTargets(markup.tags)
+
+  context.datePickerParts = {
+    controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
+    popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover')
+  }
 
   checkImports(context)
 

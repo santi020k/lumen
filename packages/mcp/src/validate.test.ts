@@ -141,7 +141,11 @@ describe('validateCode', () => {
     const marked = '<input class="ui-date-picker__native" id="date" type="date" data-ui-date-picker-native>'
 
     expect(ruleIds(picker(marked), 'elements')).toEqual([])
-    expect(ruleIds(picker('<input id="date" type="date">'), 'elements')).toEqual(['native-element'])
+    // Without its marked input the enhancer skips the picker, so the trigger stays unnamed too.
+    expect(ruleIds(picker('<input id="date" type="date">'), 'elements')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
     expect(ruleIds('defineLumenElements()\n<input type="date" data-ui-date-picker-native>', 'elements')).toEqual([
       'native-element'
     ])
@@ -169,6 +173,33 @@ describe('validateCode', () => {
     expect(picker(input('aria-labelledby="when-label"'))).toEqual([])
     // The enhancer handles only the first marked trigger, so a second one needs its own name.
     expect(picker(input('aria-label="Appointment"'), `${empty}${empty}`)).toEqual(['missing-accessible-name'])
+    // It copies an empty label as it is, which names nothing; an expression may hold a name.
+    expect(picker(input('aria-label=""'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="  " aria-labelledby'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="" aria-labelledby="when-label"'))).toEqual([])
+    expect(picker(input('aria-label={label}'))).toEqual([])
+  })
+
+  it('names a date picker trigger only when the enhancer can bind the picker', () => {
+    const named = '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button>'
+    const native = '<input type="date" data-ui-date-picker-native aria-label="Appointment">'
+    const control = (triggers: string) => `<div data-ui-date-picker-control hidden>${triggers}</div>`
+    const popover = '<div data-ui-date-picker-popover hidden></div>'
+    const picker = (parts: string) =>
+      ruleIds(`defineLumenElements()\n<lumen-date-picker>${parts}</lumen-date-picker>`, 'elements')
+
+    expect(picker(`${native}${control(named)}${popover}`)).toEqual([])
+    // The enhancer leaves a picker without its native input, control or popover unbound and the trigger unnamed.
+    expect(picker(`${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${named}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${control(named)}`)).toEqual(['missing-accessible-name'])
+    // A popover outside the picker doesn't count.
+    expect(
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker>${native}${control(named)}</lumen-date-picker>${popover}`,
+        'elements'
+      )
+    ).toEqual(['missing-accessible-name'])
   })
 
   it('stays fast with many unclosed date pickers', () => {
