@@ -39,10 +39,17 @@ test('the playground reinitializes after client navigation', async ({ page }) =>
   await expect(page).toHaveURL(/\/docs\/components\/scroll-reveal$/)
   // The URL changes during the DOM swap, before scripts and the page-load event finish.
   // Complete the forward navigation before testing history restoration.
-  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', '/docs/components/scroll-reveal')
+  // Software-rendered WebKit on CI can take longer than the default wait to finish a view transition.
+  const transition = { timeout: 15_000 }
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-motion-test-loaded-path',
+    '/docs/components/scroll-reveal',
+    transition
+  )
   await page.goBack()
   await expect(page).toHaveURL(new RegExp(`${route}$`))
-  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', route)
+  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', route, transition)
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/)
   await page.getByRole('button', { name: 'Add item', exact: true }).click()
   await expect(page.locator('[data-motion-list] [role="listitem"]')).toHaveCount(2)

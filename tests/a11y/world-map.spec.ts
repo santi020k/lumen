@@ -5,6 +5,8 @@ import { expect, type Locator, test } from '@playwright/test'
 const chooseCountry = async (map: Locator, value: string) => {
   await map.locator('[data-ui-select-trigger]').click()
   await map.locator(`[data-ui-select-option][data-value="${value}"]`).click()
+  // The closed list fades out before it leaves the layout; wait so later checks see the settled page.
+  await expect(map.locator('[data-ui-select-list]')).toBeHidden()
 }
 
 test('RTL map zoom preserves viewport and pointer anchors and fits highlighted geometry', async ({ page }) => {
