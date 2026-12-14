@@ -8,15 +8,18 @@ import { fileURLToPath } from 'node:url'
 const endpoint = 'https://mcp.lumen.santi020k.com/mcp'
 const asJson = value => `${JSON.stringify(value, null, 2)}\n`
 
-// Visits each complete inline link `[label](target)` in one forward pass. A `](` counts only after an
-// opening `[` and a non-empty label, so stray delimiters never produce a target.
+// Visits each complete inline link `[label](target)` in one forward pass. A `](` counts only when it
+// closes the latest `[` with a non-empty label, so stray delimiters never produce a target.
 const forEachMarkdownLink = (source, visit) => {
   let open = -1
 
   for (let position = 0; position < source.length; position++) {
     if (source[position] === '[') {
       open = position
-    } else if (source[position] === ']' && source[position + 1] === '(' && open !== -1 && position > open + 1) {
+    } else if (source[position] === ']' && source[position + 1] !== '(') {
+      // A bracket that closes without a target ends the label, as in `[text] then ](url)`.
+      open = -1
+    } else if (source[position] === ']' && open !== -1 && position > open + 1) {
       const close = source.indexOf(')', position + 2)
 
       if (close === -1) return
