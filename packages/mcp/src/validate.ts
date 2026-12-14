@@ -104,13 +104,29 @@ const nativeElementComponents: Readonly<Record<string, string>> = {
   textarea: 'Textarea'
 }
 
-// Native children a Lumen wrapper's documented contract requires. Table renders a wrapper around a
-// native <table>; lumen-dialog and lumen-alert-dialog own a native <dialog> child.
-const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<string, string>>>> = {
-  astro: { Table: 'table' },
-  elements: { AlertDialog: 'dialog', Dialog: 'dialog', Table: 'table' },
-  react: { Table: 'table' }
+interface NativeChildContract {
+  /** A marker attribute the child must carry, when the wrapper enhances only its marked children. */
+  attribute?: string
+  tag: string
 }
+
+// Native children a Lumen wrapper's documented contract requires. Table renders a wrapper around a
+// native <table>; lumen-dialog and lumen-alert-dialog own a native <dialog> child. lumen-date-picker
+// enhances its marked native date input and names its marked trigger from that input's label.
+const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<string, readonly NativeChildContract[]>>>> =
+  {
+    astro: { Table: [{ tag: 'table' }] },
+    elements: {
+      AlertDialog: [{ tag: 'dialog' }],
+      DatePicker: [
+        { attribute: 'data-ui-date-picker-native', tag: 'input' },
+        { attribute: 'data-ui-date-picker-trigger', tag: 'button' }
+      ],
+      Dialog: [{ tag: 'dialog' }],
+      Table: [{ tag: 'table' }]
+    },
+    react: { Table: [{ tag: 'table' }] }
+  }
 
 const inputTypeComponents: Readonly<Record<string, string>> = {
   button: 'Button',
@@ -185,7 +201,7 @@ interface CatalogIndex {
 
 /** Where a wrapper's required native child may appear: from the wrapper's opening tag to its closing tag. */
 interface NativeChildScope {
-  child: string
+  children: readonly NativeChildContract[]
   end: number
   start: number
 }
@@ -400,17 +416,24 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
 }
 
 const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
-  const child = nativeChildContracts[context.framework][component.name]
+  const children = nativeChildContracts[context.framework][component.name]
 
-  if (!child || tag.selfClosing) return
+  if (!children || tag.selfClosing) return
 
   const close = context.code.indexOf(`</${tag.name}`, tag.openEnd)
 
-  context.nativeChildScopes.push({ child, end: close === -1 ? context.code.length : close, start: tag.openEnd })
+  context.nativeChildScopes.push({ children, end: close === -1 ? context.code.length : close, start: tag.openEnd })
 }
 
+const matchesNativeChild = (tag: ScannedTag, child: NativeChildContract): boolean =>
+  child.tag === tag.name &&
+  (child.attribute === undefined || tag.attributes.some(entry => entry.name === child.attribute))
+
 const isRequiredNativeChild = (context: ValidationContext, tag: ScannedTag): boolean =>
-  context.nativeChildScopes.some(scope => scope.child === tag.name && tag.start >= scope.start && tag.start < scope.end)
+  context.nativeChildScopes.some(
+    scope =>
+      tag.start >= scope.start && tag.start < scope.end && scope.children.some(child => matchesNativeChild(tag, child))
+  )
 
 // --- Lumen 6 removals and icon names --------------------------------------------------------------
 // Data comes from the snapshot: icons (icons/lumen.icons.json plus the lumen doctor removal tables)
@@ -688,9 +711,12 @@ const nativeEquivalent = (context: ValidationContext, tag: ScannedTag): LumenCom
 const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void => {
   const handRolled = handRolledComponent(context, tag)
 
+  const required = isRequiredNativeChild(context, tag)
+
   if (tag.name === 'img') reportMissingAlt(context, tag, '<img>')
 
-  if (tag.name === 'button') reportMissingName(context, tag, '<button>')
+  // A required child takes its name from its wrapper, as the DatePicker trigger does from the input.
+  if (tag.name === 'button' && !required) reportMissingName(context, tag, '<button>')
 
   if (handRolled) {
     context.report(handRolled.entry.start, {
@@ -704,7 +730,7 @@ const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void =
     return
   }
 
-  if (isRequiredNativeChild(context, tag)) return
+  if (required) return
 
   const component = nativeEquivalent(context, tag)
 

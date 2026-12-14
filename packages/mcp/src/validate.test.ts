@@ -125,6 +125,31 @@ describe('validateCode', () => {
     ])
   })
 
+  it('accepts the marked native children of lumen-date-picker and only those', () => {
+    const picker = (input: string) =>
+      [
+        'defineLumenElements()',
+        '<lumen-label for="date">Appointment</lumen-label>',
+        '<lumen-date-picker>',
+        `  ${input}`,
+        '  <div class="ui-date-picker__control" data-ui-date-picker-control hidden>',
+        '    <button type="button" class="ui-date-picker__trigger" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button>',
+        '  </div>',
+        '  <div class="ui-date-picker__popover" data-ui-date-picker-popover hidden><lumen-calendar></lumen-calendar></div>',
+        '</lumen-date-picker>'
+      ].join('\n')
+    const marked = '<input class="ui-date-picker__native" id="date" type="date" data-ui-date-picker-native>'
+
+    expect(ruleIds(picker(marked), 'elements')).toEqual([])
+    expect(ruleIds(picker('<input id="date" type="date">'), 'elements')).toEqual(['native-element'])
+    expect(ruleIds('defineLumenElements()\n<input type="date" data-ui-date-picker-native>', 'elements')).toEqual([
+      'native-element'
+    ])
+    expect(
+      ruleIds('defineLumenElements()\n<button type="button" data-ui-date-picker-trigger></button>', 'elements')
+    ).toEqual(['missing-accessible-name', 'native-element'])
+  })
+
   it('stays fast with many unclosed wrappers', () => {
     const imports = "import { Table } from '@santi020k/lumen-react'\n"
     const code = `${imports}${'<Table>'.repeat(2000)}<table />`
