@@ -11,6 +11,7 @@
 - Use the themed Select for the WorldMap country picker and reuse Lumen buttons and fields in Astro compositions. Guide AI-generated interfaces toward project components built on Lumen and the public controls available in each adapter.
 
 - Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
+- Keep Select options available when a select that started disabled is enabled. Current Chromium and WebKit report every option of a disabled select as disabled, so the WorldMap country picker could not choose a country.
 - Updated dependencies [`d89b7fb`, `d89b7fb`]:
   - @santi020k/lumen-core@6.2.0
 

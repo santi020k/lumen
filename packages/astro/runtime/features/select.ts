@@ -44,6 +44,13 @@ const getSelectedSelectItem = (root: HTMLElement): HTMLElement | undefined =>
 const isPrintableKey = (event: KeyboardEvent): boolean =>
   event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey
 
+/**
+ * Reads an option's own disabled state. Current Chromium and WebKit also match :disabled on every
+ * option of a disabled select, which would keep options disabled after the select is enabled.
+ */
+const isOptionDisabled = (option: HTMLOptionElement): boolean =>
+  option.disabled || (option.parentElement instanceof HTMLOptGroupElement && option.parentElement.disabled)
+
 const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): void => {
   const items = [...select.options]
     .filter(option => !option.hasAttribute('data-ui-select-placeholder'))
@@ -60,7 +67,7 @@ const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): v
 
       item.textContent = option.label
 
-      if (option.matches(':disabled')) {
+      if (isOptionDisabled(option)) {
         item.disabled = true
 
         item.setAttribute('aria-disabled', 'true')
