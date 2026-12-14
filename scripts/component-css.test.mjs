@@ -1469,3 +1469,12 @@ test('Code reads its documented header and copy background variables', async () 
   assert.match(body('.ui-code'), /--ui-code-header-bg: transparent;/u)
   assert.match(body('.ui-code'), /--ui-code-copy-bg: transparent;/u)
 })
+
+test('Paper header titles keep page heading overrides and fall back to the serif weight', async () => {
+  const paper = await read('packages/lumen/styles/themes/paper.css')
+
+  assert.match(
+    paper,
+    /\.ui-section-header \[data-slot="section-header-title"\],[^{]*\{[^}]*font-weight: var\(--ui-heading-weight, 500\);[^}]*letter-spacing: var\(--ui-heading-tracking, -0\.025em\);/u
+  )
+})
