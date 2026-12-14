@@ -165,7 +165,10 @@ describe('validateCode', () => {
 
     // Without a value element or a label on its input, the enhancer has nothing to name the trigger with.
     expect(picker(input('id="when"'))).toEqual(['missing-accessible-name'])
-    expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([])
+    // A native label names the trigger once the input's id moves to it; lumen-label only styles text.
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([
+      'missing-accessible-name'
+    ])
     expect(picker(input('id="when"'), empty, '<label for="when">When</label>')).toEqual(['native-element'])
     // An empty label names nothing, while an expression may.
     expect(picker(input('id="when"'), empty, '<lumen-label for="when"></lumen-label>')).toEqual([
@@ -175,7 +178,7 @@ describe('validateCode', () => {
       'native-element',
       'missing-accessible-name'
     ])
-    expect(picker(input('id="when"'), empty, '<lumen-label for="when">{label}</lumen-label>')).toEqual([])
+    expect(picker(input('id="when"'), empty, '<label for="when">{label}</label>')).toEqual(['native-element'])
     // Only label elements label a control; another element's for attribute doesn't.
     expect(picker(input('id="when"'), empty, '<output for="when"></output>')).toEqual(['missing-accessible-name'])
     expect(picker(input('aria-label="Appointment"'))).toEqual([])
@@ -232,6 +235,11 @@ describe('validateCode', () => {
       'missing-accessible-name'
     ])
     expect(picker(`${unlabelled}${control(trigger(`<svg aria-hidden="true"></svg>${value}`))}${popover}`)).toEqual([])
+    // Nested elements of the same name pair up, so the wrapper's own closing tag decides what it wraps.
+    const nested = `<span aria-hidden="true"><span></span>${value}</span>`
+    expect(picker(`${unlabelled}${control(trigger(nested))}${popover}`)).toEqual(['missing-accessible-name'])
+    const closed = `<span aria-hidden="true"><span></span></span>${value}`
+    expect(picker(`${unlabelled}${control(trigger(closed))}${popover}`)).toEqual([])
     // A date input keeps only a real calendar date from its value attribute; defaultValue isn't one.
     for (const attributes of ['value="2026-99-99"', 'value="2026-02-29"', 'defaultValue="2026-12-14"'])
       expect(picker(`${withAttributes(`placeholder=" " ${attributes}`)}${control(named)}${popover}`)).toEqual([
