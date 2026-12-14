@@ -224,7 +224,12 @@ interface ValidationContext {
   code: string
   data: LumenData
   /** Start offsets, in document order, of the parts the DatePicker enhancer requires besides its children. */
-  datePickerParts: { controls: readonly number[]; popovers: readonly number[]; values: readonly number[] }
+  datePickerParts: {
+    controls: readonly number[]
+    popovers: readonly number[]
+    values: ReadonlyMap<number, ScannedTag>
+    valueStarts: readonly number[]
+  }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
   iconSuggestions: Map<string, string[]>
@@ -539,6 +544,33 @@ const hasPositionWithin = (positions: readonly number[], start: number, end: num
 const mayName = (entry: TagAttribute | undefined): boolean =>
   entry !== undefined && (entry.expression || (entry.value ?? '').trim() !== '')
 
+const isoDate = /^\d{4}-\d{2}-\d{2}$/u
+
+/**
+ * Whether the DatePicker enhancer writes text into its value element: the chosen date, or else the
+ * input's placeholder. An empty or missing placeholder falls back to the default prompt, while a
+ * blank one replaces it with nothing visible. Expressions may supply either.
+ */
+const datePickerValueHasText = (input: ScannedTag): boolean => {
+  const attribute = (name: string) => input.attributes.find(entry => entry.name === name)
+  const value = attribute('value') ?? attribute('defaultValue')
+
+  if (value?.expression || isoDate.test(value?.value ?? '')) return true
+
+  const placeholder = attribute('placeholder')
+  const prompt = placeholder?.value ?? ''
+
+  return !placeholder || placeholder.expression || prompt === '' || prompt.trim() !== ''
+}
+
+/** Whether a static attribute keeps an element's text out of its parent's accessible name. */
+const hiddenFromName = (tag: ScannedTag): boolean =>
+  tag.attributes.some(
+    entry =>
+      !entry.expression &&
+      (entry.name === 'hidden' || (entry.name === 'aria-hidden' && entry.value?.trim().toLowerCase() === 'true'))
+  )
+
 /**
  * Whether the DatePicker enhancer can name its trigger. It binds only a picker that holds a marked
  * native input, a control and a popover. It then writes the chosen date or a prompt into a value
@@ -546,7 +578,7 @@ const mayName = (entry: TagAttribute | undefined): boolean =>
  */
 const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildScope, trigger: ScannedTag): boolean => {
   const input = scope.labelSource
-  const { controls, popovers, values } = context.datePickerParts
+  const { controls, popovers, values, valueStarts } = context.datePickerParts
 
   if (
     !input ||
@@ -555,11 +587,20 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
   )
     return false
 
-  // The enhancer fills the picker's first value element, which names the trigger only from inside it.
+  // The enhancer fills the picker's first value element, which names the trigger only from inside it,
+  // with text, and while assistive technology can read it.
   const inner = childrenOf(context.code, trigger)
-  const value = firstPositionWithin(values, scope.start, scope.end)
+  const start = firstPositionWithin(valueStarts, scope.start, scope.end)
+  const value = start === undefined ? undefined : values.get(start)
 
-  if (inner !== null && value !== undefined && value >= trigger.openEnd && value < trigger.openEnd + inner.length)
+  if (
+    inner !== null &&
+    value !== undefined &&
+    value.start >= trigger.openEnd &&
+    value.start < trigger.openEnd + inner.length &&
+    datePickerValueHasText(input) &&
+    !hiddenFromName(value)
+  )
     return true
 
   if (['aria-label', 'aria-labelledby'].some(name => mayName(input.attributes.find(entry => entry.name === name))))
@@ -1150,7 +1191,7 @@ export const validateCode = (
     checked: new Set(),
     code,
     data,
-    datePickerParts: { controls: [], popovers: [], values: [] },
+    datePickerParts: { controls: [], popovers: [], values: new Map(), valueStarts: [] },
     framework,
     iconSuggestions: new Map(),
     imports: scanImports(code),
@@ -1173,10 +1214,15 @@ export const validateCode = (
 
   context.labelTargets = labelTargets(code, markup.tags)
 
+  const values = new Map(
+    markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
+  )
+
   context.datePickerParts = {
     controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
     popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover'),
-    values: attributePositions(markup.tags, 'data-ui-date-picker-value')
+    values,
+    valueStarts: [...values.keys()]
   }
 
   checkImports(context)

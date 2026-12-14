@@ -214,6 +214,18 @@ describe('validateCode', () => {
       'missing-accessible-name'
     ])
     expect(picker(`${unlabelled}${control(named)}${popover}`)).toEqual([])
+    // The value element names the trigger only with text that assistive technology can read. A blank
+    // placeholder replaces the default prompt unless a chosen date supplies the text.
+    const hiddenValue =
+      '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value aria-hidden="true"></span></button>'
+    expect(picker(`${unlabelled}${control(hiddenValue)}${popover}`)).toEqual(['missing-accessible-name'])
+    const withAttributes = (attributes: string) => unlabelled.replace('>', ` ${attributes}>`)
+    expect(picker(`${withAttributes('placeholder=" "')}${control(named)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${withAttributes('placeholder=" " value="2026-12-14"')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder=""')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder="Pick a day"')}${control(named)}${popover}`)).toEqual([])
     // A popover outside the picker doesn't count.
     expect(
       ruleIds(
