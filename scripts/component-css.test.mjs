@@ -1104,7 +1104,7 @@ test('buttons and fields share one default height outside density scopes', async
 
   assert.match(
     css,
-    /\.ui-command > :is\(input, \.ui-input\):first-child \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
+    /\.ui-command > :is\(input, \.ui-input\):first-child,\s*\.ui-command > :where\(lumen-input\):first-child > :is\(input, \.ui-input\) \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
   )
 
   // Fields used to fall back to 2.75rem while buttons fell back to 2.5rem, so a row misaligned.
