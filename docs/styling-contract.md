@@ -89,7 +89,8 @@ import Lumen's layer prelude first, Tailwind second, and Lumen styles third. The
 ### Headers and hero composition
 
 `Hero`, `PageHeader` and `SectionHeader` follow the active preset's heading weight and tracking.
-Paper uses its serif headings. Set `headingLevel` for document order. To change the visual
+Paper uses its serif headings. Set `headingLevel` in Astro and React, or the `heading-level`
+attribute on Web Components, for document order. To change the visual
 hierarchy, use `size="sm"` on a compact SectionHeader or scope the Hero properties to one instance.
 
 ```css
