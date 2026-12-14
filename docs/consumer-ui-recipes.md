@@ -191,8 +191,10 @@ package, and is marked `@available(macOS 14, *)`: gate it with `if #available(ma
 the target still supports macOS 13. It opens a single-selection popover with focus in the search
 field. Supply identifiable options, a selection
 binding, a display name and an icon view. An optional `detail` closure adds a second line to each result.
-Typing filters the names and preserves the order of the supplied options. Return chooses the first
-match, Down moves focus into the results, and Escape closes the popover.
+Typing filters the names and preserves the order of the supplied options. Up and Down highlight a
+match while focus stays in the search field, so they work with macOS Keyboard navigation off. Return
+chooses the highlighted match, or the first one. With Keyboard navigation on, Tab also reaches the
+result buttons, which Return and Space activate. Escape closes the popover.
 
 ## macOS desktop shell and menu-bar panel
 

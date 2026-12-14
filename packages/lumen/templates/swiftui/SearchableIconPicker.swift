@@ -13,14 +13,30 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
   var detail: (Option) -> String? = { _ in nil }
   @ViewBuilder let icon: (Option) -> Icon
 
+  @Environment(\.lumenTheme) private var theme
   @State private var presented = false
   @State private var query = ""
+  @State private var activeRow: Option.ID?
   @FocusState private var searchFocused: Bool
   @FocusState private var focusedRow: Option.ID?
 
   private func choose(_ option: Option) {
     selection = option.id
     presented = false
+  }
+
+  /// Moves the highlighted match while focus stays in the search field. Result buttons take focus
+  /// only when macOS Keyboard navigation is on, so the arrow keys can't rely on moving focus.
+  private func moveActiveRow(_ step: Int, in matches: [Option]) -> KeyPress.Result {
+    guard !matches.isEmpty else { return .ignored }
+    guard let index = matches.firstIndex(where: { $0.id == activeRow }) else {
+      guard step > 0 else { return .ignored }
+      activeRow = matches[0].id
+      return .handled
+    }
+    let next = index + step
+    activeRow = next < 0 ? nil : matches[min(next, matches.count - 1)].id
+    return .handled
   }
 
   var body: some View {
@@ -54,12 +70,14 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
         .accessibilityLabel(prompt)
         .textFieldStyle(.roundedBorder)
         .focused($searchFocused)
-        .onSubmit { if let first = matches.first { choose(first) } }
-        .onKeyPress(.downArrow) {
-          guard let first = matches.first else { return .ignored }
-          focusedRow = first.id
-          return .handled
+        .onSubmit {
+          if let option = matches.first(where: { $0.id == activeRow }) ?? matches.first {
+            choose(option)
+          }
         }
+        .onKeyPress(.downArrow) { moveActiveRow(1, in: matches) }
+        .onKeyPress(.upArrow) { moveActiveRow(-1, in: matches) }
+        .onChange(of: query) { activeRow = nil }
       if matches.isEmpty {
         Text("No matches").foregroundStyle(.secondary)
       } else {
@@ -86,6 +104,10 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
                   .contentShape(Rectangle())
                 }
                 .buttonStyle(LumenButtonStyle(intent: .quiet, size: .sm))
+                .background(
+                  RoundedRectangle(cornerRadius: LumenRadius.sm)
+                    .fill(option.id == activeRow ? theme.colors.brandSoft : .clear)
+                )
                 .accessibilityAddTraits(option.id == selection ? .isSelected : [])
                 .focused($focusedRow, equals: option.id)
                 .onKeyPress(.return) {
@@ -109,6 +131,10 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
             }
           }
           .onChange(of: focusedRow) { _, id in
+            // A row focused with Tab or the arrow keys carries the highlight, so only one row shows it.
+            if let id { activeRow = id }
+          }
+          .onChange(of: activeRow) { _, id in
             if let id { proxy.scrollTo(id) }
           }
           .onChange(of: query) {
