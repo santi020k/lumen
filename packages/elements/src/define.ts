@@ -9094,7 +9094,8 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
   private currentExportValue = ''
   private currentScheme: LumenThemeBuilderScheme = 'light'
   private currentTokens: LumenThemeTokens | null = null
-  private exportAwaitsTextarea = false
+  /** The output that receives the export once Textarea registers; the latest one wins. */
+  private pendingTextareaOutput: ThemeBuilderOutput | null = null
 
   override connectedCallback() {
     super.connectedCallback()
@@ -9545,16 +9546,23 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
    * wait for the upgrade and write the latest export as the current value instead.
    */
   async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
-    if (this.exportAwaitsTextarea || typeof customElements === 'undefined') return
+    if (typeof customElements === 'undefined') return
 
-    this.exportAwaitsTextarea = true
+    const waiting = this.pendingTextareaOutput !== null
+
+    // A replacement output, such as one found after the builder reconnects, takes the pending write.
+    this.pendingTextareaOutput = output
+
+    if (waiting) return
 
     await customElements.whenDefined('lumen-textarea')
 
-    this.exportAwaitsTextarea = false
+    const latest = this.pendingTextareaOutput
+
+    this.pendingTextareaOutput = null
 
     // An output still waiting to upgrade, or moved out of the builder, gets the next export instead.
-    if (Reflect.has(output, 'value') && this.contains(output)) output.value = this.currentExportValue
+    if (latest && Reflect.has(latest, 'value') && this.contains(latest)) latest.value = this.currentExportValue
   }
 }
 

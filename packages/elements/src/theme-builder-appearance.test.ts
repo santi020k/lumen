@@ -55,10 +55,22 @@ test('a Textarea output registered after the builder keeps its authored reset de
         <lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea>
       </lumen-theme-builder>
     </form>`
-  const output = document.querySelector('lumen-textarea')
-  if (!output) throw new Error('Missing late Textarea fixture')
+  const form = document.querySelector('form')
+  const builder = document.querySelector('lumen-theme-builder')
+  const original = document.querySelector('lumen-textarea')
+  if (!form || !builder || !original) throw new Error('Missing late Textarea fixture')
 
-  expect(output.hasAttribute('value')).toBe(false)
+  expect(original.hasAttribute('value')).toBe(false)
+
+  // The builder reconnects with a replacement output while Textarea is still unregistered.
+  const output = document.createElement('lumen-textarea')
+  output.setAttribute('data-ui-theme-output', '')
+  output.setAttribute('aria-label', 'Theme CSS')
+  output.textContent = 'Authored'
+  builder.remove()
+  original.replaceWith(output)
+  form.append(builder)
+
   customElements.define('lumen-textarea', LumenTextareaElement)
   await customElements.whenDefined('lumen-textarea')
 
