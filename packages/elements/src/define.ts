@@ -9094,6 +9094,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
   private currentExportValue = ''
   private currentScheme: LumenThemeBuilderScheme = 'light'
   private currentTokens: LumenThemeTokens | null = null
+  private exportAwaitsTextarea = false
 
   override connectedCallback() {
     super.connectedCallback()
@@ -9533,11 +9534,27 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     this.currentExportValue = exportThemeBuilderValue(this.currentTokens, this.currentScheme, this.currentExportFormat)
 
     if (output?.localName === 'lumen-textarea' && !Reflect.has(output, 'value')) {
-      // Its definition may load after the builder. Seed the value the control reads on upgrade.
-      output.setAttribute('value', this.currentExportValue)
+      this.#writeExportOnUpgrade(output).catch(() => undefined)
     } else if (output) {
       output.value = this.currentExportValue
     }
+  }
+
+  /**
+   * Textarea may register after the builder. Its value attribute is the authored reset default, so
+   * wait for the upgrade and write the latest export as the current value instead.
+   */
+  async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
+    if (this.exportAwaitsTextarea || typeof customElements === 'undefined') return
+
+    this.exportAwaitsTextarea = true
+
+    await customElements.whenDefined('lumen-textarea')
+
+    this.exportAwaitsTextarea = false
+
+    // An output still waiting to upgrade, or moved out of the builder, gets the next export instead.
+    if (Reflect.has(output, 'value') && this.contains(output)) output.value = this.currentExportValue
   }
 }
 

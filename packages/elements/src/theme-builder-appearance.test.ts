@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
-import { LumenThemeBuilderElement } from './define.js'
+import { LumenTextareaElement, LumenThemeBuilderElement } from './define.js'
 
 beforeAll(() => {
   if (!customElements.get('lumen-theme-builder')) customElements.define('lumen-theme-builder', LumenThemeBuilderElement)
@@ -43,4 +43,29 @@ test('appearance controls update live and reconnect without duplicate listeners'
   expect(changed).toHaveBeenCalledOnce()
   expect(preview.style.getPropertyValue('--ui-shadow-md')).toBe(originalShadow)
   expect(preview.style.getPropertyValue('--ui-font')).toBe('ui-monospace, monospace')
+})
+
+// Runs last: it registers Textarea for the rest of this file.
+test('a Textarea output registered after the builder keeps its authored reset default', async () => {
+  expect(customElements.get('lumen-textarea')).toBeUndefined()
+  document.body.innerHTML = `
+    <form>
+      <div id="late-preview"></div>
+      <lumen-theme-builder data-ui-theme-target="#late-preview">
+        <lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea>
+      </lumen-theme-builder>
+    </form>`
+  const output = document.querySelector('lumen-textarea')
+  if (!output) throw new Error('Missing late Textarea fixture')
+
+  expect(output.hasAttribute('value')).toBe(false)
+  customElements.define('lumen-textarea', LumenTextareaElement)
+  await customElements.whenDefined('lumen-textarea')
+
+  const control = output.querySelector('textarea')
+  if (!control) throw new Error('Textarea did not upgrade')
+
+  expect(control.value).toContain('--ui-')
+  expect(output.hasAttribute('value')).toBe(false)
+  expect(control.defaultValue).toBe('Authored')
 })
