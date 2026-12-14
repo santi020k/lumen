@@ -397,6 +397,8 @@ public struct LumenListBox: View {
     /// The rows' measured height, nil until they are first laid out.
     @State private var contentHeight: CGFloat?
     @FocusState private var listFocused: Bool
+    /// Set once `autoFocus` has started the highlight on a list that appeared interactive.
+    @State private var autoFocused = false
 
     private let label: String
     private let selection: LumenListBoxSelection
@@ -510,6 +512,7 @@ public struct LumenListBox: View {
                       let index = LumenListBoxRules.resolvedActive(options, active: nil, selection: selection.values)
                 else { return }
                 active = index
+                autoFocused = true
                 listFocused = true
             }
         }
@@ -532,7 +535,10 @@ public struct LumenListBox: View {
 
     private func rows(_ sections: [LumenListBoxSection]) -> some View {
         let selected = selection.values
-        let highlighted = listFocused ? LumenListBoxRules.resolvedActive(options, active: active, selection: selected) : nil
+        let showsHighlight = LumenListBoxRules.showsHighlight(focused: listFocused, autoFocused: autoFocused,
+                                                              focusable: LumenListBoxKeyboard.focusable,
+                                                              interactive: interactive)
+        let highlighted = showsHighlight ? LumenListBoxRules.resolvedActive(options, active: active, selection: selected) : nil
         return VStack(alignment: .leading, spacing: 0) {
             if loading {
                 LumenOptionStatusRow(text: loadingMessage, loading: true,
@@ -677,6 +683,16 @@ private struct LumenListBoxKeyboard: ViewModifier {
     let enabled: Bool
     let radius: CGFloat
     let onKey: (LumenListBoxKey) -> Bool
+
+    /// Whether this platform can focus the list. iOS 16 has no focus modifier for it.
+    static var focusable: Bool {
+        if #available(iOS 17, macOS 14, *) { return true }
+        #if os(macOS)
+        return true
+        #else
+        return false
+        #endif
+    }
 
     @ViewBuilder
     func body(content: Content) -> some View {

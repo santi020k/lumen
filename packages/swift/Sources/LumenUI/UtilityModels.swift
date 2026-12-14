@@ -862,6 +862,12 @@ enum LumenListBoxRules {
         return next
     }
 
+    /// Whether the active option shows its highlight. It follows keyboard focus. Where the list can't
+    /// take focus (iOS 16), a list that `autoFocus` started keeps the highlight while it stays interactive.
+    static func showsHighlight(focused: Bool, autoFocused: Bool, focusable: Bool, interactive: Bool) -> Bool {
+        focused || (autoFocused && !focusable && interactive)
+    }
+
     /// The highlighted option: `active` while it is enabled, else the first selected enabled option,
     /// else the first enabled one.
     static func resolvedActive(_ options: [LumenListBoxOption], active: Int?, selection: Set<String>) -> Int? {
