@@ -9092,13 +9092,22 @@ type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextare
 
 /**
  * A Lumen Textarea takes a current value only once it holds its native control. A clone copies the
- * control child but takes it only when it connects. A Textarea from another copy of Lumen shows its
- * control by the child alone.
+ * control child but takes it only when it connects, so the child alone doesn't count. Copies of Lumen
+ * share the record of which Textareas hold their control.
  */
-const textareaControlReady = (output: ThemeBuilderOutput): boolean =>
-  output instanceof LumenScalarFormControlElement
-    ? hasScalarFormControl(output)
-    : Reflect.has(output, 'value') && output.querySelector(':scope > [data-ui-element-control]') !== null
+const textareaControlReady = (output: ThemeBuilderOutput): boolean => hasScalarFormControl(output)
+
+/** An upgraded Textarea from another copy of Lumen, which may be too old to report its control. */
+const otherCopyTextarea = (output: ThemeBuilderOutput): boolean =>
+  !(output instanceof LumenScalarFormControlElement) && Reflect.has(output, 'value')
+
+/**
+ * Whether a Textarea holds its control once every element connecting with the builder has connected.
+ * By then a Textarea from an older copy of Lumen has taken its control child, so the child shows it.
+ */
+const textareaControlShown = (output: ThemeBuilderOutput): boolean =>
+  textareaControlReady(output) ||
+  (otherCopyTextarea(output) && output.querySelector(':scope > [data-ui-element-control]') !== null)
 
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
@@ -9567,18 +9576,16 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     // A replacement output, such as one found after the builder reconnects, takes the pending write.
     this.pendingTextareaOutput = output
 
-    // A Lumen Textarea reports when it takes its control. One from another copy of Lumen has already
-    // upgraded, so it shows its control once it connects, after the builder.
-    await (output instanceof LumenScalarFormControlElement || !Reflect.has(output, 'value')
-      ? whenScalarFormControlReady(output)
-      : Promise.resolve())
+    // A Lumen Textarea reports when it takes its control, in any registry. One from another copy of
+    // Lumen has already upgraded and connects with the builder, so check it once that has finished.
+    await (otherCopyTextarea(output) ? Promise.resolve() : whenScalarFormControlReady(output))
 
     if (this.pendingTextareaOutput !== output) return
 
     this.pendingTextareaOutput = null
 
     // An output without its control yet, or moved out of the builder, gets the next export instead.
-    if (textareaControlReady(output) && this.contains(output)) output.value = this.currentExportValue
+    if (textareaControlShown(output) && this.contains(output)) output.value = this.currentExportValue
   }
 }
 

@@ -71,16 +71,44 @@ const getValidityFlags = (validity: ValidityState): ValidityStateFlags => ({
   valueMissing: validity.valueMissing
 })
 
-/** Scalar form controls that hold their native control, so a value written now is the current value. */
-const controlledElements = new WeakSet<Element>()
+interface ScalarControlRecord {
+  /** Scalar form controls that hold their native control, so a value written now is the current value. */
+  controlled: WeakSet<Element>
+  /** Callers waiting for an element to take its control. */
+  waiters: WeakMap<Element, (() => void)[]>
+}
+
+const scalarControlRecordKey = Symbol.for('@santi020k/lumen-elements/scalar-form-controls')
+
+const isScalarControlRecord = (value: unknown): value is ScalarControlRecord =>
+  typeof value === 'object' &&
+  value !== null &&
+  Reflect.get(value, 'controlled') instanceof WeakSet &&
+  Reflect.get(value, 'waiters') instanceof WeakMap
+
+/**
+ * One record for every copy of Lumen on the page, so a Theme Builder from one copy sees a Textarea
+ * from another take its control.
+ */
+const sharedScalarControlRecord = (): ScalarControlRecord => {
+  const existing: unknown = Reflect.get(globalThis, scalarControlRecordKey)
+
+  if (isScalarControlRecord(existing)) return existing
+
+  const record: ScalarControlRecord = { controlled: new WeakSet(), waiters: new WeakMap() }
+
+  Reflect.set(globalThis, scalarControlRecordKey, record)
+
+  return record
+}
+
+const { controlled: controlledElements, waiters: controlWaiters } = sharedScalarControlRecord()
 
 /**
  * Whether an element is a scalar form control that holds its native control. A copied control child
  * doesn't count: a clone takes it only once it connects, and writes a value attribute until then.
  */
 export const hasScalarFormControl = (element: Element): boolean => controlledElements.has(element)
-
-const controlWaiters = new WeakMap<Element, (() => void)[]>()
 
 /**
  * Resolves once an element, upgraded now or later in any registry, takes its native control as a
