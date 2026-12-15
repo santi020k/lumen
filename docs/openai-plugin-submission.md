@@ -13,15 +13,17 @@ Official references:
 
 ## Publication status
 
-Lumen UI 1.0.0 was submitted on August 26, 2026 and published on September 8, 2026 after OpenAI
-approval. The Plugins portal shows **Published**, and the public
-[Lumen UI listing](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)
-shows version **1.0.0**, **Install plugin**, the app, the skill, and all three starter prompts.
+Lumen UI 6.0.0 was published and verified in the public
+[Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b).
+The version in the repository can be ahead of the public listing while an update is in review.
 
 Install it from that listing in ChatGPT or Codex, then mention **@Lumen UI** in a request. No
 separate Lumen account, API key, or local MCP configuration is required.
 
-Publication verification:
+### Original 1.0.0 release
+
+Lumen UI 1.0.0 was submitted on August 26, 2026 and published on September 8, 2026. The following
+checks describe that release.
 
 - `pnpm run validate` passed before publication.
 - The production `/health` endpoint returned HTTP 200 with `status: "ok"`.
@@ -30,9 +32,10 @@ Publication verification:
 - The portal changed from **Approved** to **Published** after **Publish Version** was selected.
 - The directory listing was opened while signed out to verify public visibility and installation.
 
-The approved production deployment returns HTTP 404 for `/ready`; use `/health` plus MCP
-initialization, `tools/list`, and `lumen_diagnose` to verify that deployment. The newer repository
-server provides `/ready`, but publishing the approved listing does not redeploy the MCP server.
+The original production deployment returned HTTP 404 for `/ready`. Verify the hosted catalog
+separately with `/health`, MCP initialization, `tools/list`, and `lumen_diagnose`.
+
+### Subsequent updates
 
 For future skill or plugin metadata changes, generate and upload a new plugin ZIP for review.
 Eligible server-only updates are picked up from the deployed endpoint after automated checks;
