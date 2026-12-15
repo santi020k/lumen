@@ -132,6 +132,38 @@ test('an upgraded Textarea that connects with the builder keeps its authored res
   expect(control.value).toBe('Authored')
 })
 
+test('a Textarea in another registry gets the export without the global registry', async () => {
+  // Registers Textarea itself when it runs alone, such as under a name filter.
+  if (!customElements.get('lumen-textarea')) customElements.define('lumen-textarea', LumenTextareaElement)
+  // A scoped registry's definitions never reach the global one, so its whenDefined never settles.
+  const whenDefined = vi.spyOn(customElements, 'whenDefined').mockReturnValue(new Promise(() => undefined))
+
+  try {
+    document.body.innerHTML = '<form><div id="scoped-preview"></div></form>'
+    const form = document.querySelector('form')
+    if (!form) throw new Error('Missing scoped fixture')
+    const builder = document.createElement('lumen-theme-builder')
+    builder.setAttribute('data-ui-theme-target', '#scoped-preview')
+    const output = document.createElement('lumen-textarea')
+    output.setAttribute('data-ui-theme-output', '')
+    output.setAttribute('aria-label', 'Theme CSS')
+    output.textContent = 'Authored'
+    builder.append(output)
+    form.append(builder)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    const control = output.querySelector('textarea')
+    if (!control) throw new Error('Textarea did not connect')
+
+    expect(control.value).toContain('--ui-')
+    form.reset()
+    expect(control.value).toBe('Authored')
+  } finally {
+    whenDefined.mockRestore()
+  }
+})
+
 test('a cloned builder writes its export after the copied Textarea takes its control', async () => {
   // Registers Textarea itself when it runs alone, such as under a name filter.
   if (!customElements.get('lumen-textarea')) customElements.define('lumen-textarea', LumenTextareaElement)

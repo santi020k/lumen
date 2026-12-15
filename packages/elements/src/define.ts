@@ -442,7 +442,8 @@ import {
   lumenLinkElementConfig,
   lumenScrollProgressElementConfig,
   lumenSearchFieldElementConfig,
-  lumenSkipLinkElementConfig
+  lumenSkipLinkElementConfig,
+  whenScalarFormControlReady
 } from './editorial-behaviors.js'
 import {
   createLumenElementClass as createStandaloneLumenElementClass,
@@ -9558,28 +9559,26 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
   }
 
   /**
-   * Textarea may register after the builder, or connect after it when both connect together. Before
-   * its control exists, a value lands in its value attribute, the authored reset default, so wait for
-   * the control and write the latest export as the current value instead.
+   * Textarea may register after the builder, in any registry, or connect after it when both connect
+   * together. Before its control exists, a value lands in its value attribute, the authored reset
+   * default, so wait for the control and write the latest export as the current value instead.
    */
   async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
-    if (typeof customElements === 'undefined') return
-
-    const waiting = this.pendingTextareaOutput !== null
-
     // A replacement output, such as one found after the builder reconnects, takes the pending write.
     this.pendingTextareaOutput = output
 
-    if (waiting) return
+    // A Lumen Textarea reports when it takes its control. One from another copy of Lumen has already
+    // upgraded, so it shows its control once it connects, after the builder.
+    await (output instanceof LumenScalarFormControlElement || !Reflect.has(output, 'value')
+      ? whenScalarFormControlReady(output)
+      : Promise.resolve())
 
-    await customElements.whenDefined('lumen-textarea')
-
-    const latest = this.pendingTextareaOutput
+    if (this.pendingTextareaOutput !== output) return
 
     this.pendingTextareaOutput = null
 
     // An output without its control yet, or moved out of the builder, gets the next export instead.
-    if (latest && textareaControlReady(latest) && this.contains(latest)) latest.value = this.currentExportValue
+    if (textareaControlReady(output) && this.contains(output)) output.value = this.currentExportValue
   }
 }
 

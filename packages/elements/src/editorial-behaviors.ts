@@ -80,6 +80,23 @@ const controlledElements = new WeakSet<Element>()
  */
 export const hasScalarFormControl = (element: Element): boolean => controlledElements.has(element)
 
+const controlWaiters = new WeakMap<Element, (() => void)[]>()
+
+/**
+ * Resolves once an element, upgraded now or later in any registry, takes its native control as a
+ * Lumen scalar form control. It stays pending for any other element.
+ */
+export const whenScalarFormControlReady = (element: Element): Promise<void> => {
+  if (controlledElements.has(element)) return Promise.resolve()
+
+  return new Promise(resolve => {
+    const waiters = controlWaiters.get(element)
+
+    if (waiters) waiters.push(resolve)
+    else controlWaiters.set(element, [resolve])
+  })
+}
+
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true
   static nativeTagName: 'input' | 'select' | 'textarea' = 'input'
@@ -219,7 +236,15 @@ export class LumenScalarFormControlElement extends LumenElement {
 
     this.#ensureControl()
 
-    if (this.control) controlledElements.add(this)
+    if (this.control) {
+      controlledElements.add(this)
+
+      const waiters = controlWaiters.get(this) ?? []
+
+      controlWaiters.delete(this)
+
+      for (const resolve of waiters) resolve()
+    }
 
     if (this.control instanceof HTMLSelectElement && !this.hasAttribute('value'))
       this.defaultValueState = this.control.value
