@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# cspell:words simctl udid watchos
+# cspell:words bootstatus simctl udid watchos
 
 set -euo pipefail
 
@@ -22,6 +22,11 @@ if [[ -z "$watch_device" ]]; then
     process.stdout.write(watch.udid);
   ')"
 fi
+
+# Boot the simulator and wait for it to finish, as the capture scripts do. A watch simulator that is
+# still booting refuses to launch the UI test runner: "Busy (Application has termination assertions)".
+xcrun simctl boot "$watch_device" 2>/dev/null || true
+xcrun simctl bootstatus "$watch_device" -b
 
 xcodebuild \
   -project "$apple_root/LumenApplePlayground.xcodeproj" \

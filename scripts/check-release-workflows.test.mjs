@@ -191,6 +191,13 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /check: \[swift, react-native, visual, framework-visual\]/u)
 
+  // The combined Swift gate runs past 45 minutes on Xcode 27.2.
+  assert.match(
+    appleWorkflow,
+    /'xcode-27' \|\| 'ubuntu-latest' \}\}\n(?: {4}#[^\n]*\n)* {4}timeout-minutes: 60\n/u,
+    'the Apple checks job must leave the Swift gate an hour'
+  )
+
   assert.match(
     appleWorkflow,
     /name: Apple captures[\s\S]*needs: \[classify, capture-build, capture-shards\][\s\S]*if: always\(\)/u
