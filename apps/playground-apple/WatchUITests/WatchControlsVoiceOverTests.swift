@@ -80,10 +80,10 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         try withVoiceOver(component: "Wearable action row") { app, service, record in
             let speech = try focus(containing: ["Start session", "button"], service: service, record: record)
             XCTAssertTrue(speech.localizedCaseInsensitiveContains("Five quiet minutes"))
-            let next = try service.moveForward().utterance
+            let next = try move(.forward, service: service, record: record)
             record("Next after action: \(next)")
             XCTAssertTrue(next.localizedCaseInsensitiveContains("Ready to start"), "The label and decorative icon must not add focus stops.")
-            let previous = try service.moveBackward().utterance
+            let previous = try move(.backward, service: service, record: record)
             record("Previous returns to action: \(previous)")
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("Start session"))
 
@@ -113,10 +113,10 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         try withVoiceOver(component: "Wearable toggle") { app, service, record in
             let initial = try focus(containing: ["Reminders", "A moment to pause"], service: service, record: record)
             XCTAssertTrue(words(in: initial).contains("on"))
-            let next = try service.moveForward().utterance
+            let next = try move(.forward, service: service, record: record)
             record("Next after toggle: \(next)")
             XCTAssertTrue(next.localizedCaseInsensitiveContains("Reminders on"), "The toggle's label and detail must form one control.")
-            let previous = try service.moveBackward().utterance
+            let previous = try move(.backward, service: service, record: record)
             record("Previous returns to toggle: \(previous)")
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("A moment to pause"))
 
@@ -152,10 +152,10 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         record: (String) -> Void
     ) throws -> String {
         _ = try latestSpeech(service: service, record: record, timeout: 2) { self.words(in: $0).contains(state) }
-        let next = try service.moveForward().utterance
+        let next = try move(.forward, service: service, record: record)
         record("Next after activation: \(next)")
         XCTAssertTrue(next.localizedCaseInsensitiveContains(status), "VoiceOver focus must stay on the activated toggle.")
-        let toggle = try service.moveBackward().utterance
+        let toggle = try move(.backward, service: service, record: record)
         record("Toggle reread after activation: \(toggle)")
         return toggle
     }
@@ -205,7 +205,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             XCTAssertTrue(increased.contains("20 min"),
                           "A VoiceOver user needs the changed value without leaving the focused adjustment button.")
             // One move back reaches the decrease button only if activation kept focus on increase.
-            let previous = try service.moveBackward().utterance
+            let previous = try move(.backward, service: service, record: record)
             record("Previous after increase activation: \(previous)")
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("Decrease Duration"),
                           "VoiceOver focus must stay on the activated increase button.")
@@ -216,7 +216,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             let decreased = try latestSpeech(service: service, record: record) { $0.contains("15 min") }
             XCTAssertTrue(decreased.contains("15 min"),
                           "A VoiceOver user needs the changed value without leaving the focused adjustment button.")
-            let next = try service.moveForward().utterance
+            let next = try move(.forward, service: service, record: record)
             record("Next after decrease activation: \(next)")
             XCTAssertTrue(next.localizedCaseInsensitiveContains("Increase Duration"),
                           "VoiceOver focus must stay on the activated decrease button.")
@@ -363,7 +363,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             if attempt == 0 {
                 speech = try currentOrNextSpeech(direction: direction, service: service, record: record)
             } else {
-                speech = try move(direction, service: service)
+                speech = try move(direction, service: service, record: record)
             }
             record("VoiceOver focus \(attempt) (\(direction)): \(speech)")
             if fragments.allSatisfy({ speech.localizedCaseInsensitiveContains($0) }),
@@ -392,14 +392,48 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             return try service.currentSpeech().utterance
         } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
             record("No VoiceOver speech before navigation; moving \(direction) to produce speech")
-            return try move(direction, service: service)
+            return try move(direction, service: service, record: record)
         }
+    }
+
+    /// Moves VoiceOver focus once and returns the newly focused element's speech.
+    ///
+    /// Guest VoiceOver on the watchOS 27 simulator can report itself enabled before it accepts
+    /// navigation. The first move then fails with "Failed to send moveForward command" before any
+    /// gesture reaches the app. A command that was not sent leaves focus where it was, so it is
+    /// resent after a pause. Every caller still checks the speech it gets back, so a move that
+    /// went through twice fails its assertion. Any other error, and a send failure that outlasts
+    /// the retries, fails the test.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func move(
+        _ direction: FocusDirection,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) throws -> String {
+        for attempt in 1..<Self.voiceOverCommandAttempts {
+            do {
+                return try send(direction, service: service)
+            } catch let error as NSError where Self.isUnsentVoiceOverCommand(error) {
+                record("VoiceOver did not accept the \(direction) move on attempt \(attempt): \(error.localizedDescription)")
+                RunLoop.current.run(until: Date().addingTimeInterval(Self.voiceOverCommandRetryDelay))
+            }
+        }
+        return try send(direction, service: service)
     }
 
     @available(watchOS 27.0, *)
     @MainActor
-    private func move(_ direction: FocusDirection, service: XCUIVoiceOverService) throws -> String {
+    private func send(_ direction: FocusDirection, service: XCUIVoiceOverService) throws -> String {
         try (direction == .forward ? service.moveForward() : service.moveBackward()).utterance
+    }
+
+    private static let voiceOverCommandAttempts = 8
+    private static let voiceOverCommandRetryDelay: TimeInterval = 2
+
+    /// The accessibility automation error for a navigation command that never reached VoiceOver.
+    private static func isUnsentVoiceOverCommand(_ error: NSError) -> Bool {
+        error.domain == "AXVoiceOverAutomationErrorDomain" && error.code == 3
     }
 
     /// Returns VoiceOver's latest utterance once it satisfies `expectation`, or the last one read
