@@ -62,7 +62,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             coordinate.doubleTap()
             let activated = element(label: "Session started", in: app).waitForExistence(timeout: 5)
             record("VoiceOver on, after blank-space double tap: \(status.label)")
-            record("Speech after blank-space double tap: \(try service.currentSpeech().utterance)")
+            record("Speech after blank-space double tap: \(try recordedSpeech(service: service))")
             guard activated else {
                 XCTFail("Off-target double tap did not activate the VoiceOver-focused action; activation routing is unverified.")
                 return
@@ -257,20 +257,20 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             XCTAssertFalse(app.buttons["Decrease Duration"].isEnabled)
             app.swipeDown()
             assertStepperValue("1 min", in: app)
-            record("Minimum after decrement gesture: \(try service.currentSpeech().utterance)")
+            record("Minimum after decrement gesture: \(try recordedSpeech(service: service))")
             app.swipeUp()
             assertStepperValue("6 min", in: app)
-            record("Minimum after increment gesture: \(try service.currentSpeech().utterance)")
+            record("Minimum after increment gesture: \(try recordedSpeech(service: service))")
         }
         try withVoiceOver(component: "Wearable value stepper", arguments: ["--at-maximum"]) { app, service, record in
             _ = try focus(containing: ["Duration", "60", "adjustable"], service: service, record: record)
             XCTAssertFalse(app.buttons["Increase Duration"].isEnabled)
             app.swipeUp()
             assertStepperValue("60 min", in: app)
-            record("Maximum after increment gesture: \(try service.currentSpeech().utterance)")
+            record("Maximum after increment gesture: \(try recordedSpeech(service: service))")
             app.swipeDown()
             assertStepperValue("55 min", in: app)
-            record("Maximum after decrement gesture: \(try service.currentSpeech().utterance)")
+            record("Maximum after decrement gesture: \(try recordedSpeech(service: service))")
         }
     }
 
@@ -288,7 +288,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             assertStepperValue("15 min", in: app)
             app.swipeDown()
             assertStepperValue("15 min", in: app)
-            record("Disabled value after both gestures: \(try service.currentSpeech().utterance)")
+            record("Disabled value after both gestures: \(try recordedSpeech(service: service))")
         }
     }
 
@@ -525,6 +525,16 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
         record("Latest VoiceOver speech: \(speech.isEmpty ? "<none>" : speech)")
         return speech
+    }
+
+    /// Returns VoiceOver's latest utterance for the evidence log, or "<none>" when it stayed silent.
+    /// VoiceOver may say nothing after a gesture that changes nothing, such as one on a disabled
+    /// control or at a limit; the tests assert the control's value, not this speech.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func recordedSpeech(service: XCUIVoiceOverService) throws -> String {
+        let speech = try speechIfAvailable(service: service)
+        return speech.isEmpty ? "<none>" : speech
     }
 
     @available(watchOS 27.0, *)

@@ -81,14 +81,9 @@ run_watch_tests() {
   return "$status"
 }
 
-# The first app launch on a freshly booted watch simulator can wait about five minutes for the
-# system app to settle, longer than XCTest allows. Run one short gallery test first to absorb that
-# wait. Its result is not used: the full run below repeats the same test.
-echo "Warming up the watch simulator with one gallery test; the full run below decides the result."
-run_watch_tests 600 \
-  -only-testing:LumenWatchPlaygroundUITests/WatchGalleryUITests/testThemeArgumentSelectsTheNamedAppearance ||
-  true
-
+# The first app launch in each test session can time out while the simulator settles after the
+# install. WatchAppLaunchTests runs first in the session and absorbs that launch, so a separate
+# warm-up session would not help.
 status=0
 run_watch_tests 2400 || status=$?
 if ((status == 0)); then

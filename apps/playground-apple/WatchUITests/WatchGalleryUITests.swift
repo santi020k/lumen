@@ -1,6 +1,28 @@
 // cspell:words BEGINSWITH
 import XCTest
 
+/// Launches the app once before the other watch UI tests.
+///
+/// On the watchOS 27 simulator, the first app launch in each test session waits minutes for the
+/// system to settle after xcodebuild installs the app, and then times out; later launches in the
+/// same session start normally. XCTest runs test classes in name order, so this class runs first.
+/// Only a launch failure in the first attempt is expected, and the second launch must succeed.
+final class WatchAppLaunchTests: XCTestCase {
+    @MainActor
+    func testAppLaunchesAfterInstallation() {
+        let app = XCUIApplication()
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        options.issueMatcher = { $0.compactDescription.contains("Failed to launch") }
+        XCTExpectFailure("The first launch after installation can time out on the watchOS simulator.", options: options) {
+            app.launch()
+        }
+        app.launch()
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+    }
+}
+
 final class WatchGalleryUITests: XCTestCase {
     @MainActor
     func testCatalogOpensAnActionThatCountsTapsAndHonorsLoadingAndDisabledState() {

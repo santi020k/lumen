@@ -189,10 +189,11 @@ for consumer setup.
 The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
 runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
 `LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator, builds
-the tests once, and runs one short gallery test to absorb the slow first app launch after boot;
-that warm-up result is not used, and the full run repeats the test. If the UI test runner never
-connects and no test starts, the script restarts the simulator and runs the tests once more. All
-test runs share a 40-minute budget, which `LUMEN_WATCH_TEST_SECONDS` overrides. When it runs out,
+the tests once, and runs them. On the watchOS 27 simulator, the first app launch in each test
+session can time out while the system settles after the install, so `WatchAppLaunchTests` runs
+first and expects only that one launch to fail; its second launch must succeed. If the UI test
+runner never connects and no test starts, the script restarts the simulator and runs the tests
+once more. All test runs share a 40-minute budget, which `LUMEN_WATCH_TEST_SECONDS` overrides. When it runs out,
 the script stops `xcodebuild` and fails, so a hung run can't reach the CI job's own limit and lose
 its log. The existing **Apple swift** GitHub check installs the watch runtime and runs this scheme
 as part of its gate. No additional CI provider or paid runner is required.
