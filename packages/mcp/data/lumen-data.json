@@ -80927,17 +80927,7 @@
   "migrationV6": {
     "schemaVersion": 1,
     "targetVersion": "6.0.0",
-    "status": "approved",
-    "approval": {
-      "approver": "Santiago Molina (santi020k, release owner)",
-      "date": "2026-12-15",
-      "decision": "Approve the reviewed Lumen 6.2.0 release for merge and deployment of the changed packages, plugins and Playground 6.2.1 builds after the checks pass.",
-      "reviewedRevision": "6254ea27b7a0a0d155319b0eaeb9d770c5147a86",
-      "evidence": [
-        "https://github.com/santi020k/lumen/pull/143",
-        "https://github.com/santi020k/lumen/commit/6254ea27b7a0a0d155319b0eaeb9d770c5147a86"
-      ]
-    },
+    "status": "draft",
     "publication": "unverified",
     "swiftApiBaseline": "v5.4.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",

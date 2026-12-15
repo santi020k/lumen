@@ -699,16 +699,22 @@ test('initial npm publication verifies the complete family before tagging', () =
   assertOrderedCommands(npmWorkflow, 'Compose release launch', [
     'name: Create repository version tag and GitHub Release',
     'name: Create and launch Compose release',
+    'shell: bash',
     `COMPOSE_TAG="compose-v\${COMPOSE_VERSION}"`,
-    'successful_runs="$(',
-    '--json conclusion',
-    'if [[ "$successful_runs" != "0" ]]; then',
+    `git ls-remote --exit-code --tags origin "refs/tags/\${COMPOSE_TAG}"`,
+    'git merge-base --is-ancestor "$existing_commit" "$GITHUB_SHA"',
+    'git show "$existing_commit:packages/compose/gradle.properties"',
+    'grep -Fx "lumenComposeVersion=$COMPOSE_VERSION"',
+    'git diff --exit-code --name-only "$existing_commit" "$GITHUB_SHA" -- packages/compose',
+    "':(exclude)packages/compose/README.md' ':(exclude)packages/compose/wear/README.md'",
+    'node scripts/check-maven-release-artifacts.mjs --version "$COMPOSE_VERSION"',
+    'exit 0',
+    'gh run list',
+    '--json status,headSha',
+    'if [[ "$publication_state" == "attempted" ]]; then',
     'node scripts/check-maven-release-artifacts.mjs --version "$COMPOSE_VERSION"',
     'already published; keeping its immutable tag and artifacts.',
-    `git ls-remote --exit-code --tags origin "refs/tags/\${COMPOSE_TAG}"`,
-    'git diff --quiet "$COMPOSE_TAG" "$GITHUB_SHA" -- packages/compose',
-    'checking publication status',
-    'gh run list',
+    'if [[ "$publication_state" == "active" ]]; then',
     'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
     'gh workflow run publish-compose.yml',
     '--ref "$COMPOSE_TAG"',
@@ -722,6 +728,53 @@ test('initial npm publication verifies the complete family before tagging', () =
     /name: Create (?:repository version tag and GitHub Release|and launch Compose release)\n\s+if: steps\.changesets\.outputs\.published/u,
     'release tag recovery must not depend on Changesets reporting a new publication'
   )
+})
+
+test('an older Compose tag requires verified Maven artifacts and never dispatches another upload', () => {
+  const launch = npmWorkflow.split('      - name: Create and launch Compose release\n')[1]?.split('      - name:')[0]
+  const shell = launch?.split('          COMPOSE_TAG=')[1]
+
+  assert.ok(shell)
+
+  const commands = `
+    git() {
+      case "$1" in
+        ls-remote|fetch) return 0 ;;
+        rev-list) echo older ;;
+        merge-base) test "$FAILURE" != ancestry ;;
+        show) echo "lumenComposeVersion=$COMPOSE_VERSION" ;;
+        diff) test "$FAILURE" != source ;;
+        *) exit 90 ;;
+      esac
+    }
+    gh() { exit 91; }
+    node() {
+      echo "$*"
+      test "$FAILURE" != artifacts
+    }
+    COMPOSE_TAG=${shell}
+  `
+
+  for (const failure of ['', 'ancestry', 'source', 'artifacts']) {
+    const result = spawnSync('bash', ['-eo', 'pipefail', '-c', commands], {
+      encoding: 'utf8',
+      env: { COMPOSE_VERSION: '6.1.0', FAILURE: failure, GITHUB_SHA: 'current' }
+    })
+
+    assert.equal(result.status, failure ? 1 : 0, result.stderr)
+    assert.equal(
+      result.stdout.includes('scripts/check-maven-release-artifacts.mjs --version 6.1.0'),
+      !failure || failure === 'artifacts'
+    )
+  }
+})
+
+test('PR title validation uses the unprivileged pull request event', async () => {
+  const workflow = await readWorkflow('pr-title.yml')
+
+  assert.match(workflow, /^ {2}pull_request:$/mu)
+  assert.match(workflow, /^permissions: \{\}$/mu)
+  assert.doesNotMatch(workflow, /pull_request_target:|actions\/checkout/u)
 })
 
 test('Compose publication validates approved release contracts', () => {
