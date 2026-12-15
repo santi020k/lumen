@@ -12,8 +12,9 @@ const baseURL = `http://127.0.0.1:${port}`
 export default defineConfig({
   expect: {
     // A full-page capture of a long docs page can take more than the default five seconds on the
-    // macOS CI runner.
-    timeout: 15_000,
+    // macOS CI runner, and with every core busy it has taken more than 15. The limit sets only how
+    // long Playwright waits; a page that differs from its baseline still fails, just later.
+    timeout: 30_000,
     toHaveScreenshot: {
       animations: 'disabled',
       maxDiffPixelRatio: 0.02
@@ -31,6 +32,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   retries: 0,
   testDir: './tests/visual',
+  // Room for page setup plus a slow capture on a busy macOS runner.
+  timeout: 60_000,
   workers: playwrightWorkers,
   use: {
     baseURL
