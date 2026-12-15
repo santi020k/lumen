@@ -18,6 +18,7 @@ import {
   lineStarts,
   lumenComponentKey,
   lumenImportName,
+  type MarkupScan,
   normalizedName,
   positionOf,
   type ScannedClosingTag,
@@ -113,11 +114,14 @@ interface NativeChildContract {
   /** The wrapper names the first such child; later ones keep the ordinary name check. */
   namedByWrapper?: true
   tag: string
+  /** The input type the wrapper requires, when it enhances only inputs of that type. */
+  type?: string
 }
 
 // Native children a Lumen wrapper's documented contract requires. Table renders a wrapper around a
 // native <table>; lumen-dialog and lumen-alert-dialog own a native <dialog> child. lumen-date-picker
 // enhances its marked native date input and names its marked trigger from that input's label.
+// lumen-date-range-picker keeps its two native date inputs in range.
 const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<string, readonly NativeChildContract[]>>>> =
   {
     astro: { Table: [{ tag: 'table' }] },
@@ -127,6 +131,7 @@ const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<stri
         { attribute: 'data-ui-date-picker-native', labelsNamedChild: true, tag: 'input' },
         { attribute: 'data-ui-date-picker-trigger', namedByWrapper: true, tag: 'button' }
       ],
+      DateRangePicker: [{ tag: 'input', type: 'date' }],
       Dialog: [{ tag: 'dialog' }],
       Table: [{ tag: 'table' }]
     },
@@ -243,7 +248,8 @@ interface ValidationContext {
   /** Ids that a label's for or htmlFor attribute targets. */
   labelTargets: Set<string>
   /** The next closing position found per wrapper tag name, or -1 when none follows. */
-  nativeChildCloses: Map<string, number>
+  /** Each element's closing tag start, by its opening tag start. */
+  elementCloses: ReadonlyMap<number, number>
   nativeChildScopes: NativeChildScope[]
   /** Open wrapper scopes by the native child contract they expect, innermost last. */
   nativeChildStacks: Map<string, NativeChildScope[]>
@@ -351,20 +357,81 @@ const sourceFramework = (source: string): LumenFramework | null => {
 const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean =>
   tag.attributes.some(entry => names.includes(entry.name))
 
+const namedCharacterReferences = new Map([
+  ['amp', '&'],
+  ['apos', "'"],
+  ['gt', '>'],
+  ['lt', '<'],
+  ['NewLine', '\n'],
+  ['nbsp', '\u00a0'],
+  ['quot', '"'],
+  ['Tab', '\t']
+])
+
+/** A character reference is read only this far past its `&`, so decoding stays linear. */
+const maxCharacterReferenceLength = 32
+
+const decimalDigits = /^\d+$/u
+const hexDigits = /^[\da-f]+$/iu
+
+/** The character a reference such as `#32`, `#x20` or `nbsp` stands for, or null for unknown text. */
+const referencedCharacter = (reference: string): string | null => {
+  if (!reference.startsWith('#')) return namedCharacterReferences.get(reference) ?? null
+
+  const hex = reference[1] === 'x' || reference[1] === 'X'
+  const digits = reference.slice(hex ? 2 : 1)
+
+  if (!(hex ? hexDigits : decimalDigits).test(digits)) return null
+
+  const codePoint = Number.parseInt(digits, hex ? 16 : 10)
+
+  return codePoint > 0 && codePoint <= 0x10_ffff ? String.fromCodePoint(codePoint) : '\ufffd'
+}
+
+/**
+ * Decode the character references in static HTML attribute text, such as `&#32;`, the way a browser
+ * reads them. Numeric and common named references decode; other text stays as written.
+ */
+const decodeCharacterReferences = (text: string): string => {
+  let decoded = ''
+  let copied = 0
+  let ampersand = text.indexOf('&')
+
+  while (ampersand !== -1) {
+    const limit = Math.min(text.length, ampersand + maxCharacterReferenceLength)
+    let end = ampersand + 1
+
+    while (end < limit && text[end] !== ';' && text[end] !== '&') end++
+
+    const character = text[end] === ';' ? referencedCharacter(text.slice(ampersand + 1, end)) : null
+
+    if (character !== null) {
+      decoded += text.slice(copied, ampersand) + character
+      copied = end + 1
+    }
+
+    ampersand = text.indexOf('&', character === null ? ampersand + 1 : end + 1)
+  }
+
+  return decoded + text.slice(copied)
+}
+
+/** Whether markup holds no visible text outside its tags, once character references such as `&#32;` decode. */
 const textContentIsEmpty = (inner: string): boolean => {
   if (hiddenLabelMarkers.some(marker => inner.includes(marker))) return false
 
   let depth = 0
+  let text = ''
 
   for (let index = 0; index < inner.length; index++) {
     const char = inner.charAt(index)
 
     if (char === '<') depth++
     else if (char === '>') depth = Math.max(0, depth - 1)
-    else if (depth === 0 && !isWhitespace(char)) return false
+    else if (depth === 0 && !isWhitespace(char)) text += char
   }
 
-  return true
+  return decodeCharacterReferences(text).trim() === ''
 }
 
 /** Index of `</name>` in a bounded window, skipping longer names such as `</abbr` for `a`; -1 when absent. */
@@ -441,32 +508,54 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
   return context.framework === 'react' && context.index.reactParts.has(name) ? 'part' : 'unknown'
 }
 
+/**
+ * The closing tag of each element, by the start of its opening tag, in one pass over the scanned tags.
+ * A closing tag ends the innermost open element of its name, so nested namesakes pair up, and the
+ * scan leaves out comments and attribute values. Elements markup is HTML, whose names ignore case.
+ */
+const pairClosingTags = (markup: MarkupScan, framework: LumenFramework): Map<number, number> => {
+  const key = (name: string) => (framework === 'elements' ? name.toLowerCase() : name)
+  const open = new Map<string, number[]>()
+  const closes = new Map<number, number>()
+  let index = 0
+
+  for (const close of markup.closingTags) {
+    let tag = markup.tags[index]
+
+    while (tag && tag.start < close.start) {
+      if (!tag.selfClosing) {
+        const stack = open.get(key(tag.name))
+
+        if (stack) stack.push(tag.start)
+        else open.set(key(tag.name), [tag.start])
+      }
+
+      index++
+
+      tag = markup.tags[index]
+    }
+
+    const start = open.get(key(close.name))?.pop()
+
+    if (start !== undefined) closes.set(start, close.start)
+  }
+
+  return closes
+}
+
 /** Groups wrapper scopes by the native child they expect: a tag name, plus its required attribute. */
 const nativeChildKey = (tag: string, attribute = ''): string => `${tag} ${attribute}`
-
-/**
- * The first `</name` at or after `from`. Openers arrive in document order, so a cached result still
- * answers a later opener before it, and a missing close stays missing: each search starts past the last.
- */
-const nextClosingTag = (context: ValidationContext, name: string, from: number): number => {
-  const cached = context.nativeChildCloses.get(name)
-
-  if (cached !== undefined && (cached === -1 || cached >= from)) return cached
-
-  const close = context.code.indexOf(`</${name}`, from)
-
-  context.nativeChildCloses.set(name, close)
-
-  return close
-}
 
 const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
   const children = nativeChildContracts[context.framework][component.name]
 
   if (!children || tag.selfClosing) return
 
-  const close = nextClosingTag(context, tag.name, tag.openEnd)
-  const scope: NativeChildScope = { children, end: close === -1 ? context.code.length : close, start: tag.openEnd }
+  const scope: NativeChildScope = {
+    children,
+    end: context.elementCloses.get(tag.start) ?? context.code.length,
+    start: tag.openEnd
+  }
 
   context.nativeChildScopes.push(scope)
 
@@ -480,7 +569,9 @@ const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, compo
 
 const matchesNativeChild = (tag: ScannedTag, child: NativeChildContract): boolean =>
   child.tag === tag.name &&
-  (child.attribute === undefined || tag.attributes.some(entry => entry.name === child.attribute))
+  (child.attribute === undefined || tag.attributes.some(entry => entry.name === child.attribute)) &&
+  (child.type === undefined ||
+    tag.attributes.some(entry => entry.name === 'type' && attributeText(entry).trim().toLowerCase() === child.type))
 
 /** The innermost open wrapper scope on a contract's stack that contains this tag. */
 const openScopeAt = (context: ValidationContext, key: string, tag: ScannedTag): NativeChildScope | undefined => {
@@ -546,65 +637,6 @@ const firstPositionWithin = (positions: readonly number[], start: number, end: n
 
 const hasPositionWithin = (positions: readonly number[], start: number, end: number): boolean =>
   firstPositionWithin(positions, start, end) !== undefined
-
-const namedCharacterReferences = new Map([
-  ['amp', '&'],
-  ['apos', "'"],
-  ['gt', '>'],
-  ['lt', '<'],
-  ['NewLine', '\n'],
-  ['nbsp', '\u00a0'],
-  ['quot', '"'],
-  ['Tab', '\t']
-])
-
-/** A character reference is read only this far past its `&`, so decoding stays linear. */
-const maxCharacterReferenceLength = 32
-
-const decimalDigits = /^\d+$/u
-const hexDigits = /^[\da-f]+$/iu
-
-/** The character a reference such as `#32`, `#x20` or `nbsp` stands for, or null for unknown text. */
-const referencedCharacter = (reference: string): string | null => {
-  if (!reference.startsWith('#')) return namedCharacterReferences.get(reference) ?? null
-
-  const hex = reference[1] === 'x' || reference[1] === 'X'
-  const digits = reference.slice(hex ? 2 : 1)
-
-  if (!(hex ? hexDigits : decimalDigits).test(digits)) return null
-
-  const codePoint = Number.parseInt(digits, hex ? 16 : 10)
-
-  return codePoint > 0 && codePoint <= 0x10_ffff ? String.fromCodePoint(codePoint) : '\ufffd'
-}
-
-/**
- * Decode the character references in static HTML attribute text, such as `&#32;`, the way a browser
- * reads them. Numeric and common named references decode; other text stays as written.
- */
-const decodeCharacterReferences = (text: string): string => {
-  let decoded = ''
-  let copied = 0
-  let ampersand = text.indexOf('&')
-
-  while (ampersand !== -1) {
-    const limit = Math.min(text.length, ampersand + maxCharacterReferenceLength)
-    let end = ampersand + 1
-
-    while (end < limit && text[end] !== ';' && text[end] !== '&') end++
-
-    const character = text[end] === ';' ? referencedCharacter(text.slice(ampersand + 1, end)) : null
-
-    if (character !== null) {
-      decoded += text.slice(copied, ampersand) + character
-      copied = end + 1
-    }
-
-    ampersand = text.indexOf('&', character === null ? ampersand + 1 : end + 1)
-  }
-
-  return decoded + text.slice(copied)
-}
 
 /**
  * An attribute's text as the page reads it: a static value with its character references decoded, or
@@ -1358,7 +1390,7 @@ export const validateCode = (
     imports: scanImports(code),
     index: catalogIndex(data),
     labelTargets: new Set(),
-    nativeChildCloses: new Map(),
+    elementCloses: new Map(),
     nativeChildScopes: [],
     nativeChildStacks: new Map(),
     project,
@@ -1372,6 +1404,8 @@ export const validateCode = (
   }
 
   const markup = scanMarkup(code)
+
+  context.elementCloses = pairClosingTags(markup, framework)
 
   context.labelTargets = labelTargets(code, markup.tags, framework)
 

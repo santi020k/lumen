@@ -152,6 +152,20 @@ describe('validateCode', () => {
     expect(
       ruleIds('defineLumenElements()\n<button type="button" data-ui-date-picker-trigger></button>', 'elements')
     ).toEqual(['missing-accessible-name', 'native-element'])
+    // A comment that looks like the closing tag doesn't end the picker.
+    expect(ruleIds(picker(`<!-- </lumen-date-picker> -->${marked}`), 'elements')).toEqual([])
+  })
+
+  it('accepts the native date inputs of lumen-date-range-picker and only those', () => {
+    const range = (inputs: string) =>
+      ruleIds(`defineLumenElements()\n<lumen-date-range-picker>${inputs}</lumen-date-range-picker>`, 'elements')
+
+    expect(range('<input aria-label="Start" type="date"><input aria-label="End" type="DATE">')).toEqual([])
+    expect(range('<input aria-label="Name" type="text">')).toEqual(['native-element'])
+    expect(range('<!-- </lumen-date-range-picker> --><input aria-label="Start" type="date">')).toEqual([])
+    expect(ruleIds('defineLumenElements()\n<input aria-label="Start" type="date">', 'elements')).toEqual([
+      'native-element'
+    ])
   })
 
   it('reports a date picker trigger that the enhancer cannot name', () => {
@@ -181,6 +195,10 @@ describe('validateCode', () => {
     expect(picker(input('id="when"'), empty, '<label for="when">{label}</label>')).toEqual(['native-element'])
     // HTML reads character references in attributes, and has no htmlFor attribute; that's a React prop.
     expect(picker(input('id="when"'), empty, '<label for="&#119;hen">When</label>')).toEqual(['native-element'])
+    expect(picker(input('id="when"'), empty, '<label for="when">&#32;&nbsp;</label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
     expect(picker(input('id="when"'), empty, '<label htmlFor="when">When</label>')).toEqual([
       'native-element',
       'missing-accessible-name'
