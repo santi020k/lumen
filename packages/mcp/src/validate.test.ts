@@ -1008,6 +1008,15 @@ describe('markup and text scanning', () => {
     // HTML end tags ignore case, and a longer name such as textareax doesn't end the textarea.
     expect(names('<TEXTAREA>x</textarea><button></button>')).toEqual(['TEXTAREA', 'button'])
     expect(names('<textarea></textareax><b></b></TEXTAREA ><i></i>')).toEqual(['textarea', 'i'])
+    // A closing tag inside the textarea's text, even after one that shares its prefix, closes nothing.
+    const closing = (code: string) => scanMarkup(code).closingTags.map(tag => tag.name)
+    expect(closing('<textarea></textarea-other></lumen-date-picker></textarea>')).toEqual(['textarea'])
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<lumen-date-picker><textarea aria-label="Notes"></textarea-other></lumen-date-picker></textarea><input type="date" data-ui-date-picker-native aria-label="When"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>',
+        'elements'
+      )
+    ).toEqual(['native-element'])
     // Without an end tag, the rest is still read as markup; a Textarea component holds markup.
     expect(names('<textarea><button></button>')).toEqual(['textarea', 'button'])
     expect(names('<Textarea><b></b></Textarea>')).toEqual(['Textarea', 'b'])
