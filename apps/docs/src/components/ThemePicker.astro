@@ -203,6 +203,10 @@ class="docs-theme-gallery__description"
   @media (max-width: 430px) {
     .docs-theme-picker-trigger__label { display: none; }
   }
+  /* Forced colors replace the swatch colors, so there the label names the theme on phones too. */
+  @media (max-width: 430px) and (forced-colors: active) {
+    .docs-theme-picker-trigger__label { display: inline; }
+  }
 
   .docs-theme-gallery.ui-dialog {
     width: min(100% - 2rem, 44rem);
