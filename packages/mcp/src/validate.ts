@@ -21,7 +21,6 @@ import {
   type MarkupScan,
   normalizedName,
   positionOf,
-  type ScannedClosingTag,
   type ScannedTag,
   scanImports,
   scanMarkup,
@@ -237,8 +236,6 @@ interface ValidationContext {
     valueStarts: readonly number[]
     tags: readonly ScannedTag[]
     tagStarts: readonly number[]
-    closingTags: readonly ScannedClosingTag[]
-    closingStarts: readonly number[]
   }
   framework: LumenFramework
   /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
@@ -709,49 +706,33 @@ const voidElements = new Set([
   'wbr'
 ])
 
+/** Whether an element can hold others: void and self-closing elements wrap nothing. */
+const wrapsContent = (tag: ScannedTag): boolean => !tag.selfClosing && !voidElements.has(tag.name.toLowerCase())
+
 /**
- * The elements still open at a position, in one pass over the scanned tags and closing tags from a
- * start position. The scan skips comments, attribute values and raw text, so only real closing tags
- * count. A closing tag ends its innermost open namesake, so nested same-name elements pair up. Void
- * and self-closing elements wrap nothing.
+ * Whether the value element, or an element around it inside the trigger, keeps its text out of the
+ * name. Closing tags are paired once for the whole snippet, so each element inside the trigger costs
+ * one lookup; an element whose closing tag is missing stays open.
  */
-const openElementsBetween = (context: ValidationContext, from: number, to: number): ScannedTag[] => {
-  const { closingStarts, closingTags, tags, tagStarts } = context.datePickerParts
-  const open: ScannedTag[] = []
-  let index = lowerBound(tagStarts, from)
-  let closeIndex = lowerBound(closingStarts, from)
+const valueHiddenFromName = (context: ValidationContext, trigger: ScannedTag, value: ScannedTag): boolean => {
+  if (hiddenFromName(value)) return true
 
-  for (;;) {
+  const { tags, tagStarts } = context.datePickerParts
+
+  for (let index = lowerBound(tagStarts, trigger.openEnd); index < tags.length; index++) {
     const tag = tags[index]
-    const close = closingTags[closeIndex]
-    const tagStart = tag && tag.start < to ? tag.start : to
-    const closeStart = close && close.start < to ? close.start : to
 
-    if (tagStart === to && closeStart === to) return open
+    if (!tag || tag.start >= value.start) break
 
-    if (tag && tagStart < closeStart) {
-      if (!tag.selfClosing && !voidElements.has(tag.name.toLowerCase())) open.push(tag)
+    if (!wrapsContent(tag) || !hiddenFromName(tag)) continue
 
-      index++
-    } else if (close) {
-      const name = close.name.toLowerCase()
+    const close = context.elementCloses.get(tag.start)
 
-      for (let depth = open.length - 1; depth >= 0; depth--) {
-        if (open[depth]?.name.toLowerCase() === name) {
-          open.length = depth
-
-          break
-        }
-      }
-
-      closeIndex++
-    }
+    if (close === undefined || close > value.start) return true
   }
-}
 
-/** Whether the value element, or an element around it inside the trigger, keeps its text out of the name. */
-const valueHiddenFromName = (context: ValidationContext, trigger: ScannedTag, value: ScannedTag): boolean =>
-  hiddenFromName(value) || openElementsBetween(context, trigger.openEnd, value.start).some(hiddenFromName)
+  return false
+}
 
 /**
  * Whether the DatePicker enhancer can name its trigger. It binds only a picker that holds a marked
@@ -794,16 +775,61 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
 }
 
 /**
+ * A label's content without its hidden descendants, which add nothing to the name it gives. Null when
+ * its closing tag is missing, so its content is unknown. Labels don't nest, so each tag is read once.
+ */
+const exposedLabelContent = (
+  code: string,
+  tags: readonly ScannedTag[],
+  labelIndex: number,
+  closes: ReadonlyMap<number, number>
+): string | null => {
+  const label = tags[labelIndex]
+  const end = label ? closes.get(label.start) : undefined
+
+  if (!label || end === undefined) return null
+
+  let content = ''
+  let position = label.openEnd
+
+  for (let index = labelIndex + 1; index < tags.length; index++) {
+    const tag = tags[index]
+
+    if (!tag || tag.start >= end) break
+
+    if (tag.start < position || !hiddenFromName(tag)) continue
+
+    content += code.slice(position, tag.start)
+
+    position = wrapsContent(tag) ? Math.min(end, closes.get(tag.start) ?? end) : tag.openEnd
+  }
+
+  return content + code.slice(position, end)
+}
+
+/**
  * Ids that a native label's for attribute targets, or its htmlFor prop in React. HTML has no htmlFor
  * attribute, and other elements' for doesn't label, including lumen-label, which only styles its
- * text. An empty label supplies no name, so it doesn't count; expressions and unread content may name.
+ * text. A label with no exposed text supplies no name, so it doesn't count; expressions, visually
+ * hidden text and unread content may name.
  */
-const labelTargets = (code: string, tags: readonly ScannedTag[], framework: LumenFramework): Set<string> => {
+const labelTargets = (
+  code: string,
+  tags: readonly ScannedTag[],
+  closes: ReadonlyMap<number, number>,
+  framework: LumenFramework
+): Set<string> => {
   const targets = new Set<string>()
   const attributes = framework === 'react' ? ['for', 'htmlFor'] : ['for']
 
-  for (const tag of tags) {
-    if (tag.name !== 'label' || lacksAccessibleName(code, tag)) continue
+  for (const [index, tag] of tags.entries()) {
+    if (tag.name !== 'label') continue
+
+    if (!tag.spread && !hasAttribute(tag, accessibleNameAttributes)) {
+      const content = exposedLabelContent(code, tags, index, closes)
+
+      if (content !== null && textContentIsEmpty(content)) continue
+    }
 
     for (const entry of tag.attributes) {
       const id = attributeText(entry)
@@ -1381,9 +1407,7 @@ export const validateCode = (
       values: new Map(),
       valueStarts: [],
       tags: [],
-      tagStarts: [],
-      closingTags: [],
-      closingStarts: []
+      tagStarts: []
     },
     framework,
     iconSuggestions: new Map(),
@@ -1407,7 +1431,7 @@ export const validateCode = (
 
   context.elementCloses = pairClosingTags(markup, framework)
 
-  context.labelTargets = labelTargets(code, markup.tags, framework)
+  context.labelTargets = labelTargets(code, markup.tags, context.elementCloses, framework)
 
   const values = new Map(
     markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
@@ -1419,9 +1443,7 @@ export const validateCode = (
     values,
     valueStarts: [...values.keys()],
     tags: markup.tags,
-    tagStarts: markup.tags.map(tag => tag.start),
-    closingTags: markup.closingTags,
-    closingStarts: markup.closingTags.map(tag => tag.start)
+    tagStarts: markup.tags.map(tag => tag.start)
   }
 
   checkImports(context)

@@ -199,6 +199,18 @@ describe('validateCode', () => {
       'native-element',
       'missing-accessible-name'
     ])
+    // Hidden label text adds nothing to the name; exposed and visually hidden text do.
+    expect(picker(input('id="when"'), empty, '<label for="when"><span aria-hidden="true">When</span></label>')).toEqual(
+      ['native-element', 'missing-accessible-name']
+    )
+    expect(picker(input('id="when"'), empty, '<label for="when"><span>When</span></label>')).toEqual(['native-element'])
+    expect(
+      picker(
+        input('id="when"'),
+        empty,
+        '<label for="when"><span aria-hidden="true">📅</span><span class="sr-only">When</span></label>'
+      )
+    ).toEqual(['native-element'])
     expect(picker(input('id="when"'), empty, '<label htmlFor="when">When</label>')).toEqual([
       'native-element',
       'missing-accessible-name'
@@ -871,6 +883,19 @@ describe('markup and text scanning', () => {
     expect(picker(`&${'x'.repeat(200_000)};`)).toEqual([])
     expect(picker('&#32;'.repeat(40_000))).toEqual(['missing-accessible-name'])
     expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('finds the elements around a date picker value however the nesting breaks', () => {
+    const trigger = (content: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker><input type="date" data-ui-date-picker-native><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger>${content}<span data-ui-date-picker-value></span></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    // Unmatched closing tags leave every open element in place, so only a hidden one hides the value.
+    expect(trigger(`${'<span>'.repeat(150)}${'</div>'.repeat(150)}`)).toEqual([])
+    expect(trigger(`<span aria-hidden="true">${'<i>'.repeat(200)}${'</b>'.repeat(200)}`)).toEqual([
+      'missing-accessible-name'
+    ])
   })
 
   it('still finds tags inside text that turned out not to start a tag', () => {
