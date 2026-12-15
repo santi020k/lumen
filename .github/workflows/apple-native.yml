@@ -56,9 +56,8 @@ jobs:
     # Keep every required check name present. Unaffected ordinary PR checks only
     # validate the plan on Linux; release and manual runs always select macOS.
     runs-on: ${{ needs.classify.outputs[matrix.check] == 'true' && 'xcode-27' || 'ubuntu-latest' }}
-    # The Swift gate took 30 to 40 minutes on Xcode 26.5. Xcode 27.2 runs past 45, mostly in the clean
-    # consumer and API baseline builds, and longer still before main has saved its Swift caches.
-    timeout-minutes: 60
+    # On Xcode 27.2 the clean Swift consumer, API baseline and watch tests can exceed an hour.
+    timeout-minutes: ${{ matrix.check == 'swift' && 90 || 60 }}
     strategy:
       fail-fast: false
       matrix:
