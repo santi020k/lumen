@@ -1,4 +1,4 @@
-// cspell:words githb serach zq
+// cspell:words ensp githb nbspx serach textareax thinsp zq
 import { describe, expect, test as it } from 'vitest'
 
 import { type LumenFramework, loadLumenData } from './data.js'
@@ -291,9 +291,22 @@ describe('validateCode', () => {
     expect(picker(`${unlabelled}${control(hiddenValue)}${popover}`)).toEqual(['missing-accessible-name'])
     const withAttributes = (attributes: string) => input(` ${attributes}`)
     // An encoded space reads as a space, so it's as blank as a literal one.
-    for (const placeholder of ['placeholder=" "', 'placeholder="&#32;"', 'placeholder="&#x20;&Tab;"'])
+    // Browsers read a numeric reference without its semicolon, space references such as &thinsp;, and
+    // a legacy &nbsp without one.
+    for (const placeholder of [
+      'placeholder=" "',
+      'placeholder="&#32;"',
+      'placeholder="&#x20;&Tab;"',
+      'placeholder="&thinsp;"',
+      'placeholder="&#32"',
+      'placeholder="&#x20&ensp;"',
+      'placeholder="&nbsp"'
+    ])
       expect(picker(`${withAttributes(placeholder)}${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
     expect(picker(`${withAttributes('placeholder="Pick &amp; go"')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder="&#87hen"')}${control(named)}${popover}`)).toEqual([])
+    // In an attribute, &nbsp followed by a letter stays as written, so the prompt has text.
+    expect(picker(`${withAttributes('placeholder="&nbspx"')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder=" " value="2026-12-14"')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder=""')}${control(named)}${popover}`)).toEqual([])
     expect(picker(`${withAttributes('placeholder="Pick a day"')}${control(named)}${popover}`)).toEqual([])
@@ -329,6 +342,31 @@ describe('validateCode', () => {
         'elements'
       )
     ).toEqual(['missing-accessible-name'])
+    // The trigger ends at its paired closing tag, so one inside a comment leaves the value inside it.
+    expect(picker(`${unlabelled}${control(trigger(`<!-- </button> -->${value}`))}${popover}`)).toEqual([])
+    // The enhancer takes the first element carrying each marker, whatever its tag, so a later button or
+    // input isn't the one it names or reads.
+    const spanTrigger = '<span data-ui-date-picker-trigger></span>'
+    const emptyTrigger = '<button type="button" data-ui-date-picker-trigger></button>'
+    expect(picker(`${native}${control(`${spanTrigger}${emptyTrigger}`)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${native}${control(`${named}${spanTrigger}`)}${popover}`)).toEqual([])
+    const spanNative = '<span data-ui-date-picker-native aria-label="Appointment"></span>'
+    expect(picker(`${spanNative}${native}${control(emptyTrigger)}${popover}`)).toEqual(['missing-accessible-name'])
+    // Template content is a separate tree, so the enhancer finds no part inside a template in the
+    // picker. A picker inside a template finds its parts once the template is cloned.
+    const templated = (part: string) => `<template>${part}</template>`
+    expect(picker(`${native}${control(named)}${templated(popover)}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${templated(native)}${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${templated(control(''))}${named}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${unlabelled}${control(trigger(templated(value)))}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(
+      ruleIds(
+        `defineLumenElements()\n${templated(`<lumen-date-picker>${native}${control(named)}${popover}</lumen-date-picker>`)}`,
+        'elements'
+      )
+    ).toEqual([])
   })
 
   it('stays fast with many unclosed date pickers', () => {
@@ -937,6 +975,10 @@ describe('markup and text scanning', () => {
         'elements'
       )
 
+    // Text reads numeric references without a semicolon, and a legacy &nbsp even before a letter.
+    expect(named('&#32&thinsp;')).toContain('missing-accessible-name')
+    expect(named('&nbspx')).not.toContain('missing-accessible-name')
+    expect(named('&ThinSpace;&#x2009')).toContain('missing-accessible-name')
     // Removing whitespace or a tag between the parts of a reference doesn't make one.
     expect(named('& #32;')).not.toContain('missing-accessible-name')
     expect(named('&<b></b>#32;')).not.toContain('missing-accessible-name')
@@ -958,6 +1000,23 @@ describe('markup and text scanning', () => {
     expect(trigger(`<span aria-hidden="true">${'<i>'.repeat(200)}${'</b>'.repeat(200)}`)).toEqual([
       'missing-accessible-name'
     ])
+  })
+
+  it('reads a native textarea body as text up to its real end tag', () => {
+    const names = (code: string) => scanMarkup(code).tags.map(tag => tag.name)
+
+    // HTML end tags ignore case, and a longer name such as textareax doesn't end the textarea.
+    expect(names('<TEXTAREA>x</textarea><button></button>')).toEqual(['TEXTAREA', 'button'])
+    expect(names('<textarea></textareax><b></b></TEXTAREA ><i></i>')).toEqual(['textarea', 'i'])
+    // Without an end tag, the rest is still read as markup; a Textarea component holds markup.
+    expect(names('<textarea><button></button>')).toEqual(['textarea', 'button'])
+    expect(names('<Textarea><b></b></Textarea>')).toEqual(['Textarea', 'b'])
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<TEXTAREA aria-label="Notes">x</textarea><button type="button"></button>',
+        'elements'
+      )
+    ).toContain('missing-accessible-name')
   })
 
   it('still finds tags inside text that turned out not to start a tag', () => {

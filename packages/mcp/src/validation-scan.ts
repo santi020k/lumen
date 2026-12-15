@@ -275,17 +275,41 @@ const isTagStart = (code: string, index: number): boolean =>
   isLetter(code[index + 1]) && !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
 
 /**
+ * The start of the first end tag for `lowerName` from `from`, in any case and followed by whitespace,
+ * `/` or `>` as HTML requires, so an end tag with a longer name doesn't end the element; -1 when none
+ * follows. Each `</` is read once.
+ */
+const endTagIndex = (code: string, lowerName: string, from: number): number => {
+  for (let close = code.indexOf('</', from); close !== -1; close = code.indexOf('</', close + 2)) {
+    const after = close + 2 + lowerName.length
+    const delimiter = code[after]
+
+    if (
+      code.slice(close + 2, after).toLowerCase() === lowerName &&
+      (isWhitespace(delimiter) || delimiter === '/' || delimiter === '>')
+    )
+      return close
+  }
+
+  return -1
+}
+
+/**
  * Skip `<script>`, `<style>` and native `<textarea>` bodies, which hold text rather than tags, and
- * collect style text (at `offset` in the whole input) for color checks. A capitalized `Textarea` is
- * a component whose children are markup.
+ * collect style text (at `offset` in the whole input) for color checks. A native textarea's name is
+ * all one case; a component such as `Textarea` holds markup. A textarea without an end tag is read as
+ * markup, so the rest of the snippet is still checked.
  */
 const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[], offset = 0): number => {
   const lowerName = tag.name.toLowerCase()
-  const textarea = lowerName === 'textarea' && tag.name !== 'Textarea'
+  const textarea = lowerName === 'textarea' && (tag.name === lowerName || tag.name === tag.name.toUpperCase())
 
   if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style' && !textarea)) return tag.openEnd
 
-  const close = code.indexOf(`</${tag.name}`, tag.openEnd)
+  const close = endTagIndex(code, lowerName, tag.openEnd)
+
+  if (close === -1 && textarea) return tag.openEnd
+
   const end = close === -1 ? code.length : close
 
   if (lowerName === 'style') styleBlocks.push({ start: offset + tag.openEnd, text: code.slice(tag.openEnd, end) })

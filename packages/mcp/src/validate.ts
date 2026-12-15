@@ -212,11 +212,18 @@ interface CatalogIndex {
 interface NativeChildScope {
   children: readonly NativeChildContract[]
   end: number
+  /**
+   * Where the first element carrying each marker a child contract names starts, whatever its tag, as
+   * the wrapper's querySelector finds it.
+   */
+  firstMarked: Map<string, number>
   /** The first child whose label the wrapper moves to its named child. */
   labelSource?: ScannedTag
   /** The first child the wrapper can name, checked once the whole wrapper has been read. */
   namedChild?: ScannedTag
   start: number
+  /** The innermost template around the wrapper, or -1; the wrapper sees only parts in the same tree. */
+  template: number
 }
 
 interface ResolvedTag {
@@ -233,10 +240,11 @@ interface ValidationContext {
     /** Starts of the closing tags that pair with an element, in order, and where each element opens. */
     closeStarts: readonly number[]
     closeOpens: ReadonlyMap<number, number>
-    controls: readonly number[]
-    popovers: readonly number[]
+    /** Part starts grouped by the template around them, as from partPositions. */
+    controls: PartPositions
+    popovers: PartPositions
     values: ReadonlyMap<number, ScannedTag>
-    valueStarts: readonly number[]
+    valueStarts: PartPositions
     tags: readonly ScannedTag[]
     tagStarts: readonly number[]
   }
@@ -252,6 +260,8 @@ interface ValidationContext {
   elementCloses: ReadonlyMap<number, number>
   /** The opening tag starts of elements that hold nothing. */
   emptyElements: ReadonlySet<number>
+  /** The innermost template around each tag, by tag start; tags outside every template are absent. */
+  templates: ReadonlyMap<number, number>
   nativeChildScopes: NativeChildScope[]
   /** Open wrapper scopes by the native child contract they expect, innermost last. */
   nativeChildStacks: Map<string, NativeChildScope[]>
@@ -361,58 +371,125 @@ const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean =>
 
 const namedCharacterReferences = new Map([
   ['amp', '&'],
+  ['AMP', '&'],
   ['apos', "'"],
   ['gt', '>'],
+  ['GT', '>'],
   ['lt', '<'],
+  ['LT', '<'],
   ['NewLine', '\n'],
   ['nbsp', '\u00a0'],
+  ['NonBreakingSpace', '\u00a0'],
   ['quot', '"'],
-  ['Tab', '\t']
+  ['QUOT', '"'],
+  ['Tab', '\t'],
+  // Space characters, so a name made only of them reads as blank.
+  // cspell:words emsp ensp hairsp numsp puncsp thinsp
+  ['emsp', '\u2003'],
+  ['emsp13', '\u2004'],
+  ['emsp14', '\u2005'],
+  ['ensp', '\u2002'],
+  ['hairsp', '\u200a'],
+  ['MediumSpace', '\u205f'],
+  ['numsp', '\u2007'],
+  ['puncsp', '\u2008'],
+  ['ThickSpace', '\u205f\u200a'],
+  ['thinsp', '\u2009'],
+  ['ThinSpace', '\u2009'],
+  ['VeryThinSpace', '\u200a']
 ])
 
-/** A character reference is read only this far past its `&`, so decoding stays linear. */
+/** Named references HTML still reads without a semicolon, longest first, as HTML matches the longest. */
+const legacyCharacterReferences = ['nbsp', 'quot', 'QUOT', 'amp', 'AMP', 'gt', 'GT', 'lt', 'LT']
+
+/** A named reference is read only this far past its `&`, so decoding stays linear. */
 const maxCharacterReferenceLength = 32
 
-const decimalDigits = /^\d+$/u
-const hexDigits = /^[\da-f]+$/iu
+const alphanumeric = /^[\da-z]$/iu
+const decimalDigit = /^\d$/u
+const hexDigit = /^[\da-f]$/iu
 
-/** The character a reference such as `#32`, `#x20` or `nbsp` stands for, or null for unknown text. */
-const referencedCharacter = (reference: string): string | null => {
-  if (!reference.startsWith('#')) return namedCharacterReferences.get(reference) ?? null
+/** HTML reads a reference in an attribute value differently from one in text. */
+type ReferenceContext = 'attribute' | 'text'
 
-  const hex = reference[1] === 'x' || reference[1] === 'X'
-  const digits = reference.slice(hex ? 2 : 1)
-
-  if (!(hex ? hexDigits : decimalDigits).test(digits)) return null
-
-  const codePoint = Number.parseInt(digits, hex ? 16 : 10)
-
-  return codePoint > 0 && codePoint <= 0x10_ffff ? String.fromCodePoint(codePoint) : '\ufffd'
+interface CharacterReference {
+  character: string
+  /** Where the text after the reference starts. */
+  end: number
 }
 
 /**
- * Decode the character references in static HTML attribute text, such as `&#32;`, the way a browser
- * reads them. Numeric and common named references decode; other text stays as written.
+ * The numeric reference after `&#` at `start`, such as `32;`, `x20` or `32`: HTML reads one without
+ * its semicolon too. Every digit is read once.
  */
-const decodeCharacterReferences = (text: string): string => {
+const numericCharacterReference = (text: string, start: number): CharacterReference | null => {
+  const hex = text[start] === 'x' || text[start] === 'X'
+  const digit = hex ? hexDigit : decimalDigit
+  const digitsStart = hex ? start + 1 : start
+  let digitsEnd = digitsStart
+
+  while (digit.test(text[digitsEnd] ?? '')) digitsEnd++
+
+  if (digitsEnd === digitsStart) return null
+
+  const codePoint = Number.parseInt(text.slice(digitsStart, digitsEnd), hex ? 16 : 10)
+  const valid = codePoint > 0 && codePoint <= 0x10_ffff && (codePoint < 0xd8_00 || codePoint > 0xdf_ff)
+
+  return {
+    character: valid ? String.fromCodePoint(codePoint) : '\ufffd',
+    end: text[digitsEnd] === ';' ? digitsEnd + 1 : digitsEnd
+  }
+}
+
+/**
+ * The named reference at `start`, just after its `&`. With a semicolon it names any reference this
+ * table knows. Without one, only a legacy name such as `nbsp` decodes, and in an attribute value only
+ * when no letter, digit or `=` follows it, as browsers read it.
+ */
+const namedCharacterReference = (text: string, start: number, context: ReferenceContext): CharacterReference | null => {
+  const limit = Math.min(text.length, start + maxCharacterReferenceLength)
+  let nameEnd = start
+
+  while (nameEnd < limit && alphanumeric.test(text[nameEnd] ?? '')) nameEnd++
+
+  const named = text[nameEnd] === ';' ? namedCharacterReferences.get(text.slice(start, nameEnd)) : undefined
+
+  if (named !== undefined) return { character: named, end: nameEnd + 1 }
+
+  const legacy = legacyCharacterReferences.find(name => text.startsWith(name, start))
+
+  if (legacy === undefined) return null
+
+  const end = start + legacy.length
+  const next = text[end] ?? ''
+
+  if (context === 'attribute' && (alphanumeric.test(next) || next === '=')) return null
+
+  return { character: namedCharacterReferences.get(legacy) ?? '', end }
+}
+
+/**
+ * Decode the character references in static HTML, such as `&#32;` or `&thinsp;`, the way a browser
+ * reads them in an attribute value or in text. Numeric, legacy and space references decode; other
+ * text stays as written. Each character is read a bounded number of times, so decoding is linear.
+ */
+const decodeCharacterReferences = (text: string, context: ReferenceContext): string => {
   let decoded = ''
   let copied = 0
   let ampersand = text.indexOf('&')
 
   while (ampersand !== -1) {
-    const limit = Math.min(text.length, ampersand + maxCharacterReferenceLength)
-    let end = ampersand + 1
+    const reference =
+      text[ampersand + 1] === '#'
+        ? numericCharacterReference(text, ampersand + 2)
+        : namedCharacterReference(text, ampersand + 1, context)
 
-    while (end < limit && text[end] !== ';' && text[end] !== '&') end++
-
-    const character = text[end] === ';' ? referencedCharacter(text.slice(ampersand + 1, end)) : null
-
-    if (character !== null) {
-      decoded += text.slice(copied, ampersand) + character
-      copied = end + 1
+    if (reference) {
+      decoded += text.slice(copied, ampersand) + reference.character
+      copied = reference.end
     }
 
-    ampersand = text.indexOf('&', character === null ? ampersand + 1 : end + 1)
+    ampersand = text.indexOf('&', reference ? reference.end : ampersand + 1)
   }
 
   return decoded + text.slice(copied)
@@ -433,7 +510,7 @@ const textContentIsEmpty = (inner: string): boolean => {
     const char = inner.charAt(index)
 
     if (index === inner.length || char === '<') {
-      if (depth === 0 && decodeCharacterReferences(inner.slice(runStart, index)).trim() !== '') return false
+      if (depth === 0 && decodeCharacterReferences(inner.slice(runStart, index), 'text').trim() !== '') return false
 
       depth++
     } else if (char === '>' && depth > 0) {
@@ -596,6 +673,38 @@ const pairClosingTags = (markup: MarkupScan, framework: LumenFramework): TagPair
 /** Groups wrapper scopes by the native child they expect: a tag name, plus its required attribute. */
 const nativeChildKey = (tag: string, attribute = ''): string => `${tag} ${attribute}`
 
+/** Groups wrapper scopes by a marker attribute alone; no tag is named `*`. */
+const markerKey = (attribute: string): string => nativeChildKey('*', attribute)
+
+/** The innermost template around a tag, or -1 outside every template. */
+const templateOf = (context: ValidationContext, tag: ScannedTag): number => context.templates.get(tag.start) ?? -1
+
+/**
+ * The innermost `<template>` around each tag, by tag start; tags outside every template are absent.
+ * Template content is a separate tree, so a querySelector outside it never finds what it holds.
+ * Templates nest, so one pass with a stack of open templates reads each tag once; a template without
+ * its closing tag holds the rest of the snippet.
+ */
+const templateOwners = (markup: MarkupScan, pairs: TagPairs, framework: LumenFramework): Map<number, number> => {
+  const owners = new Map<number, number>()
+  const open: { end: number; start: number }[] = []
+
+  for (const tag of markup.tags) {
+    while ((open.at(-1)?.end ?? Number.POSITIVE_INFINITY) <= tag.start) open.pop()
+
+    const owner = open.at(-1)
+
+    if (owner) owners.set(tag.start, owner.start)
+
+    const name = framework === 'elements' ? tag.name.toLowerCase() : tag.name
+
+    if (name === 'template' && !pairs.empty.has(tag.start))
+      open.push({ end: pairs.closes.get(tag.start) ?? Number.POSITIVE_INFINITY, start: tag.start })
+  }
+
+  return owners
+}
+
 const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
   const children = nativeChildContracts[context.framework][component.name]
 
@@ -604,12 +713,16 @@ const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, compo
   const scope: NativeChildScope = {
     children,
     end: context.elementCloses.get(tag.start) ?? context.code.length,
-    start: tag.openEnd
+    firstMarked: new Map(),
+    start: tag.openEnd,
+    template: templateOf(context, tag)
   }
 
   context.nativeChildScopes.push(scope)
 
-  for (const key of new Set(children.map(child => nativeChildKey(child.tag, child.attribute)))) {
+  const markers = children.flatMap(child => (child.attribute === undefined ? [] : [markerKey(child.attribute)]))
+
+  for (const key of new Set([...children.map(child => nativeChildKey(child.tag, child.attribute)), ...markers])) {
     const stack = context.nativeChildStacks.get(key)
 
     if (stack) stack.push(scope)
@@ -638,6 +751,19 @@ const openScopeAt = (context: ValidationContext, key: string, tag: ScannedTag): 
 }
 
 /**
+ * Record, per wrapper, the first element carrying each marker it looks up, whatever its tag: the
+ * wrapper's querySelector takes that one. Elements in a template inside the wrapper don't count.
+ */
+const noteMarkedElement = (context: ValidationContext, tag: ScannedTag): void => {
+  for (const entry of tag.attributes) {
+    const scope = openScopeAt(context, markerKey(entry.name), tag)
+
+    if (scope && !scope.firstMarked.has(entry.name) && templateOf(context, tag) === scope.template)
+      scope.firstMarked.set(entry.name, tag.start)
+  }
+}
+
+/**
  * The innermost wrapper whose contract requires this native child, with the matching contract. Scopes
  * are kept per contract, so each lookup costs one stack check per candidate contract instead of a
  * walk through every open wrapper.
@@ -659,9 +785,27 @@ const requiredNativeChild = (
   return innermost && child ? { child, scope: innermost } : undefined
 }
 
-/** Start offsets of the tags that carry an attribute; tags arrive in document order. */
-const attributePositions = (tags: readonly ScannedTag[], name: string): number[] =>
-  tags.filter(tag => hasAttribute(tag, [name])).map(tag => tag.start)
+/** Part starts in document order, grouped by the innermost template around them, -1 for none. */
+type PartPositions = ReadonlyMap<number, readonly number[]>
+
+/** Start offsets of the tags that carry an attribute, grouped by template; tags arrive in document order. */
+const partPositions = (
+  tags: readonly ScannedTag[],
+  name: string,
+  templates: ReadonlyMap<number, number>
+): PartPositions => {
+  const groups = new Map<number, number[]>()
+
+  for (const tag of tags.filter(candidate => hasAttribute(candidate, [name]))) {
+    const template = templates.get(tag.start) ?? -1
+    const group = groups.get(template)
+
+    if (group) group.push(tag.start)
+    else groups.set(template, [tag.start])
+  }
+
+  return groups
+}
 
 /** The index of the first sorted position at or after start, found by binary search. */
 const lowerBound = (positions: readonly number[], start: number): number => {
@@ -695,7 +839,7 @@ const hasPositionWithin = (positions: readonly number[], start: number, end: num
 const attributeText = (entry: TagAttribute | undefined): string => {
   const value = entry?.value ?? ''
 
-  return entry?.expression ? value : decodeCharacterReferences(value)
+  return entry?.expression ? value : decodeCharacterReferences(value, 'attribute')
 }
 
 /**
@@ -799,26 +943,29 @@ const valueLeavesTrigger = (context: ValidationContext, trigger: ScannedTag, val
 const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildScope, trigger: ScannedTag): boolean => {
   const input = scope.labelSource
   const { controls, popovers, values, valueStarts } = context.datePickerParts
+  // The enhancer's querySelector doesn't look inside a template within the picker.
+  const parts = (groups: PartPositions) => groups.get(scope.template) ?? []
 
   if (
     !input ||
-    !hasPositionWithin(controls, scope.start, scope.end) ||
-    !hasPositionWithin(popovers, scope.start, scope.end)
+    !hasPositionWithin(parts(controls), scope.start, scope.end) ||
+    !hasPositionWithin(parts(popovers), scope.start, scope.end)
   )
     return false
 
   // The enhancer fills the picker's first value element, which names the trigger only from inside it,
-  // with text, and while assistive technology can read it.
-  const inner = childrenOf(context.code, trigger)
-  const start = firstPositionWithin(valueStarts, scope.start, scope.end)
+  // with text, and while assistive technology can read it. The trigger ends at its paired closing tag,
+  // so a closing tag inside a comment doesn't end it; only its bounded content is read.
+  const close = context.elementCloses.get(trigger.start)
+  const start = firstPositionWithin(parts(valueStarts), scope.start, scope.end)
   const value = start === undefined ? undefined : values.get(start)
 
   if (
-    inner !== null &&
+    close !== undefined &&
     value !== undefined &&
     !noTextElements.has(value.name.toLowerCase()) &&
     value.start >= trigger.openEnd &&
-    value.start < trigger.openEnd + inner.length &&
+    value.start < Math.min(close, trigger.openEnd + maxChildrenWindow) &&
     datePickerValueHasText(input) &&
     !valueLeavesTrigger(context, trigger, value) &&
     !valueHiddenFromName(context, trigger, value)
@@ -1189,10 +1336,15 @@ const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void =
 
   const required = requiredNativeChild(context, tag)
 
-  if (required?.child.labelsNamedChild) required.scope.labelSource ??= tag
+  // The wrapper takes the first element carrying a child's marker, whatever its tag, so a later one
+  // isn't the child it labels or names.
+  const marker = required?.child.attribute
+  const first = marker !== undefined && required?.scope.firstMarked.get(marker) === tag.start
 
-  // The wrapper can name only its first such child, so its name check waits for the whole wrapper.
-  const namedByWrapper = required?.child.namedByWrapper === true && required.scope.namedChild === undefined
+  if (required?.child.labelsNamedChild && first) required.scope.labelSource = tag
+
+  // The wrapper can name only that child, so its name check waits for the whole wrapper.
+  const namedByWrapper = required?.child.namedByWrapper === true && first
 
   if (required && namedByWrapper) required.scope.namedChild = tag
 
@@ -1378,6 +1530,8 @@ const checkNewVariants = (context: ValidationContext, tag: ScannedTag, project: 
 }
 
 const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
+  noteMarkedElement(context, tag)
+
   const resolved = resolveTag(context, tag)
 
   checkNameFromContent(context, tag, resolved)
@@ -1466,10 +1620,10 @@ export const validateCode = (
     datePickerParts: {
       closeStarts: [],
       closeOpens: new Map(),
-      controls: [],
-      popovers: [],
+      controls: new Map(),
+      popovers: new Map(),
       values: new Map(),
-      valueStarts: [],
+      valueStarts: new Map(),
       tags: [],
       tagStarts: []
     },
@@ -1480,6 +1634,7 @@ export const validateCode = (
     labelTargets: new Set(),
     elementCloses: new Map(),
     emptyElements: new Set(),
+    templates: new Map(),
     nativeChildScopes: [],
     nativeChildStacks: new Map(),
     project,
@@ -1500,6 +1655,8 @@ export const validateCode = (
 
   context.emptyElements = pairs.empty
 
+  context.templates = templateOwners(markup, pairs, framework)
+
   context.labelTargets = labelTargets(context, markup.tags)
 
   const values = new Map(
@@ -1511,10 +1668,10 @@ export const validateCode = (
   context.datePickerParts = {
     closeStarts: [...closeOpens.keys()].sort((first, second) => first - second),
     closeOpens,
-    controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
-    popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover'),
+    controls: partPositions(markup.tags, 'data-ui-date-picker-control', context.templates),
+    popovers: partPositions(markup.tags, 'data-ui-date-picker-popover', context.templates),
     values,
-    valueStarts: [...values.keys()],
+    valueStarts: partPositions(markup.tags, 'data-ui-date-picker-value', context.templates),
     tags: markup.tags,
     tagStarts: markup.tags.map(tag => tag.start)
   }

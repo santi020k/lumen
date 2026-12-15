@@ -10,6 +10,9 @@
 
 - `lumen_validate` suggests DatePicker for a native date input. It accepts the native children that
   Elements DatePicker and DateRangePicker require, and reports a DatePicker trigger that nothing names.
+  It finds a picker's parts the way the enhancer does: the first element carrying each marker, never
+  inside a template in the picker. It reads character references, comments and textarea text the
+  way HTML does.
 
 - Guide web builds and reviews to inspect existing screens and design briefs, choose a layout around the reader's first task and check its reading order at narrow widths. Review repeated layouts, effects and placeholder content against the actual task. Link seven optional art directions to the design playground. Include the updated Hero guidance and editorial template in the bundled reference.
   
