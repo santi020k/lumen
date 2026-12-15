@@ -9616,8 +9616,10 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     this.pendingTextareaOutput = null
 
-    // An output without its control yet, or moved out of the builder, gets the next export instead.
-    if (textareaControlShown(output) && this.contains(output)) output.value = this.currentExportValue
+    // An output without its control yet, moved out of the builder, or disconnected with it, gets the
+    // next export instead: reconnecting runs setup again once the output holds its control.
+    if (textareaControlShown(output) && output.isConnected && this.contains(output))
+      output.value = this.currentExportValue
   }
 }
 

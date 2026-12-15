@@ -103,14 +103,28 @@ test('a builder waits on the scoped registry that holds a Textarea from an older
 test('a builder writes the export once an older copy of Lumen registers Textarea', async () => {
   expect(customElements.get('lumen-textarea')).toBeUndefined()
   document.body.innerHTML =
-    '<form><div id="late-preview"></div><lumen-theme-builder data-ui-theme-target="#late-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea></lumen-theme-builder></form>'
+    '<form><div id="late-preview"></div><lumen-theme-builder data-ui-theme-target="#late-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea></lumen-theme-builder></form><form id="detached"><div id="detached-preview"></div><lumen-theme-builder data-ui-theme-target="#detached-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS"><textarea data-ui-element-control>Authored</textarea></lumen-textarea></lumen-theme-builder></form>'
   await settle()
   const pending = document.querySelector('lumen-textarea')
-  if (!pending) throw new Error('Missing late-registration fixture')
+  const detachedForm = document.querySelector('#detached')
+  const detachedBuilder = detachedForm?.querySelector('lumen-theme-builder')
+  const detached = detachedForm?.querySelector('lumen-textarea')
+  if (!pending || !detachedForm || !detachedBuilder || !detached) throw new Error('Missing late-registration fixture')
   expect(pending.hasAttribute('value')).toBe(false)
 
+  // The other builder leaves the page; its Textarea upgrades there without taking its copied control.
+  detachedBuilder.remove()
   defineOlderCopy()
+  customElements.upgrade(detachedBuilder)
   await settle()
+  expect(detached.hasAttribute('value')).toBe(false)
+  detachedForm.append(detachedBuilder)
+  await settle()
+  const detachedControl = detached.querySelector('textarea')
+  if (!(detached instanceof OlderCopyTextarea) || !detachedControl) throw new Error('Detached Textarea did not upgrade')
+  expect(detachedControl.value).toContain('--ui-')
+  detached.formResetCallback()
+  expect(detachedControl.value).toBe('Authored')
 
   const control = pending.querySelector('textarea')
   if (!(pending instanceof OlderCopyTextarea) || !control) throw new Error('Textarea did not upgrade')
