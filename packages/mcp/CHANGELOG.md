@@ -15,7 +15,7 @@
   
   Point agents to eight working Astro examples with copyable briefs and source. Show how to keep key details visible when a visitor changes a product finish or a travel itinerary.
 
-- Use the themed Select for the WorldMap country picker and reuse Lumen buttons and fields in Astro compositions. Guide AI-generated interfaces toward project components built on Lumen and the public controls available in each adapter.
+- Use the themed Select for the WorldMap country picker and reuse Lumen buttons and fields in Astro compositions. Guide AI-generated interfaces toward project components built on Lumen and the public controls available in each adapter. GPUI builds use gpui-kit or gpui-component widgets, since lumen-gpui-theme ships none.
 
 - Use a labeled Lumen Input in the data-collections recipe and a Lumen Textarea for Theme Builder CSS output across Astro, React, and Elements. Include both controls in recipe installation metadata.
 

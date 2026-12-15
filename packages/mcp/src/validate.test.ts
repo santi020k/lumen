@@ -199,6 +199,26 @@ describe('validateCode', () => {
       'native-element',
       'missing-accessible-name'
     ])
+    // The enhancer writes text into the value element, which an image or another element without rendered text doesn't show.
+    const valued = (value: string) => `<button type="button" data-ui-date-picker-trigger>${value}</button>`
+    expect(picker(input(''), valued('<img alt="" data-ui-date-picker-value>'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="When"'), valued('<img alt="" data-ui-date-picker-value>'))).toEqual([])
+    expect(picker(input(''), valued('<span data-ui-date-picker-value></span>'))).toEqual([])
+    // HTML ignores /> on a span, so the hidden span still wraps the value; on SVG elements it closes them.
+    expect(picker(input(''), valued('<span hidden /><span data-ui-date-picker-value></span></span>'))).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(
+      picker(input(''), valued('<svg><g aria-hidden="true" /></svg><span data-ui-date-picker-value></span>'))
+    ).toEqual([])
+    // A textarea holds text, so a closing tag written inside it doesn't end the picker: only the
+    // textarea itself is reported, not the picker's required date input.
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<lumen-date-picker><textarea aria-label="Notes"></lumen-date-picker></textarea><input type="date" data-ui-date-picker-native aria-label="When"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>',
+        'elements'
+      )
+    ).toEqual(['native-element'])
     // Hidden label text adds nothing to the name; exposed and visually hidden text do.
     expect(picker(input('id="when"'), empty, '<label for="when"><span aria-hidden="true">When</span></label>')).toEqual(
       ['native-element', 'missing-accessible-name']

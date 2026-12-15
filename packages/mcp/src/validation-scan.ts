@@ -274,11 +274,16 @@ const scanTag = (code: string, start: number): ScannedTag | number => {
 const isTagStart = (code: string, index: number): boolean =>
   isLetter(code[index + 1]) && !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
 
-/** Skip `<script>` and `<style>` bodies, collecting style text (at `offset` in the whole input) for color checks. */
+/**
+ * Skip `<script>`, `<style>` and native `<textarea>` bodies, which hold text rather than tags, and
+ * collect style text (at `offset` in the whole input) for color checks. A capitalized `Textarea` is
+ * a component whose children are markup.
+ */
 const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[], offset = 0): number => {
   const lowerName = tag.name.toLowerCase()
+  const textarea = lowerName === 'textarea' && tag.name !== 'Textarea'
 
-  if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style')) return tag.openEnd
+  if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style' && !textarea)) return tag.openEnd
 
   const close = code.indexOf(`</${tag.name}`, tag.openEnd)
   const end = close === -1 ? code.length : close

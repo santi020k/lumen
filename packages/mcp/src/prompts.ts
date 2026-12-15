@@ -106,6 +106,12 @@ const discoveryStep = (target: LumenPromptTarget | undefined): string => {
     : 'Call lumen_search with the detected framework or native platform, limit 5, and the appropriate kind.'
 }
 
+/** lumen-gpui-theme ships no widgets, so GPUI controls come from the project or gpui-kit / gpui-component. */
+const controlSourceRule = (target: LumenPromptTarget | undefined): string =>
+  target === 'gpui'
+    ? 'For visible controls, reuse a project component or a gpui-kit / gpui-component widget themed through lumen-gpui-theme.'
+    : 'For visible controls, reuse a project component built on Lumen or the target adapter’s public primitive.'
+
 const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
     return 'Use lumen-gpui-theme preset ThemeSet JSONs or create_palette() for theming, optional fonts::all_font_bytes() for variable fonts, and icons::load_asset_path() for GPUI AssetSource; pair with gpui-kit / gpui-component widgets.'
@@ -167,7 +173,7 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
           ? '7. Run lumen_validate on each generated Astro, React, or Elements file and fix reported errors; treat warnings as review prompts.'
           : '7. Verify the generated code against the installed adapter types; lumen_validate checks Astro, React, and Elements only.',
         '8. Verify keyboard, focus, accessible names, and loading, empty, error, and disabled states, then run the project checks for the edited surface.',
-        'Rules: never invent a component, prop, variant, event, icon, or import path. For visible controls, reuse a project component built on Lumen or the target adapter’s public primitive. Keep native controls for required platform behavior, compound children, and progressive fallbacks. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.'
+        `Rules: never invent a component, prop, variant, event, icon, or import path. ${controlSourceRule(args.target)} Keep native controls for required platform behavior, compound children, and progressive fallbacks. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.`
       ].join('\n\n')
 
 export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarget | undefined }): string =>

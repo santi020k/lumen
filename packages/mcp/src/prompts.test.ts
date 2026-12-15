@@ -122,6 +122,16 @@ describe('Lumen workflow prompts', () => {
     }
   })
 
+  it('lets GPUI controls come from gpui-kit and gpui-component widgets', () => {
+    const gpui = buildPromptText({ request: 'A toolbar', target: 'gpui' })
+
+    expect(gpui).toContain('a gpui-kit / gpui-component widget themed through lumen-gpui-theme')
+    expect(gpui).not.toContain('the target adapter’s public primitive')
+    expect(buildPromptText({ request: 'A toolbar', target: 'react' })).toContain(
+      'the target adapter’s public primitive'
+    )
+  })
+
   it('asks icon searches for one target snippet and tokens without theme detail', () => {
     const react = buildPromptText({ request: 'A toolbar', target: 'react' })
     const detected = buildPromptText({ request: 'A toolbar' })

@@ -250,6 +250,8 @@ interface ValidationContext {
   /** The next closing position found per wrapper tag name, or -1 when none follows. */
   /** Each element's closing tag start, by its opening tag start. */
   elementCloses: ReadonlyMap<number, number>
+  /** The opening tag starts of elements that hold nothing. */
+  emptyElements: ReadonlySet<number>
   nativeChildScopes: NativeChildScope[]
   /** Open wrapper scopes by the native child contract they expect, innermost last. */
   nativeChildStacks: Map<string, NativeChildScope[]>
@@ -518,39 +520,77 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
   return context.framework === 'react' && context.index.reactParts.has(name) ? 'part' : 'unknown'
 }
 
+const voidElements = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr'
+])
+
+/** Elements whose text children aren't rendered or exposed, so text written into them names nothing. */
+const noTextElements = new Set([...voidElements, 'iframe', 'picture', 'select', 'svg', 'template'])
+
+interface TagPairs {
+  /** Each element's closing tag start, by its opening tag start. */
+  closes: Map<number, number>
+  /** The opening tag starts of elements that hold nothing. */
+  empty: Set<number>
+}
+
 /**
  * The closing tag of each element, by the start of its opening tag, in one pass over the scanned tags.
  * A closing tag ends the innermost open element of its name, so nested namesakes pair up, and the
- * scan leaves out comments and attribute values. Elements markup is HTML, whose names ignore case.
+ * scan leaves out comments, attribute values and raw text. Void elements hold nothing. JSX and Astro
+ * close any element written with `/>`. Elements markup is HTML: names ignore case, and `/>` closes
+ * only SVG and MathML elements, so a `<span />` stays open there.
  */
-const pairClosingTags = (markup: MarkupScan, framework: LumenFramework): Map<number, number> => {
-  const key = (name: string) => (framework === 'elements' ? name.toLowerCase() : name)
+const pairClosingTags = (markup: MarkupScan, framework: LumenFramework): TagPairs => {
+  const html = framework === 'elements'
+  const key = (name: string) => (html ? name.toLowerCase() : name)
   const open = new Map<string, number[]>()
   const closes = new Map<number, number>()
+  const empty = new Set<number>()
+  const isOpen = (name: string) => (open.get(name)?.length ?? 0) > 0
   let index = 0
 
-  for (const close of markup.closingTags) {
-    let tag = markup.tags[index]
+  const openTagsBefore = (position: number): void => {
+    for (let tag = markup.tags[index]; tag && tag.start < position; tag = markup.tags[++index]) {
+      const name = key(tag.name)
+      const foreign = name === 'svg' || name === 'math' || isOpen('svg') || isOpen('math')
 
-    while (tag && tag.start < close.start) {
-      if (!tag.selfClosing) {
-        const stack = open.get(key(tag.name))
+      if (voidElements.has(name.toLowerCase()) || (tag.selfClosing && (!html || foreign))) {
+        empty.add(tag.start)
 
-        if (stack) stack.push(tag.start)
-        else open.set(key(tag.name), [tag.start])
+        continue
       }
 
-      index++
+      const stack = open.get(name)
 
-      tag = markup.tags[index]
+      if (stack) stack.push(tag.start)
+      else open.set(name, [tag.start])
     }
+  }
+
+  for (const close of markup.closingTags) {
+    openTagsBefore(close.start)
 
     const start = open.get(key(close.name))?.pop()
 
     if (start !== undefined) closes.set(start, close.start)
   }
 
-  return closes
+  openTagsBefore(Number.POSITIVE_INFINITY)
+
+  return { closes, empty }
 }
 
 /** Groups wrapper scopes by the native child they expect: a tag name, plus its required attribute. */
@@ -559,7 +599,7 @@ const nativeChildKey = (tag: string, attribute = ''): string => `${tag} ${attrib
 const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
   const children = nativeChildContracts[context.framework][component.name]
 
-  if (!children || tag.selfClosing) return
+  if (!children || context.emptyElements.has(tag.start)) return
 
   const scope: NativeChildScope = {
     children,
@@ -703,24 +743,8 @@ const hiddenFromName = (tag: ScannedTag): boolean =>
         (entry.name === 'aria-hidden' && attributeText(entry).trim().toLowerCase() === 'true'))
   )
 
-const voidElements = new Set([
-  'area',
-  'base',
-  'br',
-  'col',
-  'embed',
-  'hr',
-  'img',
-  'input',
-  'link',
-  'meta',
-  'source',
-  'track',
-  'wbr'
-])
-
-/** Whether an element can hold others: void and self-closing elements wrap nothing. */
-const wrapsContent = (tag: ScannedTag): boolean => !tag.selfClosing && !voidElements.has(tag.name.toLowerCase())
+/** Whether an element can hold others: void elements, and those `/>` closes, wrap nothing. */
+const wrapsContent = (context: ValidationContext, tag: ScannedTag): boolean => !context.emptyElements.has(tag.start)
 
 /**
  * Whether the value element, or an element around it inside the trigger, keeps its text out of the
@@ -737,7 +761,7 @@ const valueHiddenFromName = (context: ValidationContext, trigger: ScannedTag, va
 
     if (!tag || tag.start >= value.start) break
 
-    if (!wrapsContent(tag) || !hiddenFromName(tag)) continue
+    if (!wrapsContent(context, tag) || !hiddenFromName(tag)) continue
 
     const close = context.elementCloses.get(tag.start)
 
@@ -792,6 +816,7 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
   if (
     inner !== null &&
     value !== undefined &&
+    !noTextElements.has(value.name.toLowerCase()) &&
     value.start >= trigger.openEnd &&
     value.start < trigger.openEnd + inner.length &&
     datePickerValueHasText(input) &&
@@ -813,11 +838,11 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
  * its closing tag is missing, so its content is unknown. Labels don't nest, so each tag is read once.
  */
 const exposedLabelContent = (
-  code: string,
+  context: ValidationContext,
   tags: readonly ScannedTag[],
-  labelIndex: number,
-  closes: ReadonlyMap<number, number>
+  labelIndex: number
 ): string | null => {
+  const { code, elementCloses: closes } = context
   const label = tags[labelIndex]
   const end = label ? closes.get(label.start) : undefined
 
@@ -835,7 +860,7 @@ const exposedLabelContent = (
 
     content += code.slice(position, tag.start)
 
-    position = wrapsContent(tag) ? Math.min(end, closes.get(tag.start) ?? end) : tag.openEnd
+    position = wrapsContent(context, tag) ? Math.min(end, closes.get(tag.start) ?? end) : tag.openEnd
   }
 
   return content + code.slice(position, end)
@@ -847,14 +872,9 @@ const exposedLabelContent = (
  * text. A label with no exposed text supplies no name, so it doesn't count; expressions, visually
  * hidden text and unread content may name.
  */
-const labelTargets = (
-  code: string,
-  tags: readonly ScannedTag[],
-  closes: ReadonlyMap<number, number>,
-  framework: LumenFramework
-): Set<string> => {
+const labelTargets = (context: ValidationContext, tags: readonly ScannedTag[]): Set<string> => {
   const targets = new Set<string>()
-  const attributes = framework === 'react' ? ['for', 'htmlFor'] : ['for']
+  const attributes = context.framework === 'react' ? ['for', 'htmlFor'] : ['for']
   // The end of the last label whose content was read. A label nested in it counts as named, so
   // overlapping content is read once.
   let readUntil = -1
@@ -870,9 +890,9 @@ const labelTargets = (
       tag.spread || accessibleNameAttributes.some(name => mayName(tag.attributes.find(entry => entry.name === name)))
 
     if (!named && tag.start >= readUntil) {
-      const content = exposedLabelContent(code, tags, index, closes)
+      const content = exposedLabelContent(context, tags, index)
 
-      readUntil = closes.get(tag.start) ?? readUntil
+      readUntil = context.elementCloses.get(tag.start) ?? readUntil
 
       if (content !== null && textContentIsEmpty(content)) continue
     }
@@ -1459,6 +1479,7 @@ export const validateCode = (
     index: catalogIndex(data),
     labelTargets: new Set(),
     elementCloses: new Map(),
+    emptyElements: new Set(),
     nativeChildScopes: [],
     nativeChildStacks: new Map(),
     project,
@@ -1473,9 +1494,13 @@ export const validateCode = (
 
   const markup = scanMarkup(code)
 
-  context.elementCloses = pairClosingTags(markup, framework)
+  const pairs = pairClosingTags(markup, framework)
 
-  context.labelTargets = labelTargets(code, markup.tags, context.elementCloses, framework)
+  context.elementCloses = pairs.closes
+
+  context.emptyElements = pairs.empty
+
+  context.labelTargets = labelTargets(context, markup.tags)
 
   const values = new Map(
     markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
