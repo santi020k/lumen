@@ -71,59 +71,31 @@ const getValidityFlags = (validity: ValidityState): ValidityStateFlags => ({
   valueMissing: validity.valueMissing
 })
 
-interface ScalarControlRecord {
-  /** Scalar form controls that hold their native control, so a value written now is the current value. */
-  controlled: WeakSet<Element>
-  /** Callers waiting for an element to take its control. */
-  waiters: WeakMap<Element, (() => void)[]>
-}
-
-const scalarControlRecordKey = Symbol.for('@santi020k/lumen-elements/scalar-form-controls')
-
-const isScalarControlRecord = (value: unknown): value is ScalarControlRecord =>
-  typeof value === 'object' &&
-  value !== null &&
-  Reflect.get(value, 'controlled') instanceof WeakSet &&
-  Reflect.get(value, 'waiters') instanceof WeakMap
-
 /**
- * One record for every copy of Lumen on the page, so a Theme Builder from one copy sees a Textarea
- * from another take its control.
+ * True on a scalar form control once it holds its native control, so a value written then is the
+ * current value. Until then it lists the callers waiting for that. Every copy of Lumen on the page
+ * shares the key. A clone doesn't copy the property, so a copied control child doesn't count: the
+ * clone takes the child only once it connects, and writes a value attribute until then.
  */
-const sharedScalarControlRecord = (): ScalarControlRecord => {
-  const existing: unknown = Reflect.get(globalThis, scalarControlRecordKey)
+const controlState = Symbol.for('@santi020k/lumen-elements/scalar-form-control')
 
-  if (isScalarControlRecord(existing)) return existing
+const isWaiterList = (state: unknown): state is (() => void)[] => Array.isArray(state)
 
-  const record: ScalarControlRecord = { controlled: new WeakSet(), waiters: new WeakMap() }
-
-  Reflect.set(globalThis, scalarControlRecordKey, record)
-
-  return record
-}
-
-const { controlled: controlledElements, waiters: controlWaiters } = sharedScalarControlRecord()
-
-/**
- * Whether an element is a scalar form control that holds its native control. A copied control child
- * doesn't count: a clone takes it only once it connects, and writes a value attribute until then.
- */
-export const hasScalarFormControl = (element: Element): boolean => controlledElements.has(element)
+/** Whether an element is a scalar form control from any copy of Lumen that holds its native control. */
+export const hasScalarFormControl = (element: Element): boolean => Reflect.get(element, controlState) === true
 
 /**
  * Resolves once an element, upgraded now or later in any registry, takes its native control as a
  * Lumen scalar form control. It stays pending for any other element.
  */
-export const whenScalarFormControlReady = (element: Element): Promise<void> => {
-  if (controlledElements.has(element)) return Promise.resolve()
+export const whenScalarFormControlReady = (element: Element): Promise<void> =>
+  new Promise(resolve => {
+    const state: unknown = Reflect.get(element, controlState)
 
-  return new Promise(resolve => {
-    const waiters = controlWaiters.get(element)
-
-    if (waiters) waiters.push(resolve)
-    else controlWaiters.set(element, [resolve])
+    if (state === true) resolve()
+    else if (isWaiterList(state)) state.push(resolve)
+    else Reflect.set(element, controlState, [resolve])
   })
-}
 
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true
@@ -265,13 +237,11 @@ export class LumenScalarFormControlElement extends LumenElement {
     this.#ensureControl()
 
     if (this.control) {
-      controlledElements.add(this)
+      const state: unknown = Reflect.get(this, controlState)
 
-      const waiters = controlWaiters.get(this) ?? []
+      Reflect.set(this, controlState, true)
 
-      controlWaiters.delete(this)
-
-      for (const resolve of waiters) resolve()
+      if (isWaiterList(state)) for (const resolve of state) resolve()
     }
 
     if (this.control instanceof HTMLSelectElement && !this.hasAttribute('value'))
