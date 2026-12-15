@@ -34,13 +34,8 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
       highlight(matches[0])
       return .handled
     }
-    let next = index + step
-    if next < 0 {
-      activeRow = nil
-      AccessibilityNotification.Announcement(prompt).post()
-    } else {
-      highlight(matches[min(next, matches.count - 1)])
-    }
+    // Up from the first match keeps it, so Return chooses the match VoiceOver announced last.
+    highlight(matches[min(max(index + step, 0), matches.count - 1)])
     return .handled
   }
 
@@ -82,7 +77,11 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
         .textFieldStyle(.roundedBorder)
         .focused($searchFocused)
         .onSubmit {
-          if let option = matches.first(where: { $0.id == activeRow }) ?? matches.first {
+          if let option = matches.first(where: { $0.id == activeRow }) {
+            choose(option)
+          } else if let option = matches.first {
+            // No match was highlighted or announced, so say which one Return chose.
+            AccessibilityNotification.Announcement(name(option)).post()
             choose(option)
           }
         }

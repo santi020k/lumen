@@ -193,7 +193,8 @@ field. Supply identifiable options, a selection
 binding, a display name and an icon view. An optional `detail` closure adds a second line to each result.
 Typing filters the names and preserves the order of the supplied options. Up and Down highlight a
 match while focus stays in the search field, so they work with macOS Keyboard navigation off, and
-VoiceOver announces each highlighted match. Return chooses the highlighted match, or the first one. With Keyboard navigation on, Tab also reaches the
+VoiceOver announces each highlighted match. Up from the first match keeps it highlighted. Return
+chooses the highlighted match, or else the first one, which VoiceOver then announces. With Keyboard navigation on, Tab also reaches the
 result buttons, which Return and Space activate. Escape closes the popover.
 
 ## macOS desktop shell and menu-bar panel
