@@ -277,9 +277,12 @@ const isTagStart = (code: string, index: number): boolean =>
 /**
  * The start of the first end tag for `lowerName` from `from`, in any case and followed by whitespace,
  * `/` or `>` as HTML requires, so an end tag with a longer name doesn't end the element; -1 when none
- * follows. Each `</` is read once.
+ * follows. `missing` holds, per name, where a search in this slice found none; a later search from
+ * there on finds none either, so it returns at once and many unclosed textareas stay linear.
  */
-const endTagIndex = (code: string, lowerName: string, from: number): number => {
+const endTagIndex = (code: string, lowerName: string, from: number, missing: Map<string, number>): number => {
+  if (from >= (missing.get(lowerName) ?? Number.POSITIVE_INFINITY)) return -1
+
   for (let close = code.indexOf('</', from); close !== -1; close = code.indexOf('</', close + 2)) {
     const after = close + 2 + lowerName.length
     const delimiter = code[after]
@@ -291,6 +294,8 @@ const endTagIndex = (code: string, lowerName: string, from: number): number => {
       return close
   }
 
+  missing.set(lowerName, from)
+
   return -1
 }
 
@@ -300,13 +305,19 @@ const endTagIndex = (code: string, lowerName: string, from: number): number => {
  * all one case; a component such as `Textarea` holds markup. A textarea without an end tag is read as
  * markup, so the rest of the snippet is still checked.
  */
-const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[], offset = 0): number => {
+const skipRawText = (
+  code: string,
+  tag: ScannedTag,
+  styleBlocks: StyleBlock[],
+  missingEndTags: Map<string, number>,
+  offset: number
+): number => {
   const lowerName = tag.name.toLowerCase()
   const textarea = lowerName === 'textarea' && (tag.name === lowerName || tag.name === tag.name.toUpperCase())
 
   if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style' && !textarea)) return tag.openEnd
 
-  const close = endTagIndex(code, lowerName, tag.openEnd)
+  const close = endTagIndex(code, lowerName, tag.openEnd, missingEndTags)
 
   if (close === -1 && textarea) return tag.openEnd
 
@@ -363,6 +374,7 @@ const shiftTag = (tag: ScannedTag, offset: number): ScannedTag =>
  * read at most the budget plus two passes over the slice, and tags never overlap, so the work is linear.
  */
 const scanMarkupSlice = (code: string, offset: number, depth: number, scan: MarkupScan): void => {
+  const missingEndTags = new Map<string, number>()
   let retryBudget = code.length
   let next = code.indexOf('<')
 
@@ -398,7 +410,7 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
             if (nested) scanMarkupSlice(code.slice(nested.start, nested.end), offset + nested.start, depth + 1, scan)
           }
 
-        index = skipRawText(code, tag, scan.styleBlocks, offset)
+        index = skipRawText(code, tag, scan.styleBlocks, missingEndTags, offset)
       }
     }
 

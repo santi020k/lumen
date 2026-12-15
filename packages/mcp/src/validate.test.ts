@@ -1002,6 +1002,15 @@ describe('markup and text scanning', () => {
     ])
   })
 
+  it('stays linear on many textareas without end tags', () => {
+    // Each textarea that finds no end tag would otherwise search the rest of the input again.
+    const code = '<textarea></x>'.repeat(20_000)
+    const started = performance.now()
+
+    expect(scanMarkup(code).tags).toHaveLength(20_000)
+    expect(performance.now() - started).toBeLessThan(1500)
+  })
+
   it('reads a native textarea body as text up to its real end tag', () => {
     const names = (code: string) => scanMarkup(code).tags.map(tag => tag.name)
 
