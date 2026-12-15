@@ -215,12 +215,17 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
     'if: matrix.shard == 0 || matrix.shard == 1',
+    'set -o pipefail',
     'device_id="$LUMEN_SIMULATOR_UDID"',
     'SimDeviceType.iPad-Air-11-inch-M4',
     'xcrun simctl boot "$device_id"',
     'xcrun simctl bootstatus "$device_id" -b',
     '-only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome',
-    'test-without-building'
+    'test-without-building 2>&1 | tee "$test_log"',
+    'open_components || status=$?',
+    // Only a run whose app never launched is retried; a test that ran and failed stays failed.
+    `! grep -Eq "Test Case '.*' (passed|failed)" "$test_log"`,
+    'exit "$status"'
   ])
 
   assert.match(appleWorkflow, /test "\$CAPTURE_RESULT" = success/u)
