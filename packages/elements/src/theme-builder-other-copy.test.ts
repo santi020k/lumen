@@ -61,6 +61,45 @@ const defineOlderCopy = (): void => {
 
 const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0))
 
+test('a builder waits on the scoped registry that holds a Textarea from an older copy', async () => {
+  expect(customElements.get('lumen-textarea')).toBeUndefined()
+  document.body.innerHTML =
+    '<form><div id="scoped-preview"></div><lumen-theme-builder data-ui-theme-target="#scoped-preview"></lumen-theme-builder></form>'
+  const builder = document.querySelector('lumen-theme-builder')
+  if (!builder) throw new Error('Missing scoped fixture')
+  // The browser gives an element in a scoped shadow root that root's registry; an older copy then
+  // defines Textarea there, never in the global registry.
+  let define: () => void = () => undefined
+  const output = document.createElement('lumen-textarea')
+  const scoped = { whenDefined: () => new Promise<void>(resolve => (define = resolve)) }
+  Object.defineProperty(output, 'customElementRegistry', { value: scoped })
+  output.setAttribute('data-ui-theme-output', '')
+  output.textContent = 'Authored'
+  builder.append(output)
+  builder.remove()
+  document.querySelector('form')?.append(builder)
+  await settle()
+  expect(output.textContent).toBe('Authored')
+
+  // The older copy upgrades the Textarea: it takes a control and a value accessor.
+  const control = document.createElement('textarea')
+  control.dataset.uiElementControl = ''
+  control.defaultValue = 'Authored'
+  output.replaceChildren(control)
+  Object.defineProperty(output, 'value', {
+    get: () => control.value,
+    set: (value: string) => {
+      control.value = value
+    }
+  })
+  define()
+  await settle()
+
+  expect(control.value).toContain('--ui-')
+  expect(output.hasAttribute('value')).toBe(false)
+  expect(control.defaultValue).toBe('Authored')
+})
+
 test('a builder writes the export once an older copy of Lumen registers Textarea', async () => {
   expect(customElements.get('lumen-textarea')).toBeUndefined()
   document.body.innerHTML =

@@ -9097,6 +9097,18 @@ type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextare
  */
 const textareaControlReady = (output: ThemeBuilderOutput): boolean => hasScalarFormControl(output)
 
+type DefinitionRegistry = Pick<CustomElementRegistry, 'whenDefined'>
+
+const isDefinitionRegistry = (value: unknown): value is DefinitionRegistry =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'whenDefined') === 'function'
+
+/** The registry that upgrades an element: its scoped registry where the browser has them, else the global one. */
+const registryOf = (element: Element): DefinitionRegistry => {
+  const scoped: unknown = Reflect.get(element, 'customElementRegistry')
+
+  return isDefinitionRegistry(scoped) ? scoped : customElements
+}
+
 /** An upgraded Textarea from another copy of Lumen, which may be too old to report its control. */
 const otherCopyTextarea = (output: ThemeBuilderOutput): boolean =>
   !(output instanceof LumenScalarFormControlElement) && Reflect.has(output, 'value')
@@ -9588,10 +9600,10 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
         // before anything awaiting its definition runs.
         onScalarFormControlReady(output, resolve)
 
-        // An older copy of Lumen doesn't report it. A Textarea it defines globally has taken its
-        // control once the definition settles.
+        // An older copy of Lumen doesn't report it. A Textarea it defines, in the registry that
+        // holds the output, has taken its control once the definition settles.
         const wakeForOlderCopy = async (): Promise<void> => {
-          await customElements.whenDefined(output.localName)
+          await registryOf(output).whenDefined(output.localName)
 
           if (otherCopyTextarea(output)) resolve()
         }
