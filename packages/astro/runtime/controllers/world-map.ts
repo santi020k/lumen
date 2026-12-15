@@ -109,9 +109,7 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
     initLumenWorldMapZoom(root, signal)
 
-    const binding: WorldMapBinding = { abort, group, select }
-
-    boundWorldMaps.set(root, binding)
+    boundWorldMaps.set(root, { abort, group, select })
 
     const showLabel = (path: SVGPathElement | null): void => {
       const inspection = root.querySelector<HTMLElement>('[data-ui-world-map-inspection]')
@@ -151,12 +149,19 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         // label and event. A rebind that keeps this country leaves this selection to finish.
         if (selection !== worldMapSelections.get(root)) return
 
-        // After a rebind, or with new country shapes, finish only if the map still shows this choice,
-        // and with this country's current shape.
-        if (boundWorldMaps.get(root) !== binding || (next && !root.contains(next))) {
-          path = next ? keptCountryPath(root, countryId) : null
+        // A listener may render another choice, with or without rebinding the map or replacing its
+        // shapes. Finish only if the map still shows this choice, and with this country's current shape.
+        path = next ? keptCountryPath(root, countryId) : null
 
-          if (next ? !path : showsChoice(root)) return
+        if (next ? !path : showsChoice(root)) {
+          // Draw the choice the map shows; whoever chose it owns its event.
+          const shown = root.querySelector<SVGPathElement>('.ui-world-map__countries .ui-world-map__country--selected')
+
+          updateSelectionOutline(root, shown)
+
+          showLabel(shown)
+
+          return
         }
       }
 

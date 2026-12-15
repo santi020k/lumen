@@ -298,6 +298,29 @@ test('a change listener that replaces the country shapes and keeps the country l
   expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'JP' } })
 })
 
+test('a change listener that renders another country in the same nodes keeps that country', () => {
+  const { colombia, japan, label, root, select } = fixture()
+  const selected = vi.fn()
+
+  initWorldMapControllers(root)
+  root.addEventListener('ui:world-map-select', selected)
+  // A consumer renders Colombia into the same picker and shapes; rebinding finds nothing new.
+  select.addEventListener('change', () => {
+    select.value = 'CO'
+    japan.classList.remove('ui-world-map__country--selected')
+    colombia.classList.add('ui-world-map__country--selected')
+    initWorldMapControllers(root)
+  })
+  japan.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+  expect(root.querySelectorAll('.ui-world-map__country--selected')).toHaveLength(1)
+  expect(colombia.classList.contains('ui-world-map__country--selected')).toBe(true)
+  expect(select.value).toBe('CO')
+  expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M0 0L10 0L10 10Z')
+  expect(label.textContent).toBe('Colombia')
+  expect(selected).not.toHaveBeenCalled()
+})
+
 test('a change listener that rebinds with a new picker on another country keeps that country', () => {
   const { colombia, japan, label, root, select } = fixture()
   const selected = vi.fn()
