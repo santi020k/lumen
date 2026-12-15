@@ -1,6 +1,6 @@
 # @santi020k/lumen-mcp
 
-## 6.2.0
+## 6.1.1
 
 ### Patch Changes
 

@@ -213,6 +213,14 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /apple-capture-products\.mjs verify/u)
 
+  assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
+    'if: matrix.shard == 0 || matrix.shard == 1',
+    'device_id="$LUMEN_SIMULATOR_UDID"',
+    'SimDeviceType.iPad-Air-11-inch-M4',
+    '-only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome',
+    'test-without-building'
+  ])
+
   assert.match(appleWorkflow, /test "\$CAPTURE_RESULT" = success/u)
 
   assert.match(appleWorkflow, /--compare --platform=apple --source=default --tolerance=0\.12/u)
@@ -329,6 +337,10 @@ test('the combined Swift gate checks both API baselines from disposable consumer
 })
 
 test('Android signing requires approved main before fetching production credentials', () => {
+  assert.ok(playgroundAndroidWorkflow.includes("require('./apps/playground-android/release.json').version"))
+
+  assert.ok(!playgroundAndroidWorkflow.includes('apps/playground-apple/release.json'))
+
   assert.ok(playgroundAndroidWorkflow.includes("if: github.ref == 'refs/heads/main'"))
 
   assert.ok(playgroundAndroidWorkflow.includes('fetch-depth: 0'))
@@ -591,6 +603,18 @@ test('major release contract changes trigger canaries and are checked before pub
   ])
 })
 
+test('npm publication accepts a prior Swift pin only from its original release', () => {
+  assertOrderedCommands(npmWorkflow, 'Swift release tag', [
+    'name: Verify the Swift package tag before publication',
+    'if [[ "$swift_tag" != "$repository_tag" ]]',
+    `git rev-parse --verify "refs/tags/\${swift_tag}^{commit}"`,
+    'git merge-base --is-ancestor "$swift_revision" "$GITHUB_SHA"',
+    'git show "$swift_revision:registry/release-manifest.json"',
+    '.release.swift.tag == $tag',
+    'name: Create release pull request or publish'
+  ])
+})
+
 test('initial npm publication verifies the complete family before tagging', () => {
   assertOrderedCommands(npmWorkflow, 'npm publication', [
     'name: Verify published npm package family',
@@ -624,9 +648,15 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assertOrderedCommands(auditStep, 'immutable publication source', [
     'audit_revision="$GITHUB_SHA"',
+    'if [[ "$audit_version" =~ ^[0-9]+\\.0\\.0$ ]]',
     `git ls-remote --exit-code --tags origin "refs/tags/v\${audit_version}"`,
     `git fetch origin "refs/tags/v\${audit_version}:refs/tags/v\${audit_version}"`,
     `audit_revision="$(git rev-list -n 1 "v\${audit_version}")"`,
+    'if [[ "$audit_revision" != "$GITHUB_SHA" ]]',
+    'git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"',
+    'audit_args+=(--after-major-release)',
+    'audit_revision="$GITHUB_SHA"',
+    `node scripts/check-published-package-family.mjs --audit-packages "\${audit_args[@]}"`,
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"'
   ])
@@ -1120,7 +1150,7 @@ test('canonical package commands enforce release gates before publication', asyn
   ])
 })
 
-test('published React Native consumers bind signed npm provenance to the release revision', () => {
+test('published native consumers verify each package at its own immutable revision', () => {
   const workflowPath = '.github/workflows/verify-native-release.yml'
 
   assertSelectsCanary(workflowPath, 'web')
@@ -1128,6 +1158,22 @@ test('published React Native consumers bind signed npm provenance to the release
   assertSelectsCanary(workflowPath, 'swift')
 
   assertSelectsCanary(workflowPath, 'compose')
+
+  assertOrderedCommands(publishedNativeWorkflow, 'native package revisions', [
+    'git show "$EXPECTED_REVISION:registry/release-manifest.json"',
+    'resolve_tag_revision "v$SWIFT_VERSION"',
+    'resolve_tag_revision "compose-v$COMPOSE_VERSION"',
+    'resolve_tag_revision "@santi020k/lumen-react-native@$REACT_NATIVE_VERSION"',
+    'git merge-base --is-ancestor "$revision" "$EXPECTED_REVISION"',
+    'git show "$react_native_revision:packages/react-native/package.json"',
+    'git show "$swift_revision:registry/release-manifest.json"',
+    'git show "$compose_revision:packages/compose/gradle.properties"',
+    'echo "react-native-revision=$react_native_revision" >> "$GITHUB_OUTPUT"'
+  ])
+
+  const revisionSource = `EXPECTED_REVISION: \${{ needs.metadata.outputs.react-native-revision }}`
+
+  assert.equal(publishedNativeWorkflow.split(revisionSource).length - 1, 3)
 
   assert.equal(
     [...publishedNativeWorkflow.matchAll(/--revision "\$EXPECTED_REVISION"/gu)].length,

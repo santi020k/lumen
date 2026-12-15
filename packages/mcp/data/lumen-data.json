@@ -80289,7 +80289,7 @@
     }
   },
   "meta": {
-    "catalogHash": "a19ab460664b31680c85ed96da188cc3817acd5c41dcb2abeac4961e6242293a",
+    "catalogHash": "475874501d3051905d332e42a8ed45a16f5a87094c5996ccd4a7bed3e5a5d97a",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [
@@ -80311,7 +80311,7 @@
       "@santi020k/lumen-astro": "6.2.0",
       "@santi020k/lumen-core": "6.2.0",
       "@santi020k/lumen-elements": "6.2.0",
-      "@santi020k/lumen-mcp": "6.2.0",
+      "@santi020k/lumen-mcp": "6.1.1",
       "@santi020k/lumen-react": "6.2.0",
       "@santi020k/lumen-react-native": "6.0.0",
       "@santi020k/lumen-tokens": "6.0.0",
@@ -80325,7 +80325,7 @@
     "registryName": "lumen",
     "registryVersion": 1,
     "schemaVersion": 11,
-    "serverVersion": "6.2.0"
+    "serverVersion": "6.1.1"
   },
   "migrationV5": {
     "schemaVersion": 1,
@@ -80927,17 +80927,7 @@
   "migrationV6": {
     "schemaVersion": 1,
     "targetVersion": "6.0.0",
-    "status": "approved",
-    "approval": {
-      "approver": "Santiago Molina (santi020k, release owner)",
-      "date": "2026-12-10",
-      "decision": "Approve production delivery of the independently reviewed Lumen 6.1 release in pull request 141 once the required GitHub checks pass.",
-      "reviewedRevision": "1ad8a5c00878239337d16617e1601b664aa1cf02",
-      "evidence": [
-        "https://github.com/santi020k/lumen/pull/141",
-        "https://github.com/santi020k/lumen/commit/1ad8a5c00878239337d16617e1601b664aa1cf02"
-      ]
-    },
+    "status": "draft",
     "publication": "unverified",
     "swiftApiBaseline": "v5.4.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
@@ -115572,7 +115562,7 @@
           },
           "@santi020k/lumen-mcp": {
             "peerDependencies": {},
-            "version": "6.2.0"
+            "version": "6.1.1"
           },
           "@santi020k/lumen-react": {
             "peerDependencies": {

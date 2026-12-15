@@ -106,8 +106,8 @@ and visual guidance.
   local changes.
 - Add a changeset for user-visible package changes. Documentation-only and internal maintenance
   work usually does not need one.
-- Every published package, Compose, Dioxus and the Swift tag share the umbrella's major version; a
-  major release moves them all to `X.0.0`. Follow
+- A major release moves every published package and app to `X.0.0`. For minor and patch releases,
+  bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).
 - Keep generated or built output out of commits unless the repo already tracks it.
 

@@ -27,6 +27,7 @@ test('generates the default migration metadata without a codemod for a current p
       mkdir(resolve(temporaryRoot, 'packages', 'gpui-ce'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui-theme'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'lumen'), { recursive: true }),
+      mkdir(resolve(temporaryRoot, 'packages', 'swift'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'registry'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'scripts'), { recursive: true })
     ])
@@ -56,8 +57,9 @@ test('generates the default migration metadata without a codemod for a current p
       ),
       writeJson(resolve(temporaryRoot, 'packages', 'lumen', 'package.json'), {
         name: '@santi020k/lumen',
-        version: '6.0.0'
+        version: '6.2.1'
       }),
+      writeJson(resolve(temporaryRoot, 'packages', 'swift', 'release.json'), { version: '6.1.0' }),
       writeJson(resolve(temporaryRoot, 'registry', 'lumen-6-contract.json'), {
         removedExports: ['@santi020k/lumen-core#lumenDarkColors', '@santi020k/lumen-core#lumenColors', 7]
       }),
@@ -87,7 +89,9 @@ test('generates the default migration metadata without a codemod for a current p
 
     assert.equal(packageManifest, registryManifest)
 
-    assert.equal(generated.release.version, '6.0.0')
+    assert.equal(generated.release.version, '6.2.1')
+
+    assert.equal(generated.release.swift.tag, 'v6.1.0')
 
     assert.deepEqual(generated.release.dioxus, { crate: 'lumen-dioxus', version: '1.2.0' })
 

@@ -545,14 +545,16 @@ test('npm release resolves and forwards the exact publication scope', () => {
   assert.doesNotMatch(release, /pnpm run build &&/u)
 })
 
-test('version preparation scopes native, Swift, and MCP regeneration', () => {
+test('version preparation scopes native and Swift updates and always refreshes the MCP snapshot', () => {
   assert.match(versionPackages, /if \(classification\.native\)/u)
 
   assert.match(versionPackages, /if \(includesUmbrella\)/u)
 
-  assert.match(versionPackages, /if \(classification\.mcp\)/u)
+  assert.doesNotMatch(versionPackages, /if \(classification\.mcp\)/u)
 
-  assert.match(versionPackages, /generate:release-manifest/u)
+  assert.match(versionPackages, /generate:release-manifest[\s\S]*@santi020k\/lumen-mcp', 'run', 'generate'/u)
+
+  assert.match(versionPackages, /if \(classification\.mcpPackage\)/u)
 })
 
 test('Turbo owns the docs dependency build without a duplicate prebuild invocation', () => {
@@ -586,7 +588,7 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
   assert.ok(script)
 
-  for (const scenario of ['unpublished', 'published', 'stale']) {
+  for (const scenario of ['unpublished', 'published', 'stale', 'umbrella-only']) {
     const directory = await mkdtemp(join(tmpdir(), 'lumen-mcp-publication-'))
 
     try {
@@ -609,11 +611,17 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
       await writeFile(join(directory, 'packages/lumen/package.json'), '{"version":"4.0.0"}')
 
+      await mkdir(join(directory, 'packages/mcp'))
+
+      await writeFile(join(directory, 'packages/mcp/package.json'), '{"version":"4.0.1"}')
+
       git(['add', '.'])
 
       git(['commit', '-m', 'fixture'])
 
-      if (scenario !== 'unpublished') git(['tag', '-a', 'v4.0.0', '-m', 'fixture release'])
+      if (scenario === 'umbrella-only') git(['tag', '-a', 'v4.0.0', '-m', 'fixture release'])
+
+      if (scenario === 'published' || scenario === 'stale') git(['tag', '@santi020k/lumen-mcp@4.0.1'])
 
       if (scenario === 'stale') git(['commit', '--allow-empty', '-m', 'next revision'])
 

@@ -98,6 +98,19 @@ jobs:
         if: steps.scope.outputs.mcp-package == 'true'
         run: pnpm run check:mcp-package
 
+      - name: Verify the Swift package tag before publication
+        if: hashFiles('.changeset/*.md', '!.changeset/README.md') == ''
+        run: |
+          swift_tag="$(jq -er '.release.swift.tag' registry/release-manifest.json)"
+          repository_tag="v$(jq -er '.version' packages/lumen/package.json)"
+          # Only this release's repository tag can be created below.
+          if [[ "$swift_tag" != "$repository_tag" ]]; then
+            swift_revision="$(git rev-parse --verify "refs/tags/${swift_tag}^{commit}")"
+            git merge-base --is-ancestor "$swift_revision" "$GITHUB_SHA"
+            git show "$swift_revision:registry/release-manifest.json" |
+              jq -e --arg tag "$swift_tag" '.release.swift.tag == $tag'
+          fi
+
       - name: Create release pull request or publish
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
@@ -119,18 +132,28 @@ jobs:
         env:
           PUBLISHED_PACKAGES: ${{ steps.changesets.outputs['published-packages'] }}
         run: |
-          # Initial coordinated releases audit the full registry family on every
-          # attempt, including partial-publication recovery and no-op retries.
-          audit_packages="$(node scripts/check-published-package-family.mjs --audit-packages)"
-          if [[ "$audit_packages" == "[]" ]]; then
-            exit 0
-          fi
-
+          # A companion can ship while the umbrella still points to an earlier release.
           audit_revision="$GITHUB_SHA"
           audit_version="$(node -p "require('./packages/lumen/package.json').version")"
-          if git ls-remote --exit-code --tags origin "refs/tags/v${audit_version}" >/dev/null 2>&1; then
+          audit_args=()
+          if [[ "$audit_version" =~ ^[0-9]+\.0\.0$ ]] &&
+            git ls-remote --exit-code --tags origin "refs/tags/v${audit_version}" >/dev/null 2>&1; then
             git fetch origin "refs/tags/v${audit_version}:refs/tags/v${audit_version}"
             audit_revision="$(git rev-list -n 1 "v${audit_version}")"
+            if [[ "$audit_revision" != "$GITHUB_SHA" ]]; then
+              git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"
+              if jq -e --arg version "$audit_version" \
+                '.release.npm.packages | any(.version != $version)' registry/release-manifest.json >/dev/null; then
+                audit_args+=(--after-major-release)
+                audit_revision="$GITHUB_SHA"
+              fi
+            fi
+          fi
+
+          # Initial publication and retries at the release revision audit the full family.
+          audit_packages="$(node scripts/check-published-package-family.mjs --audit-packages "${audit_args[@]}")"
+          if [[ "$audit_packages" == "[]" ]]; then
+            exit 0
           fi
 
           release_audit_directory="$(mktemp -d)"
@@ -148,6 +171,7 @@ jobs:
           )
 
           node scripts/check-published-package-family.mjs \
+            "${audit_args[@]}" \
             --lockfile "$release_audit_directory/package-lock.json"
 
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |

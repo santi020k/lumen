@@ -4,6 +4,29 @@ import UIKit
 
 final class AdvancedInputTests: XCTestCase {
     @MainActor
+    func testOpenComponentsFromHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        let components = UIDevice.current.userInterfaceIdiom == .pad
+            ? app.descendants(matching: .any)["destination-components"].firstMatch
+            : app.tabBars.buttons["Components"].firstMatch
+        XCTAssertTrue(components.waitForExistence(timeout: 15))
+        components.tap()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Tabs")
+        let tabs = app.buttons["component-entry-tabs"]
+        XCTAssertTrue(tabs.waitForExistence(timeout: 5))
+        tabs.tap()
+        let back = app.buttons["Back to components"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testTabletNavigationPreservesDraftAndFocusedExampleAcrossRotation() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else {
             throw XCTSkip("This regression exercises the iPad split navigation shell.")

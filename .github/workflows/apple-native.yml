@@ -1,5 +1,5 @@
 name: Apple native checks
-# cspell:words simctl ARCHS
+# cspell:words simctl ARCHS xctestrun
 
 on:
   pull_request:
@@ -219,6 +219,21 @@ jobs:
           done < "$RUNNER_TEMP/components.txt"
           CI_XCODE_CLOUD=1 apps/playground-apple/scripts/capture-component-screenshots.sh \
             apps/playground-apple/Screenshots "${components[@]}"
+      - name: Open Components from Home on iPhone and iPad
+        if: matrix.shard == 0 || matrix.shard == 1
+        env:
+          CAPTURE_SHARD: ${{ matrix.shard }}
+        run: |
+          device_id="$LUMEN_SIMULATOR_UDID"
+          if [[ "$CAPTURE_SHARD" == 1 ]]; then
+            xcrun simctl shutdown "$device_id"
+            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+          fi
+          xcodebuild -xctestrun "$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun \
+            -destination "platform=iOS Simulator,id=$device_id" \
+            -parallel-testing-enabled NO \
+            -only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome \
+            test-without-building
       - name: Upload native captures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

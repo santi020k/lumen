@@ -122,7 +122,10 @@ test('native playground headers display their adapter release coordinates', asyn
   const { release } = JSON.parse(await readFile(new URL('../registry/release-manifest.json', import.meta.url), 'utf8'))
 
   const sources = [
-    ['../apps/playground-apple/Sources/LumenApplePlayground/PlaygroundCatalog.generated.swift', release.version],
+    [
+      '../apps/playground-apple/Sources/LumenApplePlayground/PlaygroundCatalog.generated.swift',
+      release.swift.tag.slice(1)
+    ],
     [
       '../apps/playground-react-native/src/playground-catalog.generated.ts',
       release.npm.packages['@santi020k/lumen-react-native'].version

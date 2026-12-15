@@ -159,6 +159,14 @@ test('builds a hosted Codex upload and a version-pinned Claude package with the 
 
     assert.deepEqual(await readArchive(codex, 'plugin.json'), manifest)
 
+    const readme = (await execute('unzip', ['-p', codex, 'README.md'])).stdout
+
+    assert.ok(readme.startsWith(`# Lumen UI ${manifest.version}\n`))
+
+    assert.match(readme, /lumen_get_meta/u)
+
+    assert.doesNotMatch(readme, /Publish the tested Lumen/u)
+
     assert.deepEqual(await readArchive(codex, 'mcp.json'), {
       $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
       mcpServers: { lumen: { type: 'streamable-http', url: 'https://mcp.lumen.santi020k.com/mcp' } }

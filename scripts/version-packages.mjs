@@ -20,7 +20,8 @@ export const planVersionPackageCommands = names => {
 
   if (includesUmbrella) commands.push(['pnpm', ['run', 'sync:swift-version']])
 
-  if (classification.mcp) commands.push(['pnpm', ['--filter', '@santi020k/lumen-mcp', 'run', 'generate']])
+  // Every release manifest is embedded in the snapshot, even when MCP itself stays at its current version.
+  commands.push(['pnpm', ['--filter', '@santi020k/lumen-mcp', 'run', 'generate']])
 
   // Generated native catalogs show each adapter's release coordinate; the plugin pins MCP.
   if (includesUmbrella || classification.native || names.includes('@santi020k/lumen-core'))

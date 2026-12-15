@@ -50,7 +50,7 @@ try {
 
       await writeFile(
         join(directory, 'README.md'),
-        `# Lumen UI ${manifest.version}\n\nThis OpenAI submission package contains the build, review, and migration skills and the public, read-only Lumen catalog at ${endpoint}. No account or API key is required. Publish the tested Lumen 4 catalog and verify its version before uploading this archive for review.\n`
+        `# Lumen UI ${manifest.version}\n\nThis plugin includes the build, review, and migration skills and connects to the public, read-only Lumen catalog at ${endpoint}. No Lumen account or API key is required. Run lumen_get_meta to check the current catalog version.\n`
       )
     } else {
       for (const name of [

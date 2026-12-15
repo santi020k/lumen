@@ -42,12 +42,16 @@ test('web releases without umbrella or core leave native catalogs and the plugin
   }
 })
 
-test('a web release that bumps MCP only through its snapshot does not repin the plugin', () => {
-  const steps = scripts(['@santi020k/lumen-react'])
+test('independent releases refresh the embedded manifest without repinning the plugin', () => {
+  for (const name of ['lumen', 'lumen-react', 'lumen-react-hook-form', 'lumen-react-native', 'lumen-icons-brand']) {
+    const steps = scripts([`@santi020k/${name}`])
 
-  assert.ok(steps.includes('--filter @santi020k/lumen-mcp run generate'))
+    const manifest = steps.indexOf('run generate:release-manifest')
 
-  assert.ok(!steps.includes('run sync:plugin-mcp-version'))
+    assert.ok(manifest >= 0 && steps.indexOf('--filter @santi020k/lumen-mcp run generate') > manifest, name)
+
+    assert.ok(!steps.includes('run sync:plugin-mcp-version'))
+  }
 })
 
 test('a React Native release refreshes its displayed version without repinning the plugin', () => {

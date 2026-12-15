@@ -113,6 +113,16 @@ private extension View {
     }
 }
 
+// SwiftUI reserves stack space for the largest conditional branch, even on the
+// directory screen. Store a builder so each example section is built separately.
+private struct DeferredCatalogContent<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+    }
+}
+
 struct ComponentsCatalogView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -184,7 +194,10 @@ struct ComponentsCatalogView: View {
     var body: some View {
         GeometryReader { proxy in
             let width = playgroundContentWidth(availableWidth: proxy.size.width, sizeClass: horizontalSizeClass)
-            catalogPage(directoryColumns: width >= 700 && !dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+            let columns = width >= 700 && !dynamicTypeSize.isAccessibilitySize ? 2 : 1
+            DeferredCatalogContent {
+                catalogPage(directoryColumns: columns)
+            }
         }
     }
 
@@ -252,9 +265,9 @@ struct ComponentsCatalogView: View {
         // Gate each pair so an empty pair adds no section spacing.
         if matches(any: CatalogSection.foundations + CatalogSection.visual) {
             AdaptiveColumns {
-                foundationsSection
+                DeferredCatalogContent { foundationsSection }
             } secondary: {
-                visualSection
+                DeferredCatalogContent { visualSection }
             }
         }
         PlaygroundMediaWorkspaceView(matches: { matches($0) })
@@ -262,30 +275,30 @@ struct ComponentsCatalogView: View {
         PlaygroundParityExamplesView(matches: { matches($0) })
         if matches(any: CatalogSection.actions + CatalogSection.forms) {
             AdaptiveColumns {
-                actionsSection
+                DeferredCatalogContent { actionsSection }
             } secondary: {
-                formsSection
+                DeferredCatalogContent { formsSection }
             }
         }
         if matches(any: CatalogSection.feedback + CatalogSection.contentStates) {
             AdaptiveColumns {
-                feedbackSection
+                DeferredCatalogContent { feedbackSection }
             } secondary: {
-                contentStatesSection
+                DeferredCatalogContent { contentStatesSection }
             }
         }
         if matches(any: CatalogSection.data + CatalogSection.charts) {
             AdaptiveColumns {
-                dataSection
+                DeferredCatalogContent { dataSection }
             } secondary: {
-                chartSection
+                DeferredCatalogContent { chartSection }
             }
         }
         if matches(any: CatalogSection.navigation + CatalogSection.presentation) {
             AdaptiveColumns {
-                navigationSection
+                DeferredCatalogContent { navigationSection }
             } secondary: {
-                presentationSection
+                DeferredCatalogContent { presentationSection }
             }
         }
         emptyStateSection

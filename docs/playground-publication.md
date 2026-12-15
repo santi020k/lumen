@@ -106,7 +106,7 @@ pnpm playground:android:bundle
 ```
 
 For a Google Play closed-beta release, dispatch **Release Android playground beta** from `main`
-with the public version name and the next unused, monotonically increasing version code. The
+with the version in `apps/playground-android/release.json` and the next unused, monotonically increasing version code. The
 workflow builds and signature-verifies the AAB, runs the Android tests and lint, retains the exact
 bundle as a workflow artifact, and publishes it to the existing `alpha` closed-testing track. It
 commits the release with automatic review submission, as required by this app’s Google Play

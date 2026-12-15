@@ -55,12 +55,11 @@ export const synchronizeSwiftVersionSection = ({ end, source, start, version }) 
 const run = async () => {
   const checkOnly = process.argv.includes('--check')
   const releaseManifest = JSON.parse(await readFile(releaseManifestPath, 'utf8'))
-  const releaseVersion = releaseManifest.release?.version
   const swiftTag = releaseManifest.release?.swift?.tag
 
-  assert.equal(typeof releaseVersion, 'string', 'Release manifest must include release.version.')
+  assert.match(swiftTag ?? '', /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u, 'Expected a Swift release tag.')
 
-  assert.equal(swiftTag, `v${releaseVersion}`, 'Release manifest Swift tag must match release.version.')
+  const releaseVersion = swiftTag.slice(1)
 
   const stalePaths = []
 

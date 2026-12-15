@@ -90,7 +90,7 @@ public marketplace:
 claude --plugin-dir ./plugins/lumen-ui
 ```
 
-`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-6.0.0-claude.zip` for a clean
+`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-6.0.1-claude.zip` for a clean
 installation fixture. Test a fresh install and an upgrade using a temporary local marketplace
 and `--scope local`, then verify all three cached skills and the exact MCP pin. Remove only that
 test installation and marketplace after verification. A successful cache install does not prove

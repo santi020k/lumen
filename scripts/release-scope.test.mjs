@@ -41,7 +41,7 @@ test('pending changesets resolve without mixing private and public release packa
   await readPendingChangesetPlan(fileURLToPath(new URL('..', import.meta.url)))
 })
 
-test('changeset validation accepts prepared releases and rejects mixed private package notes', async () => {
+test('Changesets applies independent bumps and rejects mixed private package notes', async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-changeset-states-'))
 
   const runGit = args => {
@@ -52,8 +52,6 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
   try {
     await mkdir(join(root, '.changeset'))
-
-    await mkdir(join(root, 'packages/public'), { recursive: true })
 
     await mkdir(join(root, 'packages/private'), { recursive: true })
 
@@ -68,29 +66,22 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     await writeFile(join(root, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n")
 
-    await writeFile(
-      join(root, 'packages/public/package.json'),
-      JSON.stringify({ name: '@fixture/public', version: '1.0.0' })
-    )
+    for (const name of ['lumen', 'lumen-mcp', 'lumen-tokens']) {
+      const directory = join(root, 'packages', name)
+
+      await mkdir(directory)
+
+      await writeFile(join(directory, 'package.json'), JSON.stringify({ name: `@santi020k/${name}`, version: '6.1.0' }))
+    }
 
     await writeFile(
       join(root, 'packages/private/package.json'),
       JSON.stringify({ name: '@fixture/private', version: '1.0.0', private: true })
     )
 
-    await writeFile(
-      join(root, '.changeset/config.json'),
-      JSON.stringify({
-        changelog: false,
-        commit: false,
-        fixed: [],
-        linked: [],
-        access: 'public',
-        baseBranch: 'main',
-        updateInternalDependencies: 'patch',
-        ignore: []
-      })
-    )
+    const config = JSON.parse(await readFile(new URL('../.changeset/config.json', import.meta.url), 'utf8'))
+
+    await writeFile(join(root, '.changeset/config.json'), JSON.stringify({ ...config, changelog: false }))
 
     await writeFile(join(root, '.changeset/README.md'), '# Changesets\n')
 
@@ -111,22 +102,34 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     const note = join(root, '.changeset/release.md')
 
-    await writeFile(note, '---\n"@fixture/public": patch\n---\n\nFix a public behavior.\n')
+    await writeFile(note, '---\n"@santi020k/lumen": minor\n"@santi020k/lumen-mcp": patch\n---\n\nUpdate the catalog.\n')
 
     const plan = await readPendingChangesetPlan(root)
 
-    assert.ok(plan.some(release => release.name === '@fixture/public' && release.newVersion === '1.0.1'))
+    assert.deepEqual(selectPendingReleaseNames(plan).sort(), ['@santi020k/lumen', '@santi020k/lumen-mcp'])
 
-    await writeFile(note, '---\n"@fixture/public": patch\n"@fixture/private": patch\n---\n\nFix a public behavior.\n')
+    assert.equal(plan.find(release => release.name === '@santi020k/lumen')?.newVersion, '6.2.0')
+
+    assert.equal(plan.find(release => release.name === '@santi020k/lumen-mcp')?.newVersion, '6.1.1')
+
+    await writeFile(
+      join(root, 'packages/lumen/package.json'),
+      JSON.stringify({ name: '@santi020k/lumen', version: '6.2.0' })
+    )
+
+    await writeFile(note, '---\n"@santi020k/lumen-mcp": patch\n---\n\nFix the catalog.\n')
+
+    const patch = await readPendingChangesetPlan(root)
+
+    assert.deepEqual(selectPendingReleaseNames(patch), ['@santi020k/lumen-mcp'])
+
+    assert.equal(patch.find(release => release.name === '@santi020k/lumen-mcp')?.newVersion, '6.1.1')
+
+    await writeFile(note, '---\n"@santi020k/lumen": patch\n"@fixture/private": patch\n---\n\nFix a public behavior.\n')
 
     await assert.rejects(readPendingChangesetPlan(root), /private|ignored/u)
 
     await rm(note)
-
-    await writeFile(
-      join(root, 'packages/public/package.json'),
-      JSON.stringify({ name: '@fixture/public', version: '1.0.1' })
-    )
 
     assert.deepEqual(await readPendingChangesetPlan(root), [])
   } finally {

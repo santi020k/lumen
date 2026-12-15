@@ -52,7 +52,7 @@
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
-          "version": "6.2.0"
+          "version": "6.1.1"
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
