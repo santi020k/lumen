@@ -23,7 +23,7 @@ interface StyleBlock {
 }
 
 /** A closing tag such as `</span>`, with the element name as written. */
-export interface ScannedClosingTag {
+interface ScannedClosingTag {
   name: string
   start: number
 }
