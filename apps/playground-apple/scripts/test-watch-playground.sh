@@ -38,9 +38,18 @@ run_watch_tests() {
     -configuration Debug \
     -destination "platform=watchOS Simulator,id=$watch_device" \
     -derivedDataPath "${LUMEN_WATCH_TEST_DERIVED_DATA:-$apple_root/.build/watch-tests}" \
+    "$@" \
     CODE_SIGNING_ALLOWED=NO \
     test 2>&1 | tee "$test_log"
 }
+
+# The first app launch on a freshly booted watch simulator can wait about five minutes for the
+# system app to settle, longer than XCTest allows. Run one short gallery test first to absorb that
+# wait. Its result is not used: the full run below repeats the same test.
+echo "Warming up the watch simulator with one gallery test; the full run below decides the result."
+run_watch_tests \
+  -only-testing:LumenWatchPlaygroundUITests/WatchGalleryUITests/testThemeArgumentSelectsTheNamedAppearance ||
+  true
 
 status=0
 run_watch_tests || status=$?

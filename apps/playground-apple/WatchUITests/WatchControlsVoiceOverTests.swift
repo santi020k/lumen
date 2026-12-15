@@ -329,8 +329,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
         app.launch()
         do {
-            if !service.isEnabled { try service.enable() }
-            guard service.isEnabled else { throw VoiceOverVerificationError.serviceDidNotEnable }
+            try startVoiceOver(app: app, service: service) { evidence.append($0) }
             evidence.append("Guest VoiceOver enabled: true")
             try body(app, service) { evidence.append($0) }
         } catch {
@@ -341,11 +340,63 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
     }
 
+    /// Enables guest VoiceOver and waits until it accepts navigation.
+    ///
+    /// On the watchOS 27 simulator the first move after VoiceOver starts can fail with "Failed to
+    /// send moveForward command", and resending it does not help. Either the session cannot take
+    /// commands, or its first focus is the last element and VoiceOver refuses to move past it.
+    /// This runs before the test touches the app, and every test begins with a focus search, so
+    /// a move here only changes where that search starts. A session that moves in neither
+    /// direction is replaced by restarting VoiceOver and relaunching the app.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func startVoiceOver(
+        app: XCUIApplication,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) throws {
+        var session = 1
+        while true {
+            if !service.isEnabled { try service.enable() }
+            guard service.isEnabled else { throw VoiceOverVerificationError.serviceDidNotEnable }
+            do {
+                try probeNavigation(session: session, service: service, record: record)
+                return
+            } catch let error as NSError where Self.isUnsentVoiceOverCommand(error)
+                && session < Self.voiceOverSessionAttempts {
+                record("VoiceOver session \(session) moved in neither direction; restarting VoiceOver and the app")
+                try service.disable()
+                app.terminate()
+                app.launch()
+                session += 1
+            }
+        }
+    }
+
+    /// Moves VoiceOver once, backward when it refuses to move forward from its first focus.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func probeNavigation(session: Int, service: XCUIVoiceOverService, record: (String) -> Void) throws {
+        for direction in [FocusDirection.forward, .backward] {
+            do {
+                let speech = try move(direction, service: service, record: record)
+                record("VoiceOver session \(session) moved \(direction): \(speech)")
+                return
+            } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
+                record("VoiceOver session \(session) moved \(direction) but has not spoken yet")
+                return
+            } catch let error as NSError where Self.isUnsentVoiceOverCommand(error) && direction == .forward {
+                record("VoiceOver session \(session) refused to move forward; trying backward")
+            }
+        }
+    }
+
     /// Moves VoiceOver focus until its speech contains every fragment and no exclusion.
     ///
     /// VoiceOver may already sit past the target when the search starts: its initial focus can
     /// move before the "VoiceOver on" announcement finishes. When a move repeats the previous
-    /// utterance, focus is at a boundary, so the search reverses once instead of stalling there.
+    /// utterance, or VoiceOver refuses to send it, focus is at a boundary, so the search reverses
+    /// once instead of stalling there.
     @available(watchOS 27.0, *)
     @MainActor
     private func focus(
@@ -360,10 +411,17 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         var reversed = false
         for attempt in 0..<12 {
             let speech: String
-            if attempt == 0 {
-                speech = try currentOrNextSpeech(direction: direction, service: service, record: record)
-            } else {
-                speech = try move(direction, service: service, record: record)
+            do {
+                if attempt == 0 {
+                    speech = try currentOrNextSpeech(direction: direction, service: service, record: record)
+                } else {
+                    speech = try move(direction, service: service, record: record)
+                }
+            } catch let error as NSError where Self.isUnsentVoiceOverCommand(error) && !reversed {
+                direction = direction.reversed
+                reversed = true
+                record("VoiceOver refused to move at a boundary; searching \(direction)")
+                continue
             }
             record("VoiceOver focus \(attempt) (\(direction)): \(speech)")
             if fragments.allSatisfy({ speech.localizedCaseInsensitiveContains($0) }),
@@ -403,7 +461,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     /// gesture reaches the app. A command that was not sent leaves focus where it was, so it is
     /// resent after a pause. Every caller still checks the speech it gets back, so a move that
     /// went through twice fails its assertion. Any other error, and a send failure that outlasts
-    /// the retries, fails the test.
+    /// the retries, fails the test. `startVoiceOver` replaces a session that takes no commands.
     @available(watchOS 27.0, *)
     @MainActor
     private func move(
@@ -428,8 +486,9 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         try (direction == .forward ? service.moveForward() : service.moveBackward()).utterance
     }
 
-    private static let voiceOverCommandAttempts = 8
+    private static let voiceOverCommandAttempts = 3
     private static let voiceOverCommandRetryDelay: TimeInterval = 2
+    private static let voiceOverSessionAttempts = 3
 
     /// The accessibility automation error for a navigation command that never reached VoiceOver.
     private static func isUnsentVoiceOverCommand(_ error: NSError) -> Bool {
