@@ -307,6 +307,11 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         let service = XCUIDevice.shared.voiceOverService
         let initiallyEnabled = service.isEnabled
         var evidence = ["Component: \(component)", "Fixture: \(arguments)", "VoiceOver initially enabled: \(initiallyEnabled)"]
+        // Attachments are kept in the result bundle; the console copy shows each step in the CI log.
+        func record(_ line: String) {
+            evidence.append(line)
+            NSLog("[VoiceOver %@] %@", component, line)
+        }
         defer {
             do {
                 if service.isEnabled != initiallyEnabled {
@@ -314,7 +319,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
                 }
                 XCTAssertEqual(service.isEnabled, initiallyEnabled, "Restore the initial guest VoiceOver setting.")
             } catch {
-                evidence.append("VoiceOver restoration failed: \(error)")
+                record("VoiceOver restoration failed: \(error)")
                 XCTFail("Could not restore guest VoiceOver: \(error)")
             }
             let speech = XCTAttachment(string: evidence.joined(separator: "\n"))
@@ -329,11 +334,11 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
         app.launch()
         do {
-            try startVoiceOver(app: app, service: service) { evidence.append($0) }
-            evidence.append("Guest VoiceOver enabled: true")
-            try body(app, service) { evidence.append($0) }
+            try startVoiceOver(app: app, service: service, record: record)
+            record("Guest VoiceOver enabled: true")
+            try body(app, service, record)
         } catch {
-            evidence.append("Verification failed: \(error)")
+            record("Verification failed: \(error)")
             // A missing daemon, unavailable speech, or navigation failure is a failed check,
             // not a passing test or an availability skip on a supported runtime.
             throw error
@@ -374,12 +379,17 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     }
 
     /// Moves VoiceOver once, backward when it refuses to move forward from its first focus.
+    ///
+    /// Each refused command takes seconds to fail. The forward move is resent after pauses, but
+    /// the backward move is sent once, so a session that takes no commands is replaced quickly.
     @available(watchOS 27.0, *)
     @MainActor
     private func probeNavigation(session: Int, service: XCUIVoiceOverService, record: (String) -> Void) throws {
         for direction in [FocusDirection.forward, .backward] {
             do {
-                let speech = try move(direction, service: service, record: record)
+                let speech = try direction == .forward
+                    ? move(direction, service: service, record: record)
+                    : send(direction, service: service)
                 record("VoiceOver session \(session) moved \(direction): \(speech)")
                 return
             } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {

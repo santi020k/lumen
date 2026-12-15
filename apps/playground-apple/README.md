@@ -188,11 +188,14 @@ for consumer setup.
 
 The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
 runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
-`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator and runs
-one short gallery test to absorb the slow first app launch after boot; that warm-up result is not
-used, and the full run repeats the test. If the UI test runner never connects and no test starts,
-the script restarts the simulator and runs the tests once more. The existing **Apple swift** GitHub check installs the watch runtime and
-runs this scheme as part of its gate. No additional CI provider or paid runner is required.
+`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator, builds
+the tests once, and runs one short gallery test to absorb the slow first app launch after boot;
+that warm-up result is not used, and the full run repeats the test. If the UI test runner never
+connects and no test starts, the script restarts the simulator and runs the tests once more. All
+test runs share a 40-minute budget, which `LUMEN_WATCH_TEST_SECONDS` overrides. When it runs out,
+the script stops `xcodebuild` and fails, so a hung run can't reach the CI job's own limit and lose
+its log. The existing **Apple swift** GitHub check installs the watch runtime and runs this scheme
+as part of its gate. No additional CI provider or paid runner is required.
 Simulator tests do not establish physical-watch behavior. Use local development signing for
 physical-watch testing; no watch store submission is configured.
 
@@ -215,7 +218,8 @@ new state. The first move after VoiceOver starts there can fail with "Failed to 
 command". The tests resend a move that was not sent, after a pause, and still check the speech that
 comes back. Before a test touches the app, they confirm that VoiceOver moves in one direction or
 the other, and restart VoiceOver and the app when it moves in neither. A focus search treats a
-refused move as a boundary and reverses once.
+refused move as a boundary and reverses once. Each test also prints its VoiceOver evidence to the
+console, so the CI log shows every move and utterance.
 `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
 focused native `NavigationLink`. When that link does not open, the test skips and routing an
 off-target double tap to the focused control stays unverified on that runtime; check it on a

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# cspell:words bootstatus mktemp simctl udid watchos
+# cspell:words bootstatus mktemp pkill simctl udid watchos
 
 set -euo pipefail
 
@@ -31,28 +31,66 @@ xcrun simctl bootstatus "$watch_device" -b
 test_log="$(mktemp -t lumen-watch-tests)"
 trap 'rm -f "$test_log"' EXIT
 
+xcodebuild_arguments=(
+  -project "$apple_root/LumenApplePlayground.xcodeproj"
+  -scheme LumenWatchPlayground
+  -configuration Debug
+  -destination "platform=watchOS Simulator,id=$watch_device"
+  -derivedDataPath "${LUMEN_WATCH_TEST_DERIVED_DATA:-$apple_root/.build/watch-tests}"
+)
+
+xcodebuild "${xcodebuild_arguments[@]}" CODE_SIGNING_ALLOWED=NO build-for-testing
+
+# All test runs share one time budget, 40 minutes by default. A hung run must not reach the CI
+# job's own limit: GitHub then cancels the job and keeps no log of what the tests did.
+test_deadline=$((SECONDS + ${LUMEN_WATCH_TEST_SECONDS:-2400}))
+
+# Runs the built tests for at most the given seconds, or what is left of the budget. When time
+# runs out, xcodebuild is stopped. The log keeps the result of every test that finished before.
 run_watch_tests() {
-  xcodebuild \
-    -project "$apple_root/LumenApplePlayground.xcodeproj" \
-    -scheme LumenWatchPlayground \
-    -configuration Debug \
-    -destination "platform=watchOS Simulator,id=$watch_device" \
-    -derivedDataPath "${LUMEN_WATCH_TEST_DERIVED_DATA:-$apple_root/.build/watch-tests}" \
-    "$@" \
-    CODE_SIGNING_ALLOWED=NO \
-    test 2>&1 | tee "$test_log"
+  local limit=$1
+  shift
+  if ((test_deadline - SECONDS < limit)); then
+    limit=$((test_deadline - SECONDS))
+  fi
+  if ((limit <= 0)); then
+    echo "The watch UI tests have no time left in their budget."
+    return 1
+  fi
+
+  (xcodebuild "${xcodebuild_arguments[@]}" "$@" CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 |
+    tee "$test_log") &
+  local run=$! started=$SECONDS interrupted=0 status=0
+  while kill -0 "$run" 2>/dev/null; do
+    if ((interrupted == 0 && SECONDS - started >= limit)); then
+      echo "The watch UI tests ran for $limit seconds; stopping xcodebuild."
+      # Background jobs ignore SIGINT in a script, so stop xcodebuild with SIGTERM.
+      pkill -TERM -P "$run" -x xcodebuild || true
+      interrupted=1
+    elif ((interrupted == 1 && SECONDS - started >= limit + 60)); then
+      echo "xcodebuild is still running; killing it."
+      pkill -KILL -P "$run" || true
+      interrupted=2
+    fi
+    sleep 5
+  done
+  wait "$run" || status=$?
+  if ((interrupted > 0 && status == 0)); then
+    status=1
+  fi
+  return "$status"
 }
 
 # The first app launch on a freshly booted watch simulator can wait about five minutes for the
 # system app to settle, longer than XCTest allows. Run one short gallery test first to absorb that
 # wait. Its result is not used: the full run below repeats the same test.
 echo "Warming up the watch simulator with one gallery test; the full run below decides the result."
-run_watch_tests \
+run_watch_tests 600 \
   -only-testing:LumenWatchPlaygroundUITests/WatchGalleryUITests/testThemeArgumentSelectsTheNamedAppearance ||
   true
 
 status=0
-run_watch_tests || status=$?
+run_watch_tests 2400 || status=$?
 if ((status == 0)); then
   exit 0
 fi
@@ -68,4 +106,4 @@ echo "The watch UI test runner never connected; restarting the simulator and run
 xcrun simctl shutdown "$watch_device" 2>/dev/null || true
 xcrun simctl boot "$watch_device"
 xcrun simctl bootstatus "$watch_device" -b
-run_watch_tests
+run_watch_tests 2400
