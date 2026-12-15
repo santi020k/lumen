@@ -204,6 +204,17 @@ describe('validateCode', () => {
       ['native-element', 'missing-accessible-name']
     )
     expect(picker(input('id="when"'), empty, '<label for="when"><span>When</span></label>')).toEqual(['native-element'])
+    // An empty naming attribute on the label names nothing, so its content still decides.
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label=""></label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label="&#32;">When</label>')).toEqual([
+      'native-element'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label="When"></label>')).toEqual([
+      'native-element'
+    ])
     expect(
       picker(
         input('id="when"'),
@@ -885,6 +896,33 @@ describe('markup and text scanning', () => {
     expect(performance.now() - started).toBeLessThan(1_500)
   })
 
+  it('reads nested labels once', () => {
+    const picker = (labels: string) =>
+      ruleIds(
+        `defineLumenElements()\n${labels}<lumen-date-picker><input type="date" id="when" data-ui-date-picker-native><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const started = performance.now()
+
+    // Every native label is reported, so the issue limit ends both lists; only the time matters here.
+    expect(picker(`${'<label>'.repeat(10_000)}x${'</label>'.repeat(10_000)}`)).toHaveLength(200)
+    expect(picker(`${'<label for="when">'.repeat(6_000)}x${'</label>'.repeat(6_000)}`)).toHaveLength(200)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('decodes each text run as written', () => {
+    const named = (content: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-button><button type="button">${content}</button></lumen-button>`,
+        'elements'
+      )
+
+    // Removing whitespace or a tag between the parts of a reference doesn't make one.
+    expect(named('& #32;')).not.toContain('missing-accessible-name')
+    expect(named('&<b></b>#32;')).not.toContain('missing-accessible-name')
+    expect(named('&#32;<b>&nbsp;</b>')).toContain('missing-accessible-name')
+  })
+
   it('finds the elements around a date picker value however the nesting breaks', () => {
     const trigger = (content: string) =>
       ruleIds(
@@ -892,7 +930,11 @@ describe('markup and text scanning', () => {
         'elements'
       )
     // Unmatched closing tags leave every open element in place, so only a hidden one hides the value.
-    expect(trigger(`${'<span>'.repeat(150)}${'</div>'.repeat(150)}`)).toEqual([])
+    expect(trigger(`${'<span>'.repeat(150)}${'</b>'.repeat(150)}`)).toEqual([])
+    // A closing tag that ends the control around the trigger ends the trigger too, so the value is
+    // outside it and names nothing.
+    expect(trigger(`${'<span>'.repeat(150)}</div>`)).toEqual(['missing-accessible-name'])
+    expect(trigger('<span></span>')).toEqual([])
     expect(trigger(`<span aria-hidden="true">${'<i>'.repeat(200)}${'</b>'.repeat(200)}`)).toEqual([
       'missing-accessible-name'
     ])

@@ -230,6 +230,9 @@ interface ValidationContext {
   data: LumenData
   /** Start offsets, in document order, of the parts the DatePicker enhancer requires besides its children. */
   datePickerParts: {
+    /** Starts of the closing tags that pair with an element, in order, and where each element opens. */
+    closeStarts: readonly number[]
+    closeOpens: ReadonlyMap<number, number>
     controls: readonly number[]
     popovers: readonly number[]
     values: ReadonlyMap<number, ScannedTag>
@@ -413,22 +416,32 @@ const decodeCharacterReferences = (text: string): string => {
   return decoded + text.slice(copied)
 }
 
-/** Whether markup holds no visible text outside its tags, once character references such as `&#32;` decode. */
+/**
+ * Whether markup holds no visible text outside its tags, once character references such as `&#32;`
+ * decode. Each text run decodes as written, so whitespace or a tag between `&` and `#32;` doesn't make
+ * a reference. Every character belongs to one run, so the check stays linear.
+ */
 const textContentIsEmpty = (inner: string): boolean => {
   if (hiddenLabelMarkers.some(marker => inner.includes(marker))) return false
 
   let depth = 0
-  let text = ''
+  let runStart = 0
 
-  for (let index = 0; index < inner.length; index++) {
+  for (let index = 0; index <= inner.length; index++) {
     const char = inner.charAt(index)
 
-    if (char === '<') depth++
-    else if (char === '>') depth = Math.max(0, depth - 1)
-    else if (depth === 0 && !isWhitespace(char)) text += char
+    if (index === inner.length || char === '<') {
+      if (depth === 0 && decodeCharacterReferences(inner.slice(runStart, index)).trim() !== '') return false
+
+      depth++
+    } else if (char === '>' && depth > 0) {
+      depth--
+
+      if (depth === 0) runStart = index + 1
+    }
   }
 
-  return decodeCharacterReferences(text).trim() === ''
+  return true
 }
 
 /** Index of `</name>` in a bounded window, skipping longer names such as `</abbr` for `a`; -1 when absent. */
@@ -735,6 +748,26 @@ const valueHiddenFromName = (context: ValidationContext, trigger: ScannedTag, va
 }
 
 /**
+ * Whether an element around the trigger closes before the value. HTML then closes the trigger too, so
+ * the value ends up outside it. Only closing tags inside the trigger's bounded content are read.
+ */
+const valueLeavesTrigger = (context: ValidationContext, trigger: ScannedTag, value: ScannedTag): boolean => {
+  const { closeOpens, closeStarts } = context.datePickerParts
+
+  for (let index = lowerBound(closeStarts, trigger.openEnd); index < closeStarts.length; index++) {
+    const close = closeStarts[index]
+
+    if (close === undefined || close >= value.start) break
+
+    const open = closeOpens.get(close)
+
+    if (open !== undefined && open < trigger.start) return true
+  }
+
+  return false
+}
+
+/**
  * Whether the DatePicker enhancer can name its trigger. It binds only a picker that holds a marked
  * native input, a control and a popover. It then writes the chosen date or a prompt into a value
  * element, and moves the input's id and ARIA labels to the trigger.
@@ -762,6 +795,7 @@ const datePickerNamesTrigger = (context: ValidationContext, scope: NativeChildSc
     value.start >= trigger.openEnd &&
     value.start < trigger.openEnd + inner.length &&
     datePickerValueHasText(input) &&
+    !valueLeavesTrigger(context, trigger, value) &&
     !valueHiddenFromName(context, trigger, value)
   )
     return true
@@ -821,21 +855,29 @@ const labelTargets = (
 ): Set<string> => {
   const targets = new Set<string>()
   const attributes = framework === 'react' ? ['for', 'htmlFor'] : ['for']
+  // The end of the last label whose content was read. A label nested in it counts as named, so
+  // overlapping content is read once.
+  let readUntil = -1
 
   for (const [index, tag] of tags.entries()) {
     if (tag.name !== 'label') continue
 
-    if (!tag.spread && !hasAttribute(tag, accessibleNameAttributes)) {
+    const ids = tag.attributes.filter(entry => attributes.includes(entry.name)).map(attributeText)
+
+    if (!ids.some(id => id !== '')) continue
+
+    const named =
+      tag.spread || accessibleNameAttributes.some(name => mayName(tag.attributes.find(entry => entry.name === name)))
+
+    if (!named && tag.start >= readUntil) {
       const content = exposedLabelContent(code, tags, index, closes)
+
+      readUntil = closes.get(tag.start) ?? readUntil
 
       if (content !== null && textContentIsEmpty(content)) continue
     }
 
-    for (const entry of tag.attributes) {
-      const id = attributeText(entry)
-
-      if (attributes.includes(entry.name) && id !== '') targets.add(id)
-    }
+    for (const id of ids) if (id !== '') targets.add(id)
   }
 
   return targets
@@ -1402,6 +1444,8 @@ export const validateCode = (
     code,
     data,
     datePickerParts: {
+      closeStarts: [],
+      closeOpens: new Map(),
       controls: [],
       popovers: [],
       values: new Map(),
@@ -1437,7 +1481,11 @@ export const validateCode = (
     markup.tags.filter(tag => hasAttribute(tag, ['data-ui-date-picker-value'])).map(tag => [tag.start, tag] as const)
   )
 
+  const closeOpens = new Map([...context.elementCloses].map(([open, close]) => [close, open] as const))
+
   context.datePickerParts = {
+    closeStarts: [...closeOpens.keys()].sort((first, second) => first - second),
+    closeOpens,
     controls: attributePositions(markup.tags, 'data-ui-date-picker-control'),
     popovers: attributePositions(markup.tags, 'data-ui-date-picker-popover'),
     values,
