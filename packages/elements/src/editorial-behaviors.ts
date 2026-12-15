@@ -85,17 +85,16 @@ const isWaiterList = (state: unknown): state is (() => void)[] => Array.isArray(
 export const hasScalarFormControl = (element: Element): boolean => Reflect.get(element, controlState) === true
 
 /**
- * Resolves once an element, upgraded now or later in any registry, takes its native control as a
- * Lumen scalar form control. It stays pending for any other element.
+ * Calls back once an element, upgraded now or later in any registry, takes its native control as a
+ * Lumen scalar form control, right as it does. It never calls back for any other element.
  */
-export const whenScalarFormControlReady = (element: Element): Promise<void> =>
-  new Promise(resolve => {
-    const state: unknown = Reflect.get(element, controlState)
+export const onScalarFormControlReady = (element: Element, ready: () => void): void => {
+  const state: unknown = Reflect.get(element, controlState)
 
-    if (state === true) resolve()
-    else if (isWaiterList(state)) state.push(resolve)
-    else Reflect.set(element, controlState, [resolve])
-  })
+  if (state === true) ready()
+  else if (isWaiterList(state)) state.push(ready)
+  else Reflect.set(element, controlState, [ready])
+}
 
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true

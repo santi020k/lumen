@@ -443,7 +443,7 @@ import {
   lumenScrollProgressElementConfig,
   lumenSearchFieldElementConfig,
   lumenSkipLinkElementConfig,
-  whenScalarFormControlReady
+  onScalarFormControlReady
 } from './editorial-behaviors.js'
 import {
   createLumenElementClass as createStandaloneLumenElementClass,
@@ -9336,7 +9336,9 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
           update(false)
         }
 
-        const value = output?.value || this.currentExportValue
+        // Both paths above generate the export. A Textarea that isn't ready yet takes it later, so its
+        // field may still hold older text.
+        const value = this.currentExportValue
 
         try {
           navigator.clipboard.writeText(value).catch(() => null)
@@ -9576,9 +9578,27 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     // A replacement output, such as one found after the builder reconnects, takes the pending write.
     this.pendingTextareaOutput = output
 
-    // A Lumen Textarea reports when it takes its control, in any registry. One from another copy of
-    // Lumen has already upgraded and connects with the builder, so check it once that has finished.
-    await (otherCopyTextarea(output) ? Promise.resolve() : whenScalarFormControlReady(output))
+    if (otherCopyTextarea(output)) {
+      // A Textarea from another copy of Lumen has already upgraded and connects with the builder, so
+      // check it once that has finished.
+      await Promise.resolve()
+    } else {
+      await new Promise<void>(resolve => {
+        // A Lumen Textarea reports when it takes its control, in any registry, so the write lands
+        // before anything awaiting its definition runs.
+        onScalarFormControlReady(output, resolve)
+
+        // An older copy of Lumen doesn't report it. A Textarea it defines globally has taken its
+        // control once the definition settles.
+        const wakeForOlderCopy = async (): Promise<void> => {
+          await customElements.whenDefined(output.localName)
+
+          if (otherCopyTextarea(output)) resolve()
+        }
+
+        wakeForOlderCopy().catch(() => undefined)
+      })
+    }
 
     if (this.pendingTextareaOutput !== output) return
 

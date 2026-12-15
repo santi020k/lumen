@@ -46,8 +46,6 @@ class OlderCopyTextarea extends HTMLElement {
 }
 
 beforeAll(() => {
-  // This file runs in its own environment, so the older copy owns lumen-textarea here.
-  customElements.define('lumen-textarea', OlderCopyTextarea)
   customElements.define('lumen-theme-builder', LumenThemeBuilderElement)
 })
 
@@ -55,7 +53,61 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+// This file runs in its own environment, so the older copy owns lumen-textarea here. The first test
+// registers it after a builder connects; later tests find it registered.
+const defineOlderCopy = (): void => {
+  if (!customElements.get('lumen-textarea')) customElements.define('lumen-textarea', OlderCopyTextarea)
+}
+
+const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0))
+
+test('a builder writes the export once an older copy of Lumen registers Textarea', async () => {
+  expect(customElements.get('lumen-textarea')).toBeUndefined()
+  document.body.innerHTML =
+    '<form><div id="late-preview"></div><lumen-theme-builder data-ui-theme-target="#late-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea></lumen-theme-builder></form>'
+  await settle()
+  const pending = document.querySelector('lumen-textarea')
+  if (!pending) throw new Error('Missing late-registration fixture')
+  expect(pending.hasAttribute('value')).toBe(false)
+
+  defineOlderCopy()
+  await settle()
+
+  const control = pending.querySelector('textarea')
+  if (!(pending instanceof OlderCopyTextarea) || !control) throw new Error('Textarea did not upgrade')
+
+  expect(control.value).toContain('--ui-')
+  expect(pending.hasAttribute('value')).toBe(false)
+  pending.formResetCallback()
+  expect(control.value).toBe('Authored')
+})
+
+test('Export sends the generated value to a Textarea from another copy of Lumen', async () => {
+  defineOlderCopy()
+  document.body.innerHTML =
+    '<div id="export-preview"></div><lumen-theme-builder data-ui-theme-target="#export-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea><button type="button" data-ui-theme-export>Export</button></lumen-theme-builder>'
+  await settle()
+  const builder = document.querySelector('lumen-theme-builder')
+  const control = document.querySelector('lumen-textarea textarea')
+  const exportButton = document.querySelector<HTMLButtonElement>('[data-ui-theme-export]')
+  if (!builder || !(control instanceof HTMLTextAreaElement) || !exportButton) throw new Error('Missing export fixture')
+  const generated = control.value
+  expect(generated).toContain('--ui-')
+  const sent: unknown[] = []
+  builder.addEventListener('ui:theme-export', event => {
+    if (event instanceof CustomEvent) sent.push(Reflect.get(Object(event.detail), 'value'))
+  })
+
+  control.value = 'Notes'
+  exportButton.click()
+
+  expect(sent).toEqual([generated])
+  await settle()
+  expect(control.value).toBe(generated)
+})
+
 test('a cloned builder waits for a Textarea from another copy of Lumen to take its control', async () => {
+  defineOlderCopy()
   document.body.innerHTML =
     '<form id="source"><div id="other-preview"></div><lumen-theme-builder data-ui-theme-target="#other-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea></lumen-theme-builder></form><form id="copy"></form>'
   await Promise.resolve()
