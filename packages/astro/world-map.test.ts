@@ -282,20 +282,27 @@ test('a change listener that replaces the country shapes and keeps the country l
   initWorldMapControllers(root)
   root.addEventListener('ui:world-map-select', selected)
   const select = root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')
-  // A consumer re-renders the country shapes and rebinds the map, keeping Japan.
+  // A consumer re-renders the country shapes, with a new outline and label for Japan, and rebinds the
+  // map, keeping Japan.
   select?.addEventListener('change', () => {
     const group = root.querySelector('.ui-world-map__countries')
-    group?.replaceWith(group.cloneNode(true))
+    const replacement = group?.cloneNode(true)
+    if (!group || !(replacement instanceof SVGGElement)) throw new Error('Expected a country group clone')
+    const japan = replacement.querySelector('[data-ui-world-map-country="JP"]')
+    japan?.setAttribute('d', 'M40 0L50 0L50 10Z')
+    japan?.setAttribute('data-label', 'Nippon')
+    group.replaceWith(replacement)
     initWorldMapControllers(root)
   })
   root.querySelector('[data-ui-world-map-country="JP"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
   expect(root.querySelectorAll('.ui-world-map__country--selected')).toHaveLength(1)
   expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe('JP')
-  expect(label.textContent).toBe('Japan')
-  expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M20 0L30 0L30 10Z')
+  // The selection finishes with the replacement shape, not the detached original.
+  expect(label.textContent).toBe('Nippon')
+  expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M40 0L50 0L50 10Z')
   expect(selected).toHaveBeenCalledOnce()
-  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'JP' } })
+  expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'JP', label: 'Nippon' } })
 })
 
 test('a change listener that renders another country in the same nodes keeps that country', () => {

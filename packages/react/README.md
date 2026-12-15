@@ -1804,15 +1804,18 @@ modifier provides spacing for a group of controls or cards. The rules sit in Lum
 layer, so Tailwind utilities can override them.
 
 ```tsx
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import '@santi020k/lumen-react/styles/workspace-panel.css'
 
 export function SchedulePanel({ children }: { children: ReactNode }) {
+  // Each panel names itself, so several panels on one page keep their own headings.
+  const headingId = useId()
+
   return (
-    <section className="ui-workspace-panel" aria-labelledby="schedule-heading" data-layout="rail">
+    <section className="ui-workspace-panel" aria-labelledby={headingId} data-layout="rail">
       <header className="ui-workspace-panel__header">
         <div>
-          <h2 className="ui-workspace-panel__title" id="schedule-heading">
+          <h2 className="ui-workspace-panel__title" id={headingId}>
             Schedule
           </h2>
           <p className="ui-workspace-panel__description">Upcoming appointments for your team.</p>
