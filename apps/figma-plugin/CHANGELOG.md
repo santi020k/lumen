@@ -2,7 +2,7 @@
 
 ## 6.2.0
 
-Web and Swift exports default to 6.2.0, the release that adds Hero, PageHeader and SectionHeader styling slots and the mirrored Switch. Compose stays on 6.1.0 and React Native on 6.0.0. The 6.0.0 targets remain available as the Lumen 6 baseline; choose them for a 6.1 project.
+Web and Swift exports default to 6.2.0, the release that adds Hero, PageHeader and SectionHeader styling slots and the mirrored Switch. Compose stays on 6.1.0 and React Native on 6.0.0. The 6.0.0 targets remain available as the Lumen 6 baseline: choose them for a 6.1 web or Swift project, and keep 6.1.0 for a Compose 6.1 project.
 
 ## 6.1.0
 

@@ -31,12 +31,23 @@ struct SearchableIconPicker<Option: Identifiable, Icon: View>: View {
     guard !matches.isEmpty else { return .ignored }
     guard let index = matches.firstIndex(where: { $0.id == activeRow }) else {
       guard step > 0 else { return .ignored }
-      activeRow = matches[0].id
+      highlight(matches[0])
       return .handled
     }
     let next = index + step
-    activeRow = next < 0 ? nil : matches[min(next, matches.count - 1)].id
+    if next < 0 {
+      activeRow = nil
+      AccessibilityNotification.Announcement(prompt).post()
+    } else {
+      highlight(matches[min(next, matches.count - 1)])
+    }
     return .handled
+  }
+
+  /// Focus stays in the search field, so VoiceOver hears the match that Return now chooses.
+  private func highlight(_ option: Option) {
+    activeRow = option.id
+    AccessibilityNotification.Announcement(name(option)).post()
   }
 
   var body: some View {
