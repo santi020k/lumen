@@ -75,6 +75,11 @@ const keptCountryPath = (root: HTMLElement, countryId: string): SVGPathElement |
   return path
 }
 
+/** Whether the map's current picker or shapes show a chosen country. */
+const showsChoice = (root: HTMLElement): boolean =>
+  Boolean(root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')?.value) ||
+  root.querySelector('.ui-world-map__countries .ui-world-map__country--selected') !== null
+
 const updateSelectionOutline = (root: HTMLElement, path: SVGPathElement | null): void => {
   root.querySelector('.ui-world-map__selection')?.setAttribute('d', path?.getAttribute('d') ?? '')
 }
@@ -104,7 +109,9 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
     initLumenWorldMapZoom(root, signal)
 
-    boundWorldMaps.set(root, { abort, group, select })
+    const binding: WorldMapBinding = { abort, group, select }
+
+    boundWorldMaps.set(root, binding)
 
     const showLabel = (path: SVGPathElement | null): void => {
       const inspection = root.querySelector<HTMLElement>('[data-ui-world-map-inspection]')
@@ -144,11 +151,12 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         // label and event. A rebind that keeps this country leaves this selection to finish.
         if (selection !== worldMapSelections.get(root)) return
 
-        // The rebind may have swapped in new country shapes, so finish with this country's current one.
-        if (next && !root.contains(next)) {
-          path = keptCountryPath(root, countryId)
+        // After a rebind, or with new country shapes, finish only if the map still shows this choice,
+        // and with this country's current shape.
+        if (boundWorldMaps.get(root) !== binding || (next && !root.contains(next))) {
+          path = next ? keptCountryPath(root, countryId) : null
 
-          if (!path) return
+          if (next ? !path : showsChoice(root)) return
         }
       }
 
