@@ -1,5 +1,5 @@
 ---
-import { Code, CopyButton, Icon, Link, SectionHeader, Stack } from '@santi020k/lumen-astro'
+import { Code, CopyButton, Icon, Link, SectionHeader, Stack, Textarea } from '@santi020k/lumen-astro'
 
 import { type ChallengeSlug, challengePrompt, challenges, challengeUrl, getChallenge } from '../data/design-challenges'
 import { siteTitleSuffix } from '../lib/seo'
@@ -38,7 +38,7 @@ const sourceId = `challenge-source-${slug}`
     <span>{position + 1} / {challenges.length} &nbsp; {site.title} · {site.direction}</span>
     <Link href="#project-files" variant="inherit">Brief & files</Link>
     <!-- Text content keeps the example's markup escaped; a data attribute would carry raw tags such as h1. -->
-    <textarea aria-label={`${site.name} Astro source`} hidden id={sourceId} readonly>{source.trim()}</textarea>
+    <Textarea aria-label={`${site.name} Astro source`} hidden id={sourceId} readonly>{source.trim()}</Textarea>
     <CopyButton
       target={`#${sourceId}`}
       label="Copy Astro source"
