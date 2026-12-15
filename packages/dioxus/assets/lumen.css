@@ -12820,6 +12820,19 @@ lumen-sidebar-trigger {
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
   }
 
+.ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid),
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid) {
+    border-block-end-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
+.ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-command
+    > :where(lumen-input):first-child
+    > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-block-end-color: hsl(var(--danger));
+    box-shadow: inset 0 -2px 0 hsl(var(--danger));
+  }
+
 .ui-command :where(button, [data-ui-command-item], [role="option"]) {
     display: flex;
     min-block-size: 2.25rem;
