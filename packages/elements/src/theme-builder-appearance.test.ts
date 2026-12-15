@@ -131,3 +131,29 @@ test('an upgraded Textarea that connects with the builder keeps its authored res
   form.reset()
   expect(control.value).toBe('Authored')
 })
+
+test('a cloned builder writes its export after the copied Textarea takes its control', async () => {
+  // Registers Textarea itself when it runs alone, such as under a name filter.
+  if (!customElements.get('lumen-textarea')) customElements.define('lumen-textarea', LumenTextareaElement)
+  document.body.innerHTML =
+    '<form id="source"><div id="clone-preview"></div><lumen-theme-builder data-ui-theme-target="#clone-preview"><lumen-textarea data-ui-theme-output aria-label="Theme CSS">Authored</lumen-textarea></lumen-theme-builder></form><form id="copy"></form>'
+  await Promise.resolve()
+  await Promise.resolve()
+  const source = document.querySelector('#source lumen-theme-builder')
+  const copy = document.querySelector<HTMLFormElement>('#copy')
+  if (!source || !copy) throw new Error('Missing clone fixture')
+
+  // The clone holds a copied control child but takes it only when it connects, after the builder.
+  copy.append(source.cloneNode(true))
+  await Promise.resolve()
+  await Promise.resolve()
+
+  const output = copy.querySelector('lumen-textarea')
+  const control = output?.querySelector('textarea')
+  if (!output || !control) throw new Error('Clone did not connect')
+
+  expect(control.value).toContain('--ui-')
+  expect(output.hasAttribute('value')).toBe(false)
+  copy.reset()
+  expect(control.value).toBe('Authored')
+})

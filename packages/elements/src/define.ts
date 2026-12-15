@@ -410,6 +410,7 @@ import {
   getFocusable,
   getOwnedTarget,
   hasDocument,
+  hasScalarFormControl,
   LumenAnchorBehaviorElement,
   LumenAnchorElement,
   LumenCollapsibleElement,
@@ -9088,9 +9089,15 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
 type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextareaFormControlElement
 
-/** A Lumen Textarea takes a current value only once it has upgraded and created its native control. */
+/**
+ * A Lumen Textarea takes a current value only once it holds its native control. A clone copies the
+ * control child but takes it only when it connects. A Textarea from another copy of Lumen shows its
+ * control by the child alone.
+ */
 const textareaControlReady = (output: ThemeBuilderOutput): boolean =>
-  Reflect.has(output, 'value') && output.querySelector(':scope > [data-ui-element-control]') !== null
+  output instanceof LumenScalarFormControlElement
+    ? hasScalarFormControl(output)
+    : Reflect.has(output, 'value') && output.querySelector(':scope > [data-ui-element-control]') !== null
 
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined

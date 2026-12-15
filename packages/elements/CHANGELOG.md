@@ -8,7 +8,7 @@
 
 ### Patch Changes
 
-- Use a labeled Lumen Input in the data-collections recipe and a Lumen Textarea for Theme Builder CSS output across Astro, React, and Elements. Include both controls in recipe installation metadata.
+- Use a labeled Lumen Input in the data-collections recipe and a Lumen Textarea for Theme Builder CSS output across Astro, React, and Elements. Include both controls in recipe installation metadata. In Elements the export becomes the Textarea's current value, including in a cloned builder, so form reset restores the authored text.
 
 - Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
 - Updated dependencies [`d89b7fb`, `d89b7fb`]:

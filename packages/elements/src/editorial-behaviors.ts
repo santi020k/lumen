@@ -71,6 +71,15 @@ const getValidityFlags = (validity: ValidityState): ValidityStateFlags => ({
   valueMissing: validity.valueMissing
 })
 
+/** Scalar form controls that hold their native control, so a value written now is the current value. */
+const controlledElements = new WeakSet<Element>()
+
+/**
+ * Whether an element is a scalar form control that holds its native control. A copied control child
+ * doesn't count: a clone takes it only once it connects, and writes a value attribute until then.
+ */
+export const hasScalarFormControl = (element: Element): boolean => controlledElements.has(element)
+
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true
   static nativeTagName: 'input' | 'select' | 'textarea' = 'input'
@@ -209,6 +218,8 @@ export class LumenScalarFormControlElement extends LumenElement {
     }
 
     this.#ensureControl()
+
+    if (this.control) controlledElements.add(this)
 
     if (this.control instanceof HTMLSelectElement && !this.hasAttribute('value'))
       this.defaultValueState = this.control.value
