@@ -6,7 +6,7 @@ import test from 'node:test'
 
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
 
-// cspell:words mktemp xlarge keyevent keyguard stayon
+// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const workflowDirectory = resolve(repositoryRoot, '.github', 'workflows')
@@ -217,6 +217,8 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'if: matrix.shard == 0 || matrix.shard == 1',
     'device_id="$LUMEN_SIMULATOR_UDID"',
     'SimDeviceType.iPad-Air-11-inch-M4',
+    'xcrun simctl boot "$device_id"',
+    'xcrun simctl bootstatus "$device_id" -b',
     '-only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome',
     'test-without-building'
   ])
