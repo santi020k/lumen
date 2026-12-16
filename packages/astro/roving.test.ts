@@ -16,6 +16,25 @@ const key = (target: HTMLElement, value: string, init: KeyboardEventInit = {}): 
   return event
 }
 
+test('keeps an entry point for a group that is revealed after it binds', () => {
+  document.body.innerHTML = `
+    <form hidden>
+      <fieldset data-ui-radio-group>
+        <input type="radio" name="route" value="cliff" />
+        <input type="radio" name="route" value="forest" />
+      </fieldset>
+    </form>`
+  const form = document.querySelector('form')
+  const [cliff, forest] = document.querySelectorAll<HTMLInputElement>('input')
+  if (!form || !cliff || !forest) throw new Error('Expected hidden group fixture')
+
+  initRovingGroups(document)
+  form.hidden = false
+
+  expect(cliff.tabIndex).toBe(0)
+  expect(forest.tabIndex).toBe(-1)
+})
+
 test('skips native disabled, hidden, and inert items dynamically and blocks disabled radio activation', () => {
   document.body.innerHTML = `
     <fieldset data-ui-radio-group>

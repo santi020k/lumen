@@ -77,7 +77,21 @@ let expectedPackages = Object.entries(releaseManifest.release?.npm?.packages ?? 
 
 assert.ok(expectedPackages.length > 0, 'The release manifest must list the coordinated npm package family')
 
-if (version === '5.0.0') {
+// The workflow verifies that the major tag strictly precedes this companion release.
+if (process.argv.includes('--after-major-release') && version !== '5.0.0') {
+  assert.ok(
+    expectedPackages.some(entry => entry.version !== version),
+    'A major release needs the full family audit'
+  )
+
+  expectedPackages = readPublishedPackages(publishedPackagesSource || '[]')
+
+  for (const entry of expectedPackages) {
+    assert.notEqual(entry.version, version, 'An initial major publication needs the full family audit')
+
+    assert.equal(releaseManifest.release.npm.packages[entry.name]?.version, entry.version, entry.name)
+  }
+} else if (version === '5.0.0') {
   const contract = JSON.parse(
     await readFile(
       resolve(

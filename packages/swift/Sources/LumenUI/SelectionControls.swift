@@ -309,6 +309,10 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
+    #if os(macOS)
+    @Environment(\.layoutDirection) private var layoutDirection
+    @FocusState private var focusedTab: Value?
+    #endif
 
     private let content: (Value) -> Content
     private let label: String
@@ -380,7 +384,7 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
 
     private func tab(_ option: LumenSelectionOption<Value>) -> some View {
         let isSelected = selection == option.id
-        return Button { selection = option.id } label: {
+        let button = Button { selection = option.id } label: {
             // Selection changes the fill, not the weight, so labels never shift.
             Text(option.title)
                 .font(theme.font(.callout, weight: .semibold))
@@ -403,12 +407,80 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
         .accessibilityLabel(Text(option.title))
         .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+        #if os(macOS)
+        return keyboardTab(button, option: option)
+        #else
+        return button
+        #endif
     }
+
+    #if os(macOS)
+    @ViewBuilder
+    private func keyboardTab(_ button: some View, option: LumenSelectionOption<Value>) -> some View {
+        let enabled = isEnabled && !option.isDisabled
+        let tabWithRing = button.overlay {
+            if enabled && focusedTab == option.id {
+                RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+                    .strokeBorder(theme.colors.brand, lineWidth: 2)
+                    .padding(.vertical, LumenTabsMetrics.trackInset)
+                    .allowsHitTesting(false)
+            }
+        }
+
+        if #available(macOS 14, *) {
+            tabWithRing
+                .focusable(enabled, interactions: .edit)
+                .focused($focusedTab, equals: option.id)
+                .focusEffectDisabled()
+                .onKeyPress(keys: [.leftArrow, .rightArrow, .space, .return]) { press in
+                    guard enabled, focusedTab == option.id,
+                          press.modifiers.intersection([.command, .control, .option, .shift]).isEmpty else {
+                        return .ignored
+                    }
+                    if press.key == .space || press.key == .return {
+                        selection = option.id
+                        return .handled
+                    }
+                    return moveFocus(from: option.id, movingRight: press.key == .rightArrow) ? .handled : .ignored
+                }
+        } else {
+            tabWithRing.focusable(enabled).focused($focusedTab, equals: option.id).onMoveCommand { direction in
+                guard enabled, focusedTab == option.id else { return }
+                switch direction {
+                case .left: _ = moveFocus(from: option.id, movingRight: false)
+                case .right: _ = moveFocus(from: option.id, movingRight: true)
+                default: break
+                }
+            }
+        }
+    }
+
+    private func moveFocus(from current: Value, movingRight: Bool) -> Bool {
+        guard let next = lumenAdjacentTab(
+            options: options, from: current, movingRight: movingRight, layoutDirection: layoutDirection
+        ) else { return false }
+        selection = next
+        focusedTab = next
+        return true
+    }
+    #endif
 
     private var selectedTitle: String {
         options.first(where: { $0.id == selection })?.title ?? String(describing: selection)
     }
 }
+
+#if os(macOS)
+func lumenAdjacentTab<Value: Hashable>(
+    options: [LumenSelectionOption<Value>], from current: Value, movingRight: Bool, layoutDirection: LayoutDirection
+) -> Value? {
+    let enabled = options.filter { !$0.isDisabled }
+    guard enabled.count > 1, let index = enabled.firstIndex(where: { $0.id == current }) else { return nil }
+    let step = movingRight == (layoutDirection == .leftToRight) ? 1 : -1
+    return enabled[(index + step + enabled.count) % enabled.count].id
+}
+#endif
 
 /// Hover stays on the track's neutral palette; only selection gets the raised surface.
 struct LumenSelectionInteractionPalette: Equatable {

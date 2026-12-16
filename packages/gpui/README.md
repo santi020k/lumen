@@ -2,6 +2,8 @@
 
 <p align="center">One-line setup · Live preset and palette switching · Lucide assets · Theme picker · AI workbench widgets for gpui-kit</p>
 
+[Lumen gpui-kit setup and widgets](https://lumen.santi020k.com/docs/frameworks/gpui#lumen-gpui-title)
+
 **Crate:** `lumen-gpui` · **Builds on:** `gpui-kit` 0.12 and [`lumen-gpui-theme`](../gpui-theme/README.md)
 
 `lumen-gpui` brings [Lumen UI](https://lumen.santi020k.com) to desktop apps built on

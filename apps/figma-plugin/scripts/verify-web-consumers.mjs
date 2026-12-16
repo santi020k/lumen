@@ -74,7 +74,7 @@ export const webConsumerAdapters = async (platform, version) => {
   if (version === '6.0.0')
     return [{ adapter: await verifiedAdapter(platform, pkg, 'v6', version), version, scope: 'baseline' }]
 
-  if (version === '6.1.0') {
+  if (version === '6.2.0') {
     const adapter = await verifiedAdapter(platform, pkg, 'current', version)
 
     return [{ adapter, version, scope: 'workspace' }]

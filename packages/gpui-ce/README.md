@@ -2,6 +2,8 @@
 
 <p align="center">Live themes · Lucide icons · Accessible buttons · Theme picker · AI workbench widgets for GPUI Community Edition</p>
 
+[Lumen GPUI Community Edition setup](https://lumen.santi020k.com/docs/frameworks/gpui#lumen-gpui-ce-title)
+
 **Crate:** `lumen-gpui-ce` · **Builds on:** `gpui-ce` 0.3, `gpui_ce_elements` 0.3, and
 [`lumen-gpui-theme`](../gpui-theme/README.md)
 

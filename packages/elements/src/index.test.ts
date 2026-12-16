@@ -1800,7 +1800,7 @@ describe('@santi020k/lumen-elements', () => {
         <input data-ui-theme-accent-hue type="range" max="360" value="54" />
         <button data-ui-theme-export-format="tokens" type="button">Tokens</button>
         <button data-ui-theme-export type="button">Copy</button>
-        <textarea data-ui-theme-output></textarea>
+        <lumen-textarea data-ui-theme-output aria-label="Theme CSS"></lumen-textarea>
       </lumen-theme-builder>
     `
 
@@ -1809,7 +1809,7 @@ describe('@santi020k/lumen-elements', () => {
     const hue = requireValue(document.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]'))
     const format = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-theme-export-format]'))
     const exportButton = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-theme-export]'))
-    const output = requireValue(document.querySelector<HTMLTextAreaElement>('[data-ui-theme-output]'))
+    const output = requireValue(document.querySelector<HTMLTextAreaElement>('[data-ui-theme-output] textarea'))
 
     root.addEventListener('ui:theme-export', event => {
       exports.push((event as CustomEvent<{ format: string; value: string }>).detail)

@@ -65,10 +65,9 @@ jobs:
             echo "::error title=Invalid version name::Use a three-part version such as 6.0.0."
             exit 1
           fi
-          # The store apps share one version, which follows the Lumen major (CONTRIBUTING.md).
-          store_version="$(node -p "require('./apps/playground-apple/release.json').version")"
+          store_version="$(node -p "require('./apps/playground-android/release.json').version")"
           if [[ "$LUMEN_PLAYGROUND_VERSION_NAME" != "$store_version" ]]; then
-            echo "::error title=Version mismatch::Use the store playground version $store_version from apps/playground-apple/release.json."
+            echo "::error title=Version mismatch::Use the Android playground version $store_version from apps/playground-android/release.json."
             exit 1
           fi
           if [[ ! "$LUMEN_PLAYGROUND_VERSION_CODE" =~ ^[0-9]+$ ]] ||

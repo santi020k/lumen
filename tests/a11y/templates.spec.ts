@@ -214,6 +214,52 @@ test('editorial keeps its supported target when another family remembers React',
   await expect(card.getByRole('tabpanel')).toContainText('lumen add editorial --target astro')
 })
 
+for (const [width, fontSize] of [
+  [320, '200%'],
+  [390, '100%'],
+  [1440, '100%']
+] as const) {
+  test(`editorial heading hierarchy at ${width}px with ${fontSize} text`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 })
+    await page.goto('/templates/editorial')
+    await page.locator('html').evaluate((html, size) => {
+      html.style.fontSize = size
+    }, fontSize)
+
+    const cover = await page
+      .locator('h1#editorial-title')
+      .evaluate(title => Number.parseFloat(getComputedStyle(title).fontSize))
+    const sections = page.locator('h2#editorial-collection, h2#editorial-methods, h2#editorial-contact-heading')
+    const articles = page.getByRole('article').getByRole('heading', { level: 3 })
+    await expect(sections).toHaveCount(3)
+    await expect(articles).toHaveCount(3)
+    const sizes = (titles: Element[]) => titles.map(title => Number.parseFloat(getComputedStyle(title).fontSize))
+    const sectionSizes = await sections.evaluateAll(sizes)
+    const articleSizes = await articles.evaluateAll(sizes)
+    expect(Math.max(...sectionSizes)).toBeLessThan(cover)
+    expect(Math.max(...articleSizes)).toBeLessThan(Math.min(...sectionSizes))
+  })
+}
+
+test('editorial articles stack when the preview narrows inside a desktop window', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/templates/editorial')
+  const articles = page.getByRole('article')
+  await expect(articles).toHaveCount(3)
+  const rowCount = () =>
+    articles.evaluateAll(items => new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size)
+  expect(await rowCount()).toBe(1)
+  await page.getByRole('main').evaluate(main => {
+    main.style.width = '24rem'
+  })
+  expect(await rowCount()).toBe(3)
+  const link = page.getByRole('link', { name: 'Read the commerce notes' })
+  await link.focus()
+  await link.press('Enter')
+  await expect(page).toHaveURL(/#editorial-methods$/u)
+  await expect(page.locator('h2#editorial-methods')).toBeInViewport()
+})
+
 test('six gallery families form complete desktop rows', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/templates')

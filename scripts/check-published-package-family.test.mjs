@@ -201,6 +201,31 @@ test('ordinary no-op releases have no new publication audit', async () => {
   assert.deepEqual(JSON.parse(result.stdout), [])
 })
 
+test('a companion patch after the major tag audits only the new package', async () => {
+  const packages = [{ name: '@santi020k/lumen-react', version: '6.0.1' }]
+  const options = ['--after-major-release', '--audit-packages']
+
+  await withReleaseManifest(async manifestPath => {
+    const initial = runChecker(manifestPath, packages, '6.0.0', options)
+
+    assert.equal(initial.status, 1)
+
+    assert.match(initial.stderr, /full family audit/u)
+
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+    manifest.release.npm.packages['@santi020k/lumen-react'].version = '6.0.1'
+
+    await writeFile(manifestPath, JSON.stringify(manifest))
+
+    const result = runChecker(manifestPath, packages, '6.0.0', options)
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(JSON.parse(result.stdout), packages)
+  }, '6.0.0')
+})
+
 test('rejects a missing package after a partial initial publication', async () => {
   const result = await withReleaseManifest(manifestPath => runChecker(manifestPath, expectedPackages.slice(0, -1)))
 

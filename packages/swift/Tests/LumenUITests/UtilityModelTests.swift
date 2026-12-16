@@ -638,6 +638,15 @@ import Testing
     #expect(LumenListBoxRules.resolvedActive(options, active: nil, selection: []) == 1)
 }
 
+@Test func listBoxHighlightFollowsFocusOrAutoFocusWhereTheListCannotFocus() {
+    #expect(LumenListBoxRules.showsHighlight(focused: true, autoFocused: false, focusable: true, interactive: true))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: true, interactive: true))
+    // iOS 16 can't focus the list, so autoFocus alone keeps the highlight while the list is interactive.
+    #expect(LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: false, interactive: true))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: false, interactive: false))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: false, focusable: false, interactive: true))
+}
+
 @Test func listBoxTypeaheadMatchesEnabledLabelPrefixes() {
     let options = [LumenListBoxOption("Bruno", disabled: true), LumenListBoxOption("Bea"), LumenListBoxOption("Chen")]
     #expect(LumenListBoxRules.typeahead(options, query: "b") == 1)

@@ -1,6 +1,13 @@
 import { createRequire } from 'node:module'
 
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
+
+const chooseCountry = async (map: Locator, value: string) => {
+  await map.locator('[data-ui-select-trigger]').click()
+  await map.locator(`[data-ui-select-option][data-value="${value}"]`).click()
+  // The closed list fades out before it leaves the layout; wait so later checks see the settled page.
+  await expect(map.locator('[data-ui-select-list]')).toBeHidden()
+}
 
 test('RTL map zoom preserves viewport and pointer anchors and fits highlighted geometry', async ({ page }) => {
   await page.goto('/docs/components/world-map')
@@ -66,15 +73,15 @@ for (const width of [360, 1440]) {
       const chooser = map.getByRole('combobox', { name: 'Choose a country' })
 
       await expect(chooser).toBeEnabled()
-      await chooser.selectOption('JP')
+      await chooseCountry(map, 'JP')
       await expect(map.locator('.ui-world-map__inspection')).toHaveText('Japan')
       await expect(map.locator('[data-ui-world-map-country="JP"]')).toHaveClass(/--selected/)
       await chooser.focus()
       await expect(chooser).toBeFocused()
       await page.keyboard.press('Escape')
-      await chooser.selectOption('')
+      await chooseCountry(map, '')
       await expect(map.locator('.ui-world-map__inspection')).toBeHidden()
-      await chooser.selectOption('CO')
+      await chooseCountry(map, 'CO')
       await expect(map.getByRole('list', { name: 'Highlighted countries' })).toContainText('Colombia')
       await expect(map.getByRole('list', { name: 'Map markers' })).toContainText('Bogotá')
       expect(await map.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
@@ -113,6 +120,7 @@ test('hover labels work through country geometry and clicks emit the country eve
   await page.mouse.move(x, y)
   await expect(map.locator('.ui-world-map__inspection')).toHaveText('Colombia')
   await page.mouse.click(x, y)
+  await expect(map.getByRole('combobox')).toHaveText('Colombia')
   await expect(map).toHaveAttribute(
     'data-last-selection',
     JSON.stringify({ countryId: 'CO', highlighted: true, label: 'Colombia' })
@@ -151,9 +159,10 @@ test('multiple map instances isolate patterns, localized labels and selections',
 
   await expect(maps).toHaveCount(2)
   await expect(maps.nth(1)).toHaveAttribute('data-variant', 'solid')
-  await maps.nth(1).getByRole('combobox', { name: 'Explore a country' }).selectOption('JP')
+  await expect(maps.nth(1).getByRole('combobox', { name: 'Explore a country' })).toBeEnabled()
+  await chooseCountry(maps.nth(1), 'JP')
   await expect(maps.nth(1).locator('.ui-world-map__inspection')).toHaveText('日本')
-  await expect(maps.first().getByRole('combobox')).toHaveValue('')
+  await expect(maps.first().locator('[data-ui-world-map-select]')).toHaveValue('')
   const ids = await page.locator('pattern').evaluateAll(patterns => patterns.map(pattern => pattern.id))
 
   expect(new Set(ids).size).toBe(ids.length)
@@ -191,7 +200,7 @@ test('zoom preserves the viewport center, respects limits and resets without aff
   expect(enlarged?.width).toBeCloseTo(initial.width * 1.5, 1)
   const offset = await viewport.evaluate(element => ({ x: element.scrollLeft, width: element.clientWidth }))
   expect(Math.abs(offset.x - offset.width / 4)).toBeLessThanOrEqual(1)
-  await map.getByRole('combobox').selectOption('JP')
+  await chooseCountry(map, 'JP')
   await expect(map.locator('output')).toHaveText('150%')
   for (let index = 0; index < 13; index++) await zoomIn.click()
   await expect(zoomIn).toBeDisabled()
@@ -201,7 +210,7 @@ test('zoom preserves the viewport center, respects limits and resets without aff
   await reset.click()
   await expect(map.locator('output')).toHaveText('100%')
   await expect(zoomOut).toBeDisabled()
-  await expect(map.getByRole('combobox')).toHaveValue('JP')
+  await expect(map.locator('[data-ui-world-map-select]')).toHaveValue('JP')
   const after = await plot.boundingBox()
   expect(after?.width).toBeCloseTo(initial.width, 1)
 })
@@ -222,7 +231,7 @@ for (const index of [0, 1]) {
     await page.goto('/docs/components/world-map')
     const map = page.locator('[data-ui-world-map]').nth(index)
     const viewport = map.locator('[data-ui-world-map-viewport]')
-    await map.getByRole('combobox').selectOption('IR')
+    await chooseCountry(map, 'IR')
     for (let step = 0; step < 6; step++) await map.getByRole('button', { name: 'Zoom in', exact: true }).click()
     // Leave room to drag in both directions whatever width the docs layout gives the map.
     await viewport.evaluate(element => {
@@ -253,7 +262,7 @@ for (const index of [0, 1]) {
     const after = await viewport.evaluate(element => ({ x: element.scrollLeft, y: element.scrollTop }))
     expect(after.x).toBeCloseTo(before.x + 100, 0)
     expect(after.y).toBeCloseTo(before.y + 50, 0)
-    await expect(map.getByRole('combobox')).toHaveValue('IR')
+    await expect(map.locator('[data-ui-world-map-select]')).toHaveValue('IR')
     await expect(viewport).not.toHaveAttribute('data-panning')
   })
 }

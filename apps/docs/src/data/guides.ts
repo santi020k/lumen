@@ -13,6 +13,46 @@ export interface GuideMetadata {
 
 export const publishedGuides = [
   {
+    author: 'Lumen UI',
+    description:
+      'Stress-test a team card with long translations, right-to-left text, missing photos, 200% text and loading, empty and error states.',
+    href: '/guides/component-stress',
+    icon: 'scan-line',
+    publishedAt: '2026-12-13',
+    readingTime: 'Interactive guide',
+    title: 'Component stress test'
+  },
+  {
+    author: 'Lumen UI',
+    description:
+      'Explore eight working sites built with Lumen, from an architecture studio to a quote terminal. Copy each design brief, Astro source and sample assets.',
+    href: '/guides/design-challenges',
+    icon: 'panels-top-left',
+    publishedAt: '2026-12-13',
+    readingTime: 'Design workshop',
+    title: 'Design challenges'
+  },
+  {
+    author: 'Lumen UI',
+    description:
+      'Try seven art directions for a field journal. Adjust layout, type and spacing, then export a Markdown design brief, Astro source, CSS or JSON.',
+    href: '/guides/design-playground',
+    icon: 'sliders-horizontal',
+    publishedAt: '2026-12-12',
+    readingTime: 'Interactive guide',
+    title: 'Design playground'
+  },
+  {
+    author: 'Lumen UI',
+    description:
+      'Compare an editorial spread, a photo grid and a time log using the same images and theme. Copy the Astro source and try a design prompt.',
+    href: '/guides/design-with-lumen',
+    icon: 'image',
+    publishedAt: '2026-12-12',
+    readingTime: 'Interactive guide',
+    title: 'One collection, three layouts'
+  },
+  {
     author: 'Santiago Molina',
     description:
       'Run a free Astro starter with landing, storefront, dashboard, portfolio, and blog templates. Customize twelve Lumen themes and test the interactive examples.',

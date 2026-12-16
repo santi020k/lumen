@@ -1,4 +1,4 @@
-import { Command, DataTable, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-react'
+import { Command, DataTable, Input, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-react'
 import type { CSSProperties } from 'react'
 
 const virtualListStyle = { '--ui-list-height': '12rem' } as CSSProperties
@@ -6,7 +6,7 @@ const virtualListStyle = { '--ui-list-height': '12rem' } as CSSProperties
 export const DataCollectionsRecipe = () => (
   <section className="lumen-recipe lumen-recipe--data-collections">
     <Command>
-      <input type="search" placeholder="Filter records" />
+      <Input aria-label="Filter records" type="search" placeholder="Filter records" />
       <button data-ui-command-item type="button">
         Open docs
       </button>

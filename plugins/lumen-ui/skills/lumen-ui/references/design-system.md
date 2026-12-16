@@ -1,10 +1,37 @@
 # Lumen Design System
 
-## Character
+## Choose a web composition
 
-Aim for calm, precise, product-focused interfaces. Favor legibility, clear hierarchy, restrained
-surfaces, and predictable interaction over ornamental effects. Make the product feel authored by
-its content and workflow, not by adding generic dashboard decoration.
+Start with the content people came for. Follow the brief, supplied references and existing
+product language. When the design is open, sketch contrasting reading orders in a few words.
+Choose one before implementation. Keep the same data, actions and palette while comparing.
+
+For a new visual direction, [study the site and write a brief](design-brief.md) when useful.
+The [design playground](https://lumen.santi020k.com/guides/design-playground) lets you compare
+seven directions and export a Markdown brief. Adapt the hierarchy to the task. Keep the choice
+of theme, palette and density independent.
+
+The [layout guide](https://lumen.santi020k.com/guides/design-with-lumen) uses the same three
+photographs, times and titles for three tasks.
+
+| Reader's task          | Wide layout                                       | Narrow layout                               |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------- |
+| Follow a field journal | One lead photo with two smaller entries alongside | Lead photo first, then two compact entries  |
+| Compare photographs    | Equal frames in a Grid with aligned captions      | Keep each full frame with its caption       |
+| Find a shot by time    | Ruled rows with aligned times and linked titles   | Put time above the title beside a thumbnail |
+
+Change what leads, what gets space and how repeated items line up. If two options still look
+identical with color removed, try a different grouping or scale. For a festival, for example,
+an opening act can lead a poster while start times lead a schedule. In an order workspace,
+packing staff may need a queue grouped by dispatch time. A support agent needs the same orders
+organized around customer lookup and the selected order's history. Keep the navigation and
+controls familiar in both views.
+
+Use Hero for a single introduction, PageHeader for a working view and SectionHeader for groups.
+An equal grid helps comparison. A continuous list makes scanning easier. Use a Card when the
+object needs its own boundary. Keep layout CSS local to the composition, using public parts and
+custom properties from the installed version. Keep DOM and focus order meaningful as columns fold.
+Choose preset typography and density after the hierarchy reads clearly, then tune semantic colors.
 
 ## Semantic Color Contract
 

@@ -1,5 +1,5 @@
 import { createThemeFromHue, exportThemeCss } from '@santi020k/lumen-core'
-import { Button, Card, Slider, ThemeBuilder } from '@santi020k/lumen-react'
+import { Button, Card, Slider, Textarea, ThemeBuilder } from '@santi020k/lumen-react'
 import { type CSSProperties, useMemo, useState } from 'react'
 
 export const ThemeBuilderRecipe = () => {
@@ -41,7 +41,7 @@ export const ThemeBuilderRecipe = () => {
           }}
         />
       </Card>
-      <textarea aria-label="Theme CSS" data-ui-theme-output readOnly value={css} />
+      <Textarea aria-label="Theme CSS" data-ui-theme-output readOnly value={css} />
     </ThemeBuilder>
   )
 }

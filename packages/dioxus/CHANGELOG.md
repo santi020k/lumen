@@ -4,6 +4,22 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## 6.2.0
+
+### Added
+
+- `Hero`, `PageHeader` and `SectionHeader` titles take the active preset's typography, and their
+  stable `data-slot` hooks match the web adapters. `Hero` wraps long action labels and reads
+  `--ui-hero-title-size`, `--ui-hero-title-measure`, `--ui-hero-padding-block` and `--ui-hero-gap`
+  (`assets/lumen.css`).
+
+### Fixed
+
+- `Switch` mirrors its thumb in right-to-left layouts, including the checked state of the
+  `role="switch"` button that `lumen-dioxus` renders: the off position starts on the right and the
+  thumb moves left when checked.
+- Phone validation and formatting use the libphonenumber-js 1.13.18 metadata.
+
 ## 6.1.0
 
 ### Fixed

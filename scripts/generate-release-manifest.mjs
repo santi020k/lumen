@@ -43,6 +43,12 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
+const swift = await readJson(join(repositoryRoot, 'packages', 'swift', 'release.json'))
+
+if (typeof swift.version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(swift.version)) {
+  throw new Error('packages/swift/release.json must contain the Swift package version.')
+}
+
 // The release contract for the umbrella major lists the public exports it removes, as module#name.
 const releaseContract = await readJson(
   join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`)
@@ -116,7 +122,7 @@ const manifest = {
     swift: {
       package: 'https://github.com/santi020k/lumen.git',
       revision: null,
-      tag: `v${umbrellaVersion}`
+      tag: `v${swift.version}`
     },
     version: umbrellaVersion
   },

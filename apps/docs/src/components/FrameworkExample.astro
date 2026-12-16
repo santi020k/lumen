@@ -1,5 +1,16 @@
 ---
-import { Badge, Button, ButtonGroup, ButtonLink, CodeTabs, Collapsible, Icon } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Button,
+  ButtonGroup,
+  ButtonLink,
+  CodeTabs,
+  Collapsible,
+  Form,
+  Icon,
+  Link,
+  Segmented
+} from '@santi020k/lumen-astro'
 
 import type { FrameworkSnippet } from '../lib/snippets'
 
@@ -41,6 +52,12 @@ const codeTabItems = snippets.map(snippet => ({
   language: snippet.lang,
   value: snippet.label.toLowerCase()
 }))
+
+const stressControls = [
+  { label: 'Preview zoom', name: 'zoom', options: ['100%', '150%', '200%'] },
+  { label: 'Direction', name: 'direction', options: ['Inherit', 'LTR', 'RTL'] },
+  { label: 'Control density', name: 'density', options: ['Default', 'Compact', 'Spacious'] }
+] satisfies { label: string; name: string; options: [string, ...string[]] }[]
 ---
 
 <div class="framework-example" data-framework-example={groupId}>
@@ -51,6 +68,17 @@ const codeTabItems = snippets.map(snippet => ({
         <span data-framework-label>Astro</span>
       </Badge>
       <span>Code target · live preview uses Astro</span>
+      <Button
+        data-stress-toggle
+        hidden
+        aria-controls={`${groupId}-stress`}
+        aria-expanded="false"
+        size="sm"
+        variant="outline"
+      >
+        <Icon decorative name="scan-line" size="sm" />
+        Stress test<span data-stress-active hidden> · On</span>
+      </Button>
     </div>
     <div class="framework-example__tools">
       <ButtonGroup aria-label="Preview container width">
@@ -119,6 +147,28 @@ const codeTabItems = snippets.map(snippet => ({
     </div>
   </div>
 
+  <div class="preview-settings" id={`${groupId}-stress`} data-stress-panel hidden>
+    <Form class="preview-settings__controls" enhance={false} autocomplete="off">
+      {stressControls.map(({ label, name, options }) => (
+        <div>
+          <span id={`${groupId}-stress-${name}`}>{label}</span>
+          <Segmented
+            aria-labelledby={`${groupId}-stress-${name}`}
+            name={name}
+            options={options}
+            value={options[0]}
+            visualSize="sm"
+            class="preview-settings__choices"
+          />
+        </div>
+      ))}
+    </Form>
+    <p>
+      Zoom scales this example. Direction changes the layout without translating the copy.
+      Try <Link href="/guides/component-stress">long translations and loading states</Link> on a team card.
+    </p>
+  </div>
+
   <div class="framework-example__canvas" data-playground-canvas data-playground-grid-visible="false">
     <div
       class:list={[previewClass, 'docs-preview', 'framework-example__preview']}
@@ -178,6 +228,40 @@ const codeTabItems = snippets.map(snippet => ({
       const fullscreenButton = example.querySelector<HTMLButtonElement>('[data-playground-fullscreen]')
       const resetButton = example.querySelector<HTMLButtonElement>('[data-playground-reset]')
       const widthButtons = example.querySelectorAll<HTMLButtonElement>('[data-playground-width]')
+      const stressButton = example.querySelector<HTMLButtonElement>('[data-stress-toggle]')
+      const stressPanel = example.querySelector<HTMLElement>('[data-stress-panel]')
+      const controls = stressPanel?.querySelector('form')
+      const active = stressButton?.querySelector<HTMLElement>('[data-stress-active]')
+
+      if (stressButton && stressPanel) stressButton.hidden = false
+      stressButton?.addEventListener('click', () => {
+        if (!stressPanel) return
+
+        stressPanel.hidden = !stressPanel.hidden
+        stressButton.setAttribute('aria-expanded', String(!stressPanel.hidden))
+      })
+
+      const applyConditions = () => {
+        if (!controls || !preview) return
+
+        const values = new FormData(controls)
+        const direction = values.get('direction')
+        const density = values.get('density')
+        const zoom = values.get('zoom')
+
+        if (direction === 'LTR' || direction === 'RTL') preview.dir = direction.toLowerCase()
+        else preview.removeAttribute('dir')
+
+        if (density === 'Compact' || density === 'Spacious') preview.dataset.uiDensity = density.toLowerCase()
+        else delete preview.dataset.uiDensity
+
+        if (zoom === '150%' || zoom === '200%') preview.dataset.playgroundZoom = zoom
+        else delete preview.dataset.playgroundZoom
+
+        if (active) active.hidden = !preview.dir && !preview.dataset.uiDensity && !preview.dataset.playgroundZoom
+      }
+
+      controls?.addEventListener('change', applyConditions)
 
       const setViewport = (viewport: string) => {
         if (preview) preview.dataset.playgroundViewport = viewport
@@ -226,6 +310,8 @@ const codeTabItems = snippets.map(snippet => ({
 
         setGridVisible(false)
 
+        controls?.reset()
+        applyConditions()
         preview?.scrollTo({ left: 0, top: 0 })
       })
 
@@ -248,7 +334,7 @@ const codeTabItems = snippets.map(snippet => ({
     border: 1px solid hsl(var(--line));
     border-radius: 1.15rem;
     background: hsl(var(--surface));
-    box-shadow: 0 18px 40px hsl(var(--ink) / 0.04);
+    box-shadow: 0 18px 40px hsl(var(--docs-shadow-color) / 0.04);
   }
 
   .framework-example__toolbar,
@@ -280,7 +366,42 @@ const codeTabItems = snippets.map(snippet => ({
   }
 
   .framework-example__tools {
+    flex-wrap: wrap;
     gap: 0.3rem;
+  }
+
+  .preview-settings {
+    padding: 1rem;
+    border-block-end: 1px solid hsl(var(--line));
+    color: hsl(var(--ink-soft));
+    font-size: 0.8125rem;
+  }
+
+  .preview-settings :global(.preview-settings__controls) {
+    display: flex;
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .preview-settings :global(.preview-settings__controls) > div {
+    min-inline-size: 0;
+  }
+
+  .preview-settings span {
+    display: block;
+    margin-block-end: 0.375rem;
+    font-weight: 600;
+  }
+
+  .preview-settings :global(.preview-settings__choices) {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .preview-settings p {
+    margin: 0.75rem 0 0;
+    line-height: 1.55;
   }
 
   .framework-example__tools :global(.ui-button-group) {
@@ -341,12 +462,22 @@ const codeTabItems = snippets.map(snippet => ({
     transition: max-width 180ms ease, box-shadow 180ms ease;
   }
 
+  .framework-example__preview[data-playground-zoom="150%"] {
+    --preview-scale: 1.5;
+    zoom: var(--preview-scale);
+  }
+
+  .framework-example__preview[data-playground-zoom="200%"] {
+    --preview-scale: 2;
+    zoom: var(--preview-scale);
+  }
+
   .framework-example__preview[data-playground-viewport="tablet"] {
-    max-width: 48rem;
+    max-width: calc(48rem / var(--preview-scale, 1));
   }
 
   .framework-example__preview[data-playground-viewport="phone"] {
-    max-width: 24rem;
+    max-width: calc(24rem / var(--preview-scale, 1));
   }
 
   .framework-example__canvas .framework-example__preview {

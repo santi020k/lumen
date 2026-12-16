@@ -51,6 +51,19 @@
 }
 
 @layer lumen.components {
+  .ui-switch:dir(rtl)::before {
+    right: 0.16rem;
+    left: auto;
+  }
+}
+
+@layer lumen.components {
+  .ui-switch:dir(rtl):checked::before {
+    transform: translateX(-1.1rem);
+  }
+}
+
+@layer lumen.components {
   @scope (
     :where(
       :root:not([data-theme]),

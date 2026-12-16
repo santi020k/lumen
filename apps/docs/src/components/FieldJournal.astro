@@ -1,0 +1,57 @@
+---
+import { Grid, Icon, Image, Link, Stack } from '@santi020k/lumen-astro'
+
+const stops = [
+  {
+    time: '06:12',
+    title: 'Salt in the air',
+    image: '/demo-media/coast-morning.webp',
+    alt: 'Waves crossing dark rocks below a misty headland at sunrise'
+  },
+  {
+    time: '12:40',
+    title: 'Over the pass',
+    image: '/demo-media/highland-path.webp',
+    alt: 'A winding stone path through a green mountain meadow'
+  },
+  {
+    time: '18:26',
+    title: 'A mirror of peaks',
+    image: '/demo-media/lake-dusk.webp',
+    alt: 'Purple mountain peaks reflected in a lake at dusk'
+  }
+]
+---
+
+<Stack as="article" class="field-journal" gap="none" aria-label="Traverse field journal">
+  <header class="journal-header">
+    <div class="journal-masthead">
+      <span><Icon name="mountain" decorative /> Traverse</span>
+      <span>Field journal · 04</span>
+    </div>
+    <h2>A day <em>on foot</em></h2>
+  </header>
+  <Grid as="ol" role="list" class="journal-frames" gap="none" columns={1}>
+    {stops.map((stop, index) => (
+      <li>
+        <figure>
+          <Image
+            src={stop.image}
+            alt={stop.alt}
+            radius="none"
+            width={1440}
+            height={960}
+            loading={index === 0 ? 'eager' : 'lazy'}
+          />
+          <figcaption>
+            <span class="journal-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <Link variant="inherit" href={stop.image}>
+              {stop.title} <Icon name="arrow-up-right" size="sm" decorative />
+            </Link>
+            <time datetime={stop.time}>{stop.time}</time>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </Grid>
+</Stack>

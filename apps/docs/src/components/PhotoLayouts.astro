@@ -1,0 +1,181 @@
+---
+import { Grid, Icon, Image, Link, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
+
+const shots = [
+  {
+    title: 'The tide line',
+    time: '06:12',
+    src: '/demo-media/coast-morning.webp',
+    alt: 'Waves breaking over dark rocks on a misty coast at sunrise',
+    note: 'The path starts where the sea leaves a line of foam.'
+  },
+  {
+    title: 'Over the pass',
+    time: '12:40',
+    src: '/demo-media/highland-path.webp',
+    alt: 'A stone path winding through a green meadow toward distant hills',
+    note: 'By noon, grass covers the last stretch of stone.'
+  },
+  {
+    title: 'Still water',
+    time: '18:26',
+    src: '/demo-media/lake-dusk.webp',
+    alt: 'Mountain peaks reflected in a lake at dusk',
+    note: 'The wind drops and the peaks appear twice.'
+  }
+]
+---
+
+<section class="collection" aria-label="From the coast to the lake">
+  <Tabs initialValue="story">
+    <TabsList aria-label="Photo layout">
+      <TabsTrigger value="story">Story</TabsTrigger>
+      <TabsTrigger value="compare">Compare</TabsTrigger>
+      <TabsTrigger value="log">Time log</TabsTrigger>
+    </TabsList>
+
+    {['story', 'compare'].map(view => (
+      <TabsPanel value={view}>
+        <Grid as="ol" role="list" class={view} columns={1} gap="xl">
+          {shots.map(shot => (
+            <li>
+              <figure>
+                <Image src={shot.src} alt={shot.alt} width={1440} height={960} radius="sm" />
+                <figcaption>
+                  <div class="caption">
+                    <Link href={shot.src} variant="inherit">{shot.title} <Icon name="arrow-up-right" size="sm" decorative /></Link>
+                    <time datetime={shot.time}>{shot.time}</time>
+                  </div>
+                  <p>{shot.note}</p>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </Grid>
+      </TabsPanel>
+    ))}
+
+    <TabsPanel value="log">
+      <Grid as="ol" role="list" columns={1} gap="none">
+        {shots.map(shot => (
+          <li class="entry">
+            <time datetime={shot.time}>{shot.time}</time>
+            <div>
+              <Link href={shot.src}>{shot.title}</Link>
+              <p>{shot.note}</p>
+            </div>
+            <Image src={shot.src} alt={shot.alt} width={1440} height={960} radius="sm" />
+          </li>
+        ))}
+      </Grid>
+    </TabsPanel>
+  </Tabs>
+</section>
+
+<style>
+  .collection {
+    container: collection / inline-size;
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+  }
+
+  .collection :global([role="tabpanel"]) {
+    min-width: 0;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figcaption {
+    margin-block-start: var(--ui-space-md);
+  }
+
+  .caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ui-space-related);
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .caption :global(a) {
+    text-decoration: none;
+  }
+
+  .caption :global(a:hover) {
+    text-decoration: underline;
+  }
+
+  time {
+    color: hsl(var(--ink-muted));
+    font: 0.875rem/1.5 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  p {
+    margin: var(--ui-space-xs) 0 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .collection :global(.story) li:first-child .caption {
+    font-size: clamp(1.625rem, 3.5cqi, 2.5rem);
+    letter-spacing: -0.035em;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) clamp(4rem, 12cqi, 8rem);
+    gap: var(--ui-space-group);
+    align-items: center;
+    padding-block: var(--ui-space-group);
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  @container collection (width >= 48rem) {
+    .collection :global(.story) {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    }
+
+    .collection :global(.story) li:first-child {
+      grid-row: span 2;
+    }
+
+    .collection :global(.compare) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container collection (19rem <= width < 48rem) {
+    .collection :global(.story) li:not(:first-child) figure {
+      display: grid;
+      grid-template-columns: 34% minmax(0, 1fr);
+      gap: var(--ui-space-md);
+    }
+
+    .collection :global(.story) li:not(:first-child) figcaption {
+      margin-block-start: 0;
+    }
+  }
+
+  @container collection (width < 25rem) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr) 4rem;
+      gap: var(--ui-space-xs) var(--ui-space-related);
+    }
+
+    .entry :global(img) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+</style>

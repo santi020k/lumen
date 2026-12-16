@@ -2494,8 +2494,8 @@ const main = async () => {
     Reflect.set(packageVersions, packageName, manifest.version)
   }
 
-  packageVersions.LumenUI = releaseManifest.release.version
-  packageVersions.LumenWidgetUI = releaseManifest.release.version
+  packageVersions.LumenUI = releaseManifest.release.swift.tag.slice(1)
+  packageVersions.LumenWidgetUI = packageVersions.LumenUI
 
   packageVersions['com.santi020k:lumen-compose'] = releaseManifest.release.compose.version
 

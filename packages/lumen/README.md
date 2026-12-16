@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -155,6 +155,10 @@ use that package's URL when preloading an adapter foundation font. Code text def
 monospace; override `--ui-font-mono` to use a code font you have loaded. See the
 [font guide](https://lumen.santi020k.com/docs/fonts) for selection, overrides, and native setup.
 Bundled fonts use the SIL Open Font License 1.1; see [FONT_NOTICES.md](FONT_NOTICES.md).
+
+Hero, PageHeader and SectionHeader follow the active preset's heading typography. To tune one
+Hero, set its title size, line length, gap and vertical padding through the
+[public CSS properties](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 ## Web density and control states
 

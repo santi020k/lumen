@@ -22,7 +22,14 @@ interface StyleBlock {
   text: string
 }
 
+/** A closing tag such as `</span>`, with the element name as written. */
+interface ScannedClosingTag {
+  name: string
+  start: number
+}
+
 export interface MarkupScan {
+  closingTags: ScannedClosingTag[]
   styleBlocks: StyleBlock[]
   tags: ScannedTag[]
 }
@@ -267,13 +274,53 @@ const scanTag = (code: string, start: number): ScannedTag | number => {
 const isTagStart = (code: string, index: number): boolean =>
   isLetter(code[index + 1]) && !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
 
-/** Skip `<script>` and `<style>` bodies, collecting style text (at `offset` in the whole input) for color checks. */
-const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[], offset = 0): number => {
+/**
+ * The start of the first end tag for `lowerName` from `from`, in any case and followed by whitespace,
+ * `/` or `>` as HTML requires, so an end tag with a longer name doesn't end the element; -1 when none
+ * follows. `missing` holds, per name, where a search in this slice found none; a later search from
+ * there on finds none either, so it returns at once and many unclosed textareas stay linear.
+ */
+const endTagIndex = (code: string, lowerName: string, from: number, missing: Map<string, number>): number => {
+  if (from >= (missing.get(lowerName) ?? Number.POSITIVE_INFINITY)) return -1
+
+  for (let close = code.indexOf('</', from); close !== -1; close = code.indexOf('</', close + 2)) {
+    const after = close + 2 + lowerName.length
+    const delimiter = code[after]
+
+    if (
+      code.slice(close + 2, after).toLowerCase() === lowerName &&
+      (isWhitespace(delimiter) || delimiter === '/' || delimiter === '>')
+    )
+      return close
+  }
+
+  missing.set(lowerName, from)
+
+  return -1
+}
+
+/**
+ * Skip `<script>`, `<style>` and native `<textarea>` bodies, which hold text rather than tags, and
+ * collect style text (at `offset` in the whole input) for color checks. A native textarea's name is
+ * all one case; a component such as `Textarea` holds markup. A textarea without an end tag is read as
+ * markup, so the rest of the snippet is still checked.
+ */
+const skipRawText = (
+  code: string,
+  tag: ScannedTag,
+  styleBlocks: StyleBlock[],
+  missingEndTags: Map<string, number>,
+  offset: number
+): number => {
   const lowerName = tag.name.toLowerCase()
+  const textarea = lowerName === 'textarea' && (tag.name === lowerName || tag.name === tag.name.toUpperCase())
 
-  if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style')) return tag.openEnd
+  if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style' && !textarea)) return tag.openEnd
 
-  const close = code.indexOf(`</${tag.name}`, tag.openEnd)
+  const close = endTagIndex(code, lowerName, tag.openEnd, missingEndTags)
+
+  if (close === -1 && textarea) return tag.openEnd
+
   const end = close === -1 ? code.length : close
 
   if (lowerName === 'style') styleBlocks.push({ start: offset + tag.openEnd, text: code.slice(tag.openEnd, end) })
@@ -327,6 +374,7 @@ const shiftTag = (tag: ScannedTag, offset: number): ScannedTag =>
  * read at most the budget plus two passes over the slice, and tags never overlap, so the work is linear.
  */
 const scanMarkupSlice = (code: string, offset: number, depth: number, scan: MarkupScan): void => {
+  const missingEndTags = new Map<string, number>()
   let retryBudget = code.length
   let next = code.indexOf('<')
 
@@ -334,7 +382,15 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
     let index = next + 1
 
     if (code.startsWith('<!--', next)) index = skipComment(code, next)
-    else if (isTagStart(code, next)) {
+    else if (code[next + 1] === '/' && isLetter(code[next + 2])) {
+      let nameEnd = next + 2
+
+      while (tagNamePattern.test(code[nameEnd] ?? '')) nameEnd++
+
+      scan.closingTags.push({ name: code.slice(next + 2, nameEnd), start: offset + next })
+
+      index = nameEnd
+    } else if (isTagStart(code, next)) {
       const tag = scanTag(code, next)
 
       // The rest of this slice is one unterminated tag; the enclosing level carries on after it.
@@ -354,7 +410,7 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
             if (nested) scanMarkupSlice(code.slice(nested.start, nested.end), offset + nested.start, depth + 1, scan)
           }
 
-        index = skipRawText(code, tag, scan.styleBlocks, offset)
+        index = skipRawText(code, tag, scan.styleBlocks, missingEndTags, offset)
       }
     }
 
@@ -362,9 +418,12 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
   }
 }
 
-/** Opening tags in source order, including JSX passed in attribute expressions, and `<style>` bodies. */
+/**
+ * Opening and closing tags in source order, including JSX passed in attribute expressions, and
+ * `<style>` bodies. Text inside comments, attribute values and raw-text bodies holds no tags.
+ */
 export const scanMarkup = (code: string): MarkupScan => {
-  const scan: MarkupScan = { styleBlocks: [], tags: [] }
+  const scan: MarkupScan = { closingTags: [], styleBlocks: [], tags: [] }
 
   scanMarkupSlice(code, 0, 0, scan)
 

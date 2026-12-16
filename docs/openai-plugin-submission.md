@@ -13,15 +13,17 @@ Official references:
 
 ## Publication status
 
-Lumen UI 1.0.0 was submitted on August 26, 2026 and published on September 8, 2026 after OpenAI
-approval. The Plugins portal shows **Published**, and the public
-[Lumen UI listing](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)
-shows version **1.0.0**, **Install plugin**, the app, the skill, and all three starter prompts.
+Lumen UI 6.0.0 was published and verified in the public
+[Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b).
+The version in the repository can be ahead of the public listing while an update is in review.
 
 Install it from that listing in ChatGPT or Codex, then mention **@Lumen UI** in a request. No
 separate Lumen account, API key, or local MCP configuration is required.
 
-Publication verification:
+### Original 1.0.0 release
+
+Lumen UI 1.0.0 was submitted on August 26, 2026 and published on September 8, 2026. The following
+checks describe that release.
 
 - `pnpm run validate` passed before publication.
 - The production `/health` endpoint returned HTTP 200 with `status: "ok"`.
@@ -30,9 +32,10 @@ Publication verification:
 - The portal changed from **Approved** to **Published** after **Publish Version** was selected.
 - The directory listing was opened while signed out to verify public visibility and installation.
 
-The approved production deployment returns HTTP 404 for `/ready`; use `/health` plus MCP
-initialization, `tools/list`, and `lumen_diagnose` to verify that deployment. The newer repository
-server provides `/ready`, but publishing the approved listing does not redeploy the MCP server.
+The original production deployment returned HTTP 404 for `/ready`. Verify the hosted catalog
+separately with `/health`, MCP initialization, `tools/list`, and `lumen_diagnose`.
+
+### Subsequent updates
 
 For future skill or plugin metadata changes, generate and upload a new plugin ZIP for review.
 Eligible server-only updates are picked up from the deployed endpoint after automated checks;
@@ -204,11 +207,12 @@ updates, deletes, sends, publishes, enqueues, logs user content, or changes exte
 - Once publication is confirmed, replace the under-review notice in the README and documentation
   site with the public directory link.
 
-## Next candidate: plugin 6.0.0 and Lumen 6
+## Plugin 6.0.1 candidate for Lumen 6
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
-wrappers. Both client manifests carry version 6.0.0, which follows the Lumen major. The local stdio configuration pins
-`@santi020k/lumen-mcp@6.1.0`; publish that package before distributing the plugin update.
+wrappers. Both client manifests carry version 6.0.1 with updated skills and the Open light mark.
+The local stdio configuration pins `@santi020k/lumen-mcp@6.1.1`. Publish that package before
+distributing the plugin update.
 
 The candidate includes three skills (build, review, migration), seventeen read-only catalog tools,
 and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v5 and v6
@@ -223,7 +227,7 @@ plugin capabilities in the disclosure. Publication, deployment, and directory re
 gates; local validation does not establish that the candidate is publicly available.
 
 Generate the upload with `pnpm run package:plugin`. The Codex archive at
-`dist/plugins/lumen-ui-6.0.0-codex.zip` replaces the local stdio connection with the production
+`dist/plugins/lumen-ui-6.0.1-codex.zip` replaces the local stdio connection with the production
 HTTPS endpoint while retaining the canonical metadata and three skills. It excludes Claude
 agents and local compatibility files. The command also produces a Claude archive for installation
 checks. Archive generation validates snapshots first, includes only explicit plugin assets, and
@@ -251,8 +255,8 @@ do not replace the separate authenticated-agent and native-device evidence.
 ## Automated catalog rollout
 
 The `Deploy MCP` GitHub workflow follows a successful `Release` run on `main`. It checks out that
-release's exact revision and uses a read-only publication job to skip revisions without their
-matching version tag before entering production approval. The deployment job requires the approved
+release's exact revision. A read-only job checks for the Git tag of the published
+`@santi020k/lumen-mcp` version before requesting production approval. The deployment job requires the approved
 contract for the current Lumen major and an immutable version tag at that
 revision, and rejects a revision that is no longer the current `main`. It also requires the exact
 MCP npm version to exist before deployment. A manual rerun is restricted to `main` and enforces the

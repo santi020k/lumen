@@ -573,6 +573,10 @@ test('portable skill and plugin changes select MCP validation', () => {
   for (const path of [
     'skills/lumen-review/SKILL.md',
     'plugins/lumen-ui/plugin.json',
+    'plugins/claude-directory/lumen-ui.md',
+    '.github/scripts/stage-claude-plugin.sh',
+    'scripts/stage-claude-plugin.mjs',
+    'scripts/package-plugin.test.mjs',
     'scripts/lib/plugin-contract.mjs',
     'scripts/schemas/agent-plugin.schema.json',
     'registry/lumen-6-contract.json',

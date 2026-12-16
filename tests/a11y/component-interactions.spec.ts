@@ -965,6 +965,40 @@ behaviorTest(['Command'], 'Command filters actions from its search input', async
   await expect(items.filter({ hasText: 'Create component' })).toBeHidden()
 })
 
+test('Command styles the input inside an Elements host like a direct header input', async ({ page }) => {
+  await openPreview(page, 'command')
+
+  const input = page.locator('.component-doc-preview').getByRole('searchbox', { name: 'Command search' })
+
+  const readHeader = () =>
+    input.evaluate(element => {
+      const style = getComputedStyle(element)
+
+      return {
+        background: style.backgroundColor,
+        borderBottom: style.borderBottomWidth,
+        borderTop: style.borderTopWidth,
+        minHeight: style.minHeight,
+        paddingInline: style.paddingInlineStart
+      }
+    })
+
+  const direct = await readHeader()
+
+  expect(await input.evaluate(element => element.parentElement?.firstElementChild === element)).toBe(true)
+  expect(direct.borderTop).toBe('0px')
+  // lumen-input renders its native control inside a display: contents host with the same classes.
+  await input.evaluate(element => {
+    const host = document.createElement('lumen-input')
+
+    host.setAttribute('class', element.getAttribute('class') ?? '')
+    host.style.display = 'contents'
+    element.replaceWith(host)
+    host.append(element)
+  })
+  await expect.poll(readHeader).toEqual(direct)
+})
+
 behaviorTest(['Select'], 'Select commits a keyboard option to its native form control', async ({ page }) => {
   await openPreview(page, 'select')
 

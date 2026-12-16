@@ -6,10 +6,13 @@ other direction (code to Figma variables) is covered in [figma.md](figma.md).
 
 ## Plugin-assisted handoff
 
-The local [Lumen for Figma plugin](../apps/figma-plugin/README.md) defaults to Lumen 6.0.0
-for Astro, React and Web Components, retaining the 5.0.0 and 4.4.0 targets.
-Native targets are React Native 6.0.0, Android Compose 6.0.0 and SwiftUI v6.0.0 on iPhone
-or Mac; React Native/Compose 4.1.0 and SwiftUI v5.0.0 remain available for existing consumers.
+The local [Lumen for Figma plugin](../apps/figma-plugin/README.md) defaults to Lumen 6.2.0
+for Astro, React and Web Components, retaining the 6.0.0, 5.0.0 and 4.4.0 targets.
+Native targets are React Native 6.0.0, Android Compose 6.1.0 and SwiftUI v6.2.0 on iPhone
+or Mac; Compose 6.0.0, SwiftUI v6.0.0, React Native/Compose 4.1.0 and SwiftUI v5.0.0 remain
+available for existing consumers.
+Lumen 6 minor releases share one contract, so a web or SwiftUI project on 6.1 chooses the 6.0.0
+target.
 Choose the receiving platform and confirm its adapter version. Native exports follow the app's theme;
 web adapters offer appearance-specific app setup. Review unsupported layers, treat exported text
 as untrusted data, and build the starter inside the receiving application. Native targets preserve

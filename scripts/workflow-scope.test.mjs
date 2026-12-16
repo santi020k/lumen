@@ -30,7 +30,7 @@ test('Apple required check identities stay present while unaffected modes use Li
 
   assert.match(appleWorkflow, /name: Apple captures/u)
 
-  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'macos-26' \|\| 'ubuntu-latest'/u)
+  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'xcode-27' \|\| 'ubuntu-latest'/u)
 
   assert.match(appleWorkflow, /node scripts\/classify-workflow-paths\.mjs apple/u)
 
@@ -545,14 +545,16 @@ test('npm release resolves and forwards the exact publication scope', () => {
   assert.doesNotMatch(release, /pnpm run build &&/u)
 })
 
-test('version preparation scopes native, Swift, and MCP regeneration', () => {
+test('version preparation scopes native and Swift updates and always refreshes the MCP snapshot', () => {
   assert.match(versionPackages, /if \(classification\.native\)/u)
 
   assert.match(versionPackages, /if \(includesUmbrella\)/u)
 
-  assert.match(versionPackages, /if \(classification\.mcp\)/u)
+  assert.doesNotMatch(versionPackages, /if \(classification\.mcp\)/u)
 
-  assert.match(versionPackages, /generate:release-manifest/u)
+  assert.match(versionPackages, /generate:release-manifest[\s\S]*@santi020k\/lumen-mcp', 'run', 'generate'/u)
+
+  assert.match(versionPackages, /if \(classification\.mcpPackage\)/u)
 })
 
 test('Turbo owns the docs dependency build without a duplicate prebuild invocation', () => {
@@ -586,7 +588,7 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
   assert.ok(script)
 
-  for (const scenario of ['unpublished', 'published', 'stale']) {
+  for (const scenario of ['unpublished', 'published', 'stale', 'umbrella-only']) {
     const directory = await mkdtemp(join(tmpdir(), 'lumen-mcp-publication-'))
 
     try {
@@ -609,11 +611,17 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
       await writeFile(join(directory, 'packages/lumen/package.json'), '{"version":"4.0.0"}')
 
+      await mkdir(join(directory, 'packages/mcp'))
+
+      await writeFile(join(directory, 'packages/mcp/package.json'), '{"version":"4.0.1"}')
+
       git(['add', '.'])
 
       git(['commit', '-m', 'fixture'])
 
-      if (scenario !== 'unpublished') git(['tag', '-a', 'v4.0.0', '-m', 'fixture release'])
+      if (scenario === 'umbrella-only') git(['tag', '-a', 'v4.0.0', '-m', 'fixture release'])
+
+      if (scenario === 'published' || scenario === 'stale') git(['tag', '@santi020k/lumen-mcp@4.0.1'])
 
       if (scenario === 'stale') git(['commit', '--allow-empty', '-m', 'next revision'])
 
@@ -1305,9 +1313,9 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.equal(seed.match(/lookup-only: true/gu).length, 2)
 
-  assert.match(seed, /DEVELOPER_DIR: \/Applications\/Xcode_26\.5\.app\/Contents\/Developer/u)
+  assert.match(seed, /DEVELOPER_DIR: \/Applications\/Xcode_27\.2\.app\/Contents\/Developer/u)
 
-  assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: macos-26/u)
+  assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: xcode-27/u)
 
   assert.ok(gradlePaths(seed))
 

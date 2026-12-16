@@ -8,6 +8,8 @@
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
+[Lumen Dioxus setup guide](https://lumen.santi020k.com/docs/frameworks/dioxus)
+
 **Crate:** `lumen-dioxus` · **Dioxus:** 0.7 · **Rust:** 1.88 or later
 
 `lumen-dioxus` brings every [Lumen](https://lumen.santi020k.com) component to
@@ -34,7 +36,7 @@ or in `Cargo.toml`:
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "6.1"
+lumen-dioxus = "6.2"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -180,7 +182,7 @@ Runtime names come from the default `icon-names` feature, which links the whole 
 a web bundle small, can drop it:
 
 ```toml
-lumen-dioxus = { version = "6.1", default-features = false }
+lumen-dioxus = { version = "6.2", default-features = false }
 ```
 
 ## Number localization

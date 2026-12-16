@@ -1096,8 +1096,13 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
   WorldMap: keyboardRows(
-    ['Tab', 'Focus the native country chooser.'],
-    ['Arrow keys', 'Choose a country using the native select.']
+    ['Tab', 'Focus the country picker.'],
+    [
+      'ArrowDown, ArrowUp',
+      'Move through countries. Astro opens its themed picker; the native select in React and Web Components changes the country.'
+    ],
+    ['Enter, Space', 'In Astro, choose the focused country and close the picker.'],
+    ['Escape', 'In Astro, close the picker and return focus to its trigger.']
   ),
   MediaViewport: keyboardRows(
     ['+ / -', 'Zoom in or out while the viewport is focused.'],
@@ -1532,7 +1537,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
       name: 'ui:world-map-select',
       target: 'WorldMap root',
       detail: '{ countryId: string, highlighted: boolean, label: string }',
-      when: 'A different country is selected by pointer or native chooser.'
+      when: 'A different country is selected by pointer or country picker.'
     }
   ],
   MediaViewport: runtimeEvents.filter(event => event.name === 'ui:media-viewport-change'),
@@ -3203,7 +3208,7 @@ const apiReferenceByComponent = {
       'labels / listLabel',
       'Record<string, string> / string',
       'country names / "Choose a country"',
-      'Localizes country names and the native chooser. Elements uses labels JSON and list-label.'
+      'Localizes country names and the country picker. Elements uses labels JSON and list-label.'
     ),
     apiRow(
       'selectedCountry',
@@ -5241,7 +5246,13 @@ const apiReferenceByComponent = {
   Switch: [
     apiRow('checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'),
     apiRow('role', 'ARIA role', '"switch"', 'Sets the switch role on the checkbox input.'),
-    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.')
+    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.'),
+    apiRow(
+      'dir',
+      '"ltr" | "rtl"',
+      'inherited',
+      'Follows the surrounding text direction. In right-to-left layouts the thumb starts on the right and moves left when checked.'
+    )
   ],
   Table: [
     apiRow(
@@ -7214,7 +7225,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Hero: {
     when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
-    distinction: 'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark.'
+    distinction:
+      'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark. Set --ui-hero-title-size and --ui-hero-title-measure on the root to tune the headline. Use --ui-hero-padding-block for vertical padding and --ui-hero-gap for space between copy and media.'
   },
   HoverCard: {
     when: 'Use to preview richer information about a person, link, or object on hover and keyboard focus.',

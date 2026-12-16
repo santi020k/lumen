@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -133,6 +133,10 @@ WOFF2 URLs for optional preloads. For a custom font, keep your application's fon
 [font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
 
 ## Public styling parts
+
+Set `--ui-hero-title-size`, `--ui-hero-title-measure`, `--ui-hero-gap` and `--ui-hero-padding-block`
+on `lumen-hero`. Authored and generated title slots follow the active preset's typography in
+all three [header components](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.

@@ -1,3 +1,4 @@
+import Foundation
 import LumenUI
 import SwiftUI
 
@@ -51,6 +52,9 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 
 struct PlaygroundExamplesView: View {
     @Environment(\.lumenTheme) private var theme
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
     @Binding var pattern: PlaygroundExamplePattern
     @State private var accessibilityReviewed = true
     @State private var email = "release@lumen.dev"
@@ -72,6 +76,11 @@ struct PlaygroundExamplesView: View {
                 "Examples",
                 subtitle: "Real flows built from the components you can explore here."
             ) {
+                #if os(macOS)
+                LumenButton("Open Desktop Recipes", intent: .secondary) {
+                    openWindow(id: PlaygroundDesktopRecipe.windowID)
+                }
+                #endif
                 patternGallery
             }
         }
@@ -415,6 +424,297 @@ struct PlaygroundExamplesView: View {
         return initials.isEmpty ? "?" : initials.uppercased()
     }
 }
+
+#if os(macOS)
+struct PlaygroundDesktopRecipe: View {
+    static let windowID = "desktop-recipes"
+
+    @Binding var showsMenuBarExtra: Bool
+    @State private var query = ""
+    @State private var selection = Destination.overview
+    @State private var activityLimit: String? = "3"
+    // "View all activity" shows the full history once without changing the saved limit.
+    @State private var showsAllActivity = false
+
+    private enum Destination: CaseIterable, Hashable {
+        case overview, activity, templates, preferences
+
+        var title: String {
+            switch self {
+            case .overview: "Overview"
+            case .activity: "Activity"
+            case .templates: "Templates"
+            case .preferences: "Preferences"
+            }
+        }
+
+        var icon: LumenIconName {
+            switch self {
+            case .overview: .layoutDashboard
+            case .activity: .list
+            case .templates: .layoutTemplate
+            case .preferences: .settings
+            }
+        }
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            sidebar.navigationSplitViewColumnWidth(min: 220, ideal: 245, max: 295)
+        } detail: {
+            PlaygroundScrollPage {
+                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                    PlaygroundDisplayTitle(verbatim: selection.title)
+                    switch selection {
+                    case .overview:
+                        overview
+                    case .activity:
+                        let events = PlaygroundRecipeActivity.sampleEvents
+                        let limit = showsAllActivity ? nil : Int(activityLimit ?? "")
+                        PlaygroundRecipeActivity(events: Array(events.prefix(limit ?? events.count)))
+                    case .templates:
+                        PlaygroundTemplateGridRecipe()
+                    case .preferences:
+                        LumenSettingsGroup {
+                            PlaygroundActivityChoiceRecipe(selection: $activityLimit)
+                            LumenSettingsRow("Menu-bar demo", description: "Show recent activity in the macOS menu bar.") {
+                                LumenToggle("Show in menu bar", isOn: $showsMenuBarExtra)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationSplitViewStyle(.balanced)
+        .frame(minWidth: 470, minHeight: 360)
+        .onChange(of: selection) { destination in
+            if destination != .activity { showsAllActivity = false }
+        }
+    }
+
+    private var overview: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            LumenStat("Recent events", value: String(PlaygroundRecipeActivity.sampleEvents.count), icon: .activity)
+            LumenCard {
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    LumenSectionHeader("Latest activity") {
+                        LumenButton("View all activity", intent: .quiet, size: .sm) {
+                            showsAllActivity = true
+                            selection = .activity
+                        }
+                    }
+                    PlaygroundRecipeActivity(events: Array(PlaygroundRecipeActivity.sampleEvents.prefix(3)))
+                }
+            }
+        }
+    }
+
+    private var sidebar: some View {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = Destination.allCases.filter { term.isEmpty || $0.title.localizedStandardContains(term) }
+        let workspace = matches.filter { $0 != .preferences }
+
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: LumenSpacing.sm) {
+                PlaygroundAppMark(size: 28)
+                LumenText("Lumen Studio", variant: .title)
+            }
+            .padding(LumenSpacing.md)
+
+            LumenSearchField("Filter destinations", text: $query)
+                .padding(.horizontal, LumenSpacing.md)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    if matches.isEmpty {
+                        LumenText("No matching destinations", variant: .caption, tone: .muted)
+                            .padding(LumenSpacing.sm)
+                    }
+                    if !workspace.isEmpty {
+                        LumenSectionHeader("Workspace") { EmptyView() }
+                        ForEach(workspace, id: \.self) { destination in
+                            navigationRow(destination)
+                        }
+                    }
+                    if matches.contains(.preferences) {
+                        LumenSectionHeader("Settings") { EmptyView() }
+                        navigationRow(.preferences)
+                    }
+                }
+                .padding(LumenSpacing.md)
+            }
+
+            LumenDivider()
+            LumenStatusBar("Workspace ready", tone: .success) { EmptyView() }
+                .padding(LumenSpacing.md)
+        }
+    }
+
+    private func navigationRow(_ destination: Destination) -> some View {
+        LumenListRow(isSelected: selection == destination, action: { selection = destination }) {
+            LumenIcon(name: destination.icon, size: .sm)
+        } content: {
+            LumenText(.verbatim(destination.title), variant: .label)
+        } trailing: {
+            EmptyView()
+        }
+    }
+}
+
+private struct PlaygroundActivityChoiceRecipe: View {
+    @Binding var selection: String?
+    @State private var showsChoices = false
+    @State private var showsHelp = false
+    @FocusState private var choiceTriggerFocused: Bool
+
+    private let options = [
+        LumenListBoxOption("Latest 3", value: "3", description: "Scan the newest updates."),
+        LumenListBoxOption("Latest 5", value: "5", description: "Include the two preceding updates."),
+        LumenListBoxOption("All events", value: "all", description: "See the complete sample history.")
+    ]
+
+    var body: some View {
+        let current = options.first { $0.value == selection }?.label ?? "All events"
+        LumenSettingsRow("Activity history", description: "Choose how much history appears in the Activity view.") {
+            HStack(spacing: LumenSpacing.xs) {
+                LumenTooltip("About activity history", icon: .info,
+                             text: "This preference changes how many events appear in the desktop Activity view.",
+                             isPresented: $showsHelp)
+                LumenButton(intent: .secondary, size: .sm, action: { showsChoices = true }) {
+                    HStack(spacing: LumenSpacing.xs) {
+                        LumenText(.verbatim(current))
+                        LumenIcon(name: .chevronsUpDown, size: .sm)
+                    }
+                }
+                .accessibilityLabel("Activity history, \(current)")
+                .focused($choiceTriggerFocused)
+                .lumenPopover(isPresented: $showsChoices) {
+                    LumenSectionHeader("Activity history") { EmptyView() }
+                    LumenListBox("Activity history", selection: $selection, options: options, showsLabel: false,
+                                 autoFocus: true)
+                    LumenButton("Done", intent: .secondary) { showsChoices = false }
+                }
+                .onChange(of: showsChoices) { open in
+                    if !open { choiceTriggerFocused = true }
+                }
+            }
+        }
+    }
+}
+
+private struct PlaygroundTemplateGridRecipe: View {
+    private struct Template: Identifiable {
+        let name: String
+        let category: String
+        let icon: LumenIconName
+        var id: String { name }
+    }
+
+    @State private var query = ""
+    @State private var selectedTemplate: String?
+    private let templates = [
+        Template(name: "Release checklist", category: "Planning", icon: .clipboardList),
+        Template(name: "Project board", category: "Planning", icon: .kanban),
+        Template(name: "Status dashboard", category: "Reports", icon: .layoutDashboard),
+        Template(name: "Weekly review", category: "Reports", icon: .chartNoAxesCombined),
+        Template(name: "Meeting notes", category: "Writing", icon: .notebookText),
+        Template(name: "Team update", category: "Writing", icon: .newspaper)
+    ]
+
+    var body: some View {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = templates.filter {
+            term.isEmpty || $0.name.localizedStandardContains(term) || $0.category.localizedStandardContains(term)
+        }
+
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            LumenSearchField("Search templates", text: $query)
+            if matches.isEmpty {
+                LumenEmptyState("No matching templates", icon: .search, description: "Try a name or category.") {
+                    LumenButton("Clear search", intent: .secondary) { query = "" }
+                }
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 144), spacing: LumenSpacing.md)],
+                          alignment: .leading, spacing: LumenSpacing.md) {
+                    ForEach(matches) { template in
+                        tile(template)
+                    }
+                }
+            }
+            if let selectedTemplate {
+                LumenStatusBar("Selected template: \(selectedTemplate)", tone: .neutral) { EmptyView() }
+            }
+        }
+    }
+
+    private func tile(_ template: Template) -> some View {
+        let selected = template.id == selectedTemplate
+        return LumenCard(variant: selected ? .accent : .default, padding: .md,
+                         action: { selectedTemplate = template.id }) {
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                HStack {
+                    LumenSurface(tone: .muted, padding: .sm, radius: .md) {
+                        LumenIcon(name: template.icon, size: .lg)
+                    }
+                    Spacer(minLength: 0)
+                    if selected {
+                        LumenIcon(name: .circleCheck, size: .sm)
+                    }
+                }
+                LumenText(.verbatim(template.name), variant: .label)
+                LumenText(.verbatim(template.category), variant: .caption, tone: .muted)
+            }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+struct PlaygroundMenuBarRecipe: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                    LumenSectionHeader("Recent activity") { EmptyView() }
+                    PlaygroundRecipeActivity()
+                }
+                .padding(LumenSpacing.md)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            LumenDivider()
+            LumenButton("Open Desktop Recipes", intent: .secondary) {
+                openWindow(id: PlaygroundDesktopRecipe.windowID)
+            }
+            .padding(LumenSpacing.md)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(width: 340, height: 320)
+    }
+}
+
+private struct PlaygroundRecipeActivity: View {
+    static let sampleEvents = [
+        "Workspace synced", "Review completed", "New draft saved",
+        "Preferences updated", "Report exported", "Archive updated"
+    ]
+    var events = PlaygroundRecipeActivity.sampleEvents
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            ForEach(events, id: \.self) { event in
+                LumenListRow {
+                    LumenIcon(name: .check, size: .sm)
+                } content: {
+                    LumenText(.verbatim(event))
+                } trailing: {
+                    EmptyView()
+                }
+            }
+        }
+    }
+}
+#endif
 
 private struct PlaygroundMotionExample: View {
     @Environment(\.accessibilityReduceMotion) private var systemReducedMotion

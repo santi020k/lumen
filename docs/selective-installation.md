@@ -1,8 +1,10 @@
-# Selective installation in Lumen 5
+# Selective installation
 
-Upgrading an existing application? Complete the required contract review in the
-[v4-to-v5 migration guide](migrating-v4-to-v5.md) first. Selective delivery is optional; full CSS
-and existing root exports remain supported. Verify publication before installing a registry version.
+Selective delivery has been available since Lumen 5 and works the same way in Lumen 6. Upgrading an
+existing application? From Lumen 5, complete the [Lumen 5 to 6 migration guide](migrating-v5-to-v6.md)
+first. From Lumen 4, complete the [v4-to-v5 guide](migrating-v4-to-v5.md) before the v5-to-v6 guide.
+Selective delivery is optional; full CSS and existing root exports remain supported. Verify
+publication before installing a registry version.
 
 Install the CLI separately from the runtime adapter, then copy an editable wrapper:
 
@@ -11,8 +13,8 @@ Install the CLI separately from the runtime adapter, then copy an editable wrapp
     pnpm exec lumen add Button --target react
     pnpm exec lumen add Button --target elements
 
-Astro wrappers import the public component file directly. Lumen 5 Astro components import their
-foundation and component styles automatically. Mount UIPrimitives once in an application layout
+Astro wrappers import the public component file directly. Astro components from Lumen 5 onward
+import their foundation and component styles automatically. Mount UIPrimitives once in an application layout
 when interactive components are used; static components need no runtime. For Markdown or manually
 authored Lumen markup outside that component tree, explicitly import the foundation and every
 required component stylesheet, and mount the runtime for interactive Astro behavior.
@@ -42,10 +44,10 @@ The base includes Lumen light and dark.
 ## Source diagnostics
 
 The source-only doctor accepts Astro automatic styles and React/Elements selective CSS only with
-Lumen 5 version evidence. It first reads the nearest installed adapter manifest, then falls back to
-a direct dependency range wholly within major 5. Unknown tags, workspace wildcards, mixed-major
-ranges, and future majors do not imply the Lumen 5 contract. An installed older adapter takes
-precedence over a requested major-5 range.
+evidence of a Lumen 5 or later adapter. It first reads the nearest installed adapter manifest, then
+falls back to a direct dependency range that lies wholly at 5.0.0 or above. Unknown tags, workspace
+wildcards and ranges that also allow Lumen 4 or earlier do not count as evidence. An installed older
+adapter takes precedence over a requested range.
 
 The doctor reads value imports from each source file, including aliases. It ignores type-only imports
 and import examples in comments. It recognizes default Astro component imports and named selective
@@ -59,8 +61,8 @@ checks and legacy guidance remain available. Source imports describe setup inten
     pnpm exec lumen init --framework react --tailwind
     pnpm exec lumen doctor --json
 
-Setup prints the Lumen 5 foundation guidance. It does not install dependencies or register a complete
-Elements catalog. Keep dry runs and conflict policies when adopting generated wrappers in an existing
+Setup prints the selective foundation guidance for the current major. It does not install
+dependencies or register a complete Elements catalog. Keep dry runs and conflict policies when adopting generated wrappers in an existing
 project; rerunning add preserves edited files. Use `--merge --dry-run` to preview local-to-incoming
 diffs. With `--merge`, missing files are added, identical files are skipped and edited files stay
 untouched. A conflict returns exit code 1 so you can review the diff and apply selected edits.

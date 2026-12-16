@@ -76,6 +76,24 @@ const ControlledOtp = ({ changes }: { changes: string[] }) => {
   )
 }
 
+test('clicking a filled OTP segment selects its digit and an empty segment places the caret after the code', async () => {
+  await run(() => {
+    root.render(<InputOTP aria-label="Code" defaultValue="123" length={4} />)
+  })
+
+  const cells = container.querySelectorAll<HTMLButtonElement>('[data-ui-input-otp-segment]')
+  const input = native()
+
+  for (const [index, cell] of cells.entries()) {
+    await run(() => {
+      cell.click()
+    })
+    expect(document.activeElement).toBe(input)
+    expect([input.selectionStart, input.selectionEnd]).toEqual([index, Math.min(index + 1, input.value.length)])
+    expect(cell.dataset.active).toBe('true')
+  }
+})
+
 test('a controlled InputOTP paste reaches the consumer onChange once with the sanitized code', async () => {
   const changes: string[] = []
 

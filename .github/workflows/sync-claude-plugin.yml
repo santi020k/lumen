@@ -45,6 +45,11 @@ jobs:
             echo "The completed workflow did not publish the latest stable Lumen release."
             exit 0
           fi
+          # Releases before 6.2.0 have no directory listing to stage; the mirror keeps its revision.
+          if ! git cat-file -e "refs/tags/${tag}:plugins/claude-directory" 2>/dev/null; then
+            echo "::notice::$tag predates the Claude directory listing; skipping the mirror sync."
+            exit 0
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   sync:

@@ -13,7 +13,7 @@ describe('metadata-backed phone input', () => {
   it('exposes maintained country codes and pinned metadata provenance', () => {
     expect(lumenPhoneCountries().length).toBeGreaterThan(200)
     expect(lumenPhoneCountries(['co', 'US']).map(country => country.regionCode)).toEqual(['CO', 'US'])
-    expect(lumenPhoneMetadataSourceVersion).toBe('1.13.17')
+    expect(lumenPhoneMetadataSourceVersion).toBe('1.13.18')
     expect(() => lumenPhoneCountries(['ZZ'])).toThrow(RangeError)
     expect(() => lumenEmptyPhoneNumber('ZZ')).toThrow(RangeError)
   })

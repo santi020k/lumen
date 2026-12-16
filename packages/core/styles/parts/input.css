@@ -181,7 +181,12 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input) {
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ) {
       border-radius: var(--ui-radius-sm);
       background-color: hsl(var(--surface));
     }
@@ -199,13 +204,12 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ) {
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
   }
@@ -222,7 +226,12 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(
         :disabled,
         [aria-disabled="true"],
         [readonly],
@@ -247,12 +256,12 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible {
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible {
       --_ui-field-ring: var(--brand);
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;

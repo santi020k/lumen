@@ -135,8 +135,10 @@ jobs:
     name: GPUI example (${{ matrix.example }})
     # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
     # gpui-component (gpui-kit on gpui-pre), and the gpui-ce example runs a headless gpui-ce app.
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
@@ -175,8 +177,10 @@ jobs:
   gpui:
     name: lumen-gpui crate
     # lumen-gpui builds on gpui-kit (gpui-component on gpui-pre), which compiles a real GPUI backend.
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     defaults:
       run:
         working-directory: packages/gpui
@@ -218,8 +222,10 @@ jobs:
   gpui-ce:
     name: lumen-gpui-ce crate
     # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     defaults:
       run:
         working-directory: packages/gpui-ce

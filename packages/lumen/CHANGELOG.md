@@ -1,5 +1,25 @@
 # @santi020k/lumen
 
+## 6.2.0
+
+### Minor Changes
+
+- Expose stable styling slots for Hero, PageHeader and SectionHeader and apply preset typography to their titles. Hero now wraps long action labels and accepts CSS custom properties for title size, line length, vertical padding and the gap beside media. The Astro editorial template reserves its largest heading for the cover and fits its article grid to the available space.
+
+- Ship a reusable macOS SwiftUI picker with leading icons, type-to-filter search, and keyboard selection in the template collection.
+
+- Add an activation-only icon trigger to SwiftUI Tooltip and optional initial keyboard focus to ListBox for choice popovers.
+
+- Add visible keyboard focus and directional selection to SwiftUI tabs on macOS. Left and Right skip disabled tabs and wrap in left-to-right and right-to-left layouts.
+
+### Patch Changes
+
+- Use a labeled Lumen Input in the data-collections recipe and a Lumen Textarea for Theme Builder CSS output across Astro, React, and Elements. Include both controls in recipe installation metadata.
+
+- Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
+- Updated dependencies [`d89b7fb`, `d89b7fb`]:
+  - @santi020k/lumen-core@6.2.0
+
 ## 6.1.0
 
 ### Minor Changes

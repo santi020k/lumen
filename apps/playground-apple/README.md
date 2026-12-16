@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -131,6 +131,9 @@ the native sidebar toggle, and Help links to the playground guide and component 
 Navigation commands are disabled in deterministic component captures, while a native Mac sheet or
 alert is presented, and when no gallery window is active. Each window keeps its own destination and theme controls.
 
+Choose **Examples → Open Desktop Recipes** to try the searchable native sidebar. In that window,
+enable **Preferences → Show in menu bar** to try the activity panel with its pinned footer.
+
 For the distributable macOS application, open `LumenApplePlayground.xcodeproj`, select the shared
 `LumenMacPlayground` scheme, and run on **My Mac**. The target reuses the same gallery sources while
 adding the App Sandbox, hardened runtime, application metadata, and complete Mac icon set required
@@ -185,10 +188,13 @@ for consumer setup.
 
 The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
 runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
-`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The existing **Apple swift** GitHub check
-installs the watch runtime and runs this scheme as part of its gate. No additional CI provider or
-paid runner is required. Simulator tests do not establish physical-watch behavior. Use local
-development signing for physical-watch testing; no watch store submission is configured.
+`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator and runs
+one short gallery test to absorb the slow first app launch after boot; that warm-up result is not
+used, and the full run repeats the test. If the UI test runner never connects and no test starts,
+the script restarts the simulator and runs the tests once more. The existing **Apple swift** GitHub check installs the watch runtime and
+runs this scheme as part of its gate. No additional CI provider or paid runner is required.
+Simulator tests do not establish physical-watch behavior. Use local development signing for
+physical-watch testing; no watch store submission is configured.
 
 The watch UI-test runner requires watchOS 10 or later to match Xcode's XCTest frameworks. The
 playground application and LumenUI library retain their watchOS 9 minimum.
@@ -205,7 +211,12 @@ presses the gesture's location instead of the focused element. The activation te
 double-tap the focused control and assert exactly one state change; a double tap that bypassed
 VoiceOver would change it twice. VoiceOver there also speaks nothing after a switch changes, even
 when the press lands on the native track, so the toggle test rereads the focused toggle to check its
-new state. `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
+new state. The first move after VoiceOver starts there can fail with "Failed to send moveForward
+command". The tests resend a move that was not sent, after a pause, and still check the speech that
+comes back. Before a test touches the app, they confirm that VoiceOver moves in one direction or
+the other, and restart VoiceOver and the app when it moves in neither. A focus search treats a
+refused move as a boundary and reverses once.
+`testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
 focused native `NavigationLink`. When that link does not open, the test skips and routing an
 off-target double tap to the focused control stays unverified on that runtime; check it on a
 physical watch. Use a dedicated simulator or test watch:

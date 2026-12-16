@@ -1,0 +1,384 @@
+---
+import {
+  Button,
+  ButtonLink,
+  Code,
+  Collapsible,
+  CopyButton,
+  Field,
+  Form,
+  Icon,
+  Label,
+  Link,
+  PageHeader,
+  SectionHeader,
+  Segmented,
+  Select,
+  Slider,
+  Stack,
+  Textarea
+} from '@santi020k/lumen-astro'
+
+import FieldJournal from '../../components/FieldJournal.astro'
+import { getGuide } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import {
+  densities,
+  describeDesign,
+  designBrief,
+  directions,
+  elevations,
+  formats,
+  initialDesign,
+  journalProperties,
+  layouts,
+  motions,
+  scales
+} from '../../lib/design-playground'
+import { siteTitleSuffix } from '../../lib/seo'
+import '../../styles/field-journal.css'
+
+const guide = getGuide('/guides/design-playground')
+const task = 'Readers following a day hike want to see how the landscape changes from dawn to dusk.'
+const choices = [
+  { key: 'density', label: 'Caption density', options: densities },
+  { key: 'elevation', label: 'Elevation', options: elevations },
+  { key: 'motion', label: 'Motion', options: motions }
+] as const
+---
+
+<BaseLayout
+  article={{ author: guide.author, publishedAt: guide.publishedAt }}
+  breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
+  title={`${guide.title}${siteTitleSuffix}`}
+  description={guide.description}
+>
+  <main class="design-playground">
+    <PageHeader
+      title={guide.title}
+      description="Try seven art directions on one journal. Keep your current theme or switch it above."
+    >
+      <ButtonLink slot="actions" href="#export-design" showArrow>Export design</ButtonLink>
+    </PageHeader>
+
+    <Form id="design-editor" enhance={false} autocomplete="off">
+      <div class="directions">
+        <Segmented
+          aria-label="Art direction"
+          name="direction"
+          class="direction-list"
+          options={directions.map(item => item.direction)}
+          value={initialDesign.direction}
+        />
+        <p class="hint" id="direction-note" role="status">{describeDesign(initialDesign)}</p>
+      </div>
+
+      <div class="workbench">
+        <Collapsible class="adjustments" id="design-controls" open>
+          <summary><Icon name="sliders-horizontal" decorative size="sm" /> Fine-tune layout</summary>
+          <Stack gap="group">
+            <Field>
+              <Label for="journal-layout">Composition</Label>
+              <Select name="layout" id="journal-layout" options={[...layouts]} value={initialDesign.layout} />
+            </Field>
+            {scales.map(scale => (
+              <Field class="scale">
+                <div class="line">
+                  <Label for={`journal-${scale.key}`}>{scale.label}</Label>
+                  <span class="measurement" data-scale={scale.key}>{initialDesign[scale.key]}{scale.unit}</span>
+                </div>
+                <Slider
+                  id={`journal-${scale.key}`}
+                  name={scale.key}
+                  min={scale.min}
+                  max={scale.max}
+                  step={scale.step}
+                  value={initialDesign[scale.key]}
+                />
+              </Field>
+            ))}
+            {choices.map(choice => (
+              <Stack gap="related">
+                <span class="choice-label" id={`journal-${choice.key}-label`}>{choice.label}</span>
+                <Segmented
+                  aria-labelledby={`journal-${choice.key}-label`}
+                  name={choice.key}
+                  options={[...choice.options]}
+                  value={initialDesign[choice.key]}
+                  visualSize="sm"
+                  class="choice"
+                />
+              </Stack>
+            ))}
+            <Button variant="outline" id="reset-design" size="sm">
+              <Icon name="rotate-ccw" size="sm" decorative /> Reset this direction
+            </Button>
+          </Stack>
+        </Collapsible>
+
+        <section class="preview" aria-label="Live preview">
+          <div class="line toolbar">
+            <Segmented class="viewport-options" name="viewport" aria-label="Preview width" visualSize="sm" options={['Fit', 'Phone']} value="Fit" />
+            <CopyButton id="copy-settings" size="sm" label="Copy settings link" variant="ghost">
+              <Icon name="link" decorative size="sm" /> Copy settings link
+              <Fragment slot="copied">Link copied</Fragment>
+            </CopyButton>
+          </div>
+          <div class="stage">
+            <div class="sheet" id="journal-preview" style={journalProperties(initialDesign)}>
+              <FieldJournal />
+            </div>
+          </div>
+          <p class="hint">
+            Choosing a direction loads its starting values. Focus a title to preview motion. Select it to open the full image.
+            These landscapes are AI-generated.
+          </p>
+        </section>
+      </div>
+
+      <noscript>Enable JavaScript to adjust the journal and export your settings. The preview shows the Editorial direction.</noscript>
+
+      <section class="export" id="export-design" aria-labelledby="export-heading">
+        <SectionHeader>
+          <span slot="title" id="export-heading">Take this design into your project</span>
+        </SectionHeader>
+        <div class="line">
+          <Segmented
+            aria-label="Export format"
+            name="format"
+            class="formats"
+            options={[...formats]}
+            value="Brief"
+          />
+          <Stack direction="horizontal" align="center" gap="related" wrap>
+            <CopyButton target="#design-source" label="Copy export" variant="default">
+              <Icon name="copy" size="sm" decorative /> Copy
+              <Fragment slot="copied">Copied</Fragment>
+            </CopyButton>
+            <ButtonLink id="download-design" href="#design-source" download="design-brief.md" variant="outline">
+              <Icon name="download" size="sm" decorative /> Download
+            </ButtonLink>
+          </Stack>
+        </div>
+        <div class="export-grid">
+          <div class="context">
+            <Stack gap="group" data-help="Brief">
+              <p>Write down what your site already does. Give the brief to <Link href="/docs/ai-skill">your coding agent</Link> with the page you want to change.</p>
+              <Field>
+                <Label for="design-task">Audience and task</Label>
+                <Textarea id="design-task" rows={3} maxlength={1000}>{task}</Textarea>
+              </Field>
+              <Field>
+                <Label for="design-evidence">Existing design</Label>
+                <Textarea
+                  id="design-evidence"
+                  rows={4}
+                  maxlength={2000}
+                  placeholder="Which pages did you inspect? Describe the type, spacing, navigation and controls to keep."
+                />
+              </Field>
+              <p class="hint">Only the brief includes your notes. The settings link and other exports leave them out.</p>
+            </Stack>
+            <p data-help="Astro" hidden>
+              Save as <Code>FieldJournal.astro</Code> in a project with <Link href="/docs/frameworks/astro">Lumen for Astro</Link>.
+              The file includes the CSS. Replace the three demo image paths with your own assets and update their captions and alt text.
+            </p>
+            <p data-help="CSS" hidden>
+              Use these styles with the field journal markup. The <Code>.field-journal</Code> class scopes the design and inherits the host’s Lumen tokens.
+              The Astro export already includes these rules.
+            </p>
+            <p data-help="JSON" hidden>
+              Save the nine layout settings with your project. Use <strong>Copy settings link</strong> above to reopen them here.
+              The site theme and preview width stay independent.
+            </p>
+          </div>
+          <Field class="source">
+            <Label for="design-source" id="design-filename">design-brief.md</Label>
+            <Textarea id="design-source" readonly rows={17}>{designBrief(initialDesign, task, '')}</Textarea>
+          </Field>
+        </div>
+      </section>
+    </Form>
+    <Stack as="section" gap="related">
+      <SectionHeader title="Try your design under different conditions" />
+      <p class="hint">
+        <Link href="/guides/component-stress">Check long labels and right-to-left text</Link>,{' '}
+        <Link href="/docs/motion-playground#motion-choreography">sequence the journal cover picker</Link>{' '}
+        or <Link href="/guides/design-challenges">apply your direction to a new brief</Link>.
+      </p>
+    </Stack>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initDesignPlayground } from '../../lib/design-editor'
+
+  initDesignPlayground()
+  document.addEventListener('astro:page-load', initDesignPlayground)
+</script>
+
+<style>
+  .design-playground {
+    width: min(100% - 2 * var(--ui-container-gutter), 84rem);
+    margin-inline: auto;
+    padding-block: var(--ui-space-2xl) var(--ui-space-section);
+    display: grid;
+    gap: var(--ui-space-xl);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .design-playground :global(#design-editor) {
+    gap: var(--ui-space-xl);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .directions {
+    display: grid;
+    gap: var(--ui-space-sm);
+    justify-items: start;
+  }
+
+  .design-playground :global(:is(.direction-list, .choice, .formats)) {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .design-playground :global(.choice) {
+    align-self: start;
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-sm);
+    flex-wrap: wrap;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: hsl(var(--ink-soft));
+  }
+
+  .workbench,
+  .export-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-xl);
+    align-items: start;
+  }
+
+  .workbench :global(.adjustments) {
+    overflow: visible;
+  }
+
+  .workbench summary {
+    border-radius: inherit;
+  }
+
+  .workbench :global(.scale) {
+    gap: var(--ui-space-xs);
+  }
+
+  .measurement {
+    color: hsl(var(--ink-muted));
+    font: 0.8125rem var(--ui-font-mono);
+  }
+
+  .choice-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .preview {
+    display: grid;
+    gap: var(--ui-space-md);
+    min-width: 0;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface-muted));
+    min-width: 0;
+  }
+
+  .sheet {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(1rem, 2.25vw, 2.5rem);
+    background: hsl(var(--surface));
+    border-radius: inherit;
+  }
+
+  .sheet[data-viewport="Phone"] {
+    width: min(100%, 390px);
+    padding: var(--ui-space-group);
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  .export {
+    scroll-margin-top: 6rem;
+    display: grid;
+    gap: var(--ui-space-group);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: var(--ui-space-2xl);
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  .context {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .context p {
+    margin: 0;
+  }
+
+  .context :global([hidden]) {
+    display: none;
+  }
+
+  .export-grid :global(.source textarea) {
+    font: 0.8125rem/1.65 var(--ui-font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 57rem) {
+    .workbench {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    .export-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    }
+  }
+
+  @media (width < 57rem) {
+    .design-playground {
+      padding-block-start: var(--ui-space-group);
+      gap: var(--ui-space-group);
+    }
+
+    .workbench,
+    .design-playground :global(#design-editor) {
+      gap: var(--ui-space-md);
+    }
+  }
+
+  @media (width < 26.5rem) {
+    .toolbar :global(.viewport-options) {
+      display: none;
+    }
+
+    .toolbar {
+      justify-content: end;
+    }
+  }
+</style>

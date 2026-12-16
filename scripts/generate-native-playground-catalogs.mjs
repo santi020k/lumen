@@ -10,7 +10,7 @@ const { release } = JSON.parse(await readFile(join(repositoryRoot, 'registry/rel
 const adapterVersions = {
   compose: release.compose.version,
   reactNative: release.npm.packages['@santi020k/lumen-react-native'].version,
-  swiftUI: release.version
+  swiftUI: release.swift.tag.slice(1)
 }
 
 const checkOnly = process.argv.includes('--check')

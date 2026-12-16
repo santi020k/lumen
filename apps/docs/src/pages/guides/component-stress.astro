@@ -1,0 +1,262 @@
+---
+import {
+  Button,
+  Card,
+  Container,
+  CopyButton,
+  Form,
+  Icon,
+  Label,
+  Link,
+  PageHeader,
+  Prose,
+  SectionHeader,
+  Segmented,
+  Stack,
+  Switch
+} from '@santi020k/lumen-astro'
+
+import { getGuide } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
+
+const guide = getGuide('/guides/component-stress')
+const settings = [
+  {
+    label: 'Preview width',
+    name: 'width',
+    value: '480',
+    options: [
+      { value: '320', label: '320 px' },
+      { value: '480', label: '480 px' },
+      { value: 'fit', label: 'Fit' }
+    ]
+  },
+  {
+    label: 'Base text size',
+    name: 'size',
+    value: '100%',
+    options: ['100%', '150%', '200%']
+  },
+  {
+    label: 'Language',
+    name: 'language',
+    value: 'en',
+    options: [
+      { value: 'en', label: 'English' },
+      { value: 'de', label: 'Deutsch' },
+      { value: 'ar', label: 'العربية' }
+    ]
+  },
+  {
+    label: 'Data state',
+    name: 'state',
+    value: 'Ready',
+    options: ['Ready', 'Loading', 'Empty', 'Error']
+  }
+]
+---
+
+<BaseLayout
+  title={`${guide.title}${siteTitleSuffix}`}
+  description={guide.description}
+  article={{ author: guide.author, publishedAt: guide.publishedAt }}
+  breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
+>
+  <Container as="main" class="stress-lab">
+    <PageHeader
+      title={guide.title}
+      description="Try a narrow team card with long German labels or right-to-left Arabic. Change the text size, remove the photos and try recovering from an error."
+    />
+    <noscript>The English team card is shown below. Enable JavaScript to change conditions and measure overflow.</noscript>
+    <div class="lab">
+      <Card class="conditions">
+        <Form id="stress-settings" enhance={false} autocomplete="off">
+          <div class="row">
+            <SectionHeader title="Conditions" size="sm" />
+            <Button type="reset" size="sm" variant="ghost">
+              <Icon name="rotate-ccw" size="sm" decorative /> Reset
+            </Button>
+          </div>
+          {settings.map(({ name, label, options, value }) => (
+            <Stack gap="related">
+              <span class="caption" id={`stress-${name}`}>{label}</span>
+              <Segmented
+                class="stress-options"
+                aria-labelledby={`stress-${name}`}
+                {name}
+                {options}
+                {value}
+                visualSize="sm"
+              />
+            </Stack>
+          ))}
+          <Label class="fallback-control">
+            <Switch name="fallback" value="initials" /> Missing profile photos
+          </Label>
+          <Button id="stress-combination" variant="outline">Try long labels at 200%</Button>
+        </Form>
+      </Card>
+
+      <section class="experiment" aria-label="Team card preview">
+        <div class="row results">
+          <span class="measurement" id="stress-result" role="status">Measuring preview…</span>
+          <CopyButton
+            id="stress-link"
+            variant="outline"
+            size="sm"
+            label="Copy conditions link"
+            recoveryLabel="Select and copy the conditions link"
+          >
+            <Icon name="link" decorative size="sm" /> Copy conditions link
+            <Fragment slot="copied">Link copied</Fragment>
+          </CopyButton>
+        </div>
+        <div class="stage">
+          <iframe
+            id="stress-frame"
+            title="Project access example"
+            src="/internal/component-stress"
+            width="480"
+            height="340"
+          ></iframe>
+        </div>
+        <p class="hint">
+          The frame fits the available width. Its base text size changes independently of this page.
+          The measurement reports horizontal overflow only. Check clipping, reading order and focus by hand.
+          The names are fictional and the portraits are AI-generated.
+        </p>
+      </section>
+    </div>
+
+    <Stack gap="md">
+      <SectionHeader title="What to look for" />
+      <Prose>
+        <ul>
+          <li>Turn off notifications. Does the switch keep its state after a failed request and retry?</li>
+          <li>With photos missing, can you still distinguish each person by name and email?</li>
+          <li>In Arabic, do the controls follow the text direction while email addresses stay readable?</li>
+        </ul>
+        <p>
+          To inspect another example, open the <Link href="/docs/components">component catalog</Link> and
+          choose <strong>Stress test</strong> above the preview. Try <Link href="/docs/components/hero">Hero</Link>
+          {' '}with a phone width or <Link href="/docs/components/select">Select</Link> with spacious controls.
+        </p>
+      </Prose>
+    </Stack>
+  </Container>
+</BaseLayout>
+
+<script>
+  import { initComponentStress } from '../../lib/component-stress'
+
+  initComponentStress()
+  document.addEventListener('astro:page-load', initComponentStress)
+</script>
+
+<style>
+  :global(.stress-lab) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2xl);
+    padding-block: var(--ui-space-2xl) var(--ui-space-section);
+  }
+
+  .lab,
+  .experiment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .lab :global(#stress-settings) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab :global(#stress-combination) {
+    white-space: normal;
+  }
+
+  .row,
+  .lab :global(.fallback-control) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ui-space-sm);
+  }
+
+  .row {
+    justify-content: space-between;
+  }
+
+  .caption {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: hsl(var(--ink));
+  }
+
+  .lab :global(.stress-options) {
+    align-self: start;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    min-height: 24rem;
+    padding-block: var(--ui-space-xl);
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background-color: hsl(var(--surface-muted));
+    background-image: radial-gradient(hsl(var(--line)) 1px, transparent 1px);
+    background-size: 1rem 1rem;
+  }
+
+  .stage iframe {
+    display: block;
+    max-width: 100%;
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--canvas));
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  .measurement {
+    color: hsl(var(--ink-soft));
+    font: 0.8125rem/1.5 var(--ui-font-mono);
+  }
+
+  .measurement[data-overflow="true"] {
+    color: hsl(var(--danger));
+  }
+
+  .hint {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  @media (width >= 57rem) {
+    .lab {
+      grid-template-columns: 20rem minmax(0, 1fr);
+      gap: var(--ui-space-xl);
+    }
+  }
+
+  @media (scripting: none) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lab :global(.conditions),
+    .results {
+      display: none;
+    }
+  }
+</style>

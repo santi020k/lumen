@@ -80,11 +80,3 @@ export const aiBuildLedger = {
     uncachedInputTokens: sum(client => client.uncachedInputTokens)
   }
 } as const
-
-const compactFormat = new Intl.NumberFormat('en-US', {
-  maximumFractionDigits: 1,
-  notation: 'compact'
-})
-
-/** Formats a count as 39B, 97.3M or 488K. */
-export const compactCount = (value: number): string => compactFormat.format(value)

@@ -397,6 +397,8 @@ public struct LumenListBox: View {
     /// The rows' measured height, nil until they are first laid out.
     @State private var contentHeight: CGFloat?
     @FocusState private var listFocused: Bool
+    /// Set once `autoFocus` has started the highlight on a list that appeared interactive.
+    @State private var autoFocused = false
 
     private let label: String
     private let selection: LumenListBoxSelection
@@ -409,6 +411,7 @@ public struct LumenListBox: View {
     private let emptyMessage: String
     private let loadingMessage: String
     private let maxHeight: CGFloat
+    private let autoFocus: Bool
 
     /// Single selection: pressing an option selects it.
     public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
@@ -417,7 +420,19 @@ public struct LumenListBox: View {
                 loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
         self.init(label, selection: .single(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
-                  loadingMessage: loadingMessage, maxHeight: maxHeight)
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: false)
+    }
+
+    /// Single selection that can take focus on presentation. `autoFocus` applies only to a list that is
+    /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    /// iOS 16 has no focus modifier for the list, so there `autoFocus` only starts the highlight.
+    public init(_ label: String, selection: Binding<String?>, options: [LumenListBoxOption], showsLabel: Bool = true,
+                disabled: Bool = false, loading: Bool = false, required: Bool = false,
+                requiredLabel: String = "Required", emptyMessage: String = "No options available",
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool) {
+        self.init(label, selection: .single(selection), options: options, showsLabel: showsLabel, disabled: disabled,
+                  loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
     }
 
     /// Multiple selection: pressing an option toggles it.
@@ -427,12 +442,24 @@ public struct LumenListBox: View {
                 loadingMessage: String = "Loading options", maxHeight: CGFloat = 288) {
         self.init(label, selection: .multiple(selection), options: options, showsLabel: showsLabel, disabled: disabled,
                   loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
-                  loadingMessage: loadingMessage, maxHeight: maxHeight)
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: false)
+    }
+
+    /// Multiple selection that can take focus on presentation. `autoFocus` applies only to a list that is
+    /// interactive when it appears: a list that appears while loading or disabled leaves focus where it is.
+    /// iOS 16 has no focus modifier for the list, so there `autoFocus` only starts the highlight.
+    public init(_ label: String, selection: Binding<Set<String>>, options: [LumenListBoxOption],
+                showsLabel: Bool = true, disabled: Bool = false, loading: Bool = false, required: Bool = false,
+                requiredLabel: String = "Required", emptyMessage: String = "No options available",
+                loadingMessage: String = "Loading options", maxHeight: CGFloat = 288, autoFocus: Bool) {
+        self.init(label, selection: .multiple(selection), options: options, showsLabel: showsLabel, disabled: disabled,
+                  loading: loading, required: required, requiredLabel: requiredLabel, emptyMessage: emptyMessage,
+                  loadingMessage: loadingMessage, maxHeight: maxHeight, autoFocus: autoFocus)
     }
 
     private init(_ label: String, selection: LumenListBoxSelection, options: [LumenListBoxOption], showsLabel: Bool,
                  disabled: Bool, loading: Bool, required: Bool, requiredLabel: String, emptyMessage: String,
-                 loadingMessage: String, maxHeight: CGFloat) {
+                 loadingMessage: String, maxHeight: CGFloat, autoFocus: Bool) {
         self.label = label
         self.selection = selection
         self.options = LumenListBoxRules.options(options)
@@ -444,6 +471,7 @@ public struct LumenListBox: View {
         self.emptyMessage = emptyMessage
         self.loadingMessage = loadingMessage
         self.maxHeight = maxHeight.isFinite && maxHeight > 0 ? maxHeight : LumenListBoxRules.defaultMaxHeight
+        self.autoFocus = autoFocus
     }
 
     public var body: some View {
@@ -479,6 +507,14 @@ public struct LumenListBox: View {
                 guard let index else { return }
                 proxy.scrollTo(LumenListBoxRowID(index: index))
             }
+            .task {
+                guard autoFocus, interactive,
+                      let index = LumenListBoxRules.resolvedActive(options, active: nil, selection: selection.values)
+                else { return }
+                active = index
+                autoFocused = true
+                listFocused = true
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipShape(shape)
@@ -499,7 +535,10 @@ public struct LumenListBox: View {
 
     private func rows(_ sections: [LumenListBoxSection]) -> some View {
         let selected = selection.values
-        let highlighted = listFocused ? LumenListBoxRules.resolvedActive(options, active: active, selection: selected) : nil
+        let showsHighlight = LumenListBoxRules.showsHighlight(focused: listFocused, autoFocused: autoFocused,
+                                                              focusable: LumenListBoxKeyboard.focusable,
+                                                              interactive: interactive)
+        let highlighted = showsHighlight ? LumenListBoxRules.resolvedActive(options, active: active, selection: selected) : nil
         return VStack(alignment: .leading, spacing: 0) {
             if loading {
                 LumenOptionStatusRow(text: loadingMessage, loading: true,
@@ -644,6 +683,16 @@ private struct LumenListBoxKeyboard: ViewModifier {
     let enabled: Bool
     let radius: CGFloat
     let onKey: (LumenListBoxKey) -> Bool
+
+    /// Whether this platform can focus the list. iOS 16 has no focus modifier for it.
+    static var focusable: Bool {
+        if #available(iOS 17, macOS 14, *) { return true }
+        #if os(macOS)
+        return true
+        #else
+        return false
+        #endif
+    }
 
     @ViewBuilder
     func body(content: Content) -> some View {

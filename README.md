@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme/hero-dark.svg">
-      <img src="./docs/assets/readme/hero-light.svg" alt="Lumen UI — A shared language. Every interface." width="1200" height="340">
+      <img src="./docs/assets/readme/hero-light.svg" alt="Lumen UI — A shared language. Every interface." width="1200">
     </picture>
   </a>
 </p>
@@ -42,7 +42,7 @@ platform's own authoring conventions. Astro is the reference implementation.
 
 <p>
   <a href="https://lumen.santi020k.com/docs/web/playground">
-    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184" height="744">
+    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184">
   </a>
 </p>
 
@@ -50,12 +50,11 @@ _Real Lumen components with illustrative data. [Open the web playground →](htt
 
 ## Start building
 
-**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)
-includes landing page, storefront, dashboard, portfolio, and blog templates with twelve Lumen theme
-families, including the dense Studio theme for pro tools and the gradient-led Aura theme, and
-light/dark modes. Use it for personal or
-commercial projects under the MIT license. Create a project with Astro’s official CLI (Node.js
-22.23.4 or newer):
+**Starting a new Astro site?** The [free Astro starter](https://lumen.santi020k.com/starters/astro)
+includes landing page, storefront, dashboard, portfolio, and blog templates. It comes with twelve theme
+families, light and dark modes, and an MIT license for personal and commercial projects.
+
+The Astro CLI requires Node.js 22.23.4 or newer.
 
 ```bash
 npm create astro@latest my-lumen-site -- --template santi020k/lumen/examples/astro-starter --install
@@ -63,31 +62,31 @@ cd my-lumen-site
 npm run dev
 ```
 
-The wizard copies the starter from GitHub and installs its dependencies. No ZIP or global install is
-required. See the [starter README](examples/astro-starter/README.md) for pnpm and manual setup.
+The wizard copies the starter from GitHub and installs its dependencies.
 
-[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·
 [Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·
 [Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
-[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)
+[Read the starter README](examples/astro-starter/README.md) ·
+[View on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)
 
-Choose your framework, install its adapter, and follow the setup guide for styles and runtime.
+**Adding Lumen to an existing app?** Choose your framework for installation, supported toolchains,
+and a first example.
 
-| Framework                                       | Setup guide                                                                                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Astro**                                       | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro)                            |
-| **React**                                       | [React quick start](https://lumen.santi020k.com/docs/frameworks/react)                            |
-| **Web Components**                              | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements)                      |
-| **React Native**                                | [React Native guide](https://lumen.santi020k.com/docs/react-native)                               |
-| **SwiftUI**                                     | [Apple guide](https://lumen.santi020k.com/docs/apple)                                             |
-| **Jetpack Compose**                             | [Android guide](https://lumen.santi020k.com/docs/android)                                         |
-| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "6.1"`       |
-| **GPUI** (Rust native desktop themes & tokens)  | [GPUI guide](https://lumen.santi020k.com/docs/frameworks/gpui) · `lumen-gpui-theme = "6.0"`       |
-| **Tauri v2** (Rust desktop + web/Dioxus UI)     | [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri) · `tauri-ai-workbench` recipe |
+| Framework guide                                                        | Package README                                                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [Astro](https://lumen.santi020k.com/docs/frameworks/astro)             | [Astro](packages/astro/README.md)                                                                                    |
+| [React](https://lumen.santi020k.com/docs/frameworks/react)             | [React](packages/react/README.md)                                                                                    |
+| [Web Components](https://lumen.santi020k.com/docs/frameworks/elements) | [Elements](packages/elements/README.md)                                                                              |
+| [React Native](https://lumen.santi020k.com/docs/react-native)          | [React Native](packages/react-native/README.md)                                                                      |
+| [SwiftUI](https://lumen.santi020k.com/docs/apple)                      | [SwiftUI](packages/swift/README.md)                                                                                  |
+| [Jetpack Compose](https://lumen.santi020k.com/docs/android)            | [Compose](packages/compose/README.md)                                                                                |
+| [Dioxus](https://lumen.santi020k.com/docs/frameworks/dioxus)           | [Dioxus](packages/dioxus/README.md)                                                                                  |
+| [GPUI](https://lumen.santi020k.com/docs/frameworks/gpui)               | [Theme](packages/gpui-theme/README.md) · [gpui-kit](packages/gpui/README.md) · [GPUI CE](packages/gpui-ce/README.md) |
+| [HarmonyOS (pilot)](docs/harmonyos.md)                                 | [ArkUI](packages/arkui/README.md)                                                                                    |
 
-Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 and Rust 1.88+. See each guide for supported toolchains
-and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
-for tokens, icons, integrations, and focused native packages.
+For a Tauri desktop app, follow the [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri)
+and the [AI workbench example](examples/tauri-ai-workbench/README.md).
+Browse the [package directory](https://lumen.santi020k.com/docs/packages) for tokens, icons, and integrations.
 
 > **Explore Lumen 6:** [New components, design, and workflows](https://lumen.santi020k.com/docs/whats-new).
 > Upgrading? Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
@@ -161,14 +160,15 @@ npx skills add santi020k/lumen --skill lumen-ui
 [MCP catalog](https://lumen.santi020k.com/docs/mcp) ·
 [Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)
 
-Design with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)
-and follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)
-for variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports
-Astro, React and Web Components starters for Lumen 6.0.0 and the retained 5.0.0 and 4.4.0 contracts. Native starters target React Native 6.0.0, Compose 6.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. It recognizes every public component in the Lumen Figma library and can export a generated brand palette.
+Use the [Figma integration guide](https://lumen.santi020k.com/docs/figma) to connect the
+[Figma Community library](https://www.figma.com/community/file/1662337342676541513) to code.
+The [local Figma plugin](apps/figma-plugin/README.md) exports web and native starters and generated
+brand palettes. Its README lists the supported frameworks and release versions.
 
 ## Contribute and connect
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.
+To run the docs site or edit a guide, see the [documentation app README](apps/docs/README.md).
 The [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.
 
 [Feedback and support](https://lumen.santi020k.com/support) ·

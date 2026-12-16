@@ -46,6 +46,28 @@ const isWebTarget = (target: LumenPromptTarget | undefined): boolean =>
 const isNativeTarget = (target: LumenPromptTarget | undefined): target is keyof typeof lumenNativeSetupPlatforms =>
   target !== undefined && target in lumenNativeSetupPlatforms
 
+const webDesignContext =
+  'Read any existing design brief (such as docs/design-brief.md). Inspect representative screens, project tokens and supplied references for recurring typography, spacing and imagery.'
+
+const webLayoutCheck =
+  'Try realistic titles and item counts in place of placeholders. Do repeated cards, badges or a three-column grid help comparison or hide priority? Does a template hero, oversized header or repeated decorative animation delay the main task?'
+
+const webBuildGuidance = [
+  webDesignContext,
+  'For additions, preserve the existing design system. For new pages and redesigns, identify the audience, primary task and mobile reading order.',
+  'When the brief leaves the layout open, compare two layouts with different focal points and content grouping before choosing a theme or palette.',
+  webLayoutCheck,
+  'Swiss, Editorial, Cinematic, Industrial, Boutique, Playful and Utility are optional art directions (https://lumen.santi020k.com/guides/design-playground). Never use these labels as preset names.',
+  'Build the layout that best serves the task. For decisions worth reusing across pages, update the project brief or start a short Markdown brief if none exists.'
+].join(' ')
+
+const webReviewGuidance = [
+  webDesignContext,
+  'At phone and desktop widths, check whether the audience can find the primary content or action. Trace the mobile reading order and keyboard focus as columns stack.',
+  webLayoutCheck,
+  'Judge changes against the request and the existing design system. Respect intentional departures, treat the brief as optional and report how each issue affects the task.'
+].join(' ')
+
 const targetGuidance = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
     return 'lumen-gpui-theme is a zero-dependency Rust crate providing Lumen tokens, 100+ gpui-component ThemeSet colors, Zed-compatible syntax highlighting, pure-Rust custom palettes (create_palette), optional bundled variable OFL fonts (`fonts` feature), and optional Lucide SVG assets (`icons` feature). Pair it with gpui-kit / gpui-component for desktop widgets or raw gpui::rgb/hsla for custom elements.'
@@ -83,6 +105,12 @@ const discoveryStep = (target: LumenPromptTarget | undefined): string => {
     ? `Call lumen_search with framework "${target}", limit 5, and kind "component"${target === 'dioxus' ? '.' : ' or "recipe".'}`
     : 'Call lumen_search with the detected framework or native platform, limit 5, and the appropriate kind.'
 }
+
+/** lumen-gpui-theme ships no widgets, so GPUI controls come from the project or gpui-kit / gpui-component. */
+const controlSourceRule = (target: LumenPromptTarget | undefined): string =>
+  target === 'gpui'
+    ? 'For visible controls, reuse a project component or a gpui-kit / gpui-component widget themed through lumen-gpui-theme.'
+    : 'For visible controls, reuse a project component built on Lumen or the target adapter’s public primitive.'
 
 const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
@@ -132,7 +160,7 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
     : [
         'Build the interface below with Lumen UI, following its real component contracts.',
         targetLine(args.target),
-        targetGuidance(args.target),
+        isWebTarget(args.target) ? webBuildGuidance : targetGuidance(args.target),
         quoted('Request', args.request),
         'Workflow:',
         '1. Inspect the project: framework, package manager, global style entry, theme overrides, and the resolved installed Lumen versions from the lockfile.',
@@ -145,7 +173,7 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
           ? '7. Run lumen_validate on each generated Astro, React, or Elements file and fix reported errors; treat warnings as review prompts.'
           : '7. Verify the generated code against the installed adapter types; lumen_validate checks Astro, React, and Elements only.',
         '8. Verify keyboard, focus, accessible names, and loading, empty, error, and disabled states, then run the project checks for the edited surface.',
-        'Rules: never invent a component, prop, variant, event, icon, or import path. Prefer Lumen primitives over hand-built replacements. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.'
+        `Rules: never invent a component, prop, variant, event, icon, or import path. ${controlSourceRule(args.target)} Keep native controls for required platform behavior, compound children, and progressive fallbacks. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.`
       ].join('\n\n')
 
 export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarget | undefined }): string =>
@@ -154,7 +182,7 @@ export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarg
     : [
         'Review the Lumen interface below. Report evidence-backed findings only; do not edit files or upgrade dependencies.',
         targetLine(args.target),
-        targetGuidance(args.target),
+        isWebTarget(args.target) ? webReviewGuidance : targetGuidance(args.target),
         quoted('Scope', args.scope),
         'Workflow:',
         '1. Resolve the installed Lumen versions and call lumen_check_compatibility. When versions differ, review against the installed public types instead of this catalog.',

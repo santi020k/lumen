@@ -74,6 +74,15 @@ The skill and MCP server complement each other: the skill explains how to work, 
 `@santi020k/lumen-mcp` supplies structured catalog search, framework-specific contracts, recipes,
 source, tokens, resources, and rules.
 
+## Choose visible controls
+
+Reuse a project component built on Lumen when it already implements the interaction. Otherwise
+choose the public component from the installed adapter, such as a Lumen button for an action or a
+Lumen field for text entry. Check platform availability before suggesting a replacement. Keep
+native semantics inside primitives, documented compound children, progressive fallbacks, and
+system pickers required by the product. On Astro, React, and Elements, use `lumen_validate` to
+locate raw controls and review its suggestions in context.
+
 ## Web selection controls
 
 Use `Select` as the default for web product option lists, and `Combobox` when the user needs to
@@ -95,9 +104,43 @@ should not opt into a consumer-only policy.
 
 ## Compose a v6 interface
 
+Read the project's design brief if one exists. On an existing site, inspect a related screen
+alongside the target page and trace the repeated spacing, typography, imagery and navigation to
+their source. Keep observed conventions separate from proposed changes.
+
+The [design playground](https://lumen.santi020k.com/guides/design-playground) pairs seven art
+directions with four layouts. Its Markdown export records the audience, task, design evidence,
+proposed direction and verification steps. Adapt it to the project's own content and keep
+reusable decisions with its existing design documentation. The direction names describe
+composition. Use the installed theme contract for `data-lumen-preset`.
+
+The [design challenges](https://lumen.santi020k.com/guides/design-challenges) pair eight working
+sites with their briefs, Astro source and sample assets. Use examples with a similar decision.
+For instance, the [bench configurator](https://lumen.santi020k.com/guides/design-challenges/furniture)
+keeps dimensions visible while finishes change. The
+[rail guide](https://lumen.santi020k.com/guides/design-challenges/travel) keeps the last train
+visible while walks change. Identify the fact your reader needs to keep in view.
+
+When reviewing an implementation, name the task that suffers before proposing a visual change.
+For example, equal cards can help compare plans but bury start times on a festival timetable.
+Use the [component stress test](https://lumen.santi020k.com/guides/component-stress) to rehearse
+long translations, missing media and retry behavior. For coordinated transitions, try the
+[cover picker](https://lumen.santi020k.com/docs/motion-playground#motion-choreography)
+with reduced motion and interrupt a replay by choosing another cover.
+
 Choose a product, editorial, or expressive direction using the existing themes described in the
 [brand guidelines](brand-guidelines.md#flagship-directions). These are design directions, not new
 preset names. Retrieve the installed component contract before choosing props.
+
+For an open brief, compare two structures with the same data, actions and palette. In the
+[photo layout guide](https://lumen.santi020k.com/guides/design-with-lumen), a reader following
+a walk starts with the lead photograph. An editor comparing frames needs equal image sizes.
+Someone finding a shot by time needs aligned timestamps. Pick the structure that makes the
+first task easiest on a phone and a wide screen. Keep the surrounding app's conventions.
+
+Use the [public header slots and Hero properties](styling-contract.md#headers-and-hero-composition)
+when the installed version exposes them. A shorter title measure and more space around one lead
+can distinguish a cover from a working view without changing the heading level or shared theme.
 
 1. Identify the main task, primary content, and one dominant action per task group.
 2. Sketch the reading order with Container, Stack, Grid, and Typography. Let layout own gaps and
@@ -254,11 +297,11 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | React Hook Form composites | `@santi020k/lumen-react-hook-form`                                    | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
 | Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.1.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.2.0` | `LumenUI`                                    | Not applicable                                   |
 | Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension      | `LumenWidgetUI`                              | Not applicable                                   |
 | Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.1.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
 | Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.1.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "6.1"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "6.2"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
 | HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module                    | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
 | Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
@@ -675,7 +718,7 @@ container.
 
 Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
 Native. It covers the complete component catalog with the same markup as the React adapter and
-runs interactions in Rust. Add `lumen-dioxus = "6.1"` to `Cargo.toml`, keep the renderer choice in
+runs interactions in Rust. Add `lumen-dioxus = "6.2"` to `Cargo.toml`, keep the renderer choice in
 the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
 
 ```rust

@@ -82,11 +82,19 @@
 @layer lumen.components {
   @scope ([data-lumen-preset="paper"]) to ([data-lumen-preset]) {
     :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4, h5, h6),
+    /* Scoped selectors only reach inside the root, so a header that carries the preset itself needs :scope. */
+      :where(:scope).ui-hero [data-slot="hero-title"],
+    .ui-hero [data-slot="hero-title"],
+    :where(:scope).ui-page-header [data-slot="page-header-title"],
+    .ui-page-header [data-slot="page-header-title"],
+    :where(:scope).ui-section-header [data-slot="section-header-title"],
+    .ui-section-header [data-slot="section-header-title"],
     .ui-card__title,
     .ui-dialog-title {
       font-family: Georgia, "Times New Roman", serif;
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      /* Paper's serif weight and tracking, unless a page sets the shared heading properties. */
+      font-weight: var(--ui-heading-weight, 500);
+      letter-spacing: var(--ui-heading-tracking, -0.025em);
       text-wrap: balance;
     }
 

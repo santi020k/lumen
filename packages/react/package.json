@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "React primitive components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -103,6 +103,7 @@
       "import": "./dist/data-table-view.js"
     },
     "./styles/data-table-view.css": "./styles/data-table-view.css",
+    "./styles/workspace-panel.css": "./styles/workspace-panel.css",
     "./forms": {
       "types": "./dist/form-workflow.d.ts",
       "import": "./dist/form-workflow.js"

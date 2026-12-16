@@ -1,0 +1,50 @@
+// The workspace panel stylesheet is hand-written, so these checks guard its cascade and layout contract.
+// The React package has no Node types, so it reads files through the TypeScript system host and
+// converts the file URL itself.
+import { sys } from 'typescript'
+import { expect, test } from 'vitest'
+
+/** A file URL as a local path: `/C:/x` becomes `C:/x` on Windows, and a host becomes a UNC share. */
+const filePath = (url: URL): string => {
+  const path = decodeURIComponent(url.pathname)
+
+  if (url.host) return `//${url.host}${path}`
+
+  return /^\/[A-Za-z]:\//u.test(path) ? path.slice(1) : path
+}
+
+const css = sys.readFile(filePath(new URL('../styles/workspace-panel.css', import.meta.url))) ?? ''
+
+test('file URLs become local paths on every platform', () => {
+  expect(filePath(new URL('file:///home/lumen/a%20b.css'))).toBe('/home/lumen/a b.css')
+  expect(filePath(new URL('file:///C:/lumen/styles.css'))).toBe('C:/lumen/styles.css')
+  expect(filePath(new URL('file://server/share/styles.css'))).toBe('//server/share/styles.css')
+})
+
+test('the workspace panel stylesheet is readable', () => {
+  expect(css).toContain('.ui-workspace-panel')
+})
+
+test('workspace panel rules sit in the Lumen component layer so utilities can override them', () => {
+  const order = css.indexOf('@layer theme, base, lumen.tokens, lumen.base, components, lumen.components')
+  const layer = css.indexOf('@layer lumen.components {')
+
+  expect(order).toBeGreaterThanOrEqual(0)
+  expect(layer).toBeGreaterThan(order)
+  expect(css.indexOf('.ui-workspace-panel')).toBeGreaterThan(layer)
+})
+
+test('rail panels choose their layout from their own width', () => {
+  expect(css).not.toContain('@media')
+  expect(css).toMatch(/\.ui-workspace-panel\[data-layout="rail"\] \{\s*container-type: inline-size;/u)
+  expect(css).toContain('@container (min-width: 56rem)')
+})
+
+test('rail tracks have no minimum width, so a narrow stacked panel fits its gap', () => {
+  expect(css).toContain('grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);')
+})
+
+test('header text can shrink and break long words', () => {
+  expect(css).toMatch(/\.ui-workspace-panel__header > \* \{\s*min-width: 0;/u)
+  expect(css).toMatch(/\.ui-workspace-panel__description \{[^}]*overflow-wrap: anywhere;/u)
+})

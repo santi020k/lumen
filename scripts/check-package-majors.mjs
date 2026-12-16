@@ -16,7 +16,7 @@ import { readCrateVersion } from './sync-dioxus-version.mjs'
 import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mjs'
 
 /**
- * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui' | 'gpui-ce' | 'gpui-theme' | 'swift' | 'figma-plugin' | 'claude-plugin' | 'playground-apps'} FamilyMemberKind
+ * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui' | 'gpui-ce' | 'gpui-theme' | 'swift' | 'figma-plugin' | 'claude-plugin' | 'playground-apple' | 'playground-android'} FamilyMemberKind
  * @typedef {{ kind: FamilyMemberKind, name: string, version: string }} FamilyMember
  * @typedef {'major' | 'minor' | 'patch' | 'none'} BumpType
  * @typedef {{ name: string, type: BumpType }} ChangesetRelease
@@ -32,7 +32,8 @@ export const gpuiThemeMemberName = 'lumen-gpui-theme'
 export const swiftMemberName = 'Swift package tag'
 export const figmaPluginMemberName = 'Lumen for Figma plugin (apps/figma-plugin/package.json)'
 export const claudePluginMemberName = 'Lumen UI Claude and Codex plugin (plugins/lumen-ui/plugin.json)'
-export const playgroundAppsMemberName = 'Store playground apps (apps/playground-apple/release.json)'
+export const applePlaygroundMemberName = 'Apple playground (apps/playground-apple/release.json)'
+export const androidPlaygroundMemberName = 'Android playground (apps/playground-android/release.json)'
 
 const familyNamePrefix = '@santi020k/lumen'
 const composeVersionKey = 'lumenComposeVersion'
@@ -169,6 +170,8 @@ export const readManifestVersion = (manifest, path) => {
  * the `@santi020k/lumen` scope prefix are skipped.
  *
  * @param {{
+ *   androidPlaygroundVersion: string,
+ *   applePlaygroundVersion: string,
  *   claudePluginVersion: string,
  *   composeVersion: string,
  *   dioxusVersion: string,
@@ -177,12 +180,13 @@ export const readManifestVersion = (manifest, path) => {
  *   gpuiThemeVersion: string,
  *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
- *   playgroundAppsVersion: string,
  *   swiftTag: string
  * }} sources
  * @returns {FamilyMember[]}
  */
 export const collectFamilyMembers = ({
+  androidPlaygroundVersion,
+  applePlaygroundVersion,
   claudePluginVersion,
   composeVersion,
   dioxusVersion,
@@ -191,7 +195,6 @@ export const collectFamilyMembers = ({
   gpuiThemeVersion,
   gpuiVersion,
   packageManifests,
-  playgroundAppsVersion,
   swiftTag
 }) => {
   /** @type {FamilyMember[]} */
@@ -217,7 +220,8 @@ export const collectFamilyMembers = ({
     { kind: 'swift', name: swiftMemberName, version: swiftTag },
     { kind: 'figma-plugin', name: figmaPluginMemberName, version: figmaPluginVersion },
     { kind: 'claude-plugin', name: claudePluginMemberName, version: claudePluginVersion },
-    { kind: 'playground-apps', name: playgroundAppsMemberName, version: playgroundAppsVersion }
+    { kind: 'playground-apple', name: applePlaygroundMemberName, version: applePlaygroundVersion },
+    { kind: 'playground-android', name: androidPlaygroundMemberName, version: androidPlaygroundVersion }
   ]
 }
 
@@ -387,6 +391,8 @@ export const analyzePendingChangesets = ({ changesets, npmFamilyNames }) => {
  * Runs both checks on sources that are already read.
  *
  * @param {{
+ *   androidPlaygroundVersion: string,
+ *   applePlaygroundVersion: string,
  *   changesets: readonly ChangesetSource[],
  *   claudePluginVersion: string,
  *   composeVersion: string,
@@ -396,7 +402,6 @@ export const analyzePendingChangesets = ({ changesets, npmFamilyNames }) => {
  *   gpuiThemeVersion: string,
  *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
- *   playgroundAppsVersion: string,
  *   swiftTag: string
  * }} sources
  * @returns {{ errors: string[], notes: string[], summary: string }}
@@ -412,7 +417,7 @@ export const checkPackageMajors = ({ changesets, ...versionSources }) => {
     'and the [package] version in packages/dioxus/Cargo.toml, packages/gpui-theme/Cargo.toml, ' +
     `packages/gpui/Cargo.toml, and packages/gpui-ce/Cargo.toml to ${nextMajor} by hand, then run ` +
     '`pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and `node scripts/sync-gpui-version.mjs`. ' +
-    `Move the Figma plugin, the Claude plugin and the store playground apps to ${nextMajor} as well.`
+    `Move packages/swift/release.json, the Figma and AI plugins and the store playground apps to ${nextMajor} as well.`
 
   /** @type {string[]} */
   const errors = []
@@ -498,7 +503,8 @@ const main = async () => {
     releaseManifest,
     figmaPluginManifest,
     claudePluginManifest,
-    playgroundAppsRelease,
+    applePlaygroundRelease,
+    androidPlaygroundRelease,
     changesets
   ] = await Promise.all([
     readPackageManifests(),
@@ -511,10 +517,19 @@ const main = async () => {
     readFile(join(repositoryRoot, 'apps', 'figma-plugin', 'package.json'), 'utf8'),
     readFile(join(repositoryRoot, 'plugins', 'lumen-ui', 'plugin.json'), 'utf8'),
     readFile(join(repositoryRoot, 'apps', 'playground-apple', 'release.json'), 'utf8'),
+    readFile(join(repositoryRoot, 'apps', 'playground-android', 'release.json'), 'utf8'),
     readChangesets()
   ])
 
   const { errors, notes, summary } = checkPackageMajors({
+    androidPlaygroundVersion: readManifestVersion(
+      JSON.parse(androidPlaygroundRelease),
+      'apps/playground-android/release.json'
+    ),
+    applePlaygroundVersion: readManifestVersion(
+      JSON.parse(applePlaygroundRelease),
+      'apps/playground-apple/release.json'
+    ),
     changesets,
     claudePluginVersion: readManifestVersion(JSON.parse(claudePluginManifest), 'plugins/lumen-ui/plugin.json'),
     composeVersion: readComposeVersion(gradleProperties),
@@ -524,7 +539,6 @@ const main = async () => {
     gpuiThemeVersion: readGpuiCrateVersion(gpuiThemeManifest, 'packages/gpui-theme/Cargo.toml'),
     gpuiVersion: readGpuiCrateVersion(gpuiManifest, 'packages/gpui/Cargo.toml'),
     packageManifests,
-    playgroundAppsVersion: readManifestVersion(JSON.parse(playgroundAppsRelease), 'apps/playground-apple/release.json'),
     swiftTag: readSwiftTag(JSON.parse(releaseManifest))
   })
 

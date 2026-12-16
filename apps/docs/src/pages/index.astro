@@ -7,18 +7,18 @@ import {
   Code,
   CodeTabs,
   Eyebrow,
+  Hero,
   Icon,
   Image,
   Link,
+  Pill,
   RevealGroup,
   ScrollReveal,
-  Stack,
   Stat
 } from '@santi020k/lumen-astro'
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
-import HomeBuildLedger from '../components/HomeBuildLedger.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
@@ -28,6 +28,7 @@ import { getPlatformGuide } from '../data/platforms'
 import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { getBenchmarkScreenshot } from '../lib/benchmark-screenshots'
 
 const componentCount = documentedComponentCount
 const aiSkillInstallCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
@@ -134,29 +135,29 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   title={primaryPageMetadata.home.title}
 >
   <main class="home">
-    <section class="home-hero">
-      <div class="home-hero__wash" aria-hidden="true"></div>
-      <Stack class="home-hero__copy" gap="none" align="center">
-        <Link class="home-hero__announce" href="/docs/whats-new">
+    <div class="home-hero">
+      <div class="home-hero__backdrop" aria-hidden="true">
+        <div class="home-hero__grid"></div>
+        <div class="home-hero__wash"></div>
+      </div>
+      <Hero class="home-hero__intro" layout="centered">
+        <Pill class="home-hero__announce" href="/docs/whats-new#lumen-6-2" slot="eyebrow" variant="outline">
           <Badge variant="secondary">New</Badge>
-          <span>Lumen 6 brings a sharper default design</span>
-          <Icon name="arrow-right" />
-        </Link>
-        <h1>
-          The UI library<br />
-          built for <em>AI.</em>
-        </h1>
-        <p class="home-hero__lede">
+          <span>Lumen 6.2: theme-aware headers</span>
+          <Icon decorative name="arrow-right" size="sm" />
+        </Pill>
+        <Fragment slot="title">The UI library<br />built for <em>AI.</em></Fragment>
+        <Fragment slot="description">
           Accessible components for web and native apps, with guidance your coding agent can follow.
-        </p>
-        <div class="home-hero__actions">
+        </Fragment>
+        <Fragment slot="actions">
           <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
             Build with AI
           </ButtonLink>
           <ButtonLink class="home-button-lg" href="#playgrounds" variant="secondary">
             Try the playgrounds
           </ButtonLink>
-        </div>
+        </Fragment>
         <CodeTabs
           ariaLabel="Choose a web framework to install"
           class="home-installer"
@@ -164,13 +165,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           copiedLabel="Install command copied"
           copyLabel="Copy install command"
           items={heroInstallers}
+          slot="footnote"
         />
-      </Stack>
-
-      <ScrollReveal animation="scale" class="home-hero__product" delay={140}>
-        <HomeWorkbench />
-      </ScrollReveal>
-    </section>
+        <ScrollReveal animation="scale" class="home-hero__product" delay={140} slot="aside">
+          <HomeWorkbench />
+        </ScrollReveal>
+      </Hero>
+    </div>
 
     <section class="home-proof" aria-label="Lumen at a glance">
       <div class="home-container home-proof__inner">
@@ -243,7 +244,27 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </div>
         </Card>
       </ScrollReveal>
-      <HomeBuildLedger />
+      <figure class="home-ai__example">
+        <Image
+          alt="Fieldnote dashboard showing project progress and recent activity"
+          class="home-ai__shot home-ai__shot--light"
+          sizes="(min-width: 77rem) 74rem, 100vw"
+          src={getBenchmarkScreenshot('lumen', 'light')}
+          widths={[480, 960, 1440]}
+        />
+        <Image
+          alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
+          class="home-ai__shot home-ai__shot--dark"
+          sizes="(min-width: 77rem) 74rem, 100vw"
+          src={getBenchmarkScreenshot('lumen', 'dark')}
+          widths={[480, 960, 1440]}
+        />
+        <figcaption>
+          Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
+          project added it to the table and showed a confirmation.{' '}
+          <ButtonLink href="/benchmark#lumen-title" showArrow variant="inline">See the prompt and results</ButtonLink>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
@@ -395,14 +416,33 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-hero {
     position: relative;
-    padding: var(--home-section-space) 0 0;
+    isolation: isolate;
+  }
+
+  .home-hero__backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 56rem;
+    pointer-events: none;
+  }
+
+  /* A faint grid that fades out from the headline; it reads as texture, not as content. */
+  .home-hero__grid {
+    position: absolute;
+    inset: -4rem 0 0;
+    background-image:
+      linear-gradient(hsl(var(--line) / .55) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--line) / .55) 1px, transparent 1px);
+    background-position: center top;
+    background-size: 3.5rem 3.5rem;
+    mask-image: radial-gradient(ellipse 58% 52% at 50% 32%, #000 18%, transparent 72%);
   }
 
   .home-hero__wash {
     position: absolute;
     top: -12rem;
     left: 50%;
-    z-index: -1;
     width: min(100rem, 130vw);
     height: 52rem;
     transform: translateX(-50%);
@@ -410,57 +450,48 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       radial-gradient(circle at 30% 35%, hsl(var(--brand) / .17), transparent 31%),
       radial-gradient(circle at 70% 30%, hsl(var(--accent) / .12), transparent 28%);
     filter: blur(18px);
-    pointer-events: none;
   }
 
-  .home-hero__copy {
-    display: flex;
-    width: min(100% - 2.5rem, 61rem);
+  /* Hero owns the layout; the active theme supplies the headline weight and tracking. */
+  .home-hero__intro {
+    --ui-hero-gap: var(--home-section-space);
+    --ui-hero-padding-block: var(--home-section-space);
+    --ui-hero-title-size: clamp(2.5rem, 1rem + 6.5cqi, 5.25rem);
+    width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    padding-block-end: 0;
+  }
+
+  .home-hero__intro :global([data-slot="hero-content"]) {
+    max-width: 61rem;
+    row-gap: clamp(1rem, 2.5cqi, 1.6rem);
+  }
+
+  .home-hero__intro :global([data-slot="hero-eyebrow"]) {
+    margin-block-end: .35rem;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   .home-hero__announce {
-    display: inline-flex;
-    max-width: 100%;
-    align-items: center;
     gap: .6rem;
-    margin-bottom: 1.75rem;
-    padding: .3rem .85rem .3rem .3rem;
-    border: 1px solid hsl(var(--line));
+    text-align: start;
+    padding-inline: .3rem .85rem;
     border-radius: 999px;
-    background: hsl(var(--surface));
-    color: hsl(var(--ink-soft));
-    font-size: .875rem;
-    text-decoration: none;
-    transition: border-color var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+    background: hsl(var(--surface) / .8);
+    font-weight: 500;
+    backdrop-filter: blur(6px);
   }
 
-  .home-hero__announce:hover {
-    border-color: hsl(var(--ink-muted));
-    color: hsl(var(--ink));
+  .home-hero__announce :global(.ui-badge) {
+    flex: none;
   }
 
-  .home-hero__announce :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
+  .home-hero__intro :global([data-slot="hero-title"]) {
+    font-family: var(--app-font-display);
   }
 
-  .home-hero h1 {
-    max-width: 20ch;
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), "Montserrat", sans-serif;
-    font-size: clamp(3rem, 6vw, 5.25rem);
-    font-weight: 700;
-    letter-spacing: -.045em;
-    line-height: 1.06;
-  }
-
-  .home-hero h1 em {
+  .home-hero :global(h1) em {
     position: relative;
     display: inline-block;
     background: linear-gradient(110deg, hsl(var(--brand)), hsl(var(--accent)));
@@ -469,7 +500,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     font-style: normal;
   }
 
-  .home-hero h1 em::after {
+  .home-hero :global(h1) em::after {
     position: absolute;
     right: -.04em;
     bottom: -.08em;
@@ -481,20 +512,15 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     transform: rotate(-1.5deg);
   }
 
-  .home-hero__lede {
+  .home-hero__intro :global([data-slot="hero-description"]) {
     max-width: 36rem;
-    margin: 1.8rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: clamp(1rem, 1.7vw, 1.22rem);
-    line-height: 1.7;
   }
 
-  .home-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .75rem;
-    margin-top: 1.8rem;
+  .home-hero__intro :global([data-slot="hero-footnote"]) {
+    justify-self: stretch;
+    margin-block-start: .25rem;
+    color: inherit;
+    font-size: inherit;
   }
 
   .home-button-lg {
@@ -504,14 +530,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-installer {
     width: min(100%, 34rem);
-    margin-top: 1.5rem;
+    margin-inline: auto;
     text-align: left;
   }
 
   .home-hero__product {
     position: relative;
-    width: min(100% - 2.5rem, 74rem);
-    margin: var(--home-section-space) auto 0;
   }
 
   .home-hero__product::before {
@@ -590,7 +614,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home :global(.home-section__head h2) {
     margin: 0;
     color: hsl(var(--ink));
-    font-family: var(--app-font-display), "Montserrat", sans-serif;
+    font-family: var(--app-font-display);
     font-size: clamp(2rem, 3.5vw, 3rem);
     font-weight: 700;
     text-wrap: balance;
@@ -655,7 +679,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     border: 1px solid hsl(var(--line));
     border-radius: .85rem;
     background: hsl(var(--canvas));
-    box-shadow: 0 2rem 4rem -2rem hsl(var(--ink) / .6);
+    box-shadow: 0 2rem 4rem -2rem hsl(var(--docs-shadow-color) / .6);
   }
 
   .home-use-case__browser-bar {
@@ -708,7 +732,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     border: 3px solid hsl(var(--ink));
     border-radius: 1.3rem;
     background: hsl(var(--ink));
-    box-shadow: 0 1.2rem 2.8rem hsl(var(--ink) / .42);
+    box-shadow: 0 1.2rem 2.8rem hsl(var(--docs-shadow-color) / .42);
   }
 
   .home-use-case__phone > span {
@@ -797,6 +821,38 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     display: grid;
     justify-items: start;
     gap: 1rem;
+  }
+
+  .home-ai__example {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .home-ai__example :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid hsl(var(--line));
+  }
+
+  /* Show the screenshot that matches the page scheme; the hidden one stays lazy and never loads. */
+  .home-ai__example :global(.home-ai__shot--dark),
+  :global(:root.dark) .home-ai__example :global(.home-ai__shot--light) {
+    display: none;
+  }
+
+  :global(:root.dark) .home-ai__example :global(.home-ai__shot--dark) {
+    display: block;
+  }
+
+  .home-ai__example figcaption {
+    display: grid;
+    justify-items: start;
+    gap: .5rem;
+    max-width: 65ch;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
   }
 
   .home-ai__copy > p {
@@ -962,7 +1018,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     border: .35rem solid hsl(var(--surface-strong));
     border-radius: 2rem;
     background: hsl(var(--surface));
-    box-shadow: 0 1.5rem 3rem -.8rem hsl(var(--ink) / .25), 0 0 0 1px hsl(var(--line));
+    box-shadow: 0 1.5rem 3rem -.8rem hsl(var(--docs-shadow-color) / .25), 0 0 0 1px hsl(var(--line));
   }
 
   .home-playgrounds__phone :global(.ui-image) {
@@ -993,7 +1049,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     max-width: 100%;
     transform: translateX(-50%);
     border: 1px solid hsl(var(--line));
-    box-shadow: 0 .5rem 1.5rem hsl(var(--ink) / .08);
+    box-shadow: 0 .5rem 1.5rem hsl(var(--docs-shadow-color) / .08);
     padding: .65rem .9rem;
   }
 
@@ -1096,21 +1152,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     }
 
     .home :global(.home-container),
-    .home-hero__copy,
-    .home-hero__product {
+    .home-hero__intro {
       width: min(100% - 2rem, 74rem);
     }
 
-    .home-hero {
-      padding-top: 3.75rem;
-    }
-
-    .home-hero h1 {
-      font-size: clamp(2.5rem, 10.5vw, 4rem);
-    }
-
-    .home-hero__lede {
-      font-size: .98rem;
+    .home-hero__intro {
+      --ui-hero-padding-block: 3.75rem;
     }
 
     .home-use-case {
@@ -1128,12 +1175,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   @media (max-width: 440px) {
-    .home-hero__actions {
+    .home-hero__intro :global([data-slot="hero-actions"]) {
       width: 100%;
       flex-direction: column;
     }
 
-    .home-hero__actions :global(.ui-button-link) {
+    .home-hero__intro :global([data-slot="hero-actions"] .ui-button-link) {
       width: 100%;
     }
 

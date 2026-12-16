@@ -145,7 +145,7 @@
     "PhoneInput": "892ca90fc4eb077a9135cefd2fec63f0ebe3cfb4aedae1dfc734344d2d3542a5",
     "PieChart": "b76b008bce500f8849594ba281ec33adf758fe7029ac4443d793b95b837d5bf3",
     "Pill": "d9e2caebe5df5542b0f82f6dbe41f463ece6197d7f1b60c81ce51c4d3cb02659",
-    "Popconfirm": "781dd93fb4b471d004c99bb7c56a037ae73bda796edfe7d0e3959d25c83a39d4",
+    "Popconfirm": "b96884b5f11dd516e1c27159da99c0c21aa48f407669d4d636fbcbbb197dc030",
     "Popover": "f3700a2ac59490b429fcadbe7695f92650080d14dd49702d9d7fea03dd78ec76",
     "Progress": "bf51ae59c76027a401dbea73264e3b11b73f964e1fbff27895434ed2cb0dba38",
     "PromptComposer": "340c301c12d8d191319a6d49cf249e61d7fc60959dc22b587f76c77de5c01b68",
@@ -205,7 +205,7 @@
     "Steps": "b844e1a244e168973dc517651134ca41202034a34f7adbb7ce25373e75227035",
     "StreamMessage": "13aaef65d7660a18a8ddbffbe0b79d4b95ee06a8c06836c1c2903fe4329f6f20",
     "SwipeCard": "338175e124a69b69451213839067c4e840d301c8aa7d3155db5a1d24cc2f21cc",
-    "Switch": "7aa64a71c1e93b51b3341372c76a96170835ad8932252edfce67af2c058e0f95",
+    "Switch": "12c2ef40db8d8bc4e67ceb4d0a471dbbf78456894b23cd2c9b3868ed64ba5e8a",
     "Table": "98b9d80ea197ac4c52df67de19d47546cac7a26ecc2b5152f843f9d58c9d1262",
     "Tabs": "ca2d5ee0a382078fb4f7f493a8da5a9915c4ca61103b2a806c5f8eb3aa5125bd",
     "TagGroup": "5f11e4ff7c8d8890a13d19e21ec4b4764b47b3c47fc4e5395656a3e1d455ee98",
@@ -227,7 +227,7 @@
     "Toolbar": "ba02e93e7b517b918cdc0c73f4ff0c67b687395164ce582b20cb8d594ca394e8",
     "Tooltip": "0aeeac2548edd717cc2979702f5c77297f216ddc56cc10984d305fba06b6162f",
     "Tour": "5369e03dde9bfac55289febea34015578c7404b8631e75c69e515dbbc83911c8",
-    "Transfer": "dc4da4e6ce045b313358a32b843f031dd9bb125b11cdcebd2483a3636b466412",
+    "Transfer": "b82bcbced4dac0947c19ea64086a5b3664577875834b865bf219a2fdad90a2d6",
     "Tree": "9799dfe36ded5d19bb71686bb4426c229bb6232d2e6ced0cc81f84f9ed65ba66",
     "TreeGrid": "eabbd75a017529cdcbb00adda8eac3e6b99973397e893ac66e00dc37ac499db0",
     "TreeSelect": "bccdff8b183e7fbdf84d1cdac2d3084a55f47e30d39bebb8af30cfb0fae8e567",
@@ -238,7 +238,7 @@
     "VisuallyHidden": "ea4ee41c8142ce7b450516f43b6380cf84d3d915186564d6149c8a6ffd40b291",
     "WaterfallChart": "d36a92e0820a913f426749c20bffcc9e2856f1b47f6be4ca2691e6edc562f0c2",
     "Watermark": "6271bfd5809fb862eeee2dbfefd77e4c4146b633db57f1f79b630ece050409ae",
-    "WorldMap": "a95609c656eed0cb3651cd3f86466b157ad8130eb1410e6b1f682c2271b3c580"
+    "WorldMap": "b8458b81d36f6240e0c928244e503bc8354ad198ff95c46a4f4a247db8eb2f44"
   },
   "schemaVersion": 2,
   "packages": {
@@ -4829,6 +4829,7 @@
         "./styles/themes/signal.css": "./styles/themes/signal.css",
         "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+        "./styles/workspace-panel.css": "./styles/workspace-panel.css",
         "./tailwind.css": "./tailwind.css"
       },
       "packageJson": "packages/react/package.json",

@@ -1,4 +1,4 @@
-// cspell:words githb serach zq
+// cspell:words ensp githb nbspx serach textareax thinsp zq
 import { describe, expect, test as it } from 'vitest'
 
 import { type LumenFramework, loadLumenData } from './data.js'
@@ -125,6 +125,276 @@ describe('validateCode', () => {
     ])
   })
 
+  it('accepts the marked native children of lumen-date-picker and only those', () => {
+    const picker = (input: string) =>
+      [
+        'defineLumenElements()',
+        '<lumen-label for="date">Appointment</lumen-label>',
+        '<lumen-date-picker>',
+        `  ${input}`,
+        '  <div class="ui-date-picker__control" data-ui-date-picker-control hidden>',
+        '    <button type="button" class="ui-date-picker__trigger" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button>',
+        '  </div>',
+        '  <div class="ui-date-picker__popover" data-ui-date-picker-popover hidden><lumen-calendar></lumen-calendar></div>',
+        '</lumen-date-picker>'
+      ].join('\n')
+    const marked = '<input class="ui-date-picker__native" id="date" type="date" data-ui-date-picker-native>'
+
+    expect(ruleIds(picker(marked), 'elements')).toEqual([])
+    // Without its marked input the enhancer skips the picker, so the trigger stays unnamed too.
+    expect(ruleIds(picker('<input id="date" type="date">'), 'elements')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    expect(ruleIds('defineLumenElements()\n<input type="date" data-ui-date-picker-native>', 'elements')).toEqual([
+      'native-element'
+    ])
+    expect(
+      ruleIds('defineLumenElements()\n<button type="button" data-ui-date-picker-trigger></button>', 'elements')
+    ).toEqual(['missing-accessible-name', 'native-element'])
+    // A comment that looks like the closing tag doesn't end the picker.
+    expect(ruleIds(picker(`<!-- </lumen-date-picker> -->${marked}`), 'elements')).toEqual([])
+  })
+
+  it('accepts the native date inputs of lumen-date-range-picker and only those', () => {
+    const range = (inputs: string) =>
+      ruleIds(`defineLumenElements()\n<lumen-date-range-picker>${inputs}</lumen-date-range-picker>`, 'elements')
+
+    expect(range('<input aria-label="Start" type="date"><input aria-label="End" type="DATE">')).toEqual([])
+    expect(range('<input aria-label="Name" type="text">')).toEqual(['native-element'])
+    expect(range('<!-- </lumen-date-range-picker> --><input aria-label="Start" type="date">')).toEqual([])
+    expect(ruleIds('defineLumenElements()\n<input aria-label="Start" type="date">', 'elements')).toEqual([
+      'native-element'
+    ])
+  })
+
+  it('reports a date picker trigger that the enhancer cannot name', () => {
+    const empty = '<button type="button" data-ui-date-picker-trigger></button>'
+    const picker = (input: string, triggers = empty, before = '') =>
+      ruleIds(
+        `defineLumenElements()\n${before}<lumen-date-picker>${input}<div data-ui-date-picker-control hidden>${triggers}</div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const input = (attributes: string) => `<input type="date" data-ui-date-picker-native ${attributes}>`
+
+    // Without a value element or a label on its input, the enhancer has nothing to name the trigger with.
+    expect(picker(input('id="when"'))).toEqual(['missing-accessible-name'])
+    // A native label names the trigger once the input's id moves to it; lumen-label only styles text.
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when">When</lumen-label>')).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when">When</label>')).toEqual(['native-element'])
+    // An empty label names nothing, while an expression may.
+    expect(picker(input('id="when"'), empty, '<lumen-label for="when"></lumen-label>')).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when"> </label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when">{label}</label>')).toEqual(['native-element'])
+    // HTML reads character references in attributes, and has no htmlFor attribute; that's a React prop.
+    expect(picker(input('id="when"'), empty, '<label for="&#119;hen">When</label>')).toEqual(['native-element'])
+    expect(picker(input('id="when"'), empty, '<label for="when">&#32;&nbsp;</label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    // The enhancer writes text into the value element, which an image or another element without rendered text doesn't show.
+    const valued = (value: string) => `<button type="button" data-ui-date-picker-trigger>${value}</button>`
+    expect(picker(input(''), valued('<img alt="" data-ui-date-picker-value>'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="When"'), valued('<img alt="" data-ui-date-picker-value>'))).toEqual([])
+    expect(picker(input(''), valued('<span data-ui-date-picker-value></span>'))).toEqual([])
+    // HTML ignores /> on a span, so the hidden span still wraps the value; on SVG elements it closes them.
+    expect(picker(input(''), valued('<span hidden /><span data-ui-date-picker-value></span></span>'))).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(
+      picker(input(''), valued('<svg><g aria-hidden="true" /></svg><span data-ui-date-picker-value></span>'))
+    ).toEqual([])
+    // A textarea holds text, so a closing tag written inside it doesn't end the picker: only the
+    // textarea itself is reported, not the picker's required date input.
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<lumen-date-picker><textarea aria-label="Notes"></lumen-date-picker></textarea><input type="date" data-ui-date-picker-native aria-label="When"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>',
+        'elements'
+      )
+    ).toEqual(['native-element'])
+    // Hidden label text adds nothing to the name; exposed and visually hidden text do.
+    expect(picker(input('id="when"'), empty, '<label for="when"><span aria-hidden="true">When</span></label>')).toEqual(
+      ['native-element', 'missing-accessible-name']
+    )
+    expect(picker(input('id="when"'), empty, '<label for="when"><span>When</span></label>')).toEqual(['native-element'])
+    // An empty naming attribute on the label names nothing, so its content still decides.
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label=""></label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label="&#32;">When</label>')).toEqual([
+      'native-element'
+    ])
+    expect(picker(input('id="when"'), empty, '<label for="when" aria-label="When"></label>')).toEqual([
+      'native-element'
+    ])
+    expect(
+      picker(
+        input('id="when"'),
+        empty,
+        '<label for="when"><span aria-hidden="true">📅</span><span class="sr-only">When</span></label>'
+      )
+    ).toEqual(['native-element'])
+    expect(picker(input('id="when"'), empty, '<label htmlFor="when">When</label>')).toEqual([
+      'native-element',
+      'missing-accessible-name'
+    ])
+    // Only label elements label a control; another element's for attribute doesn't.
+    expect(picker(input('id="when"'), empty, '<output for="when"></output>')).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="Appointment"'))).toEqual([])
+    expect(picker(input('aria-labelledby="when-label"'))).toEqual([])
+    // The enhancer handles only the first marked trigger, so a second one needs its own name.
+    expect(picker(input('aria-label="Appointment"'), `${empty}${empty}`)).toEqual(['missing-accessible-name'])
+    // It copies an empty label as it is, which names nothing; an expression may hold a name.
+    expect(picker(input('aria-label=""'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="  " aria-labelledby'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="&#32;&nbsp;"'))).toEqual(['missing-accessible-name'])
+    expect(picker(input('aria-label="" aria-labelledby="when-label"'))).toEqual([])
+    expect(picker(input('aria-label={label}'))).toEqual([])
+  })
+
+  it('names a date picker trigger only when the enhancer can bind the picker', () => {
+    const named = '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button>'
+    const input = (attributes = '') => `<input type="date" data-ui-date-picker-native${attributes}>`
+    const native = input(' aria-label="Appointment"')
+    const unlabelled = input()
+    const control = (triggers: string) => `<div data-ui-date-picker-control hidden>${triggers}</div>`
+    const popover = '<div data-ui-date-picker-popover hidden></div>'
+    const picker = (parts: string) =>
+      ruleIds(`defineLumenElements()\n<lumen-date-picker>${parts}</lumen-date-picker>`, 'elements')
+
+    expect(picker(`${native}${control(named)}${popover}`)).toEqual([])
+    // The enhancer leaves a picker without its native input, control or popover unbound and the trigger unnamed.
+    expect(picker(`${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${named}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${control(named)}`)).toEqual(['missing-accessible-name'])
+    // The enhancer fills only an element that carries the value marker as an attribute, and only the
+    // picker's first one, which must sit inside the trigger.
+    const decoy =
+      '<button type="button" data-ui-date-picker-trigger><span data-note="data-ui-date-picker-value"></span></button>'
+    expect(picker(`${unlabelled}${control(decoy)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${unlabelled}${control(`<span data-ui-date-picker-value></span>${named}`)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${unlabelled}${control(named)}${popover}`)).toEqual([])
+    // The value element names the trigger only with text that assistive technology can read. A blank
+    // placeholder replaces the default prompt unless a chosen date supplies the text.
+    const hiddenValue =
+      '<button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value aria-hidden="true"></span></button>'
+    expect(picker(`${unlabelled}${control(hiddenValue)}${popover}`)).toEqual(['missing-accessible-name'])
+    const withAttributes = (attributes: string) => input(` ${attributes}`)
+    // An encoded space reads as a space, so it's as blank as a literal one.
+    // Browsers read a numeric reference without its semicolon, space references such as &thinsp;, and
+    // a legacy &nbsp without one.
+    for (const placeholder of [
+      'placeholder=" "',
+      'placeholder="&#32;"',
+      'placeholder="&#x20;&Tab;"',
+      'placeholder="&thinsp;"',
+      'placeholder="&#32"',
+      'placeholder="&#x20&ensp;"',
+      'placeholder="&nbsp"'
+    ])
+      expect(picker(`${withAttributes(placeholder)}${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${withAttributes('placeholder="Pick &amp; go"')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder="&#87hen"')}${control(named)}${popover}`)).toEqual([])
+    // In an attribute, &nbsp followed by a letter stays as written, so the prompt has text.
+    expect(picker(`${withAttributes('placeholder="&nbspx"')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder=" " value="2026-12-14"')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder=""')}${control(named)}${popover}`)).toEqual([])
+    expect(picker(`${withAttributes('placeholder="Pick a day"')}${control(named)}${popover}`)).toEqual([])
+    // A hidden element around the value hides it too, while a hidden sibling icon doesn't.
+    const trigger = (content: string) => `<button type="button" data-ui-date-picker-trigger>${content}</button>`
+    const value = '<span data-ui-date-picker-value></span>'
+    expect(picker(`${unlabelled}${control(trigger(`<span aria-hidden="true">${value}</span>`))}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${unlabelled}${control(trigger(`<svg aria-hidden="true"></svg>${value}`))}${popover}`)).toEqual([])
+    // Nested elements of the same name pair up, so the wrapper's own closing tag decides what it wraps.
+    const nested = `<span aria-hidden="true"><span></span>${value}</span>`
+    expect(picker(`${unlabelled}${control(trigger(nested))}${popover}`)).toEqual(['missing-accessible-name'])
+    const closed = `<span aria-hidden="true"><span></span></span>${value}`
+    expect(picker(`${unlabelled}${control(trigger(closed))}${popover}`)).toEqual([])
+    // A closing tag inside a comment or an attribute value closes nothing.
+    for (const content of [
+      `<span aria-hidden="true"><!-- </span> -->${value}</span>`,
+      `<span aria-hidden="true" title="</span>">${value}</span>`,
+      `<span aria-hidden="&#116;rue">${value}</span>`
+    ])
+      expect(picker(`${unlabelled}${control(trigger(content))}${popover}`)).toEqual(['missing-accessible-name'])
+    // A date input keeps only a real calendar date from its value attribute; defaultValue isn't one.
+    for (const attributes of ['value="2026-99-99"', 'value="2026-02-29"', 'defaultValue="2026-12-14"'])
+      expect(picker(`${withAttributes(`placeholder=" " ${attributes}`)}${control(named)}${popover}`)).toEqual([
+        'missing-accessible-name'
+      ])
+    expect(picker(`${withAttributes('placeholder=" " value="2024-02-29"')}${control(named)}${popover}`)).toEqual([])
+    // A popover outside the picker doesn't count.
+    expect(
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker>${native}${control(named)}</lumen-date-picker>${popover}`,
+        'elements'
+      )
+    ).toEqual(['missing-accessible-name'])
+    // The trigger ends at its paired closing tag, so one inside a comment leaves the value inside it.
+    expect(picker(`${unlabelled}${control(trigger(`<!-- </button> -->${value}`))}${popover}`)).toEqual([])
+    // The enhancer takes the first element carrying each marker, whatever its tag, so a later button or
+    // input isn't the one it names or reads.
+    const spanTrigger = '<span data-ui-date-picker-trigger></span>'
+    const emptyTrigger = '<button type="button" data-ui-date-picker-trigger></button>'
+    expect(picker(`${native}${control(`${spanTrigger}${emptyTrigger}`)}${popover}`)).toEqual([
+      'missing-accessible-name'
+    ])
+    expect(picker(`${native}${control(`${named}${spanTrigger}`)}${popover}`)).toEqual([])
+    const spanNative = '<span data-ui-date-picker-native aria-label="Appointment"></span>'
+    expect(picker(`${spanNative}${native}${control(emptyTrigger)}${popover}`)).toEqual(['missing-accessible-name'])
+    // Template content is a separate tree, so the enhancer finds no part inside a template in the
+    // picker. A picker inside a template finds its parts once the template is cloned.
+    const templated = (part: string) => `<template>${part}</template>`
+    expect(picker(`${native}${control(named)}${templated(popover)}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${templated(native)}${control(named)}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${native}${templated(control(''))}${named}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(picker(`${unlabelled}${control(trigger(templated(value)))}${popover}`)).toEqual(['missing-accessible-name'])
+    expect(
+      ruleIds(
+        `defineLumenElements()\n${templated(`<lumen-date-picker>${native}${control(named)}${popover}</lumen-date-picker>`)}`,
+        'elements'
+      )
+    ).toEqual([])
+  })
+
+  it('stays fast with many unclosed date pickers', () => {
+    const trigger = '<button type="button" data-ui-date-picker-trigger></button>'
+    const code = `defineLumenElements()\n${'<lumen-date-picker>'.repeat(2000)}${trigger}`
+    const started = performance.now()
+
+    expect(ruleIds(code, 'elements')).toEqual(['missing-accessible-name'])
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it('stays linear when many open wrappers precede many native tags', () => {
+    const elements = 'defineLumenElements()\n'
+    const cases = [
+      `${elements}${'<lumen-date-picker>'.repeat(5000)}${'<div>'.repeat(20_000)}`,
+      `${elements}${'<lumen-date-picker>'.repeat(4000)}${'<input type="date">'.repeat(5000)}`,
+      `${elements}<lumen-date-picker>${'<lumen-dialog>'.repeat(4000)}${'<button data-ui-date-picker-trigger>x</button>'.repeat(2000)}`
+    ]
+
+    for (const code of cases) {
+      const started = performance.now()
+
+      validate(code, 'elements')
+      // A quadratic scope search took over 600 ms on the first case; the linear one takes about 50 ms.
+      expect(performance.now() - started).toBeLessThan(500)
+    }
+  })
+
   it('stays fast with many unclosed wrappers', () => {
     const imports = "import { Table } from '@santi020k/lumen-react'\n"
     const code = `${imports}${'<Table>'.repeat(2000)}<table />`
@@ -201,12 +471,15 @@ describe('validateCode', () => {
 
   it('suggests Lumen equivalents for native controls', () => {
     const report = validate(
-      '<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="hidden" />'
+      '<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="button" value="Retry" />\n<input type="color" />\n<input type="date" />\n<input type="hidden" />'
     )
 
     expect(report.issues.map(issue => [issue.ruleId, issue.component])).toEqual([
       ['native-element', 'Select'],
-      ['native-element', 'Checkbox']
+      ['native-element', 'Checkbox'],
+      ['native-element', 'Button'],
+      ['native-element', 'ColorPicker'],
+      ['native-element', 'DatePicker']
     ])
   })
 
@@ -648,6 +921,12 @@ describe('markup and text scanning', () => {
 
     expect(nested.tags.map(tag => tag.name)).toEqual(['Card', 'style', 'Button'])
     expect(nested.styleBlocks).toEqual([{ start: 19, text: '.a{}' }])
+    expect(nested.closingTags).toEqual([{ name: 'style', start: 23 }])
+
+    // Comments, attribute values and raw-text bodies hold no closing tags.
+    const closings = scanMarkup('<a title="</b>"><!-- </c> --><style></d></style></a>').closingTags
+
+    expect(closings.map(tag => tag.name)).toEqual(['style', 'a'])
   })
 
   it('stays linear on unterminated tags inside attribute expressions', () => {
@@ -658,6 +937,104 @@ describe('markup and text scanning', () => {
     expect(scanMarkup('<A x={<style>} />'.repeat(20_000)).tags).toHaveLength(40_000)
     expect(scanMarkup('<A x={<script>} />'.repeat(20_000)).tags).toHaveLength(40_000)
     expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('reads character references in date picker attributes in linear time', () => {
+    const picker = (placeholder: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker><input type="date" data-ui-date-picker-native placeholder="${placeholder}"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger><span data-ui-date-picker-value></span></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const started = performance.now()
+
+    expect(picker('&'.repeat(200_000))).toEqual([])
+    expect(picker('&#'.repeat(100_000))).toEqual([])
+    expect(picker(`&${'x'.repeat(200_000)};`)).toEqual([])
+    expect(picker('&#32;'.repeat(40_000))).toEqual(['missing-accessible-name'])
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('reads nested labels once', () => {
+    const picker = (labels: string) =>
+      ruleIds(
+        `defineLumenElements()\n${labels}<lumen-date-picker><input type="date" id="when" data-ui-date-picker-native><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    const started = performance.now()
+
+    // Every native label is reported, so the issue limit ends both lists; only the time matters here.
+    expect(picker(`${'<label>'.repeat(10_000)}x${'</label>'.repeat(10_000)}`)).toHaveLength(200)
+    expect(picker(`${'<label for="when">'.repeat(6_000)}x${'</label>'.repeat(6_000)}`)).toHaveLength(200)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('decodes each text run as written', () => {
+    const named = (content: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-button><button type="button">${content}</button></lumen-button>`,
+        'elements'
+      )
+
+    // Text reads numeric references without a semicolon, and a legacy &nbsp even before a letter.
+    expect(named('&#32&thinsp;')).toContain('missing-accessible-name')
+    expect(named('&nbspx')).not.toContain('missing-accessible-name')
+    expect(named('&ThinSpace;&#x2009')).toContain('missing-accessible-name')
+    // Removing whitespace or a tag between the parts of a reference doesn't make one.
+    expect(named('& #32;')).not.toContain('missing-accessible-name')
+    expect(named('&<b></b>#32;')).not.toContain('missing-accessible-name')
+    expect(named('&#32;<b>&nbsp;</b>')).toContain('missing-accessible-name')
+  })
+
+  it('finds the elements around a date picker value however the nesting breaks', () => {
+    const trigger = (content: string) =>
+      ruleIds(
+        `defineLumenElements()\n<lumen-date-picker><input type="date" data-ui-date-picker-native><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger>${content}<span data-ui-date-picker-value></span></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>`,
+        'elements'
+      )
+    // Unmatched closing tags leave every open element in place, so only a hidden one hides the value.
+    expect(trigger(`${'<span>'.repeat(150)}${'</b>'.repeat(150)}`)).toEqual([])
+    // A closing tag that ends the control around the trigger ends the trigger too, so the value is
+    // outside it and names nothing.
+    expect(trigger(`${'<span>'.repeat(150)}</div>`)).toEqual(['missing-accessible-name'])
+    expect(trigger('<span></span>')).toEqual([])
+    expect(trigger(`<span aria-hidden="true">${'<i>'.repeat(200)}${'</b>'.repeat(200)}`)).toEqual([
+      'missing-accessible-name'
+    ])
+  })
+
+  it('stays linear on many textareas without end tags', () => {
+    // Each textarea that finds no end tag would otherwise search the rest of the input again.
+    const code = '<textarea></x>'.repeat(20_000)
+    const started = performance.now()
+
+    expect(scanMarkup(code).tags).toHaveLength(20_000)
+    expect(performance.now() - started).toBeLessThan(1500)
+  })
+
+  it('reads a native textarea body as text up to its real end tag', () => {
+    const names = (code: string) => scanMarkup(code).tags.map(tag => tag.name)
+
+    // HTML end tags ignore case, and a longer name such as textareax doesn't end the textarea.
+    expect(names('<TEXTAREA>x</textarea><button></button>')).toEqual(['TEXTAREA', 'button'])
+    expect(names('<textarea></textareax><b></b></TEXTAREA ><i></i>')).toEqual(['textarea', 'i'])
+    // A closing tag inside the textarea's text, even after one that shares its prefix, closes nothing.
+    const closing = (code: string) => scanMarkup(code).closingTags.map(tag => tag.name)
+    expect(closing('<textarea></textarea-other></lumen-date-picker></textarea>')).toEqual(['textarea'])
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<lumen-date-picker><textarea aria-label="Notes"></textarea-other></lumen-date-picker></textarea><input type="date" data-ui-date-picker-native aria-label="When"><div data-ui-date-picker-control hidden><button type="button" data-ui-date-picker-trigger></button></div><div data-ui-date-picker-popover hidden></div></lumen-date-picker>',
+        'elements'
+      )
+    ).toEqual(['native-element'])
+    // Without an end tag, the rest is still read as markup; a Textarea component holds markup.
+    expect(names('<textarea><button></button>')).toEqual(['textarea', 'button'])
+    expect(names('<Textarea><b></b></Textarea>')).toEqual(['Textarea', 'b'])
+    expect(
+      ruleIds(
+        'defineLumenElements()\n<TEXTAREA aria-label="Notes">x</textarea><button type="button"></button>',
+        'elements'
+      )
+    ).toContain('missing-accessible-name')
   })
 
   it('still finds tags inside text that turned out not to start a tag', () => {

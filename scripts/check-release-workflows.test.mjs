@@ -6,7 +6,7 @@ import test from 'node:test'
 
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
 
-// cspell:words mktemp xlarge keyevent keyguard stayon
+// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const workflowDirectory = resolve(repositoryRoot, '.github', 'workflows')
@@ -183,13 +183,20 @@ test('the React Native package smoke builds its package outside the release scop
 test('public Apple checks use free standard GitHub runners and preserve every gate', async () => {
   const appleWorkflow = await readWorkflow('apple-native.yml')
 
-  assert.match(appleWorkflow, /runs-on: macos-26/u)
+  assert.match(appleWorkflow, /runs-on: xcode-27/u)
 
-  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'macos-26' \|\| 'ubuntu-latest'/u)
+  assert.match(appleWorkflow, /needs\.classify\.outputs\[matrix\.check\] == 'true' && 'xcode-27' \|\| 'ubuntu-latest'/u)
 
   assert.match(appleWorkflow, /github.event.repository.private == false/u)
 
   assert.match(appleWorkflow, /check: \[swift, react-native, visual, framework-visual\]/u)
+
+  // Leave time for cold Xcode 27.2 builds without extending the other checks.
+  assert.match(
+    appleWorkflow,
+    /'xcode-27' \|\| 'ubuntu-latest' \}\}\n(?: {4}#[^\n]*\n)* {4}timeout-minutes: \$\{\{ matrix\.check == 'swift' && 90 \|\| 60 \}\}\n/u,
+    'the Apple checks job must give only the Swift gate 90 minutes'
+  )
 
   assert.match(
     appleWorkflow,
@@ -205,6 +212,16 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
   assert.match(appleWorkflow, /name: apple-capture-products/u)
 
   assert.match(appleWorkflow, /apple-capture-products\.mjs verify/u)
+
+  assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
+    'if: matrix.shard == 0 || matrix.shard == 1',
+    'device_id="$LUMEN_SIMULATOR_UDID"',
+    'SimDeviceType.iPad-Air-11-inch-M4',
+    'xcrun simctl boot "$device_id"',
+    'xcrun simctl bootstatus "$device_id" -b',
+    '-only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome',
+    'test-without-building'
+  ])
 
   assert.match(appleWorkflow, /test "\$CAPTURE_RESULT" = success/u)
 
@@ -322,6 +339,10 @@ test('the combined Swift gate checks both API baselines from disposable consumer
 })
 
 test('Android signing requires approved main before fetching production credentials', () => {
+  assert.ok(playgroundAndroidWorkflow.includes("require('./apps/playground-android/release.json').version"))
+
+  assert.ok(!playgroundAndroidWorkflow.includes('apps/playground-apple/release.json'))
+
   assert.ok(playgroundAndroidWorkflow.includes("if: github.ref == 'refs/heads/main'"))
 
   assert.ok(playgroundAndroidWorkflow.includes('fetch-depth: 0'))
@@ -584,6 +605,18 @@ test('major release contract changes trigger canaries and are checked before pub
   ])
 })
 
+test('npm publication accepts a prior Swift pin only from its original release', () => {
+  assertOrderedCommands(npmWorkflow, 'Swift release tag', [
+    'name: Verify the Swift package tag before publication',
+    'if [[ "$swift_tag" != "$repository_tag" ]]',
+    `git rev-parse --verify "refs/tags/\${swift_tag}^{commit}"`,
+    'git merge-base --is-ancestor "$swift_revision" "$GITHUB_SHA"',
+    'git show "$swift_revision:registry/release-manifest.json"',
+    '.release.swift.tag == $tag',
+    'name: Create release pull request or publish'
+  ])
+})
+
 test('initial npm publication verifies the complete family before tagging', () => {
   assertOrderedCommands(npmWorkflow, 'npm publication', [
     'name: Verify published npm package family',
@@ -617,9 +650,15 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assertOrderedCommands(auditStep, 'immutable publication source', [
     'audit_revision="$GITHUB_SHA"',
+    'if [[ "$audit_version" =~ ^[0-9]+\\.0\\.0$ ]]',
     `git ls-remote --exit-code --tags origin "refs/tags/v\${audit_version}"`,
     `git fetch origin "refs/tags/v\${audit_version}:refs/tags/v\${audit_version}"`,
     `audit_revision="$(git rev-list -n 1 "v\${audit_version}")"`,
+    'if [[ "$audit_revision" != "$GITHUB_SHA" ]]',
+    'git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"',
+    'audit_args+=(--after-major-release)',
+    'audit_revision="$GITHUB_SHA"',
+    `node scripts/check-published-package-family.mjs --audit-packages "\${audit_args[@]}"`,
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"'
   ])
@@ -662,16 +701,22 @@ test('initial npm publication verifies the complete family before tagging', () =
   assertOrderedCommands(npmWorkflow, 'Compose release launch', [
     'name: Create repository version tag and GitHub Release',
     'name: Create and launch Compose release',
+    'shell: bash',
     `COMPOSE_TAG="compose-v\${COMPOSE_VERSION}"`,
-    'successful_runs="$(',
-    '--json conclusion',
-    'if [[ "$successful_runs" != "0" ]]; then',
+    `git ls-remote --exit-code --tags origin "refs/tags/\${COMPOSE_TAG}"`,
+    'git merge-base --is-ancestor "$existing_commit" "$GITHUB_SHA"',
+    'git show "$existing_commit:packages/compose/gradle.properties"',
+    'grep -Fx "lumenComposeVersion=$COMPOSE_VERSION"',
+    'git diff --exit-code --name-only "$existing_commit" "$GITHUB_SHA" -- packages/compose',
+    "':(exclude)packages/compose/README.md' ':(exclude)packages/compose/wear/README.md'",
+    'node scripts/check-maven-release-artifacts.mjs --version "$COMPOSE_VERSION"',
+    'exit 0',
+    'gh run list',
+    '--json status,headSha',
+    'if [[ "$publication_state" == "attempted" ]]; then',
     'node scripts/check-maven-release-artifacts.mjs --version "$COMPOSE_VERSION"',
     'already published; keeping its immutable tag and artifacts.',
-    `git ls-remote --exit-code --tags origin "refs/tags/\${COMPOSE_TAG}"`,
-    'git diff --quiet "$COMPOSE_TAG" "$GITHUB_SHA" -- packages/compose',
-    'checking publication status',
-    'gh run list',
+    'if [[ "$publication_state" == "active" ]]; then',
     'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
     'gh workflow run publish-compose.yml',
     '--ref "$COMPOSE_TAG"',
@@ -685,6 +730,53 @@ test('initial npm publication verifies the complete family before tagging', () =
     /name: Create (?:repository version tag and GitHub Release|and launch Compose release)\n\s+if: steps\.changesets\.outputs\.published/u,
     'release tag recovery must not depend on Changesets reporting a new publication'
   )
+})
+
+test('an older Compose tag requires verified Maven artifacts and never dispatches another upload', () => {
+  const launch = npmWorkflow.split('      - name: Create and launch Compose release\n')[1]?.split('      - name:')[0]
+  const shell = launch?.split('          COMPOSE_TAG=')[1]
+
+  assert.ok(shell)
+
+  const commands = `
+    git() {
+      case "$1" in
+        ls-remote|fetch) return 0 ;;
+        rev-list) echo older ;;
+        merge-base) test "$FAILURE" != ancestry ;;
+        show) echo "lumenComposeVersion=$COMPOSE_VERSION" ;;
+        diff) test "$FAILURE" != source ;;
+        *) exit 90 ;;
+      esac
+    }
+    gh() { exit 91; }
+    node() {
+      echo "$*"
+      test "$FAILURE" != artifacts
+    }
+    COMPOSE_TAG=${shell}
+  `
+
+  for (const failure of ['', 'ancestry', 'source', 'artifacts']) {
+    const result = spawnSync('bash', ['-eo', 'pipefail', '-c', commands], {
+      encoding: 'utf8',
+      env: { COMPOSE_VERSION: '6.1.0', FAILURE: failure, GITHUB_SHA: 'current' }
+    })
+
+    assert.equal(result.status, failure ? 1 : 0, result.stderr)
+    assert.equal(
+      result.stdout.includes('scripts/check-maven-release-artifacts.mjs --version 6.1.0'),
+      !failure || failure === 'artifacts'
+    )
+  }
+})
+
+test('PR title validation uses the unprivileged pull request event', async () => {
+  const workflow = await readWorkflow('pr-title.yml')
+
+  assert.match(workflow, /^ {2}pull_request:$/mu)
+  assert.match(workflow, /^permissions: \{\}$/mu)
+  assert.doesNotMatch(workflow, /pull_request_target:|actions\/checkout/u)
 })
 
 test('Compose publication validates approved release contracts', () => {
@@ -950,7 +1042,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
 
   const verifyJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  verify:'), gpuiWorkflow.indexOf('  publish:'))
 
-  assert.ok(verifyJob.includes('runs-on: macos-latest'), 'gpui-kit builds on a standard GitHub-hosted macOS runner')
+  assert.ok(verifyJob.includes('runs-on: xcode-27'), 'gpui-kit builds on a standard GitHub-hosted macOS runner')
   assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
   assert.ok(
     verifyJob.includes('crates.io/api/v1/crates/lumen-gpui-theme/'),
@@ -964,7 +1056,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
 
   assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
   assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
-  assert.ok(smokeJob.includes('runs-on: macos-latest'), 'the smoke test must build gpui-kit on macOS')
+  assert.ok(smokeJob.includes('runs-on: xcode-27'), 'the smoke test must build gpui-kit on macOS')
   assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
   assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
   assert.doesNotMatch(smokeJob, /open_window|application\(\)/u, 'the CI smoke test must not open a window')
@@ -1033,7 +1125,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
 
   const verifyJob = gpuiCeWorkflow.slice(gpuiCeWorkflow.indexOf('  verify:'), gpuiCeWorkflow.indexOf('  publish:'))
 
-  assert.ok(verifyJob.includes('runs-on: macos-latest'), 'gpui-ce builds on a standard GitHub-hosted macOS runner')
+  assert.ok(verifyJob.includes('runs-on: xcode-27'), 'gpui-ce builds on a standard GitHub-hosted macOS runner')
   assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
   assert.ok(
     verifyJob.includes('crates.io/api/v1/crates/lumen-gpui-theme/'),
@@ -1051,7 +1143,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
   )
   assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
   assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
-  assert.ok(smokeJob.includes('runs-on: macos-latest'), 'the smoke test must build gpui-ce on macOS')
+  assert.ok(smokeJob.includes('runs-on: xcode-27'), 'the smoke test must build gpui-ce on macOS')
   assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
   assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
   assert.doesNotMatch(smokeJob, /open_window|application\(\)/u, 'the CI smoke test must not open a window')
@@ -1113,7 +1205,7 @@ test('canonical package commands enforce release gates before publication', asyn
   ])
 })
 
-test('published React Native consumers bind signed npm provenance to the release revision', () => {
+test('published native consumers verify each package at its own immutable revision', () => {
   const workflowPath = '.github/workflows/verify-native-release.yml'
 
   assertSelectsCanary(workflowPath, 'web')
@@ -1121,6 +1213,22 @@ test('published React Native consumers bind signed npm provenance to the release
   assertSelectsCanary(workflowPath, 'swift')
 
   assertSelectsCanary(workflowPath, 'compose')
+
+  assertOrderedCommands(publishedNativeWorkflow, 'native package revisions', [
+    'git show "$EXPECTED_REVISION:registry/release-manifest.json"',
+    'resolve_tag_revision "v$SWIFT_VERSION"',
+    'resolve_tag_revision "compose-v$COMPOSE_VERSION"',
+    'resolve_tag_revision "@santi020k/lumen-react-native@$REACT_NATIVE_VERSION"',
+    'git merge-base --is-ancestor "$revision" "$EXPECTED_REVISION"',
+    'git show "$react_native_revision:packages/react-native/package.json"',
+    'git show "$swift_revision:registry/release-manifest.json"',
+    'git show "$compose_revision:packages/compose/gradle.properties"',
+    'echo "react-native-revision=$react_native_revision" >> "$GITHUB_OUTPUT"'
+  ])
+
+  const revisionSource = `EXPECTED_REVISION: \${{ needs.metadata.outputs.react-native-revision }}`
+
+  assert.equal(publishedNativeWorkflow.split(revisionSource).length - 1, 3)
 
   assert.equal(
     [...publishedNativeWorkflow.matchAll(/--revision "\$EXPECTED_REVISION"/gu)].length,
@@ -1150,7 +1258,7 @@ test('published React Native consumers bind signed npm provenance to the release
     'the Xcode Cloud monitor must fail closed on unsuccessful builds'
   )
 
-  assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: macos-26/u)
+  assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: xcode-27/u)
 
   assertOrderedCommands(xcodeCloudChecks, 'published Apple checks', [
     'check:react-native-native-release:ios',

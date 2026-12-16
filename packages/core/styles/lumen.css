@@ -205,7 +205,7 @@
 /* Optional santi020k website appearance. */
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
-  /* Generated from @santi020k/theme/site.css v4.0.0. */
+  /* Generated from @santi020k/theme/site.css v4.1.0. */
   [data-theme="santi020k-light"] {
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
@@ -1849,6 +1849,7 @@
   .ui-section-header [data-slot="section-header-title"],
   .ui-section-header [data-slot="section-header-description"] {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .ui-page-header__title,
@@ -1856,22 +1857,21 @@
   .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
     color: hsl(var(--ink));
-    font-weight: 700;
-    overflow-wrap: anywhere;
+    font-weight: var(--ui-heading-weight, 700);
     text-wrap: balance;
   }
 
   .ui-page-header__title,
   .ui-page-header [data-slot="page-header-title"] {
     font-size: clamp(1.5rem, 1.25rem + 1.5cqi, 2.25rem);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ui-heading-tracking, -0.02em);
     line-height: 1.15;
   }
 
   .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
     font-size: clamp(1.125rem, 1rem + 0.75cqi, 1.375rem);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--ui-heading-tracking, -0.01em);
     line-height: 1.25;
   }
 
@@ -1933,10 +1933,23 @@
   }
 
   /* Header actions sit in a narrow row at small widths and large text; let long labels wrap. */
+  .ui-hero__actions > :is(.ui-button, .ui-button-link),
   .ui-page-header__actions > :is(.ui-button, .ui-button-link),
   .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-hero [data-slot="hero-actions"] > :is(.ui-button, .ui-button-link),
   .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
-  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link),
+  /* The Elements host uses display: contents, so its anchor carries the button classes. */
+    :is(
+      .ui-hero__actions,
+      .ui-page-header__actions,
+      .ui-section-header__actions,
+      .ui-hero [data-slot="hero-actions"],
+      .ui-page-header > [data-slot="page-header-actions"],
+      .ui-section-header > [data-slot="section-header-actions"]
+    )
+    > lumen-button-link
+    > .ui-button-link {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2061,14 +2074,15 @@
     min-width: 0;
     flex-wrap: wrap;
     align-items: center;
-    padding-block: clamp(2.5rem, 6vw, 6rem);
+    padding-block: var(--ui-hero-padding-block, clamp(2.5rem, 6vw, 6rem));
     color: hsl(var(--ink-soft));
-    gap: clamp(2rem, 4vw, 4rem);
+    gap: var(--ui-hero-gap, clamp(2rem, 4vw, 4rem));
   }
 
   .ui-hero__content,
   .ui-hero > [data-slot="hero-content"] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     flex: 1 1 100%;
     align-content: start;
@@ -2085,17 +2099,17 @@
   .ui-hero [data-slot="hero-description"],
   .ui-hero [data-slot="hero-footnote"] {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .ui-hero__title,
   .ui-hero [data-slot="hero-title"] {
-    max-width: 20ch;
+    max-width: var(--ui-hero-title-measure, 20ch);
     color: hsl(var(--ink));
-    font-size: clamp(2.25rem, 1.5rem + 4cqi, 4rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-size: var(--ui-hero-title-size, clamp(2.25rem, 1.5rem + 4cqi, 4rem));
+    font-weight: var(--ui-heading-weight, 800);
+    letter-spacing: var(--ui-heading-tracking, -0.03em);
     line-height: 1.05;
-    overflow-wrap: anywhere;
     text-wrap: balance;
   }
 
@@ -2110,6 +2124,8 @@
   .ui-hero__actions,
   .ui-hero [data-slot="hero-actions"] {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: wrap;
     align-items: center;
     margin-block-start: 0.5rem;
@@ -2172,7 +2188,7 @@
 
   .ui-hero--centered .ui-hero__title,
   .ui-hero--centered [data-slot="hero-title"] {
-    max-width: 22ch;
+    max-width: var(--ui-hero-title-measure, 22ch);
   }
 
   .ui-hero--centered .ui-hero__actions,
@@ -5244,6 +5260,15 @@
 
   .ui-switch:checked::before {
     transform: translateX(1.1rem);
+  }
+
+  .ui-switch:dir(rtl)::before {
+    right: 0.16rem;
+    left: auto;
+  }
+
+  .ui-switch:dir(rtl):checked::before {
+    transform: translateX(-1.1rem);
   }
 
   .ui-slider {
@@ -11426,7 +11451,10 @@
     padding: 0.375rem;
   }
 
-  .ui-command > :is(input, .ui-input):first-child {
+  /* The Elements input host uses display: contents, so its native input takes the header styling
+     at the same specificity as a direct input. */
+  .ui-command > :is(input, .ui-input):first-child,
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input) {
     inline-size: calc(100% + 0.75rem);
     min-block-size: 2.75rem;
     margin: -0.375rem -0.375rem 0.25rem;
@@ -11439,9 +11467,27 @@
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 
-  .ui-command > :is(input, .ui-input):first-child:focus-visible {
-    outline: none;
+  /* Forced colors drop the underline shadow but draw the transparent outline in a system color.
+     The outline sits inside the input so the panel's overflow doesn't clip it. */
+  .ui-command > :is(input, .ui-input):first-child:focus-visible,
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
+  }
+
+  /* An invalid search keeps the shared danger treatment on the header's underline. */
+  .ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid),
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid) {
+    border-block-end-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
+  .ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-command
+    > :where(lumen-input):first-child
+    > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-block-end-color: hsl(var(--danger));
+    box-shadow: inset 0 -2px 0 hsl(var(--danger));
   }
 
   .ui-command :where(button, [data-ui-command-item], [role="option"]) {
@@ -21795,8 +21841,14 @@
     }
 
     /* Fields keep the shared soft shadow; a scoped shadow here would also hide the focus ring
-       on invalid fields. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
+       on invalid fields. A Command's search field keeps the panel's header row, so these field
+       rules skip it, as they skip fields inside an InputGroup or PhoneInput. */
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ),
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
@@ -21806,13 +21858,12 @@
     /* Each selector names one field so the stylesheet generator keeps Input, Textarea, Select and
        InputOTP in separate parts. The repeated classes keep the weight a shared :is() list gave every
        field: that of the Input selector, (0,3,0) before the state filters. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]),
     .ui-textarea.ui-textarea.ui-textarea:not(
         :disabled,
         [aria-disabled="true"],
@@ -21836,7 +21887,12 @@
       ) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(
         :disabled,
         [aria-disabled="true"],
         [readonly],
@@ -21877,12 +21933,12 @@
     /* Focused fields and open pickers share the ring. The picker selectors add aria-haspopup to match
        the specificity of the resting border rule above while naming one component each, so the
        stylesheet generator keeps Select and DatePicker in separate parts. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+    .ui-input:not(
+        .ui-phone-input__number,
+        .ui-input-group .ui-input,
+        .ui-command > :first-child,
+        .ui-command > :where(lumen-input):first-child > *
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
     .ui-textarea.ui-textarea.ui-textarea:not(
         :disabled,
         [aria-disabled="true"],

@@ -1,5 +1,19 @@
 # @santi020k/lumen-core
 
+## 6.2.0
+
+### Minor Changes
+
+- Expose stable styling slots for Hero, PageHeader and SectionHeader and apply preset typography to their titles. Hero now wraps long action labels and accepts CSS custom properties for title size, line length, vertical padding and the gap beside media. The Astro editorial template reserves its largest heading for the cover and fits its article grid to the available space.
+
+### Patch Changes
+
+- Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
+
+- Update the phone number metadata for validation and formatting, including the bundled data for SwiftUI, ArkUI, and Dioxus.
+
+- Keep a field's error when it is disabled while focused, directly or through its fieldset. Browsers move focus off a control that becomes disabled, and Astro and Web Components forms no longer validate it on that blur.
+
 ## 6.1.0
 
 ### Patch Changes

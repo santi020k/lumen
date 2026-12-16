@@ -1,5 +1,22 @@
 # @santi020k/lumen-astro
 
+## 6.2.0
+
+### Minor Changes
+
+- Expose stable styling slots for Hero, PageHeader and SectionHeader and apply preset typography to their titles. Hero now wraps long action labels and accepts CSS custom properties for title size, line length, vertical padding and the gap beside media. The Astro editorial template reserves its largest heading for the cover and fits its article grid to the available space.
+
+### Patch Changes
+
+- Use the themed Select for the WorldMap country picker and reuse Lumen buttons and fields in Astro compositions. Guide AI-generated interfaces toward project components built on Lumen and the public controls available in each adapter.
+
+- Mirror the Switch thumb in right-to-left layouts. The off position starts on the right and the thumb moves left when checked.
+- Keep Select options available when a select that started disabled is enabled. Current Chromium and WebKit report every option of a disabled select as disabled, so the WorldMap country picker could not choose a country.
+- Keep a Tab stop in a radio group, toolbar, toggle group or menubar that binds while hidden, so keyboard users can enter it once it is shown.
+- Let a WorldMap selection that a `change` listener starts, including one that rebinds the map, own the outline, label and select event. A listener that rebinds the map and keeps the country, even in new shapes, still gets its outline and event; one that renders another country keeps that choice.
+- Updated dependencies [`d89b7fb`, `d89b7fb`]:
+  - @santi020k/lumen-core@6.2.0
+
 ## 6.1.0
 
 ### Patch Changes

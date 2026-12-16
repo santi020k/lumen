@@ -24,7 +24,7 @@ root exports. The component has no mapping dependency and makes no runtime netwo
 Custom `countries` can supply a subset or alternative SVG geometry using the documented 1000 × 400
 equirectangular projection. See [map data provenance](../maps/README.md) for the dataset, license,
 coordinate bounds, generator, and territory conventions. Small countries remain selectable through
-the native chooser even when their shapes are too small to tap comfortably.
+the country chooser even when their shapes are too small to tap comfortably.
 
 Use `initialView="highlighted"` (Elements: `initial-view="highlighted"`) to start fitted to the
 highlighted country geometry. The Fit highlighted countries button repeats the fit; an empty set
@@ -76,7 +76,7 @@ to report only nonempty country selections, so existing detail callbacks keep th
 
 Astro and Elements emit a bubbling `ui:world-map-select` event when a different country is selected:
 `{ countryId, highlighted, label }`. The consumer decides whether to open a travel entry or update
-other UI. Hover labels are decorative; the labeled native select provides the keyboard path.
+other UI. Hover labels are decorative; the labeled country picker provides the keyboard path. Astro enhances it with Lumen Select.
 
 For Web Components, register only the map when desired:
 

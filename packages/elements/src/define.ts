@@ -410,6 +410,7 @@ import {
   getFocusable,
   getOwnedTarget,
   hasDocument,
+  hasScalarFormControl,
   LumenAnchorBehaviorElement,
   LumenAnchorElement,
   LumenCollapsibleElement,
@@ -441,7 +442,8 @@ import {
   lumenLinkElementConfig,
   lumenScrollProgressElementConfig,
   lumenSearchFieldElementConfig,
-  lumenSkipLinkElementConfig
+  lumenSkipLinkElementConfig,
+  onScalarFormControlReady
 } from './editorial-behaviors.js'
 import {
   createLumenElementClass as createStandaloneLumenElementClass,
@@ -9086,12 +9088,47 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 }
 
+type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextareaFormControlElement
+
+/**
+ * A Lumen Textarea takes a current value only once it holds its native control. A clone copies the
+ * control child but takes it only when it connects, so the child alone doesn't count. Copies of Lumen
+ * share the record of which Textareas hold their control.
+ */
+const textareaControlReady = (output: ThemeBuilderOutput): boolean => hasScalarFormControl(output)
+
+type DefinitionRegistry = Pick<CustomElementRegistry, 'whenDefined'>
+
+const isDefinitionRegistry = (value: unknown): value is DefinitionRegistry =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'whenDefined') === 'function'
+
+/** The registry that upgrades an element: its scoped registry where the browser has them, else the global one. */
+const registryOf = (element: Element): DefinitionRegistry => {
+  const scoped: unknown = Reflect.get(element, 'customElementRegistry')
+
+  return isDefinitionRegistry(scoped) ? scoped : customElements
+}
+
+/** An upgraded Textarea from another copy of Lumen, which may be too old to report its control. */
+const otherCopyTextarea = (output: ThemeBuilderOutput): boolean =>
+  !(output instanceof LumenScalarFormControlElement) && Reflect.has(output, 'value')
+
+/**
+ * Whether a Textarea holds its control once every element connecting with the builder has connected.
+ * By then a Textarea from an older copy of Lumen has taken its control child, so the child shows it.
+ */
+const textareaControlShown = (output: ThemeBuilderOutput): boolean =>
+  textareaControlReady(output) ||
+  (otherCopyTextarea(output) && output.querySelector(':scope > [data-ui-element-control]') !== null)
+
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private currentExportFormat: LumenThemeBuilderExportFormat = 'css'
   private currentExportValue = ''
   private currentScheme: LumenThemeBuilderScheme = 'light'
   private currentTokens: LumenThemeTokens | null = null
+  /** The output that receives the export once Textarea registers; the latest one wins. */
+  private pendingTextareaOutput: ThemeBuilderOutput | null = null
 
   override connectedCallback() {
     super.connectedCallback()
@@ -9130,7 +9167,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     const exportButton = this.querySelector<HTMLButtonElement>('[data-ui-theme-export]')
 
-    const output = this.querySelector<HTMLTextAreaElement | HTMLOutputElement>('[data-ui-theme-output]')
+    const output = this.querySelector<ThemeBuilderOutput>('[data-ui-theme-output]')
 
     const exportFormatButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-ui-theme-export-format]')]
 
@@ -9311,7 +9348,9 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
           update(false)
         }
 
-        const value = output?.value || this.currentExportValue
+        // Both paths above generate the export. A Textarea that isn't ready yet takes it later, so its
+        // field may still hold older text.
+        const value = this.currentExportValue
 
         try {
           navigator.clipboard.writeText(value).catch(() => null)
@@ -9525,14 +9564,62 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     }
   }
 
-  #writeExport(output: HTMLTextAreaElement | HTMLOutputElement | null): void {
+  #writeExport(output: ThemeBuilderOutput | null): void {
     if (!this.currentTokens) return
 
     this.currentExportValue = exportThemeBuilderValue(this.currentTokens, this.currentScheme, this.currentExportFormat)
 
-    if (output) {
-      output.value = this.currentExportValue
+    if (output?.localName === 'lumen-textarea' && !textareaControlReady(output)) {
+      this.#writeExportOnUpgrade(output).catch(() => undefined)
+
+      return
     }
+
+    // The current output takes this export, so a former output still waiting for Textarea gets none.
+    this.pendingTextareaOutput = null
+
+    if (output) output.value = this.currentExportValue
+  }
+
+  /**
+   * Textarea may register after the builder, in any registry, or connect after it when both connect
+   * together. Before its control exists, a value lands in its value attribute, the authored reset
+   * default, so wait for the control and write the latest export as the current value instead.
+   */
+  async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
+    // A replacement output, such as one found after the builder reconnects, takes the pending write.
+    this.pendingTextareaOutput = output
+
+    if (otherCopyTextarea(output)) {
+      // A Textarea from another copy of Lumen has already upgraded and connects with the builder, so
+      // check it once that has finished.
+      await Promise.resolve()
+    } else {
+      await new Promise<void>(resolve => {
+        // A Lumen Textarea reports when it takes its control, in any registry, so the write lands
+        // before anything awaiting its definition runs.
+        onScalarFormControlReady(output, resolve)
+
+        // An older copy of Lumen doesn't report it. A Textarea it defines, in the registry that
+        // holds the output, has taken its control once the definition settles.
+        const wakeForOlderCopy = async (): Promise<void> => {
+          await registryOf(output).whenDefined(output.localName)
+
+          if (otherCopyTextarea(output)) resolve()
+        }
+
+        wakeForOlderCopy().catch(() => undefined)
+      })
+    }
+
+    if (this.pendingTextareaOutput !== output) return
+
+    this.pendingTextareaOutput = null
+
+    // An output without its control yet, moved out of the builder, or disconnected with it, gets the
+    // next export instead: reconnecting runs setup again once the output holds its control.
+    if (textareaControlShown(output) && output.isConnected && this.contains(output))
+      output.value = this.currentExportValue
   }
 }
 

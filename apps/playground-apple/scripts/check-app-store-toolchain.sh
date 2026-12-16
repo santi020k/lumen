@@ -17,12 +17,11 @@ if [[ -z "$xcode_version" ]]; then
 fi
 
 xcode_major="${xcode_version%%.*}"
-sdk_major="${iphoneos_sdk_version%%.*}"
 macos_major="${macos_product_version%%.*}"
 
 # Apple published stable Xcode 27 (27A266a) on September 14, 2026.
 # https://developer.apple.com/news/releases/
-# Preserve stable Xcode 26 support and admit only the verified Xcode 27 release.
+# Xcode 27.2 is build 27B52 and ships the iOS 27.2 SDK.
 xcode_build="$(print -r -- "$xcode_version_output" | sed -nE 's/^Build version ([A-Za-z0-9]+)$/\1/p' | head -n 1)"
 
 if [[ "${(L)xcode_version_output}" =~ 'beta|preview|rc|release candidate' ]]; then
@@ -30,9 +29,8 @@ if [[ "${(L)xcode_version_output}" =~ 'beta|preview|rc|release candidate' ]]; th
     exit 1
 fi
 
-if [[ "$xcode_major" == "26" && "$sdk_major" == "26" && ! "$xcode_build" =~ '[a-z]$' ]]; then
-    maximum_macos_major=26
-elif [[ ( "$xcode_version" == "27" || "$xcode_version" == "27.0" ) && "$xcode_build" == "27A266a" && "$iphoneos_sdk_version" == "27.0" ]]; then
+if [[ ( ( "$xcode_version" == "27" || "$xcode_version" == "27.0" ) && "$xcode_build" == "27A266a" && "$iphoneos_sdk_version" == "27.0" ) ||
+      ( "$xcode_version" == "27.2" && "$xcode_build" == "27B52" && "$iphoneos_sdk_version" == "27.2" ) ]]; then
     maximum_macos_major=27
     macos_minor="${macos_product_version#*.}"
     macos_minor="${macos_minor%%.*}"
@@ -41,7 +39,7 @@ elif [[ ( "$xcode_version" == "27" || "$xcode_version" == "27.0" ) && "$xcode_bu
         exit 1
     fi
 else
-    print -u2 "App Store releases require a verified stable Xcode 26/iOS 26 or Xcode 27 (27A266a)/iOS 27.0 toolchain; found Xcode $xcode_version ($xcode_build) and iOS SDK $iphoneos_sdk_version."
+    print -u2 "App Store releases require a verified stable Xcode 27.0 or 27.2 toolchain; found Xcode $xcode_version ($xcode_build) and iOS SDK $iphoneos_sdk_version."
     exit 1
 fi
 

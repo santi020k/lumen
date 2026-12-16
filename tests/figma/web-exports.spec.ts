@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 for (const [platform, prefix, version, port] of [
-  ['astro', '', '6.1.0', 4765],
+  ['astro', '', '6.2.0', 4765],
   ['astro', '', '6.0.0', 4764],
   ['react', '', '6.0.0', 4764],
   ['elements', '', '6.0.0', 4764],
-  ['react', 'workspace/', '6.1.0', 4765],
-  ['elements', 'workspace/', '6.1.0', 4765],
+  ['react', 'workspace/', '6.2.0', 4765],
+  ['elements', 'workspace/', '6.2.0', 4765],
   ['astro', '', '5.0.0', 4762],
   ['react', '', '5.0.0', 4762],
   ['elements', '', '5.0.0', 4762],
@@ -49,7 +49,7 @@ const brandFamily = (platform: 'react' | 'elements', version: string) => {
 
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
-    ['6.1.0', 4765, 'workspace/'],
+    ['6.2.0', 4765, 'workspace/'],
     ['6.0.0', 4764, ''],
     ['5.0.0', 4762, ''],
     ['4.4.0', 4763, ''],

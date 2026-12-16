@@ -13,11 +13,14 @@ intercept taps, so dismissal keeps the user's focus on their existing control.
 `dismissLabel` localizes the accessibility action. Optional children customize the
 Lumen button's visible label without replacing its accessible name.
 
-SwiftUI exposes `LumenTooltip(label, text, isPresented: Binding<Bool>)`. Its Lumen
-anchor opens native contextual-help presentation on tap, long press or pointer
+SwiftUI exposes `LumenTooltip(label, text, isPresented: Binding<Bool>)`. Its default
+text anchor opens native contextual-help presentation on tap, long press or pointer
 hover. SwiftUI owns popover placement, outside dismissal and focus restoration;
 compact iOS presentation uses the operating system's adaptive popover behavior.
 An explicit localized `dismissLabel` button provides touch and keyboard dismissal.
+Pass `icon: .info` for an icon-only trigger with the supplied label as its accessible
+name. The icon opens only on activation (tap, click or keyboard), not on long press or
+pointer hover, and dismissal returns keyboard and accessibility focus to the trigger.
 Disabled or blank-content RN/Swift controls suppress presentation; missing names
 do not render an unnamed anchor. All anchors use existing Lumen touch targets and focus states.
 

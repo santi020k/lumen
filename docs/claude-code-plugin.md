@@ -90,7 +90,7 @@ public marketplace:
 claude --plugin-dir ./plugins/lumen-ui
 ```
 
-`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-6.0.0-claude.zip` for a clean
+`pnpm run package:plugin` also creates `dist/plugins/lumen-ui-6.0.1-claude.zip` for a clean
 installation fixture. Test a fresh install and an upgrade using a temporary local marketplace
 and `--scope local`, then verify all three cached skills and the exact MCP pin. Remove only that
 test installation and marketplace after verification. A successful cache install does not prove
@@ -112,6 +112,32 @@ Before publishing a plugin update, run the strict validators and test its instal
 public source. Confirm that it exposes three skills, one read-only MCP server, and one optional
 read-only reviewer. Build and migration skills edit only within the user-authorized scope.
 
+### Preview the directory bundle
+
+The directory uses the hosted catalog. Its [workflow text](../plugins/claude-directory/) shares
+skill names, descriptions, component guidance and review checklists with the local plugin.
+The review skill looks up public contracts. Its optional reviewer can only read and search
+project files. Keep private source and paths out of catalog requests.
+
+Preview the current checkout in a fresh directory from the repository root.
+
+```bash
+preview="$(mktemp -d)/lumen-ui"
+node scripts/stage-claude-plugin.mjs . "$preview"
+claude plugin validate "$preview" --strict
+```
+
+The [staging script](../scripts/stage-claude-plugin.mjs) selects the shared sections by heading.
+Keep local setup commands, environment variables and references to configuration files out of
+the listing and hosted workflows. Use plain relative links for bundled guides. Keep external
+links in the top-level README and structured URL fields. Claude discovers the hosted server,
+reviewer and skills at their default paths.
+
+`pnpm run check:plugin-package` also prepares this bundle in memory and checks for known issues.
+Only the [directory checks](https://claude.com/docs/plugins/pre-submission-checklist) assess
+the submitted revision against Anthropic's full policy. Check pending appeals before the next
+release. A new mirror version can close an appeal on the preceding version.
+
 ### Automatic directory source updates
 
 Anthropic's scanner downloads the whole GitHub source repository. The standalone
@@ -126,13 +152,19 @@ pinned local MCP. The directory mirror sends catalog queries to the hosted servi
 through a separate [connector submission](https://claude.com/docs/connectors/building/submission).
 
 The first sync uses the source plugin version. Later syncs use a newer source version when
-available and otherwise increment the mirror's patch version. The source version follows the Lumen
-major (see [Shared major versions](../CONTRIBUTING.md#shared-major-versions)), so a major Lumen
-release publishes the plugin at `X.0.0`. Lumen 6 is the exception: the plugin joined the shared major
-after the `v6.0.0` tag, which still carries plugin 1.1.0, so the mirror stays at 1.1.6 until the
-next stable release tag publishes 6.0.0. Each mirror commit names the source
-Lumen tag. Rerun the workflow from `main` to sync the latest stable release after a setup or delivery
-failure.
+available and otherwise increment the mirror's patch version when the contents change. The source
+version follows the [Lumen major](../CONTRIBUTING.md#shared-major-versions). Each mirror commit
+names the source Lumen tag. For example, [plugin 6.0.0](https://github.com/santi020k/lumen-claude-plugin/commit/ca954ab515bd9703911d899714c5c8fb8fb2f39c)
+came from Lumen `v6.1.0`. The new staging script requires a release tag containing
+`plugins/claude-directory/`. Once that tag ships, rerun the workflow from `main` to retry a
+failed delivery of the latest stable release.
+
+The workflow skips a release from before the directory listing, so a rollback to one leaves the
+newer mirror revision in place. To withdraw a bad mirror revision, ship a corrective release that
+includes `plugins/claude-directory/`. Reverting the mirror's `main` yourself works only until the
+next sync: while the bad release is still the latest stable release, rerunning the workflow restores
+it, so don't rerun it until the corrective release ships. Anthropic decides separately whether the
+directory publishes a revision.
 
 For one-time setup, create the empty public mirror repository with `main` as its default branch.
 Add a write-enabled deploy key restricted to that repository. Store its private key in the dedicated

@@ -56,10 +56,15 @@ pnpm add -D @santi020k/lumen@6
 Move `@santi020k/lumen-core` to 6 as well if you import it directly, as the PhoneInput and palette
 examples below do: `pnpm add @santi020k/lumen-core@6`.
 
-Native packages move to 6.0.0 the same way, and the Rust crates make their first release at 6.0.0:
+Native packages move to the 6 line the same way; the Rust crates made their first release at 6.0.0.
+Swift Package Manager and Cargo pick the newest 6.x release when they resolve these requirements
+fresh. An existing `Package.resolved` or `Cargo.lock` keeps its pinned version, so update the
+package (`swift package update`, `cargo update -p <crate>`) to move to a newer 6.x release. Gradle
+needs an exact version: the snippet shows the first 6.x release, and the
+[native components guide](native-components.md) lists the newest one.
 
 ```swift
-.package(url: "https://github.com/santi020k/lumen", exact: "6.0.0")
+.package(url: "https://github.com/santi020k/lumen", from: "6.0.0")
 ```
 
 ```kotlin
@@ -69,7 +74,7 @@ implementation("com.santi020k:lumen-compose-wear:6.0.0")
 
 ```bash
 pnpm add @santi020k/lumen-react-native@6
-cargo add lumen-dioxus@6.0
+cargo add lumen-dioxus@6
 ```
 
 The `lumen-gpui-theme`, `lumen-gpui` and `lumen-gpui-ce` crates also release at 6.0.0.
@@ -280,6 +285,10 @@ with `useThemeToggle({ defaultTheme: 'dark' })`. The options also take `lightThe
 next to `theme`, `setTheme` and `toggleTheme`. Rename `theme-change` listeners to `ui:theme-change`
 and read `event.detail.theme`. If an inline script restores the theme before the page paints, read
 the same key there. The Astro `ThemeToggle` already used `lumen-theme` and `ui:theme-change`.
+
+`lumen-theme-toggle` now paints its transition overlay with the page background it reads before the
+theme changes, instead of fixed santi020k colors. If you styled around the old colors, check the
+transition on your own background.
 
 ### Core exports
 
@@ -582,9 +591,17 @@ Lumen 5 CLI's v4 migration for that project.
   stays while an installed Lumen package is older than 6. Pass `--target all` or set
   `LUMEN_MCP_TARGET=all` to keep every tool, or name targets such as `--target react,swiftui`.
   Hosted servers read the same choice from `?target=`.
-- Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`. The
-  `loadLumenData().migration` field, the retired 4.0.0 contract, is gone; read `.migrationV5` or the
-  new `.migrationV6`.
+- `lumen_get_tokens` and the `lumen://tokens` resource return compact theme summaries. The resource
+  can't select a theme: call `lumen_get_tokens` with `theme`, an id or a label, for one theme's
+  fonts, key colors, stylesheet imports and native APIs. An unknown theme is an error that lists the
+  valid ids.
+- `lumen_search_icons` accepts `framework`: each match then carries one `code` snippet for that
+  target instead of a usage map for every target. `code` is `null` when the target has no canonical
+  usage for that icon, such as `widgetkit`; check it before reading the snippet.
+- Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`. The exported
+  `IconSearchReport` type is now a union of the two report shapes, so narrow it before reading
+  per-target usage. The `loadLumenData().migration` field, the retired 4.0.0 contract, is gone; read
+  `.migrationV5` or the new `.migrationV6`.
 
 ## 4. Review the new default appearance
 

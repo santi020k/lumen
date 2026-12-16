@@ -37,7 +37,13 @@ registerLumenBrandIcons()
 const bootstrapThemePreferences = Object.fromEntries(
   Object.entries(siteThemePreferences).map(([key, theme]) => [
     key,
-    { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
+    {
+      // The first swatch is the canvas, so the browser UI matches the theme before the runtime loads.
+      canvas: theme.family.colors[theme.mode][0],
+      rootTheme: theme.rootTheme,
+      mode: theme.mode,
+      preset: theme.family.preset
+    }
   ])
 )
 
@@ -244,22 +250,26 @@ const structuredData = composeJsonLd(
       if (theme.preset) root.dataset.lumenPreset = theme.preset
 
       root.classList.toggle('dark', theme.mode === 'dark')
+
+      if (theme.canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.canvas)
     </script>
   </head>
   <body class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
-    {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
+    <slot name="header">
+      {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
+    </slot>
     <div class="docs-site-content" id="main-content" tabindex="-1">
       <slot />
     </div>
-    {templatePreview ?
-(
-      <footer class="docs-preview-footer">
-        <Link href="https://santi020k.com">Made by santi020k</Link>
-      </footer>
-    ) :
-<SiteFooter />}
+    <slot name="footer">
+      {templatePreview ? (
+        <footer class="docs-preview-footer">
+          <Link href="https://santi020k.com">Made by santi020k</Link>
+        </footer>
+      ) : <SiteFooter />}
+    </slot>
     <ExposureMetrics />
   </body>
 </html>

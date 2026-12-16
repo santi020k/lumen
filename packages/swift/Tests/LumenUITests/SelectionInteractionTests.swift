@@ -3,6 +3,32 @@ import SwiftUI
 import Testing
 @testable import LumenUI
 
+#if os(macOS)
+@Test func tabsSkipDisabledOptionsAndWrapInLayoutOrder() {
+    let options = [
+        LumenSelectionOption("Overview", value: 0),
+        LumenSelectionOption("Unavailable", value: 1, isDisabled: true),
+        LumenSelectionOption("History", value: 2),
+        LumenSelectionOption("Settings", value: 3)
+    ]
+    #expect(lumenAdjacentTab(options: options, from: 0, movingRight: true, layoutDirection: .leftToRight) == 2)
+    #expect(lumenAdjacentTab(options: options, from: 0, movingRight: false, layoutDirection: .leftToRight) == 3)
+    #expect(lumenAdjacentTab(options: options, from: 3, movingRight: true, layoutDirection: .leftToRight) == 0)
+    #expect(lumenAdjacentTab(options: options, from: 2, movingRight: true, layoutDirection: .rightToLeft) == 0)
+    #expect(lumenAdjacentTab(options: options, from: 2, movingRight: false, layoutDirection: .rightToLeft) == 3)
+}
+
+@Test func tabsKeepFocusWhenThereIsNoEnabledNeighbor() {
+    let options = [
+        LumenSelectionOption("Overview", value: 0),
+        LumenSelectionOption("Unavailable", value: 1, isDisabled: true)
+    ]
+    #expect(lumenAdjacentTab(options: options, from: 0, movingRight: true, layoutDirection: .leftToRight) == nil)
+    #expect(lumenAdjacentTab(options: [], from: 0, movingRight: true, layoutDirection: .leftToRight) == nil)
+    #expect(lumenAdjacentTab(options: options, from: 1, movingRight: true, layoutDirection: .leftToRight) == nil)
+}
+#endif
+
 @Test func selectionHoverDoesNotImpersonateSelection() {
     for theme in selectionInteractionThemes {
         for track in [theme.colors.surfaceMuted, theme.colors.surfaceStrong] {

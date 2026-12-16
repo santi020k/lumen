@@ -7,7 +7,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const fixture = () => {
+const fixture = (prepare?: (select: HTMLSelectElement) => void) => {
   document.body.innerHTML = `<form>
     <div data-ui-select>
       <select aria-label="Plan" data-ui-select-native name="plan">
@@ -22,6 +22,10 @@ const fixture = () => {
       </div>
     </div>
   </form>`
+
+  const native = document.querySelector('select')
+
+  if (native) prepare?.(native)
 
   initSelects(document)
 
@@ -88,4 +92,79 @@ test('keyboard navigation and typeahead skip disabled option groups', () => {
   key(option('enabled'), 'Enter')
   expect(select.value).toBe('enabled')
   expect(document.activeElement).toBe(trigger)
+})
+
+test('options stay enabled when a select that started disabled is enabled', async () => {
+  // Current Chromium and WebKit match :disabled on every option of a disabled select.
+  vi.spyOn(HTMLOptionElement.prototype, 'matches').mockImplementation(function (
+    this: HTMLOptionElement,
+    selector: string
+  ) {
+    if (selector === ':disabled' && this.closest('select')?.disabled) return true
+
+    return Element.prototype.matches.call(this, selector)
+  })
+  document.body.innerHTML = `<div data-ui-select>
+    <select aria-label="Country" data-ui-select-native disabled name="country">
+      <option value="">No country</option>
+      <option value="JP">Japan</option>
+    </select>
+    <div data-ui-select-control hidden>
+      <button data-ui-select-trigger type="button"><span data-ui-select-value></span></button>
+      <div data-ui-select-list hidden></div>
+    </div>
+  </div>`
+  initSelects(document)
+
+  const select = document.querySelector('select')
+  const trigger = document.querySelector<HTMLButtonElement>('[data-ui-select-trigger]')
+  const japan = document.querySelector<HTMLButtonElement>('[data-ui-select-option][data-value="JP"]')
+
+  if (!select || !trigger || !japan) throw new Error('Missing select fixture')
+
+  expect(trigger.disabled).toBe(true)
+  select.disabled = false
+  await vi.waitFor(() => {
+    expect(trigger.disabled).toBe(false)
+  })
+  trigger.click()
+  expect(japan.disabled).toBe(false)
+  expect(japan.hasAttribute('aria-disabled')).toBe(false)
+  japan.click()
+  expect(select.value).toBe('JP')
+  vi.restoreAllMocks()
+})
+
+test('an optgroup adopted from another document keeps its options disabled', () => {
+  const { option, select, trigger } = fixture(native => {
+    const frame = document.createElement('iframe')
+
+    document.body.append(frame)
+
+    const other = frame.contentDocument
+
+    if (!other) throw new Error('Missing frame document')
+
+    const group = other.createElement('optgroup')
+    const imported = other.createElement('option')
+
+    group.label = 'Imported plans'
+    group.disabled = true
+    imported.value = 'imported'
+    imported.textContent = 'Imported plan'
+    group.append(imported)
+    native.append(document.adoptNode(group))
+
+    // The group keeps the frame's constructor, so an instanceof check would miss it.
+    expect(group instanceof HTMLOptGroupElement).toBe(false)
+  })
+
+  trigger.click()
+
+  const button = option('imported')
+
+  expect(button.disabled).toBe(true)
+  expect(button.getAttribute('aria-disabled')).toBe('true')
+  button.click()
+  expect(select.value).toBe('available')
 })

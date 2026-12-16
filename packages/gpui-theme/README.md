@@ -8,6 +8,8 @@
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
+[Lumen GPUI theme guide](https://lumen.santi020k.com/docs/frameworks/gpui)
+
 **Crate:** `lumen-gpui-theme` · **Rust:** 1.88 or later · **Dependencies:** none (zero runtime crates)
 
 `lumen-gpui-theme` brings [Lumen UI](https://lumen.santi020k.com)'s design system to native

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
+import { lumenStylingContracts } from '@santi020k/lumen-core'
 import { describe, expect, test as it } from 'vitest'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
@@ -16,6 +17,20 @@ describe('PageHeader, SectionHeader, and Hero', () => {
 
     expect(index).toContain(`export { default as ${name} } from './components/${name}.astro'`)
     expect(source).toContain(`import '../styles/components/${slug}.css'`)
+  })
+
+  it.each(components)('%s exposes its published styling hooks and uses preset typography', async (name, slug) => {
+    const [source, css] = await Promise.all([
+      read(`./components/${name}.astro`),
+      read(`../core/styles/parts/${slug}.css`)
+    ])
+    const contract = lumenStylingContracts[name]
+
+    expect(contract.rootSlot).toBe(slug)
+    for (const slot of [contract.rootSlot, ...contract.parts]) expect(source).toContain(`data-slot="${slot}"`)
+    for (const property of contract.customProperties) expect(css).toContain(`var(${property},`)
+    expect(css).toContain('var(--ui-heading-weight,')
+    expect(css).toContain('var(--ui-heading-tracking,')
   })
 
   it.each(components)('%s resolves its heading level with default %s', async (name, _slug, element, level) => {

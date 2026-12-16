@@ -14,7 +14,7 @@ import {
 } from './targets.js'
 
 test('defaults each web adapter to its exact v6 release contract and retains prior web releases', () => {
-  expect(versions).toEqual(['6.1.0', '6.0.0', '5.0.0', '4.4.0'])
+  expect(versions).toEqual(['6.2.0', '6.0.0', '5.0.0', '4.4.0'])
   for (const platform of ['astro', 'react', 'elements'] as const) {
     const target = defaultFor(platform)
     expect(target.version).toBe(releaseManifest.release.npm.packages[`@santi020k/lumen-${platform}`].version)

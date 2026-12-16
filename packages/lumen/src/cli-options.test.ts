@@ -206,15 +206,21 @@ describe('CLI option validation', () => {
     30_000
   )
 
-  it.skipIf(!existsSync(distCliPath))('bin/lumen.mjs runs help and rejects invalid args', async () => {
-    const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
+  it.skipIf(!existsSync(distCliPath))(
+    'bin/lumen.mjs runs help and rejects invalid args',
+    async () => {
+      const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
 
-    expect(stdout).toContain('Lumen registry helper')
+      expect(stdout).toContain('Lumen registry helper')
 
-    await expect(execFileAsync(process.execPath, [binPath, 'rollout', '--report', '--apply'])).rejects.toMatchObject({
-      code: 1
-    })
-  })
+      await expect(execFileAsync(process.execPath, [binPath, 'rollout', '--report', '--apply'])).rejects.toMatchObject({
+        code: 1
+      })
+    },
+    // Two CLI processes start here; on a loaded machine, such as a parallel pre-push run, each can take
+    // more than the default five seconds allows.
+    30_000
+  )
 
   it.skipIf(!existsSync(distCliPath))('help lists the current migration without removed migration ranges', async () => {
     const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])

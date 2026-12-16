@@ -1,0 +1,27 @@
+---
+import FestivalSchedule from '../../../components/FestivalSchedule.astro'
+import source from '../../../components/FestivalSchedule.astro?raw'
+import ChallengeLayout from '../../../layouts/ChallengeLayout.astro'
+---
+
+<ChallengeLayout slug="festival" {source}>
+  <div class="program">
+    <h1>Low Tide festival schedule</h1>
+    <FestivalSchedule />
+  </div>
+</ChallengeLayout>
+
+<style>
+  .program {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 4rem);
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font: 600 0.9375rem/1.4 var(--ui-font-mono);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+</style>
