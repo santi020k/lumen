@@ -538,6 +538,16 @@ test("docs browser checks keep Astro preview inside Playwright's process group",
   }
 })
 
+test('docs browser servers that build the site allow time for the build', async () => {
+  for (const name of ['playwright.interactions.config.ts', 'playwright.motion.config.ts']) {
+    const config = await readFile(resolve(repositoryRoot, name), 'utf8')
+
+    assert.ok(config.includes('exec astro build'), `${name} must build the docs before serving them`)
+
+    assert.ok(config.includes('timeout: 240_000,'), `${name} must give the docs build more than the default minute`)
+  }
+})
+
 test('coordinated revision checks select both release decision canaries', () => {
   for (const input of [
     'scripts/check-approved-release-revision.mjs',

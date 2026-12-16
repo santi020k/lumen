@@ -53,6 +53,8 @@ export default defineConfig({
     baseURL
   },
   webServer: {
+    // The command builds the docs before serving them, which can take more than Playwright's default minute in CI.
+    timeout: 240_000,
     command: `pnpm run prepare:docs-browser && LUMEN_DOCS_OUT_DIR=.astro/interactions-dist-${port} pnpm --filter @santi020k/lumen-docs exec astro build && LUMEN_DOCS_OUT_DIR=.astro/interactions-dist-${port} node apps/docs/node_modules/astro/bin/astro.mjs preview --root apps/docs --ignore-lock --host 127.0.0.1 --port ${port}`,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     reuseExistingServer: false,
