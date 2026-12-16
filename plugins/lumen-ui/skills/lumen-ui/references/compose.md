@@ -7,17 +7,22 @@ version pin for ordinary UI work. For Wear OS, read [Wear OS setup](wearos.md); 
 artifact exposes a smaller wearable tier. Wrap Android phone/tablet content in the native theme:
 
 ```kotlin
+import androidx.compose.foundation.layout.Column
 import com.santi020k.lumen.LumenTheme
 
 LumenTheme {
     LumenSurface {
-        LumenText("Welcome", variant = LumenTextVariant.Title)
-        LumenButton(onClick = ::continueFlow) {
-            Text("Continue")
+        Column {
+            LumenText("Welcome", variant = LumenTextVariant.Title)
+            LumenButton(onClick = ::continueFlow) {
+                Text("Continue")
+            }
         }
     }
 }
 ```
+
+`LumenSurface` stacks its children in a `Box`, so lay out several children with a `Column` or `Row`.
 
 Preserve Compose state, navigation, focus, Material 3 conventions, and TalkBack semantics. Use
 `LumenIconName` values for catalog icons, or app-provided `ImageVector` icons. Do not translate web markup or CSS APIs into Compose.

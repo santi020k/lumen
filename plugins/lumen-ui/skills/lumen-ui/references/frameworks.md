@@ -16,8 +16,9 @@ Read only the setup reference for the application target:
 - [HarmonyOS ArkUI pilot](arkui.md)
 
 For `lumen_get_setup`, use `astro`, `react`, `elements`, `dioxus`, `gpui`, `react-native`, `swiftui`,
-`widgetkit`, `compose`, `wearos`, or `harmonyos` respectively. Native component lookup groups
-WidgetKit under `swiftui` and Wear OS under `compose`; inspect `supportedPlatforms` and the
+`widgetkit`, `compose`, `wearos`, or `harmonyos` for the matching entry. Tauri has no target of its
+own: use `astro`, `react`, `elements`, or `dioxus` according to its frontend. Native component
+lookup groups WidgetKit under `swiftui` and Wear OS under `compose`; inspect `supportedPlatforms` and the
 returned product/artifact. `harmonyos` selects the ArkUI pilot, not the React Native preview.
 A missing or empty `supportedPlatforms` list does not establish availability on every OS; inspect
 the installed product's source or documentation for the requested target.
