@@ -77,14 +77,14 @@
 }
 
 @layer lumen.components {
-  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
-    order: 1;
+  .ui-page-nav__icon:dir(rtl) {
+    transform: scaleX(-1);
   }
 }
 
 @layer lumen.components {
-  .ui-page-nav__icon:dir(rtl) {
-    transform: scaleX(-1);
+  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
+    order: 1;
   }
 }
 

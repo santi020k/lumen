@@ -152,10 +152,24 @@
   text-transform: uppercase;
 }
 
-.template-gallery__hero-preview-label span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+.template-gallery__browser-bar > span {
+  margin-left: 0.45rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.template-gallery__hero-card span {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 999px;
+  background: hsl(var(--canvas) / 0.9);
+  font-size: 0.62rem;
+  font-weight: 750;
+  backdrop-filter: blur(8px);
 }
 
 .template-gallery__hero-preview-label i {
@@ -206,13 +220,6 @@
   background: hsl(var(--line));
 }
 
-.template-gallery__browser-bar > span {
-  margin-left: 0.45rem;
-  color: hsl(var(--ink-muted));
-  font-size: 0.62rem;
-  font-weight: 700;
-}
-
 .template-gallery__hero-browser > .ui-image {
   display: block;
   width: 100%;
@@ -235,19 +242,6 @@
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top;
-}
-
-.template-gallery__hero-card span {
-  position: absolute;
-  right: 0.65rem;
-  bottom: 0.65rem;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid hsl(var(--line));
-  border-radius: 999px;
-  background: hsl(var(--canvas) / 0.9);
-  font-size: 0.62rem;
-  font-weight: 750;
-  backdrop-filter: blur(8px);
 }
 
 .template-gallery__hero-phone {
@@ -313,6 +307,12 @@
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
+}
+
+.template-gallery__hero-preview-label span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .template-gallery__collection h2 {
@@ -519,6 +519,7 @@
   text-decoration: none;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated gallery preview label rule above; no cascade-safe reorder */
 .template-shell__brand-mark,
 .template-onboarding__brand > span {
   display: grid;
@@ -530,6 +531,7 @@
   background: hsl(var(--brand-solid));
   color: hsl(var(--on-brand));
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated gallery preview label rule above; no cascade-safe reorder */
 
 .template-shell__brand > span:last-child {
   display: grid;
@@ -584,10 +586,12 @@
   font-size: 0.875rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated gallery preview label rule above; no cascade-safe reorder */
 .template-shell__context > span {
   margin-inline: var(--ui-space-sm);
   color: hsl(var(--ink-muted));
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated gallery preview label rule above; no cascade-safe reorder */
 
 .template-shell__topbar-actions {
   display: flex;
@@ -667,8 +671,9 @@
   padding-inline: 0;
 }
 
-.template-list .ui-item > .ui-icon:first-child {
-  color: hsl(var(--ink-muted));
+.template-signal > .ui-icon {
+  flex: none;
+  color: hsl(var(--brand));
 }
 
 /* Section headers inside cards and paired columns use the card title size; page-level sections keep the larger scale. */
@@ -816,11 +821,6 @@
   color: hsl(var(--ink-soft));
 }
 
-.template-signal > .ui-icon {
-  flex: none;
-  color: hsl(var(--brand));
-}
-
 .template-signal strong {
   color: hsl(var(--ink));
   font-weight: 600;
@@ -913,12 +913,14 @@
   letter-spacing: -0.05em;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 .template-onboarding__story p {
   max-width: 36rem;
   color: hsl(var(--ink-soft));
   font-size: 1.08rem;
   line-height: 1.7;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 
 .template-onboarding__story ul {
   display: grid;
@@ -936,6 +938,10 @@
 
 .template-onboarding__story li .ui-icon {
   color: hsl(var(--success));
+}
+
+.template-list .ui-item > .ui-icon:first-child {
+  color: hsl(var(--ink-muted));
 }
 
 .template-onboarding__story blockquote {
@@ -989,12 +995,14 @@
   letter-spacing: -0.035em;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 .template-onboarding__heading p,
 .template-onboarding__signin {
   margin: 0;
   color: hsl(var(--ink-soft));
   line-height: 1.55;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 
 .template-onboarding__form {
   display: grid;

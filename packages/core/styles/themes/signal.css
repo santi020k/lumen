@@ -83,8 +83,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="signal"],
   :root[data-lumen-preset="signal"],
-  :root[data-theme][data-lumen-preset="signal"],
-  [data-theme][data-lumen-preset="signal"] {
+  [data-theme][data-lumen-preset="signal"],
+  :root[data-theme][data-lumen-preset="signal"] {
     color-scheme: var(--_signal-scheme);
     --canvas: var(--_signal-canvas);
     --surface: var(--_signal-surface);
@@ -185,14 +185,14 @@
     }
 
     .ui-button:not(
-        .ui-button--ghost,
-        .ui-button--link,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):active {
+      .ui-button--ghost,
+      .ui-button--link,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):active {
       box-shadow: none;
     }
 
@@ -206,14 +206,14 @@
   @media (prefers-reduced-motion: no-preference) {
     @scope ([data-lumen-preset="signal"]) to ([data-lumen-preset]) {
       .ui-button:not(
-          .ui-button--ghost,
-          .ui-button--link,
-          :disabled,
-          [aria-disabled="true"],
-          [aria-busy="true"],
-          .ui-button--disabled,
-          .ui-button--loading
-        ):active {
+        .ui-button--ghost,
+        .ui-button--link,
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        .ui-button--disabled,
+        .ui-button--loading
+      ):active {
         transform: none;
         translate: 2px 2px;
       }

@@ -83,8 +83,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="voltage"],
   :root[data-lumen-preset="voltage"],
-  :root[data-theme][data-lumen-preset="voltage"],
-  [data-theme][data-lumen-preset="voltage"] {
+  [data-theme][data-lumen-preset="voltage"],
+  :root[data-theme][data-lumen-preset="voltage"] {
     color-scheme: var(--_voltage-scheme);
     --canvas: var(--_voltage-canvas);
     --surface: var(--_voltage-surface);

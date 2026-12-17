@@ -50,8 +50,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="paper"],
   :root[data-lumen-preset="paper"],
-  :root[data-theme][data-lumen-preset="paper"],
-  [data-theme][data-lumen-preset="paper"] {
+  [data-theme][data-lumen-preset="paper"],
+  :root[data-theme][data-lumen-preset="paper"] {
     color-scheme: var(--_paper-scheme);
     --canvas: var(--_paper-canvas);
     --surface: var(--_paper-surface);

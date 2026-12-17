@@ -134,6 +134,18 @@
 }
 
 @layer lumen.components {
+  .ui-attachment-list .ui-attachment:where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment-list .ui-attachment:where(a):focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+@layer lumen.components {
   .ui-attachment-list > li:first-child .ui-attachment {
     border-start-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-start-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
@@ -144,18 +156,6 @@
   .ui-attachment-list > li:last-child .ui-attachment {
     border-end-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-end-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
-  }
-}
-
-@layer lumen.components {
-  .ui-attachment-list .ui-attachment:where(a):hover {
-    background: hsl(var(--surface-muted));
-  }
-}
-
-@layer lumen.components {
-  .ui-attachment-list .ui-attachment:where(a):focus-visible {
-    outline-offset: -2px;
   }
 }
 

@@ -60,6 +60,13 @@
 }
 
 @layer lumen.components {
+  .ui-combobox__list [role="option"]:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -2px;
+  }
+}
+
+@layer lumen.components {
   .ui-combobox__list [role="option"]:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -70,13 +77,6 @@
   .ui-combobox__list [role="option"][aria-selected="true"]:not(:disabled, [aria-disabled="true"]) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
-  }
-}
-
-@layer lumen.components {
-  .ui-combobox__list [role="option"]:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -2px;
   }
 }
 

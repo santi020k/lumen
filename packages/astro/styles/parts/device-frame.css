@@ -478,13 +478,6 @@
 
 @layer lumen.components {
   .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
-    .ui-device-frame__glass:has(> .ui-device-frame__screen > img) {
-    padding: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
     .ui-device-frame__glass::after {
     content: "";
     position: absolute;
@@ -862,6 +855,13 @@
 @layer lumen.components {
   .ui-device-frame[data-device="tablet"][data-orientation="landscape"] .ui-device-frame__glass {
     padding: 3.5% 7%;
+  }
+}
+
+@layer lumen.components {
+  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
+    .ui-device-frame__glass:has(> .ui-device-frame__screen > img) {
+    padding: 0;
   }
 }
 

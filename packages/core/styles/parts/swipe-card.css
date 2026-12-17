@@ -30,6 +30,13 @@
 }
 
 @layer lumen.components {
+  .ui-swipe-card__card:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+}
+
+@layer lumen.components {
   .ui-swipe-card[data-enhanced] .ui-swipe-card__card {
     cursor: grab;
   }
@@ -46,13 +53,6 @@
   .ui-swipe-card[data-state="swiped"] .ui-swipe-card__card {
     opacity: 0;
     pointer-events: none;
-  }
-}
-
-@layer lumen.components {
-  .ui-swipe-card__card:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
   }
 }
 

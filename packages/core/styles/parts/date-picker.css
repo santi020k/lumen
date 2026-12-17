@@ -193,11 +193,11 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-date-picker__trigger[aria-haspopup]:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      )[aria-expanded="true"] {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    )[aria-expanded="true"] {
       --_ui-field-ring: var(--brand);
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;

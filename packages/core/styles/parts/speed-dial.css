@@ -53,20 +53,6 @@
 }
 
 @layer lumen.components {
-  .ui-speed-dial__trigger:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
-  }
-}
-
-@layer lumen.components {
-  .ui-speed-dial__action:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
-  }
-}
-
-@layer lumen.components {
   .ui-speed-dial__icon {
     position: relative;
     width: 1.25rem;
@@ -281,6 +267,20 @@
       border-color var(--ui-duration) var(--ui-ease),
       color var(--ui-duration) var(--ui-ease),
       transform var(--ui-duration) var(--ui-ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-speed-dial__trigger:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+}
+
+@layer lumen.components {
+  .ui-speed-dial__action:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
   }
 }
 

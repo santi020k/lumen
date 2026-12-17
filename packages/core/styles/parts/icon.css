@@ -62,12 +62,6 @@
 }
 
 @layer lumen.components {
-  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
-    transform: rotate(90deg);
-  }
-}
-
-@layer lumen.components {
   .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
     --ui-icon-size: 1rem;
   }
@@ -76,6 +70,12 @@
 @layer lumen.components {
   .ui-calendar__nav .ui-icon:dir(rtl) {
     transform: scaleX(-1);
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
+    transform: rotate(90deg);
   }
 }
 

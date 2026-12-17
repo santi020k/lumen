@@ -422,6 +422,14 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
+    .ui-marquee__track:has(> .ui-marquee__list) {
+      inline-size: auto;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
       flex: none;
       overflow: visible;
@@ -434,14 +442,6 @@
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
       animation: none;
       will-change: auto;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-marquee__track:has(> .ui-marquee__list) {
-      inline-size: auto;
     }
   }
 }

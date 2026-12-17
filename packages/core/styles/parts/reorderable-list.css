@@ -118,6 +118,34 @@
 }
 
 @layer lumen.components {
+  .ui-reorderable-list__handle:hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-reorderable-list__move:hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-reorderable-list__handle:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer lumen.components {
+  .ui-reorderable-list__move:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer lumen.components {
   .ui-reorderable-list[data-state="dragging"] {
     cursor: grabbing;
   }
@@ -144,34 +172,6 @@
 @layer lumen.components {
   .ui-reorderable-list__moves[hidden] {
     display: none;
-  }
-}
-
-@layer lumen.components {
-  .ui-reorderable-list__handle:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-reorderable-list__move:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-reorderable-list__handle:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
-  .ui-reorderable-list__move:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
   }
 }
 

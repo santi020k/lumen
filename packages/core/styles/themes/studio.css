@@ -90,8 +90,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="studio"],
   :root[data-lumen-preset="studio"],
-  :root[data-theme][data-lumen-preset="studio"],
-  [data-theme][data-lumen-preset="studio"] {
+  [data-theme][data-lumen-preset="studio"],
+  :root[data-theme][data-lumen-preset="studio"] {
     color-scheme: var(--_studio-scheme);
     --canvas: var(--_studio-canvas);
     --surface: var(--_studio-surface);

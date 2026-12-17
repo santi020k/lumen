@@ -141,18 +141,18 @@
 }
 
 @layer lumen.components {
-  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
   .ui-media-viewport__actions [data-ui-media-viewport-action]:disabled {
     border-color: transparent;
     background: transparent;
     color: hsl(var(--ink-muted) / 0.6);
     pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
 }
 

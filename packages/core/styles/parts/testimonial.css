@@ -129,6 +129,12 @@
 }
 
 @layer lumen.components {
+  .ui-testimonial-group > .ui-testimonial {
+    height: 100%;
+  }
+}
+
+@layer lumen.components {
   .ui-testimonial[data-featured="true"] {
     gap: var(--ui-space-lg, 1.5rem);
     padding: var(--ui-space-xl, 2rem);
@@ -214,12 +220,6 @@
     .ui-testimonial__caption {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-}
-
-@layer lumen.components {
-  .ui-testimonial-group > .ui-testimonial {
-    height: 100%;
   }
 }
 

@@ -82,8 +82,8 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+    .ui-checkbox {
+      border-radius: 0.3rem;
     }
   }
 }
@@ -99,8 +99,8 @@
       [data-lumen-preset="default"]
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-checkbox {
-      border-radius: 0.3rem;
+    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
   }
 }

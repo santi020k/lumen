@@ -99,8 +99,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="aura"],
   :root[data-lumen-preset="aura"],
-  :root[data-theme][data-lumen-preset="aura"],
-  [data-theme][data-lumen-preset="aura"] {
+  [data-theme][data-lumen-preset="aura"],
+  :root[data-theme][data-lumen-preset="aura"] {
     color-scheme: var(--_aura-scheme);
     --canvas: var(--_aura-canvas);
     --surface: var(--_aura-surface);

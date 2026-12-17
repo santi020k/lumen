@@ -50,15 +50,6 @@
 }
 
 @layer lumen.components {
-  .ui-data-table__sort-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--ui-space-related, 0.75rem);
-  }
-}
-
-@layer lumen.components {
   .ui-data-table th {
     border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink));
@@ -76,6 +67,15 @@
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table__sort-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--ui-space-related, 0.75rem);
   }
 }
 
@@ -107,12 +107,6 @@
 @layer lumen.components {
   .ui-data-table__sort:hover {
     background: hsl(var(--surface-muted) / 0.6);
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
     color: hsl(var(--ink));
   }
 }
@@ -186,18 +180,18 @@
 }
 
 @layer lumen.components {
+  .ui-data-table td {
+    text-align: var(--ui-table-cell-align, start);
+  }
+}
+
+@layer lumen.components {
   .ui-data-table
     tbody
     tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
     > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
     color: hsl(var(--ink));
     font-weight: 500;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table td {
-    text-align: var(--ui-table-cell-align, start);
   }
 }
 
@@ -216,126 +210,6 @@
 @layer lumen.components {
   .ui-data-table th[data-ui-datatable-sort-type="number"]:not([data-numeric]) .ui-data-table__sort {
     flex-direction: row-reverse;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(1):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(2):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(3):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(4):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(5):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(6):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(7):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(8):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(9):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(10):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(11):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer lumen.components {
-  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(12):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -369,14 +243,14 @@
 }
 
 @layer lumen.components {
-  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
-    opacity: 0.6;
+  .ui-data-table tbody tr:has(.ui-table__row-link) {
+    position: relative;
   }
 }
 
 @layer lumen.components {
-  .ui-data-table tbody tr:has(.ui-table__row-link) {
-    position: relative;
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+    opacity: 0.6;
   }
 }
 
@@ -572,6 +446,132 @@
 
 @layer lumen.components {
   .ui-data-table tbody tr[data-state="selected"] td {
+    color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(1):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(2):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(3):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(4):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(5):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(6):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(7):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(8):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(9):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(10):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(11):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(12):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
     color: hsl(var(--ink));
   }
 }

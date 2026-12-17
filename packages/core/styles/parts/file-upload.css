@@ -135,12 +135,6 @@
 }
 
 @layer lumen.components {
-  .ui-file-upload__files:empty {
-    display: none;
-  }
-}
-
-@layer lumen.components {
   .ui-file-upload__files {
     max-width: min(100%, 28rem);
     padding: 0.3125rem 0.625rem;
@@ -153,6 +147,12 @@
     border-radius: 999px;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-file-upload__files:empty {
+    display: none;
   }
 }
 

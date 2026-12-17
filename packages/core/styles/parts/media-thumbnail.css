@@ -32,14 +32,6 @@
 }
 
 @layer lumen.components {
-  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
-    border-color: transparent;
-    background: transparent;
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
   .ui-media-thumbnail__media {
     position: relative;
     display: block;
@@ -215,5 +207,13 @@
 @layer lumen.components {
   .ui-media-filmstrip__items .ui-media-thumbnail {
     width: 100%;
+  }
+}
+
+@layer lumen.components {
+  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: hsl(var(--ink));
   }
 }

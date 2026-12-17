@@ -1437,13 +1437,13 @@
   /* Feedback follows an intentional press; pointer hover never shifts an action target. */
   @media (prefers-reduced-motion: no-preference) {
     .ui-button:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading,
-        .ui-button--link
-      ):active {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading,
+      .ui-button--link
+    ):active {
       transform: scale(0.975);
     }
   }
@@ -1576,6 +1576,11 @@
     --_ui-button-on-tone: var(--ui-button-success-foreground, var(--on-danger));
   }
 
+  /* Buttons inside a group tray nest their corners inside the tray's: inner radius = outer - inset. */
+  .ui-button-group > .ui-button {
+    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
+  }
+
   .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
     :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
     .ui-button--loading
@@ -1618,29 +1623,29 @@
 
   @media (hover: hover) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
       background: color-mix(in srgb, hsl(var(--_ui-button-tone)) 12%, hsl(var(--surface)));
     }
   }
 
   @media (forced-colors: active) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ):is(
-        .ui-button--default,
-        .ui-button--primary,
-        .ui-button--destructive,
-        .ui-button--secondary,
-        .ui-button--outline,
-        .ui-button--ghost,
-        .ui-button--link
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ):is(
+      .ui-button--default,
+      .ui-button--primary,
+      .ui-button--destructive,
+      .ui-button--secondary,
+      .ui-button--outline,
+      .ui-button--ghost,
+      .ui-button--link
+    ) {
       border-color: ButtonBorder;
       color: ButtonText;
     }
@@ -4312,6 +4317,11 @@
     rotate: var(--ui-swipe-card-rotate, 0deg);
   }
 
+  .ui-swipe-card__card:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
   .ui-swipe-card[data-enhanced] .ui-swipe-card__card {
     cursor: grab;
   }
@@ -4324,11 +4334,6 @@
   .ui-swipe-card[data-state="swiped"] .ui-swipe-card__card {
     opacity: 0;
     pointer-events: none;
-  }
-
-  .ui-swipe-card__card:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
   }
 
   .ui-swipe-card__content {
@@ -4493,6 +4498,44 @@
     color: hsl(var(--ink-muted));
   }
 
+  .ui-select {
+    appearance: none;
+    padding-inline-end: 2.4rem;
+    /* Two thin strokes form a line chevron that matches the stroked icon set. */
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
+  .ui-input:disabled,
+  .ui-textarea:disabled,
+  .ui-select:disabled,
+  .ui-input-otp:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .ui-combobox > .ui-input {
+    width: 100%;
+  }
+
   /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring. */
   .ui-input:not(
     :disabled,
@@ -4528,40 +4571,6 @@
     :focus-visible
   ):hover {
     border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
-  }
-
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-
-  .ui-select {
-    appearance: none;
-    padding-inline-end: 2.4rem;
-    /* Two thin strokes form a line chevron that matches the stroked icon set. */
-    background-image:
-      linear-gradient(
-        45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      ),
-      linear-gradient(
-        135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
-    background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
-    background-repeat: no-repeat;
   }
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
@@ -4625,10 +4634,6 @@
 
   lumen-date-picker.ui-date-picker-field {
     display: block;
-  }
-
-  .ui-combobox > .ui-input {
-    width: 100%;
   }
 
   .ui-date-picker__control,
@@ -4779,21 +4784,27 @@
     text-align: start;
   }
 
+  .ui-select__list [role="option"] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .ui-combobox__list [role="option"]:is(:disabled, [aria-disabled="true"]),
   .ui-select__list [role="option"]:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
   }
 
-  .ui-select__list [role="option"] {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
   .ui-select__list [role="option"].ui-select__empty {
     color: hsl(var(--ink-muted));
     cursor: default;
     opacity: 1;
+  }
+
+  .ui-combobox__list [role="option"]:focus-visible,
+  .ui-select__list [role="option"]:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -2px;
   }
 
   /* Pointer and keyboard highlight is neutral, as in menus; violet marks only the selected value. */
@@ -4807,12 +4818,6 @@
   .ui-select__list [role="option"][aria-selected="true"]:not(:disabled, [aria-disabled="true"]) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
-  }
-
-  .ui-combobox__list [role="option"]:focus-visible,
-  .ui-select__list [role="option"]:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -2px;
   }
 
   .ui-field > p,
@@ -4898,6 +4903,7 @@
     margin-inline-start: 0.75rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
   .ui-input-group > .ui-input {
     min-height: calc(
       max(var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)), var(--ui-density-target-min, 0rem)) -
@@ -4913,10 +4919,13 @@
     border-radius: 0;
     box-shadow: none;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
   .ui-input-group > .ui-button {
     margin-inline-end: 0.25rem;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
 
   .ui-country-flag {
     display: inline-flex;
@@ -5020,11 +5029,11 @@
     opacity: 0;
     cursor: pointer;
   }
-  .ui-phone-input:not([data-disabled]):not([data-readonly]) > .ui-phone-input__picker:hover {
-    background: hsl(var(--surface-muted));
-  }
   .ui-phone-input > .ui-phone-input__picker:has(select:focus-visible) {
     background: hsl(var(--brand-soft));
+  }
+  .ui-phone-input:not([data-disabled]):not([data-readonly]) > .ui-phone-input__picker:hover {
+    background: hsl(var(--surface-muted));
   }
   .ui-phone-input > input.ui-phone-input__number {
     flex: 1 1 0;
@@ -5196,12 +5205,6 @@
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
   }
 
-  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
-  .ui-selection-card > label > input[type="radio"]:checked {
-    border-color: hsl(var(--brand));
-    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
-  }
-
   .ui-radio-group input[type="radio"]:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -5210,6 +5213,12 @@
   .ui-radio-group input[type="radio"]:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
+  .ui-selection-card > label > input[type="radio"]:checked {
+    border-color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   @media (forced-colors: active) {
@@ -5563,6 +5572,29 @@
     background: hsl(var(--surface-muted));
   }
 
+  .ui-accordion summary:focus-visible,
+  .ui-collapsible summary:focus-visible {
+    border-radius: calc(var(--ui-radius-lg) - 1px);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -3px;
+  }
+
+  .ui-accordion--flush summary:hover {
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface-muted) / 0.72);
+    box-shadow: 0 0 0 0.625rem hsl(var(--surface-muted) / 0.72);
+  }
+
+  .ui-accordion--hairline summary:hover {
+    background: transparent;
+    color: hsl(var(--brand));
+  }
+
+  .ui-accordion--hairline summary:focus-visible {
+    border-radius: var(--ui-radius-sm);
+    outline-offset: 2px;
+  }
+
   .ui-collapsible[open] > summary,
   .ui-accordion details[open] > summary,
   .ui-collapsible:not(details) > details[open] > summary {
@@ -5708,22 +5740,17 @@
     );
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Collapsible open indicator rule above; no cascade-safe reorder */
   .ui-accordion summary:hover::after,
   .ui-collapsible summary:hover::after {
     color: var(--ui-disclosure-icon-color-hover, hsl(var(--ink)));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Collapsible open indicator rule above; no cascade-safe reorder */
 
   .ui-collapsible[open] > summary:hover::after,
   .ui-accordion details[open] > summary:hover::after,
   .ui-collapsible:not(details) > details[open] > summary:hover::after {
     color: var(--ui-disclosure-icon-color-open, hsl(var(--ink)));
-  }
-
-  .ui-accordion summary:focus-visible,
-  .ui-collapsible summary:focus-visible {
-    border-radius: calc(var(--ui-radius-lg) - 1px);
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -3px;
   }
 
   .ui-accordion--flush details[open] {
@@ -5736,12 +5763,6 @@
     padding-block: var(--ui-space-lg);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-
-  .ui-accordion--flush summary:hover {
-    border-radius: var(--ui-radius);
-    background: hsl(var(--surface-muted) / 0.72);
-    box-shadow: 0 0 0 0.625rem hsl(var(--surface-muted) / 0.72);
-  }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-accordion--flush details[open] > summary {
@@ -5825,21 +5846,11 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
-  .ui-accordion--hairline summary:hover {
-    background: transparent;
-    color: hsl(var(--brand));
-  }
-
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-accordion--hairline details[open] > summary {
     margin-block-end: 0;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-
-  .ui-accordion--hairline summary:focus-visible {
-    border-radius: var(--ui-radius-sm);
-    outline-offset: 2px;
-  }
 
   .ui-accordion p,
   .ui-collapsible p {
@@ -6565,11 +6576,6 @@
     --ui-navigation-menu-item-padding: 0.5rem 0.7rem;
 
     gap: var(--ui-navigation-menu-gap);
-  }
-
-  /* Buttons inside a group tray nest their corners inside the tray's: inner radius = outer - inset. */
-  .ui-button-group > .ui-button {
-    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
   }
 
   /* Menubar shares the navigation item contract, so it needs the same spacing tokens;
@@ -7452,19 +7458,32 @@
     --ui-table-pinned-edge: var(--ui-border-width, 1px);
   }
 
-  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+  /* Row headers stay medium weight: emphasis comes from ink, not a bold column. */
+  .ui-table-wrap th,
+  .ui-data-table th {
+    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    color: hsl(var(--ink));
+    font-weight: 500;
+    padding: var(--ui-table-cell-padding);
+    text-align: start;
+  }
+
+  /* Column headers are short 600-weight labels on a subtle tint; the hairline below them separates
+     the body. */
+  .ui-table-wrap :where(thead) th,
+  .ui-data-table :where(thead) th {
     background: var(--_ui-table-head-fill);
+    color: hsl(var(--ink-soft));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   /* Pinned body cells stay above controls lifted over a row link (z-index 1) as the row scrolls
      under them; the stuck header's pinned corner (z-index 3) still covers them. */
   .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tbody tr > :is(th, td):first-child {
     z-index: 2;
-  }
-
-  /* The pinned header cell stays above both the stuck header row and the pinned column. */
-  .ui-table-wrap--sticky-header.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
-    z-index: 3;
   }
 
   /* Where scroll timelines exist, the pinned edge appears only once rows slide under it. */
@@ -7858,33 +7877,6 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
-  /* Row headers stay medium weight: emphasis comes from ink, not a bold column. */
-  .ui-table-wrap th,
-  .ui-data-table th {
-    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    color: hsl(var(--ink));
-    font-weight: 500;
-    padding: var(--ui-table-cell-padding);
-    text-align: start;
-  }
-
-  /* Column headers are short 600-weight labels on a subtle tint; the hairline below them separates
-     the body. */
-  .ui-table-wrap :where(thead) th,
-  .ui-data-table :where(thead) th {
-    background: var(--_ui-table-head-fill);
-    color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
-  .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
-    color: hsl(var(--ink));
-  }
-
   .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort))::after {
     display: inline-block;
     width: 0.875rem;
@@ -7932,11 +7924,6 @@
     color: hsl(var(--ink));
   }
 
-  /* The active sort column reads in full ink beside its brand chevron. */
-  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
-    color: hsl(var(--ink));
-  }
-
   .ui-data-table__sort:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
@@ -7980,15 +7967,6 @@
     padding: var(--ui-table-cell-padding);
   }
 
-  /* A data table's first column labels its record, so it carries ink at medium weight. */
-  .ui-data-table
-    tbody
-    tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
-    > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
-    color: hsl(var(--ink));
-    font-weight: 500;
-  }
-
   /*
  * Numeric columns (`sort: 'number'`) align to the end so digits line up under their header.
  * Body cells take the alignment through a custom property, so the stacked records layout keeps
@@ -7996,6 +7974,15 @@
  */
   .ui-data-table td {
     text-align: var(--ui-table-cell-align, start);
+  }
+
+  /* A data table's first column labels its record, so it carries ink at medium weight. */
+  .ui-data-table
+    tbody
+    tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
+    > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
+    color: hsl(var(--ink));
+    font-weight: 500;
   }
 
   .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
@@ -8009,58 +7996,6 @@
   /* The sort chevron leads a numeric label so the label's end lines up with the figures. */
   .ui-data-table th[data-ui-datatable-sort-type="number"]:not([data-numeric]) .ui-data-table__sort {
     flex-direction: row-reverse;
-  }
-
-  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(1):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(2):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(3):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(4):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(5):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(6):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(7):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(8):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(9):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(10):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(11):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(12):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
   }
 
   /* Public Table cell contract. Logical alignment also works in RTL; records keep their
@@ -8119,16 +8054,16 @@
     width: min(100%, 4.5rem);
   }
 
-  /* Rows already shown dim while newer ones load. */
-  .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
-  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
-    opacity: 0.6;
-  }
-
   /* A row link in the title cell covers its row; the row's other controls stay above it. */
   .ui-table-wrap tbody tr:has(.ui-table__row-link),
   .ui-data-table tbody tr:has(.ui-table__row-link) {
     position: relative;
+  }
+
+  /* Rows already shown dim while newer ones load. */
+  .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+    opacity: 0.6;
   }
 
   .ui-table__row-link {
@@ -8213,8 +8148,8 @@
     transition: transform var(--ui-duration-fast) var(--ui-ease);
   }
 
-  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
-    transform: rotate(90deg);
+  .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
+    --ui-icon-size: 1rem;
   }
 
   /* An open record and its details read as one block: no divider between them. */
@@ -8455,12 +8390,14 @@
     padding: var(--ui-sidebar-padding);
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
     padding: 0.55rem 0.7rem;
     text-decoration: none;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
 
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)):hover,
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *))[aria-current="page"] {
@@ -8472,11 +8409,13 @@
     all: revert-layer;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
   .ui-sidebar--unstyled a,
   .ui-sidebar--unstyled a:hover,
   .ui-sidebar--unstyled a[aria-current="page"] {
     all: revert-layer;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
 
   /* A collapse="sheet" sidebar is a native popover. From 48rem it stays in the page flow, so these
      declarations undo the browser's popover box; below 48rem it opens off-canvas from its trigger.
@@ -8896,15 +8835,15 @@
     display: none;
   }
 
+  /* Only a collapse="sheet" panel shows its close button, and only while it is a sheet. */
+  .ui-site-header__close {
+    display: none;
+  }
+
   .ui-site-header__toggle:hover,
   .ui-site-header__close:hover {
     border-color: hsl(var(--brand) / 0.52);
     color: hsl(var(--brand));
-  }
-
-  /* Only a collapse="sheet" panel shows its close button, and only while it is a sheet. */
-  .ui-site-header__close {
-    display: none;
   }
 
   .ui-site-header__toggle-icon,
@@ -9372,10 +9311,6 @@
     --ui-button-min-height: 2rem;
   }
 
-  .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
-    --ui-icon-size: 1rem;
-  }
-
   @container ui-app-header (width < 40rem) {
     .ui-app-header__status {
       flex-basis: 100%;
@@ -9694,6 +9629,18 @@
     user-select: none;
   }
 
+  .ui-reorderable-list__handle:hover,
+  .ui-reorderable-list__move:hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .ui-reorderable-list__handle:focus-visible,
+  .ui-reorderable-list__move:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
   .ui-reorderable-list[data-state="dragging"],
   .ui-reorderable-list[data-state="dragging"] .ui-reorderable-list__handle {
     cursor: grabbing;
@@ -9708,29 +9655,19 @@
     display: none;
   }
 
-  .ui-reorderable-list__handle:hover,
-  .ui-reorderable-list__move:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-
-  .ui-reorderable-list__handle:focus-visible,
-  .ui-reorderable-list__move:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-
   .ui-reorderable-list__handle[aria-pressed="true"] {
     background: hsl(var(--brand));
     color: hsl(var(--on-brand));
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: ReorderableList dragging rule above; no cascade-safe reorder */
   .ui-reorderable-list__handle:disabled,
   .ui-reorderable-list__move[aria-disabled="true"] {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
     opacity: 0.5;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: ReorderableList dragging rule above; no cascade-safe reorder */
 
   .ui-reorderable-list__handle svg,
   .ui-reorderable-list__move svg {
@@ -9946,12 +9883,12 @@
     stroke-width: 2;
   }
 
-  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
-    order: 1;
-  }
-
   .ui-page-nav__icon:dir(rtl) {
     transform: scaleX(-1);
+  }
+
+  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
+    order: 1;
   }
 
   .ui-page-nav__title {
@@ -11053,6 +10990,14 @@
     padding: 0.75rem;
   }
 
+  .ui-attachment-list .ui-attachment:where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+
+  .ui-attachment-list .ui-attachment:where(a):focus-visible {
+    outline-offset: -2px;
+  }
+
   .ui-attachment-list > li:first-child .ui-attachment {
     border-start-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-start-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
@@ -11061,14 +11006,6 @@
   .ui-attachment-list > li:last-child .ui-attachment {
     border-end-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-end-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
-  }
-
-  .ui-attachment-list .ui-attachment:where(a):hover {
-    background: hsl(var(--surface-muted));
-  }
-
-  .ui-attachment-list .ui-attachment:where(a):focus-visible {
-    outline-offset: -2px;
   }
 
   /* In a narrow list, actions grouped after the name (a Stack or role="group") wrap under the text
@@ -11572,11 +11509,6 @@
       color var(--ui-duration-fast, 120ms) ease;
   }
 
-  .ui-calendar__nav:hover:not(:disabled) {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-
   .ui-calendar__nav:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -11587,9 +11519,18 @@
     opacity: 0.5;
   }
 
+  .ui-calendar__nav:hover:not(:disabled) {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
   /* Previous and next chevrons point along the reading direction. */
   .ui-calendar__nav .ui-icon:dir(rtl) {
     transform: scaleX(-1);
+  }
+
+  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
+    transform: rotate(90deg);
   }
 
   /* Explicit resets keep generic table rules (user agent, preflight, and layered app styles) out of the date grid.
@@ -11608,9 +11549,11 @@
     vertical-align: middle;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
   .ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
     background: transparent;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
 
   /* Separate borders leave a hairline gap so adjacent hover and selected days read as distinct pills. */
   .ui-calendar table {
@@ -11645,13 +11588,15 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
 
-  .ui-calendar td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
-    background: hsl(var(--surface-muted));
-  }
-
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
   .ui-calendar td:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
+
+  .ui-calendar td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
+    background: hsl(var(--surface-muted));
   }
 
   .ui-calendar td[data-outside="true"] {
@@ -11734,11 +11679,13 @@
     min-width: 0;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
   .ui-input-otp {
     max-width: 16rem;
     font-family: var(--ui-font-mono);
     text-align: center;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
 
   /* A 1px-wide text field makes Chromium apply maxlength to the old value when input replaces a selection. */
   .ui-input-otp__native[data-ui-enhanced="true"] {
@@ -11787,11 +11734,6 @@
     background: hsl(var(--ink-muted) / 0.6);
   }
 
-  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
-  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
-    order: 2;
-  }
-
   .ui-input-otp__segment {
     display: inline-grid;
     width: 100%;
@@ -11815,11 +11757,6 @@
       box-shadow 160ms ease;
   }
 
-  .ui-input-otp-field:focus-within .ui-input-otp__segment[data-active="true"] {
-    border-color: hsl(var(--brand));
-    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.18);
-  }
-
   .ui-input-otp-field[data-disabled="true"] .ui-input-otp__segment {
     cursor: not-allowed;
     opacity: 0.55;
@@ -11827,6 +11764,16 @@
 
   .ui-input-otp-field[data-invalid="true"] .ui-input-otp__segment {
     border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
+    order: 2;
+  }
+
+  .ui-input-otp-field:focus-within .ui-input-otp__segment[data-active="true"] {
+    border-color: hsl(var(--brand));
+    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.18);
   }
 
   /* The carousel draws no outer frame: slides are the only bordered layer, so the strip never nests
@@ -11997,14 +11944,14 @@
     border-radius: var(--ui-radius-sm);
   }
 
-  /* The engine reserves its own plot padding, so the container gap above the plot is tighter. */
-  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
-    margin-block-start: -0.5rem;
-  }
-
   .ui-chart__plot:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
+  }
+
+  /* The engine reserves its own plot padding, so the container gap above the plot is tighter. */
+  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
+    margin-block-start: -0.5rem;
   }
 
   .ui-chart__empty {
@@ -12157,6 +12104,7 @@
     list-style: none;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
   .ui-chart__actions .ui-button {
     height: auto;
     min-height: 44px;
@@ -12164,6 +12112,7 @@
     white-space: normal;
     text-align: start;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-chart__actions .ui-button__content {
@@ -12291,8 +12240,62 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: DataTable detail-row cell rule above owns other properties; no cascade-safe reorder */
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Calendar day hover rule above; no cascade-safe reorder */
   .ui-data-table tbody tr[data-state="selected"] td {
     color: hsl(var(--ink));
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Calendar day hover rule above; no cascade-safe reorder */
+
+  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(1):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(2):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(3):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(4):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(5):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(6):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(7):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(8):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(9):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(10):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(11):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(12):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
   }
 
   .ui-chart__data thead th {
@@ -12301,12 +12304,33 @@
     top: 0;
     background: hsl(var(--surface-muted));
   }
+
+  /* The active sort column reads in full ink beside its brand chevron. */
+  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    color: hsl(var(--ink));
+  }
+
+  /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
+  .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    color: hsl(var(--ink));
+  }
+
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+    background: var(--_ui-table-head-fill);
+  }
+
   /* A totals row draws its own top divider, so a row header above it drops its line too. */
   .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th,
   .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
   }
 
+  /* The pinned header cell stays above both the stuck header row and the pinned column. */
+  .ui-table-wrap--sticky-header.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+    z-index: 3;
+  }
+
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
   .ui-chart__data tbody tr:nth-child(even) {
     background: hsl(var(--surface-muted) / 0.4);
   }
@@ -12314,6 +12338,7 @@
   .ui-chart__data tbody tr:hover {
     background: hsl(var(--brand-soft));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
 
   .ui-bullet-chart__values,
   .ui-bullet-chart__ticks {
@@ -12465,10 +12490,12 @@
     font-size: 0.875rem;
     overflow-wrap: anywhere;
   }
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-comparison-chart__label > span:last-child {
     font-variant-numeric: tabular-nums;
     color: hsl(var(--ink-soft));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-comparison-chart__label strong {
     color: hsl(var(--ink));
   }
@@ -12682,11 +12709,13 @@
     border-radius: 999px;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-heatmap__scale span {
     position: absolute;
     top: 0.75rem;
     transform: translateX(-50%);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
 
   .ui-heatmap__legend {
     align-items: center;
@@ -12824,6 +12853,7 @@
     letter-spacing: -0.04em;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-pie-chart__center span {
     color: hsl(var(--ink-soft));
     font-size: 0.75rem;
@@ -12836,6 +12866,7 @@
     border-radius: 0.15rem;
     background: var(--ui-chart-color);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
 
   .ui-line-chart__line,
   .ui-sparkline__line {
@@ -12985,6 +13016,7 @@
     right: 1rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Toast action layout rule above; no cascade-safe reorder */
   .ui-toast {
     padding: 1rem;
   }
@@ -12993,6 +13025,7 @@
     pointer-events: auto;
     box-shadow: var(--ui-shadow-lg);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Toast action layout rule above; no cascade-safe reorder */
 
   .ui-typography {
     overflow-wrap: anywhere;
@@ -13981,7 +14014,6 @@
   }
 
   /* Hierarchical rows reserve the disclosure slot, so branch and leaf labels share one edge. */
-  /* biome-ignore lint/style/noDescendingSpecificity: unrelated editorial prose rule above; no cascade-safe reorder */
   .ui-tree-grid :where([role="row"][aria-level], [role="row"][aria-expanded]) > :first-child {
     position: relative;
     padding-inline-start: calc(
@@ -14151,6 +14183,7 @@
     padding-inline-start: 1.25rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree :where([role="group"])::before {
     content: "";
     position: absolute;
@@ -14159,6 +14192,7 @@
     width: 1px;
     background: hsl(var(--line));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   /* A collapsed branch hides the group it owns, whether the group follows the item (Lumen's
    markup) or nests inside it (the WAI-ARIA pattern). Keying on aria-expanded keeps server and
@@ -14177,6 +14211,7 @@
     font-weight: 500;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree :where([role="treeitem"][aria-expanded])::before {
     content: "";
     width: 0.875rem;
@@ -14200,6 +14235,7 @@
   .ui-tree:dir(rtl) :where([role="treeitem"][aria-expanded="false"])::before {
     rotate: 180deg;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
     background: hsl(var(--brand-soft));
@@ -14212,6 +14248,7 @@
     cursor: not-allowed;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree
     :where(
       [role="treeitem"][aria-expanded][aria-selected="true"],
@@ -14219,6 +14256,7 @@
     )::before {
     background-color: hsl(var(--brand));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   @media (forced-colors: active) {
     .ui-virtual-list {
@@ -14231,10 +14269,12 @@
       forced-color-adjust: none;
     }
 
+    /* biome-ignore-start lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
     .ui-tree :where([role="group"])::before {
       background: GrayText;
       forced-color-adjust: none;
     }
+    /* biome-ignore-end lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
 
     .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
       background: Highlight;
@@ -14242,6 +14282,7 @@
       forced-color-adjust: none;
     }
 
+    /* biome-ignore-start lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
     .ui-tree
       :where(
         [role="treeitem"][aria-expanded][aria-selected="true"],
@@ -14249,6 +14290,7 @@
       )::before {
       background-color: HighlightText;
     }
+    /* biome-ignore-end lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
 
     .ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
       outline: 2px solid Highlight;
@@ -14858,6 +14900,15 @@
     box-shadow: none;
   }
 
+  /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
+     A ring at rest made textareas and phone inputs look focused while idle. */
+  .ui-input:is([aria-invalid="true"], :user-invalid),
+  .ui-textarea:is([aria-invalid="true"], :user-invalid),
+  .ui-select:is([aria-invalid="true"], :user-invalid),
+  .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
   /* Focused fields draw a 2px brand edge (border plus a 1px ring) with a soft halo, attached to the
      field instead of floating outside it. The transparent outline appears in forced-colors mode,
      where shadows are dropped. Fields inside an input group leave the ring to the group. Each
@@ -14873,15 +14924,6 @@
     box-shadow:
       0 0 0 1px hsl(var(--_ui-field-ring)),
       0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
-  }
-
-  /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
-     A ring at rest made textareas and phone inputs look focused while idle. */
-  .ui-input:is([aria-invalid="true"], :user-invalid),
-  .ui-textarea:is([aria-invalid="true"], :user-invalid),
-  .ui-select:is([aria-invalid="true"], :user-invalid),
-  .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
@@ -16221,9 +16263,6 @@
     font-size: 0.8125rem;
     line-height: 1.4;
   }
-  .ui-file-upload__files:empty {
-    display: none;
-  }
   .ui-file-upload__files {
     max-width: min(100%, 28rem);
     padding: 0.3125rem 0.625rem;
@@ -16236,6 +16275,9 @@
     border-radius: 999px;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink));
+  }
+  .ui-file-upload__files:empty {
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .ui-file-upload,
@@ -16936,13 +16978,13 @@
     text-align: left;
     cursor: pointer;
   }
-  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
-  .ui-cascader__option[data-active="true"] {
-    background: hsl(var(--surface-muted));
-  }
   .ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+  }
+  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
+  .ui-cascader__option[data-active="true"] {
+    background: hsl(var(--surface-muted));
   }
   /* The chevron points toward the next column in either reading direction. */
   .ui-cascader__option > .ui-icon:dir(rtl) {
@@ -17089,11 +17131,6 @@
   .ui-speed-dial__trigger:active {
     transform: translateY(0) scale(0.97);
   }
-  .ui-speed-dial__trigger:focus-visible,
-  .ui-speed-dial__action:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
-  }
   .ui-speed-dial__icon {
     position: relative;
     width: 1.25rem;
@@ -17223,6 +17260,12 @@
       color var(--ui-duration) var(--ui-ease),
       transform var(--ui-duration) var(--ui-ease);
   }
+
+  .ui-speed-dial__trigger:focus-visible,
+  .ui-speed-dial__action:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
   .ui-speed-dial__action:hover {
     border-color: hsl(var(--brand) / 0.38);
     background: hsl(var(--brand-soft));
@@ -17280,13 +17323,13 @@
     text-align: left;
     cursor: pointer;
   }
-  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
-  .ui-tree-select__option[data-active="true"] {
-    background: hsl(var(--surface-muted));
-  }
   .ui-tree-select__option:is(:disabled, [aria-disabled="true"]) {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+  }
+  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
+  .ui-tree-select__option[data-active="true"] {
+    background: hsl(var(--surface-muted));
   }
 }
 
@@ -17442,6 +17485,20 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
+   markup as the accessible names; the reveal glyph follows the value's state. */
+  .ui-secret-value__actions .ui-button {
+    width: max(2rem, var(--ui-density-target-min, 0rem));
+    min-width: 0;
+    height: max(2rem, var(--ui-density-target-min, 0rem));
+    min-height: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    color: hsl(var(--ink-muted));
+  }
+
   .ui-password-field__control > .ui-button:hover {
     color: hsl(var(--ink));
   }
@@ -17527,20 +17584,6 @@
     align-items: center;
     gap: 0.125rem;
     padding-inline-end: 0.375rem;
-  }
-
-  /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
-   markup as the accessible names; the reveal glyph follows the value's state. */
-  .ui-secret-value__actions .ui-button {
-    width: max(2rem, var(--ui-density-target-min, 0rem));
-    min-width: 0;
-    height: max(2rem, var(--ui-density-target-min, 0rem));
-    min-height: 0;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    color: hsl(var(--ink-muted));
   }
 
   .ui-secret-value__actions .ui-button:hover {
@@ -19479,10 +19522,6 @@
     border-radius: 0;
   }
   .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
-    .ui-device-frame__glass:has(> .ui-device-frame__screen > :is(img, picture, .ui-image)) {
-    padding: 0;
-  }
-  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
     .ui-device-frame__glass::after {
     content: "";
     position: absolute;
@@ -19712,8 +19751,14 @@
     border-radius: 3.55cqi;
     background: var(--ui-device-shell);
   }
+
   .ui-device-frame[data-device="tablet"][data-orientation="landscape"] .ui-device-frame__glass {
     padding: 3.5% 7%;
+  }
+
+  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
+    .ui-device-frame__glass:has(> .ui-device-frame__screen > :is(img, picture, .ui-image)) {
+    padding: 0;
   }
   .ui-device-frame[data-device="ipad-pro"] .ui-device-frame__screen {
     border-radius: 1.9cqi;
@@ -20436,16 +20481,16 @@
     padding-inline: calc((var(--_ui-media-viewport-control) - 1rem) / 2 - var(--ui-border-width, 1px));
     pointer-events: auto;
   }
-  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
   /* Disabled ghost controls only dim; Button's disabled fill and border would box them in. */
   .ui-media-viewport__actions [data-ui-media-viewport-action]:disabled {
     border-color: transparent;
     background: transparent;
     color: hsl(var(--ink-muted) / 0.6);
     pointer-events: none;
+  }
+  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
   .ui-media-viewport__actions .ui-button__content {
     position: absolute;
@@ -20546,12 +20591,6 @@
   button.ui-media-thumbnail:hover {
     border-color: transparent;
     background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-  /* Loading and failed tiles keep the image as their surface instead of Button's disabled fill. */
-  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
-    border-color: transparent;
-    background: transparent;
     color: hsl(var(--ink));
   }
   .ui-media-thumbnail .ui-button__content {
@@ -20716,8 +20755,16 @@
   lumen-media-thumbnail > .ui-media-thumbnail {
     width: 100%;
   }
+
   .ui-media-filmstrip__items .ui-media-thumbnail {
     width: 100%;
+  }
+
+  /* Loading and failed tiles keep the image as their surface instead of Button's disabled fill. */
+  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: hsl(var(--ink));
   }
 }
 
@@ -21113,10 +21160,12 @@
   }
 
   /* Focus inside the loop always pauses it, whatever pauseOnHover says. */
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Marquee pause-on-hover rule above; no cascade-safe reorder */
   .ui-marquee .ui-marquee__track:focus-within,
   .ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {
     animation-play-state: paused;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Marquee pause-on-hover rule above; no cascade-safe reorder */
 
   @keyframes ui-marquee-scroll-y {
     from {
@@ -21160,6 +21209,10 @@
       block-size: auto;
     }
 
+    .ui-marquee__track:has(> .ui-marquee__list) {
+      inline-size: auto;
+    }
+
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
       flex: none;
       overflow: visible;
@@ -21168,10 +21221,6 @@
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
       animation: none;
       will-change: auto;
-    }
-
-    .ui-marquee__track:has(> .ui-marquee__list) {
-      inline-size: auto;
     }
 
     .ui-marquee__list {
@@ -21481,6 +21530,10 @@
     text-align: end;
   }
 
+  .ui-testimonial-group > .ui-testimonial {
+    height: 100%;
+  }
+
   .ui-testimonial[data-featured="true"],
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child {
     gap: var(--ui-space-lg, 1.5rem);
@@ -21557,10 +21610,6 @@
 
   .ui-testimonial-group[data-layout="spotlight"] > :first-child {
     grid-row: span var(--ui-testimonial-rows, var(--ui-testimonial-fallback-rows, 1));
-  }
-
-  .ui-testimonial-group > .ui-testimonial {
-    height: 100%;
   }
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child {
     height: auto;
@@ -21781,61 +21830,61 @@
     }
 
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        :disabled,
-        [aria-disabled="true"],
-        .ui-button--disabled
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    ) {
       box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
       font-weight: 550;
     }
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover:not(:active) {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover:not(:active) {
       background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
     .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
     .ui-button--secondary:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--brand)) 12%, hsl(var(--surface)));
     }
     .ui-button--destructive:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: color-mix(in srgb, hsl(var(--danger)) 8%, hsl(var(--surface)));
       border-color: transparent;
       color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--ink)));
     }
     .ui-button--destructive:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--danger)) 13%, hsl(var(--surface)));
     }
 
@@ -21843,11 +21892,11 @@
        on invalid fields. A Command's search field keeps the panel's header row, so these field
        rules skip it, as they skip fields inside an InputGroup or PhoneInput. */
     .ui-input:not(
-        .ui-phone-input__number,
-        .ui-input-group .ui-input,
-        .ui-command > :first-child,
-        .ui-command > :where(lumen-input):first-child > *
-      ),
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ),
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
@@ -21858,116 +21907,116 @@
        InputOTP in separate parts. The repeated classes keep the weight a shared :is() list gave every
        field: that of the Input selector, (0,3,0) before the state filters. */
     .ui-input:not(
-        .ui-phone-input__number,
-        .ui-input-group .ui-input,
-        .ui-command > :first-child,
-        .ui-command > :where(lumen-input):first-child > *
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]),
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]),
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ),
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ),
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
     .ui-input:not(
-        .ui-phone-input__number,
-        .ui-input-group .ui-input,
-        .ui-command > :first-child,
-        .ui-command > :where(lumen-input):first-child > *
-      ):not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover {
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
     /* Focused fields and open pickers share the ring. The picker selectors add aria-haspopup to match
        the specificity of the resting border rule above while naming one component each, so the
        stylesheet generator keeps Select and DatePicker in separate parts. */
     .ui-input:not(
-        .ui-phone-input__number,
-        .ui-input-group .ui-input,
-        .ui-command > :first-child,
-        .ui-command > :where(lumen-input):first-child > *
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-select__trigger[aria-haspopup]:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      )[aria-expanded="true"],
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    )[aria-expanded="true"],
     .ui-date-picker__trigger[aria-haspopup]:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      )[aria-expanded="true"] {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    )[aria-expanded="true"] {
       --_ui-field-ring: var(--brand);
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;
@@ -21995,11 +22044,12 @@
       box-shadow: inset 0 0 0 1px hsl(var(--line));
     }
 
-    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-    }
     .ui-checkbox {
       border-radius: 0.3rem;
+    }
+
+    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
     .ui-switch {
       border-color: hsl(var(--ink-muted));

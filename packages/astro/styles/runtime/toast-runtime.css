@@ -78,13 +78,13 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
     .ui-button:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading,
-        .ui-button--link
-      ):active {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading,
+      .ui-button--link
+    ):active {
       transform: scale(0.975);
     }
   }
@@ -279,6 +279,12 @@
 }
 
 @layer lumen.components {
+  .ui-button-group > .ui-button {
+    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
+  }
+}
+
+@layer lumen.components {
   .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
     :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
     .ui-button--loading
@@ -331,12 +337,12 @@
 @layer lumen.components {
   @media (hover: hover) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
       background: color-mix(in srgb, hsl(var(--_ui-button-tone)) 12%, hsl(var(--surface)));
     }
   }
@@ -345,17 +351,17 @@
 @layer lumen.components {
   @media (forced-colors: active) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ):is(
-        .ui-button--default,
-        .ui-button--primary,
-        .ui-button--destructive,
-        .ui-button--secondary,
-        .ui-button--outline,
-        .ui-button--ghost,
-        .ui-button--link
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ):is(
+      .ui-button--default,
+      .ui-button--primary,
+      .ui-button--destructive,
+      .ui-button--secondary,
+      .ui-button--outline,
+      .ui-button--ghost,
+      .ui-button--link
+    ) {
       border-color: ButtonBorder;
       color: ButtonText;
     }
@@ -413,12 +419,6 @@
 @layer lumen.components {
   .ui-input-group > .ui-button {
     margin-inline-end: 0.25rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-button-group > .ui-button {
-    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
   }
 }
 
@@ -544,12 +544,6 @@
 }
 
 @layer lumen.components {
-  .ui-password-field__control > .ui-button:hover {
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
   .ui-secret-value__actions .ui-button {
     width: max(2rem, var(--ui-density-target-min, 0rem));
     min-width: 0;
@@ -560,6 +554,12 @@
     box-shadow: none;
     padding: 0;
     color: hsl(var(--ink-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-password-field__control > .ui-button:hover {
+    color: hsl(var(--ink));
   }
 }
 
@@ -771,10 +771,10 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        :disabled,
-        [aria-disabled="true"],
-        .ui-button--disabled
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    ) {
       box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
       font-weight: 550;
     }
@@ -793,14 +793,14 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover:not(:active) {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover:not(:active) {
       background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
@@ -820,9 +820,9 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
@@ -841,14 +841,14 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button--secondary:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--brand)) 12%, hsl(var(--surface)));
     }
   }
@@ -866,9 +866,9 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button--destructive:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: color-mix(in srgb, hsl(var(--danger)) 8%, hsl(var(--surface)));
       border-color: transparent;
       color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--ink)));
@@ -888,14 +888,14 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-button--destructive:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--danger)) 13%, hsl(var(--surface)));
     }
   }

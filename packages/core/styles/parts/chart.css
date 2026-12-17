@@ -140,15 +140,15 @@
 }
 
 @layer lumen.components {
-  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
-    margin-block-start: -0.5rem;
+  .ui-chart__plot:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -2px;
   }
 }
 
 @layer lumen.components {
-  .ui-chart__plot:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -2px;
+  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
+    margin-block-start: -0.5rem;
   }
 }
 
