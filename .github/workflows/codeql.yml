@@ -36,7 +36,7 @@ jobs:
     if: >-
       ${{
         github.event_name != 'pull_request' ||
-        !startsWith(github.head_ref, 'changeset-release/')
+        github.head_ref != 'release/next'
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

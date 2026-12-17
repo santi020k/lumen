@@ -33,7 +33,7 @@ jobs:
       - name: Record committed source selection
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          FULL: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'changeset-release/'))) }}
+          FULL: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/')) }}
         run: |
           if [[ "$FULL" == 'true' ]]; then
             quality impact plan --full --head HEAD --format json > "$RUNNER_TEMP/quality-impact.json"

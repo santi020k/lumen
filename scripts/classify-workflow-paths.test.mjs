@@ -46,7 +46,6 @@ test('Apple scope expands shared, unknown and classification inputs conservative
     'pnpm-lock.yaml',
     'quality.yml',
     'packages/core/src/index.ts',
-    '.changeset/config.json',
     'scripts/classify-workflow-paths.mjs',
     'scripts/classify-workflow-paths.test.mjs',
     'scripts/workflow-scope.test.mjs',
@@ -94,7 +93,7 @@ test('manual and same-repository release branches retain every Apple gate', () =
   for (const context of [
     { eventName: 'workflow_dispatch' },
     { eventName: 'pull_request', headRef: 'release/v5.3.0', headRepository: repository, repository },
-    { eventName: 'pull_request', headRef: 'changeset-release/main', headRepository: repository, repository }
+    { eventName: 'pull_request', headRef: 'release/next', headRepository: repository, repository }
   ]) {
     const full = requiresFullAppleChecks(context)
 

@@ -74,7 +74,7 @@ published on 2026-09-08 (claim C-12).
 **"Can I contribute / report a bug?"**
 
 > Yes — open an issue at `https://github.com/santi020k/lumen/issues/new/choose`, or read
-> `CONTRIBUTING.md` before a pull request. User-visible package changes need a changeset.
+> `CONTRIBUTING.md` before a pull request. User-visible package changes need a change file.
 
 ## Escalation
 

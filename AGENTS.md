@@ -104,8 +104,8 @@ and visual guidance.
   passes the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
 - Preserve user work. Check `git status --short` before editing and do not overwrite unrelated
   local changes.
-- Add a changeset for user-visible package changes. Documentation-only and internal maintenance
-  work usually does not need one.
+- Add a change file with `pnpm changeset` (`quality release add`) for user-visible package changes.
+  Documentation-only and internal maintenance work usually does not need one.
 - A major release moves every published package and app to `X.0.0`. For minor and patch releases,
   bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).

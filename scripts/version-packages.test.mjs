@@ -9,7 +9,6 @@ test('a core and MCP release regenerates native catalogs and the plugin package 
   const steps = scripts(['@santi020k/lumen-core', '@santi020k/lumen-mcp'])
 
   assert.deepEqual(steps, [
-    'changeset version',
     'run sync:compose-version',
     'install --lockfile-only',
     'run generate:release-manifest',
@@ -25,7 +24,7 @@ test('the umbrella release keeps its Swift synchronization ahead of generated ou
 
   assert.ok(steps.indexOf('run sync:swift-version') < steps.indexOf('run generate:native-playground-catalogs'))
 
-  assert.ok(steps.indexOf('changeset version') < steps.indexOf('run sync:plugin-mcp-version'))
+  assert.ok(steps.indexOf('install --lockfile-only') < steps.indexOf('run sync:plugin-mcp-version'))
 
   assert.ok(steps.indexOf('run sync:plugin-mcp-version') < steps.indexOf('run generate:plugin-package'))
 })

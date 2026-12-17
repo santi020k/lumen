@@ -656,7 +656,7 @@ test('major release contract changes trigger canaries and are checked before pub
 
   assertOrderedCommands(npmWorkflow, 'npm publication', [
     'node scripts/check-release-contract.mjs --require-approved',
-    'name: Create release pull request or publish'
+    'name: Publish unreleased versions'
   ])
 
   assertOrderedCommands(composeWorkflow, 'Compose publication', [
@@ -674,7 +674,7 @@ test('npm publication accepts a prior Swift pin only from its original release',
     'git merge-base --is-ancestor "$swift_revision" "$GITHUB_SHA"',
     'git show "$swift_revision:registry/release-manifest.json"',
     '.release.swift.tag == $tag',
-    'name: Create release pull request or publish'
+    'name: Publish unreleased versions'
   ])
 })
 
@@ -698,15 +698,15 @@ test('initial npm publication verifies the complete family before tagging', () =
   )
 
   assert.ok(
-    !auditStep.includes('if: steps.changesets.outputs.published'),
-    'coordinated registry audits must run even when Changesets publishes no new packages'
+    !auditStep.includes('steps.publish.outputs'),
+    'coordinated registry audits must run even when Quality publishes no new packages'
   )
 
   assert.ok(auditStep.includes('--audit-packages'))
 
   assert.ok(
-    auditStep.includes("if: steps.changesets.outputs['has-changesets'] == 'false'"),
-    'version-PR preparation must not be treated as a publication attempt'
+    auditStep.includes("if: steps.publish.outcome == 'success'"),
+    'release pull request preparation must not be treated as a publication attempt'
   )
 
   assertOrderedCommands(auditStep, 'immutable publication source', [
@@ -788,8 +788,8 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assert.doesNotMatch(
     npmWorkflow,
-    /name: Create (?:repository version tag and GitHub Release|and launch Compose release)\n\s+if: steps\.changesets\.outputs\.published/u,
-    'release tag recovery must not depend on Changesets reporting a new publication'
+    /name: Create (?:repository version tag and GitHub Release|and launch Compose release)\n\s+if: steps\.publish\./u,
+    'release tag recovery must not depend on this run publishing a new version'
   )
 })
 
@@ -1249,20 +1249,58 @@ test('canonical package commands enforce release gates before publication', asyn
   assertOrderedCommands(packageManifest.scripts.release, 'direct release', [
     'pnpm run validate',
     'node scripts/check-approved-release-revision.mjs',
-    'changeset publish'
+    'quality release publish'
   ])
 
   assertOrderedCommands(versionPackagesSource, 'npm version preparation', [
-    "['changeset', 'version']",
     "['run', 'sync:compose-version']",
     "['install', '--lockfile-only']",
     "['run', 'generate:release-manifest']"
   ])
 
-  assert.equal(packageManifest.scripts['version-packages'], 'node scripts/version-packages.mjs')
+  assert.ok(!versionPackagesSource.includes('changeset'), 'Quality writes versions before version-packages runs')
 
-  assertOrderedCommands(packageManifest.scripts['publish-packages'], 'direct npm publication', [
-    'node scripts/publish-packages.mjs'
+  assert.equal(packageManifest.scripts['version-packages'], 'quality release version')
+
+  assert.equal(packageManifest.scripts['publish-packages'], undefined)
+
+  for (const retired of ['@changesets/cli', '@changesets/changelog-github']) {
+    assert.equal(packageManifest.devDependencies[retired], undefined, `${retired} must not return`)
+  }
+})
+
+test('Quality versions and publishes npm packages through the repository release gates', async () => {
+  const qualityConfiguration = await readFile(resolve(repositoryRoot, 'quality.yml'), 'utf8')
+  const releaseSection = qualityConfiguration.slice(qualityConfiguration.indexOf('\nrelease:\n'))
+
+  assertOrderedCommands(releaseSection, 'Quality release settings', [
+    'repository: santi020k/lumen',
+    'workspace: true',
+    'after_version:',
+    'args: [scripts/version-packages.mjs]',
+    'before_publish:',
+    'args: [scripts/prepare-publication.mjs]'
+  ])
+
+  assert.doesNotMatch(npmWorkflow, /changesets\/action/u)
+
+  assertOrderedCommands(npmWorkflow, 'Quality release workflow', [
+    'persist-credentials: false',
+    'uses: ./.github/actions/setup-quality',
+    'node scripts/release-scope.mjs --github-output',
+    'node scripts/check-release-contract.mjs --require-approved',
+    'pnpm run build:release-scope',
+    'name: Let release steps push with their own token',
+    'run: gh auth setup-git',
+    'name: Prepare the release pull request',
+    "if: hashFiles('.changeset/*.md', '!.changeset/README.md') != ''",
+    'run: quality release pr',
+    'name: Publish unreleased versions',
+    "if: hashFiles('.changeset/*.md', '!.changeset/README.md') == ''",
+    'LUMEN_RELEASE_PREPARED: "true"',
+    'NPM_CONFIG_PROVENANCE: "true"',
+    'run: quality release publish',
+    'name: Verify published npm package family'
   ])
 })
 

@@ -26,8 +26,7 @@
     "packages/tokens/",
     "README.md",
     "llms.txt",
-    "docs/ai-usage.md",
-    ".changeset/config.json"
+    "docs/ai-usage.md"
   ],
   "ignored_inputs": [],
   "nodes": {

@@ -165,7 +165,7 @@ test('Apple CLI keeps manual and release qualification full with no changed file
     for (const context of [
       { event: 'workflow_dispatch', branch: '', base: '', full: true },
       { event: 'pull_request', branch: 'release/v5.3.0', base: 'HEAD', full: true },
-      { event: 'pull_request', branch: 'changeset-release/main', base: 'HEAD', full: true },
+      { event: 'pull_request', branch: 'release/next', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'feature/button', base: 'HEAD', full: false }
     ]) {
       const outputPath = join(directory, crypto.randomUUID())
@@ -396,13 +396,18 @@ test('CI delegates path decisions and keeps package-family gates independent', (
     /if \[\[ "\$\{\{ needs\.classify\.outputs\.compatibility \}\}" == "true" \]\]; then\n[\s\S]*?pnpm run build\n/u
   )
 
-  const changesetGate = /- name: Require a changeset\n([\s\S]*?)\n\s+- name: Run CI checks/u.exec(ci)
+  const changeFileGate = /- name: Require a change file\n([\s\S]*?)\n\s+- name: Run CI checks/u.exec(ci)
 
-  assert.ok(changesetGate, 'CI must define the changeset gate')
+  assert.ok(changeFileGate, 'CI must define the change file gate')
 
-  assert.match(changesetGate[1], /needs\.classify\.outputs\.release-pr != 'true'/u)
+  assert.match(changeFileGate[1], /needs\.classify\.outputs\.release-pr != 'true'/u)
 
-  assert.match(changesetGate[1], /pnpm changeset status --since=origin\/main/u)
+  assert.match(changeFileGate[1], /quality release status --since origin\/main/u)
+
+  assert.ok(
+    ci.indexOf('uses: ./.github/actions/setup-quality') < ci.indexOf('- name: Require a change file'),
+    'CI must install the pinned Quality release before it checks change files'
+  )
 })
 
 test('release pull request detection trusts only same-repository release branches', async () => {
@@ -466,7 +471,7 @@ test('release pull request detection trusts only same-repository release branche
 
     assert.deepEqual(
       await runDetection({
-        headRef: 'changeset-release/main',
+        headRef: 'release/next',
         headRepository: 'santi020k/lumen'
       }),
       { value: 'true', 'skip-changelog': 'true' }
@@ -952,8 +957,6 @@ test('Quality impact remains shadow planning with explicit full release selectio
   assert.match(workflow, /head\.repo\.full_name == github\.repository/u)
 
   assert.match(workflow, /startsWith\(github\.head_ref, 'release\/'\)/u)
-
-  assert.match(workflow, /startsWith\(github\.head_ref, 'changeset-release\/'\)/u)
 
   assert.match(workflow, /node --test scripts\/quality-impact\.test\.mjs/u)
 

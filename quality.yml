@@ -68,6 +68,18 @@ tasks:
       - validate:repo
     required: true
     parser: generic
+# .github/workflows/release.yml prepares the release pull request and publishes merged versions.
+release:
+  repository: santi020k/lumen
+  workspace: true
+  after_version:
+    # Refreshes the lockfile, release manifest, Swift and Compose versions, and generated catalogs.
+    - command: node
+      args: [scripts/version-packages.mjs]
+  before_publish:
+    # Builds and validates the publication scope, unless the release workflow already did.
+    - command: node
+      args: [scripts/prepare-publication.mjs]
 hooks:
   commit-msg:
     steps:

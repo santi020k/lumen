@@ -4,7 +4,7 @@ import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
 const sharedConfiguration =
-  /^(package\.json|pnpm-workspace\.yaml|turbo\.json|scripts\/(?:classify-workflow-paths|release-scope)(?:\.test)?\.mjs|scripts\/(?:publish-packages|version-packages|workflow-scope\.test)\.mjs)$/u
+  /^(package\.json|pnpm-workspace\.yaml|turbo\.json|quality\.yml|\.quality-version|\.github\/actions\/setup-quality\/action\.yml|scripts\/(?:classify-workflow-paths|release-scope|version-packages)(?:\.test)?\.mjs|scripts\/(?:prepare-publication|workflow-scope\.test)\.mjs)$/u
 const dependencyFiles =
   /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const astroStarter = /^examples\/astro-starter\//u
@@ -31,7 +31,7 @@ const webAppleChecks = ['visual', 'framework-visual']
 const appleScopeRules = [
   {
     pattern:
-      /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts|\.changeset\/config\.json)$/u,
+      /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts)$/u,
     checks: appleChecks
   },
   { pattern: /^(?:\.github|scripts|registry|tokens|icons|flags|maps)\//u, checks: appleChecks },
@@ -89,7 +89,7 @@ export const classifyApplePaths = (paths, { full = false } = {}) => {
 /** @param {{ eventName?: string, headRef?: string, headRepository?: string, repository?: string }} context */
 export const requiresFullAppleChecks = ({ eventName, headRef, headRepository, repository }) =>
   eventName === 'workflow_dispatch' ||
-  Boolean(repository && headRepository === repository && /^(?:release|changeset-release)\//u.test(headRef ?? ''))
+  Boolean(repository && headRepository === repository && /^release\//u.test(headRef ?? ''))
 
 // Mirrors the CI workflow trigger: every pull request that targets main.
 /** @param {{ eventName?: string, baseRef?: string }} context */

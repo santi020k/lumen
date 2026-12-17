@@ -57,11 +57,11 @@
 # Release
 - name: "skip-changelog"
   color: "ededed"
-  description: This pull request does not need a changeset
+  description: This pull request does not need a change file
 
 - name: "autorelease: pending"
   color: "fbca04"
-  description: Changesets release pull request awaiting merge
+  description: Release pull request awaiting merge
 
 # Public roadmap. Only accepted work receives the roadmap label.
 - name: "roadmap"

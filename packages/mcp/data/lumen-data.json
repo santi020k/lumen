@@ -80289,7 +80289,7 @@
     }
   },
   "meta": {
-    "catalogHash": "95d4ec6f912debe9653781ad11882f52e8af7d045b4d81de60b10038d8e293b2",
+    "catalogHash": "5490003bd2c6466a51652166de5a5454f5094ae25643b7202be64bd2b87a166f",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [
@@ -80931,7 +80931,7 @@
     "publication": "unverified",
     "swiftApiBaseline": "v5.4.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
-    "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan. Minor releases can add named themes and new values to theme enums and unions: the Rust theme enums are non-exhaustive, the GPUI preset and font lists are slices, and the Swift, Compose and React Native READMEs tell consumers to keep a default branch.",
+    "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 6.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files. Minor releases can add named themes and new values to theme enums and unions: the Rust theme enums are non-exhaustive, the GPUI preset and font lists are slices, and the Swift, Compose and React Native READMEs tell consumers to keep a default branch.",
     "changes": [
       {
         "id": "components-and-themes",

@@ -144,6 +144,6 @@ Future features that do not yet meet the supported contract bar should be labele
 ## Release discipline
 
 Token and shared icon changes are user-visible changes to every adapter. Update the relevant source
-once, regenerate all outputs, review the platform diffs, add a changeset for affected published
+once, regenerate all outputs, review the platform diffs, add a change file for affected published
 packages, and run the repository validation commands. Platform packages may release independently
 when an implementation changes without altering the shared contract.

@@ -36,6 +36,8 @@ jobs:
           # Keep release history and tags without downloading historical file blobs.
           filter: blob:none
           ref: ${{ github.sha }}
+          # The token stays out of .git/config, so installing and building the project cannot push.
+          persist-credentials: false
 
       - name: Prepare release comparison ref
         run: git update-ref refs/heads/main "$GITHUB_SHA"
@@ -52,6 +54,9 @@ jobs:
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
+
+      - name: Set up Quality
+        uses: ./.github/actions/setup-quality
 
       - name: Resolve packages pending publication
         id: scope
@@ -111,26 +116,36 @@ jobs:
               jq -e --arg tag "$swift_tag" '.release.swift.tag == $tag'
           fi
 
-      - name: Create release pull request or publish
-        id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
-          publish-script: pnpm run publish-packages
-          version-script: pnpm run version-packages
-          commit-message: "chore(release): version packages"
-          pr-title: "chore(release): version packages"
-          create-github-releases: true
+      - name: Let release steps push with their own token
+        # Git asks gh for credentials from here on, and gh reads the GH_TOKEN of each step that pushes.
         env:
-          HUSKY: 0
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth setup-git
+
+      # Quality versions the change files on release/next and opens or updates its pull request. It
+      # does nothing while another release/* pull request is open, such as a release candidate branch.
+      - name: Prepare the release pull request
+        if: hashFiles('.changeset/*.md', '!.changeset/README.md') != ''
+        env:
+          # A fine-grained token starts the checks on the release pull request by itself.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.CHANGESETS_TOKEN || github.token }}
+          LUMEN_RELEASE_PACKAGES: ${{ steps.scope.outputs.packages }}
+        run: quality release pr
+
+      # Publishes each npm version that is not released yet, dependencies first, then tags it and
+      # creates its GitHub Release. A rerun continues an interrupted publication.
+      - name: Publish unreleased versions
+        id: publish
+        if: hashFiles('.changeset/*.md', '!.changeset/README.md') == ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.CHANGESETS_TOKEN || github.token }}
           LUMEN_RELEASE_PACKAGES: ${{ steps.scope.outputs.packages }}
           LUMEN_RELEASE_PREPARED: "true"
           NPM_CONFIG_PROVENANCE: "true"
+        run: quality release publish
 
       - name: Verify published npm package family
-        if: steps.changesets.outputs['has-changesets'] == 'false'
-        env:
-          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs['published-packages'] }}
+        if: steps.publish.outcome == 'success'
         run: |
           # A companion can ship while the umbrella still points to an earlier release.
           audit_revision="$GITHUB_SHA"

@@ -53,7 +53,7 @@ jobs:
           release_pattern='^release/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)))*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
           if [[ "$HEAD_REPOSITORY" == "$REPOSITORY" ]] &&
-            { [[ "$HEAD_REF" == changeset-release/* ]] || [[ "$HEAD_REF" =~ $release_pattern ]]; }; then
+            { [[ "$HEAD_REF" == release/next ]] || [[ "$HEAD_REF" =~ $release_pattern ]]; }; then
             is_release_pr=true
           fi
 
@@ -483,19 +483,22 @@ jobs:
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
+      - name: Set up Quality
+        uses: ./.github/actions/setup-quality
+
       - name: Resolve release pull request scope
         id: release-scope
         if: needs.classify.outputs.release-pr == 'true'
         run: node scripts/release-scope.mjs --github-output
 
-      - name: Require a changeset
+      - name: Require a change file
         if: >-
           ${{
             needs.classify.outputs.release-pr != 'true' &&
             matrix.node-version == '22.x' &&
             needs.classify.outputs.skip-changelog != 'true'
           }}
-        run: pnpm changeset status --since=origin/main
+        run: quality release status --since origin/main
 
       - name: Check shared major versions
         # Any branch can move a member's major, including the ones that need no changeset.

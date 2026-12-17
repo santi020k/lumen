@@ -8,11 +8,14 @@ import {
   runReleaseCommand
 } from './release-scope.mjs'
 
-/** Commands that prepare a release for the given package names, in order. */
+/**
+ * Commands that follow `quality release version` for the given package names, in order. Quality runs this
+ * script as `release.after_version` once it has written the new versions and changelogs.
+ */
 export const planVersionPackageCommands = names => {
   const classification = classifyReleasePackages(names)
   const includesUmbrella = names.includes('@santi020k/lumen')
-  const commands = [['pnpm', ['changeset', 'version']]]
+  const commands = []
 
   if (classification.native) commands.push(['pnpm', ['run', 'sync:compose-version']])
 

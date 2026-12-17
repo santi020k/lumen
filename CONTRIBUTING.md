@@ -47,13 +47,13 @@ file before changing it.
 2. Keep the change scoped to the affected package or docs area.
 3. Update tests or examples when behavior changes.
 4. Run the smallest useful validation command.
-5. Add a changeset for user-visible package changes.
+5. Add a change file with `pnpm changeset` for user-visible package changes.
 6. Use the pull request template and note any commands you could not run.
 
-Changesets skips private workspace packages. Do not mix a private package such as
-`@santi020k/lumen-templates` with public packages in one changeset; keep its notes separate.
-Run `pnpm exec changeset status` to confirm the pending release plan. The release-scope tests also
-check that the repository's pending changesets can be resolved.
+`pnpm changeset` runs `quality release add`, which writes a Markdown change file to `.changeset/`.
+Name public packages only: private workspace packages such as `@santi020k/lumen-templates` are not
+released, and Quality rejects a change file that names one. Run `quality release status` to confirm
+the pending release plan. The release-scope tests also check that the pending change files resolve.
 
 ## Recipe or component
 
@@ -179,7 +179,7 @@ dependencies, workflow tooling, and unmapped paths select the complete Apple sui
 named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
-Same-repository `release/` and `changeset-release/` pull requests and manual Apple workflow runs
+Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
 continue to execute every Apple check on macOS. Signing additionally requires `Apple full qualification`,
 which succeeds only after every selected native and visual surface has run; unaffected PR check results
 cannot stand in for full release evidence. The complete release validation and exact-revision
@@ -250,7 +250,7 @@ or release approval gates. Its commands require their existing platform toolchai
 its batches automatically or narrow release qualification until repository contracts, browser suites,
 artifact ownership, and every required result have been mapped and qualified against full runs.
 Turbo still controls workspace task caching; Quality plans do not authorize reuse of arbitrary
-results or release artifacts. Reviewed Changesets remain the source of version intent and changelogs.
+results or release artifacts. Reviewed change files remain the source of version intent and changelogs.
 
 ```bash
 quality impact plan --base origin/main --head HEAD --format json
@@ -381,8 +381,8 @@ checks honor `LUMEN_RELEASE_PACKAGES`; core changes measure all adapters.
 
 ## Release Notes
 
-Add a changeset when a package consumer can observe the change: new components, changed props,
-styling changes, exports, runtime behavior, or package metadata. Skip changesets for internal-only
+Add a change file when a package consumer can observe the change: new components, changed props,
+styling changes, exports, runtime behavior, or package metadata. Skip change files for internal-only
 docs, tests, refactors, and CI maintenance.
 
 ## Documentation and Guides
@@ -480,7 +480,12 @@ without downloading the extended subset for Latin-only pages. Keep `OFL.txt` alo
 
 Prepare every non-initial release in `release/v<semver>` and open its pull request into `main`.
 
-Changesets formatting is disabled because the commit hooks run Pawl on changelogs.
+[Quality](https://quality.santi020k.com/releases/) versions, tags and publishes the npm packages.
+The `release` section of `quality.yml` lists only what differs from its workspace defaults: after
+`quality release version` writes versions and changelogs, `scripts/version-packages.mjs` refreshes
+the lockfile, release manifest, Swift and Compose versions, MCP snapshot, native catalogs and plugin
+package; before publication, `scripts/prepare-publication.mjs` builds and validates the scope unless
+the release workflow already did.
 
 For the initial publication of a major release, approval in that major's contract
 (`registry/lumen-<major>-contract.json`) identifies the exact reviewed draft revision. After
@@ -494,21 +499,22 @@ The integrity check reads each generated mirror with a bounded 64 MiB subprocess
 the full MCP snapshot; oversized or unreadable mirrors fail publication. The MCP catalog hash
 tracks catalog content and migration rules, excluding publication status and approval metadata.
 
-1. Each user-visible change includes a Changeset. Use the installed generator to prepare package
-   versions and changelogs, including any generated `changeset-release/main` work in the selected
-   release branch. `pnpm run version-packages` also refreshes native playground catalogs when core
+1. Each user-visible change includes a change file. Run `pnpm run version-packages`
+   (`quality release version`) in the selected release branch to prepare package versions and
+   changelogs, including any generated `release/next` work. It also refreshes native playground catalogs when core
    changes and synchronizes the portable plugin's exact MCP pin and generated package when MCP
    changes. The plugin's own version follows the shared major; directory publication remains a separate
    decision.
 2. For a coordinated major release, fold stabilization notes into the prepared, unpublished
-   version. Consume its Changesets so publishing does not introduce another version bump.
+   version. Consume its change files so publishing does not introduce another version bump.
 3. Run the canonical validation and release gates, complete the independent pre-push review, and
    resolve every finding. Include migration guidance and a recovery plan in the release pull request.
 4. Obtain explicit release approval and merge the authorized `release/v<semver>` pull request after
    required checks and reviews pass. The workflow detects package manifest and release manifest
-   changes as well as pending Changesets, so a prepared release starts publication automatically.
-5. GitHub Actions publishes packages and creates immutable release tags and GitHub releases from the
-   merged commit. Public Apple builds and distribution run on standard GitHub macOS runners; private repositories use Xcode Cloud. Verify provenance, published
+   changes as well as pending change files, so a prepared release starts publication automatically.
+5. GitHub Actions runs `quality release publish`, which publishes the npm packages, waits until npm
+   serves them, and creates their immutable tags and GitHub Releases from the merged commit. A rerun
+   continues an interrupted publication. Public Apple builds and distribution run on standard GitHub macOS runners; private repositories use Xcode Cloud. Verify provenance, published
    consumers and deployed smoke checks before retiring the release branch.
    A Compose version with a successful publication workflow and verified Maven Central artifacts
    keeps its existing immutable tag and artifacts; an npm-only release does not republish it. Incomplete
@@ -517,10 +523,12 @@ tracks catalog content and migration rules, excluding publication status and app
    release must match that major's approved release commit. Docs may deploy while npm publication is underway; verify
    both the public docs and the published packages before announcing the release.
 
-The Changesets action can still create or update its version-preparation pull request when pending
-Changesets reach `main`. Integrate that generated preparation into the selected release branch;
-its automatic branch does not replace the reviewed release pull request. Never publish a subsequent
-release directly from a developer machine.
+`quality release pr` creates or updates the `release/next` pull request when pending change files
+reach `main`, and does nothing while another `release/*` pull request is open. Integrate that
+generated preparation into the selected release branch; its automatic branch does not replace the
+reviewed release pull request. Never publish a subsequent release directly from a developer machine.
+The release workflow uses the `RELEASE_TOKEN` secret, or the earlier `CHANGESETS_TOKEN`, so checks
+start on the release pull request without manual approval.
 
 Every initial major npm release from 2.0.0 onward verifies from the registry that the complete
 release-manifest family was published at exactly `X.0.0` before creating the repository release.
@@ -537,8 +545,9 @@ against the commit that published them. Use the immutable major tag for retries 
 
 Ordinary pull requests run affected builds, type checks, lint, and tests. Release pull requests run
 those four tasks for the full workspace. Both retain the platform and integration gates selected
-from their changed paths. Release pull requests also resolve the exact Changesets package set for release builds and publish dry-runs. The
-publication run resolves that scope from pending Changesets or unpublished local versions and
+from their changed paths. Release pull requests also resolve the exact package set that
+`quality release status` plans for release builds and publish dry-runs. The publication run
+resolves that scope from pending change files or unpublished local versions and
 retains package-family, native, and MCP release gates only when that scope requires them.
 
 Persisted Turbo task hashes include `QUALITY_TASK_RUNTIME`, captured after setup
@@ -581,16 +590,16 @@ pilot, are outside the policy. A private pilot joins at the current major when i
 The release tooling enforces this policy.
 
 - `pnpm run check:package-majors` fails when a member's major differs from the umbrella's, or when
-  pending Changesets give only part of the npm family a `major` bump. Every pull request CI run,
+  pending change files give only part of the npm family a `major` bump. Every pull request CI run,
   `validate:repo`, the release canary and the release workflow run it.
-- Keep both `fixed` and `linked` empty in `.changeset/config.json` so Changesets applies each
+- Keep `fixed` and `linked` out of the `release` section of `quality.yml` so Quality applies each
   package's own bump even when several ship together.
 - `scripts/check-published-package-family.mjs` verifies that every initial `X.0.0` release
   published the whole npm family at exactly that version.
 
 For a major release:
 
-1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
+1. Add a `major` change file entry for every npm member. A package with no breaking change still takes the
    major; its changelog entry says it is version-aligned with no API changes.
 2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the `version` of the
    Dioxus, GPUI theme, `lumen-gpui`, and `lumen-gpui-ce` crates to `X.0.0` by hand. Bump them first, because
