@@ -198,13 +198,18 @@ Public open-source repositories use standard GitHub-hosted runners. Apple valida
 Xcode 27.2 on the `xcode-27` image, including the iOS 27.2 simulator for native captures. Private
 repositories use Xcode Cloud. The toolchain guard rejects prerelease tools.
 
-`apple-native.yml` preserves five required checks: Swift tests/API/clean consumers, React Native iOS
-packed consumer, all native component captures, docs visual regressions, and framework visual
-regressions. Native captures are split into four disjoint groups from the generated catalog; the
-required `Apple captures` check fails unless every group succeeds and the complete catalog passes
-the original PNG comparison. Only that platform-neutral comparison runs on Linux. One macOS job builds the app and Tour test runner once with `build-for-testing`; capture groups
-consume that same-run artifact, verify its revision and Xcode version, and run the native Tour test
-with `test-without-building`. A tar archive preserves executable permissions and bundle links.
+`apple-native.yml` preserves the five required checks for Swift, the packed React Native iOS
+consumer, native component captures, docs visual regressions and framework visual regressions.
+When Swift is selected, two macOS jobs run in parallel. One runs Swift tests, API checks and clean
+consumers. The other runs the watch UI tests on a dedicated watchOS 27.2 simulator. The required
+`Apple swift` check runs on Linux and verifies that both jobs passed.
+
+Native captures are split into four disjoint groups from the generated catalog. The required
+`Apple captures` check fails unless every group succeeds and the complete catalog passes the
+original PNG comparison on Linux. One macOS job builds the app and Tour test runner once with
+`build-for-testing`. Capture groups consume that same-run artifact, verify its revision and Xcode
+version, and run the native Tour test with `test-without-building`. A tar archive preserves executable
+permissions and bundle links.
 Every group captures on macOS, keeping the six-second settle time. Tour and Kanban Column replay
 their native XCTest interaction and scroll state before exporting a verified attachment, matching
 the documentation baselines without changing images or comparison tolerances.
