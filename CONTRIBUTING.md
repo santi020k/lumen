@@ -35,7 +35,8 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 2.0.0](https://github.com/santi020k/quality/releases/tag/v2.0.0) before running the hook installer.
+Install [Quality CLI 4.0.0](https://github.com/santi020k/quality/releases/tag/v4.0.0) before running the hook installer.
+`.quality-version` pins that release, and Quality refuses to run at another version.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -204,7 +205,8 @@ run `pnpm exec pawl sync` after changing the policy and commit the result instea
 ```bash
 pnpm run lint            # pawl check on the whole repository
 pnpm run lint:fix        # pawl fix
-pnpm run lint:affected   # Pawl and Tilde on changed files
+pnpm run lint:affected   # Pawl and Tilde on changed files, Astro Doctor on changed docs templates
+pnpm run lint:astro      # Astro Doctor on the docs app
 pnpm run check:pawl      # repository-level gate
 ```
 
@@ -221,6 +223,11 @@ The pre-commit hook runs `pawl fix`, `pawl check`, and Tilde on staged files.
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.
 
+[Astro Doctor](https://doctor.santi020k.com) checks the docs app's templates, and its warnings fail
+too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predate it, mostly
+`set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
+and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
+
 Generators pass their output through `scripts/format-generated.mjs`, so generated files match Biome
 and their `--check` modes compare formatted content.
 
@@ -230,9 +237,9 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 ### Quality impact adoption
 
 All shared Quality workflows and setup actions are pinned to the published v2.1.0 source revision
-`b456ccc07a80cac227cc314be16c8309557ea8e6`. The separate **Quality impact plan** workflow installs
-the checksum-verified 2.0.0 release binary with the v2.0.0 installer from
-`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. It records a shadow plan
+`b456ccc07a80cac227cc314be16c8309557ea8e6`. Workflows that run the CLI itself use
+`.github/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
+pins. The separate **Quality impact plan** workflow records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
 Same-repository release branches and manual runs request the full configured graph. Invalid policy
 fails; unknown/shared paths or unavailable comparison history select every configured surface.
@@ -251,7 +258,8 @@ quality impact plan --full --format json
 node --test scripts/quality-impact.test.mjs
 ```
 
-The integration tests require the published 2.0.0 CLI on `PATH`, or its absolute path in `QUALITY_BIN`.
+The integration tests require the Quality release that `.quality-version` pins on `PATH`, or its
+absolute path in `QUALITY_BIN`.
 They cover consumers, shared foundations, unknown paths, renames, deletions, empty changes, full
 selection, and malformed policies. Restore the existing full workflow if a selection cannot be proven;
 an empty or failed plan must never stand in for passing validation.

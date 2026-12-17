@@ -23,6 +23,10 @@ tools:
     enabled: true
     check: false
     required: true
+  tilde:
+    enabled: true
+    check: false
+    required: true
 tasks:
   pawl:
     name: Pawl repository lint (Biome and ESLint)
@@ -30,6 +34,32 @@ tasks:
     args: [scripts/check-pawl.mjs]
     required: true
     parser: eslint-json
+  astro-doctor:
+    name: Astro Doctor
+    command: pnpm
+    args:
+      [
+        --silent,
+        exec,
+        astro-doctor,
+        --require-files,
+        --format,
+        github,
+        --no-telemetry,
+        --fail-on,
+        warning,
+        --baseline,
+        .astro-doctor-baseline.json,
+      ]
+    working_directory: apps/docs
+    required: true
+    extensions: [astro]
+    config_files:
+      - package.json
+      - astro.config.ts
+      - .astro-doctor-baseline.json
+      - pnpm-lock.yaml
+    parser: github-annotations
   repository-check:
     name: Repository validation
     command: pnpm

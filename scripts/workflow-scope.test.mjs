@@ -921,6 +921,19 @@ test('shared Quality actions use the published immutable v2.1.0 revision', async
   }
 })
 
+test('workflows install the Quality release that .quality-version pins', async () => {
+  const action = await readRepositoryFile('.github/actions/setup-quality/action.yml')
+  const pinned = (await readRepositoryFile('.quality-version')).trim()
+
+  assert.match(pinned, /^\d+\.\d+\.\d+$/u)
+
+  assert.match(action, /version="\$\(tr -d '\[:space:\]' < \.quality-version\)"/u)
+
+  assert.match(action, /santi020k\/quality\/v\$\{version\}\/install\.sh/u)
+
+  assert.match(action, /test "\$\("\$QUALITY_INSTALL_DIR\/quality" --version\)" = "quality \$\{version\}"/u)
+})
+
 test('Quality impact remains shadow planning with explicit full release selection', async () => {
   const workflow = await readRepositoryFile('.github/workflows/quality-impact.yml')
 
@@ -928,11 +941,7 @@ test('Quality impact remains shadow planning with explicit full release selectio
 
   assert.match(workflow, /persist-credentials: false/u)
 
-  assert.match(workflow, /quality\/ff490e9efbd5fdfbdb1e6c404f1741d04c57f585\/install\.sh/u)
-
-  assert.match(workflow, /santi020k\/quality v2\.0\.0/u)
-
-  assert.match(workflow, /'quality 2\.0\.0'/u)
+  assert.match(workflow, /uses: \.\/\.github\/actions\/setup-quality/u)
 
   assert.match(workflow, /quality impact plan --full --head HEAD/u)
 

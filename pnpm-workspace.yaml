@@ -16,7 +16,6 @@ catalog:
   "@astrojs/ts-plugin": ^1.11.1
   "@changesets/changelog-github": ^2.0.1
   "@changesets/cli": ^3.2.0
-  "@commitlint/cli": ^21.3.0
   # Commitprompt 1.1 bundles rules without the new header-breaking-change rule.
   "@commitlint/config-conventional": 21.3.0
   "@eslint/js": ^10.0.1
@@ -34,6 +33,7 @@ catalog:
   # Expo SDK 58 requires 9.2.1; newer native releases fail expo install --check.
   "@react-native-community/datetimepicker": 9.2.1
   "@rive-app/canvas": 2.58.0
+  "@santi020k/astro-doctor": 2.0.0
   "@santi020k/commitprompt": ^2.0.0
   "@santi020k/og": 2.0.0
   "@santi020k/pawl": 1.0.0

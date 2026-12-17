@@ -58,3 +58,14 @@ test('ignores committed affected files that were deleted during local version pr
     rmSync(repository, { force: true, recursive: true })
   }
 })
+
+test('runs Astro Doctor through the docs script when docs templates or its settings change', () => {
+  const source = readFileSync(scriptPath, 'utf8')
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const docs = JSON.parse(readFileSync(new URL('../apps/docs/package.json', import.meta.url), 'utf8'))
+
+  assert.equal(scripts['lint:astro'], 'pnpm --filter @santi020k/lumen-docs run doctor')
+  assert.match(docs.scripts.doctor, /--fail-on warning --baseline \.astro-doctor-baseline\.json$/u)
+  assert.match(source, /run\('pnpm', \['run', 'lint:astro'\]\)/u)
+  assert.match(scripts['validate:repo'], /pnpm run lint:astro/u)
+})

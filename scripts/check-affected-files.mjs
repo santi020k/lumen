@@ -124,3 +124,8 @@ if (repositoryFiles.some(file => file.startsWith('figma/') || /^tsconfig[^/]*\.j
 }
 
 run('pnpm', ['exec', 'tilde', 'check', ...files])
+
+// Astro Doctor reads the docs app's templates and its own settings. Its baseline holds the findings that predate it.
+const docsDoctorInput = /^apps\/docs\/(?:.+\.astro|astro\.config\.ts|package\.json|\.astro-doctor-baseline\.json)$/u
+
+if (files.some(file => docsDoctorInput.test(file))) run('pnpm', ['run', 'lint:astro'])

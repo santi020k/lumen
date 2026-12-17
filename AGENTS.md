@@ -138,9 +138,10 @@ swift test
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
   `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
   heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
-- `pnpm run lint:affected` checks changed files with Pawl and Tilde. `pnpm run check:pawl` is the
-  repository-level gate for files outside `apps/` and `packages/`; it runs before the full build and
-  first builds only `@santi020k/lumen-core`, which the Astro starter's scripts import.
+- `pnpm run lint:affected` checks changed files with Pawl and Tilde, and changed docs templates with
+  Astro Doctor. `pnpm run check:pawl` is the repository-level gate for files outside `apps/` and
+  `packages/`; it runs before the full build and first builds only `@santi020k/lumen-core`, which
+  the Astro starter's scripts import.
 - Generators format their output through `scripts/format-generated.mjs`, so committed output already
   matches Biome.
 - Biome ends Astro front matter at any line starting with `---`, including one inside a template
