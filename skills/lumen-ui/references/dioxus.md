@@ -36,7 +36,7 @@ fn SaveAction() -> Element {
   `on_value_change`-style handlers, like the React adapter.
 - Prefer icon constants such as `Icon { icon: &icons::lucide::SEARCH, label: "Search" }`. The
   default `icon-names` feature still links the whole Lucide catalog, so only used icons reach the
-  binary after `lumen-dioxus = { version = "6.1", default-features = false }`. Runtime names
+  binary after `lumen-dioxus = { version = "6.2", default-features = false }`. Runtime names
   (`Icon { name: "trash" }`) need `icon-names` and stop resolving without it; brand icons need the
   `brand-icons` feature.
 - Dioxus Native does not move DOM focus for roving tab stops yet. Server-rendered HTML that must
