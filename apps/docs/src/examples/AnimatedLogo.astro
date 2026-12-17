@@ -23,57 +23,41 @@ import { AnimatedLogo, Button } from '@santi020k/lumen-astro'
     <figure>
       <AnimatedLogo animation="sequence" class="animated-logo-demo__santi">
         <svg
-          aria-label="Santi020k"
+          aria-label="santi020k."
           role="img"
-          viewBox="0 0 504 80"
+          viewBox="0 0 318.94227 80"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <g>
-            <rect
-              data-ui-logo-pop
-              fill="#5a0fdb"
-              height="80"
-              rx="18"
-              width="80"
-            >
-            </rect>
+          <defs>
+            <clipPath id="parallel-chevron">
+              <path d="M24.75396 20.20372L42.25396 35.20372A5 5 0 0 1 42.25396 42.79628L24.75396 57.79628A5 5 0 0 1 18.24604 50.20372L30.43125 39.75926A1 1 0 0 0 30.43125 38.24074L18.24604 27.79628A5 5 0 0 1 24.75396 20.20372Z" />
+            </clipPath>
+          </defs>
+          <rect data-ui-logo-pop fill="#5a0fdb" height="80" rx="18" width="80" />
+          <g style="clip-path: url(#parallel-chevron);">
             <path
-              d="M26 28 40 40 26 52"
+              d="M16.25 19.5L39 39L16.25 58.5"
               data-ui-logo-draw
               fill="none"
               stroke="#fff"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="8"
+              stroke-width="13"
               style="--ui-logo-delay: 300ms; --ui-logo-path-length: 60;"
-            >
-            </path>
-            <line
-              data-ui-logo-draw
-              stroke="#fff"
-              stroke-linecap="round"
-              stroke-width="8"
-              style="--ui-logo-delay: 500ms; --ui-logo-path-length: 60;"
-              x1="48"
-              x2="62"
-              y1="52"
-              y2="52"
-            >
-            </line>
+            />
           </g>
-          <text
+          <path
+            d="M44 49.5H60.5A4.75 4.75 0 0 1 60.5 59H35.25A1 1 0 0 1 34.59921 57.24074L43.34921 49.74074A1 1 0 0 1 44 49.5Z"
             data-ui-logo-reveal
-            fill="currentColor"
-            font-family='"Montserrat", "Avenir Next", "Segoe UI", sans-serif'
-            font-size="48"
-            font-weight="800"
-            letter-spacing="-0.04em"
+            fill="#fff"
+            style="--ui-logo-delay: 600ms;"
+          />
+          <image
+            data-ui-logo-reveal
+            height="80"
+            href="/examples/santi020k-wordmark.svg"
             style="--ui-logo-delay: 700ms;"
-            x="100"
-            y="56"
-          >
-            Santi<tspan fill="#713bf7" font-weight="700" letter-spacing="-0.02em">020k</tspan>
-          </text>
+            width="212.34227"
+            x="106.6"
+          />
         </svg>
       </AnimatedLogo>
       <figcaption>Sequenced layers</figcaption>
@@ -140,12 +124,18 @@ import { AnimatedLogo, Button } from '@santi020k/lumen-astro'
 
   .animated-logo-demo__santi {
     height: 4.5rem;
-    max-width: 28rem;
-    width: 100%;
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-logo-draw] {
+      stroke-dashoffset: 0;
+    }
   }
 
   @media (min-width: 48rem) {
     .animated-logo-demo__grid {
+      aspect-ratio: 7 / 3;
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     }
   }
