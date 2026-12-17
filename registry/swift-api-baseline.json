@@ -5902,6 +5902,50 @@
           "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
+          "declaration": "struct LumenTooltipTopic",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTooltipTopic"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let text: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4textSSvp"
+        },
+        {
+          "declaration": "init(title: String? = nil, text: String, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltipTopic",
+            "init(title:text:icon:)"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5title4text4iconACSSSg_SSAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "let title: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5titleSSSgvp"
+        },
+        {
           "declaration": "struct LumenTransferItem",
           "kind": "swift.struct",
           "path": [
@@ -14491,6 +14535,15 @@
             "init(_:icon:text:isPresented:disabled:dismissLabel:)"
           ],
           "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName = .info, topics: [LumenTooltipTopic], isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:topics:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon6topics11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSayAA0aC5TopicVG05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
@@ -47283,6 +47336,50 @@
           "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
+          "declaration": "struct LumenTooltipTopic",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTooltipTopic"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let text: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4textSSvp"
+        },
+        {
+          "declaration": "init(title: String? = nil, text: String, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltipTopic",
+            "init(title:text:icon:)"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5title4text4iconACSSSg_SSAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "let title: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5titleSSSgvp"
+        },
+        {
           "declaration": "struct LumenTransferItem",
           "kind": "swift.struct",
           "path": [
@@ -55952,6 +56049,15 @@
             "init(_:icon:text:isPresented:disabled:dismissLabel:)"
           ],
           "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName = .info, topics: [LumenTooltipTopic], isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:topics:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon6topics11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSayAA0aC5TopicVG05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
@@ -125187,6 +125293,50 @@
           "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
+          "declaration": "struct LumenTooltipTopic",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTooltipTopic"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let text: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV4textSSvp"
+        },
+        {
+          "declaration": "init(title: String? = nil, text: String, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltipTopic",
+            "init(title:text:icon:)"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5title4text4iconACSSSg_SSAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "let title: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenTooltipTopic",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A12TooltipTopicV5titleSSSgvp"
+        },
+        {
           "declaration": "struct LumenTransferItem",
           "kind": "swift.struct",
           "path": [
@@ -133856,6 +134006,15 @@
             "init(_:icon:text:isPresented:disabled:dismissLabel:)"
           ],
           "precise": "s:7LumenUI0A7TooltipV_4icon4text11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSS05SwiftB07BindingVySbGSbSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, icon: LumenIconName = .info, topics: [LumenTooltipTopic], isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenTooltip",
+            "init(_:icon:topics:isPresented:disabled:dismissLabel:)"
+          ],
+          "precise": "s:7LumenUI0A7TooltipV_4icon6topics11isPresented8disabled12dismissLabelACSS_AA0A8IconNameOSayAA0aC5TopicVG05SwiftB07BindingVySbGSbSStcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = \"Dismiss help\")",

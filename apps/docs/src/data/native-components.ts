@@ -9194,7 +9194,7 @@ struct VerificationCode: View {
   },
   {
     accessibility:
-      'Keeps the anchor independently named and delegates long-press, pointer, and popup dismissal to Material.',
+      'Give the trigger its own accessible name. On Apple platforms, closing an icon tooltip returns focus to the trigger.',
     category: 'Actions',
     examples: {
       android: [
@@ -9254,6 +9254,24 @@ struct PrivacyHelpExample: View {
           description: 'The tooltip renders its own button anchor, named by the first argument.',
           id: 'basic',
           label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProjectRolesHelp: View {
+    @State private var showingRoles = false
+
+    var body: some View {
+        LumenTooltip("About project roles", topics: [
+            .init(title: "Viewers", text: "Can read notes and comments.", icon: .eye),
+            .init(title: "Editors", text: "Can also edit notes and reply to comments.", icon: .pencil)
+        ], isPresented: $showingRoles, dismissLabel: "Close project roles")
+    }
+}`,
+          description: 'One info button opens both sections. Its accessible name stays separate from their headings.',
+          id: 'topics',
+          label: 'Icon and topics'
         },
         {
           code: `import LumenUI
@@ -9368,6 +9386,22 @@ export function OptionalHelp() {
       property('enabled', 'Boolean', 'true', 'Enables help and dismisses it when disabled.'),
       property('content', '@Composable () -> Unit', 'Required', 'Provides an independently labeled native anchor.')
     ],
+    platformProperties: {
+      apple: [
+        property('_ label', 'String', 'Required', 'Names the button even when only its icon is visible.'),
+        property('text', 'String', 'Required without topics', 'Provides a single localized explanation.'),
+        property(
+          'topics',
+          '[LumenTooltipTopic]',
+          'Required without text',
+          'Groups explanations with optional titles and icons. Sections with blank text are omitted.'
+        ),
+        property('icon', 'LumenIconName', 'Text button for text, .info for topics', 'Shows an icon button.'),
+        property('isPresented', 'Binding<Bool>', 'Required', 'Controls the popover and receives dismissals.'),
+        property('disabled', 'Bool', 'false', 'Disables the trigger and suppresses the popover.'),
+        property('dismissLabel', 'String', '"Dismiss help"', 'Names the close button for assistive technology.')
+      ]
+    },
     slug: 'tooltip',
     summary: 'Show native contextual help around an independently accessible anchor.'
   },

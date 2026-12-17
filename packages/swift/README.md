@@ -1127,9 +1127,28 @@ and bold/italic/underline spans; full editor parity remains pending. See the
 [limited rich editor contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/rich-text-editor.md).
 
 `LumenCarousel` provides controlled native slide paging and localized navigation.
-`LumenTooltip` provides contextual help with native dismissal and named anchors. Pass
-`icon: .info` to show an icon that opens help on activation and uses the supplied label
-as its accessible name.
+
+Use `LumenTooltip` for supplemental help. Pass `text:` for a single explanation or `topics:` for
+one or more sections with optional headings and icons. The `text:` version shows a text button
+unless you supply `icon:`. The `topics:` version defaults to an info button. Give the button a
+localized accessible name and use `dismissLabel` to name the close button.
+
+```swift
+struct ProjectRolesHelp: View {
+    @State private var showingRoles = false
+
+    var body: some View {
+        LumenTooltip("About project roles", topics: [
+            .init(title: "Viewers", text: "Can read notes and comments.", icon: .eye),
+            .init(title: "Editors", text: "Can also edit notes and reply to comments.", icon: .pencil)
+        ], isPresented: $showingRoles, dismissLabel: "Close project roles")
+    }
+}
+```
+
+The active icon stays highlighted. The popover follows Dynamic Type and scrolls when the text
+needs more space. Closing it returns focus to the icon. Keep essential instructions visible.
+
 See the [Carousel](https://github.com/santi020k/lumen/blob/main/docs/native-parity/carousel.md) and
 [Tooltip](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tooltip.md) contracts for adapter-specific state APIs.
 

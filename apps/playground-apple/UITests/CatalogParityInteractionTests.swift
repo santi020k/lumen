@@ -221,6 +221,39 @@ final class CatalogParityInteractionTests: XCTestCase {
     }
 
     @MainActor
+    func testIconTooltipShowsBothTopicsWithOneDismissButtonInBothSchemes() {
+        for dark in [false, true] {
+            let app = launch("Tooltip", dark: dark)
+            let trigger = app.buttons["About project roles"]
+            reveal(trigger, app: app)
+            let viewers = app.staticTexts["Viewers"]
+            XCTAssertFalse(viewers.exists)
+            XCTAssertGreaterThanOrEqual(min(trigger.frame.width, trigger.frame.height), 44 - 0.01)
+            trigger.tap()
+
+            let buttons = app.buttons.matching(NSPredicate(format: "label == %@", "Close project roles"))
+            let close = buttons.firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            XCTAssertEqual(buttons.count, 1)
+            XCTAssertGreaterThanOrEqual(min(close.frame.width, close.frame.height), 44 - 0.01)
+            XCTAssertTrue(viewers.exists)
+            XCTAssertEqual(viewers.frame.midY, close.frame.midY, accuracy: 2)
+            XCTAssertTrue(app.staticTexts["Can read notes and comments."].exists)
+            XCTAssertTrue(app.staticTexts["Editors"].exists)
+            XCTAssertTrue(app.staticTexts["Can also edit notes and reply to comments."].exists)
+            capture(app, name: "tooltip-topics-\(dark ? "dark" : "light")", swipeUp: false)
+
+            close.tap()
+            let dismissed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == false"), object: viewers
+            )
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+            XCTAssertTrue(trigger.isHittable)
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testAdditionalCatalogInteractionsInBothSchemes() {
         for dark in [false, true] {
             for (component, label) in [("Timeline", "Example timeline"), ("Table", "Example records"), ("Breadcrumb", "Location"), ("Stepper", "Example progress"), ("Carousel", "Example slides")] {
@@ -400,8 +433,8 @@ final class CatalogParityInteractionTests: XCTestCase {
         XCTAssertTrue(element.isHittable)
     }
 
-    @MainActor private func capture(_ app: XCUIApplication, name: String) {
-        app.swipeUp()
+    @MainActor private func capture(_ app: XCUIApplication, name: String, swipeUp: Bool = true) {
+        if swipeUp { app.swipeUp() }
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways

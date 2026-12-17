@@ -8,7 +8,7 @@
 
 - Ship a reusable macOS SwiftUI picker with leading icons, type-to-filter search, and keyboard selection in the template collection.
 
-- Add an activation-only icon trigger to SwiftUI Tooltip and optional initial keyboard focus to ListBox for choice popovers.
+- SwiftUI Tooltip now anchors a scrollable popover to the center of its trigger. The icon button opens on activation and stays highlighted while help is visible. Use `topics:` to group explanations with optional headings and icons under one close button. ListBox supports initial keyboard focus for choice popovers.
 
 - Add visible keyboard focus and directional selection to SwiftUI tabs on macOS. Left and Right skip disabled tabs and wrap in left-to-right and right-to-left layouts.
 

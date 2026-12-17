@@ -13,15 +13,25 @@ intercept taps, so dismissal keeps the user's focus on their existing control.
 `dismissLabel` localizes the accessibility action. Optional children customize the
 Lumen button's visible label without replacing its accessible name.
 
-SwiftUI exposes `LumenTooltip(label, text, isPresented: Binding<Bool>)`. Its default
-text anchor opens native contextual-help presentation on tap, long press or pointer
-hover. SwiftUI owns popover placement, outside dismissal and focus restoration;
-compact iOS presentation uses the operating system's adaptive popover behavior.
-An explicit localized `dismissLabel` button provides touch and keyboard dismissal.
-Pass `icon: .info` for an icon-only trigger with the supplied label as its accessible
-name. The icon opens only on activation (tap, click or keyboard), not on long press or
-pointer hover, and dismissal returns keyboard and accessibility focus to the trigger.
-Disabled or blank-content RN/Swift controls suppress presentation; missing names
+SwiftUI exposes `LumenTooltip(label, text: ..., isPresented: ...)`. The text button
+opens on tap, long press or pointer hover. Pass `icon: .info` for an icon button
+that opens on activation by tap, click or keyboard. Its label names the button for
+assistive technology. The icon stays highlighted while open and regains keyboard
+and accessibility focus on dismissal.
+
+Pass `topics:` in place of `text:` to display one or more `LumenTooltipTopic` values.
+This overload defaults to the info icon. Each topic can have a heading and decorative
+icon. Blank explanations are omitted. One close button uses the localized
+`dismissLabel` for the entire popover. Outside dismissal and accessibility Escape
+also update the host's binding.
+
+The system draws the popover and its arrow at the center of the trigger edge.
+On iOS 17, macOS 14 and visionOS 1 or later, the tooltip prefers the side with
+more room in the nearest scroll view. Longer text and larger Dynamic Type sizes
+can scroll. Compact iOS layouts keep the popover from iOS 16.4 onward. Earlier
+versions use the system's adaptive presentation.
+
+Disabled or blank-content RN/Swift controls suppress presentation. Missing names
 do not render an unnamed anchor. All anchors use existing Lumen touch targets and focus states.
 
 Compose reuses its existing `LumenTooltip` without a second implementation.
@@ -36,6 +46,8 @@ The Compose example uses an accessible Lumen button with explicit show/dismiss.
 The three `TooltipParityExample` fragments demonstrate host control and disabling.
 RN behavior tests cover trigger/dismiss callbacks, description/name separation,
 Back-handler cleanup and disabled/blank-content guards. Swift tests cover presentation
-guards and controlled API compilation. The dedicated Compose UI regression exercises
-existing show/dismiss, Android Back and disabled behavior. Phone screenshots and physical-device
-keyboard/assistive-technology verification remain release evidence requirements.
+guards, topic filtering and initializer compatibility. Apple playground interaction
+tests open a two-topic tooltip and dismiss it in both color schemes. The dedicated
+Compose UI regression exercises show and dismiss, Android Back and disabled behavior.
+Phone screenshots and physical-device keyboard and assistive technology verification
+remain release evidence requirements.
