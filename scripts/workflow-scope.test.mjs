@@ -914,14 +914,14 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
   }
 })
 
-test('shared Quality actions use the published immutable v4.0.0 revision', async () => {
+test('shared Quality actions use the published immutable v4.0.1 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], 'fd7d8760b698430f0110f7ada820bcbd69bc17be', name)
+      assert.equal(reference[1], 'c3a3c411e08ff7610af1a2b8974611afa66183a3', name)
     }
   }
 })
