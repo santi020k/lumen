@@ -87,8 +87,7 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
       'svg',
       '.sr-only',
       '[data-ui-code-line-numbers]',
-      '[data-ui-swatch]',
-      '.home-hero h1 em'
+      '[data-ui-swatch]'
     ]
 
     const parseRgb = (value: string): Rgb | null => {
