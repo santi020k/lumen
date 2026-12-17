@@ -420,15 +420,15 @@
   margin-inline-start: -10%;
 }
 
-.starter-cover-swatches > span:nth-child(1) {
+.starter-cover-swatches > :nth-child(1) {
   background: hsl(var(--starter-cover-pop));
 }
 
-.starter-cover-swatches > span:nth-child(2) {
+.starter-cover-swatches > :nth-child(2) {
   background: hsl(var(--starter-cover-secondary));
 }
 
-.starter-cover-swatches > span:nth-child(3) {
+.starter-cover-swatches > :nth-child(3) {
   background: hsl(var(--surface));
 }
 
