@@ -239,7 +239,9 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 All shared Quality workflows and setup actions are pinned to the published v4.0.0 source revision
 `fd7d8760b698430f0110f7ada820bcbd69bc17be`. Workflows that run the CLI itself use
 `.github/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
-pins. The separate **Quality impact plan** workflow records a shadow plan
+pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
+outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
+**Quality impact plan** workflow records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
 Same-repository release branches and manual runs request the full configured graph. Invalid policy
 fails; unknown/shared paths or unavailable comparison history select every configured surface.
@@ -276,7 +278,10 @@ digest. Each build attempt has its own artifact name. The protected deployment j
 artifact ID returned by its build job, rechecks release approval, and verifies both the archive and the
 independently passed build-job digest before extraction. `quality deploy run` then writes
 `release.json` with the commit, deploys to Cloudflare Pages, checks that the public pages answer and
-serve that commit, and records a `production-docs` GitHub deployment. Production runs serialize
+serve that commit, and records a `production-docs` GitHub deployment. Quality's
+`inspect-metadata` Action then reads the social and search metadata of the live home page and the
+first pages of its sitemap with the OG version the catalog pins, and fails the job on errors.
+Production runs serialize
 without cancelling delivery. Rerun failed jobs to retry delivery or live checks without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache

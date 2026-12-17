@@ -505,6 +505,11 @@ jobs:
         if: ${{ matrix.node-version == '22.x' }}
         run: pnpm run check:package-majors
 
+      - name: Check the santi020k tool stack
+        # Offline: fails on an outdated, incompatible or deprecated tool, or on missing setup.
+        if: ${{ matrix.node-version == '22.x' }}
+        run: quality stack check
+
       - name: Install Chromium for affected package tests
         # Affected workspace tests include the motion app's browser suite.
         # Browser binaries must exist before Turbo starts those package tests.

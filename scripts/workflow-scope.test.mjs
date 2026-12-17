@@ -1009,6 +1009,38 @@ test('docs deployment runs only when Quality plans a change since the last recor
   }
 })
 
+test('docs deployment inspects the live metadata with the OG version the catalog pins', async () => {
+  const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
+  const workspace = await readRepositoryFile('pnpm-workspace.yaml')
+  const deploy = workflow.split('\n  deploy:\n')[1]
+  const inspection = deploy.split('- name: Inspect the live docs metadata\n')[1]
+  const catalogVersion = /\n {2}"@santi020k\/og": (\S+)\n/u.exec(workspace)?.[1]
+
+  assert.ok(inspection, 'the deploy job must inspect the live docs metadata')
+
+  assert.ok(deploy.indexOf('quality deploy run') < deploy.indexOf('inspect-metadata'))
+
+  assert.match(inspection, /uses: santi020k\/quality\/actions\/inspect-metadata@[a-f0-9]{40} # v\d+\.\d+\.\d+\n/u)
+
+  assert.match(inspection, /urls: https:\/\/lumen\.santi020k\.com\/\n/u)
+
+  assert.match(inspection, /sitemap: true\n/u)
+
+  assert.ok(catalogVersion, 'pnpm-workspace.yaml must pin @santi020k/og')
+
+  assert.ok(inspection.includes(`og-version: ${catalogVersion}\n`), 'the inspection must run the catalog OG version')
+})
+
+test('CI checks the santi020k tool stack with the pinned Quality release', () => {
+  const step = /- name: Check the santi020k tool stack\n([\s\S]*?)\n\n/u.exec(ci)
+
+  assert.ok(step, 'CI must check the tool stack')
+
+  assert.match(step[1], /run: quality stack check$/mu)
+
+  assert.ok(ci.indexOf('uses: ./.github/actions/setup-quality') < ci.indexOf('quality stack check'))
+})
+
 test('docs deployment retries restore the same verified archive without rebuilding', async () => {
   const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
   const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]

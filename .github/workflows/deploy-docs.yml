@@ -180,3 +180,18 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           quality deploy run --target docs --skip-build --force
+
+      # Inspects the social and search metadata of the live home page and the first pages of its
+      # sitemap. The deployment is already recorded, so a failure here reports the live site and
+      # does not hold the next deployment back.
+      - name: Inspect the live docs metadata
+        uses: santi020k/quality/actions/inspect-metadata@fd7d8760b698430f0110f7ada820bcbd69bc17be # v4.0.0
+        with:
+          urls: https://lumen.santi020k.com/
+          sitemap: true
+          # The OG version that pnpm-workspace.yaml's catalog pins, on the Node.js already set up.
+          og-version: 2.0.0
+          node-version: ""
+          # OG 2.0.0 can't read the size of some lossy WebP images and warns on about one in ten
+          # docs pages. Fail on warnings again once OG fixes its image size check.
+          fail-on-warnings: false
