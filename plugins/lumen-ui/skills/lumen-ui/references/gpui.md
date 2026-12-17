@@ -53,7 +53,8 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
 - On GPUI Community Edition (`gpui = { package = "gpui-ce", version = "0.3" }`),
   `gpui-component` pins Zed's `gpui-pre`, so neither its `ThemeSet` JSON nor `lumen-gpui` applies.
   Use `lumen-gpui-ce` for widgets (see below), or the token, font, and icon path for plain elements
-  (`packages/gpui-theme/examples/gpui-ce`). On macOS, `gpui-ce` 0.3.0 deadlocks when the `run`
+  ([upstream example](https://github.com/santi020k/lumen/tree/main/packages/gpui-theme/examples/gpui-ce),
+  which needs a checkout of the Lumen repository to run). On macOS, `gpui-ce` 0.3.0 deadlocks when the `run`
   callback opens a window directly; open it from
   `cx.spawn(async |cx| cx.update(open_window)).detach()`.
 - For `gpui-kit` apps, prefer `lumen-gpui = "6.0"` with `gpui-kit = "0.12"`:
@@ -88,4 +89,7 @@ lumen-gpui-ce = "6.0"
   `ApprovalCard`, and `Stat` keep `lumen-gpui`'s names and events. `PromptComposer` is an `Entity`
   view: Enter sends, Shift+Enter adds a newline, and Tab moves focus. The widgets only emit
   requests; the app still authorizes them.
-- See `packages/gpui-ce/README.md` and run its `workbench` example.
+- See the upstream [README](https://github.com/santi020k/lumen/blob/main/packages/gpui-ce/README.md),
+  and run its
+  [`workbench` example](https://github.com/santi020k/lumen/blob/main/packages/gpui-ce/examples/workbench.rs)
+  from a checkout of the Lumen repository.
