@@ -362,7 +362,17 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     ) throws {
         var session = 1
         while true {
-            if !service.isEnabled { try service.enable() }
+            do {
+                if !service.isEnabled { try service.enable() }
+            } catch let error as NSError where Self.isVoiceOverEnableTimeout(error)
+                && session < Self.voiceOverSessionAttempts {
+                // The guest may finish enabling after XCTest times out. Allow it to settle,
+                // then recheck its state and probe navigation within the same session budget.
+                record("VoiceOver session \(session) timed out while enabling. Retrying setup.")
+                RunLoop.current.run(until: Date().addingTimeInterval(Self.voiceOverCommandRetryDelay))
+                session += 1
+                continue
+            }
             guard service.isEnabled else { throw VoiceOverVerificationError.serviceDidNotEnable }
             do {
                 try probeNavigation(session: session, service: service, record: record)
@@ -499,6 +509,12 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     private static let voiceOverCommandAttempts = 3
     private static let voiceOverCommandRetryDelay: TimeInterval = 2
     private static let voiceOverSessionAttempts = 3
+
+    private static func isVoiceOverEnableTimeout(_ error: NSError) -> Bool {
+        error.domain == "com.apple.dt.XCTest.XCTFuture"
+            && error.code == 1000
+            && error.localizedDescription == "Timed out while enabling VoiceOver."
+    }
 
     /// The accessibility automation error for a navigation command that never reached VoiceOver.
     private static func isUnsentVoiceOverCommand(_ error: NSError) -> Bool {

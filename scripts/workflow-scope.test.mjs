@@ -12,7 +12,7 @@ const readRepositoryFile = path => readFile(resolve(repositoryRoot, path), 'utf8
 const appleWorkflow = await readRepositoryFile('.github/workflows/apple-native.yml')
 
 const appleGateScript = name => {
-  const section = appleWorkflow.split(`      - name: ${name}\n`)[1]?.split('      - uses:')[0]
+  const section = appleWorkflow.split(`      - name: ${name}\n`)[1]?.split(/\n(?= {2}\S| {6}- )/u)[0]
 
   assert.ok(section, `Missing Apple scope gate: ${name}`)
 
@@ -24,7 +24,11 @@ const appleGateScript = name => {
 }
 
 test('Apple required check identities stay present while unaffected modes use Linux', () => {
-  assert.match(appleWorkflow, /check: \[swift, react-native, visual, framework-visual\]/u)
+  assert.match(appleWorkflow, /check: \[react-native, visual, framework-visual\]/u)
+
+  assert.match(appleWorkflow, /check: \[swift-package, watch\]/u)
+
+  assert.match(appleWorkflow, /name: Apple swift\n {4}needs: \[classify, swift-checks\]\n {4}if: always\(\)/u)
 
   assert.match(appleWorkflow, /name: Apple \$\{\{ matrix\.check \}\}/u)
 
@@ -66,6 +70,26 @@ test('Apple check gates reject failed classification and missing or malformed se
   }
 })
 
+test('Apple swift requires both selected jobs or an unaffected plan with no Swift jobs', () => {
+  const script = appleGateScript('Require Swift package and watch results')
+
+  for (const classification of ['success', 'failure', 'cancelled', 'skipped', '']) {
+    for (const selected of ['true', 'false', '', 'unexpected']) {
+      for (const result of ['success', 'failure', 'cancelled', 'skipped', '']) {
+        const run = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
+          encoding: 'utf8',
+          env: { ...process.env, CLASSIFICATION_RESULT: classification, SELECTED: selected, SWIFT_RESULT: result }
+        })
+        const expected =
+          classification === 'success' &&
+          ((selected === 'true' && result === 'success') || (selected === 'false' && result === 'skipped'))
+
+        assert.equal(run.status === 0, expected, [classification, selected, result].join('/'))
+      }
+    }
+  }
+})
+
 test('Apple capture gate requires complete selected shards or a verified unaffected plan', () => {
   const script = appleGateScript('Require every selected native capture group')
 
@@ -101,6 +125,7 @@ test('signing eligibility requires executed Apple surfaces and successful aggreg
   const valid = {
     CLASSIFICATION_RESULT: 'success',
     CHECKS_RESULT: 'success',
+    SWIFT_RESULT: 'success',
     CAPTURES_RESULT: 'success',
     SWIFT_SELECTED: 'true',
     REACT_NATIVE_SELECTED: 'true',
@@ -125,7 +150,9 @@ test('signing eligibility requires executed Apple surfaces and successful aggreg
 
   const qualification = appleWorkflow.slice(appleWorkflow.indexOf('\n  qualification:'))
 
-  assert.match(qualification, /needs: \[classify, checks, captures\]/u)
+  assert.match(qualification, /needs: \[classify, checks, swift, captures\]/u)
+
+  assert.ok(qualification.includes(`SWIFT_RESULT: \${{ needs.swift.result }}`))
 
   assert.match(qualification, /if: always\(\).*needs\.classify\.outputs\.full == 'true'/u)
 })
@@ -1294,7 +1321,7 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
   // Pull requests restore Swift builds and never write them.
   const appleSwift = appleWorkflow.slice(
     appleWorkflow.indexOf('- name: Restore Swift build cache'),
-    appleWorkflow.indexOf('- name: Set up cached browsers')
+    appleWorkflow.indexOf('- name: Ensure watchOS simulator support')
   )
 
   assert.equal(appleSwift.match(/uses: actions\/cache\/restore@[a-f0-9]{40}/gu).length, 2)

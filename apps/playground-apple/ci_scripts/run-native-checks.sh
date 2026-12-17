@@ -55,6 +55,10 @@ timed() {
 
 case "$mode" in
     swift)
+        LUMEN_NATIVE_SETUP_READY=1 "$0" swift-package
+        LUMEN_NATIVE_SETUP_READY=1 "$0" watch
+        ;;
+    swift-package)
         swift_compatibility_baseline="$(node scripts/check-swift-source-compatibility.mjs --print-baseline)"
         if ! git rev-parse --verify --quiet "${swift_compatibility_baseline}^{commit}" >/dev/null; then
             git fetch --no-tags --depth=1 origin \
@@ -69,6 +73,8 @@ case "$mode" in
         timed "pnpm run check:swift-source-compatibility" pnpm run check:swift-source-compatibility
         timed "swift build --package-path apps/playground-apple" swift build --package-path apps/playground-apple
         timed "Clean Swift consumer and API baselines" pnpm run check:swift-package-candidate --check-api-baseline
+        ;;
+    watch)
         timed "Apple Watch companion UI tests" apps/playground-apple/scripts/test-watch-playground.sh
         ;;
     react-native)

@@ -189,14 +189,37 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /github.event.repository.private == false/u)
 
-  assert.match(appleWorkflow, /check: \[swift, react-native, visual, framework-visual\]/u)
+  assert.match(appleWorkflow, /check: \[react-native, visual, framework-visual\]/u)
 
-  // Leave time for cold Xcode 27.2 builds without extending the other checks.
-  assert.match(
-    appleWorkflow,
-    /'xcode-27' \|\| 'ubuntu-latest' \}\}\n(?: {4}#[^\n]*\n)* {4}timeout-minutes: \$\{\{ matrix\.check == 'swift' && 90 \|\| 60 \}\}\n/u,
-    'the Apple checks job must give only the Swift gate 90 minutes'
-  )
+  const swiftJobs = appleWorkflow.split('\n  swift-checks:\n')[1].split('\n  swift:\n')[0]
+
+  assertOrderedCommands(swiftJobs, 'Swift package and watch jobs', [
+    "if: github.event.repository.private == false && needs.classify.outputs.swift == 'true'",
+    'runs-on: xcode-27',
+    `timeout-minutes: \${{ matrix.check == 'swift-package' && 90 || 60 }}`,
+    'fail-fast: false',
+    'check: [swift-package, watch]',
+    'apps/playground-apple/scripts/check-app-store-toolchain.sh',
+    'xcodebuild -downloadPlatform watchOS',
+    "if: matrix.check == 'watch'",
+    'com.apple.CoreSimulator.SimRuntime.watchOS-27-2',
+    'LUMEN_WATCH_SIMULATOR_UDID=$device_id',
+    `run: apps/playground-apple/ci_scripts/run-native-checks.sh "\${{ matrix.check }}"`,
+    'apps/playground-apple/.build/watch-tests/Logs/Test'
+  ])
+
+  assert.doesNotMatch(swiftJobs, /continue-on-error|exclude:/u)
+
+  assertOrderedCommands(xcodeCloudChecks, 'combined Swift checks for local and Xcode Cloud callers', [
+    'for check in swift react-native captures visual framework-visual',
+    'swift)',
+    'LUMEN_NATIVE_SETUP_READY=1 "$0" swift-package',
+    'LUMEN_NATIVE_SETUP_READY=1 "$0" watch',
+    'swift-package)',
+    'pnpm run check:swift-package-candidate --check-api-baseline',
+    'watch)',
+    'apps/playground-apple/scripts/test-watch-playground.sh'
+  ])
 
   assert.match(
     appleWorkflow,
@@ -223,8 +246,8 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     '-only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome',
     'test-without-building 2>&1 | tee "$test_log"',
     'open_components || status=$?',
-    // Only a run whose app never launched is retried; a test that ran and failed stays failed.
-    `! grep -Eq "Test Case '.*' (passed|failed)" "$test_log"`,
+    'grep -Fq "Timed out while launching application via Xcode." "$test_log"',
+    `! grep -Fq "Test Case '" "$test_log" && grep -Fq "before establishing connection" "$test_log"`,
     'exit "$status"'
   ])
 
@@ -327,6 +350,29 @@ test('native capture jobs need Node and Xcode without installing the web workspa
   assert.doesNotMatch(captureJobs, /setup-pnpm|pnpm install/u)
 
   assert.match(workflow.slice(workflow.indexOf('\n  captures:')), /setup-pnpm/u)
+})
+
+test('watch tests share one deadline and retry only before any test has started', async () => {
+  const watch = await readFile(
+    resolve(repositoryRoot, 'apps/playground-apple/scripts/test-watch-playground.sh'),
+    'utf8'
+  )
+
+  assertOrderedCommands(watch, 'watch test deadline', [
+    'CODE_SIGNING_ALLOWED=NO build-for-testing',
+    `test_budget="\${LUMEN_WATCH_TEST_SECONDS:-2400}"`,
+    'test_deadline=$((SECONDS + test_budget))',
+    'local limit=$((test_deadline - SECONDS))',
+    'CODE_SIGNING_ALLOWED=NO test-without-building',
+    'wait "$run" || status=$?',
+    'run_watch_tests || status=$?',
+    `if ! grep -q "before establishing connection" "$test_log" || grep -q "Test Case '" "$test_log"; then`,
+    'exit "$status"',
+    'xcrun simctl bootstatus "$watch_device" -b',
+    'run_watch_tests'
+  ])
+
+  assert.equal(watch.match(/^test_deadline=/gmu)?.length, 1)
 })
 
 test('the combined Swift gate checks both API baselines from disposable consumer builds', async () => {

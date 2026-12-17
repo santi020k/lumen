@@ -186,17 +186,20 @@ from the opaque 1024px asset. See the [native release runbook](../../docs/native
 for the publication boundary and [watch and wearables guide](https://lumen.santi020k.com/docs/wearables)
 for consumer setup.
 
-The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
-runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
-`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator, builds
-the tests once, and runs them. On the watchOS 27 simulator, the first app launch in each test
-session can time out while the system settles after the install, so `WatchAppLaunchTests` runs
-first and expects only that one launch to fail; its second launch must succeed. If the UI test
-runner never connects and no test starts, the script restarts the simulator and runs the tests
-once more. All test runs share a 40-minute budget, which `LUMEN_WATCH_TEST_SECONDS` overrides. When it runs out,
-the script stops `xcodebuild` and fails, so a hung run can't reach the CI job's own limit and lose
-its log. The existing **Apple swift** GitHub check installs the watch runtime and runs this scheme
-as part of its gate. No additional CI provider or paid runner is required.
+The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator runtime
+installed, run `apps/playground-apple/scripts/test-watch-playground.sh`. Set
+`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The script boots the simulator,
+builds the tests once and runs them. The first app launch on the watchOS 27 simulator can time
+out while the system settles after installation. `WatchAppLaunchTests` runs first and accepts
+only that specific Xcode timeout on its first attempt. Its second launch must succeed. If the
+runner never connects and no test starts, the script restarts the simulator and tries once more.
+All runs share a 40-minute test budget, configurable with `LUMEN_WATCH_TEST_SECONDS`. If the
+budget expires, the script stops `xcodebuild` and fails in time for CI to retain the logs.
+
+On GitHub, the watch suite runs on a fresh watchOS 27.2 simulator in parallel with the Swift
+package checks. Each uses a separate standard macOS runner. The required **Apple swift** check
+verifies both results on Linux. Xcode Cloud still runs the two checks in sequence.
+
 Simulator tests do not establish physical-watch behavior. Use local development signing for
 physical-watch testing; no watch store submission is configured.
 
@@ -218,7 +221,9 @@ when the press lands on the native track, so the toggle test rereads the focused
 new state. The first move after VoiceOver starts there can fail with "Failed to send moveForward
 command". The tests resend a move that was not sent, after a pause, and still check the speech that
 comes back. Before a test touches the app, they confirm that VoiceOver moves in one direction or
-the other, and restart VoiceOver and the app when it moves in neither. A focus search treats a
+the other, and restart VoiceOver and the app when it moves in neither. A timeout while enabling
+VoiceOver counts toward the same three setup attempts. Each attempt checks the current state
+before asking the simulator to enable VoiceOver again. A focus search treats a
 refused move as a boundary and reverses once. Each test also prints its VoiceOver evidence to the
 console, so the CI log shows every move and utterance.
 `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a

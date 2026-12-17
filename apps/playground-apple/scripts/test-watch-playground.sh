@@ -43,22 +43,22 @@ xcodebuild "${xcodebuild_arguments[@]}" CODE_SIGNING_ALLOWED=NO build-for-testin
 
 # All test runs share one time budget, 40 minutes by default. A hung run must not reach the CI
 # job's own limit: GitHub then cancels the job and keeps no log of what the tests did.
-test_deadline=$((SECONDS + ${LUMEN_WATCH_TEST_SECONDS:-2400}))
+test_budget="${LUMEN_WATCH_TEST_SECONDS:-2400}"
+if [[ ! "$test_budget" =~ ^[1-9][0-9]{0,8}$ ]]; then
+  echo "LUMEN_WATCH_TEST_SECONDS must be a positive whole number of seconds." >&2
+  exit 1
+fi
+test_deadline=$((SECONDS + test_budget))
 
-# Runs the built tests for at most the given seconds, or what is left of the budget. When time
-# runs out, xcodebuild is stopped. The log keeps the result of every test that finished before.
+# A runner restart uses only the time remaining after the first attempt.
 run_watch_tests() {
-  local limit=$1
-  shift
-  if ((test_deadline - SECONDS < limit)); then
-    limit=$((test_deadline - SECONDS))
-  fi
+  local limit=$((test_deadline - SECONDS))
   if ((limit <= 0)); then
     echo "The watch UI tests have no time left in their budget."
     return 1
   fi
 
-  (xcodebuild "${xcodebuild_arguments[@]}" "$@" CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 |
+  (xcodebuild "${xcodebuild_arguments[@]}" CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 |
     tee "$test_log") &
   local run=$! started=$SECONDS interrupted=0 status=0
   while kill -0 "$run" 2>/dev/null; do
@@ -85,7 +85,7 @@ run_watch_tests() {
 # install. WatchAppLaunchTests runs first in the session and absorbs that launch, so a separate
 # warm-up session would not help.
 status=0
-run_watch_tests 2400 || status=$?
+run_watch_tests || status=$?
 if ((status == 0)); then
   exit 0
 fi
@@ -101,4 +101,4 @@ echo "The watch UI test runner never connected; restarting the simulator and run
 xcrun simctl shutdown "$watch_device" 2>/dev/null || true
 xcrun simctl boot "$watch_device"
 xcrun simctl bootstatus "$watch_device" -b
-run_watch_tests 2400
+run_watch_tests
