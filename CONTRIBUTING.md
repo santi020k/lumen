@@ -236,8 +236,8 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v2.1.0 source revision
-`b456ccc07a80cac227cc314be16c8309557ea8e6`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.0.0 source revision
+`fd7d8760b698430f0110f7ada820bcbd69bc17be`. Workflows that run the CLI itself use
 `.github/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. The separate **Quality impact plan** workflow records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
