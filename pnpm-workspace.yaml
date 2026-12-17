@@ -8,7 +8,7 @@ allowBuilds:
   workerd: false
 catalog:
   # Pawl 0.6 requires this exact Biome peer version.
-  "@biomejs/biome": 2.6.8
+  "@biomejs/biome": 2.6.10
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
   "@astrojs/markdown-satteri": 0.4.10
@@ -36,7 +36,7 @@ catalog:
   "@rive-app/canvas": 2.58.0
   "@santi020k/commitprompt": ^1.1.0
   "@santi020k/og": 1.2.2
-  "@santi020k/pawl": 0.6.0
+  "@santi020k/pawl": 1.0.0
   "@santi020k/theme": 4.1.0
   "@santi020k/tilde": 1.1.0
   "@tailwindcss/vite": ^4.3.5
