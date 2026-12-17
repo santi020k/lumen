@@ -138,7 +138,7 @@ swift test
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
   `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
   heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
-- `pnpm run lint:affected` checks changed files with Pawl and cspell. `pnpm run check:pawl` is the
+- `pnpm run lint:affected` checks changed files with Pawl and Tilde. `pnpm run check:pawl` is the
   repository-level gate for files outside `apps/` and `packages/`; it runs before the full build and
   first builds only `@santi020k/lumen-core`, which the Astro starter's scripts import.
 - Generators format their output through `scripts/format-generated.mjs`, so committed output already
@@ -155,7 +155,7 @@ any broader instruction to validate during development, at handoff, or after loc
   Still write or update the tests the change needs, and still run the required `generate:*` scripts,
   because their output is committed source.
 - Local commits and local merges into the release branch need no extra checks. The `pre-commit`
-  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and cspell on the staged
+  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and Tilde on the staged
   files; fix what it reports instead of bypassing it.
 - Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
   The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.

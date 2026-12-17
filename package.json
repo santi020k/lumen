@@ -132,7 +132,7 @@
     "lint:commits": "commitlint --from=origin/main --to=HEAD",
     "lint:fix": "NODE_OPTIONS=--max-old-space-size=12288 pawl fix",
     "lint:knip": "knip",
-    "lint:spell": "cspell \"**\" --gitignore --cache --show-suggestions --show-context",
+    "lint:spell": "tilde check --cache",
     "mcp:deploy": "pnpm --filter @santi020k/lumen-mcp run build && pnpm exec wrangler deploy --config wrangler.mcp.jsonc",
     "measure:android-workspace": "node scripts/measure-android-workspace-performance.mjs",
     "measure:elements-registration": "pnpm --filter @santi020k/lumen-elements run measure:registration",
@@ -237,7 +237,7 @@
   },
   "lint-staged": {
     "*": [
-      "cspell --no-must-find-files"
+      "tilde check"
     ],
     "*.{astro,js,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,md,yml,yaml}": [
       "pawl fix",
@@ -262,12 +262,12 @@
     "@santi020k/lumen-core": "workspace:*",
     "@santi020k/pawl": "catalog:",
     "@santi020k/theme": "catalog:",
+    "@santi020k/tilde": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/eslint-plugin": "catalog:",
     "ajv": "catalog:",
     "astro": "catalog:",
-    "cspell": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-astro": "catalog:",
     "eslint-plugin-better-tailwindcss": "catalog:",

@@ -204,7 +204,7 @@ run `pnpm exec pawl sync` after changing the policy and commit the result instea
 ```bash
 pnpm run lint            # pawl check on the whole repository
 pnpm run lint:fix        # pawl fix
-pnpm run lint:affected   # Pawl and cspell on changed files
+pnpm run lint:affected   # Pawl and Tilde on changed files
 pnpm run check:pawl      # repository-level gate
 ```
 
@@ -216,7 +216,7 @@ import it; `test:pawl` fails if a repository file starts importing another works
 `pawl` task; `quality check --only pawl --require-checks` exercises that integration.
 `pnpm run test:pawl` covers its reporting.
 It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't execute.
-The pre-commit hook runs `pawl fix`, `pawl check`, and cspell on staged files.
+The pre-commit hook runs `pawl fix`, `pawl check`, and Tilde on staged files.
 
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.

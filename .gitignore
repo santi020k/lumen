@@ -25,7 +25,6 @@ apps/docs/native-previews/apple/Package.resolved
 # Tool-specific caches.
 .eslintcache
 .stylelintcache
-.cspellcache
 apps/docs/.og-cache.json
 apps/docs/public/native-previews/react-native-live/
 

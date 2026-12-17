@@ -15,10 +15,6 @@ tools:
     enabled: true
     check: false
     required: true
-  cspell:
-    enabled: true
-    check: false
-    required: true
   eslint:
     enabled: true
     check: false

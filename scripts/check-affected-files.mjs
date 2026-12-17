@@ -123,4 +123,4 @@ if (repositoryFiles.some(file => file.startsWith('figma/') || /^tsconfig[^/]*\.j
   run('pnpm', ['run', 'typecheck:figma'])
 }
 
-run('pnpm', ['exec', 'cspell', '--no-must-find-files', ...files])
+run('pnpm', ['exec', 'tilde', 'check', ...files])

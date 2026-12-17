@@ -176,7 +176,7 @@ export default ({ h, L }) => ({
   'visually-hidden': h(L.VisuallyHidden, null, 'Skip'),
   'visually-hidden-focusable': h(L.VisuallyHidden, { className: 'extra', focusable: true }, 'Skip'),
   'watermark-custom': h(L.Watermark, { content: 'Draft <A&B>', gap: 80, rotate: 15 }, h('p', null, 'Body')),
-  // The percent-encoded SVG splits into fragments that cspell flags, and JSON has no comments, so
+  // The percent-encoded SVG splits into fragments that the spell checker flags, and JSON has no comments, so
   // this paragraph carries the in-document directive into the generated fixture.
   'watermark-default': h(
     L.Watermark,
