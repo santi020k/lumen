@@ -35,7 +35,7 @@ catalog:
   "@react-native-community/datetimepicker": 9.2.1
   "@rive-app/canvas": 2.58.0
   "@santi020k/commitprompt": ^2.0.0
-  "@santi020k/og": 1.2.2
+  "@santi020k/og": 2.0.0
   "@santi020k/pawl": 1.0.0
   "@santi020k/theme": 4.1.0
   "@santi020k/tilde": 1.1.0

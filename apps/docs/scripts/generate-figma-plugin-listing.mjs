@@ -51,12 +51,12 @@ const renderTemplate = (markup, images = {}) => {
 }
 
 const header = label => `
-  <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+  <div style="display:flex;position:relative;align-items:center;justify-content:space-between;width:100%;">
     <img src="listing-logo" style="width:300px;height:90px;" />
     <span style="font-size:22px;color:${palette.muted};">${label}</span>
   </div>`
 const footer = note => `
-  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;border-top:1px solid ${palette.line};padding-top:24px;font-size:20px;color:${palette.muted};">
+  <div style="box-sizing:border-box;display:flex;position:relative;justify-content:space-between;align-items:center;width:100%;border-top:1px solid ${palette.line};padding-top:24px;font-size:20px;color:${palette.muted};">
     <span>${note}</span><span>santi020k.com</span>
   </div>`
 
@@ -64,10 +64,10 @@ const thumbnail = createSatoriRenderer({
   satori: { fonts },
   template: () =>
     renderTemplate(`
-    <div style="display:flex;position:relative;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
+    <div style="box-sizing:border-box;display:flex;position:relative;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
       <img src="listing-artwork" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;" />
       ${header('Lumen for Figma · Lumen 6')}
-      <div style="display:flex;flex-direction:column;justify-content:center;flex:1;width:1000px;padding-bottom:28px;">
+      <div style="box-sizing:border-box;display:flex;position:relative;flex-direction:column;justify-content:center;flex:1;width:1000px;padding-bottom:28px;">
         <span style="font-size:22px;letter-spacing:3px;color:${palette.brand};font-weight:600;">DESIGN TO DEVELOPMENT</span>
         <div style="display:flex;flex-direction:column;font-size:104px;line-height:1.04;letter-spacing:-5px;font-weight:700;margin-top:28px;">
           <div>Your design.</div><div>A clearer handoff.</div>
@@ -94,7 +94,7 @@ const themeRenderer = createSatoriRenderer({
   satori: { fonts },
   template: () =>
     renderTemplate(`
-    <div style="display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
+    <div style="box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
       ${header('Lumen for Figma · Theme foundations')}
       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:42px;margin-bottom:44px;">
         <div style="display:flex;flex-direction:column;font-size:72px;line-height:1.08;letter-spacing:-3px;font-weight:700;"><span>One foundation.</span><span>Many expressions.</span></div>
@@ -104,10 +104,10 @@ const themeRenderer = createSatoriRenderer({
         ${themes
           .map(
             theme => `
-          <div style="display:flex;flex-direction:column;width:566px;height:230px;padding:28px 30px;border:1px solid ${palette.line};border-radius:18px;background:${color(theme.values.canvas)};color:${color(theme.values.ink)};">
+          <div style="box-sizing:border-box;display:flex;flex-direction:column;width:566px;height:230px;padding:28px 30px;border:1px solid ${palette.line};border-radius:18px;background:${color(theme.values.canvas)};color:${color(theme.values.ink)};">
             <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:32px;font-weight:600;">${theme.name}</span><span style="font-size:19px;color:${color(theme.values['ink-soft'])};">${theme.detail}</span></div>
             <div style="display:flex;align-items:flex-end;gap:12px;flex:1;padding-top:26px;">
-              ${['surface', 'surface-muted', 'ink', 'brand-solid', 'accent'].map(role => `<div style="display:flex;flex:1;height:86px;border-radius:10px;background:${color(theme.values[role])};border:1px solid ${color(theme.values.line)};"></div>`).join('')}
+              ${['surface', 'surface-muted', 'ink', 'brand-solid', 'accent'].map(role => `<div style="box-sizing:border-box;display:flex;flex:1;height:86px;border-radius:10px;background:${color(theme.values[role])};border:1px solid ${color(theme.values.line)};"></div>`).join('')}
             </div>
           </div>`
           )
@@ -127,7 +127,7 @@ const workflowRenderer = createSatoriRenderer({
 
     return renderTemplate(
       `
-      <div style="display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
+      <div style="box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
         ${header('Lumen for Figma · Lumen 6')}
         <div style="display:flex;flex:1;align-items:center;justify-content:space-between;gap:70px;">
           <div style="display:flex;flex-direction:column;width:680px;">
@@ -141,8 +141,8 @@ const workflowRenderer = createSatoriRenderer({
             <div style="display:flex;flex-direction:column;gap:4px;font-size:18px;line-height:1.5;color:${palette.muted};margin-top:40px;"><span>Real local browser preview · Illustrative data</span><span>Connect behavior and review accessibility in your app.</span></div>
           </div>
           <div style="display:flex;align-items:center;gap:28px;width:970px;">
-            <img src="listing-light" style="width:460px;height:766.67px;object-fit:contain;border:1px solid ${palette.line};border-radius:18px;" />
-            <img src="listing-dark" style="width:460px;height:766.67px;object-fit:contain;border:1px solid ${palette.line};border-radius:18px;" />
+            <img src="listing-light" style="box-sizing:border-box;width:460px;height:766.67px;object-fit:contain;border:1px solid ${palette.line};border-radius:18px;" />
+            <img src="listing-dark" style="box-sizing:border-box;width:460px;height:766.67px;object-fit:contain;border:1px solid ${palette.line};border-radius:18px;" />
           </div>
         </div>
         ${footer('Astro · React · Web Components · React Native · Compose · SwiftUI')}
