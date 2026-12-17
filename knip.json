@@ -10,9 +10,11 @@
       "project": ["src/**/*.{ts,tsx}", "scripts/*.mjs"]
     },
     ".": {
+      "commitlint": true,
       "entry": [
         "scripts/check-maven-pom-metadata.mjs",
         "scripts/check-theme-pack-native.mjs",
+        "scripts/prepare-publication.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
         "examples/astro-starter/src/pages/**/*.{astro,ts}"
