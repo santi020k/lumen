@@ -96,38 +96,7 @@ const playgroundLinks: readonly PlaygroundLink[] = [
   }
 ]
 
-interface UseCase {
-  category: string
-  href: string
-  desktop: {
-    height: number
-    src: string
-    width: number
-  }
-  mobile: {
-    height: number
-    src: string
-    width: number
-  }
-  name: string
-  stack: string
-}
-
-const featuredProjects = ['Astro Doctor', 'PostLens', 'Between Contractions']
-
-const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
-  const project = showcaseProjects.find(item => item.name === name)
-
-  return project
-    ? [
-        {
-          ...project,
-          desktop: { height: 1000, src: project.image, width: 1440 },
-          mobile: { height: 844, src: project.mobileImage, width: 390 }
-        }
-      ]
-    : []
-})
+const useCases = showcaseProjects.slice(0, 3)
 ---
 
 <BaseLayout
@@ -340,15 +309,15 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </div>
     </section>
 
-    <section class="home-section home-container home-use-cases" aria-labelledby="use-cases-title">
+    <section class="home-section home-container home-use-cases" id="showcase" aria-labelledby="use-cases-title">
       <ScrollReveal animation="slide-up">
         <div class="home-section__head home-section__head--split">
           <div>
-            <Eyebrow>Lumen in production</Eyebrow>
-            <h2 id="use-cases-title">Our own products.<br />One system.</h2>
+            <Eyebrow>Our projects</Eyebrow>
+            <h2 id="use-cases-title">Built with Lumen 6</h2>
           </div>
           <div class="home-section__aside">
-            <ButtonLink href="/community" showArrow variant="inline">See the showcase</ButtonLink>
+            <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
           </div>
         </div>
       </ScrollReveal>
@@ -360,23 +329,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
               <div class="home-use-case__browser">
                 <div class="home-use-case__browser-bar" aria-hidden="true">
                   <span><i></i><i></i><i></i></span>
-                  <code>{new URL(useCase.href).hostname.replace('www.', '')}</code>
+                  <code>{useCase.href ? new URL(useCase.href).hostname : useCase.name}</code>
                 </div>
-                <Image
-                  alt={`${useCase.name} website on desktop`}
-                  height={useCase.desktop.height}
-                  src={useCase.desktop.src}
-                  width={useCase.desktop.width}
-                />
+                <Image alt={`${useCase.name} website on desktop`} radius="none" {...useCase.desktop} />
               </div>
               <div class="home-use-case__phone">
                 <span aria-hidden="true"></span>
-                <Image
-                  alt={`${useCase.name} website on mobile`}
-                  height={useCase.mobile.height}
-                  src={useCase.mobile.src}
-                  width={useCase.mobile.width}
-                />
+                <Image alt={`${useCase.name} website on mobile`} radius="none" {...useCase.mobile} />
               </div>
             </div>
             <div class="home-use-case__body">
@@ -384,15 +343,21 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
                 <Badge variant="outline">{useCase.category}</Badge>
                 <span>{useCase.stack}</span>
               </div>
-              <h3>{useCase.name}</h3>
+              <h3>
+                {useCase.name}
+                {useCase.status !== 'site' && <Badge variant="info">Preview</Badge>}
+              </h3>
+              <p>{useCase.description}</p>
               <ButtonLink
-                ariaLabel={`Visit ${useCase.name} (opens in a new tab)`}
-                href={useCase.href}
-                newTab
+                ariaLabel={useCase.href
+                  ? `Visit site for ${useCase.name} (opens in a new tab)`
+                  : `View preview of ${useCase.name}`}
+                href={useCase.href ?? `/community#${useCase.id}`}
+                newTab={Boolean(useCase.href)}
                 showArrow
                 variant="inline"
               >
-                Visit
+                {useCase.href ? 'Visit site' : 'View preview'}
               </ButtonLink>
             </div>
           </Card>
@@ -630,6 +595,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-use-cases {
     padding-bottom: var(--home-section-space);
+    scroll-margin-top: 4rem;
   }
 
   .home-use-cases__grid {
@@ -643,6 +609,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     display: flex;
     min-width: 0;
     flex-direction: column;
+    gap: 0;
     overflow: hidden;
     border-color: hsl(var(--line) / .78);
     background: hsl(var(--surface) / .88);
@@ -652,13 +619,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-use-case__stage {
     position: relative;
-    min-height: 17rem;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--line) / .72);
     background:
       radial-gradient(circle at 78% 28%, hsl(var(--brand) / .2), transparent 34%),
       linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
-    padding: 1.5rem 3.25rem 2.25rem 1.25rem;
+    padding: 1.5rem 23% 2.25rem 5%;
   }
 
   .home-use-case__stage::before {
@@ -717,20 +683,18 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home-use-case__browser :global(.ui-image) {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: top center;
+    height: auto;
   }
 
   .home-use-case__phone {
     position: absolute;
     z-index: 2;
-    right: clamp(.65rem, 2.5vw, 1.6rem);
-    bottom: clamp(.7rem, 2vw, 1.35rem);
-    width: clamp(5.6rem, 21%, 8.2rem);
+    right: 4%;
+    bottom: 7%;
+    width: 22%;
     overflow: hidden;
     border: 3px solid hsl(var(--ink));
-    border-radius: 1.3rem;
+    border-radius: 20% / 10%;
     background: hsl(var(--ink));
     box-shadow: 0 1.2rem 2.8rem hsl(var(--docs-shadow-color) / .42);
   }
@@ -782,6 +746,10 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-use-case h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
@@ -791,8 +759,16 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     line-height: 1.15;
   }
 
+  .home-use-case__body p {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
   .home-use-case__body > :global(.ui-button-link) {
     margin-top: auto;
+    padding-inline: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {

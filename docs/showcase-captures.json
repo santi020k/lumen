@@ -1,396 +1,396 @@
 {
-  "capturedDate": "2026-12-02",
-  "policy": "Public marketing and documentation pages only. Captures do not establish store availability or Lumen 6 adoption.",
+  "capturedDate": "2026-12-15",
+  "policy": "Local screenshots of public-facing designs from sibling projects. Lumen Astro versions come from the local installations. URLs point to existing public sites, which may show earlier designs. A null URL means preview only.",
   "captures": [
     {
-      "project": "PostLens",
-      "url": "https://postlens.santi020k.com/",
-      "capturedAt": "2026-12-02T21:30:13.388Z",
+      "project": "El Culto",
+      "source": "el-culto/apps/web",
+      "route": "/en/",
+      "lumenAstro": "6.1.0",
+      "url": "https://cult.santi020k.com/en/",
+      "capturedAt": "2026-12-15T22:45:36.652Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "PostLens — Find the Photo Worth Posting",
-      "image": "/use-cases/2026-12/postlens-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "El Culto | More plans. More friends.",
+      "image": "/use-cases/2026-12/el-culto-1440.webp",
+      "context": "Bilingual group directory."
     },
     {
-      "project": "PostLens",
-      "url": "https://postlens.santi020k.com/",
-      "capturedAt": "2026-12-02T21:30:27.631Z",
+      "project": "El Culto",
+      "source": "el-culto/apps/web",
+      "route": "/en/",
+      "lumenAstro": "6.1.0",
+      "url": "https://cult.santi020k.com/en/",
+      "capturedAt": "2026-12-15T22:45:39.514Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "PostLens — Find the Photo Worth Posting",
-      "image": "/use-cases/2026-12/postlens-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "El Culto | More plans. More friends.",
+      "image": "/use-cases/2026-12/el-culto-390.webp",
+      "context": "Bilingual group directory."
     },
     {
-      "project": "Between Contractions",
-      "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-12-02T21:30:44.783Z",
+      "project": "Astro Doctor",
+      "source": "astro-doctor/apps/docs",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://doctor.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:15.312Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Free Contraction Timer — Between Contractions",
-      "image": "/use-cases/2026-12/between-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Astro Doctor",
+      "image": "/use-cases/2026-12/doctor-1440.webp",
+      "context": "Sample report before enabling Preview fixes."
     },
     {
-      "project": "Between Contractions",
-      "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-12-02T21:30:55.662Z",
+      "project": "Astro Doctor",
+      "source": "astro-doctor/apps/docs",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://doctor.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:17.752Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Free Contraction Timer — Between Contractions",
-      "image": "/use-cases/2026-12/between-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Astro Doctor",
+      "image": "/use-cases/2026-12/doctor-390.webp",
+      "context": "Sample report before enabling Preview fixes."
     },
     {
-      "project": "Fenix Digital",
-      "url": "https://fenixdg.co/",
-      "capturedAt": "2026-12-02T21:31:17.623Z",
+      "project": "KinJar",
+      "source": "kinjar/apps/web",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": null,
+      "capturedAt": "2026-12-15T22:48:49.872Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Cuentas premium de streaming en Colombia — Fenix Digital",
-      "image": "/use-cases/2026-12/fenix-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "KinJar — Money skills that grow with them",
+      "image": "/use-cases/2026-12/kinjar-1440.webp",
+      "context": "Practice round with four fictional coins set aside."
     },
     {
-      "project": "Fenix Digital",
-      "url": "https://fenixdg.co/",
-      "capturedAt": "2026-12-02T21:31:26.959Z",
+      "project": "KinJar",
+      "source": "kinjar/apps/web",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": null,
+      "capturedAt": "2026-12-15T22:45:34.779Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Cuentas premium de streaming en Colombia — Fenix Digital",
-      "image": "/use-cases/2026-12/fenix-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Coolstead",
-      "url": "https://coolstead.santi020k.com/",
-      "capturedAt": "2026-12-02T21:31:34.182Z",
-      "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "status": 200,
-      "title": "Coolstead — Steady cooling for your Mac",
-      "image": "/use-cases/2026-12/coolstead-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Coolstead",
-      "url": "https://coolstead.santi020k.com/",
-      "capturedAt": "2026-12-02T21:31:39.729Z",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "status": 200,
-      "title": "Coolstead — Steady cooling for your Mac",
-      "image": "/use-cases/2026-12/coolstead-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "KinJar — Money skills that grow with them",
+      "image": "/use-cases/2026-12/kinjar-390.webp",
+      "context": "Introduction to the practice round."
     },
     {
       "project": "RoadScore",
+      "source": "roadscore/apps/web",
+      "route": "/",
+      "lumenAstro": "6.1.0",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-12-02T21:31:45.181Z",
+      "capturedAt": "2026-12-15T22:45:24.628Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
       "title": "RoadScore — Turn the Miles Into the Game",
       "image": "/use-cases/2026-12/roadscore-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "context": "Road trip game with a sample scoring card."
     },
     {
       "project": "RoadScore",
+      "source": "roadscore/apps/web",
+      "route": "/",
+      "lumenAstro": "6.1.0",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-12-02T21:31:50.199Z",
+      "capturedAt": "2026-12-15T22:45:28.909Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
       "title": "RoadScore — Turn the Miles Into the Game",
       "image": "/use-cases/2026-12/roadscore-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "context": "Road trip game with a sample scoring card."
     },
     {
-      "project": "Workscene",
-      "url": "https://workscene.santi020k.com/",
-      "capturedAt": "2026-12-02T21:31:56.326Z",
+      "project": "PostLens",
+      "source": "post-lens/apps/website",
+      "route": "/#result",
+      "lumenAstro": "6.1.0",
+      "url": "https://postlens.santi020k.com/#result",
+      "capturedAt": "2026-12-15T22:49:11.620Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Workscene for macOS — Restore Every Project Window",
-      "image": "/use-cases/2026-12/workscene-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "PostLens — Find the Photo Worth Posting",
+      "image": "/use-cases/2026-12/postlens-1440.webp",
+      "context": "Before and after comparison at #result."
     },
     {
-      "project": "Workscene",
-      "url": "https://workscene.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:02.762Z",
+      "project": "PostLens",
+      "source": "post-lens/apps/website",
+      "route": "/#result",
+      "lumenAstro": "6.1.0",
+      "url": "https://postlens.santi020k.com/#result",
+      "capturedAt": "2026-12-15T22:49:14.744Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Workscene for macOS — Restore Every Project Window",
-      "image": "/use-cases/2026-12/workscene-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "PostLens — Find the Photo Worth Posting",
+      "image": "/use-cases/2026-12/postlens-390.webp",
+      "context": "Before and after comparison at #result."
     },
     {
-      "project": "Astro Doctor",
-      "url": "https://doctor.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:08.896Z",
+      "project": "Coolstead",
+      "source": "coolstead/apps/website",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://coolstead.santi020k.com/",
+      "capturedAt": "2026-12-15T22:45:25.065Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "astro-doctor",
-      "image": "/use-cases/2026-12/doctor-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Coolstead — Mac thermal monitoring and fan control",
+      "image": "/use-cases/2026-12/coolstead-1440.webp",
+      "context": "Thermal monitoring illustration with an example reading."
     },
     {
-      "project": "Astro Doctor",
-      "url": "https://doctor.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:15.070Z",
+      "project": "Coolstead",
+      "source": "coolstead/apps/website",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://coolstead.santi020k.com/",
+      "capturedAt": "2026-12-15T22:45:28.912Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "astro-doctor",
-      "image": "/use-cases/2026-12/doctor-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Coolstead — Mac thermal monitoring and fan control",
+      "image": "/use-cases/2026-12/coolstead-390.webp",
+      "context": "Thermal monitoring illustration with an example reading."
     },
     {
-      "project": "Quality",
-      "url": "https://quality.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:20.626Z",
+      "project": "Stickers by Santi020k",
+      "source": "stickers",
+      "route": "/en/packs/modo-apps/",
+      "lumenAstro": "6.1.0",
+      "url": null,
+      "capturedAt": "2026-12-15T22:45:47.189Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "quality — One quality command for every project",
-      "image": "/use-cases/2026-12/quality-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Modo apps · Stickers by Santi020k",
+      "image": "/use-cases/2026-12/stickers-1440.webp",
+      "context": "Modo apps sticker pack."
     },
     {
-      "project": "Quality",
-      "url": "https://quality.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:26.701Z",
+      "project": "Stickers by Santi020k",
+      "source": "stickers",
+      "route": "/en/packs/modo-apps/",
+      "lumenAstro": "6.1.0",
+      "url": null,
+      "capturedAt": "2026-12-15T22:48:52.802Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "quality — One quality command for every project",
-      "image": "/use-cases/2026-12/quality-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Modo apps · Stickers by Santi020k",
+      "image": "/use-cases/2026-12/stickers-390.webp",
+      "context": "First sticker open in the chat preview dialog."
     },
     {
-      "project": "Commitprompt",
-      "url": "https://commitprompt.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:32.652Z",
+      "project": "Pawl",
+      "source": "pawl/apps/docs",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://pawl.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:15.312Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Commitprompt — Commit with intent",
-      "image": "/use-cases/2026-12/commitprompt-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "pawl: fast lint and format guardrails for AI-written code",
+      "image": "/use-cases/2026-12/pawl-1440.webp",
+      "context": "Package manager tabs with npm selected."
     },
     {
-      "project": "Commitprompt",
-      "url": "https://commitprompt.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:37.553Z",
+      "project": "Pawl",
+      "source": "pawl/apps/docs",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://pawl.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:17.885Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Commitprompt — Commit with intent",
-      "image": "/use-cases/2026-12/commitprompt-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "pawl: fast lint and format guardrails for AI-written code",
+      "image": "/use-cases/2026-12/pawl-390.webp",
+      "context": "Package manager tabs with npm selected."
     },
     {
-      "project": "Santi020k Themes",
-      "url": "https://theme.santi020k.com/codex/",
-      "capturedAt": "2026-12-02T21:32:43.656Z",
+      "project": "Between Contractions",
+      "source": "betweencontractions/apps/website",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://between.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:15.173Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Santi020k Codex Theme — Dark and Light Presets",
-      "image": "/use-cases/2026-12/theme-codex-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Free Contraction Timer — Between Contractions",
+      "image": "/use-cases/2026-12/between-1440.webp",
+      "context": "Timer preview with the iPhone tab selected."
     },
     {
-      "project": "Santi020k Themes",
-      "url": "https://theme.santi020k.com/codex/",
-      "capturedAt": "2026-12-02T21:32:49.162Z",
+      "project": "Between Contractions",
+      "source": "betweencontractions/apps/website",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://between.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:17.724Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Santi020k Codex Theme — Dark and Light Presets",
-      "image": "/use-cases/2026-12/theme-codex-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Free Contraction Timer — Between Contractions",
+      "image": "/use-cases/2026-12/between-390.webp",
+      "context": "Timer preview with the iPhone tab selected."
     },
     {
-      "project": "Open Graph",
-      "url": "https://og.santi020k.com/",
-      "capturedAt": "2026-12-02T21:32:55.934Z",
+      "project": "Fenix Digital",
+      "source": "fenix/apps/web",
+      "route": "/en/platforms/",
+      "lumenAstro": "6.0.0",
+      "url": "https://fenixdg.co/en/platforms/",
+      "capturedAt": "2026-12-15T22:49:11.552Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
-      "title": "Open Graph image generation — @santi020k/og",
-      "image": "/use-cases/2026-12/og-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Highest-tier premium platforms — Fenix Digital",
+      "image": "/use-cases/2026-12/fenix-1440.webp",
+      "context": "Streaming catalog with all categories selected."
     },
     {
-      "project": "Open Graph",
-      "url": "https://og.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:02.972Z",
+      "project": "Fenix Digital",
+      "source": "fenix/apps/web",
+      "route": "/en/platforms/",
+      "lumenAstro": "6.0.0",
+      "url": "https://fenixdg.co/en/platforms/",
+      "capturedAt": "2026-12-15T22:49:14.330Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
-      "title": "Open Graph image generation — @santi020k/og",
-      "image": "/use-cases/2026-12/og-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Dep Beacon",
-      "url": "https://beacon.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:10.340Z",
-      "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "status": 200,
-      "title": "Dep Beacon",
-      "image": "/use-cases/2026-12/beacon-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Dep Beacon",
-      "url": "https://beacon.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:17.842Z",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "status": 200,
-      "title": "Dep Beacon",
-      "image": "/use-cases/2026-12/beacon-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Auth",
-      "url": "https://auth.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:26.475Z",
-      "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "status": 200,
-      "title": "Reusable authentication policy · santi020k auth",
-      "image": "/use-cases/2026-12/auth-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "Auth",
-      "url": "https://auth.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:33.876Z",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "status": 200,
-      "title": "Reusable authentication policy · santi020k auth",
-      "image": "/use-cases/2026-12/auth-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "ESLint Config Basic",
-      "url": "https://eslint.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:39.864Z",
-      "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "status": 200,
-      "title": "Lean ESLint Flat Config for Modern Stacks | ESLint Config",
-      "image": "/use-cases/2026-12/eslint-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
-    },
-    {
-      "project": "ESLint Config Basic",
-      "url": "https://eslint.santi020k.com/",
-      "capturedAt": "2026-12-02T21:33:44.869Z",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "status": 200,
-      "title": "Lean ESLint Flat Config for Modern Stacks | ESLint Config",
-      "image": "/use-cases/2026-12/eslint-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "title": "Highest-tier premium platforms — Fenix Digital",
+      "image": "/use-cases/2026-12/fenix-390.webp",
+      "context": "Streaming catalog with all categories selected."
     },
     {
       "project": "Santiago Molina",
+      "source": "website",
+      "route": "/portfolio/",
+      "lumenAstro": "6.1.0",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": "2026-12-02T21:33:49.858Z",
+      "capturedAt": null,
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "status": 200,
       "title": "Selected Portfolio | santi020k",
       "image": "/use-cases/2026-12/website-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "context": "Existing portfolio screenshot retained from the workspace. Exact capture time unknown."
     },
     {
       "project": "Santiago Molina",
+      "source": "website",
+      "route": "/portfolio/",
+      "lumenAstro": "6.1.0",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": "2026-12-02T21:33:54.668Z",
+      "capturedAt": null,
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "status": 200,
       "title": "Selected Portfolio | santi020k",
       "image": "/use-cases/2026-12/website-390.webp",
-      "context": "Anonymous public website; source adoption audited separately."
+      "context": "Existing portfolio screenshot retained from the workspace. Exact capture time unknown."
+    },
+    {
+      "project": "Quality",
+      "source": "quality/apps/site",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://quality.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:20.194Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "title": "Quality by santi020k — One command. Every tool.",
+      "image": "/use-cases/2026-12/quality-1440.webp",
+      "context": "Example run above the command tabs."
+    },
+    {
+      "project": "Quality",
+      "source": "quality/apps/site",
+      "route": "/",
+      "lumenAstro": "6.1.0",
+      "url": "https://quality.santi020k.com/",
+      "capturedAt": "2026-12-15T22:46:22.116Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "title": "Quality by santi020k — One command. Every tool.",
+      "image": "/use-cases/2026-12/quality-390.webp",
+      "context": "Example run above the command tabs."
+    },
+    {
+      "project": "Open Graph",
+      "source": "og/apps/web",
+      "route": "/#examples",
+      "lumenAstro": "6.1.0",
+      "url": "https://og.santi020k.com/#examples",
+      "capturedAt": "2026-12-15T22:49:11.547Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "title": "Open Graph image generation — @santi020k/og",
+      "image": "/use-cases/2026-12/og-1440.webp",
+      "context": "Preset gallery at #examples."
+    },
+    {
+      "project": "Open Graph",
+      "source": "og/apps/web",
+      "route": "/#examples",
+      "lumenAstro": "6.1.0",
+      "url": "https://og.santi020k.com/#examples",
+      "capturedAt": "2026-12-15T22:49:14.331Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "title": "Open Graph image generation — @santi020k/og",
+      "image": "/use-cases/2026-12/og-390.webp",
+      "context": "Preset gallery at #examples."
     }
   ]
 }
