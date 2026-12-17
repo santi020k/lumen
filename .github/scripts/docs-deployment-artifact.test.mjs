@@ -57,7 +57,7 @@ test('docs delivery accepts only the same revision and exact built archive', asy
 
 test('docs deployment caches dependencies only on main and always rebuilds the site', async () => {
   const workflow = await readFile(new URL('../workflows/deploy-docs.yml', import.meta.url), 'utf8')
-  const build = workflow.split('  build:\n')[1].split('  build-and-deploy:\n')[0]
+  const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]
 
   assert.match(build, /if: github.ref == 'refs\/heads\/main'/u)
 

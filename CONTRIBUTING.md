@@ -264,11 +264,20 @@ They cover consumers, shared foundations, unknown paths, renames, deletions, emp
 selection, and malformed policies. Restore the existing full workflow if a selection cannot be proven;
 an empty or failed plan must never stand in for passing validation.
 
-Docs deployment builds once, then uploads a seven-day archive with its source revision and SHA-256
+Docs deployment starts with `quality deploy plan`, which compares the docs with their last
+recorded deployment before anything is installed. The `deploy` section of `quality.yml` lists the
+docs package, its workspace dependencies, and the repository files the build reads, so a commit that
+changes none of them skips the build, and a failed deployment stays pending until a run delivers it.
+When a new build reads another repository file, add it to the target's `inputs`; `quality deploy plan`
+names changed files that no target uses. Dispatch the workflow with `force` after rotating a secret.
+
+The build job builds once, then uploads a seven-day archive with its source revision and SHA-256
 digest. Each build attempt has its own artifact name. The protected deployment job downloads the exact
 artifact ID returned by its build job, rechecks release approval, and verifies both the archive and the
-independently passed build-job digest before extraction. Production runs serialize without cancelling delivery. Rerun failed jobs to retry delivery or smoke checks
-without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
+independently passed build-job digest before extraction. `quality deploy run` then writes
+`release.json` with the commit, deploys to Cloudflare Pages, checks that the public pages answer and
+serve that commit, and records a `production-docs` GitHub deployment. Production runs serialize
+without cancelling delivery. Rerun failed jobs to retry delivery or live checks without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache
 namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs the docs build directly,

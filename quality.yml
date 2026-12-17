@@ -80,6 +80,55 @@ release:
     # Builds and validates the publication scope, unless the release workflow already did.
     - command: node
       args: [scripts/prepare-publication.mjs]
+# .github/workflows/deploy-docs.yml deploys the docs when they changed since their last recorded
+# deployment. Its build job builds and verifies the archive, so Quality only deploys and checks it.
+deploy:
+  # Tests and lint settings never reach the site.
+  ignore:
+    - "**/*.test.ts"
+    - "**/*.test.tsx"
+    - "**/*.test.mjs"
+    - "**/*.spec.ts"
+    - apps/docs/.astro-doctor-baseline.json
+  targets:
+    docs:
+      package: "@santi020k/lumen-docs"
+      # Repository files the docs read at build time. Turbo's docs build inputs already add docs/,
+      # the Astro starter and the benchmark results.
+      inputs:
+        - fonts/lumen.fonts.json
+        - llms.txt
+        - tokens/lumen.tokens.json
+        - packages/gpui-theme/themes
+        - registry/figma-theme-tokens.json
+        - registry/lumen.registry.json
+        - registry/native-components.json
+        - registry/release-manifest.json
+        - registry/web-api-baseline.json
+        - apps/playground-android/Store/Screenshots
+        - apps/playground-apple/Store/Screenshots
+      build: false
+      steps:
+        # Written at deploy time, so the live check proves this commit is served.
+        - name: Write the deployed revision
+          command: sh
+          args:
+            [-c, 'printf ''{"revision":"%s"}\n'' "$QUALITY_DEPLOY_REVISION" > apps/docs/cloudflare/dist/release.json']
+        - name: Deploy to Cloudflare Pages
+          command: sh
+          args:
+            - -c
+            - >-
+              pnpm exec wrangler pages deploy apps/docs/cloudflare/dist
+              --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME:-lumen}"
+              --branch="${CLOUDFLARE_PAGES_PRODUCTION_BRANCH:-main}"
+      check:
+        urls:
+          - https://lumen.santi020k.com/
+          - https://lumen.santi020k.com/docs
+          - https://lumen.santi020k.com/starters/astro
+          - https://lumen.santi020k.com/downloads/lumen-astro-starter.zip
+        revision_url: https://lumen.santi020k.com/release.json
 hooks:
   commit-msg:
     steps:

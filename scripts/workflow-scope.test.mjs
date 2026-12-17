@@ -965,10 +965,54 @@ test('Quality impact remains shadow planning with explicit full release selectio
   assert.doesNotMatch(ci, /needs:[^\n]*impact/u)
 })
 
+test('docs deployment runs only when Quality plans a change since the last recorded deployment', async () => {
+  const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
+  const quality = await readRepositoryFile('quality.yml')
+  const plan = workflow.split('  plan:\n')[1].split('  build:\n')[0]
+  const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]
+  const deploy = workflow.split('\n  deploy:\n')[1]
+
+  assert.doesNotMatch(workflow.split('jobs:')[0], /paths:/u, 'quality.yml lists the docs inputs, not a paths filter')
+
+  assert.match(plan, /deployments: read/u)
+
+  assert.match(plan, /fetch-depth: 0/u)
+
+  assert.match(plan, /uses: \.\/\.github\/actions\/setup-quality/u)
+
+  assert.match(plan, /args=\(deploy plan --target docs --github-output\)/u)
+
+  assert.match(plan, /deploy: \$\{\{ steps\.plan\.outputs\.docs \}\}/u)
+
+  assert.doesNotMatch(plan, /setup-pnpm|secrets\./u, 'the plan must finish before any install or secret')
+
+  for (const job of [build, deploy]) {
+    assert.match(job, /needs\.plan\.outputs\.deploy == 'true'/u)
+  }
+
+  assert.match(deploy, /deployments: write/u)
+
+  assert.match(deploy, /quality deploy run --target docs --skip-build --force/u)
+
+  assert.match(quality, /\n {4}docs:\n {6}package: "@santi020k\/lumen-docs"/u)
+
+  assert.match(quality, /build: false/u)
+
+  assert.match(quality, /"\$QUALITY_DEPLOY_REVISION" > apps\/docs\/cloudflare\/dist\/release\.json/u)
+
+  assert.match(quality, /wrangler pages deploy apps\/docs\/cloudflare\/dist/u)
+
+  assert.match(quality, /revision_url: https:\/\/lumen\.santi020k\.com\/release\.json/u)
+
+  for (const path of ['/', '/docs', '/starters/astro', '/downloads/lumen-astro-starter.zip']) {
+    assert.ok(quality.includes(`- https://lumen.santi020k.com${path}\n`), `the deploy check must request ${path}`)
+  }
+})
+
 test('docs deployment retries restore the same verified archive without rebuilding', async () => {
   const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
-  const build = workflow.split('  build:\n')[1].split('  build-and-deploy:\n')[0]
-  const deploy = workflow.split('  build-and-deploy:\n')[1]
+  const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]
+  const deploy = workflow.split('\n  deploy:\n')[1]
 
   assert.match(build, /pnpm --filter @santi020k\/lumen-docs run build/u)
 
@@ -988,9 +1032,9 @@ test('docs deployment retries restore the same verified archive without rebuildi
 
   assert.doesNotMatch(build, /secrets\./u)
 
-  assert.match(deploy, /needs: build/u)
+  assert.match(deploy, /needs: \[plan, build\]/u)
 
-  assert.match(deploy, /name: Build and deploy docs/u)
+  assert.match(deploy, /name: Deploy docs/u)
 
   assert.match(deploy, /environment: production/u)
 
@@ -1004,9 +1048,9 @@ test('docs deployment retries restore the same verified archive without rebuildi
 
   assert.ok(deploy.indexOf('docs-deployment-artifact.mjs verify') < deploy.indexOf('tar -xzf'))
 
-  assert.ok(deploy.indexOf('check-approved-release-revision.mjs') < deploy.indexOf('wrangler pages deploy'))
+  assert.ok(deploy.indexOf('check-approved-release-revision.mjs') < deploy.indexOf('quality deploy run'))
 
-  assert.match(deploy, /Smoke test the public docs/u)
+  assert.ok(deploy.indexOf('tar -xzf') < deploy.indexOf('quality deploy run'))
 })
 
 test('parallel browser suites share an environment-driven worker count', async () => {
@@ -1137,7 +1181,7 @@ test('path classification uses a partial checkout that still contains its only i
 test('docs performance reuses cached builds while deployments always build fresh', async () => {
   const deployBuild = (await readRepositoryFile('.github/workflows/deploy-docs.yml'))
     .split('  build:\n')[1]
-    .split('  build-and-deploy:\n')[0]
+    .split('  deploy:\n')[0]
   const performance = await readRepositoryFile('.github/workflows/docs-performance.yml')
 
   assert.doesNotMatch(deployBuild, /TURBO_TOKEN|TURBO_TEAM/u)
