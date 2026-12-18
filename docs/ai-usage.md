@@ -1231,7 +1231,10 @@ Astro and Elements observe added, removed, relabeled and disabled options, and d
 selection to the current list. React derives options from its current props and reports committed
 selections through `onChange`, including controlled inputs. Disabled and read-only inputs stay closed.
 Applications should keep focus on the input and observe `aria-activedescendant` instead of calling
-focus on option buttons. The DOM adapters match both option labels and values.
+focus on option buttons. Astro, React and Elements match both option labels and values. Astro and
+React take strings or `{ value, label, disabled }` options, and Elements reads authored options with
+`data-value`; choosing one writes its value into the input. React adds `clearLabel` for an in-field
+clear button and `emptyMessage` for a polite no-match status.
 
 ## Fonts and typography
 

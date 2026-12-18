@@ -1321,7 +1321,27 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 
 ## Combobox keyboard behavior
 
-Decoded Combobox options must be a dense string collection; invalid collections expose no options.
+Combobox `options` take strings, `{ value, label, disabled? }` objects (`ComboboxOption`), or a
+mix. The list shows each label, and typing filters by label or value, ignoring case. Choosing an
+option writes its `value` into the input and reaches `onChange` like typed text. Disabled options
+carry `aria-disabled="true"`, Arrow keys skip them, and they can't be chosen. A decoded collection
+must be dense and well formed: one invalid entry exposes no options.
+
+Pass `clearLabel` to show an in-field clear button while an editable field has a value. It empties
+the value through `onChange`, closes the list and returns focus to the input. Pass `emptyMessage` to
+replace the empty list with a polite status message when a typed query matches nothing. Localize
+both with the surrounding copy.
+
+```tsx
+;<Combobox
+  label="Country"
+  list="country-options"
+  options={[{ value: 'co', label: 'Colombia' }, { value: 'ca', label: 'Canada', disabled: true }, 'Chile']}
+  clearLabel="Clear country"
+  emptyMessage="No countries match"
+/>
+```
+
 In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
 Enter commits an active option; text editing and composition remain native. Escape dismisses one
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)

@@ -2993,7 +2993,7 @@ export interface CodeTabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
   wrap?: boolean
 }
 
-export { Combobox, type ComboboxProps } from './combobox.js'
+export { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js'
 
 export interface CommandProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp

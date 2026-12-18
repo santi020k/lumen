@@ -98,6 +98,21 @@
         "packages/astro/README.md",
         "packages/react/README.md"
       ]
+    },
+    {
+      "id": "react-combobox-options",
+      "kind": "adoption",
+      "area": "React Combobox",
+      "currentContract": "Lumen 6 React Combobox accepts only string options, while Astro accepts { value, label, disabled } objects, and neither offers a clear action or a no-match message.",
+      "replacement": "Lumen 7 React Combobox takes strings or ComboboxOption objects. The list shows labels, typing filters by label or value, choosing an option writes its value, and disabled options are skipped. clearLabel adds an in-field clear button and emptyMessage a polite no-match status. ComboboxProps.options widens to readonly (ComboboxOption | string)[], and the Combobox styles now depend on Button.",
+      "migration": "No change is needed for string options. Replace a hand-built value and label combobox with ComboboxOption objects, and add clearLabel and emptyMessage where the control needs them. Code that reads ComboboxProps['options'] as string[] handles option objects.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/react/src/combobox.tsx",
+        "packages/react/src/combobox.test.ts",
+        "packages/react/src/combobox-options.test.tsx"
+      ],
+      "docs": ["docs/ai-usage.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
     }
   ],
   "removedExports": [

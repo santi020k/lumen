@@ -378,8 +378,11 @@ For 7.0.0, these items turn private class contracts into public API:
 - **P1: `WorkspacePanel` component** for React, Astro, Elements and Dioxus. It wraps
   `workspace-panel.css`, which today ships without a component: fenix patches 6.1.0 to get it and
   writes the classes in 59 places. Record it in `registry/lumen-7-contract.json`.
-- **P1: React `Combobox` object options.** Match Astro's `{value, label, disabled}` options and
-  add a form value, clear, and a no-match message. fenix and nomad-counter rebuild this control.
+- **P1: `Combobox` form value.** fenix and nomad-counter rebuild Combobox as a searchable select:
+  the field shows the chosen label, the form submits its value, and typed text reverts on close.
+  Decide whether that is a `Combobox` mode or a searchable `Select`, then ship it in every web
+  adapter. Bring `clearLabel` and `emptyMessage`, which React added in 7.0.0, to Astro, Elements and
+  Dioxus, and option objects to Dioxus.
 
 After 7.0.0:
 

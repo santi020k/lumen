@@ -2426,7 +2426,19 @@ const apiReferenceByComponent = {
       'options',
       'Array<string | { label, value, disabled? }>',
       '[]',
-      'Creates selectable listbox options from strings or value/label objects.'
+      'Creates selectable listbox options from strings or value/label objects. Choosing one writes its value into the input; disabled options are skipped. React exports the object type as ComboboxOption.'
+    ),
+    apiRow(
+      'clearLabel',
+      'string',
+      '-',
+      'React. Names an in-field clear button, shown while an editable field has a value. It empties the value through onChange and returns focus to the input.'
+    ),
+    apiRow(
+      'emptyMessage',
+      'ReactNode',
+      '-',
+      'React. Replaces the empty list with a polite status message while a typed query matches no option.'
     ),
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.')
   ],

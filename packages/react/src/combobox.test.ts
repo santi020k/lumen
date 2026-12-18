@@ -433,22 +433,34 @@ test('rebinds the reset listener when the combobox is given a different explicit
   expect(input.value).toBe('React')
 })
 
-test.each([null, 1, 'options', {}, ['Astro', null], ['Astro', 42], ['Astro', {}], new Array(2)])(
-  'fails closed on malformed decoded options: %j',
-  options => {
-    const { root, container, input } = renderCombobox()
+test.each([
+  null,
+  1,
+  'options',
+  {},
+  ['Astro', null],
+  ['Astro', 42],
+  ['Astro', {}],
+  new Array(2),
+  ['Astro', ['React']],
+  ['Astro', { label: 'React' }],
+  ['Astro', { value: 'react' }],
+  ['Astro', { label: 'React', value: 42 }],
+  ['Astro', { label: 7, value: 'react' }],
+  ['Astro', { disabled: 'yes', label: 'React', value: 'react' }]
+])('fails closed on malformed decoded options: %j', options => {
+  const { root, container, input } = renderCombobox()
 
-    act(() => {
-      const view: unknown = Reflect.apply(createElement, undefined, [
-        Combobox,
-        { list: 'framework-options', options, value: 'a' }
-      ])
+  act(() => {
+    const view: unknown = Reflect.apply(createElement, undefined, [
+      Combobox,
+      { list: 'framework-options', options, value: 'a' }
+    ])
 
-      if (!isValidElement(view)) throw new Error('Expected combobox')
+    if (!isValidElement(view)) throw new Error('Expected combobox')
 
-      root.render(view)
-    })
-    expect(container.querySelectorAll('[role="option"]')).toHaveLength(0)
-    expect(input.value).toBe('a')
-  }
-)
+    root.render(view)
+  })
+  expect(container.querySelectorAll('[role="option"]')).toHaveLength(0)
+  expect(input.value).toBe('a')
+})

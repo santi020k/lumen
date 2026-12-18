@@ -266,8 +266,8 @@
   },
   "Combobox": {
     "stylesheet": "styles/components/combobox.css",
-    "parts": ["input", "label", "combobox"],
-    "dependencies": []
+    "parts": ["button", "spinner", "input", "label", "combobox"],
+    "dependencies": ["Button"]
   },
   "Command": {
     "stylesheet": "styles/components/command.css",

@@ -216,7 +216,7 @@
     },
     "Combobox": {
       "parts": ["combobox", "input", "label"],
-      "dependencies": []
+      "dependencies": ["Button"]
     },
     "Command": {
       "parts": ["command"],

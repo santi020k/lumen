@@ -1,6 +1,7 @@
 'use client'
 
 import { composeClassName } from '@santi020k/lumen-core'
+import { X } from '@santi020k/lumen-core/icon-data'
 import {
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
@@ -11,9 +12,67 @@ import {
   useState
 } from 'react'
 
-const emptyOptions: string[] = []
-const isOptions = (value: unknown): value is string[] =>
-  Array.isArray(value) && Array.from(value).every(option => typeof option === 'string')
+import { Button } from './editorial-controls.js'
+import { renderIconSvg } from './icon-svg.js'
+
+/** A Combobox choice. The list shows `label`; choosing it writes `value` into the input. */
+export interface ComboboxOption {
+  disabled?: boolean
+  label: string
+  value: string
+}
+
+interface ResolvedComboboxOption {
+  disabled: boolean
+  label: string
+  value: string
+}
+
+const emptyOptions: readonly (ComboboxOption | string)[] = []
+const emptyResolvedOptions: readonly ResolvedComboboxOption[] = []
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+const resolveComboboxOption = (option: unknown): ResolvedComboboxOption | undefined => {
+  if (typeof option === 'string') return { disabled: false, label: option, value: option }
+
+  if (!isRecord(option)) return undefined
+
+  const { disabled, label, value } = option
+
+  if (typeof label !== 'string' || typeof value !== 'string') return undefined
+
+  if (disabled !== undefined && typeof disabled !== 'boolean') return undefined
+
+  return { disabled: disabled === true, label, value }
+}
+
+const isOptionList = (value: unknown): value is readonly unknown[] => Array.isArray(value)
+
+const isResolvedOption = (option: ResolvedComboboxOption | undefined): option is ResolvedComboboxOption =>
+  option !== undefined
+
+// Decoded options fail closed: one malformed or missing entry exposes no options at all.
+const resolveComboboxOptions = (options: unknown): readonly ResolvedComboboxOption[] => {
+  if (!isOptionList(options)) return emptyResolvedOptions
+
+  // Array.from reads holes as undefined, so a sparse collection is rejected too.
+  const resolved = Array.from(options, resolveComboboxOption)
+
+  return resolved.every(isResolvedOption) ? resolved : emptyResolvedOptions
+}
+
+// Matches the Astro runtime: the query filters by label or value, ignoring case.
+const matchesComboboxQuery = (option: ResolvedComboboxOption, query: string): boolean =>
+  !query || option.label.trim().toLowerCase().includes(query) || option.value.toLowerCase().includes(query)
+
+const findActiveIndex = (options: readonly ResolvedComboboxOption[], activeValue: string | undefined): number =>
+  activeValue === undefined ? -1 : options.findIndex(option => !option.disabled && option.value === activeValue)
+
+const hasVisibleContent = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && typeof node !== 'boolean' && node !== ''
+
+const hasAccessibleName = (name: unknown): name is string => typeof name === 'string' && name.trim() !== ''
 
 const ignoresComboboxKeyboard = (event: KeyboardEvent, composing: boolean): boolean =>
   event.defaultPrevented || event.nativeEvent.isComposing || composing || event.altKey || event.ctrlKey || event.metaKey
@@ -25,16 +84,23 @@ const comboboxIsExpanded = (open: boolean, disabled?: boolean, readOnly?: boolea
   open && !disabled && !readOnly
 
 export interface ComboboxProps extends ComponentPropsWithoutRef<'input'> {
+  /** Accessible name of the in-field clear button, shown while an editable field has a value. */
+  clearLabel?: string
+  /** Shown in the popup and announced politely when a typed query matches no option. */
+  emptyMessage?: ReactNode
   label?: ReactNode
   list: string
-  options?: string[]
+  /** Strings, or `{ value, label, disabled }` objects. Choosing an option writes its value. */
+  options?: readonly (ComboboxOption | string)[]
   wrapperClassName?: string
 }
 
 export const Combobox = ({
   className,
+  clearLabel,
   defaultValue,
   disabled,
+  emptyMessage,
   readOnly,
   form,
   id,
@@ -50,7 +116,7 @@ export const Combobox = ({
   wrapperClassName,
   ...props
 }: ComboboxProps) => {
-  const options = isOptions(rawOptions) ? rawOptions : emptyOptions
+  const options = useMemo(() => resolveComboboxOptions(rawOptions), [rawOptions])
   const inputId = id ?? `${list}-input`
   const rootRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -60,14 +126,17 @@ export const Combobox = ({
   const renderedValue = valueProp ?? value
   const query = String(renderedValue).trim().toLowerCase()
 
-  const visibleOptions = useMemo(
-    () => options.filter(option => !query || option.toLowerCase().includes(query)),
-    [options, query]
-  )
+  const visibleOptions = useMemo(() => options.filter(option => matchesComboboxQuery(option, query)), [options, query])
 
-  const activeIndex = activeValue === undefined ? -1 : visibleOptions.indexOf(activeValue)
+  const activeIndex = findActiveIndex(visibleOptions, activeValue)
   const expanded = comboboxIsExpanded(open, disabled, readOnly)
   const activeId = comboboxActiveId(list, expanded, activeIndex)
+  const hasEmptyMessage = hasVisibleContent(emptyMessage)
+  // With a message, a query that matches nothing replaces the empty listbox with a status popup.
+  const showEmpty = hasEmptyMessage && expanded && query !== '' && visibleOptions.length === 0
+  const listOpen = expanded && !showEmpty
+
+  const canClear = hasAccessibleName(clearLabel) && String(renderedValue) !== '' && !disabled && !readOnly
 
   const close = (): void => {
     setOpen(false)
@@ -75,42 +144,49 @@ export const Combobox = ({
     setActiveValue(undefined)
   }
 
-  const selectOption = (option: string): void => {
+  const commitValue = (next: string): void => {
     const input = rootRef.current?.querySelector('input')
 
     if (!input || disabled || readOnly) return
 
-    // Use the native setter so React's change event observes the selected value.
+    // Use the native setter so React's change event observes the committed value.
     const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
 
-    descriptor?.set?.call(input, option)
+    descriptor?.set?.call(input, next)
 
     input.dispatchEvent(new Event('input', { bubbles: true }))
 
-    if (valueProp === undefined) setValue(option)
+    if (valueProp === undefined) setValue(next)
 
     input.focus({ preventScroll: true })
 
     close()
   }
 
+  const selectOption = (option: ResolvedComboboxOption): void => {
+    if (option.disabled) return
+
+    commitValue(option.value)
+  }
+
   const navigate = (key: string): void => {
     setOpen(true)
 
-    const index = expanded ? activeIndex : -1
-    let next = (index + 1) % visibleOptions.length
+    const enabled = visibleOptions.filter(option => !option.disabled)
+    const index = expanded ? findActiveIndex(enabled, activeValue) : -1
+    let next = (index + 1) % enabled.length
 
     if (key === 'ArrowUp') {
-      next = index < 0 ? visibleOptions.length - 1 : (index - 1 + visibleOptions.length) % visibleOptions.length
+      next = index < 0 ? enabled.length - 1 : (index - 1 + enabled.length) % enabled.length
     }
 
-    setActiveValue(visibleOptions[next])
+    setActiveValue(enabled[next]?.value)
   }
 
   const commitActive = (event: KeyboardEvent<HTMLInputElement>): void => {
     const option = visibleOptions[activeIndex]
 
-    if (!expanded || option === undefined) return
+    if (!expanded || option === undefined || option.disabled) return
 
     event.preventDefault()
 
@@ -214,7 +290,7 @@ export const Combobox = ({
         {...props}
         aria-autocomplete="list"
         aria-controls={list}
-        aria-expanded={expanded}
+        aria-expanded={listOpen}
         aria-activedescendant={activeId}
         className={composeClassName('ui-input', className)}
         id={inputId}
@@ -253,9 +329,26 @@ export const Combobox = ({
           props.onCompositionEnd?.(event)
         }}
       />
+      {canClear && (
+        <Button
+          aria-label={clearLabel}
+          className="ui-combobox__clear"
+          data-ui-combobox-clear
+          onClick={() => {
+            commitValue('')
+          }}
+          onMouseDown={event => {
+            event.preventDefault()
+          }}
+          size="icon"
+          variant="ghost"
+        >
+          {renderIconSvg(X, 'ui-combobox__clear-icon')}
+        </Button>
+      )}
       <div
         className="ui-combobox__list"
-        hidden={!expanded}
+        hidden={!listOpen}
         id={list}
         role="listbox"
         aria-label={props['aria-label']}
@@ -265,9 +358,10 @@ export const Combobox = ({
           <button
             id={`${list}-option-${index}`}
             aria-selected={activeId === `${list}-option-${index}`}
+            aria-disabled={option.disabled ? true : undefined}
             data-ui-combobox-option
-            data-value={option}
-            key={option}
+            data-value={option.value}
+            key={option.value}
             role="option"
             tabIndex={-1}
             type="button"
@@ -278,10 +372,15 @@ export const Combobox = ({
               event.preventDefault()
             }}
           >
-            {option}
+            {option.label}
           </button>
         ))}
       </div>
+      {hasEmptyMessage && (
+        <div className="ui-combobox__empty" data-state={showEmpty ? 'open' : 'closed'} role="status">
+          {showEmpty ? emptyMessage : null}
+        </div>
+      )}
     </div>
   )
 }
