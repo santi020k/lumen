@@ -701,8 +701,8 @@ test('v5 delivery and portable fixtures select browser coverage', () => {
   }
 })
 
-test('v5 contract sources select contract and MCP checks', () => {
-  for (const path of ['registry/lumen-5-contract.json', 'scripts/generate-v5-migration.mjs']) {
+test('the Lumen 6 and 7 contracts select contract and MCP checks', () => {
+  for (const path of ['registry/lumen-6-contract.json', 'registry/lumen-7-contract.json']) {
     assert.equal(classifyCiPaths([path]).mcp, true, path)
 
     assert.equal(classifyCanaryPaths([path]).web, true, path)

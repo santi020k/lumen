@@ -150,10 +150,10 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^\.github\/scripts\/stage-claude-plugin\.sh$/u,
     /^scripts\/(?:stage-claude-plugin|package-plugin\.test)\.mjs$/u,
     /^(skills|plugins|\.claude-plugin)\//u,
-    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents|generate-v5-migration)\.mjs$/u,
+    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents)\.mjs$/u,
     /^scripts\/(?:lib\/plugin-contract\.mjs|schemas\/agent-[^/]+\.json)$/u,
     /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
-    /^registry\/lumen-[5-7]-contract\.json$/u,
+    /^registry\/lumen-[67]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
     // The MCP snapshot bundles native adapter sources, brand icons, and lumen-dioxus contracts from the
     // crate reference, README, manifest, sources, and stylesheet.
@@ -298,10 +298,9 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
     /^apps\/(docs|next-smoke|playground-react-native|templates)\//u,
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
-    /^registry\/(compose-api-classification|lumen-[5-7]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
+    /^registry\/(compose-api-classification|lumen-[67]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
     /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
-    /^scripts\/generate-v5-migration\.mjs$/u,
     /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])

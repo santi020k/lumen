@@ -14,11 +14,13 @@ the replacement.
 
 ## At a glance
 
-| Area                      | What changes                                                                                 | Action                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Core phone helpers        | `@santi020k/lumen-core` no longer re-exports the phone helpers and types                     | Import them from `@santi020k/lumen-core/phone`                                         |
-| `getLumenPhoneFlagSource` | Moved out of `@santi020k/lumen-core` and `/phone`                                            | Use [`loadLumenPhoneFlagSource`](#phone-flags), or the eager map on servers and native |
-| Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                         |
+| Area                      | What changes                                                                                 | Action                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Core phone helpers        | `@santi020k/lumen-core` no longer re-exports the phone helpers and types                     | Import them from `@santi020k/lumen-core/phone`                                          |
+| `getLumenPhoneFlagSource` | Moved out of `@santi020k/lumen-core` and `/phone`                                            | Use [`loadLumenPhoneFlagSource`](#phone-flags), or the eager map on servers and native  |
+| Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                          |
+| `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)   |
+| `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration) |
 
 ## 1. Update packages together
 
@@ -36,7 +38,12 @@ Move `@santi020k/lumen-core` to 7 as well if you import it directly.
 
 ```bash
 pnpm exec lumen doctor --json
+pnpm exec lumen audit-consumer . --version 7.0.0 --json
 ```
+
+The audit adds the doctor findings to its review of package versions, patches and `ui-*` CSS
+overrides. For a consumer still below Lumen 6, it also includes the
+[v6 behavior reviews](migrating-v5-to-v6.md#2-run-the-doctor).
 
 | Doctor id                 | Severity | Finds                                                                       | Fix                                       |
 | ------------------------- | -------- | --------------------------------------------------------------------------- | ----------------------------------------- |
@@ -97,6 +104,42 @@ import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-source
 
 `loadLumenPhoneFlagSource` resolves to `null` for a region without artwork and when a chunk fails to
 load; a later call retries.
+
+### TypeScript peer dependency
+
+`@santi020k/lumen` no longer installs TypeScript. `lumen doctor`, `add`, `audit-consumer` and
+`rollout`, and the diagnostics APIs behind them, parse sources with the project's own `typescript`,
+`^5.9.0 || ^6.0.0`, and load it on the first parse. Importing the package doesn't load it. Most
+projects already have TypeScript; otherwise add it:
+
+```bash
+pnpm add -D typescript
+```
+
+Without it, those commands stop and print that install hint.
+
+### Retired v5 migration
+
+Lumen 7 removes `lumen migrate v5`, as Lumen 6 removed `migrate v2` to `v4`. `lumen migrate` now
+runs no migration and names the CLI that still ships the one you asked for. A project still on
+Lumen 4 runs the v5 step with the Lumen 6 CLI before upgrading:
+
+```bash
+npx @santi020k/lumen@6 migrate v5 --dry-run
+```
+
+Also removed:
+
+- `migrateLumenVersion`, `formatLumenVersionMigration` and the `LumenMigrationVersion`,
+  `LumenVersionMigrationFinding`, `LumenVersionMigrationOptions`, `LumenVersionMigrationReport` and
+  `LumenVersionSourceMigration` types from `@santi020k/lumen`.
+- The `--dependencies` option, the bundled `v5-migration.json` and `registry/lumen-5-contract.json`.
+  The [versioned v5 contract](https://github.com/santi020k/lumen/blob/v6.1.0/registry/lumen-5-contract.json)
+  stays at the `v6.1.0` tag.
+- `lumen rollout` and `lumen audit-consumer` targets in 5.x, which needed the bundled v5
+  publication graph. They point to `npx @santi020k/lumen@6`.
+- The MCP `lumen_get_migration` `5.0.0` target. It serves `6.0.0` and `7.0.0`, and defaults to
+  `7.0.0`.
 
 ## 4. Review changed behavior
 

@@ -358,14 +358,8 @@ Carried from the 6.0 release review; check each against the current branch befor
 Breaking removals considered for 7.0.0 on `release/v7.0.0`. Each one needs a contract entry in
 `registry/lumen-7-contract.json`, a migration section and, where it applies, a `lumen doctor` rule.
 
-- Retire `lumen migrate v5`, `registry/lumen-5-contract.json`, `generate:v5-migration` and the MCP
-  `5.0.0` migration target, as Lumen 6 retired `migrate v2` to `v4`. Keep the v6 doctor rules.
 - Narrow the `@santi020k/lumen-react-hook-form` peer range from `^4.0.0 || ^5.0.0 || ^6.0.0` to
   `^7.0.0` when versions are prepared.
-- Make `typescript` a peer dependency of `@santi020k/lumen` instead of a dependency. The CLI parses
-  consumer sources with it, but every install of the umbrella package currently pulls it in.
-- Add a `migrationV7` field to the MCP snapshot and teach `lumen audit-consumer --version 7.0.0`
-  the moved phone imports.
 
 ### Web delivery
 

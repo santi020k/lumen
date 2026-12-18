@@ -95,8 +95,8 @@ export interface LumenData {
     schemaVersion: number
     serverVersion: string
   }
-  migrationV5: LumenMigrationContract
   migrationV6: LumenMigrationContract
+  migrationV7: LumenMigrationContract
   nativeComponents: LumenNativeComponentSnapshot[]
   nativeSources: Record<LumenNativePlatform, Record<string, string>>
   recipes: LumenRecipeSnapshot[]

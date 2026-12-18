@@ -200,10 +200,10 @@ const migrationPreviewStep = (
   if (!isWebTarget(target))
     return '3. Compare the installed adapter contracts and platform release notes with lumen_get_migration. Web migration tools and lumen doctor do not validate native or Rust source; compile with the target toolchain and preserve platform-specific package boundaries.'
 
-  if (targetVersion === '5.0.0')
-    return '3. Preview lumen migrate v5 --dry-run --json in the consumer; it reports review findings and rewrites no source. Projects older than Lumen 4 first run the earlier migrations with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, v3 and v4).'
+  if (targetVersion === '6.0.0')
+    return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first, in order from their version: run v2, v3 and v4 with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, then v3 and v4), then v5 with the Lumen 6 CLI (npx @santi020k/lumen@6 migrate v5), each with --dry-run before --apply. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
 
-  return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first with the Lumen 5 CLI migrations, in order from their version (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
+  return '3. Lumen 7 has no source migration. Bring projects older than Lumen 6 to Lumen 6 first: call lumen_get_migration with targetVersion "6.0.0" and follow its steps. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 7.0.0 --json in the consumer: the doctor reports phone helper and flag imports that moved to @santi020k/lumen-core subpaths, and the audit flags behavior to review.'
 }
 
 export const migratePromptText = (args: {
@@ -223,9 +223,7 @@ export const migratePromptText = (args: {
         '1. Resolve the installed Lumen versions from package metadata and lock files, and preserve existing user changes.',
         `2. Call lumen_get_migration with targetVersion "${args.targetVersion}". Treat compatibility-review changes as required checks and adoption opportunities as optional.`,
         migrationPreviewStep(args.target, args.targetVersion),
-        args.targetVersion === '5.0.0'
-          ? '4. Update every Lumen package in the family to the versions the release manifest requires; Lumen 5 companion packages may keep their own versions.'
-          : '4. Update every Lumen package in the family to the versions the release manifest requires; from Lumen 6 every published package, companions included, shares the Lumen major.',
+        '4. Update every Lumen package in the family to the versions the release manifest requires; from Lumen 6 every published package, companions included, shares the Lumen major.',
         '5. Re-run lumen_check_compatibility. Run lumen_validate only on changed Astro, React, or Elements files, and consult lumen_search_icons only for adapters that support its catalog.',
         '6. Run the checks supported by the consumer toolchain and verify the affected rendered or native screens; use the native compiler or Rust compiler for non-web targets.',
         'Report the changes made, the checks run, and anything left for manual review.'
@@ -268,7 +266,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
         targetVersion: completable(
           z
             .enum(lumenMigrationTargets)
-            .default('6.0.0')
+            .default('7.0.0')
             .meta({ description: `Lumen version to migrate to: ${lumenMigrationTargets.join(' or ')}.` }),
           completeFrom(lumenMigrationTargets)
         )

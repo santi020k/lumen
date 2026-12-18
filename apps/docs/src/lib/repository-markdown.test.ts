@@ -18,8 +18,8 @@ describe('repository document links', () => {
       '/docs/migrations/v3-to-v4#content-flow-and-layout-spacing'
     ],
     [
-      '../registry/lumen-5-contract.json',
-      'https://github.com/santi020k/lumen/blob/main/registry/lumen-5-contract.json'
+      '../registry/lumen-6-contract.json',
+      'https://github.com/santi020k/lumen/blob/main/registry/lumen-6-contract.json'
     ],
     ['native-patterns.md', 'https://github.com/santi020k/lumen/blob/main/docs/native-patterns.md'],
     ['#upgrade', '#upgrade'],
@@ -33,7 +33,7 @@ describe('repository document links', () => {
     const renderer = await satteri({ mdastPlugins: [repositoryMarkdownLinks] }).createRenderer({
       syntaxHighlight: false
     })
-    const source = '[Next](migrating-v2-to-v3.md) and [contract][v4].\n\n[v4]: ../registry/lumen-5-contract.json'
+    const source = '[Next](migrating-v2-to-v3.md) and [contract][v4].\n\n[v4]: ../registry/lumen-6-contract.json'
     const unrelated = await renderer.render(source, { fileURL: new URL('file:///repo/docs/ai-usage.md') })
     const migration = await renderer.render(source, { fileURL: new URL('file:///repo/docs/migrating-v3-to-v4.md') })
 
@@ -62,7 +62,7 @@ describe('repository document links', () => {
     expect(unrelated.code).toContain('href="migrating-v2-to-v3.md"')
     expect(migration.code).toContain('href="/docs/migrations/v2-to-v3"')
     expect(migration.code).toContain(
-      'href="https://github.com/santi020k/lumen/blob/main/registry/lumen-5-contract.json"'
+      'href="https://github.com/santi020k/lumen/blob/main/registry/lumen-6-contract.json"'
     )
   })
 })

@@ -77,7 +77,6 @@ const releaseInputs = [
   '.github/workflows/release.yml',
   '.github/workflows/verify-native-release.yml',
   'registry/compose-api-classification.json',
-  'registry/lumen-5-contract.json',
   'registry/lumen-6-contract.json',
   'registry/lumen-7-contract.json',
   'registry/native-api-baseline.json',

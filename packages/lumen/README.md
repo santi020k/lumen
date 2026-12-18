@@ -69,8 +69,7 @@ also want to import its framework-neutral registry or diagnostics APIs:
 pnpm add @santi020k/lumen
 ```
 
-`typescript` is an optional peer dependency. `lumen doctor`, `add`, `migrate`, `audit-consumer` and
-`rollout`, and the diagnostics APIs behind them, parse project sources with the project's own
+`typescript` is an optional peer dependency. `lumen doctor`, `add`, `audit-consumer` and `rollout`, and the diagnostics APIs behind them, parse project sources with the project's own
 TypeScript, `^5.9.0 || ^6.0.0`. Install it as a development dependency if the project doesn't
 already have it. Importing the package doesn't load TypeScript; it loads on the first parse.
 
@@ -204,7 +203,7 @@ lumen context --cwd ./apps/web
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
-lumen migrate v5 --dry-run
+lumen audit-consumer . --version 7.0.0
 ```
 
 Use [Lumen Create](https://lumen.santi020k.com/create) to connect framework, theme, template, preview,
@@ -318,7 +317,8 @@ states, and application-owned callbacks. Preview them in the
 ### Upgrading from Lumen 6 to 7
 
 Lumen 7 has no `migrate v7` command. After upgrading, run `lumen doctor --json`. It reports each
-phone import that moved out of the core root entry:
+phone import that moved out of the core root entry. `lumen audit-consumer . --version 7.0.0 --json`
+adds those findings to the version, patch and CSS review:
 
 | Doctor id                 | Finds                                                                       |
 | ------------------------- | --------------------------------------------------------------------------- |
@@ -350,37 +350,25 @@ The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-e
 [v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
 for every replacement, including native icon renames.
 
-### Upgrading from Lumen 4 to 5
-
-`lumen migrate v5` previews by default and accepts `--cwd`, `--json`, and `--apply`. Add
-`--dependencies` to include the coordinated pnpm rollout. Dependency apply retains rollout's exact
-package-manager and dirty-worktree guards; `--allow-dirty` is explicit. Source-only review works
-without a package manifest or package-manager requirement. Native Swift/Maven pins remain
-application-owned.
-
-Run `lumen migrate v5` to review the v4-to-v5 contract without automatic source rewrites. With
-`--dependencies`, the v5 contract supplies each npm package's own 5.0.0 release version; companion
-packages and tokens can retain their v4 versions. Catalogs, package-manager update arguments,
-release-age exceptions, lockfile verification, and the consumer audit use that same map. An explicit
-v5 target must be 5.0.0; native Swift/Maven pins remain application-owned. Projects already on
-Lumen 5 skip this step and upgrade straight to Lumen 6.
-See the [v4-to-v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for the upgrade sequence, asynchronous Astro initialization, optional selective delivery and recovery.
-
-Dependency inventory recognizes root and nested manifests using platform-native paths.
-Review the actual application at mobile and desktop widths after applying a migration.
-
 ### Earlier migrations
 
-Lumen 6 removed the `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated
-migrations, along with the v4 `.lumen/migrations-v4.json` ledger. To upgrade a project that is still
-on Lumen 1.x, 2.x or 3.x, run those migrations with the Lumen 5 CLI first, for example
-`npx @santi020k/lumen@5 migrate v2 --dry-run`, `npx @santi020k/lumen@5 migrate v3 --dry-run` or
-`npx @santi020k/lumen@5 migrate v4 --dry-run`, then continue with `lumen migrate v5`. The
-[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
-[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) and
-[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) guides remain
-available as manual references.
+`lumen migrate` runs no migration in Lumen 7. Lumen 7 removed `lumen migrate v5`, its bundled v5
+contract and its `--dependencies` rollout, and Lumen 6 removed `lumen migrate v2`, `v3` and `v4`.
+Run each one with the last CLI that ships it:
+
+| From      | Command                                                         |
+| --------- | --------------------------------------------------------------- |
+| Lumen 4.x | `npx @santi020k/lumen@6 migrate v5 --dry-run`                   |
+| Lumen 3.x | `npx @santi020k/lumen@5 migrate v4 --dry-run`, then the 4.x row |
+| Lumen 2.x | `npx @santi020k/lumen@5 migrate v3 --dry-run`, then the 3.x row |
+| Lumen 1.x | `npx @santi020k/lumen@5 migrate v2 --dry-run`, then the 2.x row |
+
+The [v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
+[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md),
+[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) and
+[v4-to-v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md) guides remain
+available as manual references. Review the application at mobile and desktop widths after each
+step.
 
 ## Coordinated consumer rollout
 
@@ -443,11 +431,13 @@ The consumer audit reports declared and resolved versions, patch configuration a
 review signals without rewriting files. Selectors are advisory customization review signals.
 It defaults to the bundled release. Use `--version <version> --manifest <path>` for a historical
 release map. A stale transitive umbrella can require a pnpm resolution update even when direct
-adapter versions already match. Version migration previews report source and customization review.
-Use `rollout` to review adoption of a specific release.
+adapter versions already match. Use `rollout` to review adoption of a specific release. A Lumen 5
+target needs the Lumen 6 CLI, which still bundles the Lumen 5 publication graph.
 
 For v6 targets, the audit also includes doctor findings for removed imports, props and themes, plus
 behavior reviews for imported React Select, DataTable and Popconfirm components and web charts/stats.
+For v7 targets, it includes the moved phone import findings, and the v6 behavior reviews when the
+installed web adapter is older than Lumen 6.
 Each behavior advisory includes a replacement example, a verification step and a migration-guide
 link. Named aliases and selective component imports are recognized; an import is a review signal,
 not proof of a broken flow. The audit never rewrites source or evaluates application callbacks.

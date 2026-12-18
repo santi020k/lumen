@@ -71,5 +71,5 @@ The Codex archive uses the production HTTPS MCP endpoint and contains the portab
 three skills, and brand assets. The Claude archive retains both compatibility manifests, the
 exact npm catalog pin, and the optional read-only reviewer. Upload or install only after the
 matching v6 MCP package and hosted catalog have been released and verified. Request
-`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 guidance or `"6.0.0"` for v6.
-The default is `"6.0.0"`.
+`lumen_get_migration` with `targetVersion: "6.0.0"` for v6 guidance or `"7.0.0"` for v7.
+The default is `"7.0.0"`.

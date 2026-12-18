@@ -549,10 +549,8 @@ start on the release pull request without manual approval.
 
 Every initial major npm release from 2.0.0 onward verifies from the registry that the complete
 release-manifest family was published at exactly `X.0.0` before creating the repository release.
-The mixed-version 5.0.0 release predates the shared-major policy and instead verifies its immutable
-`npmPublicationVersions` set from `registry/lumen-5-contract.json` against
-the release manifest and registry, including updated companions and excluding unchanged packages. Every publication attempt includes
-this audit, including recovery after partial publication and retries with no newly published packages.
+Every publication attempt includes this audit, including recovery after partial publication and
+retries with no newly published packages.
 The audit installs every expected version and verifies its signed provenance against the merged
 commit, or the immutable existing version tag during recovery. Missing packages, mismatched versions,
 and incorrect source provenance stop release creation. Version-preparation pull requests are not

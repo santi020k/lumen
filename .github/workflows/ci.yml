@@ -541,8 +541,8 @@ jobs:
             pnpm run lint
           fi
 
-      - name: Validate portable AI plugin and migration artifacts
-        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration
+      - name: Validate portable AI plugin artifacts
+        run: pnpm run check:plugin-package && pnpm run test:plugin-package
       # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
       # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
       # in memory and compares, in a few seconds, so it runs on every pull request.

@@ -9,15 +9,14 @@ import test from 'node:test'
 import { createCatalogHash } from '../packages/mcp/scripts/catalog-hash.mjs'
 
 import { releaseContractReferences } from './check-release-contract.mjs'
-import { validateLumen5Contract } from './generate-v5-migration.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
-const lumen5Contract = JSON.parse(await readFile(resolve(repositoryRoot, 'registry/lumen-5-contract.json'), 'utf8'))
 const lumen6Contract = JSON.parse(await readFile(resolve(repositoryRoot, 'registry/lumen-6-contract.json'), 'utf8'))
+const lumen7Contract = JSON.parse(await readFile(resolve(repositoryRoot, 'registry/lumen-7-contract.json'), 'utf8'))
 
 const mirrorPathsByMajor = {
-  5: ['packages/lumen/v5-migration.json', 'packages/mcp/data/lumen-data.json'],
-  6: ['packages/mcp/data/lumen-data.json']
+  6: ['packages/mcp/data/lumen-data.json'],
+  7: ['packages/mcp/data/lumen-data.json']
 }
 
 const hasMirrors = major => major in mirrorPathsByMajor
@@ -57,7 +56,7 @@ const createCandidate = async (major = 2) => {
   assert.equal(run('git', ['config', 'user.name', 'Lumen Release Test'], directory).status, 0)
 
   const draft = structuredClone(
-    { 5: lumen5Contract, 6: lumen6Contract }[major] ?? {
+    { 6: lumen6Contract, 7: lumen7Contract }[major] ?? {
       schemaVersion: 1,
       status: 'draft',
       targetVersion: `${major}.0.0`
@@ -89,11 +88,10 @@ const createCandidate = async (major = 2) => {
     await mkdir(resolve(directory, 'packages/mcp/data'), { recursive: true })
 
     for (const path of mirrorPathsByMajor[major]) {
-      const content = path.includes('/mcp/')
-        ? { [`migrationV${major}`]: draft, components: ['reviewed component'] }
-        : draft
-
-      await writeFile(resolve(directory, path), JSON.stringify(content))
+      await writeFile(
+        resolve(directory, path),
+        JSON.stringify({ [`migrationV${major}`]: draft, components: ['reviewed component'] })
+      )
     }
   }
 
@@ -134,9 +132,9 @@ const approveCandidate = async (directory, reviewedRevision, major = 2, syncMirr
 
       const data = JSON.parse(await readFile(target, 'utf8'))
 
-      if (path.includes('/mcp/')) data[`migrationV${major}`] = contract
+      data[`migrationV${major}`] = contract
 
-      await writeFile(target, JSON.stringify(path.includes('/mcp/') ? data : contract))
+      await writeFile(target, JSON.stringify(data))
     }
   }
 
@@ -227,9 +225,8 @@ for (const path of mirrorPathsByMajor[6]) {
 
       const target = resolve(directory, path)
       const data = JSON.parse(await readFile(target, 'utf8'))
-      const migration = path.includes('/mcp/') ? data.migrationV6 : data
 
-      migration.changes[0].migration = 'Unreviewed migration instruction'
+      data.migrationV6.changes[0].migration = 'Unreviewed migration instruction'
 
       await writeFile(target, JSON.stringify(data))
 
@@ -246,7 +243,7 @@ for (const path of mirrorPathsByMajor[6]) {
   })
 }
 
-for (const major of [5, 6]) {
+for (const major of [6, 7]) {
   test(`major ${major} requires explicit approval of the exact reviewed candidate`, async () => {
     const { directory, reviewedRevision } = await createCandidate(major)
 
@@ -278,7 +275,7 @@ for (const major of [5, 6]) {
   })
 }
 
-for (const major of [5, 6]) {
+for (const major of [6, 7]) {
   test(`the direct v${major} publication guard rejects status and revision without attributable approval evidence`, async () => {
     const { directory, reviewedRevision } = await createCandidate(major)
 
@@ -662,8 +659,8 @@ test('real generated MCP catalog hash ignores only approval metadata', async () 
     dioxus: reviewed.dioxus,
     docs: reviewed.docs,
     icons: reviewed.icons,
-    migrationV5: reviewed.migrationV5,
     migrationV6: reviewed.migrationV6,
+    migrationV7: reviewed.migrationV7,
     nativeComponents: reviewed.nativeComponents,
     nativeSources: reviewed.nativeSources,
     recipes: reviewed.recipes,
@@ -679,8 +676,8 @@ test('real generated MCP catalog hash ignores only approval metadata', async () 
   assert.equal(draftHash, reviewed.meta.catalogHash)
 
   for (const [field, revision] of [
-    ['migrationV5', 'a'],
-    ['migrationV6', 'b']
+    ['migrationV6', 'a'],
+    ['migrationV7', 'b']
   ]) {
     const approved = structuredClone(payload)
 
@@ -728,36 +725,35 @@ test('v6 approval validates the complete production MCP snapshot', async () => {
   }
 })
 
-for (const mirrorPath of ['packages/lumen/v5-migration.json', 'packages/mcp/data/lumen-data.json']) {
-  test(`v5 approval rejects stale or changed migration mirror ${mirrorPath}`, async () => {
-    const { directory, reviewedRevision } = await createCandidate(5)
+for (const mirrorPath of mirrorPathsByMajor[7]) {
+  test(`v7 approval rejects stale or changed migration mirror ${mirrorPath}`, async () => {
+    const { directory, reviewedRevision } = await createCandidate(7)
 
     try {
-      await approveCandidate(directory, reviewedRevision, 5, false)
+      await approveCandidate(directory, reviewedRevision, 7, false)
 
-      const stale = runChecker(directory, [], 5)
+      const stale = runChecker(directory, [], 7)
 
       assert.notEqual(stale.status, 0)
 
       assert.match(stale.stderr, /Candidate migration mirrors must match/)
 
-      await approveCandidate(directory, reviewedRevision, 5)
+      await approveCandidate(directory, reviewedRevision, 7)
 
-      const approved = runChecker(directory, [], 5)
+      const approved = runChecker(directory, [], 7)
 
       assert.equal(approved.status, 0, approved.stderr)
 
       const target = resolve(directory, mirrorPath)
       const data = JSON.parse(await readFile(target, 'utf8'))
-      const migration = mirrorPath.includes('/mcp/') ? data.migrationV5 : data
 
-      migration.changes[0].migration += ' unreviewed change'
+      data.migrationV7.changes[0].migration += ' unreviewed change'
 
       await writeFile(target, JSON.stringify(data))
 
-      commit(directory, 'test: alter v5 mirrored rule')
+      commit(directory, 'test: alter v7 mirrored rule')
 
-      const changed = runChecker(directory, [], 5)
+      const changed = runChecker(directory, [], 7)
 
       assert.notEqual(changed.status, 0)
 
@@ -767,17 +763,17 @@ for (const mirrorPath of ['packages/lumen/v5-migration.json', 'packages/mcp/data
     }
   })
 
-  test(`v5 approval requires reviewed mirror ${mirrorPath}`, async () => {
-    const { directory } = await createCandidate(5)
+  test(`v7 approval requires reviewed mirror ${mirrorPath}`, async () => {
+    const { directory } = await createCandidate(7)
 
     try {
       await rm(resolve(directory, mirrorPath))
 
-      const reviewedRevision = commit(directory, 'test: omit v5 migration mirror')
+      const reviewedRevision = commit(directory, 'test: omit v7 migration mirror')
 
-      await approveCandidate(directory, reviewedRevision, 5)
+      await approveCandidate(directory, reviewedRevision, 7)
 
-      const result = runChecker(directory, [], 5)
+      const result = runChecker(directory, [], 7)
 
       assert.notEqual(result.status, 0)
 
@@ -788,24 +784,26 @@ for (const mirrorPath of ['packages/lumen/v5-migration.json', 'packages/mcp/data
   })
 }
 
-test('v5 approval validates the complete production snapshot and preserves other contracts', async () => {
-  const { directory } = await createCandidate(5)
+test('v7 approval validates the complete production snapshot and preserves other contracts', async () => {
+  const { directory } = await createCandidate(7)
 
   try {
     const path = resolve(directory, 'packages/mcp/data/lumen-data.json')
     const snapshot = JSON.parse(await readFile(resolve(repositoryRoot, 'packages/mcp/data/lumen-data.json'), 'utf8'))
 
-    snapshot.migrationV5.status = 'draft'
+    snapshot.migrationV7 = structuredClone(lumen7Contract)
 
-    delete snapshot.migrationV5.approval
+    snapshot.migrationV7.status = 'draft'
+
+    delete snapshot.migrationV7.approval
 
     await writeFile(path, JSON.stringify(snapshot))
 
-    const reviewedRevision = commit(directory, 'test: review complete v5 snapshot')
+    const reviewedRevision = commit(directory, 'test: review complete v7 snapshot')
 
-    await approveCandidate(directory, reviewedRevision, 5)
+    await approveCandidate(directory, reviewedRevision, 7)
 
-    const approved = runChecker(directory, [], 5)
+    const approved = runChecker(directory, [], 7)
 
     assert.equal(approved.status, 0, approved.stderr)
 
@@ -815,9 +813,9 @@ test('v5 approval validates the complete production snapshot and preserves other
 
     await writeFile(path, JSON.stringify(changed))
 
-    commit(directory, 'test: alter other contract after v5 approval')
+    commit(directory, 'test: alter other contract after v7 approval')
 
-    const rejected = runChecker(directory, [], 5)
+    const rejected = runChecker(directory, [], 7)
 
     assert.notEqual(rejected.status, 0)
 
@@ -827,91 +825,7 @@ test('v5 approval validates the complete production snapshot and preserves other
   }
 })
 
-for (const [field, value, diagnostic] of [
-  ['status', 'implementation', /status must be draft or approved/],
-  ['publication', 'unpublished', /cannot establish registry availability/],
-  ['swiftApiBaseline', 'main', /Swift baseline must be v4.4.0/],
-  ['npmPublicationVersions', {}, /5.0.0/]
-]) {
-  test(`v5 metadata rejects invalid ${field} before generation or approval`, async () => {
-    const contract = { ...lumen5Contract, [field]: value }
-
-    await assert.rejects(validateLumen5Contract(contract, repositoryRoot), diagnostic)
-  })
-}
-
-for (const field of ['docs', 'evidence', 'packages', 'tests']) {
-  test(`v5 validation requires a non-empty ${field} array`, async () => {
-    const firstChange = { ...lumen5Contract.changes[0], [field]: [] }
-
-    const contract = {
-      ...lumen5Contract,
-      changes: [firstChange, ...lumen5Contract.changes.slice(1)]
-    }
-
-    await assert.rejects(validateLumen5Contract(contract, repositoryRoot), new RegExp(`non-empty ${field}`))
-  })
-}
-
-test('v5 validation permits empty signals and extensions arrays', async () => {
-  const firstChange = { ...lumen5Contract.changes[0], extensions: [], signals: [] }
-
-  const contract = {
-    ...lumen5Contract,
-    changes: [firstChange, ...lumen5Contract.changes.slice(1)]
-  }
-
-  await validateLumen5Contract(contract, repositoryRoot)
-})
-
-test('v5 validation enforces realpath containment while preserving internal symlinks', async () => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'lumen-v5-symlink-repo-'))
-  const outside = await mkdtemp(resolve(tmpdir(), 'lumen-v5-symlink-outside-'))
-
-  try {
-    await mkdir(resolve(directory, 'docs'), { recursive: true })
-
-    await writeFile(resolve(directory, 'docs/real.md'), 'Internal doc\n')
-
-    await writeFile(resolve(outside, 'secret.md'), 'Outside secret\n')
-
-    await symlink('real.md', resolve(directory, 'docs/internal-link.md'))
-
-    await symlink(resolve(outside, 'secret.md'), resolve(directory, 'docs/escape-link.md'))
-
-    const internalContract = {
-      ...lumen5Contract,
-      changes: [
-        {
-          ...lumen5Contract.changes[0],
-          docs: ['docs/internal-link.md'],
-          evidence: ['docs/real.md']
-        }
-      ]
-    }
-
-    await validateLumen5Contract(internalContract, directory)
-
-    const escapingContract = {
-      ...lumen5Contract,
-      changes: [
-        {
-          ...lumen5Contract.changes[0],
-          docs: ['docs/escape-link.md'],
-          evidence: ['docs/real.md']
-        }
-      ]
-    }
-
-    await assert.rejects(validateLumen5Contract(escapingContract, directory), /Contract reference escapes repository/)
-  } finally {
-    await rm(directory, { force: true, recursive: true })
-
-    await rm(outside, { force: true, recursive: true })
-  }
-})
-
-for (const major of [5, 6]) {
+for (const major of [6, 7]) {
   test(`major ${major} validates contract and evidence from --candidate-ref when HEAD differs`, async () => {
     const { directory, reviewedRevision } = await createCandidate(major)
 

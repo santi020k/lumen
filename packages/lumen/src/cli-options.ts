@@ -71,7 +71,6 @@ export interface ParsedCliOptions {
   conflict: 'error' | 'merge' | 'skip'
   create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
-  dependencies: boolean
   dryRun: boolean
   excludeValues: string[]
   force: boolean
@@ -162,7 +161,6 @@ export const parseCliOptions = (
     conflict: resolveConflictMode(args),
     create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
-    dependencies: args.includes('--dependencies'),
     dryRun: args.includes('--dry-run'),
     excludeValues: excludeOption.values,
     force: args.includes('--force'),

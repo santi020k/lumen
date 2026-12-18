@@ -44,10 +44,8 @@ on:
       - "playwright.motion.config.ts"
       - "registry/native-api-baseline.json"
       - "registry/compose-api-classification.json"
-      - "registry/lumen-5-contract.json"
       - "registry/lumen-6-contract.json"
       - "registry/lumen-7-contract.json"
-      - "scripts/generate-v5-migration.mjs"
       - "registry/web-api-baseline.json"
       - "registry/web-consumer-evidence.json"
       - "registry/swift-api-baseline.json"
@@ -179,7 +177,7 @@ jobs:
       - run: pnpm run check:release-manifest
       - run: pnpm run check:package-majors && pnpm run test:package-majors
       - run: node --test scripts/generate-release-manifest.test.mjs
-      - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline && pnpm run check:v5-migration
+      - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline
         if: needs.classify.outputs.web-contracts == 'true'
       - run: pnpm run check:web-consumer-evidence && pnpm run test:web-consumer-evidence
         if: needs.classify.outputs.web-contracts == 'true'

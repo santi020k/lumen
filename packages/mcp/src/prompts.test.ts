@@ -107,7 +107,7 @@ describe('Lumen workflow prompts', () => {
   })
 
   it('keeps web layout guidance out of detection, migration and non-web workflows', () => {
-    const prompts = [migratePromptText({ target: 'astro', targetVersion: '6.0.0' })]
+    const prompts = [migratePromptText({ target: 'astro', targetVersion: '7.0.0' })]
 
     for (const target of [undefined, 'swiftui', 'dioxus', 'gpui'] as const) {
       prompts.push(buildPromptText({ request: 'A program', target }), reviewPromptText({ scope: 'A program', target }))
@@ -172,7 +172,7 @@ describe('Lumen workflow prompts', () => {
     const prompts = [
       buildPromptText({ request: 'A dashboard' }),
       reviewPromptText({ scope: 'src/pages' }),
-      migratePromptText({ targetVersion: '6.0.0' })
+      migratePromptText({ targetVersion: '7.0.0' })
     ]
 
     for (const prompt of prompts) {
@@ -181,23 +181,29 @@ describe('Lumen workflow prompts', () => {
       expect(prompt).not.toContain('lumen_get_component at detail')
       expect(prompt).not.toContain('Run lumen_validate')
       expect(prompt).not.toContain('lumen doctor --json')
-      expect(prompt).not.toContain('lumen migrate v5 --dry-run')
+      expect(prompt).not.toContain('lumen audit-consumer')
     }
   })
 
-  it('defaults migration to Lumen 6 and keeps the v5 codemod path', async () => {
+  it('defaults migration to Lumen 7 and runs earlier migrations with the CLI that still ships them', async () => {
     await withClient(async client => {
       const latest = promptText(await client.getPrompt({ arguments: { target: 'react' }, name: 'lumen-migrate' }))
 
-      expect(latest).toContain('targetVersion "6.0.0"')
+      expect(latest).toContain('Lumen upgrade to 7.0.0')
+      expect(latest).toContain('lumen_get_migration with targetVersion "7.0.0"')
       expect(latest).toContain('lumen doctor --json')
-      expect(latest).toContain('lumen audit-consumer . --version 6.0.0 --json')
-      expect(latest).not.toContain('migrate v6')
+      expect(latest).toContain('lumen audit-consumer . --version 7.0.0 --json')
+      expect(latest).toContain('@santi020k/lumen-core subpaths')
+      expect(latest).toContain('targetVersion "6.0.0"')
+      expect(latest).not.toMatch(/migrate v\d/u)
     })
 
-    expect(migratePromptText({ target: 'react', targetVersion: '5.0.0' })).toContain(
-      'lumen migrate v5 --dry-run --json'
-    )
+    const previous = migratePromptText({ target: 'react', targetVersion: '6.0.0' })
+
+    expect(previous).toContain('npx @santi020k/lumen@5 migrate v2')
+    expect(previous).toContain('npx @santi020k/lumen@6 migrate v5')
+    expect(previous).toContain('lumen audit-consumer . --version 6.0.0 --json')
+    expect(previous).not.toContain('npx @santi020k/lumen@5 migrate v5')
   })
 
   it('completes target and version arguments from their allowed values', async () => {
@@ -228,7 +234,7 @@ describe('Lumen workflow prompts', () => {
           name: 'lumen-review'
         })
       ).rejects.toThrow()
-      await expect(client.getPrompt({ arguments: { targetVersion: '4.0.0' }, name: 'lumen-migrate' })).rejects.toThrow()
+      await expect(client.getPrompt({ arguments: { targetVersion: '5.0.0' }, name: 'lumen-migrate' })).rejects.toThrow()
     })
   })
 })

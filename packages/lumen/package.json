@@ -110,7 +110,6 @@
     "README.md",
     "LICENSE",
     "tailwind.css",
-    "v5-migration.json",
     "mascot"
   ],
   "scripts": {

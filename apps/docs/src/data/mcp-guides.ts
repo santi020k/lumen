@@ -33,7 +33,7 @@ export const tools = [
   ],
   [
     'lumen_get_migration',
-    'Read the latest migration contract by default (v6 in this catalog), or select targetVersion: "5.0.0" or "6.0.0" explicitly, without changing files.',
+    'Read the latest migration contract by default (v7 in this catalog), or select targetVersion: "6.0.0" or "7.0.0" explicitly, without changing files.',
     'scroll-text'
   ],
   [

@@ -917,7 +917,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       {
         annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
         description:
-          'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
+          'Read the v6 or v7 target contract (default: the latest, 7.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
         inputSchema: z.strictObject({
           packageName: z.string().trim().min(1).max(160).optional(),
           targetVersion: z.enum(lumenMigrationTargets).optional()

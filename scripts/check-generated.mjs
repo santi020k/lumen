@@ -38,8 +38,7 @@ export const generatedChecks = [
   ['release manifest', 'scripts/generate-release-manifest.mjs'],
   ['Compose version', 'scripts/sync-compose-version.mjs'],
   ['Swift version', 'scripts/sync-swift-version.mjs'],
-  ['plugin package', 'scripts/generate-plugin-package.mjs'],
-  ['v5 migration', 'scripts/generate-v5-migration.mjs']
+  ['plugin package', 'scripts/generate-plugin-package.mjs']
 ]
 
 const run = ([name, script]) =>

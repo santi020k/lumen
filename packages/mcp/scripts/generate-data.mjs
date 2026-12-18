@@ -2443,8 +2443,8 @@ const main = async () => {
       })
   )
 
-  const migrationV5 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-5-contract.json'), 'utf8'))
   const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
+  const migrationV7 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-7-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
   // Icon catalog and Lumen 6 removal tables for lumen_search_icons and lumen_validate.
@@ -2512,8 +2512,8 @@ const main = async () => {
     dioxus: dioxus.crate,
     docs,
     icons,
-    migrationV5,
     migrationV6,
+    migrationV7,
     nativeComponents,
     nativeSources,
     recipes,
@@ -2583,11 +2583,11 @@ const main = async () => {
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 11,
+      schemaVersion: 12,
       serverVersion: packageJson.version
     },
-    migrationV5,
     migrationV6,
+    migrationV7,
     nativeComponents,
     nativeSources,
     recipes,

@@ -5,7 +5,6 @@ import { readFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 
 import { releaseContractReferences, validateReleaseContract } from './check-release-contract.mjs'
-import { validateLumen5Contract } from './generate-v5-migration.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -146,12 +145,6 @@ if (major >= 6) {
   for (const referencedPath of releaseContractReferences(contract)) validateCandidateReference(referencedPath)
 }
 
-if (major === 5) {
-  await validateLumen5Contract(contract, repository, {
-    validateReference: validateCandidateReference
-  })
-}
-
 assert.match(
   contract.approval?.reviewedRevision ?? '',
   /^[\da-f]{40}$/i,
@@ -186,17 +179,15 @@ const changedFiles = runGit(
 
 const migrationField = `migrationV${major}`
 
-// Generated copies of each major contract that must change only by the approval record.
+// Generated snapshots that bundle each major contract under migrationV<major> and must change only by
+// the approval record.
 const migrationMirrorsByMajor = {
-  5: [
-    { path: 'packages/lumen/v5-migration.json', bundled: false },
-    { path: 'packages/mcp/data/lumen-data.json', bundled: true }
-  ],
-  6: [{ path: 'packages/mcp/data/lumen-data.json', bundled: true }]
+  6: ['packages/mcp/data/lumen-data.json'],
+  7: ['packages/mcp/data/lumen-data.json']
 }
 
 const migrationMirrors = migrationMirrorsByMajor[major] ?? []
-const allowedFiles = new Set([contractRelativePath, ...migrationMirrors.map(mirror => mirror.path)])
+const allowedFiles = new Set([contractRelativePath, ...migrationMirrors])
 
 assert.ok(
   changedFiles.includes(contractRelativePath) && changedFiles.every(path => allowedFiles.has(path)),
@@ -230,38 +221,29 @@ assert.deepEqual(
   `Only status and approval metadata may change inside the ${releaseLabel} contract after review`
 )
 
-for (const mirror of migrationMirrors) {
-  const exists = spawnSync('git', ['cat-file', '-e', `${reviewedRevision}:${mirror.path}`], { cwd: repository })
+for (const mirrorPath of migrationMirrors) {
+  const exists = spawnSync('git', ['cat-file', '-e', `${reviewedRevision}:${mirrorPath}`], { cwd: repository })
 
-  assert.equal(exists.status, 0, `Required migration mirror is missing from the reviewed revision: ${mirror.path}`)
+  assert.equal(exists.status, 0, `Required migration mirror is missing from the reviewed revision: ${mirrorPath}`)
 
   const reviewed = JSON.parse(
-    runGit(['show', `${reviewedRevision}:${mirror.path}`], 'Could not read reviewed migration mirror')
+    runGit(['show', `${reviewedRevision}:${mirrorPath}`], 'Could not read reviewed migration mirror')
   )
   const candidate = JSON.parse(
-    runGit(['show', `${candidateRevision}:${mirror.path}`], 'Could not read candidate migration mirror')
+    runGit(['show', `${candidateRevision}:${mirrorPath}`], 'Could not read candidate migration mirror')
   )
 
   assert.deepEqual(
-    mirror.bundled ? reviewed[migrationField] : reviewed,
+    reviewed[migrationField],
     reviewedContract,
     'Reviewed migration mirrors must match the reviewed contract'
   )
 
-  assert.deepEqual(
-    mirror.bundled ? candidate[migrationField] : candidate,
-    contract,
-    'Candidate migration mirrors must match the approved contract'
-  )
+  assert.deepEqual(candidate[migrationField], contract, 'Candidate migration mirrors must match the approved contract')
 
   const neutral = structuredClone(candidate)
 
-  if (mirror.bundled) neutral[migrationField] = approvalNeutralContract
-  else {
-    neutral.status = 'draft'
-
-    delete neutral.approval
-  }
+  neutral[migrationField] = approvalNeutralContract
 
   assert.deepEqual(neutral, reviewed, 'Only approval metadata may change in generated migration mirrors')
 }
