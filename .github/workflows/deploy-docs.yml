@@ -190,8 +190,5 @@ jobs:
           urls: https://lumen.santi020k.com/
           sitemap: true
           # The OG version that pnpm-workspace.yaml's catalog pins, on the Node.js already set up.
-          og-version: 2.0.0
+          og-version: 2.0.1
           node-version: ""
-          # OG 2.0.0 can't read the size of some lossy WebP images and warns on about one in ten
-          # docs pages. Fail on warnings again once OG fixes its image size check.
-          fail-on-warnings: false

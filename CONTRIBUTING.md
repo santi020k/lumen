@@ -280,9 +280,8 @@ independently passed build-job digest before extraction. `quality deploy run` th
 `release.json` with the commit, deploys to Cloudflare Pages, checks that the public pages answer and
 serve that commit, and records a `production-docs` GitHub deployment. Quality's
 `inspect-metadata` Action then reads the social and search metadata of the live home page and the
-first pages of its sitemap with the OG version the catalog pins, and fails the job on errors.
-Production runs serialize
-without cancelling delivery. Rerun failed jobs to retry delivery or live checks without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
+first pages of its sitemap with the OG version the catalog pins, and fails the job on errors and
+warnings. Production runs serialize without cancelling delivery. Rerun failed jobs to retry delivery or live checks without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache
 namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs the docs build directly,
