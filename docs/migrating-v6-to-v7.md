@@ -5,7 +5,7 @@
 
 Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
 engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
-on every page that shows one. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
+on every page that shows one, and browser phone inputs load the phone engine when they render. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
 and fix the imports it reports.
 
 The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
@@ -21,6 +21,7 @@ the replacement.
 | Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                         |
 | Core icon catalog         | `@santi020k/lumen-core` no longer re-exports `getLumenIcon`, `lumenIcons` and their helpers  | Import them from `@santi020k/lumen-core/icons`; see [icon catalog](#icon-catalog)      |
 | Named web icons           | React `Icon` and the Elements `lumen-icon` load each named icon after render                 | Wait for the svg in tests; see [icon loading](#icon-loading)                           |
+| Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)       |
 
 ## 1. Update packages together
 
@@ -178,3 +179,26 @@ The icon artwork doesn't change. When a named icon appears does:
 
 A test that reads the icon `svg` right after rendering now needs to wait for it, for example with
 `await vi.waitFor(...)`, or by awaiting `loadLumenIcon` for the same name before rendering.
+
+### Phone engine loading
+
+Formatting and validation don't change. The phone engine, libphonenumber-js with its full metadata,
+about 53 KB gzip, now loads when a browser phone field first renders instead of with the bundle:
+
+- **React** `PhoneInput` accepts typing and country choices at once. Until the engine loads, it
+  keeps the number as typed, reports `isValid: false` and `e164: null` through `onValueChange`, and
+  shows no validation error. Once the engine loads, it formats and validates the number and reports
+  it again. Streaming server rendering and `prerender` wait for the engine, and so does hydration,
+  so the markup matches. `renderToString` and `renderToStaticMarkup` send the number as typed
+  unless the server awaited `loadLumenPhoneEngine` before rendering.
+- **Elements** `lumen-phone-input` updates the country and calling code at once, and sets
+  `data-e164`, `data-valid` and its validity, and dispatches `ui:phone-change`, once the engine
+  loads. `lumen-phone-number` shows the number as written until then.
+- **Astro** formats phone numbers on the server as before, and its browser phone controller already
+  loads only on pages with a phone input.
+
+A test that reads validity, `e164` or the formatted number right after rendering or typing now
+needs to await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` first. Browser code
+that lists countries or formats a stored number can import those helpers from
+`@santi020k/lumen-core/phone-loader`, which doesn't load the engine; `@santi020k/lumen-core/phone`
+keeps every helper synchronous for servers and native apps.

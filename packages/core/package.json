@@ -70,6 +70,10 @@
       "types": "./dist/phone.d.ts",
       "import": "./dist/phone.js"
     },
+    "./phone-loader": {
+      "types": "./dist/phone-loader.d.ts",
+      "import": "./dist/phone-loader.js"
+    },
     "./phone-flags": {
       "types": "./dist/phone-flags.d.ts",
       "import": "./dist/phone-flags.js"

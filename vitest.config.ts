@@ -12,6 +12,7 @@ const alias = {
   '@santi020k/lumen-core/reveal': fileURLToPath(new URL('./packages/core/src/reveal.ts', import.meta.url)),
   '@santi020k/lumen-core/charts': fileURLToPath(new URL('./packages/core/src/charts.ts', import.meta.url)),
   '@santi020k/lumen-core/phone': fileURLToPath(new URL('./packages/core/src/phone.ts', import.meta.url)),
+  '@santi020k/lumen-core/phone-loader': fileURLToPath(new URL('./packages/core/src/phone-loader.ts', import.meta.url)),
   '@santi020k/lumen-core/phone-flags': fileURLToPath(new URL('./packages/core/src/phone-flags.ts', import.meta.url)),
   '@santi020k/lumen-core/phone-flag-sources': fileURLToPath(
     new URL('./packages/core/src/phone-flag-sources.ts', import.meta.url)

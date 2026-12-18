@@ -421,8 +421,8 @@ independently; unspecified edges fall back to `padding`.
 
 `@santi020k/lumen-core/phone` provides localized country metadata, supplementary flag labels,
 as-you-type formatting, validation, pasted international-number detection, and E.164 output for the
-web and React Native adapters. It's built on libphonenumber-js and adds about 54 KB gzip to a
-browser bundle. Since Lumen 7 the root entry no longer re-exports it.
+web and React Native adapters. It's built on libphonenumber-js and adds about 53 KB gzip to a
+bundle. Since Lumen 7 the root entry no longer re-exports it.
 Malformed locale tags retain ISO country-name fallbacks and use English collation for country lists.
 
 ```ts
@@ -432,6 +432,22 @@ const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
 const phone = resolveLumenPhoneNumber(colombia, '6015550123')
+```
+
+In the browser, load the engine on demand instead. `@santi020k/lumen-core/phone-loader` exports
+`loadLumenPhoneEngine`, which bundlers split into its own chunk, and `getLoadedLumenPhoneEngine`,
+which returns the engine synchronously once it has loaded. It also exports the helpers that need no
+engine: `getLumenPhoneCountries`, `getLumenPhoneCountry`, `getLumenPhoneFlag`,
+`formatLumenPhoneNumber`, `createEmptyLumenPhoneNumber` and `sanitizeLumenPhoneInput`, about 3 KB
+gzip together. The React and Elements phone components use it.
+
+```ts
+import { getLumenPhoneCountry, loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
+
+const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
+const engine = await loadLumenPhoneEngine()
+
+if (colombia && engine) render(engine.resolveLumenPhoneNumber(colombia, '6015550123'))
 ```
 
 Flag artwork is separate, and each flag is its own module of about a kilobyte.

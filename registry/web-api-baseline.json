@@ -931,6 +931,10 @@
           "import": "./dist/phone-flags.js",
           "types": "./dist/phone-flags.d.ts"
         },
+        "./phone-loader": {
+          "import": "./dist/phone-loader.js",
+          "types": "./dist/phone-loader.d.ts"
+        },
         "./reveal": {
           "import": "./dist/reveal.js",
           "types": "./dist/reveal.d.ts"

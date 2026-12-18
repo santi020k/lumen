@@ -63,6 +63,29 @@
         "packages/lumen/src/v7-removals.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md", "packages/react/README.md"]
+    },
+    {
+      "id": "phone-engine-on-demand",
+      "kind": "breaking",
+      "area": "phone input",
+      "currentContract": "Lumen 6 React PhoneInput and the Elements lumen-phone-input and lumen-phone-number import libphonenumber-js with its full metadata, about 53 KB gzip, so every bundle that registers the Elements catalog or renders a React PhoneInput ships the phone engine, and each validates a number as soon as it is rendered or typed.",
+      "replacement": "Lumen 7 loads the phone engine on demand. @santi020k/lumen-core/phone-loader exports loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the phone helpers that need no engine: getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, formatLumenPhoneNumber, createEmptyLumenPhoneNumber and sanitizeLumenPhoneInput. @santi020k/lumen-core/phone keeps every helper synchronous for servers and native apps. A browser phone input accepts typing and country choices at once, keeps the number as typed and reports no validation error until the engine loads, then formats and validates the number and reports it through onValueChange or ui:phone-change. Streaming React server rendering and hydration wait for the engine; renderToString and renderToStaticMarkup send the number as typed unless the server loaded the engine first. lumen-phone-number shows the number as written until the engine loads. Astro renders phone input on the server with the engine, and its browser controller already loads separately.",
+      "migration": "Tests and code that read a React or Elements phone input's validity, e164 or formatted number right after rendering or typing must await loadLumenPhoneEngine from @santi020k/lumen-core/phone-loader first, or wait for the next change report. A React server that renders with renderToString or renderToStaticMarkup should await loadLumenPhoneEngine before rendering. In browser code, import country helpers from @santi020k/lumen-core/phone-loader rather than @santi020k/lumen-core/phone.",
+      "packages": ["@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/phone-loader.ts",
+        "packages/core/src/phone-loader.test.ts",
+        "packages/core/src/phone-countries.ts",
+        "packages/react/src/phone-engine-loading.test.ts",
+        "packages/react/src/phone-engine-server.test.ts",
+        "packages/elements/src/phone-engine-loading.test.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "packages/core/README.md",
+        "packages/react/README.md",
+        "packages/elements/README.md"
+      ]
     }
   ],
   "removedExports": [

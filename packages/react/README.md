@@ -224,6 +224,13 @@ const [phone, setPhone] = useState(() => createEmptyLumenPhoneNumber(colombia))
 <PhoneInput value={phone} onValueChange={setPhone} locale="en-US" />
 ```
 
+`PhoneInput` loads the phone engine, libphonenumber-js with its metadata, after it renders. Until
+then it accepts typing and country choices, keeps the number as typed and shows no validation error;
+once the engine loads, it formats and validates the number and calls `onValueChange` again.
+Streaming server rendering and hydration wait for the engine. With `renderToString` or
+`renderToStaticMarkup`, await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader`
+before rendering to send the formatted number.
+
 ## Dropdown menus
 
 Compose dropdown menus from the public trigger, content, item, and separator parts. Items close the

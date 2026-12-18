@@ -141,12 +141,20 @@ import {
   Sun
 } from '@santi020k/lumen-core/icon-data'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
-import { getLumenPhoneCountries, getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
 import {
   getLoadedLumenPhoneFlagSource,
   hasLumenPhoneFlag,
   loadLumenPhoneFlagSource
 } from '@santi020k/lumen-core/phone-flags'
+import {
+  createEmptyLumenPhoneNumber,
+  getLoadedLumenPhoneEngine,
+  getLumenPhoneCountries,
+  getLumenPhoneCountry,
+  type LumenPhoneCountry,
+  loadLumenPhoneEngine,
+  sanitizeLumenPhoneInput
+} from '@santi020k/lumen-core/phone-loader'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bullet-chart-html.js'
@@ -13253,7 +13261,15 @@ export class LumenPhoneNumberElement extends LumenElement {
       return
     }
 
-    const number = resolveLumenPhoneNumber(country, this.getAttribute('value') ?? '')
+    const input = this.getAttribute('value') ?? ''
+    const engine = getLoadedLumenPhoneEngine()
+
+    // Until the phone engine loads, the number shows as written.
+    if (!engine) this.#renderWhenLoaded().catch(() => undefined)
+
+    const number = engine
+      ? engine.resolveLumenPhoneNumber(country, input)
+      : { ...createEmptyLumenPhoneNumber(country), nationalNumber: sanitizeLumenPhoneInput(input) }
     const flag = document.createElement('lumen-country-flag')
 
     flag.setAttribute('country', number.country.regionCode)
@@ -13278,6 +13294,12 @@ export class LumenPhoneNumberElement extends LumenElement {
       this.replaceChildren(flag, text)
     }
   }
+
+  async #renderWhenLoaded() {
+    const engine = await loadLumenPhoneEngine()
+
+    if (engine && this.isConnected) this.#renderNumber()
+  }
 }
 
 class LumenPhoneInputBehaviorElement extends LumenElement {
@@ -13285,6 +13307,7 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
   private eventController: AbortController | undefined
   private initializedInput: HTMLInputElement | undefined
   private numberInput: HTMLInputElement | undefined
+  #awaitingEngine = false
   #flagRegion = ''
 
   get e164(): string | null {
@@ -13413,6 +13436,19 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
 
     if (!country) return
 
+    const engine = getLoadedLumenPhoneEngine()
+
+    // Typing and choosing a country work before the phone engine loads. The number is resolved and
+    // validated once it has.
+    if (!engine) {
+      this.#showCountry(country)
+
+      this.#commitWhenLoaded().catch(() => undefined)
+
+      return
+    }
+
+    const { resolveLumenPhoneNumber } = engine
     const detected = resolveLumenPhoneNumber(country, this.numberInput.value, this.#phoneOptions)
     const allowed = [...this.countrySelect.options].some(option => option.value === detected.country.regionCode)
     const phoneNumber = allowed
@@ -13461,18 +13497,7 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
       else this.numberInput.removeAttribute('aria-describedby')
     }
 
-    const flag = this.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
-    const region = phoneNumber.country.regionCode
-
-    this.#flagRegion = region
-
-    if (flag) showLumenPhoneFlag(flag, region, () => this.#flagRegion === region).catch(() => undefined)
-
-    const code = this.querySelector('[data-ui-phone-code]')
-
-    if (code) code.textContent = phoneNumber.country.callingCode
-
-    this.#syncCountrySubmission()
+    this.#showCountry(phoneNumber.country)
 
     this.dataset.e164 = phoneNumber.e164 ?? ''
 
@@ -13484,6 +13509,33 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
         detail: phoneNumber
       })
     )
+  }
+
+  async #commitWhenLoaded() {
+    if (this.#awaitingEngine) return
+
+    this.#awaitingEngine = true
+
+    const engine = await loadLumenPhoneEngine()
+
+    this.#awaitingEngine = false
+
+    if (engine && this.isConnected) this.#commit()
+  }
+
+  #showCountry(country: LumenPhoneCountry) {
+    const flag = this.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
+    const region = country.regionCode
+
+    this.#flagRegion = region
+
+    if (flag) showLumenPhoneFlag(flag, region, () => this.#flagRegion === region).catch(() => undefined)
+
+    const code = this.querySelector('[data-ui-phone-code]')
+
+    if (code) code.textContent = country.callingCode
+
+    this.#syncCountrySubmission()
   }
 
   #syncCountrySubmission() {

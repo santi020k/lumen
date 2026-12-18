@@ -230,7 +230,11 @@ Skeleton, Spinner, Stack, Typography, and VisuallyHidden. It does not import the
 
 `lumen-phone-input` can generate its complete country and telephone controls. It exposes `value`,
 `valid`, and `e164`, and emits `ui:phone-change` with the normalized phone model. Country names and
-calling codes remain visible so the flag is never the only identifier.
+calling codes remain visible so the flag is never the only identifier. The phone engine loads after
+the element connects: the input accepts typing at once, and `valid`, `e164`, its validity and
+`ui:phone-change` follow once the engine loads. `lumen-phone-number` shows the number as written
+until then. Await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` before reading
+them synchronously, for example in tests.
 
 ```html
 <lumen-phone-input country="CO" locale="en-US" name="hospitalPhone"></lumen-phone-input>

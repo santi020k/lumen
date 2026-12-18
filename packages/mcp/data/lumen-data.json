@@ -106,7 +106,7 @@
       "PageNav": "1c555a2ce28aa99c6bc77f9e1d927a8ad1cc35d9a4d2c1577d901b2b2445ef0b",
       "Pagination": "9b9c301472951695ff20a2c1727e7610175263c31e3a07b1c3e88c75415a476d",
       "PasswordField": "834c0a8013dc63c69e4bdf8176e403b72dc17b44e080d48166ff261823e61ed4",
-      "PhoneInput": "09ef4b7312d0ddfb6686ad7d4808bb149a0f43fa3895c036d587bff8ad6d1fec",
+      "PhoneInput": "9e22bead8ae15bfb15041aa44335fb065c8405e4af09094d9bf52607b7e25df0",
       "PieChart": "3a8c18d4d3a7bf95a540495b1e9744903f32f7db517b23aa083d2243e1ce5389",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
       "Popover": "0ba94daf4392e963a29e47f7fbc88f8a10cf0802c65d932a0e1b0ac4747fd436",
@@ -33980,7 +33980,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'>",
-          "source": "export interface PhoneInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  countryOptions?: readonly LumenPhoneCountry[]\n  disabled?: boolean\n  readOnly?: boolean\n  required?: boolean\n  errorMessage?: string\n  inputProps?: Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'name' | 'type'>\n  inputRef?: Ref<HTMLInputElement>\n  countryLabel?: string\n  countryName?: string\n  defaultCountryValue?: string\n  defaultValue?: string\n  invalidNumberMessage?: string\n  locale?: LumenPhoneCountryOptions['locale']\n  name?: string\n  onValueChange?: (value: LumenPhoneNumber) => void\n  placeholder?: string\n  showValidationError?: boolean\n  visualSize?: LumenControlVisualSize\n  value?: LumenPhoneNumber\n}\n\nexport const PhoneInput = (props: PhoneInputProps) => (\n  <MetadataPhoneInput\n    {...props}\n    countryLabel={props.countryLabel ?? 'Country code'}\n    countryName={props.countryName ?? 'country'}\n    defaultCountryValue={props.defaultCountryValue ?? 'US'}\n    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}\n    name={props.name ?? 'phone'}\n    placeholder={props.placeholder ?? 'Phone number'}\n    showValidationError={props.showValidationError ?? true}\n    visualSize={props.visualSize ?? 'default'}\n  />\n)",
+          "source": "export interface PhoneInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  countryOptions?: readonly LumenPhoneCountry[]\n  disabled?: boolean\n  readOnly?: boolean\n  required?: boolean\n  errorMessage?: string\n  inputProps?: Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'name' | 'type'>\n  inputRef?: Ref<HTMLInputElement>\n  countryLabel?: string\n  countryName?: string\n  defaultCountryValue?: string\n  defaultValue?: string\n  invalidNumberMessage?: string\n  locale?: LumenPhoneCountryOptions['locale']\n  name?: string\n  onValueChange?: (value: LumenPhoneNumber) => void\n  placeholder?: string\n  showValidationError?: boolean\n  visualSize?: LumenControlVisualSize\n  value?: LumenPhoneNumber\n}\n\nexport const PhoneInput = (props: PhoneInputProps) => {\n  const resolvedProps: ResolvedMetadataPhoneInputProps = {\n    ...props,\n    countryLabel: props.countryLabel ?? 'Country code',\n    countryName: props.countryName ?? 'country',\n    defaultCountryValue: props.defaultCountryValue ?? 'US',\n    invalidNumberMessage: props.invalidNumberMessage ?? 'Enter a complete phone number.',\n    name: props.name ?? 'phone',\n    placeholder: props.placeholder ?? 'Phone number',\n    showValidationError: props.showValidationError ?? true,\n    visualSize: props.visualSize ?? 'default'\n  }\n\n  // A server that renders before the engine has loaded, without streaming, sends the unvalidated input.\n  return (\n    <Suspense fallback={<MetadataPhoneInput {...resolvedProps} engine={null} />}>\n      <EnginePhoneInput {...resolvedProps} />\n    </Suspense>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenControlVisualSize": "type LumenControlVisualSize = 'default' | 'lg' | 'sm';",
@@ -80297,7 +80297,7 @@
     }
   },
   "meta": {
-    "catalogHash": "a4d9e390cbfd7afdf96cb3cc41d6ea106eb62f9c14e4dde9866fb958ca10d250",
+    "catalogHash": "3e2bf9b4ed693c5057b071049e2f2de43eb376aed22b5467c4ef48064d0046aa",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [

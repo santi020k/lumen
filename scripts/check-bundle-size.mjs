@@ -58,6 +58,16 @@ const measurements = [
     packageName: '@santi020k/lumen-core',
     raw: 4_200
   },
+  // Lumen 7 also loads the phone engine, libphonenumber-js with its metadata (about 53 KB gzip), on
+  // demand. A browser phone field loads these first: the loader, country helpers and calling codes.
+  { file: 'packages/core/dist/phone-loader.js', gzip: 700, packageName: '@santi020k/lumen-core', raw: 1_400 },
+  { file: 'packages/core/dist/phone-countries.js', gzip: 1_400, packageName: '@santi020k/lumen-core', raw: 3_600 },
+  {
+    file: 'packages/core/dist/phone-countries.generated.js',
+    gzip: 1_600,
+    packageName: '@santi020k/lumen-core',
+    raw: 4_200
+  },
 
   { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
   { file: 'packages/core/dist/combobox.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 9_000 },

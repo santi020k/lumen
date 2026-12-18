@@ -1,4 +1,5 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
 import { defineLumenElements } from './define.js'
 
@@ -30,6 +31,11 @@ vi.mock('@santi020k/lumen-core/phone-flags', () => ({
 }))
 
 defineLumenElements(['PhoneInput'])
+
+// Pasted numbers pick their country once the phone engine has loaded; load it before the tests.
+beforeAll(async () => {
+  await loadLumenPhoneEngine()
+})
 
 afterEach(() => {
   document.body.replaceChildren()

@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 
 import type { LumenComboSeries } from '@santi020k/lumen-core'
+import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
 import { beforeAll, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { defineLumenElements } from './index.js'
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements(customElements)
+  // The phone elements resolve numbers synchronously once the phone engine has loaded.
+  await loadLumenPhoneEngine()
 })
 
 beforeEach(() => {
