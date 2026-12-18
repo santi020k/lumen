@@ -52,9 +52,9 @@ icon, and accessibility conventions.
 - **Tables:** keep the default `layout="scroll"` for comparison grids, and add `scrollCue` when the
   overflow isn't obvious. Use `layout="records"` for operational rows that stack into cards, or
   `layout="condensed"` to keep the grid and hide secondary columns; both respond while the table
-  itself is narrower than 48rem. Mark record cells with `ui-table__cell--title`, `--trailing`,
-  `--actions`, `--meta` or `--secondary` (DataTable column `record` and `secondary`), set
-  `data-numeric="true"` (column `numeric`) on figures, open rows through a `ui-table__row-link` on
+  itself is narrower than 48rem. Write cells with `TableCell` and its `record` (`title`, `trailing`,
+  `actions`, `meta` or `wide`), `secondary` and `numeric` props (DataTable column `record`,
+  `secondary` and `numeric`; Elements keeps the `ui-table__cell--*` classes on native cells), open rows through a `ui-table__row-link` on
   the title, keep totals in `tfoot`, and use `stickyHeader` for long tables.
 - **Create or edit flow:** a full page for long or consequential work, `Sheet` or `Drawer` for
   supplemental editing, and `Dialog` for short focused tasks. Keep entered state on validation

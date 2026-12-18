@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/table-cell.css'
+
+import { type LumenTableRecordSlot, resolveLumenAstroProps, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'th'> {
+  class?: string | null
+  className?: string
+  /** Renders a `th` header cell. `scope` defaults to `col`. */
+  header?: boolean
+  /**
+   * Column name shown above the value in a stacked `records` card. The `UIPrimitives` runtime
+   * labels cells from their column header, so pass it only for pages without the runtime.
+   */
+  label?: string
+  /** End-aligned tabular figures. Mark the column's header cell too. */
+  numeric?: boolean
+  /**
+   * The cell's place in a stacked `records` card: `title` names the record, `trailing` ends the
+   * title line with a value, `actions` holds row controls, `meta` adds a muted line under the
+   * title, and `wide` takes a full line with its label. Column headers keep only `title`.
+   */
+  record?: LumenTableRecordSlot
+  /** A value a title cell repeats: hidden in a `condensed` table and in a `records` card. */
+  secondary?: boolean
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  header = false,
+  label,
+  numeric = false,
+  record,
+  scope,
+  secondary = false,
+  ...rest
+} = Astro.props
+
+const Cell = header ? 'th' : 'td'
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  resolveLumenTableCellClasses({ header, record, scope, secondary }),
+  classProp,
+  className
+)
+---
+
+<Cell
+  class:list={classList}
+  data-numeric={numeric ? 'true' : undefined}
+  data-slot="table-cell"
+  scope={header ? (scope ?? 'col') : scope}
+  {...passthrough}
+>
+  {label && !header && <span class="ui-table__label" aria-hidden="true">{label}</span>}
+  <slot />
+</Cell>

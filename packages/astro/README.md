@@ -1596,9 +1596,34 @@ height cap comes from `--ui-table-max-height` (32rem by default), which you can 
 The capped wrapper scrolls, so it becomes a focusable region named "Table"; pass `aria-label` or
 `aria-labelledby` to name it, or your own `role` and `tabindex`.
 
-In a plain `Table`, mark cells with `ui-table__cell--title`, `--trailing`, `--meta`, `--actions`,
-`--wide` and `--secondary`. Repeat a secondary value inside the title cell as
-`<span class="ui-table__meta ui-table__narrow">` so it stays readable when its column hides.
+In a plain `Table`, write cells with `TableCell`. `record="title"`, `"trailing"`, `"meta"`,
+`"actions"` or `"wide"` places the cell in a records card, `secondary` hides it in a condensed table
+or a card, `numeric` marks figures, and `header` renders a `th` with `scope="col"`. `label` writes the
+records label for pages without the `UIPrimitives` runtime. Repeat a secondary value inside the
+title cell as `<span class="ui-table__meta ui-table__narrow">` so it stays readable when its column
+hides.
+
+```astro
+<Table layout="records">
+  <table>
+    <thead>
+      <tr>
+        <TableCell header record="title">Customer</TableCell>
+        <TableCell header numeric>Amount</TableCell>
+        <TableCell header><VisuallyHidden>Actions</VisuallyHidden></TableCell>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <TableCell record="title">Linden Studio</TableCell>
+        <TableCell numeric record="trailing">$1,240.00</TableCell>
+        <TableCell record="actions"><Button size="sm" variant="ghost">Open</Button></TableCell>
+      </tr>
+    </tbody>
+  </table>
+</Table>
+```
+
 `DataTable` does this for you: give a column `record: 'title' | 'meta' | 'trailing' | 'actions' |
 'wide'` and `secondary: true`. Only the first `record: 'title'` column is the title. Without one,
 the first column that is not secondary and has no slot becomes the title. Without any title,

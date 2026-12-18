@@ -6280,8 +6280,7 @@ export interface TableProps extends ComponentPropsWithoutRef<'div'> {
    * `condensed` hides secondary columns. A records Table restores the table, row group, row, header
    * and cell roles the stacked display drops, and labels each body cell with its column header's
    * text after it mounts. Roles, `data-label` attributes and `.ui-table__label` children you write
-   * yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record and
-   * `ui-table__cell--actions` to the cell that holds row actions.
+   * yourself are kept. Write cells with `TableCell`, whose `record` places a cell in the card.
    * @default "scroll"
    */
   layout?: 'condensed' | 'records' | 'scroll'

@@ -200,3 +200,37 @@ export const getLumenTableHeaderClasses = (
   ...(slot === 'title' ? ['ui-table__cell--title'] : []),
   ...(hidesSecondary(slot, secondary, hasTitle) ? ['ui-table__cell--secondary'] : [])
 ]
+
+/** What a `TableCell` part marks on its `td` or `th`. */
+export interface LumenTableCellOptions {
+  /** A `th` header cell rather than a `td`. */
+  header?: boolean | undefined
+  /** The cell's place in a stacked records card. */
+  record?: LumenTableRecordSlot | undefined
+  /** The header cell's `scope`. A `row` or `rowgroup` header is a body cell of its row. */
+  scope?: string | undefined
+  /** A value a title cell repeats, hidden in a condensed table and in a records card. */
+  secondary?: boolean | undefined
+}
+
+const isLumenTableRecordSlot = (value: unknown): value is LumenTableRecordSlot =>
+  typeof value === 'string' && lumenTableRecordSlots.some(slot => slot === value)
+
+/**
+ * The classes of a `TableCell` part. A column header carries only the title and secondary markers,
+ * like `getLumenTableHeaderClasses`, while a row header takes every body cell class. An unknown
+ * `record` is ignored.
+ */
+export const resolveLumenTableCellClasses = ({
+  header,
+  record,
+  scope,
+  secondary
+}: LumenTableCellOptions = {}): string[] => {
+  const slot = isLumenTableRecordSlot(record) ? record : undefined
+  const columnHeader = header === true && scope !== 'row' && scope !== 'rowgroup'
+
+  return columnHeader
+    ? getLumenTableHeaderClasses(slot, secondary === true)
+    : getLumenTableCellClasses(slot, secondary === true)
+}

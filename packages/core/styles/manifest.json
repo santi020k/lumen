@@ -1110,6 +1110,11 @@
     "parts": ["icon", "table", "scroll-cue"],
     "dependencies": ["Icon"]
   },
+  "TableCell": {
+    "stylesheet": "styles/components/table-cell.css",
+    "parts": ["table"],
+    "dependencies": []
+  },
   "Tabs": {
     "stylesheet": "styles/components/tabs.css",
     "parts": ["tabs"],

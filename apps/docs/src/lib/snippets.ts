@@ -1,4 +1,4 @@
-import { lumenComponentNames } from '@santi020k/lumen-core'
+import { lumenComponentNames, lumenTableRecordSlots, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
 import ts from 'typescript'
 
 import { getDioxusExample } from '../data/dioxus'
@@ -554,13 +554,85 @@ const elementsTag = (source: string, tag: MarkupTag): string => {
   return `<${name}${formBehavior}${attributes}${ending}${closing}`
 }
 
+const escapeElementsText = (value: string): string =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+
+const isBooleanTrue = (value: string | undefined): boolean => value === undefined || value === '{true}'
+
+// TableCell is an Astro and React part. A custom element can't sit in a table row, so the Elements
+// example writes the native cell with the classes, numeric marker and label TableCell renders.
+const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 'th'; text: string } => {
+  const attributesEnd = tag.end - (tag.selfClosing ? 2 : 1)
+  const options: {
+    header: boolean
+    label?: string
+    numeric: boolean
+    record?: string
+    scope?: string
+    secondary: boolean
+  } = {
+    header: false,
+    numeric: false,
+    secondary: false
+  }
+  const passthrough: string[] = []
+  const classes: string[] = []
+  let cursor = tag.nameEnd
+
+  while (cursor < attributesEnd) {
+    const start = whitespaceEnd(source, cursor)
+
+    if (start >= attributesEnd) break
+
+    const attribute = snippetAttribute(source, start)
+    const text = quotedAttributeContent(attribute.value)
+
+    if (attribute.name === 'header') options.header = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'numeric') options.numeric = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'secondary') options.secondary = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'record' && text !== undefined) options.record = text
+    else if (attribute.name === 'label' && text !== undefined) options.label = text
+    else if (attribute.name === 'class' && text !== undefined) classes.push(text)
+    else {
+      if (attribute.name === 'scope') options.scope = text ?? ''
+      passthrough.push(elementsAttributes(source.slice(cursor, attribute.end)))
+    }
+
+    cursor = attribute.end
+  }
+
+  const element = options.header ? 'th' : 'td'
+  const record = lumenTableRecordSlots.find(slot => slot === options.record)
+  const className = [...resolveLumenTableCellClasses({ ...options, record }), ...classes].join(' ')
+  const attributes = [
+    className ? ` class="${className}"` : '',
+    options.numeric ? ' data-numeric="true"' : '',
+    options.header && options.scope === undefined ? ' scope="col"' : '',
+    passthrough.join('')
+  ].join('')
+  const label =
+    options.label && !options.header
+      ? `<span class="ui-table__label" aria-hidden="true">${escapeElementsText(options.label)}</span>`
+      : ''
+
+  return { element, text: `<${element}${attributes}>${label}${tag.selfClosing ? `</${element}>` : ''}` }
+}
+
 const toElementsSnippet = (body: string, registrations?: string[]): string => {
   const source = stripEmbeddedAstroBlocks(body)
+  const tableCells: ('td' | 'th')[] = []
 
-  const output = transformMarkup(source, tag => ({
-    end: tag.end,
-    text: elementsTag(source, tag)
-  }))
+  const output = transformMarkup(source, tag => {
+    if (tag.name !== 'TableCell') return { end: tag.end, text: elementsTag(source, tag) }
+
+    if (tag.closing) return { end: tag.end, text: `</${tableCells.pop() ?? 'td'}>` }
+
+    const cell = elementsTableCell(source, tag)
+
+    if (!tag.selfClosing) tableCells.push(cell.element)
+
+    return { end: tag.end, text: cell.text }
+  })
 
   const header = registrations
     ? `<script type="module">

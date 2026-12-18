@@ -67,6 +67,7 @@ beforeAll(async () => {
     './components/Button.astro',
     './components/Icon.astro',
     './components/Table.astro',
+    './components/TableCell.astro',
     './components/DataTable.astro',
     './components/Avatar.astro',
     './components/Badge.astro',
@@ -224,6 +225,51 @@ const ada = {
   notes: 'Prefers email',
   actions: 'Edit'
 }
+
+/** A cell parses only inside a row, so the rendered cell is wrapped in a table before reading it. */
+const renderCell = async (props: Record<string, unknown>, content = ''): Promise<Element> => {
+  const component = components.get('TableCell')
+
+  if (!component) throw new Error('Missing compiled component TableCell')
+
+  const html = await container.renderToString(component, { props, slots: { default: content } })
+  const cell = new jsdom.JSDOM(`<table><tbody><tr>${html}</tr></tbody></table>`).window.document.querySelector(
+    '[data-slot="table-cell"]'
+  )
+
+  if (!cell) throw new Error('Missing the rendered table cell')
+
+  return cell
+}
+
+describe('TableCell', () => {
+  it('marks a body cell with its record slot, numeric marker and label', async () => {
+    const cell = await renderCell({ label: 'Amount', numeric: true, record: 'trailing' }, '$1,240.00')
+
+    expect(cell.tagName).toBe('TD')
+    expect([...cell.classList]).toEqual(['ui-table__cell--trailing'])
+    expect(cell.getAttribute('data-numeric')).toBe('true')
+    expect(cell.hasAttribute('scope')).toBe(false)
+    expect(cell.querySelector('.ui-table__label')?.outerHTML).toBe(
+      '<span class="ui-table__label" aria-hidden="true">Amount</span>'
+    )
+    expect(cell.textContent).toBe('Amount$1,240.00')
+  })
+
+  it('keeps only title and secondary on column headers, and body classes on row headers', async () => {
+    const title = await renderCell({ header: true, label: 'Ignored', record: 'title' }, 'Customer')
+    const actions = await renderCell({ header: true, record: 'actions' })
+    const rowHeader = await renderCell({ class: 'plan', header: true, record: 'wide', scope: 'row', secondary: true })
+
+    expect(title.tagName).toBe('TH')
+    expect(title.getAttribute('scope')).toBe('col')
+    expect([...title.classList]).toEqual(['ui-table__cell--title'])
+    expect(title.querySelector('.ui-table__label')).toBeNull()
+    expect([...actions.classList]).toEqual([])
+    expect(rowHeader.getAttribute('scope')).toBe('row')
+    expect([...rowHeader.classList]).toEqual(['ui-table__cell--wide', 'ui-table__cell--secondary', 'plan'])
+  })
+})
 
 describe('DataTable record slots', () => {
   it('makes the first column the title and marks every slot on headers and cells', async () => {

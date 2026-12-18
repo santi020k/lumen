@@ -298,3 +298,25 @@ test('copied DataTable loading and empty states match across React and Elements'
 
   document.body.replaceChildren()
 })
+
+const cellMarkup = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('td, th')].map(cell =>
+    [
+      cell.tagName,
+      cell.getAttribute('class') ?? '',
+      cell.getAttribute('data-numeric') ?? '',
+      cell.getAttribute('scope') ?? '',
+      cell.querySelector(':scope > .ui-table__label')?.textContent ?? ''
+    ].join('|')
+  )
+
+test.each(['Table', 'TableCondensed'])('copied %s writes the same native cells in React and Elements', name => {
+  const { copied, preview } = renderTableExamples(name)
+  const expected = cellMarkup(preview)
+
+  expect(expected.some(cell => cell.includes('ui-table__cell--'))).toBe(true)
+  expect(cellMarkup(copied)).toEqual(expected)
+  expect(copied.querySelector('TableCell, tablecell')).toBeNull()
+
+  document.body.replaceChildren()
+})

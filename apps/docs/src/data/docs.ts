@@ -5287,10 +5287,22 @@ const apiReferenceByComponent = {
       'With the scroll and condensed layouts, shows "Scroll horizontally to compare" above the table while it overflows sideways, and makes the wrapper a focusable region named "Table" unless you name it. A string replaces the hint.'
     ),
     apiRow(
+      'TableCell record',
+      '"title" | "trailing" | "actions" | "meta" | "wide"',
+      '-',
+      'Astro and React. Renders a td, or a th with header, that writes the ui-table__cell--* class for its place in a stacked records card. Column headers keep only title; a row header (scope="row") takes every record slot.'
+    ),
+    apiRow(
+      'TableCell header / secondary / numeric / label',
+      'boolean / boolean / boolean / string',
+      'false / false / false / -',
+      'header renders a th with scope="col" unless you pass scope. secondary writes ui-table__cell--secondary, numeric writes data-numeric="true", and label writes the ui-table__label span for records pages without the runtime.'
+    ),
+    apiRow(
       'ui-table__cell--title, --trailing, --actions, --meta, --wide',
       'class on th or td',
       '-',
-      'Places a column in a stacked records card. title names the record on the first line; without one, a row header is the title. trailing ends that line with an emphasized value, actions holds row controls at its end, meta becomes a muted full-width line under it, and wide takes a full line with its label. Title, trailing, actions and meta cells show no label. In a wide table, title cells read in ink and actions hug the row end.'
+      'What TableCell record writes; Elements and Dioxus write it on native cells. Places a column in a stacked records card. title names the record on the first line; without one, a row header is the title. trailing ends that line with an emphasized value, actions holds row controls at its end, meta becomes a muted full-width line under it, and wide takes a full line with its label. Title, trailing, actions and meta cells show no label. In a wide table, title cells read in ink and actions hug the row end.'
     ),
     apiRow(
       'ui-table__cell--secondary, ui-table__narrow',

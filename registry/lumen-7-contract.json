@@ -74,6 +74,30 @@
         "packages/elements/README.md",
         "packages/react/README.md"
       ]
+    },
+    {
+      "id": "table-cell-part",
+      "kind": "adoption",
+      "area": "Table cells",
+      "currentContract": "Lumen 6 asks Table consumers to write ui-table__cell--title, --trailing, --actions, --meta, --wide and --secondary classes, data-numeric attributes and ui-table__label spans on native cells.",
+      "replacement": "Lumen 7 adds TableCell to @santi020k/lumen-astro and @santi020k/lumen-react, and resolveLumenTableCellClasses with LumenTableCellOptions to @santi020k/lumen-core. TableCell renders the native td, or a th with header, and writes those classes and attributes from its record, secondary, numeric and label props. A column header keeps only title and secondary; a row header takes every record slot. Elements and Dioxus keep the classes on native cells, because a custom element can't sit in a table row.",
+      "migration": "In Astro and React, replace td and th cells that carry ui-table__cell--* classes, data-numeric or a ui-table__label span with TableCell and its record, secondary, numeric, label and header props. The classes keep working, so the change can land one table at a time.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/table.ts",
+        "packages/core/src/table.test.ts",
+        "packages/astro/components/TableCell.astro",
+        "packages/astro/table-markup.test.ts",
+        "packages/react/src/table-cell.tsx",
+        "packages/react/src/table-cell.test.ts"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/consumer-ui-recipes.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/react/README.md"
+      ]
     }
   ],
   "removedExports": [

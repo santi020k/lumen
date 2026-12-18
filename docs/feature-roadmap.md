@@ -375,19 +375,9 @@ On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselv
 
 For 7.0.0, these items turn private class contracts into public API:
 
-- **P1: Public parts for documented raw classes.**
-  - Add a Table cell part for the records roles, replacing the `ui-table__cell--*` classes that
-    `Table` asks consumers to write.
-  - Add a `WorkspacePanel` component for React, Astro, Elements and Dioxus. It wraps
-    `workspace-panel.css`, which today ships without a component: fenix patches 6.1.0 to get it and
-    writes the classes in 59 places.
-  - Record both in `registry/lumen-7-contract.json`.
-- **P1: `ThemeScript` for the document head.** 18 projects copy the pre-paint script from
-  `docs/ai-usage.md`.
-  - Give it a storage key, theme names, legacy value mapping, `dark` class and `theme-color`
-    sync, and restore after Astro view transitions.
-  - Add a core script builder for React and Elements, a system option for `ThemeToggle`, and a
-    public sync event.
+- **P1: `WorkspacePanel` component** for React, Astro, Elements and Dioxus. It wraps
+  `workspace-panel.css`, which today ships without a component: fenix patches 6.1.0 to get it and
+  writes the classes in 59 places. Record it in `registry/lumen-7-contract.json`.
 - **P1: React `Combobox` object options.** Match Astro's `{value, label, disabled}` options and
   add a form value, clear, and a no-match message. fenix and nomad-counter rebuild this control.
 

@@ -21,7 +21,8 @@ import {
   StatLabel,
   StatTrend,
   StatValue,
-  Table
+  Table,
+  TableCell
 } from '@santi020k/lumen-astro'
 
 interface Order {
@@ -226,39 +227,37 @@ const initials = (name: string): string =>
         <table role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th class="ui-table__cell--title" role="columnheader" scope="col">Customer</th>
-              <th role="columnheader" scope="col">Assignee</th>
-              <th role="columnheader" scope="col">Status</th>
-              <th data-numeric="true" role="columnheader" scope="col">Order total</th>
-              <th role="columnheader" scope="col">Actions</th>
+              <TableCell header record="title" role="columnheader">Customer</TableCell>
+              <TableCell header role="columnheader">Assignee</TableCell>
+              <TableCell header role="columnheader">Status</TableCell>
+              <TableCell header numeric role="columnheader">Order total</TableCell>
+              <TableCell header role="columnheader">Actions</TableCell>
             </tr>
           </thead>
           <tbody role="rowgroup">
             {orders.map(order => (
               <tr role="row">
-                <td class="ui-table__cell--title" role="cell">
+                <TableCell record="title" role="cell">
                   {order.customer}
                   <span class="ui-table__meta">{order.id} · {order.items}</span>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Assignee</span>
+                </TableCell>
+                <TableCell label="Assignee" role="cell">
                   <span class="lumen-template__person">
                     <Avatar aria-hidden="true" fallback={initials(order.assignee)} />
                     {order.assignee}
                   </span>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                </TableCell>
+                <TableCell label="Status" role="cell">
                   <Badge variant={statusVariant(order.status)}>{order.status}</Badge>
-                </td>
-                <td class="ui-table__cell--trailing" data-numeric="true" role="cell">
+                </TableCell>
+                <TableCell numeric record="trailing" role="cell">
                   {order.total}
-                </td>
-                <td class="ui-table__cell--actions" role="cell">
+                </TableCell>
+                <TableCell record="actions" role="cell">
                   <Button aria-label={`Open actions for ${order.customer}`} size="icon" variant="ghost">
                     <Icon decorative name="ellipsis" />
                   </Button>
-                </td>
+                </TableCell>
               </tr>
             ))}
           </tbody>

@@ -919,11 +919,11 @@ The shared catalog includes:
   and records. `layout="scroll"` (the default) scrolls sideways; add `scrollCue` when the overflow
   isn't obvious. `layout="records"` stacks rows into cards and `layout="condensed"` hides secondary
   columns while the table itself is narrower than 48rem; a table inside a shrink-to-fit parent
-  (inline-grid, `width: max-content`) needs a definite width. In records, mark cells with
-  `ui-table__cell--title`, `--trailing`, `--actions`, `--meta` or `--wide`, and start the other
-  cells with a `ui-table__label` span. Mark hidden columns `ui-table__cell--secondary` and repeat
-  their values in the title cell inside `ui-table__meta ui-table__narrow`. Set `data-numeric="true"`
-  on number cells and their header, link the row title with `ui-table__row-link` instead of a row
+  (inline-grid, `width: max-content`) needs a definite width. Write cells with `TableCell` in Astro
+  and React: `record="title"`, `"trailing"`, `"actions"`, `"meta"` or `"wide"` places a cell in a
+  records card, `secondary` hides a column whose values the title repeats inside
+  `ui-table__meta ui-table__narrow`, `numeric` marks figures, and `header` renders the column
+  header. Elements and Dioxus keep native cells with the `ui-table__cell--*` classes. Link the row title with `ui-table__row-link` instead of a row
   click handler, and keep totals in `tfoot`. Use `stickyHeader` with `--ui-table-max-height` for
   long tables. `DataTable` takes `record`, `secondary` and `numeric` on columns, and `loading` and
   an empty message (`emptyLabel` or the `empty` slot in Astro, `empty` in React, `empty-label` in

@@ -2938,7 +2938,12 @@ export const lumenRegistry = {
       type: 'component',
       description: 'Styles semantic tables for records and comparisons.',
       category: 'Data display',
-      files: ['packages/astro/components/Table.astro', 'packages/astro/styles/lumen.css'],
+      files: [
+        'packages/core/src/table.ts',
+        'packages/astro/components/Table.astro',
+        'packages/astro/components/TableCell.astro',
+        'packages/astro/styles/lumen.css'
+      ],
       dependencies: ['styles']
     },
     {

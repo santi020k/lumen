@@ -33,6 +33,7 @@ import {
   StatusDot,
   StatValue,
   Table,
+  TableCell,
   Timeline,
   TimelineItem,
   VisuallyHidden
@@ -397,36 +398,33 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
         <table aria-label="Recent sample orders" role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th role="columnheader" scope="col">Order</th>
-              <th role="columnheader" scope="col">Date</th>
-              <th role="columnheader" scope="col">Status</th>
-              <th class="starter-numeric" role="columnheader" scope="col">Amount</th>
+              <TableCell header role="columnheader">Order</TableCell>
+              <TableCell header role="columnheader">Date</TableCell>
+              <TableCell header role="columnheader">Status</TableCell>
+              <TableCell class="starter-numeric" header role="columnheader">Amount</TableCell>
             </tr>
           </thead>
           <tbody role="rowgroup">
             {orders.map(order => (
               <tr data-order-status={order.status} role="row">
-                <th class="ui-table__cell--wide starter-order" role="rowheader" scope="row">
+                <TableCell class="starter-order" header record="wide" role="rowheader" scope="row">
                   <span>{order.item}</span>
                   <small>
                     {order.id} · {order.channel}
                   </small>
-                </th>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Date</span>
+                </TableCell>
+                <TableCell label="Date" role="cell">
                   <FormattedDate datetime={order.date}>{shortDate.format(new Date(order.date))}</FormattedDate>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                </TableCell>
+                <TableCell label="Status" role="cell">
                   <Badge variant={statusBadge(order.status)}>
                     <StatusDot />
                     {order.status}
                   </Badge>
-                </td>
-                <td class="starter-numeric" role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Amount</span>
+                </TableCell>
+                <TableCell class="starter-numeric" label="Amount" role="cell">
                   <FormattedNumber currency="USD" format="currency" value={order.amount} />
-                </td>
+                </TableCell>
               </tr>
             ))}
           </tbody>

@@ -7,6 +7,7 @@ import {
   getLumenTableHeaderClasses,
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
+  resolveLumenTableCellClasses,
   resolveLumenTableDisclosureColumn,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
@@ -140,5 +141,39 @@ describe('stacked record slots', () => {
     expect(parseLumenDataTableColumns(JSON.stringify(columns))).toEqual(columns)
     expect(parseLumenDataTableColumns([{ key: 'name', record: 'header' }])).toEqual([])
     expect(parseLumenDataTableColumns([{ key: 'name', secondary: 'yes' }])).toEqual([])
+  })
+})
+
+describe('TableCell classes', () => {
+  it('mark body cells with their record slot and secondary flag', () => {
+    expect(resolveLumenTableCellClasses()).toEqual([])
+    expect(resolveLumenTableCellClasses({ record: 'actions' })).toEqual(['ui-table__cell--actions'])
+    expect(resolveLumenTableCellClasses({ record: 'trailing', secondary: true })).toEqual([
+      'ui-table__cell--trailing',
+      'ui-table__cell--secondary'
+    ])
+    expect(resolveLumenTableCellClasses({ record: 'title', secondary: true })).toEqual(['ui-table__cell--title'])
+  })
+
+  it('give column headers only the title and secondary markers', () => {
+    expect(resolveLumenTableCellClasses({ header: true, record: 'title' })).toEqual(['ui-table__cell--title'])
+    expect(resolveLumenTableCellClasses({ header: true, record: 'actions', scope: 'col' })).toEqual([])
+    expect(resolveLumenTableCellClasses({ header: true, secondary: true })).toEqual(['ui-table__cell--secondary'])
+  })
+
+  it('give row headers the body cell classes of their row', () => {
+    expect(resolveLumenTableCellClasses({ header: true, record: 'wide', scope: 'row' })).toEqual([
+      'ui-table__cell--wide'
+    ])
+    expect(resolveLumenTableCellClasses({ header: true, record: 'meta', scope: 'rowgroup' })).toEqual([
+      'ui-table__cell--meta'
+    ])
+  })
+
+  it('ignore record values outside the slot list', () => {
+    // Props arrive from templates the type system can't check.
+    const options: object = { record: 'toString', secondary: 'yes' }
+
+    expect(resolveLumenTableCellClasses(options)).toEqual([])
   })
 })

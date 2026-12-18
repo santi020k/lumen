@@ -98,6 +98,22 @@ describe('validateCode', () => {
     expect(report.componentsChecked).toEqual(['DropdownMenu', 'Tabs'])
   })
 
+  it('accepts the Astro parts that share a React part name', () => {
+    const report = validate(
+      [
+        "import { Steps, StepsItem, Table, TableCell } from '@santi020k/lumen-astro'",
+        '<Steps><StepsItem title="Install">Add the package.</StepsItem></Steps>',
+        '<Table aria-label="Projects"><table><tbody><tr><TableCell record="title">Docs</TableCell></tr></tbody></table></Table>'
+      ].join('\n'),
+      'astro'
+    )
+
+    expect(report.issues).toEqual([])
+    expect(ruleIds("import { TableGizmo } from '@santi020k/lumen-astro'\n<TableGizmo />", 'astro')).toEqual([
+      'unknown-component'
+    ])
+  })
+
   it('still warns about an invented part name', () => {
     expect(ruleIds("import { DropdownMenuGizmo } from '@santi020k/lumen-react'\n<DropdownMenuGizmo />")).toEqual([
       'unknown-component'

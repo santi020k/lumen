@@ -13,7 +13,8 @@ import {
   type LumenReviewResult,
   RecordEditor,
   Stack,
-  Table
+  Table,
+  TableCell
 } from '@santi020k/lumen-react'
 import { useRef, useState } from 'react'
 
@@ -123,10 +124,10 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                     const sort = view.state.sorting.find(item => item.id === key)
 
                     return (
-                      <th
+                      <TableCell
+                        header
                         key={key}
-                        className={key === titleKey ? 'ui-table__cell--title' : undefined}
-                        scope="col"
+                        record={key === titleKey ? 'title' : undefined}
                         style={view.layout?.style(key)}
                         aria-sort={sortDirection(sort)}
                       >
@@ -139,21 +140,21 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                         >
                           {column?.label}
                         </Button>
-                      </th>
+                      </TableCell>
                     )
                   })}
-                  <th scope="col" style={{ width: 150 }}>
+                  <TableCell header style={{ width: 150 }}>
                     Actions
-                  </th>
+                  </TableCell>
                 </tr>
               </thead>
               <tbody>
                 {view.rows.map(row => (
                   <tr key={row.id}>
                     {(view.layout?.columnKeys ?? columns.map(column => column.key)).map(key => (
-                      <td
+                      <TableCell
                         key={key}
-                        className={key === titleKey ? 'ui-table__cell--title' : undefined}
+                        record={key === titleKey ? 'title' : undefined}
                         style={view.layout?.style(key)}
                       >
                         <Button
@@ -167,9 +168,9 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                         >
                           {key === 'name' ? row.name : row.owner}
                         </Button>
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="ui-table__cell--actions">
+                    <TableCell record="actions">
                       <Button
                         type="button"
                         variant="outline"
@@ -180,7 +181,7 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                       >
                         Edit record
                       </Button>
-                    </td>
+                    </TableCell>
                   </tr>
                 ))}
               </tbody>

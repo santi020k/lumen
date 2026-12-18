@@ -1,4 +1,4 @@
-import { Command, DataTable, Input, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-react'
+import { Command, DataTable, Input, Pagination, TableCell, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-react'
 import type { CSSProperties } from 'react'
 
 const virtualListStyle = { '--ui-list-height': '12rem' } as CSSProperties
@@ -15,16 +15,16 @@ export const DataCollectionsRecipe = () => (
       <table>
         <thead>
           <tr>
-            <th className="ui-table__cell--title" scope="col">
+            <TableCell header record="title">
               Name
-            </th>
-            <th scope="col">Status</th>
+            </TableCell>
+            <TableCell header>Status</TableCell>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td className="ui-table__cell--title">Docs</td>
-            <td>Ready</td>
+            <TableCell record="title">Docs</TableCell>
+            <TableCell>Ready</TableCell>
           </tr>
         </tbody>
       </table>

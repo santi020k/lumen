@@ -42,58 +42,66 @@ grid. Records and condensed tables set `container-type: inline-size`, so a table
 shrink-to-fit parent, such as an `inline-grid` or a `width: max-content` box, needs a definite
 width.
 
-Write an ordinary table. Table restores the semantics the stacked display drops: it adds `table`,
+Write an ordinary table, with `TableCell` for its cells in Astro and React. Table restores the
+semantics the stacked display drops: it adds `table`,
 `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written, and copies each
 column header's text into its body cells' `data-label`, which the records CSS shows as the cell's
 label. React and Elements apply this when the table mounts and keep it current as rows change; Astro
 applies it through the `UIPrimitives` runtime.
 
-```html
-<table>
-  <caption>Upcoming collections</caption>
-  <thead>
-    <tr>
-      <th class="ui-table__cell--title" scope="col">Client</th>
-      <th scope="col">Due</th>
-      <th data-numeric="true" scope="col">Amount</th>
-      <th scope="col"><span class="ui-sr-only">Actions</span></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td class="ui-table__cell--title">
-        <a class="ui-table__row-link" href="/collections/42">Example studio</a>
-        <span class="ui-table__meta">Invoice 42</span>
-      </td>
-      <td>Dec 4</td>
-      <td class="ui-table__cell--trailing" data-numeric="true">$1,240.00</td>
-      <td class="ui-table__cell--actions"><!-- icon button or menu trigger --></td>
-    </tr>
-  </tbody>
-</table>
+```astro
+<Table layout="records">
+  <table>
+    <caption>Upcoming collections</caption>
+    <thead>
+      <tr>
+        <TableCell header record="title">Client</TableCell>
+        <TableCell header>Due</TableCell>
+        <TableCell header numeric>Amount</TableCell>
+        <TableCell header><VisuallyHidden>Actions</VisuallyHidden></TableCell>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <TableCell record="title">
+          <a class="ui-table__row-link" href="/collections/42">Example studio</a>
+          <span class="ui-table__meta">Invoice 42</span>
+        </TableCell>
+        <TableCell>Dec 4</TableCell>
+        <TableCell numeric record="trailing">$1,240.00</TableCell>
+        <TableCell record="actions"><!-- icon button or menu trigger --></TableCell>
+      </tr>
+    </tbody>
+  </table>
+</Table>
 ```
 
+`TableCell` renders the native `td`, or a `th` with `header`, and writes the record classes below.
+Elements and Dioxus write them on native cells: `record="title"` is `class="ui-table__cell--title"`,
+`numeric` is `data-numeric="true"`, and a header is `<th scope="col">`.
+
 Roles, `data-label` attributes and `ui-table__label` children you write yourself are kept, so pages
-that render without the runtime can still write them; the complete typed React composition is
+that render without the runtime can still write them, with `TableCell label`; the complete typed React composition is
 [record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). `data-label=""` hides a
 cell's label. The roles keep each value paired with its column header for assistive technology, and
 the generated labels carry empty alternative text so it doesn't hear them twice. Each record card
 reads like a list row:
 
-- `ui-table__cell--title` leads the first line. Without it, a `th` in the row, or else the first
-  plain cell of a row with trailing or action cells, takes that place.
-- `ui-table__cell--trailing` holds the key figure, such as an amount, at the end of that line.
-- `ui-table__cell--actions` hugs the row's buttons or menu trigger at the end of the first line,
-  without a label.
-- `ui-table__cell--meta` takes a full-width muted line under the first line, and
-  `ui-table__cell--wide` a full-width line among the labeled cells.
+- `record="title"` (`ui-table__cell--title`) leads the first line. Without it, a `th` in the row, or
+  else the first plain cell of a row with trailing or action cells, takes that place.
+- `record="trailing"` (`ui-table__cell--trailing`) holds the key figure, such as an amount, at the
+  end of that line.
+- `record="actions"` (`ui-table__cell--actions`) hugs the row's buttons or menu trigger at the end
+  of the first line, without a label.
+- `record="meta"` (`ui-table__cell--meta`) takes a full-width muted line under the first line, and
+  `record="wide"` (`ui-table__cell--wide`) a full-width line among the labeled cells.
 - Every other cell shows its column label. Labels on title, trailing, actions and meta cells are
   hidden.
 
 Put a secondary line inside a cell with `ui-table__meta`. Link the record's title with
 `ui-table__row-link`: its hit area covers the row, so the row opens without a click handler, while
 buttons and links in other cells stay on top and keep working. Set `data-numeric="true"` on number
-cells and their headers for end alignment and tabular figures. Cells flow in a wrapping row, so a
+cells and their headers (`TableCell numeric`) for end alignment and tabular figures. Cells flow in a wrapping row, so a
 value too long to share a line, such as an email address, takes its own line; values wrap without
 truncation and keep whole words where they fit.
 
@@ -108,7 +116,7 @@ CSS-generated strings.
 
 Use this layout for operational records. Keep spreadsheet previews, multi-level headers, row and
 column spans, and tables that depend on side-by-side numeric comparison in the default scroll
-layout, or use `layout="condensed"` to keep the grid and hide `ui-table__cell--secondary` columns
+layout, or use `layout="condensed"` to keep the grid and hide `secondary` cells
 while the table is narrow, as records does too; repeat their values in the title cell inside
 `ui-table__meta ui-table__narrow`. Pagination is composed outside the table. The layout does not add
 sorting, filtering, or virtualization; sorting and selection remain DataTable contracts, and
@@ -506,7 +514,8 @@ const actions: DataTableColumn = {
 <DataTable columns={[...columns, actions]} rows={invoices} getRowLabel={invoiceLabel} selectable />
 ```
 
-In Astro and Elements, place the DropdownMenu inside an `ui-table__cell--actions` cell. Each control
+In Astro, place the DropdownMenu inside a `TableCell record="actions"`; in Elements, inside a
+`ui-table__cell--actions` cell. Each control
 in a record is a separate Tab stop. DataTable adds no row click handler, so menu, selection and
 disclosure activation never compete. To make a whole row open its record, give the record's title
 link `ui-table__row-link` instead of adding a click handler: the link stays the single keyboard stop

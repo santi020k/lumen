@@ -41,9 +41,9 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       description: [
         'Use ',
         { code: 'layout="condensed"' },
-        ' when a narrow table should stay a table. While the table is narrower than 48rem, columns marked ',
-        { code: 'ui-table__cell--secondary' },
-        ' step aside, and a ',
+        ' when a narrow table should stay a table. While the table is narrower than 48rem, ',
+        { code: 'TableCell secondary' },
+        ' columns step aside, and a ',
         { code: 'ui-table__narrow' },
         ' line in the title cell repeats their values. ',
         { code: 'scrollCue' },

@@ -594,7 +594,8 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
   if (component) return { component, detail: component.frameworkDetails[context.framework] }
 
   // Compound parts carry their own props; the catalog checks apply to the component, not its parts.
-  return context.framework === 'react' && context.index.reactParts.has(name) ? 'part' : 'unknown'
+  // Astro ships its parts, such as StepsItem and TableCell, under the React part names.
+  return context.framework !== 'elements' && context.index.reactParts.has(name) ? 'part' : 'unknown'
 }
 
 const voidElements = new Set([

@@ -1104,9 +1104,12 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 
 The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
-shared mobile labels are documented in the consumer recipe linked above. `layout="condensed"` keeps
-the row layout and hides `ui-table__cell--secondary` columns while the table is narrower than 48rem;
-repeat their values in the title cell inside `<span class="ui-table__meta ui-table__narrow">`.
+shared mobile labels are documented in the consumer recipe linked above. Write its cells with
+`TableCell`: `record` places a cell in a records card (`title`, `trailing`, `actions`, `meta` or
+`wide`), `secondary` hides it, `numeric` marks figures, and `header` renders a `th` with
+`scope="col"`. `layout="condensed"` keeps the row layout and hides `secondary` cells while the table
+is narrower than 48rem; repeat their values in the title cell inside
+`<span className="ui-table__meta ui-table__narrow">`.
 `stickyHeader` keeps the header row in view while rows scroll; set `--ui-table-max-height` through
 `style` to change the 32rem cap.
 

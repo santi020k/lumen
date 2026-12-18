@@ -883,6 +883,10 @@
       "parts": ["table", "scroll-cue"],
       "dependencies": ["Icon"]
     },
+    "TableCell": {
+      "parts": ["table"],
+      "dependencies": []
+    },
     "Tabs": {
       "parts": ["tabs"],
       "dependencies": []
