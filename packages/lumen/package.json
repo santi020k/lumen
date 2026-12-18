@@ -123,8 +123,7 @@
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
-    "semver": "catalog:",
-    "typescript": "catalog:"
+    "semver": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -140,15 +139,20 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",
+    "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",
+    "typescript": "^5.9.0 || ^6.0.0",
     "vite": "*"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     },
     "vite": {

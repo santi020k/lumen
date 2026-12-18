@@ -1179,9 +1179,6 @@ importers:
       semver:
         specifier: 'catalog:'
         version: 7.8.6
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'
@@ -1222,6 +1219,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
       vite:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.8.3)

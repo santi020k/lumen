@@ -69,6 +69,11 @@ also want to import its framework-neutral registry or diagnostics APIs:
 pnpm add @santi020k/lumen
 ```
 
+`typescript` is an optional peer dependency. `lumen doctor`, `add`, `migrate`, `audit-consumer` and
+`rollout`, and the diagnostics APIs behind them, parse project sources with the project's own
+TypeScript, `^5.9.0 || ^6.0.0`. Install it as a development dependency if the project doesn't
+already have it. Importing the package doesn't load TypeScript; it loads on the first parse.
+
 Set direction with the `dir` attribute on `html` or a containing element. Select and NativeSelect
 place their chevron from the nearest `dir="rtl"` or `dir="ltr"` ancestor, so nested LTR regions
 inside RTL work even when a consumer CSS pipeline compiles `:dir()` into language selectors.
