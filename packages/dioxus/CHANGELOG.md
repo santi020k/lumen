@@ -4,6 +4,15 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## Unreleased
+
+### Added
+
+- `WorkspacePanel` frames one area of an app view: a title that names the section, an optional
+  description and actions, and the content. `WorkspacePanelLayout::Rail` places the header beside
+  the content once the panel is 56rem wide, and `padded` spaces a group of cards. Its markup matches
+  `@santi020k/lumen-react`.
+
 ## 6.2.0
 
 ### Added

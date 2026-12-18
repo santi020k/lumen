@@ -1,5 +1,5 @@
-//! Page structure and content lists: `PageHeader`, `SectionHeader`, `Hero`, `Steps`,
-//! `StepsItem`, `FeatureGrid`, and `FeatureGridItem`.
+//! Page structure and content lists: `PageHeader`, `SectionHeader`, `Hero`, `WorkspacePanel`,
+//! `Steps`, `StepsItem`, `FeatureGrid`, and `FeatureGridItem`.
 
 use dioxus::prelude::*;
 
@@ -322,6 +322,109 @@ pub fn Hero(props: HeroProps) -> Element {
             if let Some(aside) = aside {
                 div { class: "ui-hero__aside", "data-slot": "hero-aside", {aside} }
             }
+        }
+    }
+}
+
+/// Arrangement of a [`WorkspacePanel`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum WorkspacePanelLayout {
+    /// Header above the body at every width.
+    #[default]
+    Stack,
+    /// Header beside the body once the panel itself is 56rem wide.
+    Rail,
+}
+
+impl WorkspacePanelLayout {
+    /// The `data-layout` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Stack => "stack",
+            Self::Rail => "rail",
+        }
+    }
+}
+
+/// Props for [`WorkspacePanel`].
+#[derive(Props, Clone, PartialEq)]
+pub struct WorkspacePanelProps {
+    /// The panel title. It also names the section.
+    pub title: Element,
+    /// Supporting sentence under the title.
+    pub description: Option<Element>,
+    /// Controls at the end of the header, such as a filter or a primary action.
+    pub actions: Option<Element>,
+    /// Arrangement. Give a rail panel its width from its parent.
+    #[props(default)]
+    pub layout: WorkspacePanelLayout,
+    /// Spaces a group of controls or cards inside the body.
+    #[props(default)]
+    pub padded: bool,
+    /// Heading level for the title. Defaults to 2; values outside 1-6 clamp.
+    pub heading_level: Option<i64>,
+    /// Section id. The title id is `{id}-title`; generated when unset.
+    #[props(into)]
+    pub id: Option<String>,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<section>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = section)]
+    pub attributes: Vec<Attribute>,
+    /// The panel's content.
+    pub children: Element,
+}
+
+/// A titled panel that groups a heading, optional controls and the content they describe.
+#[component]
+pub fn WorkspacePanel(props: WorkspacePanelProps) -> Element {
+    let base_id = use_id_or(props.id.as_deref());
+    let title_id = format!("{base_id}-title");
+    let class = compose([Some("ui-workspace-panel"), props.class.as_deref()]);
+    let body_class = if props.padded {
+        "ui-workspace-panel__body ui-workspace-panel__body--padded"
+    } else {
+        "ui-workspace-panel__body"
+    };
+    let title_attributes = vec![
+        attr("class", "ui-workspace-panel__title"),
+        attr("data-slot", "workspace-panel-title"),
+        attr("id", title_id.clone()),
+    ];
+    let title = heading(
+        heading_level(props.heading_level, 2),
+        title_attributes,
+        props.title,
+    );
+    let description = optional(props.description.as_ref());
+    let actions = optional(props.actions.as_ref());
+
+    rsx! {
+        section {
+            aria_labelledby: title_id,
+            class,
+            "data-layout": props.layout.as_str(),
+            "data-slot": "workspace-panel",
+            id: props.id,
+            ..props.attributes,
+            header { class: "ui-workspace-panel__header", "data-slot": "workspace-panel-header",
+                div { class: "ui-workspace-panel__heading", "data-slot": "workspace-panel-heading",
+                    {title}
+                    if let Some(description) = description {
+                        p {
+                            class: "ui-workspace-panel__description",
+                            "data-slot": "workspace-panel-description",
+                            {description}
+                        }
+                    }
+                }
+                if let Some(actions) = actions {
+                    div { class: "ui-workspace-panel__actions", "data-slot": "workspace-panel-actions", {actions} }
+                }
+            }
+            div { class: body_class, "data-slot": "workspace-panel-body", {props.children} }
         }
     }
 }

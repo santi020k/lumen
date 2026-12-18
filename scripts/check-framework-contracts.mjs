@@ -63,6 +63,7 @@ const [
       'install-command',
       'terminal',
       'world-map',
+      'workspace-panel',
       'timeline',
       'virtual-list',
       'visual-interactions',

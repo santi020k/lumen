@@ -148,7 +148,9 @@ can distinguish a cover from a working view without changing the heading level o
 3. Give the screen a focal area. Keep summary metrics open, supporting content quiet, and related
    rows grouped. Avoid equal-weight grids of nested cards.
 4. Choose materials by purpose: default Card for independent content, muted Card for tonal grouping,
-   interactive Card only when an actual action exists. Keep long reading and forms opaque.
+   interactive Card only when an actual action exists, and `WorkspacePanel` to frame one area of an
+   app view with the title, description and controls that describe it. Keep long reading and forms
+   opaque.
 5. Set action emphasis independently from semantic meaning. Web Button supports optional
    `tone="danger"` or `tone="success"` alongside its existing variant. Native adapters use their
    documented tone enum/union and intent. Tone never supplies confirmation or authorization.

@@ -3553,6 +3553,31 @@ mod examples {
         }
     }
 
+    mod layout_workspace_panel {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                WorkspacePanel {
+                    actions: rsx! { Button { size: ButtonSize::Sm, "Export" } },
+                    description: rsx! { "Requests in the last 30 days." },
+                    padded: true,
+                    title: rsx! { "Usage" },
+                    p { "1,284 requests" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the WorkspacePanel example rendered nothing");
+        }
+    }
+
     mod layout_affix {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

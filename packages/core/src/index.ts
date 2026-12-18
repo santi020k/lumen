@@ -352,15 +352,19 @@ export {
   normalizeLumenSchemaIssues
 } from './forms.js'
 export {
+  getLumenWorkspacePanelBodyClasses,
   type LumenHeadingLevel,
   type LumenHeroLayout,
   type LumenSectionHeaderSize,
+  type LumenWorkspacePanelLayout,
   lumenHeadingLevels,
   lumenHeroLayouts,
   lumenSectionHeaderSizes,
+  lumenWorkspacePanelLayouts,
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
-  resolveLumenSectionHeaderSize
+  resolveLumenSectionHeaderSize,
+  resolveLumenWorkspacePanelLayout
 } from './headers.js'
 export {
   enhanceLumenHeadingAnchor,

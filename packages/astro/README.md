@@ -211,6 +211,20 @@ contains `PhoneInput`; pages without the component do not evaluate or download t
 <PhoneInput countryValue="CO" locale="en-US" name="hospitalPhone" />
 ```
 
+## Workspace panels
+
+`WorkspacePanel` frames one area of an app view: a title that names the section, an optional
+description and `actions` slot, and the content in the default slot. `layout="rail"` places the
+header beside the content once the panel itself is 56rem wide, and `padded` spaces a group of
+cards in the body.
+
+```astro
+<WorkspacePanel title="Usage" description="Requests in the last 30 days." padded>
+  <Button slot="actions" size="sm" variant="secondary">Export</Button>
+  <StatGroup>…</StatGroup>
+</WorkspacePanel>
+```
+
 ## Public styling parts
 
 Give a `Hero` instance a class and set `--ui-hero-title-size`, `--ui-hero-title-measure`,

@@ -1,0 +1,77 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/workspace-panel.css'
+
+import {
+  getLumenWorkspacePanelBodyClasses,
+  type LumenHeadingLevel,
+  type LumenWorkspacePanelLayout,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel,
+  resolveLumenWorkspacePanelLayout
+} from '@santi020k/lumen-core'
+
+import { createLumenAstroRenderId } from '../internal/render-id'
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  class?: string | null
+  className?: string
+  /** Supporting sentence under the title. The `description` slot replaces it. */
+  description?: string
+  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /**
+   * `rail` places the header beside the body once the panel itself is 56rem wide, so give it a
+   * width from its parent. `stack` keeps the header above the body at every width.
+   * @default "stack"
+   */
+  layout?: LumenWorkspacePanelLayout
+  /** Spaces a group of controls or cards inside the body. */
+  padded?: boolean
+  /** Panel title, which names the panel. Required unless you fill the `title` slot. */
+  title?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  description,
+  headingLevel,
+  id,
+  layout,
+  padded = false,
+  title,
+  ...rest
+} = Astro.props
+
+const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
+const resolvedLayout = resolveLumenWorkspacePanelLayout(layout)
+const titleId = `${id || createLumenAstroRenderId(Astro.request, 'ui-workspace-panel')}-title`
+const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-workspace-panel'], classProp, className)
+---
+
+<section
+  aria-labelledby={titleId}
+  class:list={classList}
+  data-layout={resolvedLayout}
+  data-slot="workspace-panel"
+  id={id}
+  {...passthrough}
+>
+  <header class="ui-workspace-panel__header" data-slot="workspace-panel-header">
+    <div class="ui-workspace-panel__heading" data-slot="workspace-panel-heading">
+      <Heading class="ui-workspace-panel__title" data-slot="workspace-panel-title" id={titleId}><slot name="title">{title}</slot></Heading>
+      {hasDescription && (
+        <p class="ui-workspace-panel__description" data-slot="workspace-panel-description"><slot name="description">{description}</slot></p>
+      )}
+    </div>
+    {Astro.slots.has('actions') && (
+      <div class="ui-workspace-panel__actions" data-slot="workspace-panel-actions"><slot name="actions" /></div>
+    )}
+  </header>
+  <div class:list={getLumenWorkspacePanelBodyClasses(padded)} data-slot="workspace-panel-body"><slot /></div>
+</section>

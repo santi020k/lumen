@@ -45,6 +45,11 @@ icon, and accessibility conventions.
 - **Application shell:** `Sidebar` or `NavigationMenu` for primary navigation, `Breadcrumb` when the
   hierarchy is deeper than one level, and one main landmark. Keep mobile navigation reachable
   without conflicting active states.
+- **App view areas:** `WorkspacePanel` frames one area, such as a chart, a settings group or a set
+  of cards, with a title that names the section, an optional `description` and `actions`, and
+  `padded` for a group of cards. `layout="rail"` moves the header beside the content once the panel
+  itself is 56rem wide. Use `SectionHeader` when the content needs a heading but no frame. Don't
+  write `ui-workspace-panel` classes by hand.
 - **Data workspace:** `SearchField` or `Command` for discovery, `FilterBar` for filters, `DataTable`
   for rows, `Pagination` for server-backed collections, and `ChangeSummary` to review edits.
   `DataTable` renders its own `loading` skeleton rows and empty message; it doesn't filter or

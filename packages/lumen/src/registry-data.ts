@@ -4264,6 +4264,20 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: ['Button', 'styles', 'runtime']
+    },
+    {
+      name: 'WorkspacePanel',
+      type: 'component',
+      description: 'Groups a titled header, optional controls, and the content they describe in a named panel.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/WorkspacePanel.astro',
+        'packages/react/src/server-components.tsx',
+        'packages/elements/src/components/workspace-panel.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles']
     }
   ]
 } as const satisfies LumenRegistry

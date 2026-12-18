@@ -1295,6 +1295,11 @@
     "parts": ["watermark"],
     "dependencies": []
   },
+  "WorkspacePanel": {
+    "stylesheet": "styles/components/workspace-panel.css",
+    "parts": ["workspace-panel"],
+    "dependencies": []
+  },
   "WorldMap": {
     "stylesheet": "styles/components/world-map.css",
     "parts": ["world-map", "button", "spinner", "select", "icon"],

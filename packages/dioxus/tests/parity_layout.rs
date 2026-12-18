@@ -414,5 +414,25 @@ fn cases() -> Vec<(&'static str, Element)> {
             "watermark-default",
             rsx! { Watermark { class: "extra", p { "cspell:ignore Csvg Ctext Fsvg Ftext Fwww Body" } } },
         ),
+        (
+            "workspace-panel-default",
+            rsx! { WorkspacePanel { title: rsx! { "Usage" }, p { "Chart" } } },
+        ),
+        (
+            "workspace-panel-rail",
+            rsx! {
+                WorkspacePanel {
+                    actions: rsx! { Button { size: ButtonSize::Sm, "Export" } },
+                    class: "extra",
+                    description: rsx! { "Requests in the last 30 days." },
+                    heading_level: 3,
+                    id: "usage",
+                    layout: WorkspacePanelLayout::Rail,
+                    padded: true,
+                    title: rsx! { "Usage" },
+                    p { "Cards" }
+                }
+            },
+        ),
     ]
 }

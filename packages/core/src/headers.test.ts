@@ -1,6 +1,12 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { resolveLumenHeadingLevel, resolveLumenHeroLayout, resolveLumenSectionHeaderSize } from './headers.js'
+import {
+  getLumenWorkspacePanelBodyClasses,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout,
+  resolveLumenSectionHeaderSize,
+  resolveLumenWorkspacePanelLayout
+} from './headers.js'
 
 describe('resolveLumenHeadingLevel', () => {
   it('keeps valid levels', () => {
@@ -52,5 +58,22 @@ describe('resolveLumenSectionHeaderSize', () => {
     expect(resolveLumenSectionHeaderSize(undefined)).toBe('md')
     expect(resolveLumenSectionHeaderSize('lg')).toBe('md')
     expect(resolveLumenSectionHeaderSize(3)).toBe('md')
+  })
+})
+
+describe('WorkspacePanel helpers', () => {
+  it('stacks unless the rail layout is requested', () => {
+    expect(resolveLumenWorkspacePanelLayout('rail')).toBe('rail')
+    expect(resolveLumenWorkspacePanelLayout('stack')).toBe('stack')
+    expect(resolveLumenWorkspacePanelLayout('Rail')).toBe('stack')
+    expect(resolveLumenWorkspacePanelLayout(undefined)).toBe('stack')
+  })
+
+  it('adds the padded body modifier only when asked', () => {
+    expect(getLumenWorkspacePanelBodyClasses()).toEqual(['ui-workspace-panel__body'])
+    expect(getLumenWorkspacePanelBodyClasses(true)).toEqual([
+      'ui-workspace-panel__body',
+      'ui-workspace-panel__body--padded'
+    ])
   })
 })

@@ -1708,6 +1708,35 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  // Elements authors the header parts, so the actions slot and the body need their data-slot wrappers.
+  WorkspacePanel: `${elementsHeader}
+
+<lumen-workspace-panel padded>
+  <div data-slot="workspace-panel-header">
+    <div data-slot="workspace-panel-heading">
+      <h3 data-slot="workspace-panel-title">Usage</h3>
+      <p data-slot="workspace-panel-description">Requests and errors across every project in the last 30 days.</p>
+    </div>
+    <div data-slot="workspace-panel-actions">
+      <lumen-button size="sm" variant="secondary">Export</lumen-button>
+    </div>
+  </div>
+  <div data-slot="workspace-panel-body">
+    <lumen-grid gap="md" style="--ui-grid-min: 12rem">
+      <lumen-stat>
+        <lumen-stat-label>Requests</lumen-stat-label>
+        <lumen-stat-value>1,284</lumen-stat-value>
+        <lumen-stat-description>Illustrative data</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Errors</lumen-stat-label>
+        <lumen-stat-value>12</lumen-stat-value>
+        <lumen-stat-description>Illustrative data</lumen-stat-description>
+      </lumen-stat>
+    </lumen-grid>
+  </div>
+</lumen-workspace-panel>
+`,
   ReorderableList: `${elementsHeader}
 
 <lumen-reorderable-list label="Gallery order" move-buttons>

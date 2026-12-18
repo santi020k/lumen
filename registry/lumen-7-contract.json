@@ -113,6 +113,41 @@
         "packages/react/src/combobox-options.test.tsx"
       ],
       "docs": ["docs/ai-usage.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
+    },
+    {
+      "id": "workspace-panel-component",
+      "kind": "adoption",
+      "area": "Workspace panels",
+      "currentContract": "Lumen 6.2 ships @santi020k/lumen-react/styles/workspace-panel.css without a component, and the React README asks consumers to write ui-workspace-panel section, header, title, description and body markup with their own useId label.",
+      "replacement": "Lumen 7 adds WorkspacePanel to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, lumen-workspace-panel to @santi020k/lumen-elements, and resolveLumenWorkspacePanelLayout with getLumenWorkspacePanelBodyClasses to @santi020k/lumen-core. The panel is a section named by its title, with description, actions, padded, headingLevel and layout=\"rail\" props. The rules ship as the workspace-panel component stylesheet in every web adapter, and they match data-slot parts as well as classes.",
+      "migration": "Replace hand-written ui-workspace-panel markup with WorkspacePanel: move the heading text to title, the supporting sentence to description, header controls to actions, data-layout=\"rail\" to layout=\"rail\", and the padded body modifier to padded. Import styles/components/workspace-panel.css; the 6.2 React path still loads the same rules, so the change can land one panel at a time.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/headers.ts",
+        "packages/core/src/headers.test.ts",
+        "packages/astro/components/WorkspacePanel.astro",
+        "packages/astro/headers.test.ts",
+        "packages/react/src/server-components.tsx",
+        "packages/react/src/headers.test.tsx",
+        "packages/react/src/workspace-panel-styles.test.ts",
+        "packages/elements/src/components/workspace-panel.ts",
+        "packages/elements/src/components/workspace-panel.test.ts",
+        "packages/dioxus/src/layout/headers.rs",
+        "packages/dioxus/tests/parity_layout.rs"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
     }
   ],
   "removedExports": [

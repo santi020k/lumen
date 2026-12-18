@@ -528,6 +528,7 @@ const figmaNodeIdByComponent = {
   VisuallyHidden: '513:374',
   WaterfallChart: '610:6492',
   Watermark: '287:19',
+  WorkspacePanel: undefined,
   WorldMap: '611:389'
 } as const satisfies Record<LumenComponentName, string | undefined>
 
@@ -697,6 +698,7 @@ export const componentCollections: ComponentCollection[] = [
       'PageHeader',
       'SectionHeader',
       'Hero',
+      'WorkspacePanel',
       'SettingsRow'
     ]
   },
@@ -7059,6 +7061,41 @@ const apiReferenceByComponent = {
       'Reveals the content on focus for keyboard-accessible skip or helper controls.'
     ),
     apiRow('children', 'phrasing content', 'required', 'Provides content for assistive technology.')
+  ],
+  WorkspacePanel: [
+    apiRow(
+      'title',
+      'string | ReactNode / title slot',
+      'required',
+      'Names the panel. The section is labelled by this heading.'
+    ),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow(
+      'actions',
+      'ReactNode / actions slot',
+      '-',
+      'Places controls, such as a filter or a primary action, at the end of the header.'
+    ),
+    apiRow(
+      'layout',
+      '"stack" | "rail"',
+      '"stack"',
+      'rail puts the header beside the body once the panel itself is 56rem wide, so give it a width from its parent. stack keeps the header on top.'
+    ),
+    apiRow('padded', 'boolean', 'false', 'Spaces a group of controls or cards inside the body.'),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+    ),
+    apiRow('children', 'default slot', '-', 'The panel content.'),
+    apiRow(
+      'heading, description, heading-level (Elements)',
+      'attributes',
+      '-',
+      'lumen-workspace-panel generates the header text from these attributes when you do not author the title as a data-slot child. Author the header to add actions.'
+    )
   ]
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
@@ -7341,6 +7378,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
     distinction:
       'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
+  },
+  WorkspacePanel: {
+    when: 'Use to frame one area of an app view, such as a chart, a settings group, or a set of cards, with a title, a description, and its own controls.',
+    distinction:
+      'Use SectionHeader when the content needs a heading but no frame, and Card for a single item in a list. A rail panel moves its header beside the body from its own width, not the viewport.'
   },
   SectionHeader: {
     when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
@@ -9313,6 +9355,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Offers starter prompts that fill a PromptComposer, so an empty conversation has a clear first step.',
       '<PromptSuggestions suggestions={[{ label: "Summarize the release" }, { label: "Find breaking changes" }]} target="composer" />'
+    ],
+    [
+      'WorkspacePanel',
+      'Layout',
+      'Groups a titled header, optional controls, and the content they describe in a named panel.',
+      '<WorkspacePanel title="Usage" description="Requests in the last 30 days." padded><Stat><StatLabel>Requests</StatLabel><StatValue>1,284</StatValue></Stat></WorkspacePanel>'
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({

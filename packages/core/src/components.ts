@@ -240,7 +240,8 @@ export const lumenComponentNames = [
   'SecretValue',
   'Reasoning',
   'MessageActions',
-  'PromptSuggestions'
+  'PromptSuggestions',
+  'WorkspacePanel'
 ] as const
 
 export type LumenComponentName = (typeof lumenComponentNames)[number]
@@ -506,7 +507,8 @@ export const lumenComponentBehavior = {
   ChangeSummary: { astro: 'none', elements: 'registered-element', react: 'component' },
   FilterBar: { astro: 'none', elements: 'registered-element', react: 'component' },
   VisuallyHidden: { astro: 'none', elements: 'registered-element', react: 'component' },
-  Watermark: { astro: 'none', elements: 'registered-element', react: 'component' }
+  Watermark: { astro: 'none', elements: 'registered-element', react: 'component' },
+  WorkspacePanel: { astro: 'none', elements: 'registered-element', react: 'component' }
 } as const satisfies Readonly<Record<LumenComponentName, LumenComponentBehavior>>
 
 export interface LumenGlobalBehavior {
@@ -709,6 +711,19 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['world-map-frame', 'world-map-zoom-controls'],
     rootSlot: 'world-map',
+    stability: 'stable'
+  },
+  WorkspacePanel: {
+    customProperties: [],
+    parts: [
+      'workspace-panel-header',
+      'workspace-panel-heading',
+      'workspace-panel-title',
+      'workspace-panel-description',
+      'workspace-panel-actions',
+      'workspace-panel-body'
+    ],
+    rootSlot: 'workspace-panel',
     stability: 'stable'
   }
 } as const satisfies Partial<Record<LumenComponentName, LumenStylingContract>>

@@ -182,5 +182,20 @@ export default ({ h, L }) => ({
     L.Watermark,
     { className: 'extra' },
     h('p', null, 'cspell:ignore Csvg Ctext Fsvg Ftext Fwww Body')
+  ),
+  'workspace-panel-default': h(L.WorkspacePanel, { title: 'Usage' }, h('p', null, 'Chart')),
+  'workspace-panel-rail': h(
+    L.WorkspacePanel,
+    {
+      actions: h(L.Button, { size: 'sm' }, 'Export'),
+      className: 'extra',
+      description: 'Requests in the last 30 days.',
+      headingLevel: 3,
+      id: 'usage',
+      layout: 'rail',
+      padded: true,
+      title: 'Usage'
+    },
+    h('p', null, 'Cards')
   )
 })

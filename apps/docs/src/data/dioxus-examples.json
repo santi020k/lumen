@@ -583,6 +583,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Watermark { content: \"Draft\",\n            p { \"Quarterly plan\" }\n        }\n    }\n}",
     "group": "layout"
   },
+  "WorkspacePanel": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorkspacePanel {\n            actions: rsx! { Button { size: ButtonSize::Sm, \"Export\" } },\n            description: rsx! { \"Requests in the last 30 days.\" },\n            padded: true,\n            title: rsx! { \"Usage\" },\n            p { \"1,284 requests\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
   "Affix": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Affix { offset: 64.0,\n            Button { \"Save changes\" }\n        }\n    }\n}",
     "group": "layout"

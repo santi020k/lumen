@@ -44,3 +44,15 @@ export type LumenSectionHeaderSize = (typeof lumenSectionHeaderSizes)[number]
 
 /** Visual hierarchy only; heading level remains independent. */
 export const resolveLumenSectionHeaderSize = (value: unknown): LumenSectionHeaderSize => (value === 'sm' ? 'sm' : 'md')
+
+export const lumenWorkspacePanelLayouts = ['stack', 'rail'] as const
+
+export type LumenWorkspacePanelLayout = (typeof lumenWorkspacePanelLayouts)[number]
+
+/** `rail` puts the header beside the body once the panel is 56rem wide; anything else stacks. */
+export const resolveLumenWorkspacePanelLayout = (value: unknown): LumenWorkspacePanelLayout =>
+  value === 'rail' ? 'rail' : 'stack'
+
+/** Body classes: `padded` spaces a group of controls or cards inside the body. */
+export const getLumenWorkspacePanelBodyClasses = (padded = false): string[] =>
+  padded ? ['ui-workspace-panel__body', 'ui-workspace-panel__body--padded'] : ['ui-workspace-panel__body']

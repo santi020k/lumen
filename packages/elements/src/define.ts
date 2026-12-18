@@ -403,6 +403,10 @@ import {
   lumenVisualEffectElementConfig
 } from './components/visual-interactions.js'
 import {
+  LumenWorkspacePanelElement as GranularLumenWorkspacePanelElement,
+  lumenWorkspacePanelElementConfig
+} from './components/workspace-panel.js'
+import {
   LumenWorldMapElement as GranularLumenWorldMapElement,
   lumenWorldMapElementConfig
 } from './components/world-map.js'
@@ -948,6 +952,7 @@ const elementConfigs = {
   FormattedNumber: lumenFormattedNumberElementConfig,
   Grid: lumenGridElementConfig,
   Hero: lumenHeroElementConfig,
+  WorkspacePanel: lumenWorkspacePanelElementConfig,
   HoverCard: {
     attributeClasses: {
       glass: {
@@ -14763,6 +14768,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Grid: GranularLumenGridElement,
   FeatureGrid: GranularLumenFeatureGridElement,
   Hero: GranularLumenHeroElement,
+  WorkspacePanel: GranularLumenWorkspacePanelElement,
   PageHeader: GranularLumenPageHeaderElement,
   Steps: GranularLumenStepsElement,
   SectionHeader: GranularLumenSectionHeaderElement,
@@ -15176,7 +15182,8 @@ export {
   GranularLumenStepsElement as LumenStepsElement,
   GranularLumenSwipeCardElement as LumenSwipeCardElement,
   GranularLumenTerminalElement as LumenTerminalElement,
-  GranularLumenTimerElement as LumenTimerElement
+  GranularLumenTimerElement as LumenTimerElement,
+  GranularLumenWorkspacePanelElement as LumenWorkspacePanelElement
 }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'

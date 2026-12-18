@@ -1838,37 +1838,42 @@ changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-ch
 
 ## Workspace panels
 
-Import `@santi020k/lumen-react/styles/workspace-panel.css` alongside the foundation. A panel
-groups a heading, optional controls and the content they describe. Set `data-layout="rail"` to
-place the header beside the content once the panel itself is at least 56rem wide. A rail panel
-measures its own width, so give it a width from its parent, such as a block, a grid track or a
-flex item that grows. Omit the attribute for a stacked header at every width. The padded body
-modifier provides spacing for a group of controls or cards. The rules sit in Lumen's component
-layer, so Tailwind utilities can override them.
+`WorkspacePanel` frames one area of an app view: a title that names the section, an optional
+description and controls, and the content they describe. Import its component stylesheet with the
+foundation. `layout="rail"` places the header beside the content once the panel itself is at least
+56rem wide. A rail panel measures its own width, so give it a width from its parent, such as a
+block, a grid track or a flex item that grows. The default `stack` layout keeps the header on top
+at every width. `padded` spaces a group of controls or cards inside the body. The rules sit in
+Lumen's component layer, so Tailwind utilities can override them.
 
 ```tsx
-import { type ReactNode, useId } from 'react'
-import '@santi020k/lumen-react/styles/workspace-panel.css'
+import '@santi020k/lumen-react/styles/components/workspace-panel.css'
+
+import { Button, WorkspacePanel } from '@santi020k/lumen-react'
+import type { ReactNode } from 'react'
 
 export function SchedulePanel({ children }: { children: ReactNode }) {
-  // Each panel names itself, so several panels on one page keep their own headings.
-  const headingId = useId()
-
   return (
-    <section className="ui-workspace-panel" aria-labelledby={headingId} data-layout="rail">
-      <header className="ui-workspace-panel__header">
-        <div>
-          <h2 className="ui-workspace-panel__title" id={headingId}>
-            Schedule
-          </h2>
-          <p className="ui-workspace-panel__description">Upcoming appointments for your team.</p>
-        </div>
-      </header>
-      <div className="ui-workspace-panel__body ui-workspace-panel__body--padded">{children}</div>
-    </section>
+    <WorkspacePanel
+      actions={
+        <Button size="sm" variant="secondary">
+          New appointment
+        </Button>
+      }
+      description="Upcoming appointments for your team."
+      layout="rail"
+      padded
+      title="Schedule"
+    >
+      {children}
+    </WorkspacePanel>
   )
 }
 ```
+
+The panel generates the id that links its title to the section; pass `id` to choose it, and the
+title id becomes `{id}-title`. `@santi020k/lumen-react/styles/workspace-panel.css` from 6.2 still
+loads the same rules.
 
 ## Studio media workspace
 

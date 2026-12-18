@@ -350,7 +350,9 @@ export {
   Typography,
   type TypographyProps,
   VisuallyHidden,
-  type VisuallyHiddenProps
+  type VisuallyHiddenProps,
+  WorkspacePanel,
+  type WorkspacePanelProps
 } from './server-components.js'
 
 type AlertVariant = 'default' | 'destructive' | 'success' | 'warning'

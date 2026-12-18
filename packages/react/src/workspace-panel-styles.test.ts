@@ -1,4 +1,4 @@
-// The workspace panel stylesheet is hand-written, so these checks guard its cascade and layout contract.
+// These checks guard the cascade and layout contract of the generated workspace panel rules.
 // The React package has no Node types, so it reads files through the TypeScript system host and
 // converts the file URL itself.
 import { sys } from 'typescript'
@@ -13,7 +13,8 @@ const filePath = (url: URL): string => {
   return /^\/[A-Za-z]:\//u.test(path) ? path.slice(1) : path
 }
 
-const css = sys.readFile(filePath(new URL('../styles/workspace-panel.css', import.meta.url))) ?? ''
+const readCss = (path: string): string => sys.readFile(filePath(new URL(path, import.meta.url))) ?? ''
+const css = readCss('../../core/styles/parts/workspace-panel.css')
 
 test('file URLs become local paths on every platform', () => {
   expect(filePath(new URL('file:///home/lumen/a%20b.css'))).toBe('/home/lumen/a b.css')
@@ -23,6 +24,13 @@ test('file URLs become local paths on every platform', () => {
 
 test('the workspace panel stylesheet is readable', () => {
   expect(css).toContain('.ui-workspace-panel')
+})
+
+test('the 6.2 stylesheet path loads the component stylesheet', () => {
+  expect(readCss('../styles/workspace-panel.css')).toContain('@import "./components/workspace-panel.css";')
+  expect(readCss('../styles/components/workspace-panel.css')).toContain(
+    '@santi020k/lumen-core/styles/components/workspace-panel.css'
+  )
 })
 
 test('workspace panel rules sit in the Lumen component layer so utilities can override them', () => {
@@ -45,6 +53,6 @@ test('rail tracks have no minimum width, so a narrow stacked panel fits its gap'
 })
 
 test('header text can shrink and break long words', () => {
-  expect(css).toMatch(/\.ui-workspace-panel__header > \* \{\s*min-width: 0;/u)
+  expect(css).toMatch(/\.ui-workspace-panel__header > :where\(\*\) \{\s*min-width: 0;/u)
   expect(css).toMatch(/\.ui-workspace-panel__description \{[^}]*overflow-wrap: anywhere;/u)
 })

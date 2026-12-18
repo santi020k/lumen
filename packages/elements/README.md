@@ -1809,6 +1809,31 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
 
+## Workspace panels
+
+`lumen-workspace-panel` frames one area of an app view and exposes a region named by its title.
+Set `heading`, `description` and `heading-level` to generate the header text, and put the content
+in a `workspace-panel-body` child. To add controls, author the header yourself; generated parts
+never replace authored ones. `layout="rail"` places the header beside the body once the panel
+itself is 56rem wide, and `padded` spaces a group of cards in the body.
+
+```html
+<lumen-workspace-panel heading="Usage" description="Requests in the last 30 days." padded>
+  <div data-slot="workspace-panel-body">…</div>
+</lumen-workspace-panel>
+
+<lumen-workspace-panel layout="rail">
+  <div data-slot="workspace-panel-header">
+    <div data-slot="workspace-panel-heading">
+      <h2 data-slot="workspace-panel-title">Schedule</h2>
+      <p data-slot="workspace-panel-description">Upcoming appointments for your team.</p>
+    </div>
+    <div data-slot="workspace-panel-actions"><lumen-button size="sm">New</lumen-button></div>
+  </div>
+  <div data-slot="workspace-panel-body">…</div>
+</lumen-workspace-panel>
+```
+
 ## Dashboard composition
 
 Use `size="sm"` on `lumen-section-header` for card-level headings, or `size="md"` for the default

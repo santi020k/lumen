@@ -375,9 +375,6 @@ On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselv
 
 For 7.0.0, these items turn private class contracts into public API:
 
-- **P1: `WorkspacePanel` component** for React, Astro, Elements and Dioxus. It wraps
-  `workspace-panel.css`, which today ships without a component: fenix patches 6.1.0 to get it and
-  writes the classes in 59 places. Record it in `registry/lumen-7-contract.json`.
 - **P1: `Combobox` form value.** fenix and nomad-counter rebuild Combobox as a searchable select:
   the field shows the chosen label, the form submits its value, and typed text reverts on close.
   Decide whether that is a `Combobox` mode or a searchable `Select`, then ship it in every web
@@ -399,6 +396,10 @@ After 7.0.0:
 - **P1: LanguageToggle link mode.** Add an `href` per locale with `hreflang`, `lang` and
   `aria-current`, plus a segmented variant. 10 projects build route links because
   `LumenLocaleOption` has no `href`.
+- **P2: `WorkspacePanel` beyond the web.** 7.0.0 ships it for Astro, React, Elements and Dioxus.
+  Map it to SwiftUI, Compose, React Native and ArkUI panel conventions or record why a platform
+  keeps its own grouping, and add a Lumen UI Library asset so the Figma plugin recognizes it.
+  Then move fenix's 59 hand-written panels to the component.
 - **P2: Page recipes.**
   - Add `ErrorState kind="not-found"` (14 hand-built 404 pages).
   - Promote the docs site's internal `LegalPage` to a `legal-page` recipe (11 projects).

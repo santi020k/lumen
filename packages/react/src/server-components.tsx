@@ -1,5 +1,6 @@
 import {
   formatLumenNumber,
+  getLumenWorkspacePanelBodyClasses,
   isLumenStepsMarkerHidden,
   type LumenFeatureGridColumns,
   type LumenFeatureGridVariant,
@@ -11,6 +12,7 @@ import {
   type LumenSectionHeaderSize,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
+  type LumenWorkspacePanelLayout,
   lumenFormattedNumberFallback,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
@@ -27,7 +29,8 @@ import {
   resolveLumenSidebarItemLink,
   resolveLumenStepsCounterOffset,
   resolveLumenStepsLayout,
-  resolveLumenStepsStart
+  resolveLumenStepsStart,
+  resolveLumenWorkspacePanelLayout
 } from '@santi020k/lumen-core'
 import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/icon-data'
 import {
@@ -624,6 +627,78 @@ export const SectionHeader = ({
         {children}
       </HeaderLayoutParts>
     </header>
+  )
+}
+
+export interface WorkspacePanelProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
+  /** Controls at the end of the header, such as a filter or a primary action. */
+  actions?: ReactNode
+  /** The panel's content. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Heading element for the title. Defaults to 2; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /**
+   * `rail` places the header beside the body once the panel itself is 56rem wide, so give it a
+   * width from its parent. `stack` keeps the header above the body at every width.
+   * @default "stack"
+   */
+  layout?: LumenWorkspacePanelLayout
+  /** Spaces a group of controls or cards inside the body. */
+  padded?: boolean
+  /** Panel title, which names the panel. */
+  title: ReactNode
+}
+
+/** A titled panel that groups a heading, optional controls and the content they describe. */
+export const WorkspacePanel = ({
+  actions,
+  children,
+  className,
+  description,
+  headingLevel,
+  id,
+  layout,
+  padded = false,
+  title,
+  ...props
+}: WorkspacePanelProps) => {
+  const generatedId = useId()
+  const titleId = `${id ?? generatedId}-title`
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={composeClassName('ui-workspace-panel', className)}
+      data-layout={resolveLumenWorkspacePanelLayout(layout)}
+      data-slot="workspace-panel"
+      id={id}
+      {...props}
+    >
+      <header className="ui-workspace-panel__header" data-slot="workspace-panel-header">
+        <div className="ui-workspace-panel__heading" data-slot="workspace-panel-heading">
+          {createElement(
+            `h${resolveLumenHeadingLevel(headingLevel, 2)}`,
+            { className: 'ui-workspace-panel__title', 'data-slot': 'workspace-panel-title', id: titleId },
+            title
+          )}
+          {hasHeaderContent(description) && (
+            <p className="ui-workspace-panel__description" data-slot="workspace-panel-description">
+              {description}
+            </p>
+          )}
+        </div>
+        {hasHeaderContent(actions) && (
+          <div className="ui-workspace-panel__actions" data-slot="workspace-panel-actions">
+            {actions}
+          </div>
+        )}
+      </header>
+      <div className={composeClassName(...getLumenWorkspacePanelBodyClasses(padded))} data-slot="workspace-panel-body">
+        {children}
+      </div>
+    </section>
   )
 }
 

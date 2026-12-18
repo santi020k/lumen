@@ -1031,6 +1031,10 @@
       "parts": ["watermark"],
       "dependencies": []
     },
+    "WorkspacePanel": {
+      "parts": ["workspace-panel"],
+      "dependencies": []
+    },
     "WorldMap": {
       "parts": ["select", "world-map"],
       "dependencies": ["Button", "Icon"]

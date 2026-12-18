@@ -2205,6 +2205,120 @@
     width: 100%;
   }
 
+  /* Workspace panels group a heading, optional controls and the content they describe. Each part
+     matches its class or its data-slot, so Web Components authors can write only the data-slot. */
+  .ui-workspace-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    min-width: 0;
+    gap: 0.45rem;
+    padding: 0.45rem;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .ui-workspace-panel > [data-slot="workspace-panel-header"],
+  .ui-workspace-panel > .ui-workspace-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 2rem);
+    border: 0;
+    border-radius: 1.1rem;
+    background: hsl(var(--surface));
+  }
+
+  /* The header's text wrapper and controls shrink so long words wrap inside a narrow panel. */
+  .ui-workspace-panel > [data-slot="workspace-panel-header"] > :where(*),
+  .ui-workspace-panel > .ui-workspace-panel__header > :where(*) {
+    min-width: 0;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-title"],
+  .ui-workspace-panel__header .ui-workspace-panel__title {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+    font-weight: var(--ui-heading-weight, 700);
+    line-height: 1.15;
+    letter-spacing: var(--ui-heading-tracking, -0.035em);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-description"],
+  .ui-workspace-panel__header .ui-workspace-panel__description {
+    margin: 0.5rem 0 0;
+    max-width: 65ch;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-actions"],
+  .ui-workspace-panel__header > .ui-workspace-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-workspace-panel > [data-slot="workspace-panel-body"],
+  .ui-workspace-panel > .ui-workspace-panel__body {
+    min-width: 0;
+    border-radius: 1.1rem;
+    background: hsl(var(--canvas));
+  }
+
+  .ui-workspace-panel[data-padded] > [data-slot="workspace-panel-body"],
+  .ui-workspace-panel__body--padded {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  /* A rail panel measures its own width, so a narrow panel in a wide viewport stays stacked. */
+  .ui-workspace-panel[data-layout="rail"] {
+    container-type: inline-size;
+    /* No minimum widths: stacked children span both tracks and the gap, which must fit a narrow panel. */
+    grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
+  }
+
+  .ui-workspace-panel[data-layout="rail"] > :where(*) {
+    grid-column: 1 / -1;
+  }
+
+  @container (min-width: 56rem) {
+    .ui-workspace-panel[data-layout="rail"] > [data-slot="workspace-panel-header"],
+    .ui-workspace-panel[data-layout="rail"] > .ui-workspace-panel__header {
+      grid-column: 1;
+      flex-flow: column nowrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 1.5rem;
+    }
+
+    .ui-workspace-panel[data-layout="rail"] > [data-slot="workspace-panel-body"],
+    .ui-workspace-panel[data-layout="rail"] > .ui-workspace-panel__body {
+      grid-column: 2;
+    }
+
+    .ui-workspace-panel[data-layout="rail"] [data-slot="workspace-panel-title"],
+    .ui-workspace-panel[data-layout="rail"] .ui-workspace-panel__title {
+      font-size: clamp(1.4rem, 2vw, 2rem);
+      line-height: 1.05;
+      letter-spacing: var(--ui-heading-tracking, -0.04em);
+    }
+  }
+
   /* Steps: numbered documentation steps. Numbers are a CSS counter so `start` works without JavaScript. */
   .ui-steps {
     --ui-steps-gap: 1.75rem;
