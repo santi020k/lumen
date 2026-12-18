@@ -156,6 +156,60 @@ export const inlineImports = async (file, seen = new Set(), fonts = new Map()) =
   return lines.join('\n')
 }
 
+const findCssCharacter = (source, start, character) => {
+  for (let index = start; index < source.length; index += 1) {
+    const literalEnd = skipCssLiteral(source, index)
+
+    if (literalEnd !== index) {
+      index = literalEnd
+
+      continue
+    }
+
+    if (source[index] === character) return index
+  }
+
+  throw new Error('Unterminated @font-face rule.')
+}
+
+/**
+ * Drop byte-identical repeats of an `@font-face` rule, keeping the first. Theme stylesheets each
+ * declare the fonts they use so they can load alone; once inlined, every repeat would embed the
+ * same base64 font again.
+ */
+export const removeDuplicateFontFaces = source => {
+  const seen = new Set()
+  const parts = []
+  let copiedThrough = 0
+
+  for (let index = 0; index < source.length; index += 1) {
+    const literalEnd = skipCssLiteral(source, index)
+
+    if (literalEnd !== index) {
+      index = literalEnd
+
+      continue
+    }
+
+    if (source[index] !== '@' || !source.startsWith('@font-face', index)) continue
+
+    const end = findCssCharacter(source, findCssCharacter(source, index, '{'), '}')
+    const rule = source.slice(index, end + 1)
+
+    if (seen.has(rule)) {
+      parts.push(source.slice(copiedThrough, index))
+
+      copiedThrough = source[end + 1] === '\n' ? end + 2 : end + 1
+    } else {
+      seen.add(rule)
+    }
+
+    index = end
+  }
+
+  return parts.length ? parts.join('') + source.slice(copiedThrough) : source
+}
+
 const isNameCharacter = character => {
   if (character === undefined) return false
 
@@ -285,7 +339,7 @@ export const addAriaStateAliases = source => {
 const componentAdapterPaths = [join(root, 'scripts/dioxus-css/inputs.css')]
 
 export const buildDioxusCss = async () => {
-  const flattened = await inlineImports(sourcePath)
+  const flattened = removeDuplicateFontFaces(await inlineImports(sourcePath))
   const aliased = addAriaStateAliases(flattened)
 
   if (aliased === null) throw new Error('Expected checkbox and switch state rules in the standalone CSS.')

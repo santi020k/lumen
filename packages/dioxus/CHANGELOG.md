@@ -17,6 +17,13 @@ published Lumen package.
   when the list closes, and emptying the text clears the choice. `value`, `default_value` and
   `on_value_change` then hold the option value. Its markup matches `@santi020k/lumen-react`.
 
+### Changed
+
+- `LUMEN_CSS` declares each embedded font face once. The Studio and Voltage themes repeated the
+  base Inter faces, so the stylesheet every app embeds falls from 1.71 MB to 1.35 MB.
+- The published crate leaves out `tests/` and `examples/`, about 1.9 MB uncompressed. Run the
+  gallery examples from a checkout of the repository.
+
 ## 6.2.0
 
 ### Added

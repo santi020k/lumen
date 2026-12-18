@@ -109,7 +109,8 @@ snake case: `default_value`, `on_value_change`, and so on.
 | Dioxus Native    | `["native"]`           | `dx serve --platform native` or `cargo run` | Blitz engine; see [Dioxus Native support](#dioxus-native-support) |
 | Server rendering | `dioxus-ssr`           | `dioxus_ssr::render_element(...)`           | Static HTML, for sites and emails                                 |
 
-The crate ships runnable examples that share one gallery page with every component:
+The repository's `packages/dioxus` folder holds runnable examples that share one gallery page with
+every component. Run them from a checkout; the published crate leaves out the examples and tests:
 
 ```sh
 cargo run --example gallery --features native-example   # Dioxus Native

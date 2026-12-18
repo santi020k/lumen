@@ -5,7 +5,13 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { addAriaStateAliases, buildDioxusCss, embedLocalFontUrls, inlineImports } from './generate-dioxus-css.mjs'
+import {
+  addAriaStateAliases,
+  buildDioxusCss,
+  embedLocalFontUrls,
+  inlineImports,
+  removeDuplicateFontFaces
+} from './generate-dioxus-css.mjs'
 import { buildDioxusChartPaints, readDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
 test('checkbox and switch state rules gain aria-checked twins', () => {
@@ -127,6 +133,51 @@ test('external, embedded, non-font and quoted lookalike URLs remain unchanged', 
   ].join('\n')
 
   assert.equal(await embedLocalFontUrls(css, '/unused/entry.css'), css)
+})
+
+test('repeated font faces keep only their first declaration', () => {
+  const inter = '@font-face { font-family: "Lumen Inter"; src: url("data:font/woff2;base64,AAAA"); }'
+  const geist = '@font-face { font-family: "Lumen Geist"; src: url("data:font/woff2;base64,BBBB"); }'
+  const css = [inter, '.a { b: c; }', geist, inter, '@layer theme {', inter, '}', '.d { e: f; }'].join('\n')
+
+  assert.equal(
+    removeDuplicateFontFaces(css),
+    [inter, '.a { b: c; }', geist, '@layer theme {', '}', '.d { e: f; }'].join('\n')
+  )
+})
+
+test('font faces in comments and strings are not rules', () => {
+  const css = [
+    '@font-face { font-family: "A"; }',
+    '/* @font-face { font-family: "A"; } */',
+    '.x::before { content: "@font-face { font-family: \\"A\\"; }"; }'
+  ].join('\n')
+
+  assert.equal(removeDuplicateFontFaces(css), css)
+})
+
+test('font face deduplication rejects an unterminated rule and stays linear', () => {
+  assert.throws(() => removeDuplicateFontFaces('@font-face { font-family: "A";'), /Unterminated @font-face/u)
+
+  const rule = '@font-face { font-family: "A"; }\n'
+  const started = performance.now()
+  const css = removeDuplicateFontFaces(rule.repeat(50_000))
+
+  assert.equal(css, rule)
+
+  assert.ok(performance.now() - started < 2000)
+})
+
+test('the bundled stylesheet declares each font face once', async () => {
+  const css = await buildDioxusCss()
+  const faces = css
+    .split('@font-face')
+    .slice(1)
+    .map(rule => rule.slice(0, rule.indexOf('}')))
+
+  assert.ok(faces.length > 0)
+
+  assert.equal(new Set(faces).size, faces.length)
 })
 
 test('the bundled stylesheet is self-contained and carries the button resets', async () => {

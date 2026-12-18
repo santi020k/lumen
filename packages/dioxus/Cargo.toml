@@ -12,11 +12,10 @@ documentation = "https://docs.rs/lumen-dioxus"
 readme = "README.md"
 keywords = ["dioxus", "ui", "components", "design-system", "blitz"]
 categories = ["gui", "web-programming", "wasm"]
+# Ship only what builds: tests, fixtures and the gallery examples stay in the repository.
 include = [
     "src/**",
     "assets/lumen.css",
-    "examples/**",
-    "tests/**",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
