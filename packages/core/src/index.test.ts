@@ -1,6 +1,7 @@
 import { describe, expect, test as it, test } from 'vitest'
 
 import { createFigmaColorCollection } from './figma-color-variables.js'
+import { getLumenIcon, lumenIconNames, renderLumenIconSvg, resolveLumenIconName } from './icons.js'
 import {
   applyDataViewState,
   canPlaceScheduleEvent,
@@ -24,7 +25,6 @@ import {
   exportThemeCss,
   exportThemeDesignTokens,
   getContrastRatio,
-  getLumenIcon,
   getLumenIconPack,
   getRegisteredLumenIconNames,
   getScheduleConflicts,
@@ -46,7 +46,6 @@ import {
   lumenGlassEffectTokenNames,
   lumenGlassTokenNames,
   lumenGlobalBehaviors,
-  lumenIconNames,
   lumenLightTheme,
   lumenMotion,
   lumenPackages,
@@ -66,11 +65,9 @@ import {
   pinDataViewColumn,
   registerLumenIconPack,
   renderLumenCodeHtml,
-  renderLumenIconSvg,
   resizeScheduleEvent,
   resizeScheduleEvents,
   resolveLumenAstroProps,
-  resolveLumenIconName,
   saveDataViewState,
   saveScheduleEvents,
   scoreThemeContrast,

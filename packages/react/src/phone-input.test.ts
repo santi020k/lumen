@@ -3,11 +3,17 @@
 import { createEmptyLumenPhoneNumber, getLumenPhoneCountry } from '@santi020k/lumen-core/phone'
 import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
 import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
+import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
 import { act, createElement, createRef, type SyntheticEvent } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 
 import { PhoneInput, PhoneNumber } from './components.js'
+
+// These tests cover a loaded engine; phone-engine-loading.test.ts covers the input before it loads.
+beforeAll(async () => {
+  await loadLumenPhoneEngine()
+})
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)

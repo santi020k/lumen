@@ -421,8 +421,8 @@ independently; unspecified edges fall back to `padding`.
 
 `@santi020k/lumen-core/phone` provides localized country metadata, supplementary flag labels,
 as-you-type formatting, validation, pasted international-number detection, and E.164 output for the
-web and React Native adapters. It's built on libphonenumber-js and adds about 54 KB gzip to a
-browser bundle. Since Lumen 7 the root entry no longer re-exports it.
+web and React Native adapters. It's built on libphonenumber-js and adds about 53 KB gzip to a
+bundle. Since Lumen 7 the root entry no longer re-exports it.
 Malformed locale tags retain ISO country-name fallbacks and use English collation for country lists.
 
 ```ts
@@ -432,6 +432,22 @@ const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
 const phone = resolveLumenPhoneNumber(colombia, '6015550123')
+```
+
+In the browser, load the engine on demand instead. `@santi020k/lumen-core/phone-loader` exports
+`loadLumenPhoneEngine`, which bundlers split into its own chunk, and `getLoadedLumenPhoneEngine`,
+which returns the engine synchronously once it has loaded. It also exports the helpers that need no
+engine: `getLumenPhoneCountries`, `getLumenPhoneCountry`, `getLumenPhoneFlag`,
+`formatLumenPhoneNumber`, `createEmptyLumenPhoneNumber` and `sanitizeLumenPhoneInput`, about 3 KB
+gzip together. The React and Elements phone components use it.
+
+```ts
+import { getLumenPhoneCountry, loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
+
+const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
+const engine = await loadLumenPhoneEngine()
+
+if (colombia && engine) render(engine.resolveLumenPhoneNumber(colombia, '6015550123'))
 ```
 
 Flag artwork is separate, and each flag is its own module of about a kilobyte.
@@ -449,8 +465,25 @@ if (source) image.src = source
 else image.removeAttribute('src')
 ```
 
-It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
-`renderLumenIconSvg` so framework adapters can render icons by name.
+## Icons by name
+
+`@santi020k/lumen-core/icon-loader` loads one Lucide icon at a time, by any name `getLumenIcon`
+takes. Each icon is its own module of a few hundred bytes, so a browser downloads only the icons a
+page shows; the first icon also loads a 35 KB gzip map of icon modules. `getLoadedLumenIcon` returns
+an icon that has already loaded, and registered packs such as `brand:github` are available at once.
+
+```ts
+import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
+
+await loadLumenIcon('search')
+element.innerHTML = renderLoadedLumenIconSvg('search') ?? ''
+```
+
+`@santi020k/lumen-core/icons` holds the whole Lucide-backed map (`lumenIcons`, `lumenIconNames`)
+with `getLumenIcon`, `resolveLumenIconName` and `renderLumenIconSvg`, about 170 KB gzip. Use it on
+servers, in build scripts and on pages that list the catalog. Since Lumen 7 the root entry no longer
+re-exports them; it keeps `registerLumenIconPack`, `createLumenIconElement`, `renderLumenIconDataSvg`
+and the icon types.
 
 Client code that draws a few known icons can skip the full map: `createLumenIconElement` builds the
 same decorative `<svg>` with DOM APIs from one definition in `@santi020k/lumen-core/icon-data`.
@@ -611,9 +644,14 @@ build time. This entrypoint has no runtime registry and allows unused definition
 import { Search, X } from '@santi020k/lumen-core/icon-data'
 ```
 
+Unbundled, this entrypoint loads Lucide's barrel, which imports every icon as its own module, so
+a dev server or server renderer that imports it loads them all. Lumen's own components import the
+few icons they draw from `@santi020k/lumen-core/component-icons` instead, a small copy generated
+from the same catalog.
+
 React consumers can import both the renderer and definitions from
-`@santi020k/lumen-react/icons`. Existing `getLumenIcon`, runtime names, and registered icon packs
-remain supported through the original API. The interface selection in `icons/lumen.icons.json`
+`@santi020k/lumen-react/icons`. Runtime names and registered icon packs load through
+`@santi020k/lumen-core/icon-loader`, and `getLumenIcon` remains in `@santi020k/lumen-core/icons`. The interface selection in `icons/lumen.icons.json`
 controls the generated exports; run `pnpm run generate:platform-icons` after catalog changes.
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#static-react-icons).
 

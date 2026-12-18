@@ -1,12 +1,20 @@
 // @vitest-environment jsdom
 
 import type { LumenComboSeries } from '@santi020k/lumen-core'
+import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
 import { beforeAll, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { defineLumenElements } from './index.js'
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements(customElements)
+  // Chart and phone elements register once their modules load, and phone elements resolve numbers
+  // synchronously once the phone engine has loaded.
+  await Promise.all([
+    customElements.whenDefined('lumen-bar-chart'),
+    customElements.whenDefined('lumen-phone-input'),
+    loadLumenPhoneEngine()
+  ])
 })
 
 beforeEach(() => {

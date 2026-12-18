@@ -4,10 +4,12 @@ import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 import { defineLumenWorldMap } from './components/world-map.js'
 import { defineLumenElements, enhanceLumenCalendars } from './define.js'
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements()
 
   defineLumenWorldMap()
+
+  await customElements.whenDefined('lumen-heatmap')
 })
 
 afterEach(() => {

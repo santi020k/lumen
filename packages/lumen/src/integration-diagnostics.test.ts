@@ -1245,11 +1245,34 @@ describe('Lumen 7 moved phone imports', () => {
     expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flag-sources'")
   })
 
+  it('points root icon catalog imports at the catalog subpath and the loader', async () => {
+    const source = [
+      "import { getLumenIcon, registerLumenIconPack, renderLumenIconSvg as svg } from '@santi020k/lumen-core'",
+      'export { lumenIconNames } from "@santi020k/lumen-core"',
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('icons.ts', source)).filter(item => item.rule === 'moved-icon-catalog-export')
+
+    expect(findings.map(item => item.message.split(' ')[0]).sort()).toEqual([
+      'getLumenIcon',
+      'lumenIconNames',
+      'renderLumenIconSvg'
+    ])
+    expect(findings[0]).toMatchObject({ file: 'icons.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toContainEqual(
+      expect.stringContaining("import { renderLumenIconSvg as svg } from '@santi020k/lumen-core/icons'")
+    )
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/icon-loader'")
+  })
+
   it('does not flag the new subpaths or unrelated modules', async () => {
     const source = [
       "import { getLumenPhoneCountry, type LumenPhoneNumber } from '@santi020k/lumen-core/phone'",
       "import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'",
       "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'",
+      "import { getLumenIcon, lumenIcons } from '@santi020k/lumen-core/icons'",
+      "import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'",
+      "import { registerLumenIconPack, type LumenIconData } from '@santi020k/lumen-core'",
       "import { resolveLumenPhoneNumber } from './local-phone'",
       ''
     ].join('\n')
@@ -1257,5 +1280,49 @@ describe('Lumen 7 moved phone imports', () => {
 
     expect(rules).not.toContain('moved-phone-export')
     expect(rules).not.toContain('moved-phone-flag-source')
+    expect(rules).not.toContain('moved-icon-catalog-export')
+  })
+})
+
+describe('Lumen 7 moved Elements imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-elements-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points chart and phone constructors at their subpaths and keeps alias bindings', async () => {
+    const source = [
+      "import { defineLumenElements, LumenBarChartElement as BarChart } from '@santi020k/lumen-elements'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/define'",
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('elements.ts', source)).filter(item => item.rule === 'moved-elements-export')
+
+    expect(findings).toHaveLength(2)
+    expect(findings[0]).toMatchObject({ file: 'elements.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toEqual([
+      expect.stringContaining("import { LumenBarChartElement as BarChart } from '@santi020k/lumen-elements/charts'"),
+      expect.stringContaining("import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'")
+    ])
+  })
+
+  it('does not flag the new subpaths or elements that stayed in the root entry', async () => {
+    const source = [
+      "import { defineLumenElements, LumenButtonElement, LumenChartElement } from '@santi020k/lumen-elements'",
+      "import { defineLumenChartElements, LumenBarChartElement } from '@santi020k/lumen-elements/charts'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('ok.ts', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-elements-export')
   })
 })

@@ -47,6 +47,70 @@
       "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
     },
     {
+      "id": "icons-on-demand",
+      "kind": "breaking",
+      "area": "icons",
+      "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
+      "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon also loads the map of icon modules, about 35 KB gzip, and each icon is a chunk of a few hundred bytes. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
+      "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/icon-loader.ts",
+        "packages/core/src/icon-loader.test.ts",
+        "packages/core/src/icon-modules.ts",
+        "packages/react/src/named-icon.test.ts",
+        "packages/elements/src/icon-loading.test.ts",
+        "packages/lumen/src/v7-removals.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md", "packages/react/README.md"]
+    },
+    {
+      "id": "phone-engine-on-demand",
+      "kind": "breaking",
+      "area": "phone input",
+      "currentContract": "Lumen 6 React PhoneInput and the Elements lumen-phone-input and lumen-phone-number import libphonenumber-js with its full metadata, about 53 KB gzip, so every bundle that registers the Elements catalog or renders a React PhoneInput ships the phone engine, and each validates a number as soon as it is rendered or typed.",
+      "replacement": "Lumen 7 loads the phone engine on demand. @santi020k/lumen-core/phone-loader exports loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the phone helpers that need no engine: getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, formatLumenPhoneNumber, createEmptyLumenPhoneNumber and sanitizeLumenPhoneInput. @santi020k/lumen-core/phone keeps every helper synchronous for servers and native apps. A browser phone input accepts typing and country choices at once, keeps the number as typed and reports no validation error until the engine loads, then formats and validates the number and reports it through onValueChange or ui:phone-change. Streaming React server rendering and hydration wait for the engine; renderToString and renderToStaticMarkup send the number as typed unless the server loaded the engine first. lumen-phone-number shows the number as written until the engine loads. Astro renders phone input on the server with the engine, and its browser controller already loads separately.",
+      "migration": "Tests and code that read a React or Elements phone input's validity, e164 or formatted number right after rendering or typing must await loadLumenPhoneEngine from @santi020k/lumen-core/phone-loader first, or wait for the next change report. A React server that renders with renderToString or renderToStaticMarkup should await loadLumenPhoneEngine before rendering. In browser code, import country helpers from @santi020k/lumen-core/phone-loader rather than @santi020k/lumen-core/phone.",
+      "packages": ["@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/phone-loader.ts",
+        "packages/core/src/phone-loader.test.ts",
+        "packages/core/src/phone-countries.ts",
+        "packages/react/src/phone-engine-loading.test.ts",
+        "packages/react/src/phone-engine-server.test.ts",
+        "packages/elements/src/phone-engine-loading.test.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "packages/core/README.md",
+        "packages/react/README.md",
+        "packages/elements/README.md"
+      ]
+    },
+    {
+      "id": "elements-families-on-demand",
+      "kind": "breaking",
+      "area": "elements registration",
+      "currentContract": "Lumen 6 @santi020k/lumen-elements and @santi020k/lumen-elements/define export every element constructor, and defineLumenElements defines every requested element before it returns, so registering any component, even one, loads the chart and phone element code with the rest of the catalog.",
+      "replacement": "Lumen 7 moves the sixteen chart elements to @santi020k/lumen-elements/charts, which exports their constructors, defineLumenChartElements, lumenChartElementNames and lumenChartElementDefinitions, and the phone input with lumen-country-flag and lumen-phone-number to @santi020k/lumen-elements/phone, which exports their constructors and defineLumenPhoneElements. defineLumenElements keeps its signature and still accepts every catalog name: it defines the other elements at once and loads the chart or phone module the first time it registers one of them, defining those tags when the module arrives. A module that fails to load is reported through reportError and requested again by the next registration. Every element passes properties set before it was defined to its setters once it upgrades. lumenElementDefinitions lists only the elements the define module registers itself.",
+      "migration": "Import chart and phone element constructors from @santi020k/lumen-elements/charts and @santi020k/lumen-elements/phone instead of the Elements root or /define entry; lumen doctor reports each as moved-elements-export. Code that checks instanceof or reads a chart or phone element right after registering should register it with defineLumenChartElements or defineLumenPhoneElements, which define their elements at once, or await customElements.whenDefined for the tag. Combine lumenElementDefinitions with lumenChartElementDefinitions and LumenPhoneInputElement where code lists the full catalog.",
+      "packages": ["@santi020k/lumen-elements", "@santi020k/lumen"],
+      "evidence": [
+        "packages/elements/src/chart-elements.ts",
+        "packages/elements/src/phone-elements.ts",
+        "packages/elements/src/deferred-elements.test.ts",
+        "packages/elements/src/index.test.ts",
+        "packages/lumen/src/v7-removals.ts",
+        "packages/lumen/src/integration-diagnostics.test.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "packages/elements/README.md",
+        "docs/data-visualization.md",
+        "packages/lumen/README.md"
+      ]
+    },
+    {
       "id": "theme-script",
       "kind": "adoption",
       "area": "theme bootstrap",
@@ -192,13 +256,37 @@
     "@santi020k/lumen#migrateLumenVersion",
     "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
     "@santi020k/lumen-core#formatLumenPhoneNumber",
+    "@santi020k/lumen-core#getLumenIcon",
     "@santi020k/lumen-core#getLumenPhoneCountries",
     "@santi020k/lumen-core#getLumenPhoneCountry",
     "@santi020k/lumen-core#getLumenPhoneFlag",
     "@santi020k/lumen-core#getLumenPhoneFlagSource",
+    "@santi020k/lumen-core#lumenIconNames",
+    "@santi020k/lumen-core#lumenIcons",
+    "@santi020k/lumen-core#renderLumenIconSvg",
+    "@santi020k/lumen-core#resolveLumenIconName",
     "@santi020k/lumen-core#resolveLumenPhoneNumber",
     "@santi020k/lumen-core#sanitizeLumenPhoneInput",
-    "@santi020k/lumen-core/phone#getLumenPhoneFlagSource"
+    "@santi020k/lumen-core/phone#getLumenPhoneFlagSource",
+    "@santi020k/lumen-elements#LumenBarChartElement",
+    "@santi020k/lumen-elements#LumenBoxPlotElement",
+    "@santi020k/lumen-elements#LumenBulletChartElement",
+    "@santi020k/lumen-elements#LumenCalendarHeatmapElement",
+    "@santi020k/lumen-elements#LumenComboChartElement",
+    "@santi020k/lumen-elements#LumenCountryFlagElement",
+    "@santi020k/lumen-elements#LumenDumbbellChartElement",
+    "@santi020k/lumen-elements#LumenFunnelChartElement",
+    "@santi020k/lumen-elements#LumenHeatmapElement",
+    "@santi020k/lumen-elements#LumenHistogramElement",
+    "@santi020k/lumen-elements#LumenLineChartElement",
+    "@santi020k/lumen-elements#LumenLollipopChartElement",
+    "@santi020k/lumen-elements#LumenPhoneInputElement",
+    "@santi020k/lumen-elements#LumenPhoneNumberElement",
+    "@santi020k/lumen-elements#LumenPieChartElement",
+    "@santi020k/lumen-elements#LumenRangeChartElement",
+    "@santi020k/lumen-elements#LumenScatterChartElement",
+    "@santi020k/lumen-elements#LumenSparklineElement",
+    "@santi020k/lumen-elements#LumenWaterfallChartElement"
   ],
   "documentation": ["docs/releases/v7.0.0.md", "docs/migrating-v6-to-v7.md", "CONTRIBUTING.md"],
   "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",

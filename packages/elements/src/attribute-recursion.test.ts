@@ -81,7 +81,7 @@ const observedAttributesOf = (tagName: string): string[] => {
   return Array.isArray(observed) ? observed.filter((name): name is string => typeof name === 'string') : []
 }
 
-beforeAll(() => {
+beforeAll(async () => {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
 
   // jsdom reports callback exceptions here; a recorded overflow fails the owning test.
@@ -99,6 +99,9 @@ beforeAll(() => {
     },
     get: name => customElements.get(name)
   })
+
+  // Chart elements register through the same guarded registry once their module loads.
+  await customElements.whenDefined('lumen-sparkline')
 })
 
 afterEach(() => {

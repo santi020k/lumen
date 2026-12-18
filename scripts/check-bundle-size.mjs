@@ -59,6 +59,16 @@ const measurements = [
     packageName: '@santi020k/lumen-core',
     raw: 4_200
   },
+  // Lumen 7 also loads the phone engine, libphonenumber-js with its metadata (about 53 KB gzip), on
+  // demand. A browser phone field loads these first: the loader, country helpers and calling codes.
+  { file: 'packages/core/dist/phone-loader.js', gzip: 700, packageName: '@santi020k/lumen-core', raw: 1_400 },
+  { file: 'packages/core/dist/phone-countries.js', gzip: 1_400, packageName: '@santi020k/lumen-core', raw: 3_600 },
+  {
+    file: 'packages/core/dist/phone-countries.generated.js',
+    gzip: 1_600,
+    packageName: '@santi020k/lumen-core',
+    raw: 4_200
+  },
 
   { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
   { file: 'packages/core/dist/combobox.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 9_000 },
@@ -74,6 +84,19 @@ const measurements = [
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_200 },
   { file: 'packages/react/dist/change-summary.js', gzip: 550, packageName: '@santi020k/lumen-react', raw: 1_500 },
   { file: 'packages/elements/dist/chart-html.js', gzip: 4_300, packageName: '@santi020k/lumen-elements', raw: 20_000 },
+  // defineLumenElements loads these on demand: 11,042 and 3,946 gzip bytes in December 2026.
+  {
+    file: 'packages/elements/dist/chart-elements.js',
+    gzip: 12_000,
+    packageName: '@santi020k/lumen-elements',
+    raw: 68_000
+  },
+  {
+    file: 'packages/elements/dist/phone-elements.js',
+    gzip: 4_400,
+    packageName: '@santi020k/lumen-elements',
+    raw: 21_000
+  },
   {
     file: 'packages/astro/runtime/controllers/data-table.ts',
     gzip: 1_450,

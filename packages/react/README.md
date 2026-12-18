@@ -224,6 +224,13 @@ const [phone, setPhone] = useState(() => createEmptyLumenPhoneNumber(colombia))
 <PhoneInput value={phone} onValueChange={setPhone} locale="en-US" />
 ```
 
+`PhoneInput` loads the phone engine, libphonenumber-js with its metadata, after it renders. Until
+then it accepts typing and country choices, keeps the number as typed and shows no validation error;
+once the engine loads, it formats and validates the number and calls `onValueChange` again.
+Streaming server rendering and hydration wait for the engine. With `renderToString` or
+`renderToStaticMarkup`, await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader`
+before rendering to send the formatted number.
+
 ## Dropdown menus
 
 Compose dropdown menus from the public trigger, content, item, and separator parts. Items close the
@@ -1102,7 +1109,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ;<Icon icon={Search} label="Search" />
 ```
 
-The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
+The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
+loads each catalog icon on demand, a few hundred bytes per icon plus a 35 KB map with the first icon,
+instead of the 170 KB catalog, and shows its children until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
+imported artwork at once. A server that should send named icons in its HTML loads them first with
+`loadLumenIcon` from `@santi020k/lumen-core/icon-loader`, or streams the page so React waits for them.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
 shared mobile labels are documented in the consumer recipe linked above. Write its cells with
 `TableCell`: `record` places a cell in a records card (`title`, `trailing`, `actions`, `meta` or

@@ -1,7 +1,7 @@
 'use client'
 
 import { composeClassName } from '@santi020k/lumen-core'
-import { X } from '@santi020k/lumen-core/icon-data'
+import { X } from '@santi020k/lumen-core/component-icons'
 import {
   type ComponentPropsWithoutRef,
   type KeyboardEvent,

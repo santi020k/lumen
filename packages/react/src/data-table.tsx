@@ -11,7 +11,7 @@ import {
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
 } from '@santi020k/lumen-core'
-import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/icon-data'
+import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/component-icons'
 import { type ComponentPropsWithoutRef, type ReactNode, use, useId, useMemo, useState } from 'react'
 
 import { Button, Checkbox, Field, Label, type LumenGlassProp, NativeSelect } from './components.js'

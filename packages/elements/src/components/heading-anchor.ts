@@ -7,7 +7,7 @@ import {
   normalizeLumenHeadingAnchorLevel,
   resolveLumenHeadingAnchorHref
 } from '@santi020k/lumen-core'
-import { Check, Copy, X } from '@santi020k/lumen-core/icon-data'
+import { Check, Copy, X } from '@santi020k/lumen-core/component-icons'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
 import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.js'

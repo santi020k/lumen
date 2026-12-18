@@ -91,7 +91,9 @@ and visual guidance.
   React Native, SwiftUI, and Compose catalogs.
 - Import phone helpers from `@santi020k/lumen-core/phone`, never the core root entry. Browser code
   loads flags with `loadLumenPhoneFlagSource` from `/phone-flags`; only server rendering and native
-  code may use the eager `/phone-flag-sources` map.
+  code may use the eager `/phone-flag-sources` map. Browser components load the phone engine with
+  `loadLumenPhoneEngine` and take country helpers from `/phone-loader`; a browser chunk that loads
+  only with a phone field, such as the Astro phone controller, may import `/phone`.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.

@@ -29,6 +29,14 @@ const L = await import(pathToFileURL(join(reactRoot, 'packages/react/dist/index.
 const flags = await import(pathToFileURL(join(reactRoot, 'packages/core/dist/phone-flags.js')).href)
 
 await Promise.all(['CO', 'GB', 'US'].map(region => flags.loadLumenPhoneFlagSource(region)))
+// Named icons load on demand the same way; load the ones the Icon and SpeedDial cases name.
+const icons = await import(pathToFileURL(join(reactRoot, 'packages/core/dist/icon-loader.js')).href)
+
+await Promise.all(['pencil', 'search', 'trash'].map(name => icons.loadLumenIcon(name)))
+// So does the phone engine, which PhoneInput needs to render on the server.
+const phone = await import(pathToFileURL(join(reactRoot, 'packages/core/dist/phone-loader.js')).href)
+
+await phone.loadLumenPhoneEngine()
 // React 19 hoists an image preload hint ahead of the markup; it is not part of the component.
 const preloadPrefix = '<link rel="preload"'
 

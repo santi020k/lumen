@@ -1,5 +1,7 @@
+import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 
 import { describe, expect, test as it } from 'vitest'
 
@@ -7,10 +9,30 @@ import { Icon as NamedIcon } from './components.js'
 import { Icon, Search } from './icons.js'
 
 describe('static React icons', () => {
-  it('renders the same SVG and decorative semantics as the named API', () => {
+  it('renders the same SVG and decorative semantics as the named API', async () => {
+    await loadLumenIcon('search')
+
     expect(renderToStaticMarkup(createElement(Icon, { icon: Search, size: 'sm' }))).toBe(
       renderToStaticMarkup(createElement(NamedIcon, { name: 'search', size: 'sm' }))
     )
+  })
+
+  it('server-renders a named icon once it has loaded, and its children before', async () => {
+    const render = () => renderToStaticMarkup(createElement(NamedIcon, { name: 'arrow-right' }, '*'))
+
+    expect(render()).toBe('<span aria-hidden="true" class="ui-icon">*</span>')
+
+    await loadLumenIcon('arrow-right')
+
+    expect(render()).toContain('<svg aria-hidden="true" class="ui-icon__svg lucide-arrow-right"')
+  })
+
+  it('waits for named icons when the server streams', async () => {
+    const { prelude } = await prerender(createElement(NamedIcon, { name: 'arrow-left' }, '*'))
+    const markup = await new Response(prelude).text()
+
+    expect(markup).toContain('class="ui-icon__svg lucide-arrow-left"')
+    expect(markup).not.toContain('*')
   })
 
   it('preserves labels, custom attributes, classes, and nested SVG data', () => {

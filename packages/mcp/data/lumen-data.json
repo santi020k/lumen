@@ -15,7 +15,7 @@
       "Backdrop": "c4c8fe80342f0e3f0f320927db8a9dea80dfad4e5f4507e9d06014be154003c5",
       "BackToTop": "9b903f4ba6bc11876c4910c8e0cc8a2a43927fcfd9f0b8fe6bccdf7987eb7a92",
       "Badge": "f1396b628278a4b714c2986bf4d43746b6a82ab4d0c057dd2822ef46c60764bd",
-      "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
+      "BarChart": "98cb14aeac315cbc35dbdb4a09ce52fe94ee5dfc7940c2c7493402555e7c88b0",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
       "Button": "381899f4888008acfefc0b3ad2d0041e81d358debfba58cd2d12d638582cb2d7",
@@ -35,7 +35,7 @@
       "CheckboxCard": "25cef0e29dbf6fc315b658f6f230656803e2fce4a3bec3479a456e1997b4eb3c",
       "CheckboxGroup": "c39c74cccf5ccc1045a2b377456583e177f7a991a91185bdbff9d869cef8b421",
       "Collapsible": "8059e2271d50eb5fb8ce44eeec940a76e53a20be3b7fa93880bf707202f153d3",
-      "Code": "a1bb476d090195ec2142cb0eafdbe5b7ae746986f860822b8a14b8256b943df8",
+      "Code": "31103ef152a18e4a9d0d7fc239eb33b8a4f4e6ef73a5376f8bee15589b98982f",
       "CodeTabs": "7ed3401bd7f9ccad454db8c0b66335831fa7ec7f6818adfc08e248f94da4c823",
       "Combobox": "83862aa5f4e77f99bd74bfc0b1a64da47354a610af3c09a83cbef68013750ba5",
       "Container": "b2a00f65d6e0c14e9845510af7f6db1d9958b47ee4a7f1c4b4235732c919c89f",
@@ -45,7 +45,7 @@
       "ContextMenu": "1011c547d9a451d7fb11b679f68cffa751521aaba9ce7c41f957663701f32b65",
       "ColorPicker": "39b4530a512d502c9db2550122e60296e813b41cc5be8377e730be0e27732e8f",
       "DataTable": "c8d49dac63123e3e384f61f6684e9d900cae54ae3ade272c424dc6251aab14f0",
-      "DatePicker": "90752676c72b910c3d0ab5dfb75f431157aa584bd3027567c6a753ecc39d59b6",
+      "DatePicker": "a71ed77101916330049c271c963e056a712429bf24487dc398b23d440234982c",
       "DateRangePicker": "7a5c1373ccb30d65b29bf104d49c07d4e65a34cdfe662f4dc4aa14cfe26d3aa3",
       "Dialog": "38ae3e11044e0215fdc17d9fe788c61d5152c26add483533fe0c098fe652f13b",
       "DialogHeader": "f5debafd0ec997d1a0feabefe9c9e4487ef2c0cec6c4bf43019330dfb96ba6d6",
@@ -69,10 +69,10 @@
       "FormattedDate": "3f9ef7a4c2e1b08f21380e34f383b6625563fce45a0f9fbe57bb3a6717d8fbf0",
       "FormattedNumber": "3e9a4623cf74a76ed828b41b3e8f9eeff461afd08d134ed90a326cadb1e5fa39",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
-      "HeadingAnchor": "5c7b697b5f3d34dd1d764adde928229fff7953ab7828fbfb131c2a734820e934",
+      "HeadingAnchor": "0cdec5c6d74aac9277a1b7e620c1ae89a380615a3d51822be794c55cb0d24c35",
       "Hero": "3b5f337d709483944bc74259244bbe24389baaa319a99435e9b4b10c847a9e45",
       "HoverCard": "cd78ccd0c1615e8fda30bf86492cd3c87ea591aea2dbcf8611bfd061682fec46",
-      "Icon": "a6099a4bb17dd2f59292086b6da33738b2c380a628327935385bff6203159e36",
+      "Icon": "8af9e255b101bfbf45fb8453936e120811b446c3712bdd255a1292ec18446e22",
       "Image": "33d43ec154ae6709d1510156ee92471e10654ce5bed5d7731bf0bf7bd9ff30da",
       "DeviceFrame": "94df7c81c718f2e3b741e56fc8caecc3bffc3148ebb0801fddb13ccefa91a480",
       "ImageComparison": "466dc83a485ecc3eaca523b40333e4a768a8d878adc895b55949c8ac0246a339",
@@ -91,7 +91,7 @@
       "Kbd": "0db6fa11278249fb8609871d166091c03f800ff7ecf1918831754d701a893967",
       "Label": "dbe498b1bab806a4cb7e000ba427c53c33517433b9b6d60c65a65e6c023308e8",
       "Link": "d443148fbc52add3ba08d659975e5ff578877c22ff4aecf0de97edbc7b71e200",
-      "LineChart": "817d1e8e46dfb3fa8ebd6f487d4854879c145eddb4ac13e256a20d8505648b2c",
+      "LineChart": "c5bd10ce4aa5574c8e3b6a3ab992b085528d88519f9ee08a4204826a03b242f9",
       "ListBox": "445ce3cf536839665224e9b1a6ed9dfdc5992b13f60c6ad4b83b8c26dfd5dae1",
       "LoadMore": "7f7218a9b92e3defaa508644c156d73e1f3ba339dc290598f139dd8bef2cb155",
       "Marker": "3b45c250c3623679ef861d61fc69a9b2b8f162196feb2ab616d7793f2ad70959",
@@ -103,18 +103,18 @@
       "AmountField": "bb78405be4d88f37a42398cbb9f7d5f765157d64e349bf6341a8359c0d98a948",
       "NumberField": "e88264162a534884e5759ce34c13bbe2eb8f81453ccc4e976bda7d32c91603c3",
       "PageHeader": "57c2b3d198563174f6f31d0cf8c1b156ba21292c87543dd699f809450124419b",
-      "PageNav": "9d2755a167c5ae22db23f3c564ff9a7d0c5940a3618fe5504f604c3c87d6451f",
+      "PageNav": "1c555a2ce28aa99c6bc77f9e1d927a8ad1cc35d9a4d2c1577d901b2b2445ef0b",
       "Pagination": "9b9c301472951695ff20a2c1727e7610175263c31e3a07b1c3e88c75415a476d",
-      "PasswordField": "cd46c78072aa0b69be144585aa5d8470e6ddea397902641ffa4ed0fa0bd50b6c",
-      "PhoneInput": "09ef4b7312d0ddfb6686ad7d4808bb149a0f43fa3895c036d587bff8ad6d1fec",
-      "PieChart": "3a8c18d4d3a7bf95a540495b1e9744903f32f7db517b23aa083d2243e1ce5389",
+      "PasswordField": "834c0a8013dc63c69e4bdf8176e403b72dc17b44e080d48166ff261823e61ed4",
+      "PhoneInput": "8b340ed5128ef63409b7d3959850f90449910afc21b20f4c3c07e7670b4ac527",
+      "PieChart": "99df1e4142766f53dce686617b11936e7a426ab6cc6b826a7714bb67ff80c257",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
       "Popover": "0ba94daf4392e963a29e47f7fbc88f8a10cf0802c65d932a0e1b0ac4747fd436",
       "Progress": "314d7ba0f693331051c7cebaaf1689aa7d3adb20a9b8a8a6e2c23448dad9a607",
       "Prose": "c8a211670102b47a2dd29b7ef151e27ce38b0c698cd5aeb5cedcd2ac22d7bba2",
       "RadioCard": "400f1a7904806454f9f88e5b2100436665d1f35a8c692e43b9aa71986890e9a8",
       "RadioGroup": "24efa1ca8d8bad4612880faaa17aa2dd3ddc7eb378a080b441dc5db39073f8b6",
-      "ReorderableList": "77ef2e3a2ce52c07a5b35250b3e4386d44de9d54cb20f71b711c2c8cf3a650bc",
+      "ReorderableList": "502effe294a8da85b083758594c1546f0c78faf9897567a8b9f69d6d44b8d80e",
       "Resizable": "98e1f876c539a4da9440396c5caf0d44a4e5572b27ec9446e2e0d21bf170486b",
       "RichTextEditor": "3cb56a1d6502aff82918683d030ac8364ad93a97ca083d0b315b1648765f7cd6",
       "RouteProgress": "9836363cce072994a2498c4624758a1f9db0f07e3b87c26eeea3d9a1ca271baf",
@@ -138,7 +138,7 @@
       "Skeleton": "3ca2183d5c0390229b09c8fd5ac636ffb928312b16f8776f2df3b04e4436e46b",
       "SkipLink": "8582002ffea0633f31cdcc470225bad1e25f9a6ce69d80686c3e9368dc818d14",
       "Slider": "4ae289740319b8123fbd21181c4802adc10f5cf2e203da3b5ae02253bfb37edc",
-      "Sparkline": "0eba1ee1041856ed63f9429c1fa5611f190f3516bcdfafb32ed642def82927e9",
+      "Sparkline": "79ca5d4f4a1c865789962365bdafa46215cb10ad0f2781cd271f56537cf6ada4",
       "Spinner": "e5f5a6cc5dc044026a770da247df9b60d0ae7b6387d26e98c9357804adb9e8a4",
       "StatusDot": "18f4baf03aeaae4ab0e9213e3ef696d3b3eb273a200d3e7b7523d77ece8d216b",
       "SwipeCard": "fcaf7b4267ceca0a10eb9c3916243a2127f53268c7ada58ed524c19b617507ba",
@@ -186,7 +186,7 @@
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
       "Stepper": "8624a780b1821bd08e44153b620f299ff5d3d7aee2952e4f649fe295fb2d72e6",
       "Steps": "d9cae4bc5e18e3443d22687e0cb37a95b6b067e43f136d4b4fe9e2711ccc72d5",
-      "FileUpload": "e064d1f8b167ba27e8f79592af6bbf5827d807f1c894297910b30f3470f042a8",
+      "FileUpload": "ab931422c670a4cf34e1c55b31fc68a8da377f0008a89a73964c15b0264960de",
       "Tour": "b634f24d1e24cc490b0658f0e91f31418d4bf85816efb025151049d53c255a77",
       "Anchor": "a637f48f8e9d89aa99e651fa1e3c0b7974137f9086ee1e81f7d5e8bce8197da2",
       "Segmented": "f0be357ab65cf643ed3caa1c96a0fe4a279546be79c784009e77802cbe2f8137",
@@ -205,19 +205,19 @@
       "Affix": "a985bbd99d0787b66617a9bf0252634d45569de8167435e94a64c7320138c654",
       "SpeedDial": "937744c598c3f34e4c20d58125f3daa8cd2ff13589e7f83ba673fe391d72ca07",
       "Grid": "4999362d50d61fedaea331fb6dde1e0a0ee0cf7975e370980a0308104abd8e21",
-      "ScatterChart": "bb069ee4834562a3841260292e09c0716f349215f57cd24f06c54dcc04f4ac6c",
-      "Heatmap": "4cf9b2128a60f96d16a2ca212647d401e26788cab249f6910ac05fa536262afa",
-      "RangeChart": "4da1c1ec987284ce0b4b489b1033c8b7bbde3db50751a847e70a680fb105168e",
-      "ComboChart": "c5eeab4912bf5b4880319c1d02e41c6f89abee4ef4aa097aea887b2c2208549a",
+      "ScatterChart": "b4e090fee2a8e973d8a10f772d5669030af439747150369078babaa08b3bba6c",
+      "Heatmap": "69d7add999d02df1951335016e0175c42728227a5ae7a376076722885135b7b9",
+      "RangeChart": "55eda4639dd13620e4282be468c4c87f58c9c52aa23dbe821f5210d84c801cc7",
+      "ComboChart": "0cc83346f1d40b105b434d0e2193dcfcd0513039a7b9b5f4eda2befea13e429a",
       "VisuallyHidden": "131c2b9ad723b63b196a97225c3968c35bde70c1fd44b0e8e77467d1fc0450e0",
-      "CalendarHeatmap": "9215ee9586945486d26504e475cdec679e7dbc9475b9b50db258105739fa4bad",
-      "FunnelChart": "f5832953f3cf5ce3e526eb50cce0fedb342a621b4d154f16d8ff63f7bf8fa8da",
-      "BoxPlot": "3c2d215842f9db53ac0bcb88214d8ea5172c4c9ef80c066dc4cdef9958edb855",
-      "BulletChart": "31b233e3bd9f56dfc67dec8ab32ba157f5b967f059aec7f04552f8a9ca544678",
-      "LollipopChart": "46684c39811e8c9d57cab698f8c86b8316342a3e15e03109af9c836b2bac2508",
-      "DumbbellChart": "f8bbf13b9cd93c43f448927156d015e029ad16a7248b512bb369727e5f9fdc2d",
-      "Histogram": "2f0837fdaea1a4492c5d9f573066032db2980bd2acd658864ae4cc52356ac98e",
-      "WaterfallChart": "3181d88eceb4f423c8edcac8a1d59c4b584f603665b1e3442a925c8f5e858e70",
+      "CalendarHeatmap": "e928578d1889b7793bbbb71fb08fca1167a1b2ff99e937ab21ef756624e8069d",
+      "FunnelChart": "0338918ded1936a2ab311d4db8dbc148a3d1fd919dddef3d62f6bd6f2508ec05",
+      "BoxPlot": "d8fe427392932267548e7e0a73cdaf4e3a1aabe4e7a9afba03f8483794fdd410",
+      "BulletChart": "8e60d6529fee1e44949b90af9a22af3b5d9a5dc6238edead4de1c2ab3e4bf1c4",
+      "LollipopChart": "46c74432e0336a4fc1d6e2df93d7cbb35ff050e661e21fd3d019c7b1bf728a85",
+      "DumbbellChart": "44685c33fe1e745c5f64751774626c37ff0eb9eb8452e172b3ff217a4205db5f",
+      "Histogram": "72667bf0650deef80e4b80533256b65965e98ed80733c5305f3b1e0f58a94170",
+      "WaterfallChart": "8f3c4815aa592dba80aa0c207d0570159bf60bebe480b1cd84d88b4fe0836b2b",
       "ChangeSummary": "a4f4c7cbcbb6c7af79899ded67dddc37e1b5da8d8ca73e77c04cf9192adfa989",
       "FilterBar": "4a0dc36ee90d5db07293b928d2cf7b3f7409331e838665146c0365a7025a4153",
       "ChartMotion": "5d222f08453506e483e7c9809f8410a3f2a103f3f186d3aea096d8a52a4d106e",
@@ -4319,14 +4319,13 @@
         },
         "elements": {
           "attributes": [
-            "layout",
-            "orientation",
-            "presentation",
             "glass",
             "drilldown",
             "explore-data-label, datum-action-prefix, datumActionFormatter",
             "labels.exploreData, labels.formatDatumAction",
             "series",
+            "orientation",
+            "layout",
             "categoryWidth",
             "formatCategory, formatValue",
             "emptyLabel",
@@ -4336,7 +4335,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -4348,7 +4347,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BarChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' }\n    },\n    baseClassName: 'ui-chart ui-bar-chart',\n    defaults: { layout: 'grouped', orientation: 'vertical' },\n    role: 'figure',\n    tagName: 'lumen-bar-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-bar-chart"
         },
@@ -4440,7 +4439,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -10022,7 +10021,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/code.css'\n\nimport { renderLumenCodeHtml, renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport ScrollCue from '../internal/ScrollCue.astro'\n\ntype CodeTheme = 'auto' | 'lumen' | 'santi020k'\n\ntype CodeVariant = 'block' | 'inline'\n\ninterface Props extends HTMLAttributes<'code'> {\n  class?: string | null\n  className?: string\n  code?: string\n  appearance?: 'default' | 'editorial'\n  copy?: boolean\n  codeLabel?: string\n  copyLabel?: string\n  copiedLabel?: string\n  errorLabel?: string\n  recoveryLabel?: string\n  highlighted?: boolean\n  label?: string\n  language?: string\n  scrollCue?: boolean | string\n  theme?: CodeTheme\n  variant?: CodeVariant\n  wrap?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  code,\n  appearance = 'default',\n  copy = false,\n  codeLabel = 'Code example',\n  copyLabel = 'Copy code to clipboard',\n  copiedLabel = 'Code copied to clipboard',\n  recoveryLabel,\n  errorLabel = 'Could not copy code. Select and copy it manually.',\n  highlighted = false,\n  label,\n  language,\n  scrollCue = false,\n  theme = 'auto',\n  variant = 'inline',\n  wrap = false,\n  ...rest\n} = Astro.props\n\nconst { classList: blockClassList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap'],\n  classProp,\n  className\n)\n\nconst { classList: inlineClassList } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--inline'],\n  classProp,\n  className\n)\n\nconst shouldShowHeader = variant === 'block' && Boolean(copy || label || language)\nconst cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'\nconst showCue = Boolean(scrollCue) && !wrap\nconst hasCode = code !== undefined\nconst renderedCode = hasCode ? renderLumenCodeHtml(code, language) : ''\n---\n\n{variant === 'block' ?\n  (\n    <figure\n      class:list={blockClassList}\n      data-code-label={codeLabel}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      data-ui-code\n      data-ui-scroll-cue={showCue ? '' : undefined}\n      {...passthrough}\n    >\n      {shouldShowHeader && (\n        <figcaption class=\"ui-code__header\">\n          <Fragment set:html={renderLumenIconSvg('code-xml', { className: 'ui-code__symbol' })} />\n          <span class=\"ui-code__dots\" aria-hidden=\"true\">\n            <span class=\"ui-code__dot ui-code__dot--red\"></span>\n            <span class=\"ui-code__dot ui-code__dot--yellow\"></span>\n            <span class=\"ui-code__dot ui-code__dot--green\"></span>\n          </span>\n          <span class=\"ui-code__meta\">\n            {language && <span class=\"ui-code__language\">{language}</span>}\n            {label && <span class=\"ui-code__label\">{label}</span>}\n          </span>\n          {copy && (\n            <button\n              aria-label={copyLabel}\n              class=\"ui-code__copy\"\n              data-copy-value={highlighted || recoveryLabel ? code : undefined}\n              data-copy-label={copyLabel}\n              data-copy-copied-label={copiedLabel}\n              data-copy-error-label={errorLabel}\n              data-copy-recovery-label={recoveryLabel}\n              data-state=\"idle\"\n              title={copyLabel}\n              data-ui-code-copy\n              type=\"button\"\n            >\n              <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' })} />\n              <Fragment set:html={renderLumenIconSvg('check', { className: 'ui-code__check-icon' })} />\n              {appearance === 'editorial' && (\n<span class=\"ui-code__copy-text\">\n                <span data-slot=\"copy-idle\">{copyLabel}</span>\n                <span data-slot=\"copy-copied\" hidden>{copiedLabel}</span>\n                <span data-slot=\"copy-error\" hidden>{errorLabel}</span>\n              </span>\n)}\n            </button>\n          )}\n        </figcaption>\n      )}\n      {highlighted && <slot />}\n      {!highlighted && hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code set:html={renderedCode}></code></pre>}\n      {!highlighted && !hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code><slot /></code></pre>}\n      {showCue && <ScrollCue label={cueLabel} />}\n    </figure>\n  ) :\n  (\n    <code\n      class:list={inlineClassList}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      {...passthrough}\n    >\n      {hasCode ? code : <slot />}\n    </code>\n  )}\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/code.css'\n\nimport { renderLumenCodeHtml, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport ScrollCue from '../internal/ScrollCue.astro'\n\ntype CodeTheme = 'auto' | 'lumen' | 'santi020k'\n\ntype CodeVariant = 'block' | 'inline'\n\ninterface Props extends HTMLAttributes<'code'> {\n  class?: string | null\n  className?: string\n  code?: string\n  appearance?: 'default' | 'editorial'\n  copy?: boolean\n  codeLabel?: string\n  copyLabel?: string\n  copiedLabel?: string\n  errorLabel?: string\n  recoveryLabel?: string\n  highlighted?: boolean\n  label?: string\n  language?: string\n  scrollCue?: boolean | string\n  theme?: CodeTheme\n  variant?: CodeVariant\n  wrap?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  code,\n  appearance = 'default',\n  copy = false,\n  codeLabel = 'Code example',\n  copyLabel = 'Copy code to clipboard',\n  copiedLabel = 'Code copied to clipboard',\n  recoveryLabel,\n  errorLabel = 'Could not copy code. Select and copy it manually.',\n  highlighted = false,\n  label,\n  language,\n  scrollCue = false,\n  theme = 'auto',\n  variant = 'inline',\n  wrap = false,\n  ...rest\n} = Astro.props\n\nconst { classList: blockClassList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap'],\n  classProp,\n  className\n)\n\nconst { classList: inlineClassList } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--inline'],\n  classProp,\n  className\n)\n\nconst shouldShowHeader = variant === 'block' && Boolean(copy || label || language)\nconst cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'\nconst showCue = Boolean(scrollCue) && !wrap\nconst hasCode = code !== undefined\nconst renderedCode = hasCode ? renderLumenCodeHtml(code, language) : ''\n---\n\n{variant === 'block' ?\n  (\n    <figure\n      class:list={blockClassList}\n      data-code-label={codeLabel}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      data-ui-code\n      data-ui-scroll-cue={showCue ? '' : undefined}\n      {...passthrough}\n    >\n      {shouldShowHeader && (\n        <figcaption class=\"ui-code__header\">\n          <Fragment set:html={renderLumenIconSvg('code-xml', { className: 'ui-code__symbol' })} />\n          <span class=\"ui-code__dots\" aria-hidden=\"true\">\n            <span class=\"ui-code__dot ui-code__dot--red\"></span>\n            <span class=\"ui-code__dot ui-code__dot--yellow\"></span>\n            <span class=\"ui-code__dot ui-code__dot--green\"></span>\n          </span>\n          <span class=\"ui-code__meta\">\n            {language && <span class=\"ui-code__language\">{language}</span>}\n            {label && <span class=\"ui-code__label\">{label}</span>}\n          </span>\n          {copy && (\n            <button\n              aria-label={copyLabel}\n              class=\"ui-code__copy\"\n              data-copy-value={highlighted || recoveryLabel ? code : undefined}\n              data-copy-label={copyLabel}\n              data-copy-copied-label={copiedLabel}\n              data-copy-error-label={errorLabel}\n              data-copy-recovery-label={recoveryLabel}\n              data-state=\"idle\"\n              title={copyLabel}\n              data-ui-code-copy\n              type=\"button\"\n            >\n              <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' })} />\n              <Fragment set:html={renderLumenIconSvg('check', { className: 'ui-code__check-icon' })} />\n              {appearance === 'editorial' && (\n<span class=\"ui-code__copy-text\">\n                <span data-slot=\"copy-idle\">{copyLabel}</span>\n                <span data-slot=\"copy-copied\" hidden>{copiedLabel}</span>\n                <span data-slot=\"copy-error\" hidden>{errorLabel}</span>\n              </span>\n)}\n            </button>\n          )}\n        </figcaption>\n      )}\n      {highlighted && <slot />}\n      {!highlighted && hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code set:html={renderedCode}></code></pre>}\n      {!highlighted && !hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code><slot /></code></pre>}\n      {showCue && <ScrollCue label={cueLabel} />}\n    </figure>\n  ) :\n  (\n    <code\n      class:list={inlineClassList}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      {...passthrough}\n    >\n      {hasCode ? code : <slot />}\n    </code>\n  )}\n",
       "category": "Data display",
       "collections": [
         "Developer documentation"
@@ -10142,7 +10141,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'code'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/code.css'\n\nimport { renderLumenCodeHtml, renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport ScrollCue from '../internal/ScrollCue.astro'\n\ntype CodeTheme = 'auto' | 'lumen' | 'santi020k'\n\ntype CodeVariant = 'block' | 'inline'\n\ninterface Props extends HTMLAttributes<'code'> {\n  class?: string | null\n  className?: string\n  code?: string\n  appearance?: 'default' | 'editorial'\n  copy?: boolean\n  codeLabel?: string\n  copyLabel?: string\n  copiedLabel?: string\n  errorLabel?: string\n  recoveryLabel?: string\n  highlighted?: boolean\n  label?: string\n  language?: string\n  scrollCue?: boolean | string\n  theme?: CodeTheme\n  variant?: CodeVariant\n  wrap?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  code,\n  appearance = 'default',\n  copy = false,\n  codeLabel = 'Code example',\n  copyLabel = 'Copy code to clipboard',\n  copiedLabel = 'Code copied to clipboard',\n  recoveryLabel,\n  errorLabel = 'Could not copy code. Select and copy it manually.',\n  highlighted = false,\n  label,\n  language,\n  scrollCue = false,\n  theme = 'auto',\n  variant = 'inline',\n  wrap = false,\n  ...rest\n} = Astro.props\n\nconst { classList: blockClassList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap'],\n  classProp,\n  className\n)\n\nconst { classList: inlineClassList } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--inline'],\n  classProp,\n  className\n)\n\nconst shouldShowHeader = variant === 'block' && Boolean(copy || label || language)\nconst cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'\nconst showCue = Boolean(scrollCue) && !wrap\nconst hasCode = code !== undefined\nconst renderedCode = hasCode ? renderLumenCodeHtml(code, language) : ''\n---\n\n{variant === 'block' ?\n  (\n    <figure\n      class:list={blockClassList}\n      data-code-label={codeLabel}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      data-ui-code\n      data-ui-scroll-cue={showCue ? '' : undefined}\n      {...passthrough}\n    >\n      {shouldShowHeader && (\n        <figcaption class=\"ui-code__header\">\n          <Fragment set:html={renderLumenIconSvg('code-xml', { className: 'ui-code__symbol' })} />\n          <span class=\"ui-code__dots\" aria-hidden=\"true\">\n            <span class=\"ui-code__dot ui-code__dot--red\"></span>\n            <span class=\"ui-code__dot ui-code__dot--yellow\"></span>\n            <span class=\"ui-code__dot ui-code__dot--green\"></span>\n          </span>\n          <span class=\"ui-code__meta\">\n            {language && <span class=\"ui-code__language\">{language}</span>}\n            {label && <span class=\"ui-code__label\">{label}</span>}\n          </span>\n          {copy && (\n            <button\n              aria-label={copyLabel}\n              class=\"ui-code__copy\"\n              data-copy-value={highlighted || recoveryLabel ? code : undefined}\n              data-copy-label={copyLabel}\n              data-copy-copied-label={copiedLabel}\n              data-copy-error-label={errorLabel}\n              data-copy-recovery-label={recoveryLabel}\n              data-state=\"idle\"\n              title={copyLabel}\n              data-ui-code-copy\n              type=\"button\"\n            >\n              <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' })} />\n              <Fragment set:html={renderLumenIconSvg('check', { className: 'ui-code__check-icon' })} />\n              {appearance === 'editorial' && (\n<span class=\"ui-code__copy-text\">\n                <span data-slot=\"copy-idle\">{copyLabel}</span>\n                <span data-slot=\"copy-copied\" hidden>{copiedLabel}</span>\n                <span data-slot=\"copy-error\" hidden>{errorLabel}</span>\n              </span>\n)}\n            </button>\n          )}\n        </figcaption>\n      )}\n      {highlighted && <slot />}\n      {!highlighted && hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code set:html={renderedCode}></code></pre>}\n      {!highlighted && !hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code><slot /></code></pre>}\n      {showCue && <ScrollCue label={cueLabel} />}\n    </figure>\n  ) :\n  (\n    <code\n      class:list={inlineClassList}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      {...passthrough}\n    >\n      {hasCode ? code : <slot />}\n    </code>\n  )}\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/code.css'\n\nimport { renderLumenCodeHtml, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport ScrollCue from '../internal/ScrollCue.astro'\n\ntype CodeTheme = 'auto' | 'lumen' | 'santi020k'\n\ntype CodeVariant = 'block' | 'inline'\n\ninterface Props extends HTMLAttributes<'code'> {\n  class?: string | null\n  className?: string\n  code?: string\n  appearance?: 'default' | 'editorial'\n  copy?: boolean\n  codeLabel?: string\n  copyLabel?: string\n  copiedLabel?: string\n  errorLabel?: string\n  recoveryLabel?: string\n  highlighted?: boolean\n  label?: string\n  language?: string\n  scrollCue?: boolean | string\n  theme?: CodeTheme\n  variant?: CodeVariant\n  wrap?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  code,\n  appearance = 'default',\n  copy = false,\n  codeLabel = 'Code example',\n  copyLabel = 'Copy code to clipboard',\n  copiedLabel = 'Code copied to clipboard',\n  recoveryLabel,\n  errorLabel = 'Could not copy code. Select and copy it manually.',\n  highlighted = false,\n  label,\n  language,\n  scrollCue = false,\n  theme = 'auto',\n  variant = 'inline',\n  wrap = false,\n  ...rest\n} = Astro.props\n\nconst { classList: blockClassList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap'],\n  classProp,\n  className\n)\n\nconst { classList: inlineClassList } = resolveLumenAstroProps(\n  rest,\n  ['ui-code', 'ui-code--inline'],\n  classProp,\n  className\n)\n\nconst shouldShowHeader = variant === 'block' && Boolean(copy || label || language)\nconst cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'\nconst showCue = Boolean(scrollCue) && !wrap\nconst hasCode = code !== undefined\nconst renderedCode = hasCode ? renderLumenCodeHtml(code, language) : ''\n---\n\n{variant === 'block' ?\n  (\n    <figure\n      class:list={blockClassList}\n      data-code-label={codeLabel}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      data-ui-code\n      data-ui-scroll-cue={showCue ? '' : undefined}\n      {...passthrough}\n    >\n      {shouldShowHeader && (\n        <figcaption class=\"ui-code__header\">\n          <Fragment set:html={renderLumenIconSvg('code-xml', { className: 'ui-code__symbol' })} />\n          <span class=\"ui-code__dots\" aria-hidden=\"true\">\n            <span class=\"ui-code__dot ui-code__dot--red\"></span>\n            <span class=\"ui-code__dot ui-code__dot--yellow\"></span>\n            <span class=\"ui-code__dot ui-code__dot--green\"></span>\n          </span>\n          <span class=\"ui-code__meta\">\n            {language && <span class=\"ui-code__language\">{language}</span>}\n            {label && <span class=\"ui-code__label\">{label}</span>}\n          </span>\n          {copy && (\n            <button\n              aria-label={copyLabel}\n              class=\"ui-code__copy\"\n              data-copy-value={highlighted || recoveryLabel ? code : undefined}\n              data-copy-label={copyLabel}\n              data-copy-copied-label={copiedLabel}\n              data-copy-error-label={errorLabel}\n              data-copy-recovery-label={recoveryLabel}\n              data-state=\"idle\"\n              title={copyLabel}\n              data-ui-code-copy\n              type=\"button\"\n            >\n              <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' })} />\n              <Fragment set:html={renderLumenIconSvg('check', { className: 'ui-code__check-icon' })} />\n              {appearance === 'editorial' && (\n<span class=\"ui-code__copy-text\">\n                <span data-slot=\"copy-idle\">{copyLabel}</span>\n                <span data-slot=\"copy-copied\" hidden>{copiedLabel}</span>\n                <span data-slot=\"copy-error\" hidden>{errorLabel}</span>\n              </span>\n)}\n            </button>\n          )}\n        </figcaption>\n      )}\n      {highlighted && <slot />}\n      {!highlighted && hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code set:html={renderedCode}></code></pre>}\n      {!highlighted && !hasCode && <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code><slot /></code></pre>}\n      {showCue && <ScrollCue label={cueLabel} />}\n    </figure>\n  ) :\n  (\n    <code\n      class:list={inlineClassList}\n      data-code-theme={theme}\n      data-language={language}\n      data-slot=\"code\"\n      {...passthrough}\n    >\n      {hasCode ? code : <slot />}\n    </code>\n  )}\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -14425,7 +14424,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/date-picker.css'\n\nimport {\n  type LumenDateLabels,\n  parseLumenDate,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenDateLabels,\n  resolveLumenLocale\n} from '@santi020k/lumen-core'\n\nimport Calendar from './Calendar.astro'\n\ninterface Props extends HTMLAttributes<'input'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  labels?: Partial<Pick<LumenDateLabels, 'previousMonth' | 'nextMonth' | 'chooseDate'>>\n  locale?: string\n  placeholder?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  glass = false,\n  id,\n  labels,\n  locale,\n  readonly = false,\n  max,\n  min,\n  name,\n  placeholder,\n  required = false,\n  type = 'date',\n  value,\n  ...rest\n} = Astro.props\n\nconst datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)}`\nconst triggerId = `${datePickerId}-trigger`\nconst popoverId = `${datePickerId}-popover`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-date-picker-field',\n    glass && 'ui-date-picker-field--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n\nconst resolvedLocale = resolveLumenLocale(locale)\nconst resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }\nconst selectedValue = value === undefined || value === null ? undefined : String(value)\nconst selectedDate = parseLumenDate(selectedValue)\nconst hasSelectedValue = selectedDate !== null\nconst placeholderText = placeholder ?? resolvedLabels.chooseDate\n\nconst displayValue = selectedDate\n  ? new Intl.DateTimeFormat(resolvedLocale, {\n      day: 'numeric',\n      month: 'short',\n      timeZone: 'UTC',\n      year: 'numeric'\n    }).format(selectedDate)\n  : placeholderText\n---\n\n<div\n  class:list={classList}\n  data-placeholder={hasSelectedValue ? undefined : 'true'}\n  data-ui-date-picker\n  data-locale={locale}\n  data-choose-date-label={labels?.chooseDate}\n  data-placeholder-default={placeholder === undefined ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n>\n  <input\n    class=\"ui-date-picker ui-date-picker__native\"\n    data-ui-date-picker-native\n    disabled={disabled}\n    id={datePickerId}\n    max={max}\n    min={min}\n    name={name}\n    placeholder={placeholderText}\n    readonly={readonly}\n    required={required}\n    type={type}\n    value={value}\n    {...passthrough}\n  />\n\n  <div class=\"ui-date-picker__control\" data-ui-date-picker-control hidden>\n    <button\n      aria-controls={popoverId}\n      aria-expanded=\"false\"\n      aria-haspopup=\"dialog\"\n      aria-disabled={readonly ? 'true' : undefined}\n      aria-required={required ? 'true' : undefined}\n      class=\"ui-input ui-date-picker ui-date-picker__trigger\"\n      data-ui-date-picker-trigger\n      disabled={disabled}\n      id={triggerId}\n      type=\"button\"\n    >\n      <span data-ui-date-picker-value>{displayValue}</span>\n      <Fragment set:html={renderLumenIconSvg('calendar', { className: 'ui-date-picker__icon' })} />\n    </button>\n\n    <div\n      aria-label={resolvedLabels.chooseDate}\n      class=\"ui-date-picker__popover\"\n      data-state=\"closed\"\n      data-ui-date-picker-popover\n      hidden\n      id={popoverId}\n      role=\"dialog\"\n    >\n      <Calendar locale={locale} labels={labels} readOnly={readonly} max={typeof max === 'string' ? max : undefined} min={typeof min === 'string' ? min : undefined} value={selectedValue} />\n    </div>\n  </div>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/date-picker.css'\n\nimport {\n  type LumenDateLabels,\n  parseLumenDate,\n  resolveLumenAstroProps,\n  resolveLumenDateLabels,\n  resolveLumenLocale\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Calendar from './Calendar.astro'\n\ninterface Props extends HTMLAttributes<'input'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  labels?: Partial<Pick<LumenDateLabels, 'previousMonth' | 'nextMonth' | 'chooseDate'>>\n  locale?: string\n  placeholder?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  glass = false,\n  id,\n  labels,\n  locale,\n  readonly = false,\n  max,\n  min,\n  name,\n  placeholder,\n  required = false,\n  type = 'date',\n  value,\n  ...rest\n} = Astro.props\n\nconst datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)}`\nconst triggerId = `${datePickerId}-trigger`\nconst popoverId = `${datePickerId}-popover`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-date-picker-field',\n    glass && 'ui-date-picker-field--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n\nconst resolvedLocale = resolveLumenLocale(locale)\nconst resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }\nconst selectedValue = value === undefined || value === null ? undefined : String(value)\nconst selectedDate = parseLumenDate(selectedValue)\nconst hasSelectedValue = selectedDate !== null\nconst placeholderText = placeholder ?? resolvedLabels.chooseDate\n\nconst displayValue = selectedDate\n  ? new Intl.DateTimeFormat(resolvedLocale, {\n      day: 'numeric',\n      month: 'short',\n      timeZone: 'UTC',\n      year: 'numeric'\n    }).format(selectedDate)\n  : placeholderText\n---\n\n<div\n  class:list={classList}\n  data-placeholder={hasSelectedValue ? undefined : 'true'}\n  data-ui-date-picker\n  data-locale={locale}\n  data-choose-date-label={labels?.chooseDate}\n  data-placeholder-default={placeholder === undefined ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n>\n  <input\n    class=\"ui-date-picker ui-date-picker__native\"\n    data-ui-date-picker-native\n    disabled={disabled}\n    id={datePickerId}\n    max={max}\n    min={min}\n    name={name}\n    placeholder={placeholderText}\n    readonly={readonly}\n    required={required}\n    type={type}\n    value={value}\n    {...passthrough}\n  />\n\n  <div class=\"ui-date-picker__control\" data-ui-date-picker-control hidden>\n    <button\n      aria-controls={popoverId}\n      aria-expanded=\"false\"\n      aria-haspopup=\"dialog\"\n      aria-disabled={readonly ? 'true' : undefined}\n      aria-required={required ? 'true' : undefined}\n      class=\"ui-input ui-date-picker ui-date-picker__trigger\"\n      data-ui-date-picker-trigger\n      disabled={disabled}\n      id={triggerId}\n      type=\"button\"\n    >\n      <span data-ui-date-picker-value>{displayValue}</span>\n      <Fragment set:html={renderLumenIconSvg('calendar', { className: 'ui-date-picker__icon' })} />\n    </button>\n\n    <div\n      aria-label={resolvedLabels.chooseDate}\n      class=\"ui-date-picker__popover\"\n      data-state=\"closed\"\n      data-ui-date-picker-popover\n      hidden\n      id={popoverId}\n      role=\"dialog\"\n    >\n      <Calendar locale={locale} labels={labels} readOnly={readonly} max={typeof max === 'string' ? max : undefined} min={typeof min === 'string' ? min : undefined} value={selectedValue} />\n    </div>\n  </div>\n</div>\n",
       "category": "Forms",
       "collections": [
         "Dates and time"
@@ -14488,7 +14487,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'input'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/date-picker.css'\n\nimport {\n  type LumenDateLabels,\n  parseLumenDate,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenDateLabels,\n  resolveLumenLocale\n} from '@santi020k/lumen-core'\n\nimport Calendar from './Calendar.astro'\n\ninterface Props extends HTMLAttributes<'input'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  labels?: Partial<Pick<LumenDateLabels, 'previousMonth' | 'nextMonth' | 'chooseDate'>>\n  locale?: string\n  placeholder?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  glass = false,\n  id,\n  labels,\n  locale,\n  readonly = false,\n  max,\n  min,\n  name,\n  placeholder,\n  required = false,\n  type = 'date',\n  value,\n  ...rest\n} = Astro.props\n\nconst datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)}`\nconst triggerId = `${datePickerId}-trigger`\nconst popoverId = `${datePickerId}-popover`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-date-picker-field',\n    glass && 'ui-date-picker-field--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n\nconst resolvedLocale = resolveLumenLocale(locale)\nconst resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }\nconst selectedValue = value === undefined || value === null ? undefined : String(value)\nconst selectedDate = parseLumenDate(selectedValue)\nconst hasSelectedValue = selectedDate !== null\nconst placeholderText = placeholder ?? resolvedLabels.chooseDate\n\nconst displayValue = selectedDate\n  ? new Intl.DateTimeFormat(resolvedLocale, {\n      day: 'numeric',\n      month: 'short',\n      timeZone: 'UTC',\n      year: 'numeric'\n    }).format(selectedDate)\n  : placeholderText\n---\n\n<div\n  class:list={classList}\n  data-placeholder={hasSelectedValue ? undefined : 'true'}\n  data-ui-date-picker\n  data-locale={locale}\n  data-choose-date-label={labels?.chooseDate}\n  data-placeholder-default={placeholder === undefined ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n>\n  <input\n    class=\"ui-date-picker ui-date-picker__native\"\n    data-ui-date-picker-native\n    disabled={disabled}\n    id={datePickerId}\n    max={max}\n    min={min}\n    name={name}\n    placeholder={placeholderText}\n    readonly={readonly}\n    required={required}\n    type={type}\n    value={value}\n    {...passthrough}\n  />\n\n  <div class=\"ui-date-picker__control\" data-ui-date-picker-control hidden>\n    <button\n      aria-controls={popoverId}\n      aria-expanded=\"false\"\n      aria-haspopup=\"dialog\"\n      aria-disabled={readonly ? 'true' : undefined}\n      aria-required={required ? 'true' : undefined}\n      class=\"ui-input ui-date-picker ui-date-picker__trigger\"\n      data-ui-date-picker-trigger\n      disabled={disabled}\n      id={triggerId}\n      type=\"button\"\n    >\n      <span data-ui-date-picker-value>{displayValue}</span>\n      <Fragment set:html={renderLumenIconSvg('calendar', { className: 'ui-date-picker__icon' })} />\n    </button>\n\n    <div\n      aria-label={resolvedLabels.chooseDate}\n      class=\"ui-date-picker__popover\"\n      data-state=\"closed\"\n      data-ui-date-picker-popover\n      hidden\n      id={popoverId}\n      role=\"dialog\"\n    >\n      <Calendar locale={locale} labels={labels} readOnly={readonly} max={typeof max === 'string' ? max : undefined} min={typeof min === 'string' ? min : undefined} value={selectedValue} />\n    </div>\n  </div>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/date-picker.css'\n\nimport {\n  type LumenDateLabels,\n  parseLumenDate,\n  resolveLumenAstroProps,\n  resolveLumenDateLabels,\n  resolveLumenLocale\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Calendar from './Calendar.astro'\n\ninterface Props extends HTMLAttributes<'input'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  labels?: Partial<Pick<LumenDateLabels, 'previousMonth' | 'nextMonth' | 'chooseDate'>>\n  locale?: string\n  placeholder?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  glass = false,\n  id,\n  labels,\n  locale,\n  readonly = false,\n  max,\n  min,\n  name,\n  placeholder,\n  required = false,\n  type = 'date',\n  value,\n  ...rest\n} = Astro.props\n\nconst datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)}`\nconst triggerId = `${datePickerId}-trigger`\nconst popoverId = `${datePickerId}-popover`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-date-picker-field',\n    glass && 'ui-date-picker-field--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n\nconst resolvedLocale = resolveLumenLocale(locale)\nconst resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }\nconst selectedValue = value === undefined || value === null ? undefined : String(value)\nconst selectedDate = parseLumenDate(selectedValue)\nconst hasSelectedValue = selectedDate !== null\nconst placeholderText = placeholder ?? resolvedLabels.chooseDate\n\nconst displayValue = selectedDate\n  ? new Intl.DateTimeFormat(resolvedLocale, {\n      day: 'numeric',\n      month: 'short',\n      timeZone: 'UTC',\n      year: 'numeric'\n    }).format(selectedDate)\n  : placeholderText\n---\n\n<div\n  class:list={classList}\n  data-placeholder={hasSelectedValue ? undefined : 'true'}\n  data-ui-date-picker\n  data-locale={locale}\n  data-choose-date-label={labels?.chooseDate}\n  data-placeholder-default={placeholder === undefined ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n>\n  <input\n    class=\"ui-date-picker ui-date-picker__native\"\n    data-ui-date-picker-native\n    disabled={disabled}\n    id={datePickerId}\n    max={max}\n    min={min}\n    name={name}\n    placeholder={placeholderText}\n    readonly={readonly}\n    required={required}\n    type={type}\n    value={value}\n    {...passthrough}\n  />\n\n  <div class=\"ui-date-picker__control\" data-ui-date-picker-control hidden>\n    <button\n      aria-controls={popoverId}\n      aria-expanded=\"false\"\n      aria-haspopup=\"dialog\"\n      aria-disabled={readonly ? 'true' : undefined}\n      aria-required={required ? 'true' : undefined}\n      class=\"ui-input ui-date-picker ui-date-picker__trigger\"\n      data-ui-date-picker-trigger\n      disabled={disabled}\n      id={triggerId}\n      type=\"button\"\n    >\n      <span data-ui-date-picker-value>{displayValue}</span>\n      <Fragment set:html={renderLumenIconSvg('calendar', { className: 'ui-date-picker__icon' })} />\n    </button>\n\n    <div\n      aria-label={resolvedLabels.chooseDate}\n      class=\"ui-date-picker__popover\"\n      data-state=\"closed\"\n      data-ui-date-picker-popover\n      hidden\n      id={popoverId}\n      role=\"dialog\"\n    >\n      <Calendar locale={locale} labels={labels} readOnly={readonly} max={typeof max === 'string' ? max : undefined} min={typeof min === 'string' ? min : undefined} value={selectedValue} />\n    </div>\n  </div>\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -21437,7 +21436,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorDefaults,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\n// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.\nconst headingId = resolveLumenOptionalText(id) ?? ''\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"copied\" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"error\" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorDefaults,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\n// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.\nconst headingId = resolveLumenOptionalText(id) ?? ''\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"copied\" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"error\" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
       "category": "Navigation",
       "collections": [
         "Disclosure and navigation"
@@ -21522,7 +21521,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'div'>, 'id'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorDefaults,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\n// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.\nconst headingId = resolveLumenOptionalText(id) ?? ''\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"copied\" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"error\" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorDefaults,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\n// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.\nconst headingId = resolveLumenOptionalText(id) ?? ''\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"copied\" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />\n          <Fragment slot=\"error\" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -22535,7 +22534,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
@@ -22593,7 +22592,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'span'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -22634,6 +22633,11 @@
               "type": "boolean"
             },
             {
+              "name": "icon",
+              "optional": true,
+              "type": "LumenIconData"
+            },
+            {
               "name": "label",
               "optional": true,
               "type": "string"
@@ -22650,11 +22654,14 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'> {\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nexport const Icon = ({ name, ...props }: IconProps) => (\n  <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />\n)",
+          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'> {\n  decorative?: boolean\n  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */\n  icon?: LumenIconData\n  label?: string\n  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */\n  name?: LumenIconName\n  size?: IconSize\n}\n\nexport const Icon = ({ children, icon, name, ...props }: IconProps) =>\n  icon || !name ? (\n    <IconView {...props} icon={icon}>\n      {children}\n    </IconView>\n  ) : (\n    <IconView {...props}>\n      <Suspense fallback={children}>\n        <NamedIconSvg fallback={children} name={name} />\n      </Suspense>\n    </IconView>\n  )",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "IconSize": "type IconSize = 'default' | 'lg' | 'sm' | 'xl';",
-            "LumenIconName": "type LumenIconName = string;"
+            "LumenIconData": "type LumenIconData = Omit<LucideIconData, 'node'> & { node: readonly LumenIconNode[]; source?: string; style?: LumenIconStyle; };",
+            "LumenIconName": "type LumenIconName = string;",
+            "LumenIconNode": "type LumenIconNode = readonly [ tagName: string, attributes: Readonly<Record<string, number | string>>, children?: readonly LumenIconNode[] ];",
+            "LumenIconStyle": "type LumenIconStyle = 'fill' | 'stroke';"
           }
         }
       },
@@ -28713,7 +28720,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "glass",
             "xScale",
             "domain, xDomain",
@@ -28734,7 +28740,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -28746,7 +28752,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "LineChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' }\n    },\n    baseClassName: 'ui-chart ui-line-chart',\n    role: 'figure',\n    tagName: 'lumen-line-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-line-chart"
         },
@@ -28842,7 +28848,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -32724,7 +32730,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <Fragment\n          set:html={renderLumenIconSvg(side.direction === 'previous' ? 'arrow-left' : 'arrow-right', {\n            className: 'ui-page-nav__icon'\n          })}\n        />\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <Fragment\n          set:html={renderLumenIconSvg(side.direction === 'previous' ? 'arrow-left' : 'arrow-right', {\n            className: 'ui-page-nav__icon'\n          })}\n        />\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
       "category": "Navigation",
       "collections": [
         "Disclosure and navigation"
@@ -32783,7 +32789,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'nav'>, 'children'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <Fragment\n          set:html={renderLumenIconSvg(side.direction === 'previous' ? 'arrow-left' : 'arrow-right', {\n            className: 'ui-page-nav__icon'\n          })}\n        />\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <Fragment\n          set:html={renderLumenIconSvg(side.direction === 'previous' ? 'arrow-left' : 'arrow-right', {\n            className: 'ui-page-nav__icon'\n          })}\n        />\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -33332,7 +33338,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
       "category": "Forms",
       "collections": [],
       "contract": null,
@@ -33405,7 +33411,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'input'>, 'size' | 'type'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -33876,7 +33882,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -33888,7 +33894,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "PhoneInput: {\n    baseClassName: 'ui-phone-field',\n    tagName: 'lumen-phone-input'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-phone-input"
         },
@@ -34000,7 +34006,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'>",
-          "source": "export interface PhoneInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  countryOptions?: readonly LumenPhoneCountry[]\n  disabled?: boolean\n  readOnly?: boolean\n  required?: boolean\n  errorMessage?: string\n  inputProps?: Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'name' | 'type'>\n  inputRef?: Ref<HTMLInputElement>\n  countryLabel?: string\n  countryName?: string\n  defaultCountryValue?: string\n  defaultValue?: string\n  invalidNumberMessage?: string\n  locale?: LumenPhoneCountryOptions['locale']\n  name?: string\n  onValueChange?: (value: LumenPhoneNumber) => void\n  placeholder?: string\n  showValidationError?: boolean\n  visualSize?: LumenControlVisualSize\n  value?: LumenPhoneNumber\n}\n\nexport const PhoneInput = (props: PhoneInputProps) => (\n  <MetadataPhoneInput\n    {...props}\n    countryLabel={props.countryLabel ?? 'Country code'}\n    countryName={props.countryName ?? 'country'}\n    defaultCountryValue={props.defaultCountryValue ?? 'US'}\n    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}\n    name={props.name ?? 'phone'}\n    placeholder={props.placeholder ?? 'Phone number'}\n    showValidationError={props.showValidationError ?? true}\n    visualSize={props.visualSize ?? 'default'}\n  />\n)",
+          "source": "export interface PhoneInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  countryOptions?: readonly LumenPhoneCountry[]\n  disabled?: boolean\n  readOnly?: boolean\n  required?: boolean\n  errorMessage?: string\n  inputProps?: Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'name' | 'type'>\n  inputRef?: Ref<HTMLInputElement>\n  countryLabel?: string\n  countryName?: string\n  defaultCountryValue?: string\n  defaultValue?: string\n  invalidNumberMessage?: string\n  locale?: LumenPhoneCountryOptions['locale']\n  name?: string\n  onValueChange?: (value: LumenPhoneNumber) => void\n  placeholder?: string\n  showValidationError?: boolean\n  visualSize?: LumenControlVisualSize\n  value?: LumenPhoneNumber\n}\n\nexport const PhoneInput = (props: PhoneInputProps) => {\n  const resolvedProps: ResolvedMetadataPhoneInputProps = {\n    ...props,\n    countryLabel: props.countryLabel ?? 'Country code',\n    countryName: props.countryName ?? 'country',\n    defaultCountryValue: props.defaultCountryValue ?? 'US',\n    invalidNumberMessage: props.invalidNumberMessage ?? 'Enter a complete phone number.',\n    name: props.name ?? 'phone',\n    placeholder: props.placeholder ?? 'Phone number',\n    showValidationError: props.showValidationError ?? true,\n    visualSize: props.visualSize ?? 'default'\n  }\n\n  // A server that renders before the engine has loaded, without streaming, sends the unvalidated input.\n  return (\n    <Suspense fallback={<MetadataPhoneInput {...resolvedProps} engine={null} />}>\n      <EnginePhoneInput {...resolvedProps} />\n    </Suspense>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenControlVisualSize": "type LumenControlVisualSize = 'default' | 'lg' | 'sm';",
@@ -34012,7 +34018,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -34452,13 +34458,12 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
-            "variant",
             "glass",
             "drilldown",
             "explore-data-label, datum-action-prefix, datumActionFormatter",
             "labels.exploreData, labels.formatDatumAction",
             "series",
+            "variant",
             "centerLabel, centerValue",
             "showLegend",
             "showTable",
@@ -34466,7 +34471,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -34478,7 +34483,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "PieChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' },\n      variant: {\n        donut: 'ui-pie-chart--donut',\n        pie: 'ui-pie-chart--pie'\n      }\n    },\n    baseClassName: 'ui-chart ui-pie-chart',\n    defaults: { variant: 'donut' },\n    role: 'figure',\n    tagName: 'lumen-pie-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-pie-chart"
         },
@@ -34558,7 +34563,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -36551,7 +36556,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  type LumenReorderableListLabels,\n  lumenReorderableListLabelAttributes,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(\n  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  })\n)\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-up')} />\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-down')} />\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  type LumenReorderableListLabels,\n  lumenReorderableListLabelAttributes,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(\n  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  })\n)\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-up')} />\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-down')} />\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
       "category": "Data display",
       "collections": [
         "Lists and bulk actions"
@@ -36616,7 +36621,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  type LumenReorderableListLabels,\n  lumenReorderableListLabelAttributes,\n  renderLumenIconSvg,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(\n  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  })\n)\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-up')} />\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-down')} />\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  type LumenReorderableListLabels,\n  lumenReorderableListLabelAttributes,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(\n  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  })\n)\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-up')} />\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <Fragment set:html={renderLumenIconSvg('chevron-down')} />\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -44652,7 +44657,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -44664,7 +44669,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-sparkline"
         },
@@ -44712,7 +44717,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -58737,7 +58742,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
       "category": "Forms",
       "collections": [],
       "contract": null,
@@ -58791,7 +58796,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'input'>, 'type' | 'size'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { renderLumenIconSvg, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -64162,7 +64167,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -64174,7 +64179,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "ScatterChart: {\n    baseClassName: 'ui-chart ui-scatter-chart',\n    role: 'figure',\n    tagName: 'lumen-scatter-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-scatter-chart"
         },
@@ -64271,7 +64276,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -64680,7 +64685,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -64692,7 +64697,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Heatmap: {\n    baseClassName: 'ui-chart ui-heatmap',\n    role: 'figure',\n    tagName: 'lumen-heatmap'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-heatmap"
         },
@@ -64757,7 +64762,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -65116,7 +65121,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -65128,7 +65133,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "RangeChart: {\n    baseClassName: 'ui-chart ui-range-chart',\n    role: 'figure',\n    tagName: 'lumen-range-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-range-chart"
         },
@@ -65192,7 +65197,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -65544,7 +65549,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -65556,7 +65561,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "ComboChart: {\n    baseClassName: 'ui-chart ui-combo-chart',\n    role: 'figure',\n    tagName: 'lumen-combo-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-combo-chart"
         },
@@ -65623,7 +65628,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -66137,7 +66142,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "startDate, endDate",
             "weekStartsOn",
@@ -66148,7 +66152,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66160,7 +66164,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "CalendarHeatmap: {\n    baseClassName: 'ui-chart ui-calendar-heatmap',\n    role: 'figure',\n    tagName: 'lumen-calendar-heatmap',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-calendar-heatmap"
         },
@@ -66204,7 +66208,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -66538,14 +66542,13 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "formatValue, labels",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66557,7 +66560,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "FunnelChart: {\n    baseClassName: 'ui-chart ui-funnel-chart',\n    role: 'figure',\n    tagName: 'lumen-funnel-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-funnel-chart"
         },
@@ -66591,7 +66594,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -66890,7 +66893,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue, statisticLabels, labels",
@@ -66898,7 +66900,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66910,7 +66912,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BoxPlot: {\n    baseClassName: 'ui-chart ui-box-plot',\n    role: 'figure',\n    tagName: 'lumen-box-plot',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-box-plot"
         },
@@ -66953,7 +66955,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67303,18 +67305,18 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "value, target",
             "ranges",
             "domain",
             "formatValue, valueLabel, targetLabel, labels",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -67326,7 +67328,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BulletChart: {\n    baseClassName: 'ui-chart ui-bullet-chart',\n    role: 'figure',\n    tagName: 'lumen-bullet-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-bullet-chart"
         },
@@ -67396,7 +67398,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67711,19 +67713,19 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue",
             "labels",
             "valueLabel",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -67735,7 +67737,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "LollipopChart: {\n    baseClassName: 'ui-chart ui-comparison-chart ui-lollipop-chart',\n    role: 'figure',\n    tagName: 'lumen-lollipop-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-lollipop-chart"
         },
@@ -67753,7 +67755,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67990,19 +67992,19 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue",
             "labels",
             "valueLabel, referenceLabel",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -68014,7 +68016,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "DumbbellChart: {\n    baseClassName: 'ui-chart ui-comparison-chart ui-dumbbell-chart',\n    role: 'figure',\n    tagName: 'lumen-dumbbell-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dumbbell-chart"
         },
@@ -68032,7 +68034,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -68318,7 +68320,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "bins",
             "frequency",
             "formatBoundary, formatValue",
@@ -68327,7 +68328,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -68339,7 +68340,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Histogram: {\n    baseClassName: 'ui-chart ui-histogram',\n    role: 'figure',\n    tagName: 'lumen-histogram',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-histogram"
         },
@@ -68388,7 +68389,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -68703,7 +68704,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "formatValue",
             "valueLabel, labels",
@@ -68711,7 +68711,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -68723,7 +68723,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "WaterfallChart: {\n    baseClassName: 'ui-chart ui-waterfall-chart',\n    role: 'figure',\n    tagName: 'lumen-waterfall-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-waterfall-chart"
         },
@@ -68757,7 +68757,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -80769,7 +80769,7 @@
     }
   },
   "meta": {
-    "catalogHash": "27ee47d4879b9b748db46997169dc85602e2393e378ced3ed975d3735feb7890",
+    "catalogHash": "b016a78dcfaa03058428c48f5e012c7be395a55465321f3f59aa8c0808e67d27",
     "componentCount": 240,
     "nativeComponentCount": 172,
     "packages": [
@@ -81835,6 +81835,86 @@
         ]
       },
       {
+        "id": "icons-on-demand",
+        "kind": "breaking",
+        "area": "icons",
+        "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
+        "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon also loads the map of icon modules, about 35 KB gzip, and each icon is a chunk of a few hundred bytes. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
+        "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export.",
+        "packages": [
+          "@santi020k/lumen",
+          "@santi020k/lumen-core",
+          "@santi020k/lumen-elements",
+          "@santi020k/lumen-react"
+        ],
+        "evidence": [
+          "packages/core/src/icon-loader.ts",
+          "packages/core/src/icon-loader.test.ts",
+          "packages/core/src/icon-modules.ts",
+          "packages/react/src/named-icon.test.ts",
+          "packages/elements/src/icon-loading.test.ts",
+          "packages/lumen/src/v7-removals.ts"
+        ],
+        "docs": [
+          "docs/migrating-v6-to-v7.md",
+          "packages/core/README.md",
+          "packages/react/README.md"
+        ]
+      },
+      {
+        "id": "phone-engine-on-demand",
+        "kind": "breaking",
+        "area": "phone input",
+        "currentContract": "Lumen 6 React PhoneInput and the Elements lumen-phone-input and lumen-phone-number import libphonenumber-js with its full metadata, about 53 KB gzip, so every bundle that registers the Elements catalog or renders a React PhoneInput ships the phone engine, and each validates a number as soon as it is rendered or typed.",
+        "replacement": "Lumen 7 loads the phone engine on demand. @santi020k/lumen-core/phone-loader exports loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the phone helpers that need no engine: getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, formatLumenPhoneNumber, createEmptyLumenPhoneNumber and sanitizeLumenPhoneInput. @santi020k/lumen-core/phone keeps every helper synchronous for servers and native apps. A browser phone input accepts typing and country choices at once, keeps the number as typed and reports no validation error until the engine loads, then formats and validates the number and reports it through onValueChange or ui:phone-change. Streaming React server rendering and hydration wait for the engine; renderToString and renderToStaticMarkup send the number as typed unless the server loaded the engine first. lumen-phone-number shows the number as written until the engine loads. Astro renders phone input on the server with the engine, and its browser controller already loads separately.",
+        "migration": "Tests and code that read a React or Elements phone input's validity, e164 or formatted number right after rendering or typing must await loadLumenPhoneEngine from @santi020k/lumen-core/phone-loader first, or wait for the next change report. A React server that renders with renderToString or renderToStaticMarkup should await loadLumenPhoneEngine before rendering. In browser code, import country helpers from @santi020k/lumen-core/phone-loader rather than @santi020k/lumen-core/phone.",
+        "packages": [
+          "@santi020k/lumen-core",
+          "@santi020k/lumen-elements",
+          "@santi020k/lumen-react"
+        ],
+        "evidence": [
+          "packages/core/src/phone-loader.ts",
+          "packages/core/src/phone-loader.test.ts",
+          "packages/core/src/phone-countries.ts",
+          "packages/react/src/phone-engine-loading.test.ts",
+          "packages/react/src/phone-engine-server.test.ts",
+          "packages/elements/src/phone-engine-loading.test.ts"
+        ],
+        "docs": [
+          "docs/migrating-v6-to-v7.md",
+          "packages/core/README.md",
+          "packages/react/README.md",
+          "packages/elements/README.md"
+        ]
+      },
+      {
+        "id": "elements-families-on-demand",
+        "kind": "breaking",
+        "area": "elements registration",
+        "currentContract": "Lumen 6 @santi020k/lumen-elements and @santi020k/lumen-elements/define export every element constructor, and defineLumenElements defines every requested element before it returns, so registering any component, even one, loads the chart and phone element code with the rest of the catalog.",
+        "replacement": "Lumen 7 moves the sixteen chart elements to @santi020k/lumen-elements/charts, which exports their constructors, defineLumenChartElements, lumenChartElementNames and lumenChartElementDefinitions, and the phone input with lumen-country-flag and lumen-phone-number to @santi020k/lumen-elements/phone, which exports their constructors and defineLumenPhoneElements. defineLumenElements keeps its signature and still accepts every catalog name: it defines the other elements at once and loads the chart or phone module the first time it registers one of them, defining those tags when the module arrives. A module that fails to load is reported through reportError and requested again by the next registration. Every element passes properties set before it was defined to its setters once it upgrades. lumenElementDefinitions lists only the elements the define module registers itself.",
+        "migration": "Import chart and phone element constructors from @santi020k/lumen-elements/charts and @santi020k/lumen-elements/phone instead of the Elements root or /define entry; lumen doctor reports each as moved-elements-export. Code that checks instanceof or reads a chart or phone element right after registering should register it with defineLumenChartElements or defineLumenPhoneElements, which define their elements at once, or await customElements.whenDefined for the tag. Combine lumenElementDefinitions with lumenChartElementDefinitions and LumenPhoneInputElement where code lists the full catalog.",
+        "packages": [
+          "@santi020k/lumen-elements",
+          "@santi020k/lumen"
+        ],
+        "evidence": [
+          "packages/elements/src/chart-elements.ts",
+          "packages/elements/src/phone-elements.ts",
+          "packages/elements/src/deferred-elements.test.ts",
+          "packages/elements/src/index.test.ts",
+          "packages/lumen/src/v7-removals.ts",
+          "packages/lumen/src/integration-diagnostics.test.ts"
+        ],
+        "docs": [
+          "docs/migrating-v6-to-v7.md",
+          "packages/elements/README.md",
+          "docs/data-visualization.md",
+          "packages/lumen/README.md"
+        ]
+      },
+      {
         "id": "theme-script",
         "kind": "adoption",
         "area": "theme bootstrap",
@@ -82004,13 +82084,37 @@
       "@santi020k/lumen#migrateLumenVersion",
       "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
       "@santi020k/lumen-core#formatLumenPhoneNumber",
+      "@santi020k/lumen-core#getLumenIcon",
       "@santi020k/lumen-core#getLumenPhoneCountries",
       "@santi020k/lumen-core#getLumenPhoneCountry",
       "@santi020k/lumen-core#getLumenPhoneFlag",
       "@santi020k/lumen-core#getLumenPhoneFlagSource",
+      "@santi020k/lumen-core#lumenIconNames",
+      "@santi020k/lumen-core#lumenIcons",
+      "@santi020k/lumen-core#renderLumenIconSvg",
+      "@santi020k/lumen-core#resolveLumenIconName",
       "@santi020k/lumen-core#resolveLumenPhoneNumber",
       "@santi020k/lumen-core#sanitizeLumenPhoneInput",
-      "@santi020k/lumen-core/phone#getLumenPhoneFlagSource"
+      "@santi020k/lumen-core/phone#getLumenPhoneFlagSource",
+      "@santi020k/lumen-elements#LumenBarChartElement",
+      "@santi020k/lumen-elements#LumenBoxPlotElement",
+      "@santi020k/lumen-elements#LumenBulletChartElement",
+      "@santi020k/lumen-elements#LumenCalendarHeatmapElement",
+      "@santi020k/lumen-elements#LumenComboChartElement",
+      "@santi020k/lumen-elements#LumenCountryFlagElement",
+      "@santi020k/lumen-elements#LumenDumbbellChartElement",
+      "@santi020k/lumen-elements#LumenFunnelChartElement",
+      "@santi020k/lumen-elements#LumenHeatmapElement",
+      "@santi020k/lumen-elements#LumenHistogramElement",
+      "@santi020k/lumen-elements#LumenLineChartElement",
+      "@santi020k/lumen-elements#LumenLollipopChartElement",
+      "@santi020k/lumen-elements#LumenPhoneInputElement",
+      "@santi020k/lumen-elements#LumenPhoneNumberElement",
+      "@santi020k/lumen-elements#LumenPieChartElement",
+      "@santi020k/lumen-elements#LumenRangeChartElement",
+      "@santi020k/lumen-elements#LumenScatterChartElement",
+      "@santi020k/lumen-elements#LumenSparklineElement",
+      "@santi020k/lumen-elements#LumenWaterfallChartElement"
     ],
     "documentation": [
       "docs/releases/v7.0.0.md",

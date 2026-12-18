@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, expect, test } from 'vitest'
 
-import { defineLumenElements } from './define.js'
+import { defineLumenChartElements } from './chart-elements.js'
 
 beforeAll(() => {
-  defineLumenElements()
+  defineLumenChartElements()
 })
 afterEach(() => {
   document.body.replaceChildren()

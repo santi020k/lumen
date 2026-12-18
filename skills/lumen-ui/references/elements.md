@@ -31,6 +31,10 @@ Lumen styles components, not the document. Paint the page once:
 Import CSS from a bundler entry, not a literal package path in an unbundled browser script. Full
 styles.css and `defineLumenElements` remain available. Components without a public granular export
 use a catalog fallback, which still traverses the catalog even when registering selected names.
+Chart elements and `PhoneInput` load as separate modules the first time `defineLumenElements`
+registers one, so their tags upgrade a moment later. Import their constructors, with
+`defineLumenChartElements` or `defineLumenPhoneElements`, from `@santi020k/lumen-elements/charts` or
+`/phone` when a script needs the tag defined at once.
 Compound children need their own CSS and registration. Registered elements own their behavior;
 do not add a parallel interaction library for the same primitive. Name icons with canonical Lucide
 names, such as `<lumen-icon name="search" label="Search"></lumen-icon>`.

@@ -30,7 +30,6 @@ import {
   getLumenChartTicks,
   getLumenChartToneClassName,
   getLumenHeatmapColor,
-  getLumenIcon,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
   hasLumenChartData,
@@ -57,6 +56,7 @@ import {
   type LumenFormStatus,
   type LumenHeatmapDatum,
   type LumenHeatmapOptions,
+  type LumenIconData,
   type LumenIconName,
   type LumenIllustrationElement,
   type LumenLineChartOptions,
@@ -100,20 +100,23 @@ import {
   Star,
   Sun,
   Upload
-} from '@santi020k/lumen-core/icon-data'
-import {
-  formatLumenPhoneNumber,
-  getLumenPhoneCountries,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
-  resolveLumenPhoneNumber
-} from '@santi020k/lumen-core/phone'
+} from '@santi020k/lumen-core/component-icons'
+import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
 import {
   getLoadedLumenPhoneFlagSource,
   hasLumenPhoneFlag,
   loadLumenPhoneFlagSource
 } from '@santi020k/lumen-core/phone-flags'
+import {
+  formatLumenPhoneNumber,
+  getLoadedLumenPhoneEngine,
+  getLumenPhoneCountries,
+  type LumenPhoneCountry,
+  type LumenPhoneCountryOptions,
+  type LumenPhoneEngine,
+  type LumenPhoneNumber,
+  loadLumenPhoneEngine
+} from '@santi020k/lumen-core/phone-loader'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -131,6 +134,7 @@ import {
   createElement,
   type ElementType,
   Fragment,
+  type FulfilledReactPromise,
   type HTMLAttributes,
   isValidElement,
   type KeyboardEvent,
@@ -138,6 +142,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  Suspense,
   use,
   useCallback,
   useEffect,
@@ -210,7 +215,12 @@ import {
 } from './hooks.js'
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
-import { resolveReactPhoneInputCountry, resolveReactPhoneInputValue } from './phone-recipes.js'
+import {
+  createReactPhoneResolver,
+  isUnresolvedReactPhoneNumber,
+  type ReactPhoneResolver,
+  resolveReactPhoneInputCountry
+} from './phone-recipes.js'
 import {
   composeHandlers,
   composeRefs,
@@ -4053,14 +4063,71 @@ export const HoverCard = ({
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
+  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */
+  icon?: LumenIconData
   label?: string
+  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */
   name?: LumenIconName
   size?: IconSize
 }
 
-export const Icon = ({ name, ...props }: IconProps) => (
-  <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />
-)
+type IconRequest = FulfilledReactPromise<LumenIconData | null> | Promise<LumenIconData | null>
+
+// use() reads the status of a fulfilled request, so a module that has already loaded renders on the
+// first pass instead of suspending, including on a server that loaded it before rendering.
+const settledRequest = <Value,>(value: Value): FulfilledReactPromise<Value> =>
+  Object.assign(Promise.resolve(value), { status: 'fulfilled' as const, value })
+
+// Core shares one request per icon while it loads. Keeping each request here as well means a failed
+// load keeps its result until the icon unmounts, instead of starting a new request on every render.
+const iconRequests = new Map<string, Promise<LumenIconData | null>>()
+
+const getIconRequest = (name: string): IconRequest => {
+  const loadedIcon = getLoadedLumenIcon(name)
+
+  if (loadedIcon) return settledRequest<LumenIconData | null>(loadedIcon)
+
+  const existing = iconRequests.get(name)
+
+  if (existing) return existing
+
+  const request = loadLumenIcon(name)
+
+  iconRequests.set(name, request)
+
+  return request
+}
+
+const NamedIconSvg = ({ fallback, name }: { fallback: ReactNode; name: string }) => {
+  const request = getIconRequest(name)
+  const icon = use(request)
+
+  // An unknown name or a failed load keeps showing the children, and the next icon with this name to
+  // mount asks again.
+  useEffect(
+    () => () => {
+      if (!icon && iconRequests.get(name) === request) iconRequests.delete(name)
+    },
+    [icon, name, request]
+  )
+
+  return icon ? renderCatalogIconSvg(icon) : fallback
+}
+
+// A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
+// streaming server waits for it, and hydration keeps the server's artwork until the icon loads.
+export const Icon = ({ children, icon, name, ...props }: IconProps) =>
+  icon || !name ? (
+    <IconView {...props} icon={icon}>
+      {children}
+    </IconView>
+  ) : (
+    <IconView {...props}>
+      <Suspense fallback={children}>
+        <NamedIconSvg fallback={children} name={name} />
+      </Suspense>
+    </IconView>
+  )
 
 export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode
@@ -4485,6 +4552,10 @@ interface ResolvedMetadataPhoneInputProps extends PhoneInputProps {
   visualSize: LumenControlVisualSize
 }
 
+interface MetadataPhoneInputProps extends ResolvedMetadataPhoneInputProps {
+  engine: LumenPhoneEngine | null
+}
+
 const getPhoneInputOptions = (locale: LumenPhoneCountryOptions['locale']): LumenPhoneCountryOptions =>
   locale === undefined ? {} : { locale }
 
@@ -4675,7 +4746,7 @@ interface OfferedPhoneValueInput {
   defaultCountryValue: string
   initialCountry: LumenPhoneCountry
   locale: LumenPhoneCountryOptions['locale']
-  phoneOptions: LumenPhoneCountryOptions
+  resolver: ReactPhoneResolver
   sourceValue: LumenPhoneNumber
   value: LumenPhoneNumber | undefined
 }
@@ -4685,24 +4756,30 @@ const resolveOfferedPhoneValue = ({
   defaultCountryValue,
   initialCountry,
   locale,
-  phoneOptions,
+  resolver,
   sourceValue,
   value
 }: OfferedPhoneValueInput): LumenPhoneNumber => {
+  // Input typed before the phone engine loaded is formatted and validated once it has.
+  const awaitsEngine = resolver.canValidate && isUnresolvedReactPhoneNumber(sourceValue)
+
   if (value !== undefined) {
-    return value.country.regionCode === initialCountry.regionCode
+    return value.country.regionCode === initialCountry.regionCode && !awaitsEngine
       ? value
-      : resolveReactPhoneInputValue(countries, initialCountry, value.nationalNumber, phoneOptions)
+      : resolver.resolveOffered(initialCountry, value.nationalNumber)
   }
 
   const isOffered = countries.some(country => country.regionCode === sourceValue.country.regionCode)
+  const keepsCountry = isOffered || countries.length === 0
 
-  if (isOffered || countries.length === 0) return sourceValue
+  if (keepsCountry && !awaitsEngine) return sourceValue
 
   // The selected country left countryOptions: prefer the default country, else the first option.
-  const fallbackCountry = resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
+  const country = keepsCountry
+    ? sourceValue.country
+    : resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
 
-  return resolveReactPhoneInputValue(countries, fallbackCountry, sourceValue.nationalNumber, phoneOptions)
+  return resolver.resolveOffered(country, sourceValue.nationalNumber)
 }
 
 const MetadataPhoneInput = ({
@@ -4727,8 +4804,9 @@ const MetadataPhoneInput = ({
   showValidationError,
   visualSize,
   value,
+  engine,
   ...props
-}: ResolvedMetadataPhoneInputProps) => {
+}: MetadataPhoneInputProps) => {
   const { selectClass, inputClass } = phoneInputSizeModifiers(visualSize)
   const isDisabled = [disabled, inputProps.disabled].some(Boolean)
   const isReadOnly = [readOnly, inputProps.readOnly].some(Boolean)
@@ -4749,9 +4827,14 @@ const MetadataPhoneInput = ({
     [defaultCountryValue, locale, metadataCountries, value]
   )
 
+  const resolver = useMemo(
+    () => createReactPhoneResolver(engine, metadataCountries, phoneOptions),
+    [engine, metadataCountries, phoneOptions]
+  )
+
   const [internalValue, setInternalValue] = useState<LumenPhoneNumber>(() =>
     defaultValue
-      ? resolveReactPhoneInputValue(metadataCountries, initialCountry, defaultValue, phoneOptions)
+      ? resolver.resolveOffered(initialCountry, defaultValue)
       : { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
   )
 
@@ -4762,12 +4845,12 @@ const MetadataPhoneInput = ({
     defaultCountryValue,
     initialCountry,
     locale,
-    phoneOptions,
+    resolver,
     sourceValue,
     value
   })
 
-  const notifiedFallbackRef = useRef<string | undefined>(undefined)
+  const notifiedChangeRef = useRef<string | undefined>(undefined)
 
   const resolvedOptions = metadataCountries.map(country => ({
     disabled: false,
@@ -4787,40 +4870,45 @@ const MetadataPhoneInput = ({
     )
 
     if (selectedCountry) {
-      commitValue(resolveLumenPhoneNumber(selectedCountry, phoneValue.nationalNumber, phoneOptions))
+      commitValue(resolver.resolve(selectedCountry, phoneValue.nationalNumber))
     }
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(
-      resolveReactPhoneInputValue(metadataCountries, phoneValue.country, event.currentTarget.value, phoneOptions)
-    )
+    commitValue(resolver.resolveOffered(phoneValue.country, event.currentTarget.value))
   }
 
-  const effectiveError = resolvePhoneError(errorMessage, showValidationError, phoneValue, invalidNumberMessage)
+  // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.
+  const effectiveError = resolvePhoneError(
+    errorMessage,
+    showValidationError && resolver.canValidate,
+    phoneValue,
+    invalidNumberMessage
+  )
   const invalid = Boolean(effectiveError)
 
   useEffect(() => {
     numberRef.current?.setCustomValidity(effectiveError ?? '')
   }, [effectiveError])
 
-  // When countryOptions no longer offers the selected country, the picker shows a fallback. Persist it
-  // for uncontrolled usage and report it through onValueChange once per transition, so a controlled
-  // consumer can adopt it without the component overriding application-owned state.
+  // The shown value differs from the source when countryOptions no longer offers the selected country
+  // and the picker shows a fallback, or when the phone engine has just resolved what was typed before
+  // it loaded. Persist it for uncontrolled usage and report it through onValueChange once per change,
+  // so a controlled consumer can adopt it without the component overriding application-owned state.
   useEffect(() => {
-    if (phoneValue.country.regionCode === sourceValue.country.regionCode) {
-      notifiedFallbackRef.current = undefined
+    if (phoneValue === sourceValue) {
+      notifiedChangeRef.current = undefined
 
       return
     }
 
-    const fallbackKey = `${sourceValue.country.regionCode}>${phoneValue.country.regionCode}`
+    const changeKey = `${sourceValue.country.regionCode} ${sourceValue.nationalNumber}>${phoneValue.country.regionCode} ${phoneValue.nationalNumber}`
 
-    if (notifiedFallbackRef.current === fallbackKey) return
+    if (notifiedChangeRef.current === changeKey) return
 
-    notifiedFallbackRef.current = fallbackKey
+    notifiedChangeRef.current = changeKey
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fallback is persisted with its onValueChange notice, which must not run during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the change is persisted with its onValueChange notice, which must not run during render.
     if (value === undefined) setInternalValue(phoneValue)
 
     onValueChange?.(phoneValue)
@@ -4843,7 +4931,7 @@ const MetadataPhoneInput = ({
         if (value === undefined) {
           const country = resolveReactPhoneInputCountry(metadataCountries, defaultCountryValue, locale, undefined)
 
-          setInternalValue(resolveReactPhoneInputValue(metadataCountries, country, defaultValue ?? '', phoneOptions))
+          setInternalValue(resolver.resolveOffered(country, defaultValue ?? ''))
 
           return
         }
@@ -4866,7 +4954,7 @@ const MetadataPhoneInput = ({
 
       form?.removeEventListener('reset', reset)
     }
-  }, [defaultCountryValue, defaultValue, inputProps.form, locale, metadataCountries, phoneOptions, phoneValue, value])
+  }, [defaultCountryValue, defaultValue, inputProps.form, locale, metadataCountries, phoneValue, resolver, value])
 
   return (
     <>
@@ -4937,19 +5025,81 @@ const MetadataPhoneInput = ({
   )
 }
 
-export const PhoneInput = (props: PhoneInputProps) => (
-  <MetadataPhoneInput
-    {...props}
-    countryLabel={props.countryLabel ?? 'Country code'}
-    countryName={props.countryName ?? 'country'}
-    defaultCountryValue={props.defaultCountryValue ?? 'US'}
-    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
-    name={props.name ?? 'phone'}
-    placeholder={props.placeholder ?? 'Phone number'}
-    showValidationError={props.showValidationError ?? true}
-    visualSize={props.visualSize ?? 'default'}
-  />
-)
+// The phone engine, libphonenumber-js with its metadata, loads on demand. A server render waits for
+// it, and hydration waits with it, so both render the same markup. A phone input rendered only in the
+// browser works as soon as it mounts and formats and validates once the engine arrives.
+//
+// Once the engine loads, core returns it directly. A failed load keeps its request here, so renders
+// don't start a new one each time; inputs rendered in the browser still ask again when they mount.
+let phoneEngineRequest: Promise<LumenPhoneEngine | null> | undefined
+
+const requestPhoneEngine = async (): Promise<LumenPhoneEngine | null> => {
+  const engine = await loadLumenPhoneEngine()
+
+  if (engine) phoneEngineRequest = undefined
+
+  return engine
+}
+
+const getPhoneEngineRequest = (): FulfilledReactPromise<LumenPhoneEngine | null> | Promise<LumenPhoneEngine | null> => {
+  const engine = getLoadedLumenPhoneEngine()
+
+  if (engine) return settledRequest<LumenPhoneEngine | null>(engine)
+
+  phoneEngineRequest ??= requestPhoneEngine()
+
+  return phoneEngineRequest
+}
+
+const subscribePhoneEngine = (onLoad: () => void) => {
+  let current = true
+
+  const load = async () => {
+    const engine = await loadLumenPhoneEngine()
+
+    if (current && engine) onLoad()
+  }
+
+  if (!getLoadedLumenPhoneEngine()) load().catch(() => undefined)
+
+  return () => {
+    current = false
+  }
+}
+
+const subscribeToNothing = () => () => undefined
+const rendersInBrowser = () => false
+const rendersServerMarkup = () => true
+
+const EnginePhoneInput = (props: ResolvedMetadataPhoneInputProps) => {
+  // The server snapshot is read on the server and while hydrating; later renders read the browser's.
+  const matchesServerMarkup = useSyncExternalStore(subscribeToNothing, rendersInBrowser, rendersServerMarkup)
+  const loadedEngine = useSyncExternalStore(subscribePhoneEngine, getLoadedLumenPhoneEngine, getLoadedLumenPhoneEngine)
+  const engine = matchesServerMarkup ? use(getPhoneEngineRequest()) : loadedEngine
+
+  return <MetadataPhoneInput {...props} engine={engine} />
+}
+
+export const PhoneInput = (props: PhoneInputProps) => {
+  const resolvedProps: ResolvedMetadataPhoneInputProps = {
+    ...props,
+    countryLabel: props.countryLabel ?? 'Country code',
+    countryName: props.countryName ?? 'country',
+    defaultCountryValue: props.defaultCountryValue ?? 'US',
+    invalidNumberMessage: props.invalidNumberMessage ?? 'Enter a complete phone number.',
+    name: props.name ?? 'phone',
+    placeholder: props.placeholder ?? 'Phone number',
+    showValidationError: props.showValidationError ?? true,
+    visualSize: props.visualSize ?? 'default'
+  }
+
+  // A server that renders before the engine has loaded, without streaming, sends the unvalidated input.
+  return (
+    <Suspense fallback={<MetadataPhoneInput {...resolvedProps} engine={null} />}>
+      <EnginePhoneInput {...resolvedProps} />
+    </Suspense>
+  )
+}
 
 export interface NavigationMenuProps extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {
   variant?: 'default' | 'unstyled'

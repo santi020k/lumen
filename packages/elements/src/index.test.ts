@@ -5,6 +5,7 @@
 import { lumenComponentNames, registerLumenIconPack } from '@santi020k/lumen-core'
 import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import * as lumenChartElements from './chart-elements.js'
 import * as lumenElements from './index.js'
 import {
   defineLumenElements,
@@ -30,6 +31,7 @@ import {
   LumenToast,
   lumenElementDefinitions
 } from './index.js'
+import * as lumenPhoneElements from './phone-elements.js'
 
 const requireValue = <Value>(value: Value | null | undefined): Value => {
   if (value === null || value === undefined) {
@@ -125,18 +127,34 @@ afterEach(() => {
 })
 
 describe('@santi020k/lumen-elements', () => {
-  it('registers one custom element for every shared catalog name', () => {
-    expect(lumenElementDefinitions).toHaveLength(lumenComponentNames.length)
+  it('registers one custom element for every shared catalog name', async () => {
+    const definitions = [
+      ...lumenElementDefinitions,
+      ...lumenChartElements.lumenChartElementDefinitions,
+      [lumenPhoneElements.LumenPhoneInputElement.config.tagName, lumenPhoneElements.LumenPhoneInputElement] as const
+    ]
 
-    for (const [tagName, element] of lumenElementDefinitions) {
+    await Promise.all([customElements.whenDefined('lumen-bar-chart'), customElements.whenDefined('lumen-phone-input')])
+
+    expect(definitions).toHaveLength(lumenComponentNames.length)
+
+    for (const [tagName, element] of definitions) {
       expect(customElements.get(tagName)).toBe(element)
     }
   })
 
-  it('exports a constructor for every shared catalog name', () => {
+  it('exports a constructor for every shared catalog name from the root, charts or phone entry', () => {
+    const exports = { ...lumenElements, ...lumenChartElements, ...lumenPhoneElements }
+
     for (const componentName of lumenComponentNames) {
-      expect(lumenElements).toHaveProperty(`Lumen${componentName}Element`)
+      expect(exports).toHaveProperty(`Lumen${componentName}Element`)
     }
+  })
+
+  it('keeps chart and phone elements out of the root entry', () => {
+    expect(lumenElements).not.toHaveProperty('LumenBarChartElement')
+    expect(lumenElements).not.toHaveProperty('LumenPhoneInputElement')
+    expect(lumenElements).not.toHaveProperty('LumenCountryFlagElement')
   })
 
   it('registers custom elements once', () => {
@@ -583,7 +601,7 @@ describe('@santi020k/lumen-elements', () => {
     }
   })
 
-  it('renders named Lucide icons with accessible labels', () => {
+  it('renders named Lucide icons with accessible labels', async () => {
     const icon = document.createElement('lumen-icon')
 
     icon.setAttribute('name', 'search')
@@ -593,7 +611,9 @@ describe('@santi020k/lumen-elements', () => {
     expect([...icon.classList]).toEqual(['ui-icon'])
     expect(icon.getAttribute('role')).toBe('img')
     expect(icon.getAttribute('aria-label')).toBe('Search')
-    expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
+    await vi.waitFor(() => {
+      expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
+    })
 
     icon.setAttribute('decorative', '')
     expect(icon.getAttribute('aria-hidden')).toBe('true')

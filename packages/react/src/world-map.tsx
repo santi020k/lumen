@@ -1,6 +1,6 @@
 'use client'
 
-import { Minus, Plus } from '@santi020k/lumen-core/icon-data'
+import { Minus, Plus } from '@santi020k/lumen-core/component-icons'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   createLumenWorldMapSelectDetail,

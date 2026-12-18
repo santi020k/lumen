@@ -62,9 +62,17 @@
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
     },
+    "./icon-loader": {
+      "types": "./dist/icon-loader.d.ts",
+      "import": "./dist/icon-loader.js"
+    },
     "./phone": {
       "types": "./dist/phone.d.ts",
       "import": "./dist/phone.js"
+    },
+    "./phone-loader": {
+      "types": "./dist/phone-loader.d.ts",
+      "import": "./dist/phone-loader.js"
     },
     "./phone-flags": {
       "types": "./dist/phone-flags.d.ts",
@@ -96,6 +104,10 @@
     "./icon-data": {
       "types": "./dist/icon-data.generated.d.ts",
       "import": "./dist/icon-data.generated.js"
+    },
+    "./component-icons": {
+      "types": "./dist/component-icons.generated.d.ts",
+      "import": "./dist/component-icons.generated.js"
     },
     "./image-comparison": {
       "types": "./dist/image-comparison.d.ts",

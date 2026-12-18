@@ -9,7 +9,7 @@ import {
   resolveLumenHeadingAnchorUrl,
   resolveLumenOptionalText
 } from '@santi020k/lumen-core'
-import { Check, Copy, X } from '@santi020k/lumen-core/icon-data'
+import { Check, Copy, X } from '@santi020k/lumen-core/component-icons'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import { type ComponentPropsWithRef, isValidElement, type ReactNode, useReducer, useSyncExternalStore } from 'react'
 

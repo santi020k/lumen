@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronUp, GripVertical } from './icon-data.generated.js'
+import { ChevronDown, ChevronUp, GripVertical } from './component-icons.generated.js'
 import { createLumenIconElement } from './icon-element.js'
-import type { LumenIconData } from './icons.js'
+import type { LumenIconData } from './icon-packs.js'
 import { moveLumenMediaItem } from './media-workspace.js'
 import { formatLumenMessageTemplate, resolveLumenMessageOverrides } from './message-template.js'
 

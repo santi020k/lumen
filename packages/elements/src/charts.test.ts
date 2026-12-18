@@ -1,17 +1,16 @@
 // cspell:words févr
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-
-import { parseChartAnnotations } from './chart-html.js'
 import {
-  defineLumenElements,
+  defineLumenChartElements,
   LumenBoxPlotElement,
   LumenBulletChartElement,
   LumenCalendarHeatmapElement,
   LumenFunnelChartElement
-} from './define.js'
+} from './chart-elements.js'
+import { parseChartAnnotations } from './chart-html.js'
 
 beforeAll(() => {
-  defineLumenElements()
+  defineLumenChartElements()
 })
 afterEach(() => {
   document.body.replaceChildren()

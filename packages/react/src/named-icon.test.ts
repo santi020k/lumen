@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+
+import type { LumenIconData } from '@santi020k/lumen-core'
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+
+import { Icon } from './components.js'
+
+// Like core, one request per icon is shared and records its artwork once it loads. Each request
+// waits until the test settles it. Every test uses its own icon names, because Icon keeps its
+// requests for the life of the module.
+const icons = vi.hoisted(() => ({
+  calls: [] as string[],
+  loaded: new Map<string, LumenIconData>(),
+  requests: new Map<string, { promise: Promise<LumenIconData | null>; resolve: (icon: LumenIconData | null) => void }>()
+}))
+
+vi.mock('@santi020k/lumen-core/icon-loader', () => ({
+  getLoadedLumenIcon: (name: string) => icons.loaded.get(name) ?? null,
+  loadLumenIcon: (name: string) => {
+    icons.calls.push(name)
+
+    const pending = icons.requests.get(name)
+
+    if (pending) return pending.promise
+
+    let settleRequest: (icon: LumenIconData | null) => void = () => undefined
+    const promise = new Promise<LumenIconData | null>(resolve => {
+      settleRequest = resolve
+    })
+
+    icons.requests.set(name, { promise, resolve: settleRequest })
+
+    return promise
+  }
+}))
+
+const artwork = (name: string): LumenIconData => ({ name, node: [['path', { d: 'M0 0h24' }]], size: 24 })
+
+let root: Root | undefined
+
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+})
+
+afterEach(() => {
+  act(() => root?.unmount())
+  root = undefined
+  document.body.replaceChildren()
+  icons.calls.length = 0
+  icons.loaded.clear()
+  icons.requests.clear()
+  vi.unstubAllGlobals()
+})
+
+const settle = async (name: string, icon: LumenIconData | null) => {
+  const pending = icons.requests.get(name)
+
+  if (!pending) throw new Error(`No pending ${name} icon request`)
+
+  icons.requests.delete(name)
+
+  if (icon) icons.loaded.set(name, icon)
+
+  await act(async () => {
+    pending.resolve(icon)
+    await pending.promise
+  })
+}
+
+const render = (props: Parameters<typeof Icon>[0]) => {
+  const container = document.createElement('div')
+
+  document.body.append(container)
+  root = createRoot(container)
+  act(() => root?.render(createElement(Icon, props)))
+
+  return container
+}
+
+test('shows the children while a named icon loads, then its artwork', async () => {
+  const container = render({ children: '*', name: 'pending-icon' })
+
+  expect(container.querySelector('.ui-icon')?.textContent).toBe('*')
+  expect(container.querySelector('svg')).toBeNull()
+
+  await settle('pending-icon', artwork('pending-icon'))
+
+  expect(container.querySelector('svg')?.getAttribute('class')).toBe('ui-icon__svg lucide-pending-icon')
+  expect(container.querySelector('.ui-icon')?.textContent).toBe('')
+})
+
+test('draws an icon that has already loaded without waiting', () => {
+  icons.loaded.set('ready-icon', artwork('ready-icon'))
+
+  const container = render({ name: 'ready-icon' })
+
+  expect(container.querySelector('svg')?.getAttribute('class')).toBe('ui-icon__svg lucide-ready-icon')
+  expect(icons.calls).toEqual([])
+})
+
+test('keeps the children for an unknown name', async () => {
+  const container = render({ children: '?', name: 'unknown' })
+
+  await settle('unknown', null)
+
+  expect(container.querySelector('.ui-icon')?.textContent).toBe('?')
+  expect(container.querySelector('svg')).toBeNull()
+})
+
+test('keeps the children when the icon fails to load and asks again after a remount', async () => {
+  const container = render({ children: '!', name: 'flaky-icon' })
+
+  await settle('flaky-icon', null)
+
+  expect(container.querySelector('.ui-icon')?.textContent).toBe('!')
+
+  act(() => root?.render(createElement(Icon, { className: 'again', name: 'flaky-icon' }, '!')))
+
+  expect(icons.calls).toEqual(['flaky-icon'])
+
+  act(() => root?.unmount())
+  render({ children: '!', name: 'flaky-icon' })
+
+  expect(icons.calls).toEqual(['flaky-icon', 'flaky-icon'])
+
+  await settle('flaky-icon', artwork('flaky-icon'))
+
+  expect(document.querySelector('svg')).not.toBeNull()
+})
+
+test('draws imported artwork at once and ignores the name', () => {
+  const container = render({ icon: artwork('imported'), name: 'never-loaded' })
+
+  expect(container.querySelector('svg')?.getAttribute('class')).toBe('ui-icon__svg lucide-imported')
+  expect(icons.calls).toEqual([])
+})
+
+test('shares one request between icons with the same name', async () => {
+  const container = document.createElement('div')
+
+  document.body.append(container)
+  root = createRoot(container)
+  act(() =>
+    root?.render(
+      createElement(
+        'div',
+        null,
+        createElement(Icon, { name: 'shared-icon' }),
+        createElement(Icon, { name: 'shared-icon' })
+      )
+    )
+  )
+
+  expect(icons.calls).toEqual(['shared-icon'])
+
+  await settle('shared-icon', artwork('shared-icon'))
+
+  expect(container.querySelectorAll('svg')).toHaveLength(2)
+})
