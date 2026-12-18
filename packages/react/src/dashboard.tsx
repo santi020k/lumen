@@ -1,7 +1,7 @@
 'use client'
 
 import { composeClassName, type LumenActiveFilter } from '@santi020k/lumen-core'
-import { X } from '@santi020k/lumen-core/icon-data'
+import { X } from '@santi020k/lumen-core/component-icons'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import { Button } from './components.js'

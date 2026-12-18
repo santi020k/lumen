@@ -96,7 +96,7 @@ import {
   Moon,
   MoveHorizontal,
   Sun
-} from '@santi020k/lumen-core/icon-data'
+} from '@santi020k/lumen-core/component-icons'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'

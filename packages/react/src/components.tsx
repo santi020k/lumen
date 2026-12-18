@@ -100,7 +100,7 @@ import {
   Star,
   Sun,
   Upload
-} from '@santi020k/lumen-core/icon-data'
+} from '@santi020k/lumen-core/component-icons'
 import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
 import {
   getLoadedLumenPhoneFlagSource,

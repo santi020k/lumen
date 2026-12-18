@@ -1,5 +1,5 @@
 import { createLumenIconElement, type LumenIconData } from '@santi020k/lumen-core'
-import { Minus, Plus } from '@santi020k/lumen-core/icon-data'
+import { Minus, Plus } from '@santi020k/lumen-core/component-icons'
 import {
   createLumenWorldMapSelectDetail,
   findLumenWorldMapCountry,

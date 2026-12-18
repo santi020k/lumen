@@ -14,7 +14,7 @@ import {
   resolveLumenReorderKeyTarget,
   resolveLumenReorderPointerIndex
 } from '@santi020k/lumen-core'
-import { ChevronDown, ChevronUp, GripVertical } from '@santi020k/lumen-core/icon-data'
+import { ChevronDown, ChevronUp, GripVertical } from '@santi020k/lumen-core/component-icons'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithRef,

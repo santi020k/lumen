@@ -105,6 +105,10 @@
       "types": "./dist/icon-data.generated.d.ts",
       "import": "./dist/icon-data.generated.js"
     },
+    "./component-icons": {
+      "types": "./dist/component-icons.generated.d.ts",
+      "import": "./dist/component-icons.generated.js"
+    },
     "./image-comparison": {
       "types": "./dist/image-comparison.d.ts",
       "import": "./dist/image-comparison.js"

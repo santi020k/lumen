@@ -851,6 +851,10 @@
           "import": "./dist/component-delivery.js",
           "types": "./dist/component-delivery.d.ts"
         },
+        "./component-icons": {
+          "import": "./dist/component-icons.generated.js",
+          "types": "./dist/component-icons.generated.d.ts"
+        },
         "./components": {
           "import": "./dist/components.js",
           "types": "./dist/components.d.ts"

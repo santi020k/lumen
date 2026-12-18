@@ -644,6 +644,11 @@ build time. This entrypoint has no runtime registry and allows unused definition
 import { Search, X } from '@santi020k/lumen-core/icon-data'
 ```
 
+Unbundled, this entrypoint loads Lucide's barrel, which imports every icon as its own module, so
+a dev server or server renderer that imports it loads them all. Lumen's own components import the
+few icons they draw from `@santi020k/lumen-core/component-icons` instead, a small copy generated
+from the same catalog.
+
 React consumers can import both the renderer and definitions from
 `@santi020k/lumen-react/icons`. Runtime names and registered icon packs load through
 `@santi020k/lumen-core/icon-loader`, and `getLumenIcon` remains in `@santi020k/lumen-core/icons`. The interface selection in `icons/lumen.icons.json`
