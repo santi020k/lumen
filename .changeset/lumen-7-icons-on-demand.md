@@ -12,7 +12,7 @@ one icon at a time with `loadLumenIcon`, `getLoadedLumenIcon` and `renderLoadedL
 the new `@santi020k/lumen-core/icon-loader`, and the root entry adds `renderLumenIconDataSvg`.
 
 React `Icon` and `SpeedDial` and the Elements `lumen-icon` load named icons this way, so a React
-bundle with `Icon` falls from 173.3 KB to 1.6 KB gzip. The first icon also loads a 35 KB map of icon
+bundle with `Icon` falls from 165.6 KB to 2.6 KB gzip. The first icon also loads a 36 KB map of icon
 modules, and each icon adds a few hundred bytes. React `Icon` shows its children until a named icon
 loads, and takes `icon` for imported artwork. Server rendering includes named icons loaded before
 rendering, and streaming renders wait for them. The Elements `lumen-icon` keeps its first content
