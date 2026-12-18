@@ -83,6 +83,19 @@ const measurements = [
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_200 },
   { file: 'packages/react/dist/change-summary.js', gzip: 550, packageName: '@santi020k/lumen-react', raw: 1_500 },
   { file: 'packages/elements/dist/chart-html.js', gzip: 4_300, packageName: '@santi020k/lumen-elements', raw: 20_000 },
+  // defineLumenElements loads these on demand: 11,042 and 3,946 gzip bytes in December 2026.
+  {
+    file: 'packages/elements/dist/chart-elements.js',
+    gzip: 12_000,
+    packageName: '@santi020k/lumen-elements',
+    raw: 68_000
+  },
+  {
+    file: 'packages/elements/dist/phone-elements.js',
+    gzip: 4_400,
+    packageName: '@santi020k/lumen-elements',
+    raw: 21_000
+  },
   {
     file: 'packages/astro/runtime/controllers/data-table.ts',
     gzip: 1_450,

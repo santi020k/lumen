@@ -25,6 +25,39 @@ const lumen7IconCatalogExports: ReadonlySet<string> = new Set([
   'resolveLumenIconName'
 ])
 
+/** Elements constructors the root and `/define` entries stopped exporting in Lumen 7, by new subpath. */
+const lumen7ElementsFamilyExports: ReadonlyMap<
+  string,
+  '@santi020k/lumen-elements/charts' | '@santi020k/lumen-elements/phone'
+> = new Map([
+  ...[
+    'LumenBarChartElement',
+    'LumenBoxPlotElement',
+    'LumenBulletChartElement',
+    'LumenCalendarHeatmapElement',
+    'LumenComboChartElement',
+    'LumenDumbbellChartElement',
+    'LumenFunnelChartElement',
+    'LumenHeatmapElement',
+    'LumenHistogramElement',
+    'LumenLineChartElement',
+    'LumenLollipopChartElement',
+    'LumenPieChartElement',
+    'LumenRangeChartElement',
+    'LumenScatterChartElement',
+    'LumenSparklineElement',
+    'LumenWaterfallChartElement'
+  ].map(name => [name, '@santi020k/lumen-elements/charts'] as const),
+  ...['LumenCountryFlagElement', 'LumenPhoneInputElement', 'LumenPhoneNumberElement'].map(
+    name => [name, '@santi020k/lumen-elements/phone'] as const
+  )
+])
+
+const lumen7ElementsModules: ReadonlySet<string> = new Set([
+  '@santi020k/lumen-elements',
+  '@santi020k/lumen-elements/define'
+])
+
 /** Modules that exported `getLumenPhoneFlagSource` before Lumen 7 split the flag artwork out. */
 const lumen7FlagSourceModules: ReadonlySet<string> = new Set(['@santi020k/lumen-core', phoneModule])
 
@@ -48,13 +81,42 @@ export interface Lumen7IconCatalogMove {
   moved: string
 }
 
-export type Lumen7Removal = Lumen7FlagSourceMove | Lumen7IconCatalogMove | Lumen7PhoneMove
+export interface Lumen7ElementsFamilyMove {
+  kind: 'elements-family-export'
+  local: string
+  module: string
+  moved: string
+  target: string
+}
 
-/** Finds Lumen 7 moved core imports used by one consumer source file. */
+export type Lumen7Removal = Lumen7ElementsFamilyMove | Lumen7FlagSourceMove | Lumen7IconCatalogMove | Lumen7PhoneMove
+
+/** Finds Lumen 7 moved core and Elements imports used by one consumer source file. */
 export const findLumen7Removals = (source: string, file: string): Lumen7Removal[] => {
-  if (file.endsWith('.css') || !source.includes('@santi020k/lumen-core')) return []
+  if (
+    file.endsWith('.css') ||
+    !(source.includes('@santi020k/lumen-core') || source.includes('@santi020k/lumen-elements'))
+  ) {
+    return []
+  }
 
   return readModuleBindings(source, file).flatMap((binding): Lumen7Removal[] => {
+    const familyModule = lumen7ElementsModules.has(binding.module)
+      ? lumen7ElementsFamilyExports.get(binding.imported)
+      : undefined
+
+    if (familyModule) {
+      return [
+        {
+          kind: 'elements-family-export',
+          local: binding.local,
+          module: binding.module,
+          moved: binding.imported,
+          target: familyModule
+        }
+      ]
+    }
+
     if (binding.imported === 'getLumenPhoneFlagSource' && lumen7FlagSourceModules.has(binding.module)) {
       return [{ kind: 'phone-flag-source', local: binding.local, module: binding.module }]
     }

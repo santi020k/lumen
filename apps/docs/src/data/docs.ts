@@ -10432,7 +10432,7 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'defineLumenElements',
     type: 'registration',
     description:
-      'Registers every Lumen web component (each entry in lumenElementDefinitions) in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
+      'Registers every Lumen web component in the custom element registry. Call once before using any <lumen-*> tags. Chart elements and the phone input load as separate chunks the first time they are registered and upgrade when they arrive. Optionally pass a custom registry for scoped usage.',
     rows: [
       elementsRow(
         'registry',

@@ -15,7 +15,7 @@
       "Backdrop": "c4c8fe80342f0e3f0f320927db8a9dea80dfad4e5f4507e9d06014be154003c5",
       "BackToTop": "9b903f4ba6bc11876c4910c8e0cc8a2a43927fcfd9f0b8fe6bccdf7987eb7a92",
       "Badge": "f1396b628278a4b714c2986bf4d43746b6a82ab4d0c057dd2822ef46c60764bd",
-      "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
+      "BarChart": "98cb14aeac315cbc35dbdb4a09ce52fe94ee5dfc7940c2c7493402555e7c88b0",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
       "Button": "381899f4888008acfefc0b3ad2d0041e81d358debfba58cd2d12d638582cb2d7",
@@ -91,7 +91,7 @@
       "Kbd": "0db6fa11278249fb8609871d166091c03f800ff7ecf1918831754d701a893967",
       "Label": "dbe498b1bab806a4cb7e000ba427c53c33517433b9b6d60c65a65e6c023308e8",
       "Link": "d443148fbc52add3ba08d659975e5ff578877c22ff4aecf0de97edbc7b71e200",
-      "LineChart": "817d1e8e46dfb3fa8ebd6f487d4854879c145eddb4ac13e256a20d8505648b2c",
+      "LineChart": "c5bd10ce4aa5574c8e3b6a3ab992b085528d88519f9ee08a4204826a03b242f9",
       "ListBox": "445ce3cf536839665224e9b1a6ed9dfdc5992b13f60c6ad4b83b8c26dfd5dae1",
       "LoadMore": "7f7218a9b92e3defaa508644c156d73e1f3ba339dc290598f139dd8bef2cb155",
       "Marker": "3b45c250c3623679ef861d61fc69a9b2b8f162196feb2ab616d7793f2ad70959",
@@ -106,8 +106,8 @@
       "PageNav": "1c555a2ce28aa99c6bc77f9e1d927a8ad1cc35d9a4d2c1577d901b2b2445ef0b",
       "Pagination": "9b9c301472951695ff20a2c1727e7610175263c31e3a07b1c3e88c75415a476d",
       "PasswordField": "834c0a8013dc63c69e4bdf8176e403b72dc17b44e080d48166ff261823e61ed4",
-      "PhoneInput": "9e22bead8ae15bfb15041aa44335fb065c8405e4af09094d9bf52607b7e25df0",
-      "PieChart": "3a8c18d4d3a7bf95a540495b1e9744903f32f7db517b23aa083d2243e1ce5389",
+      "PhoneInput": "8b340ed5128ef63409b7d3959850f90449910afc21b20f4c3c07e7670b4ac527",
+      "PieChart": "99df1e4142766f53dce686617b11936e7a426ab6cc6b826a7714bb67ff80c257",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
       "Popover": "0ba94daf4392e963a29e47f7fbc88f8a10cf0802c65d932a0e1b0ac4747fd436",
       "Progress": "314d7ba0f693331051c7cebaaf1689aa7d3adb20a9b8a8a6e2c23448dad9a607",
@@ -138,7 +138,7 @@
       "Skeleton": "3ca2183d5c0390229b09c8fd5ac636ffb928312b16f8776f2df3b04e4436e46b",
       "SkipLink": "8582002ffea0633f31cdcc470225bad1e25f9a6ce69d80686c3e9368dc818d14",
       "Slider": "4ae289740319b8123fbd21181c4802adc10f5cf2e203da3b5ae02253bfb37edc",
-      "Sparkline": "0eba1ee1041856ed63f9429c1fa5611f190f3516bcdfafb32ed642def82927e9",
+      "Sparkline": "79ca5d4f4a1c865789962365bdafa46215cb10ad0f2781cd271f56537cf6ada4",
       "Spinner": "e5f5a6cc5dc044026a770da247df9b60d0ae7b6387d26e98c9357804adb9e8a4",
       "StatusDot": "18f4baf03aeaae4ab0e9213e3ef696d3b3eb273a200d3e7b7523d77ece8d216b",
       "SwipeCard": "fcaf7b4267ceca0a10eb9c3916243a2127f53268c7ada58ed524c19b617507ba",
@@ -205,19 +205,19 @@
       "Affix": "a985bbd99d0787b66617a9bf0252634d45569de8167435e94a64c7320138c654",
       "SpeedDial": "937744c598c3f34e4c20d58125f3daa8cd2ff13589e7f83ba673fe391d72ca07",
       "Grid": "4999362d50d61fedaea331fb6dde1e0a0ee0cf7975e370980a0308104abd8e21",
-      "ScatterChart": "bb069ee4834562a3841260292e09c0716f349215f57cd24f06c54dcc04f4ac6c",
-      "Heatmap": "4cf9b2128a60f96d16a2ca212647d401e26788cab249f6910ac05fa536262afa",
-      "RangeChart": "4da1c1ec987284ce0b4b489b1033c8b7bbde3db50751a847e70a680fb105168e",
-      "ComboChart": "c5eeab4912bf5b4880319c1d02e41c6f89abee4ef4aa097aea887b2c2208549a",
+      "ScatterChart": "b4e090fee2a8e973d8a10f772d5669030af439747150369078babaa08b3bba6c",
+      "Heatmap": "69d7add999d02df1951335016e0175c42728227a5ae7a376076722885135b7b9",
+      "RangeChart": "55eda4639dd13620e4282be468c4c87f58c9c52aa23dbe821f5210d84c801cc7",
+      "ComboChart": "0cc83346f1d40b105b434d0e2193dcfcd0513039a7b9b5f4eda2befea13e429a",
       "VisuallyHidden": "131c2b9ad723b63b196a97225c3968c35bde70c1fd44b0e8e77467d1fc0450e0",
-      "CalendarHeatmap": "9215ee9586945486d26504e475cdec679e7dbc9475b9b50db258105739fa4bad",
-      "FunnelChart": "f5832953f3cf5ce3e526eb50cce0fedb342a621b4d154f16d8ff63f7bf8fa8da",
-      "BoxPlot": "3c2d215842f9db53ac0bcb88214d8ea5172c4c9ef80c066dc4cdef9958edb855",
-      "BulletChart": "31b233e3bd9f56dfc67dec8ab32ba157f5b967f059aec7f04552f8a9ca544678",
-      "LollipopChart": "46684c39811e8c9d57cab698f8c86b8316342a3e15e03109af9c836b2bac2508",
-      "DumbbellChart": "f8bbf13b9cd93c43f448927156d015e029ad16a7248b512bb369727e5f9fdc2d",
-      "Histogram": "2f0837fdaea1a4492c5d9f573066032db2980bd2acd658864ae4cc52356ac98e",
-      "WaterfallChart": "3181d88eceb4f423c8edcac8a1d59c4b584f603665b1e3442a925c8f5e858e70",
+      "CalendarHeatmap": "e928578d1889b7793bbbb71fb08fca1167a1b2ff99e937ab21ef756624e8069d",
+      "FunnelChart": "0338918ded1936a2ab311d4db8dbc148a3d1fd919dddef3d62f6bd6f2508ec05",
+      "BoxPlot": "d8fe427392932267548e7e0a73cdaf4e3a1aabe4e7a9afba03f8483794fdd410",
+      "BulletChart": "8e60d6529fee1e44949b90af9a22af3b5d9a5dc6238edead4de1c2ab3e4bf1c4",
+      "LollipopChart": "46c74432e0336a4fc1d6e2df93d7cbb35ff050e661e21fd3d019c7b1bf728a85",
+      "DumbbellChart": "44685c33fe1e745c5f64751774626c37ff0eb9eb8452e172b3ff217a4205db5f",
+      "Histogram": "72667bf0650deef80e4b80533256b65965e98ed80733c5305f3b1e0f58a94170",
+      "WaterfallChart": "8f3c4815aa592dba80aa0c207d0570159bf60bebe480b1cd84d88b4fe0836b2b",
       "ChangeSummary": "a4f4c7cbcbb6c7af79899ded67dddc37e1b5da8d8ca73e77c04cf9192adfa989",
       "FilterBar": "4a0dc36ee90d5db07293b928d2cf7b3f7409331e838665146c0365a7025a4153",
       "ChartMotion": "5d222f08453506e483e7c9809f8410a3f2a103f3f186d3aea096d8a52a4d106e",
@@ -4318,14 +4318,13 @@
         },
         "elements": {
           "attributes": [
-            "layout",
-            "orientation",
-            "presentation",
             "glass",
             "drilldown",
             "explore-data-label, datum-action-prefix, datumActionFormatter",
             "labels.exploreData, labels.formatDatumAction",
             "series",
+            "orientation",
+            "layout",
             "categoryWidth",
             "formatCategory, formatValue",
             "emptyLabel",
@@ -4335,7 +4334,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -4347,7 +4346,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BarChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' }\n    },\n    baseClassName: 'ui-chart ui-bar-chart',\n    defaults: { layout: 'grouped', orientation: 'vertical' },\n    role: 'figure',\n    tagName: 'lumen-bar-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-bar-chart"
         },
@@ -4439,7 +4438,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -28693,7 +28692,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "glass",
             "xScale",
             "domain, xDomain",
@@ -28714,7 +28712,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -28726,7 +28724,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "LineChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' }\n    },\n    baseClassName: 'ui-chart ui-line-chart',\n    role: 'figure',\n    tagName: 'lumen-line-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-line-chart"
         },
@@ -28822,7 +28820,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -33856,7 +33854,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -33868,7 +33866,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "PhoneInput: {\n    baseClassName: 'ui-phone-field',\n    tagName: 'lumen-phone-input'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-phone-input"
         },
@@ -33992,7 +33990,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -34432,13 +34430,12 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
-            "variant",
             "glass",
             "drilldown",
             "explore-data-label, datum-action-prefix, datumActionFormatter",
             "labels.exploreData, labels.formatDatumAction",
             "series",
+            "variant",
             "centerLabel, centerValue",
             "showLegend",
             "showTable",
@@ -34446,7 +34443,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -34458,7 +34455,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "PieChart: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-chart--glass'),\n      presentation: { bare: 'ui-chart--bare' },\n      variant: {\n        donut: 'ui-pie-chart--donut',\n        pie: 'ui-pie-chart--pie'\n      }\n    },\n    baseClassName: 'ui-chart ui-pie-chart',\n    defaults: { variant: 'donut' },\n    role: 'figure',\n    tagName: 'lumen-pie-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-pie-chart"
         },
@@ -34538,7 +34535,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -44632,7 +44629,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -44644,7 +44641,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-sparkline"
         },
@@ -44692,7 +44689,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -64082,7 +64079,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -64094,7 +64091,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "ScatterChart: {\n    baseClassName: 'ui-chart ui-scatter-chart',\n    role: 'figure',\n    tagName: 'lumen-scatter-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-scatter-chart"
         },
@@ -64191,7 +64188,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -64600,7 +64597,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -64612,7 +64609,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Heatmap: {\n    baseClassName: 'ui-chart ui-heatmap',\n    role: 'figure',\n    tagName: 'lumen-heatmap'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-heatmap"
         },
@@ -64677,7 +64674,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -65036,7 +65033,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -65048,7 +65045,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "RangeChart: {\n    baseClassName: 'ui-chart ui-range-chart',\n    role: 'figure',\n    tagName: 'lumen-range-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-range-chart"
         },
@@ -65112,7 +65109,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -65464,7 +65461,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -65476,7 +65473,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "ComboChart: {\n    baseClassName: 'ui-chart ui-combo-chart',\n    role: 'figure',\n    tagName: 'lumen-combo-chart'\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-combo-chart"
         },
@@ -65543,7 +65540,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -66057,7 +66054,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "startDate, endDate",
             "weekStartsOn",
@@ -66068,7 +66064,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66080,7 +66076,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "CalendarHeatmap: {\n    baseClassName: 'ui-chart ui-calendar-heatmap',\n    role: 'figure',\n    tagName: 'lumen-calendar-heatmap',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-calendar-heatmap"
         },
@@ -66124,7 +66120,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -66458,14 +66454,13 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "formatValue, labels",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66477,7 +66472,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "FunnelChart: {\n    baseClassName: 'ui-chart ui-funnel-chart',\n    role: 'figure',\n    tagName: 'lumen-funnel-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-funnel-chart"
         },
@@ -66511,7 +66506,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -66810,7 +66805,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue, statisticLabels, labels",
@@ -66818,7 +66812,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -66830,7 +66824,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BoxPlot: {\n    baseClassName: 'ui-chart ui-box-plot',\n    role: 'figure',\n    tagName: 'lumen-box-plot',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-box-plot"
         },
@@ -66873,7 +66867,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67223,18 +67217,18 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "value, target",
             "ranges",
             "domain",
             "formatValue, valueLabel, targetLabel, labels",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -67246,7 +67240,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "BulletChart: {\n    baseClassName: 'ui-chart ui-bullet-chart',\n    role: 'figure',\n    tagName: 'lumen-bullet-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-bullet-chart"
         },
@@ -67316,7 +67310,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67631,19 +67625,19 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue",
             "labels",
             "valueLabel",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -67655,7 +67649,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "LollipopChart: {\n    baseClassName: 'ui-chart ui-comparison-chart ui-lollipop-chart',\n    role: 'figure',\n    tagName: 'lumen-lollipop-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-lollipop-chart"
         },
@@ -67673,7 +67667,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -67910,19 +67904,19 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "domain",
             "formatValue",
             "labels",
             "valueLabel, referenceLabel",
             "heading, description, caption, summary",
+            "presentation",
             "aria-label",
             "showTable",
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -67934,7 +67928,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "DumbbellChart: {\n    baseClassName: 'ui-chart ui-comparison-chart ui-dumbbell-chart',\n    role: 'figure',\n    tagName: 'lumen-dumbbell-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dumbbell-chart"
         },
@@ -67952,7 +67946,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": {
@@ -68238,7 +68232,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "bins",
             "frequency",
             "formatBoundary, formatValue",
@@ -68247,7 +68240,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -68259,7 +68252,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Histogram: {\n    baseClassName: 'ui-chart ui-histogram',\n    role: 'figure',\n    tagName: 'lumen-histogram',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-histogram"
         },
@@ -68308,7 +68301,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -68623,7 +68616,6 @@
         },
         "elements": {
           "attributes": [
-            "presentation",
             "data",
             "formatValue",
             "valueLabel, labels",
@@ -68631,7 +68623,7 @@
             "class, className",
             "...native attributes"
           ],
-          "available": true,
+          "available": false,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -68643,7 +68635,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "WaterfallChart: {\n    baseClassName: 'ui-chart ui-waterfall-chart',\n    role: 'figure',\n    tagName: 'lumen-waterfall-chart',\n    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }\n  }",
+          "source": "",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-waterfall-chart"
         },
@@ -68677,7 +68669,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": true,
+        "elements": false,
         "react": true
       },
       "guidance": null,
@@ -80297,7 +80289,7 @@
     }
   },
   "meta": {
-    "catalogHash": "3e2bf9b4ed693c5057b071049e2f2de43eb376aed22b5467c4ef48064d0046aa",
+    "catalogHash": "0f0b11c080b53da1fc86f3d0096c22dea31b47c0fdc0aa53edeedcd65ccb0128",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [

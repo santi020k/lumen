@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import * as elements from '@santi020k/lumen-elements'
 import { lumenElementDefinitions } from '@santi020k/lumen-elements'
+import { lumenChartElementDefinitions } from '@santi020k/lumen-elements/charts'
+import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'
 import * as reactAdapter from '@santi020k/lumen-react'
 import { isValidElement } from 'react'
 import * as reactJsxRuntime from 'react/jsx-runtime'
@@ -20,7 +22,11 @@ test('only uses registered custom elements throughout the Elements catalog examp
   if (!testPath) throw new Error('Expected the active Vitest test path')
 
   const directory = join(dirname(testPath), '../examples')
-  const registered = new Set<string>(lumenElementDefinitions.map(([tagName]) => tagName))
+  const registered = new Set<string>(
+    [...lumenElementDefinitions, ...lumenChartElementDefinitions].map(([tagName]) => tagName)
+  )
+
+  registered.add(LumenPhoneInputElement.config.tagName)
   const unknownTags: string[] = []
 
   for (const fileName of readdirSync(directory).filter(name => name.endsWith('.astro'))) {

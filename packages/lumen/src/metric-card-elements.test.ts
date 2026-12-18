@@ -9,13 +9,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each(['ready', 'stale'] as const)('Elements metric preserves single-point and empty %s histories', state => {
+test.each(['ready', 'stale'] as const)('Elements metric preserves single-point and empty %s histories', async state => {
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
     addEventListener: () => undefined,
     removeEventListener: () => undefined
   }))
   defineLumenElements(['Card', 'Stat', 'StatLabel', 'AnimatedNumber', 'Sparkline', 'Badge'])
+  await customElements.whenDefined('lumen-sparkline')
   const root = document.createElement('section')
   document.body.append(root)
 

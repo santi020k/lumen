@@ -69,6 +69,12 @@ const alias = {
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
   '@santi020k/lumen': fileURLToPath(new URL('./packages/lumen/src/index.ts', import.meta.url)),
   '@santi020k/lumen-core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
+  '@santi020k/lumen-elements/charts': fileURLToPath(
+    new URL('./packages/elements/src/chart-elements.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-elements/phone': fileURLToPath(
+    new URL('./packages/elements/src/phone-elements.ts', import.meta.url)
+  ),
   '@santi020k/lumen-elements': fileURLToPath(new URL('./packages/elements/src/index.ts', import.meta.url)),
   '@santi020k/lumen-icons-brand': fileURLToPath(new URL('./packages/icons-brand/src/index.ts', import.meta.url)),
   '@santi020k/lumen-react': fileURLToPath(new URL('./packages/react/src/index.ts', import.meta.url)),

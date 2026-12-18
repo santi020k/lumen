@@ -2,7 +2,7 @@ import { getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-
 import type { LumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { defineLumenElements } from './define.js'
+import { defineLumenPhoneElements } from './phone-elements.js'
 
 // Like core, the engine is recorded before its request settles, and one request is shared while it
 // loads. Each request waits until the test settles it.
@@ -35,7 +35,7 @@ vi.mock('@santi020k/lumen-core/phone-loader', async () => ({
   }
 }))
 
-defineLumenElements(['PhoneInput'])
+defineLumenPhoneElements()
 
 const engine: LumenPhoneEngine = { resolveLumenPhoneNumber }
 const colombia = getLumenPhoneCountry('CO')

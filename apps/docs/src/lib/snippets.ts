@@ -2028,9 +2028,9 @@ const elementsOverrides: Record<string, string> = {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenFunnelChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenFunnelChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['FunnelChart'])
+defineLumenChartElements(['FunnelChart'])
 
 const chart = document.getElementById('example-funnel-chart')
 
@@ -2053,9 +2053,9 @@ if (chart instanceof LumenFunnelChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenBoxPlotElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenBoxPlotElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['BoxPlot'])
+defineLumenChartElements(['BoxPlot'])
 
 const chart = document.getElementById('example-box-plot')
 
@@ -2079,9 +2079,9 @@ if (chart instanceof LumenBoxPlotElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenLollipopChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenLollipopChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['LollipopChart'])
+defineLumenChartElements(['LollipopChart'])
 
 const chart = document.getElementById('example-lollipop-chart')
 
@@ -2105,9 +2105,9 @@ if (chart instanceof LumenLollipopChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['DumbbellChart'])
+defineLumenChartElements(['DumbbellChart'])
 
 const chart = document.getElementById('example-dumbbell-chart')
 
@@ -2131,9 +2131,9 @@ if (chart instanceof LumenDumbbellChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenBulletChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenBulletChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['BulletChart'])
+defineLumenChartElements(['BulletChart'])
 
 const chart = document.getElementById('example-bullet-chart')
 

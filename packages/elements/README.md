@@ -180,8 +180,32 @@ defineLumenElements(['Card', 'Input', 'Button'])
 ```
 
 The component-name list is typed, duplicate names are ignored, already-registered tags are
-preserved, and omitting it retains complete-catalog registration. This controls registry scope, but
-the `define` module still contains the complete implementation.
+preserved, and omitting it retains complete-catalog registration. This controls registry scope; the
+`define` module contains every implementation except the chart and phone elements, which it loads
+on demand.
+
+### Charts and phone inputs on demand
+
+Since Lumen 7, the sixteen chart elements and `lumen-phone-input` live in their own modules.
+`defineLumenElements` registers every other element at once and loads those modules the first time
+it registers a chart or `PhoneInput`. Their tags upgrade when the module arrives, and properties set
+before then reach the element. A page that registers neither doesn't download them: registering
+any other component loads about 143 KB gzip, with 28 KB more for charts and 8 KB for phone inputs.
+A module that fails to load is reported through `reportError` and requested again by the next
+registration.
+
+To define them at once, for example before a script reads `instanceof` or in tests, register them
+from their entries, which also export their constructors:
+
+```ts
+import { defineLumenChartElements, LumenBarChartElement } from '@santi020k/lumen-elements/charts'
+import { defineLumenPhoneElements } from '@santi020k/lumen-elements/phone'
+
+defineLumenChartElements(['BarChart'])
+defineLumenPhoneElements()
+```
+
+Otherwise wait for a tag with `customElements.whenDefined('lumen-bar-chart')`.
 
 For a small surface that uses only Badge, Button, Card, and Combobox, import their implementation-level
 entrypoints instead:
@@ -1094,7 +1118,8 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 
 When `PhoneInput` is registered, `defineLumenElements` also registers `lumen-country-flag`
 (`country`, `decorative`, optional `label`) and `lumen-phone-number` (`country`, `value`, `link`,
-optional `locale`). The read-only element normalizes its string value before creating a tel link.
+optional `locale`) once the phone module loads; `defineLumenPhoneElements` from
+`@santi020k/lumen-elements/phone` registers all three at once. The read-only element normalizes its string value before creating a tel link.
 
 ## Combobox keyboard behavior
 
@@ -1458,7 +1483,8 @@ All three accept `valueFormatter`, chart `labels`, `summary`, and `show-table` (
 Exact data and missing measurements remain readable; invalid input fails closed instead of dropping
 observations or clipping the domain. Prefer retaining the data table for complete visual inspection.
 
-Register `CalendarHeatmap`, `FunnelChart`, and `BoxPlot` through `defineLumenElements`.
+Register `CalendarHeatmap`, `FunnelChart`, and `BoxPlot` through `defineLumenElements`, or through
+`defineLumenChartElements` from `@santi020k/lumen-elements/charts` before assigning properties.
 Use `<lumen-calendar-heatmap start-date="2026-01-01" end-date="2026-01-31">`,
 `<lumen-funnel-chart>`, and `<lumen-box-plot>`. Assign typed `data`, `labels`, `valueFormatter`,
 `dateFormatter`/`weekdayLabels` (calendar), and `statisticLabels` (box) properties, or supply JSON

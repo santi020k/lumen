@@ -8,8 +8,13 @@ import { defineLumenElements } from './index.js'
 
 beforeAll(async () => {
   defineLumenElements(customElements)
-  // The phone elements resolve numbers synchronously once the phone engine has loaded.
-  await loadLumenPhoneEngine()
+  // Chart and phone elements register once their modules load, and phone elements resolve numbers
+  // synchronously once the phone engine has loaded.
+  await Promise.all([
+    customElements.whenDefined('lumen-bar-chart'),
+    customElements.whenDefined('lumen-phone-input'),
+    loadLumenPhoneEngine()
+  ])
 })
 
 beforeEach(() => {

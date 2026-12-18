@@ -21,8 +21,10 @@ const runAxe = async (html: string) => {
   return results.violations
 }
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements()
+
+  await customElements.whenDefined('lumen-line-chart')
 })
 
 describe('lumen elements accessibility', () => {

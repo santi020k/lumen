@@ -2,9 +2,9 @@ import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-source
 import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
-import { defineLumenElements } from './define.js'
+import { defineLumenPhoneElements } from './phone-elements.js'
 
-defineLumenElements(['PhoneInput'])
+defineLumenPhoneElements()
 // These tests cover a loaded engine; phone-engine-loading.test.ts covers the elements before it loads.
 beforeAll(async () => {
   await loadLumenPhoneEngine()

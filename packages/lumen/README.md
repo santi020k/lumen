@@ -313,12 +313,14 @@ states, and application-owned callbacks. Preview them in the
 ### Upgrading from Lumen 6 to 7
 
 Lumen 7 has no `migrate v7` command. After upgrading, run `lumen doctor --json`. It reports each
-phone import that moved out of the core root entry:
+import that moved to a subpath:
 
-| Doctor id                 | Finds                                                                       |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `moved-phone-export`      | Phone helpers and types imported from `@santi020k/lumen-core`               |
-| `moved-phone-flag-source` | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone` |
+| Doctor id                   | Finds                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `moved-phone-export`        | Phone helpers and types imported from `@santi020k/lumen-core`                     |
+| `moved-phone-flag-source`   | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       |
+| `moved-icon-catalog-export` | Icon catalog helpers imported from `@santi020k/lumen-core`                        |
+| `moved-elements-export`     | Chart and phone element constructors imported from the Elements root or `/define` |
 
 See the
 [v6-to-v7 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md).

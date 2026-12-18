@@ -1283,3 +1283,46 @@ describe('Lumen 7 moved phone imports', () => {
     expect(rules).not.toContain('moved-icon-catalog-export')
   })
 })
+
+describe('Lumen 7 moved Elements imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-elements-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points chart and phone constructors at their subpaths and keeps alias bindings', async () => {
+    const source = [
+      "import { defineLumenElements, LumenBarChartElement as BarChart } from '@santi020k/lumen-elements'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/define'",
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('elements.ts', source)).filter(item => item.rule === 'moved-elements-export')
+
+    expect(findings).toHaveLength(2)
+    expect(findings[0]).toMatchObject({ file: 'elements.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toEqual([
+      expect.stringContaining("import { LumenBarChartElement as BarChart } from '@santi020k/lumen-elements/charts'"),
+      expect.stringContaining("import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'")
+    ])
+  })
+
+  it('does not flag the new subpaths or elements that stayed in the root entry', async () => {
+    const source = [
+      "import { defineLumenElements, LumenButtonElement, LumenChartElement } from '@santi020k/lumen-elements'",
+      "import { defineLumenChartElements, LumenBarChartElement } from '@santi020k/lumen-elements/charts'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('ok.ts', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-elements-export')
+  })
+})

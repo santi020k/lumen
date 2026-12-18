@@ -470,6 +470,17 @@ const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagno
 
   const name = removal.local === removal.moved ? removal.moved : `${removal.moved} as ${removal.local}`
 
+  if (removal.kind === 'elements-family-export') {
+    const charts = removal.target.endsWith('/charts')
+
+    return finding(
+      file,
+      'moved-elements-export',
+      `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; ${charts ? 'chart elements' : 'phone elements'} moved to a subpath that defineLumenElements loads only when it registers one.`,
+      `Import it from the ${charts ? 'charts' : 'phone'} subpath instead: import { ${name} } from '${removal.target}'. Register with ${charts ? 'defineLumenChartElements' : 'defineLumenPhoneElements'} from the same subpath when a script sets the element's properties right away.`
+    )
+  }
+
   if (removal.kind === 'icon-catalog-export') {
     return finding(
       file,

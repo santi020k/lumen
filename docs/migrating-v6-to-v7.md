@@ -5,7 +5,8 @@
 
 Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
 engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
-on every page that shows one, and browser phone inputs load the phone engine when they render. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
+on every page that shows one, browser phone inputs load the phone engine when they render, and Elements loads chart and phone
+elements only when a page registers one. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
 and fix the imports it reports.
 
 The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
@@ -14,14 +15,15 @@ the replacement.
 
 ## At a glance
 
-| Area                      | What changes                                                                                 | Action                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Core phone helpers        | `@santi020k/lumen-core` no longer re-exports the phone helpers and types                     | Import them from `@santi020k/lumen-core/phone`                                         |
-| `getLumenPhoneFlagSource` | Moved out of `@santi020k/lumen-core` and `/phone`                                            | Use [`loadLumenPhoneFlagSource`](#phone-flags), or the eager map on servers and native |
-| Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                         |
-| Core icon catalog         | `@santi020k/lumen-core` no longer re-exports `getLumenIcon`, `lumenIcons` and their helpers  | Import them from `@santi020k/lumen-core/icons`; see [icon catalog](#icon-catalog)      |
-| Named web icons           | React `Icon` and the Elements `lumen-icon` load each named icon after render                 | Wait for the svg in tests; see [icon loading](#icon-loading)                           |
-| Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)       |
+| Area                      | What changes                                                                                 | Action                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Core phone helpers        | `@santi020k/lumen-core` no longer re-exports the phone helpers and types                     | Import them from `@santi020k/lumen-core/phone`                                                 |
+| `getLumenPhoneFlagSource` | Moved out of `@santi020k/lumen-core` and `/phone`                                            | Use [`loadLumenPhoneFlagSource`](#phone-flags), or the eager map on servers and native         |
+| Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                                 |
+| Core icon catalog         | `@santi020k/lumen-core` no longer re-exports `getLumenIcon`, `lumenIcons` and their helpers  | Import them from `@santi020k/lumen-core/icons`; see [icon catalog](#icon-catalog)              |
+| Named web icons           | React `Icon` and the Elements `lumen-icon` load each named icon after render                 | Wait for the svg in tests; see [icon loading](#icon-loading)                                   |
+| Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)               |
+| Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
 
 ## 1. Update packages together
 
@@ -41,11 +43,12 @@ Move `@santi020k/lumen-core` to 7 as well if you import it directly.
 pnpm exec lumen doctor --json
 ```
 
-| Doctor id                   | Severity | Finds                                                                       | Fix                                       |
-| --------------------------- | -------- | --------------------------------------------------------------------------- | ----------------------------------------- |
-| `moved-phone-export`        | Error    | A phone helper or type imported from `@santi020k/lumen-core`                | [Core phone helpers](#core-phone-helpers) |
-| `moved-phone-flag-source`   | Error    | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone` | [Phone flags](#phone-flags)               |
-| `moved-icon-catalog-export` | Error    | An icon catalog helper imported from `@santi020k/lumen-core`                | [Icon catalog](#icon-catalog)             |
+| Doctor id                   | Severity | Finds                                                                             | Fix                                                             |
+| --------------------------- | -------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `moved-phone-export`        | Error    | A phone helper or type imported from `@santi020k/lumen-core`                      | [Core phone helpers](#core-phone-helpers)                       |
+| `moved-phone-flag-source`   | Error    | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       | [Phone flags](#phone-flags)                                     |
+| `moved-icon-catalog-export` | Error    | An icon catalog helper imported from `@santi020k/lumen-core`                      | [Icon catalog](#icon-catalog)                                   |
+| `moved-elements-export`     | Error    | A chart or phone element constructor imported from the Elements root or `/define` | [Elements constructors](#elements-chart-and-phone-constructors) |
 
 The doctor checks named and default imports and re-exports. It doesn't follow a namespace import
 such as `import * as core from '@santi020k/lumen-core'`, an `export * from '@santi020k/lumen-core'`,
@@ -138,6 +141,32 @@ The first icon a page loads also loads the map of icon modules, about 35 KB gzip
 chunk of a few hundred bytes. `loadLumenIcon` resolves to `null` for an unknown name, including the
 former Lucide names Lumen 6 removed, and when a chunk fails to load; a later call retries.
 
+### Elements chart and phone constructors
+
+`@santi020k/lumen-elements` and `@santi020k/lumen-elements/define` stopped exporting the sixteen
+chart constructors, such as `LumenBarChartElement` and `LumenSparklineElement`, and
+`LumenPhoneInputElement`, `LumenCountryFlagElement` and `LumenPhoneNumberElement`. Keeping them in
+the root entry would load their code on every page.
+
+- `@santi020k/lumen-elements/charts` exports the chart constructors, `defineLumenChartElements`,
+  `lumenChartElementNames` and `lumenChartElementDefinitions`.
+- `@santi020k/lumen-elements/phone` exports the three phone constructors and
+  `defineLumenPhoneElements`.
+- `lumenElementDefinitions` lists only the elements the define module registers itself; combine it
+  with `lumenChartElementDefinitions` and `LumenPhoneInputElement` for the full catalog.
+
+```ts
+// Before
+import { defineLumenElements, LumenFunnelChartElement } from '@santi020k/lumen-elements'
+
+defineLumenElements(['FunnelChart'])
+
+// After
+import { defineLumenChartElements, LumenFunnelChartElement } from '@santi020k/lumen-elements/charts'
+
+defineLumenChartElements(['FunnelChart'])
+```
+
 ## 4. Review changed behavior
 
 ### Flag loading
@@ -202,3 +231,16 @@ needs to await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` 
 that lists countries or formats a stored number can import those helpers from
 `@santi020k/lumen-core/phone-loader`, which doesn't load the engine; `@santi020k/lumen-core/phone`
 keeps every helper synchronous for servers and native apps.
+
+### Elements chart and phone elements
+
+`defineLumenElements` registers every other element at once, and loads the chart module and the
+phone module the first time it registers a chart or `PhoneInput`. Their tags upgrade when the module
+arrives, about 28 KB gzip for charts and 8 KB for phone inputs, and properties assigned before then,
+such as a chart's `series` or `data`, reach the element. Registering any other component now loads
+about 143 KB gzip instead of 179 KB.
+
+A script that checks `instanceof` or a test that reads a chart right after registering needs the
+tag defined first: register it with `defineLumenChartElements` or `defineLumenPhoneElements`, which
+define their elements at once, or await `customElements.whenDefined('lumen-bar-chart')`. A module
+that fails to load is reported through `reportError` and requested again by the next registration.
