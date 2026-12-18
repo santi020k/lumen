@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.0.1](https://github.com/santi020k/quality/releases/tag/v4.0.1) before running the hook installer.
+Install [Quality CLI 4.1.0](https://github.com/santi020k/quality/releases/tag/v4.1.0) before running the hook installer.
 `.quality-version` pins that release, and Quality refuses to run at another version.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -228,6 +228,10 @@ too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predat
 `set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
 and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
 
+The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
+errors. Quality's `og-audit` task reports the same audit by route after `validate:repo` builds the
+docs; after a docs build, `quality check --only og-audit` runs it alone.
+
 Generators pass their output through `scripts/format-generated.mjs`, so generated files match Biome
 and their `--check` modes compare formatted content.
 
@@ -236,8 +240,8 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.0.1 source revision
-`c3a3c411e08ff7610af1a2b8974611afa66183a3`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.1.0 source revision
+`b89d1ffae989eda64a1476220cb7c8614ee95506`. Workflows that run the CLI itself use
 `.github/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

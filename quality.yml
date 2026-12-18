@@ -68,6 +68,19 @@ tasks:
       - validate:repo
     required: true
     parser: generic
+  # Reports the built docs' social image and metadata findings by route. The docs postbuild runs the
+  # same audit to gate every build; after a docs build, `quality check --only og-audit` runs it alone.
+  og-audit:
+    name: Docs social image and metadata audit
+    command: pnpm
+    args: [--silent, exec, santi-og, audit, --json]
+    working_directory: apps/docs
+    required: true
+    # validate:repo builds the docs that the audit reads.
+    depends_on: [repository-check]
+    parser: santi-og-json
+    # The report lists every page, about 1.7 MB for the docs' 998 pages.
+    max_output_bytes: 4194304
 # .github/workflows/release.yml prepares the release pull request and publishes merged versions.
 release:
   repository: santi020k/lumen
