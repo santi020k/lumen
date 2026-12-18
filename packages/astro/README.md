@@ -1123,6 +1123,23 @@ Enter commits an active option; text editing and composition remain native. Esca
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
 for dynamic options, controlled inputs and migration guidance.
 
+Set `mode="select"` when the field must submit an option's value instead of the typed text. The
+field shows the chosen option's label and a hidden input submits its value under `name`; `value`
+holds the option value. Opening the list shows every option and typing filters them; closing the
+list without a choice puts the label back, and emptying the text clears the choice. Select mode
+needs the client runtime: without it, the form submits the initial value.
+
+```astro
+<Combobox
+  label="Country"
+  list="country-options"
+  mode="select"
+  name="country"
+  options={[{ value: 'co', label: 'Colombia' }, { value: 'jp', label: 'Japan' }]}
+  value="co"
+/>
+```
+
 ## Content flow
 
 Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (default) and `section`,

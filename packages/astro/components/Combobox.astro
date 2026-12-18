@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/combobox.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenComboboxMode, resolveLumenAstroProps, resolveLumenComboboxMode } from '@santi020k/lumen-core'
 
 import Input from './Input.astro'
 import Label from './Label.astro'
@@ -14,6 +14,11 @@ interface Props extends HTMLAttributes<'input'> {
   className?: string
   label?: string
   list: string
+  /**
+   * `text` (default) submits the typed text. `select` makes the field choose an option: it shows
+   * the option's label, submits its value under `name`, and reverts typed text when the list closes.
+   */
+  mode?: LumenComboboxMode
   options?: ComboboxOption[]
 }
 
@@ -25,27 +30,79 @@ interface Option {
 
 type ComboboxOption = Option | string
 
-const { class: classProp = '', className = '', id, label, list, options = [], type = 'text', ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  disabled,
+  form,
+  id,
+  label,
+  list,
+  mode: modeProp,
+  name,
+  options = [],
+  type = 'text',
+  value,
+  ...rest
+} = Astro.props
 
 const inputId = id ?? `${list}-input`
 const normalizedOptions = options.map(option =>
   typeof option === 'string' ? { label: option, value: option } : option
 )
+const mode = resolveLumenComboboxMode(modeProp)
+const selectValue = value === undefined || value === null ? '' : String(value)
+// Select mode shows the chosen option's label, or the value itself when no option carries it.
+const selectText = selectValue
+  ? (normalizedOptions.find(option => option.value === selectValue)?.label ?? selectValue)
+  : ''
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'], classProp, className)
 ---
 
-<div class:list={classList} data-ui-combobox>
+<div class:list={classList} data-mode={mode === 'select' ? 'select' : undefined} data-ui-combobox>
   {label && <Label for={inputId}>{label}</Label>}
-  <Input
-    aria-autocomplete="list"
-    aria-controls={list}
-    aria-expanded="false"
-    id={inputId}
-    role="combobox"
-    type={type}
-    {...passthrough}
-  />
+  {
+    mode === 'select' ? (
+      <>
+        <Input
+          aria-autocomplete="list"
+          aria-controls={list}
+          aria-expanded="false"
+          autocomplete="off"
+          disabled={disabled}
+          form={form}
+          id={inputId}
+          role="combobox"
+          type={type}
+          value={selectText}
+          {...passthrough}
+        />
+        <input
+          data-ui-combobox-value
+          disabled={disabled}
+          form={form}
+          name={name}
+          type="hidden"
+          value={selectValue}
+        />
+      </>
+    ) : (
+      <Input
+        aria-autocomplete="list"
+        aria-controls={list}
+        aria-expanded="false"
+        disabled={disabled}
+        form={form}
+        id={inputId}
+        name={name}
+        role="combobox"
+        type={type}
+        value={value}
+        {...passthrough}
+      />
+    )
+  }
   <div class="ui-combobox__list" hidden id={list} role="listbox">
     {normalizedOptions.map(option => (
       <button

@@ -1,6 +1,6 @@
 'use client'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import { composeClassName, type LumenComboboxMode, resolveLumenComboboxMode } from '@santi020k/lumen-core'
 import { X } from '@santi020k/lumen-core/icon-data'
 import {
   type ComponentPropsWithoutRef,
@@ -66,6 +66,10 @@ const resolveComboboxOptions = (options: unknown): readonly ResolvedComboboxOpti
 const matchesComboboxQuery = (option: ResolvedComboboxOption, query: string): boolean =>
   !query || option.label.trim().toLowerCase().includes(query) || option.value.toLowerCase().includes(query)
 
+// Select mode shows the chosen option's label, or the value itself when no option carries it.
+const comboboxLabelFor = (options: readonly ResolvedComboboxOption[], value: string): string =>
+  value === '' ? '' : (options.find(option => option.value === value)?.label ?? value)
+
 const findActiveIndex = (options: readonly ResolvedComboboxOption[], activeValue: string | undefined): number =>
   activeValue === undefined ? -1 : options.findIndex(option => !option.disabled && option.value === activeValue)
 
@@ -90,12 +94,22 @@ export interface ComboboxProps extends ComponentPropsWithoutRef<'input'> {
   emptyMessage?: ReactNode
   label?: ReactNode
   list: string
+  /**
+   * `text` (default) keeps free text: the field submits what it shows. `select` makes the field
+   * choose an option: it shows the option's label, a hidden input submits the option's value under
+   * `name`, typed text reverts when the list closes, and emptying the text clears the choice.
+   * `value` and `defaultValue` then hold the option value, and `onChange` reports only typing.
+   */
+  mode?: LumenComboboxMode
+  /** Called with the new value: the text in text mode, the chosen option's value in select mode. */
+  onValueChange?: (value: string) => void
   /** Strings, or `{ value, label, disabled }` objects. Choosing an option writes its value. */
   options?: readonly (ComboboxOption | string)[]
   wrapperClassName?: string
 }
 
 export const Combobox = ({
+  autoComplete,
   className,
   clearLabel,
   defaultValue,
@@ -106,10 +120,13 @@ export const Combobox = ({
   id,
   label,
   list,
+  mode: modeProp,
+  name,
   onBlur,
   onChange,
   onFocus,
   onKeyDown,
+  onValueChange,
   options: rawOptions = emptyOptions,
   type = 'text',
   value: valueProp,
@@ -122,9 +139,16 @@ export const Combobox = ({
   const [open, setOpen] = useState(false)
   const [activeValue, setActiveValue] = useState<string>()
   const composingRef = useRef(false)
+  const selecting = resolveLumenComboboxMode(modeProp) === 'select'
+  // Text mode: the text. Select mode: the chosen option's value.
   const [value, setValue] = useState(() => String(defaultValue ?? ''))
-  const renderedValue = valueProp ?? value
-  const query = String(renderedValue).trim().toLowerCase()
+  // Select mode: the text typed since the list last closed, or undefined while the field shows the choice.
+  const [draft, setDraft] = useState<string>()
+  const chosen = String(valueProp ?? value)
+  const renderedValue = selecting ? (draft ?? comboboxLabelFor(options, chosen)) : (valueProp ?? value)
+  const query = String(selecting ? (draft ?? '') : renderedValue)
+    .trim()
+    .toLowerCase()
 
   const visibleOptions = useMemo(() => options.filter(option => matchesComboboxQuery(option, query)), [options, query])
 
@@ -142,6 +166,33 @@ export const Combobox = ({
     setOpen(false)
 
     setActiveValue(undefined)
+
+    if (!selecting || draft === undefined) return
+
+    // Select mode: emptied text clears the choice; any other typed text reverts to the chosen label.
+    setDraft(undefined)
+
+    if (draft.trim() === '' && chosen !== '') {
+      if (valueProp === undefined) setValue('')
+
+      onValueChange?.('')
+    }
+  }
+
+  const choose = (next: string): void => {
+    if (disabled || readOnly) return
+
+    rootRef.current?.querySelector('input')?.focus({ preventScroll: true })
+
+    if (valueProp === undefined) setValue(next)
+
+    setDraft(undefined)
+
+    setOpen(false)
+
+    setActiveValue(undefined)
+
+    if (next !== chosen) onValueChange?.(next)
   }
 
   const commitValue = (next: string): void => {
@@ -166,7 +217,8 @@ export const Combobox = ({
   const selectOption = (option: ResolvedComboboxOption): void => {
     if (option.disabled) return
 
-    commitValue(option.value)
+    if (selecting) choose(option.value)
+    else commitValue(option.value)
   }
 
   const navigate = (key: string): void => {
@@ -186,7 +238,14 @@ export const Combobox = ({
   const commitActive = (event: KeyboardEvent<HTMLInputElement>): void => {
     const option = visibleOptions[activeIndex]
 
-    if (!expanded || option === undefined || option.disabled) return
+    if (!expanded) return
+
+    if (option === undefined || option.disabled) {
+      // Select mode reverts typed text, then lets Enter submit the form as usual.
+      if (selecting) close()
+
+      return
+    }
 
     event.preventDefault()
 
@@ -250,6 +309,8 @@ export const Combobox = ({
 
         if (valueProp === undefined) setValue(String(defaultValue ?? ''))
 
+        setDraft(undefined)
+
         setOpen(false)
 
         setActiveValue(undefined)
@@ -271,6 +332,7 @@ export const Combobox = ({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: the wrapper handles focus leaving its input and listbox; it is not itself interactive.
     <div
       className={composeClassName('ui-combobox', wrapperClassName)}
+      data-mode={selecting ? 'select' : undefined}
       data-ui-combobox
       onBlur={event => {
         const nextTarget = event.relatedTarget
@@ -292,18 +354,26 @@ export const Combobox = ({
         aria-controls={list}
         aria-expanded={listOpen}
         aria-activedescendant={activeId}
+        autoComplete={selecting ? 'off' : autoComplete}
         className={composeClassName('ui-input', className)}
         id={inputId}
         disabled={disabled}
         form={form}
+        name={selecting ? undefined : name}
         readOnly={readOnly}
         role="combobox"
         type={type}
         value={renderedValue}
         onBlur={onBlur}
         onChange={event => {
-          if (valueProp === undefined) {
-            setValue(event.currentTarget.value)
+          const next = event.currentTarget.value
+
+          if (selecting) {
+            setDraft(next)
+          } else {
+            if (valueProp === undefined) setValue(next)
+
+            onValueChange?.(next)
           }
 
           setActiveValue(undefined)
@@ -335,7 +405,8 @@ export const Combobox = ({
           className="ui-combobox__clear"
           data-ui-combobox-clear
           onClick={() => {
-            commitValue('')
+            if (selecting) choose('')
+            else commitValue('')
           }}
           onMouseDown={event => {
             event.preventDefault()
@@ -345,6 +416,9 @@ export const Combobox = ({
         >
           {renderIconSvg(X, 'ui-combobox__clear-icon')}
         </Button>
+      )}
+      {selecting && (
+        <input data-ui-combobox-value disabled={disabled} form={form} name={name} type="hidden" value={chosen} />
       )}
       <div
         className="ui-combobox__list"

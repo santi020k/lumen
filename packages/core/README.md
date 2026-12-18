@@ -647,6 +647,12 @@ Filtering preserves application-hidden options; cleanup restores options hidden 
 The controller respects disabled fieldset ancestors and uses the input's current form association
 when handling resets.
 
+A hidden `input[data-ui-combobox-value]` inside the root (`lumenComboboxValueSelector`) turns on
+select mode. The field shows the chosen option's label, a choice writes the option's value to the
+hidden input and dispatches `input` and `change` from it, typed text reverts when the list closes,
+and emptying the text clears the value. A reset restores the hidden input's first value.
+`resolveLumenComboboxMode(value)` maps any input to `'text'` or `'select'` for adapters.
+
 The mounted VirtualList controller supports roots and rows created in another document, including
 same-origin iframe documents.
 Data-mode collections preserve iframe keyboard focus across distant scrolling and keyed updates,

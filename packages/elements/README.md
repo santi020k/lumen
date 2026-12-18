@@ -1115,6 +1115,23 @@ Enter commits an active option; text editing and composition remain native. Esca
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
 for dynamic options, controlled inputs and migration guidance.
 
+For select mode, add a hidden `input[data-ui-combobox-value]` that carries the `name` and the chosen
+value, and leave the visible input without a name. The element shows the chosen option's label,
+writes each choice to the hidden input and dispatches `input` and `change` from it. Typed text
+reverts when the list closes, and emptying the text clears the choice.
+
+```html
+<lumen-combobox data-mode="select">
+  <label class="ui-label" for="country-input">Country</label>
+  <input aria-controls="country-options" autocomplete="off" class="ui-input" id="country-input" role="combobox" />
+  <input data-ui-combobox-value name="country" type="hidden" value="co" />
+  <div class="ui-combobox__list" hidden id="country-options" role="listbox">
+    <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
+    <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
+  </div>
+</lumen-combobox>
+```
+
 ## Editorial and sharing
 
 `lumen-marquee`, `lumen-text-roll`, `lumen-testimonial`, `lumen-testimonial-group`, and

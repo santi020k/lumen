@@ -115,6 +115,39 @@
       "docs": ["docs/ai-usage.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
     },
     {
+      "id": "combobox-select-mode",
+      "kind": "adoption",
+      "area": "Combobox select mode",
+      "currentContract": "Lumen 6 Combobox always submits the typed text, so a searchable choice that submits an option value, shows its label and reverts stray text has to be rebuilt by each application.",
+      "replacement": "Lumen 7 Combobox mode=\"select\" (Astro, React, Dioxus) or a hidden input[data-ui-combobox-value] (Elements and the core controller) shows the chosen option's label, submits its value from a hidden input under name, reverts typed text when the list closes, and clears the choice when the text is emptied. React adds onValueChange, and core exports resolveLumenComboboxMode, lumenComboboxModes and lumenComboboxValueSelector.",
+      "migration": "No change is needed for text mode, which stays the default. Replace a hand-built searchable select with mode=\"select\", move its name to the Combobox, and pass option values as value or defaultValue. In React, read choices from onValueChange instead of onChange.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/combobox.ts",
+        "packages/core/src/combobox.test.ts",
+        "packages/astro/components/Combobox.astro",
+        "packages/astro/combobox.test.ts",
+        "packages/react/src/combobox.tsx",
+        "packages/react/src/combobox-options.test.tsx",
+        "packages/elements/src/components/combobox.ts",
+        "packages/elements/src/granular.test.ts"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/core/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
       "id": "workspace-panel-component",
       "kind": "adoption",
       "area": "Workspace panels",

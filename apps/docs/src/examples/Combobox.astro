@@ -1,15 +1,30 @@
 ---
-import { Combobox } from '@santi020k/lumen-astro'
+import { Combobox, Stack } from '@santi020k/lumen-astro'
 ---
 
-<Combobox
-  label="Framework"
-  list="ex-frameworks"
-  options={[
-    'Astro',
-    { label: 'React', value: 'react' },
-    { label: 'Web Components', value: 'web-components' },
-    { label: 'Vue', value: 'vue', disabled: true }
-  ]}
-  placeholder="Search frameworks"
-/>
+<Stack gap="related">
+  <Combobox
+    label="Framework"
+    list="ex-frameworks"
+    options={[
+      'Astro',
+      { label: 'React', value: 'react' },
+      { label: 'Web Components', value: 'web-components' },
+      { label: 'Vue', value: 'vue', disabled: true }
+    ]}
+    placeholder="Search frameworks"
+  />
+
+  <Combobox
+    label="Country"
+    list="ex-countries"
+    mode="select"
+    name="country"
+    options={[
+      { label: 'Colombia', value: 'co' },
+      { label: 'Japan', value: 'jp' },
+      { label: 'Peru', value: 'pe' }
+    ]}
+    value="co"
+  />
+</Stack>

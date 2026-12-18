@@ -183,7 +183,14 @@ export {
   moveLumenCollectionItem,
   orderLumenCollection
 } from './collection-move.js'
-export { createLumenComboboxController, type LumenComboboxController } from './combobox.js'
+export {
+  createLumenComboboxController,
+  type LumenComboboxController,
+  type LumenComboboxMode,
+  lumenComboboxModes,
+  lumenComboboxValueSelector,
+  resolveLumenComboboxMode
+} from './combobox.js'
 export {
   createLumenComparisonGeometry,
   isLumenComparisonDatum,

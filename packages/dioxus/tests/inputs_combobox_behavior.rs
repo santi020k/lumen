@@ -582,6 +582,78 @@ fn combobox_traverses_and_commits_options_with_the_keyboard() {
     assert_eq!(take_log(), ["Web Components"]);
 }
 
+fn combobox_select_app() -> Element {
+    rsx! {
+        Combobox {
+            default_value: "react",
+            label: "Framework",
+            list: "fw",
+            mode: ComboboxMode::Select,
+            name: "framework",
+            on_value_change: move |value: String| log(value),
+            options: vec![
+                SelectOption::new("astro", "Astro"),
+                SelectOption::new("react", "React"),
+                SelectOption::new("wc", "Web Components"),
+            ],
+        }
+    }
+}
+
+fn hidden_value(harness: &Harness) -> Option<String> {
+    let html = harness.html();
+
+    opening_tags(&html, "input")
+        .into_iter()
+        .find(|attributes| attribute(attributes, "type").as_deref() == Some("hidden"))
+        .and_then(|attributes| attribute(&attributes, "value"))
+}
+
+#[test]
+fn combobox_select_mode_shows_labels_reverts_and_clears() {
+    let mut harness = Harness::new(combobox_select_app);
+    let input = harness.find("oninput", Some(("id", "fw-input")));
+
+    assert_eq!(combobox_view(&harness).value.as_deref(), Some("React"));
+    assert_eq!(hidden_value(&harness).as_deref(), Some("react"));
+
+    // Opening shows every option; typing filters; Escape puts the chosen label back.
+    harness.focus(input);
+    assert_eq!(combobox_view(&harness).options, ["astro", "react", "wc"]);
+    harness.input(input, "web");
+    assert_eq!(combobox_view(&harness).options, ["wc"]);
+    assert!(harness.key(input, press(Key::Escape)));
+    let view = combobox_view(&harness);
+    assert_eq!(view.value.as_deref(), Some("React"));
+    assert_eq!(view.options, ["astro", "react", "wc"]);
+
+    // Choosing writes the value to the hidden input and shows the label.
+    harness.input(input, "web");
+    assert!(harness.key(input, press(Key::ArrowDown)));
+    assert!(harness.key(input, press(Key::Enter)));
+    assert_eq!(
+        combobox_view(&harness).value.as_deref(),
+        Some("Web Components")
+    );
+    assert_eq!(hidden_value(&harness).as_deref(), Some("wc"));
+    assert_eq!(take_log(), ["wc"]);
+
+    // Enter with no active option reverts and keeps its default action.
+    harness.input(input, "zzz");
+    assert!(!harness.key(input, press(Key::Enter)));
+    assert_eq!(
+        combobox_view(&harness).value.as_deref(),
+        Some("Web Components")
+    );
+
+    // Emptied text clears the choice when focus leaves.
+    harness.input(input, " ");
+    harness.blur(input);
+    assert_eq!(combobox_view(&harness).value.unwrap_or_default(), "");
+    assert_eq!(hidden_value(&harness).unwrap_or_default(), "");
+    assert_eq!(take_log(), [""]);
+}
+
 #[test]
 fn combobox_arrow_up_opens_on_the_last_option() {
     let mut harness = Harness::new(combobox_app);

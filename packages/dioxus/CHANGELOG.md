@@ -12,6 +12,10 @@ published Lumen package.
   description and actions, and the content. `WorkspacePanelLayout::Rail` places the header beside
   the content once the panel is 56rem wide, and `padded` spaces a group of cards. Its markup matches
   `@santi020k/lumen-react`.
+- `Combobox` takes `mode: ComboboxMode::Select` for a searchable choice: the input shows the chosen
+  option's label, a hidden input submits its value under the new `name` prop, typed text reverts
+  when the list closes, and emptying the text clears the choice. `value`, `default_value` and
+  `on_value_change` then hold the option value. Its markup matches `@santi020k/lumen-react`.
 
 ## 6.2.0
 

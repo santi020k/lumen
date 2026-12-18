@@ -1351,6 +1351,29 @@ Combobox also supports native form reset: resetting the owning form restores an 
 `defaultValue`, closes the open option list, and clears the active selection without emitting
 `onChange`. A controlled `value` is left unchanged.
 
+Set `mode="select"` when the field must submit an option's value instead of the typed text. The
+field shows the chosen option's label, and a hidden input submits its value under `name`. Opening
+the list shows every option and typing filters them; closing the list without a choice puts the
+label back, and emptying the text clears the choice. `value` and `defaultValue` hold the option
+value, `onValueChange` reports each new choice, and `onChange` reports only typing.
+
+```tsx
+const [country, setCountry] = useState('co')
+
+;<Combobox
+  label="Country"
+  list="country-options"
+  mode="select"
+  name="country"
+  options={[
+    { value: 'co', label: 'Colombia' },
+    { value: 'jp', label: 'Japan' }
+  ]}
+  value={country}
+  onValueChange={setCountry}
+/>
+```
+
 ## Content flow
 
 Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (default) and `section`,

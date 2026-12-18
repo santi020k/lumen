@@ -86,7 +86,8 @@ locate raw controls and review its suggestions in context.
 ## Web selection controls
 
 Use `Select` as the default for web product option lists, and `Combobox` when the user needs to
-search the choices. `NativeSelect` remains supported for a product requirement that explicitly
+search the choices. When a searchable field must submit an option's value rather than the typed
+text, use `Combobox` with `mode="select"`; it shows the chosen label and reverts stray text. `NativeSelect` remains supported for a product requirement that explicitly
 calls for the browser or platform picker. Do not remove native fallbacks from custom controls.
 
 Mount the matching framework behavior before verifying the result: Astro uses `UIPrimitives`,
