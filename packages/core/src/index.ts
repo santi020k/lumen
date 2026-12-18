@@ -577,19 +577,7 @@ export {
   resolveLumenPageNavLink
 } from './page-nav.js'
 export * from './pagination.js'
-export {
-  createEmptyLumenPhoneNumber,
-  formatLumenPhoneNumber,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  getLumenPhoneFlag,
-  getLumenPhoneFlagSource,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
-  resolveLumenPhoneNumber,
-  sanitizeLumenPhoneInput
-} from './phone.js'
+
 export {
   type LumenAstroPropsResult,
   type LumenClassValue,

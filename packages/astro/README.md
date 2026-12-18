@@ -1048,6 +1048,8 @@ engine owns it. See the [editor guidance](https://github.com/santi020k/lumen/blo
 Phone inputs bundle the same offline flag artwork on every platform. The selected country shows
 its flag and calling code inside one continuous input border. Country names remain in the native
 picker and its accessible name; flags are supplementary. Unknown flag codes fall back to text.
+Since Lumen 7, the server renders the first flag and the browser loads each later one on demand,
+about a kilobyte per flag, instead of shipping every flag in the client bundle.
 
 Astro and React `PhoneInput` accept `disabled`, `readOnly`, `required`, `errorMessage`,
 `showValidationError`, and `inputProps`. Their `id` targets the number input in v4; React also

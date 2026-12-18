@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
-import { createEmptyLumenPhoneNumber, getLumenPhoneCountry, getLumenPhoneFlagSource } from '@santi020k/lumen-core'
+import { createEmptyLumenPhoneNumber, getLumenPhoneCountry } from '@santi020k/lumen-core/phone'
+import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
+import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
 import { act, createElement, createRef, type SyntheticEvent } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -28,6 +30,13 @@ const mount = async (props: Parameters<typeof PhoneInput>[0]) => {
   const select = container.querySelector('select')
   if (!input || !select) throw new Error('Missing phone controls')
   return { container, input, select }
+}
+
+/** Flags load after render; wait for a region's artwork inside act so its state update is flushed. */
+const flagSettled = async (region: string) => {
+  await act(async () => {
+    await loadLumenPhoneFlagSource(region)
+  })
 }
 
 afterEach(async () => {
@@ -73,9 +82,10 @@ test('keeps controlled country and bundled flag in sync', async () => {
   if (!us) throw new Error('Missing US fixture')
   const { container, select } = await mount({ value: createEmptyLumenPhoneNumber(us), defaultCountryValue: 'CO' })
   expect(select.value).toBe('US')
+  await flagSettled('US')
   const flag = container.querySelector('img')
   const initialSource = flag?.src
-  expect(initialSource).toMatch(/^data:image\/png;base64,/)
+  expect(initialSource).toBe(getLumenPhoneFlagSource('US'))
   expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+1')
   await act(async () => {
     await Promise.resolve()
@@ -84,7 +94,8 @@ test('keeps controlled country and bundled flag in sync', async () => {
     )
   })
   expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+57')
-  expect(container.querySelector('img')?.src).not.toBe(initialSource)
+  await flagSettled('CO')
+  expect(container.querySelector('img')?.src).toBe(getLumenPhoneFlagSource('CO'))
 })
 
 test('keeps errors scoped to each instance and clears validity when corrected', async () => {
@@ -216,6 +227,7 @@ test('ignores a pending reset once the number control disconnects before the tim
   // The browser's native reset mutates the disconnected select's DOM value directly; that is a
   // browser effect, not a React state update, so assert the React-owned presentation instead.
   expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+1')
+  await flagSettled('US')
   expect(container.querySelector('img')?.src).toBe(getLumenPhoneFlagSource('US'))
 })
 
@@ -355,6 +367,7 @@ test.each([
     expect([...select.options].map(option => option.value)).toEqual(nextOptions)
     expect(select.value).toBe(expected)
     expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe(callingCode)
+    await flagSettled(expected)
     expect(container.querySelector('img')?.src).toBe(getLumenPhoneFlagSource(expected))
     expect(new FormData(form).get('country')).toBe(expected)
     expect(onValueChange).toHaveBeenCalledTimes(1)

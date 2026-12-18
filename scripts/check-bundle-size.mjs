@@ -43,11 +43,20 @@ const measurements = [
   { file: 'packages/core/dist/virtual-window.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/core/dist/virtual-collection.js', gzip: 2_500, packageName: '@santi020k/lumen-core', raw: 9_000 },
   { file: 'packages/react/dist/virtual-list-data.js', gzip: 2_000, packageName: '@santi020k/lumen-react', raw: 6_000 },
+  // Lumen 7 splits the flag artwork into one module per region, which browsers load on demand. The
+  // loader map and the largest flag (Diego Garcia, 3,772 raw bytes) bound what a phone input fetches.
+  { file: 'packages/core/dist/phone-flags.js', gzip: 800, packageName: '@santi020k/lumen-core', raw: 1_500 },
   {
-    file: 'packages/core/dist/phone-flags.generated.js',
-    gzip: 205_000,
+    file: 'packages/core/dist/phone-flag-loaders.generated.js',
+    gzip: 2_000,
     packageName: '@santi020k/lumen-core',
-    raw: 305_000
+    raw: 15_000
+  },
+  {
+    file: 'packages/core/dist/phone-flags/dg.generated.js',
+    gzip: 3_300,
+    packageName: '@santi020k/lumen-core',
+    raw: 4_200
   },
 
   { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },

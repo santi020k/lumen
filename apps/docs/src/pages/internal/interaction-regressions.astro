@@ -22,7 +22,7 @@ import {
   Typography
 } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
-import { getLumenPhoneCountry, type LumenPhoneCountry } from '@santi020k/lumen-core'
+import { getLumenPhoneCountry, type LumenPhoneCountry } from '@santi020k/lumen-core/phone'
 
 const phoneCountryOptions = ['US', 'CO']
   .map(regionCode => getLumenPhoneCountry(regionCode, { locale: 'en-US' }))

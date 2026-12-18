@@ -48,9 +48,6 @@ import {
   getLumenDirectionalKey,
   getLumenHeatmapColor,
   getLumenLocalePair,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  getLumenPhoneFlagSource,
   getLumenRichTextShortcut,
   getLumenTableCellClasses,
   getLumenTableHeaderClasses,
@@ -119,7 +116,6 @@ import {
   resolveLumenLocale,
   resolveLumenNextTheme,
   resolveLumenPaginationTemplateHref,
-  resolveLumenPhoneNumber,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots,
   resolveLumenThemeToggleOptions,
@@ -131,6 +127,12 @@ import {
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
+import { getLumenPhoneCountries, getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
+import {
+  getLoadedLumenPhoneFlagSource,
+  hasLumenPhoneFlag,
+  loadLumenPhoneFlagSource
+} from '@santi020k/lumen-core/phone-flags'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bullet-chart-html.js'
@@ -13100,6 +13102,31 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
   }
 }
 
+/**
+ * Shows a region's flag in an image: at once when it's loaded, otherwise once it arrives. Until then,
+ * or if it can't load, the image stays empty rather than keeping another country's flag. `isCurrent`
+ * drops a response that a later region change has replaced.
+ */
+const showLumenPhoneFlag = async (
+  image: HTMLImageElement,
+  regionCode: string,
+  isCurrent: () => boolean
+): Promise<void> => {
+  const loaded = getLoadedLumenPhoneFlagSource(regionCode)
+
+  if (loaded) {
+    image.src = loaded
+
+    return
+  }
+
+  image.removeAttribute('src')
+
+  const source = await loadLumenPhoneFlagSource(regionCode)
+
+  if (source && isCurrent()) image.src = source
+}
+
 export class LumenCountryFlagElement extends LumenElement {
   static override config = {
     baseClassName: 'ui-country-flag',
@@ -13121,7 +13148,6 @@ export class LumenCountryFlagElement extends LumenElement {
 
   #renderFlag() {
     const country = this.getAttribute('country') ?? ''
-    const source = getLumenPhoneFlagSource(country)
     const decorative = this.hasAttribute('decorative')
 
     this.setAttribute('aria-hidden', String(decorative))
@@ -13132,23 +13158,24 @@ export class LumenCountryFlagElement extends LumenElement {
 
     this.dataset.slot = 'country-flag'
 
-    if (!source) {
+    if (!hasLumenPhoneFlag(country)) {
       this.textContent = country.toUpperCase().slice(0, 2)
 
       return
     }
 
-    const image = document.createElement('img')
+    const current = this.firstElementChild
+    const image = current instanceof HTMLImageElement ? current : document.createElement('img')
 
     image.alt = ''
-
-    image.src = source
 
     image.width = 24
 
     image.height = 18
 
-    this.replaceChildren(image)
+    if (image !== current || this.childNodes.length !== 1) this.replaceChildren(image)
+
+    showLumenPhoneFlag(image, country, () => this.getAttribute('country') === country).catch(() => undefined)
   }
 }
 
@@ -13214,6 +13241,7 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
   private eventController: AbortController | undefined
   private initializedInput: HTMLInputElement | undefined
   private numberInput: HTMLInputElement | undefined
+  #flagRegion = ''
 
   get e164(): string | null {
     return this.dataset.e164 || null
@@ -13390,9 +13418,11 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
     }
 
     const flag = this.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
-    const source = getLumenPhoneFlagSource(phoneNumber.country.regionCode)
+    const region = phoneNumber.country.regionCode
 
-    if (flag && source) flag.src = source
+    this.#flagRegion = region
+
+    if (flag) showLumenPhoneFlag(flag, region, () => this.#flagRegion === region).catch(() => undefined)
 
     const code = this.querySelector('[data-ui-phone-code]')
 

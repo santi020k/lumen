@@ -21,7 +21,6 @@ import {
   formatLumenChartSummary,
   formatLumenChartTicks,
   formatLumenLanguageLabel,
-  formatLumenPhoneNumber,
   resolveLumenLocale as getCalendarLocale,
   getLumenChartAxisDomain,
   getLumenChartCategories,
@@ -32,8 +31,6 @@ import {
   getLumenChartToneClassName,
   getLumenHeatmapColor,
   getLumenIcon,
-  getLumenPhoneCountries,
-  getLumenPhoneFlagSource,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
   hasLumenChartData,
@@ -66,9 +63,6 @@ import {
   type LumenMotionDuration,
   type LumenPaginationLabels,
   type LumenPaginationStep,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
   type LumenPieChartVariant,
   type LumenRangeDatum,
   type LumenResolvedBreadcrumbItem,
@@ -88,7 +82,6 @@ import {
   resolveLumenChartLabels,
   resolveLumenChartSize,
   resolveLumenChartTone,
-  resolveLumenPhoneNumber,
   scaleLumenChartValue,
   splitLumenOdometer,
   tokenizeLumenCode
@@ -108,6 +101,19 @@ import {
   Sun,
   Upload
 } from '@santi020k/lumen-core/icon-data'
+import {
+  formatLumenPhoneNumber,
+  getLumenPhoneCountries,
+  type LumenPhoneCountry,
+  type LumenPhoneCountryOptions,
+  type LumenPhoneNumber,
+  resolveLumenPhoneNumber
+} from '@santi020k/lumen-core/phone'
+import {
+  getLoadedLumenPhoneFlagSource,
+  hasLumenPhoneFlag,
+  loadLumenPhoneFlagSource
+} from '@santi020k/lumen-core/phone-flags'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -139,7 +145,8 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 import { renderSVG } from 'uqr'
 
@@ -4486,8 +4493,37 @@ export interface CountryFlagProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
 }
 
+// Hydration starts from what the server rendered. A server only has flags it loaded before
+// rendering, and the browser can't know which, so hydration renders none and fills them in after.
+const isServerRender = typeof document === 'undefined'
+const getNoFlagSource = (): undefined => undefined
+
 export const CountryFlag = ({ regionCode, decorative = false, className, ...props }: CountryFlagProps) => {
-  const source = getLumenPhoneFlagSource(regionCode)
+  const region = regionCode.toUpperCase()
+  const hasArtwork = hasLumenPhoneFlag(region)
+  // Subscribing loads the flag. Until it arrives, or if it can't load, the slot stays empty rather
+  // than keeping another country's flag.
+  const subscribe = useCallback(
+    (onLoad: () => void) => {
+      let current = true
+
+      const load = async () => {
+        await loadLumenPhoneFlagSource(region)
+
+        if (current) onLoad()
+      }
+
+      if (hasArtwork && !getLoadedLumenPhoneFlagSource(region)) load().catch(() => undefined)
+
+      return () => {
+        current = false
+      }
+    },
+    [hasArtwork, region]
+  )
+
+  const getSource = useCallback(() => getLoadedLumenPhoneFlagSource(region) ?? undefined, [region])
+  const source = useSyncExternalStore(subscribe, getSource, isServerRender ? getSource : getNoFlagSource)
 
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when not decorative from a conditional role, which this rule can't resolve.
@@ -4499,7 +4535,12 @@ export const CountryFlag = ({ regionCode, decorative = false, className, ...prop
       data-slot="country-flag"
       role={decorative ? undefined : 'img'}
     >
-      {source ? <img alt="" height={18} src={source} width={24} /> : regionCode.toUpperCase().slice(0, 2)}
+      {hasArtwork ? (
+        // A server that preloaded the flag renders its source before the browser has loaded it.
+        <img alt="" height={18} src={source} suppressHydrationWarning width={24} />
+      ) : (
+        region.slice(0, 2)
+      )}
     </span>
   )
 }

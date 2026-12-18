@@ -6,8 +6,6 @@ import {
   isSupportedCountry
 } from 'libphonenumber-js/max'
 
-import { lumenPhoneFlagSources } from './phone-flags.generated.js'
-
 const regionalIndicatorA = 0x1f1e6
 
 export interface LumenPhoneCountry {
@@ -162,10 +160,6 @@ export const resolveLumenPhoneNumber = (
     nationalNumber: resolveLumenNationalPhoneNumber(formattedInput, formattedNationalNumber, normalized)
   }
 }
-
-/** Bundled, offline flag artwork shared by the web and React Native adapters. */
-export const getLumenPhoneFlagSource = (regionCode: string): string | null =>
-  lumenPhoneFlagSources[regionCode.toUpperCase()] ?? null
 
 /** A complete number for read-only presentation; incomplete input stays editable. */
 export const formatLumenPhoneNumber = (value: LumenPhoneNumber): string =>

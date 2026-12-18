@@ -66,6 +66,14 @@
       "types": "./dist/phone.d.ts",
       "import": "./dist/phone.js"
     },
+    "./phone-flags": {
+      "types": "./dist/phone-flags.d.ts",
+      "import": "./dist/phone-flags.js"
+    },
+    "./phone-flag-sources": {
+      "types": "./dist/phone-flag-sources.d.ts",
+      "import": "./dist/phone-flag-sources.js"
+    },
     "./rich-text": {
       "types": "./dist/rich-text.d.ts",
       "import": "./dist/rich-text.js"

@@ -89,6 +89,9 @@ and visual guidance.
 - Treat `registry/native-playground-catalog.json` as the canonical phone-playground category map.
   Run `pnpm run generate:native-playground-catalogs` after changing it and commit the generated
   React Native, SwiftUI, and Compose catalogs.
+- Import phone helpers from `@santi020k/lumen-core/phone`, never the core root entry. Browser code
+  loads flags with `loadLumenPhoneFlagSource` from `/phone-flags`; only server rendering and native
+  code may use the eager `/phone-flag-sources` map.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.

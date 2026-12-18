@@ -1,4 +1,4 @@
-import { getLumenPhoneCountries, resolveLumenPhoneNumber } from '@santi020k/lumen-core'
+import { getLumenPhoneCountries, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
 import { describe, expect, test as it } from 'vitest'
 
 import { resolveReactPhoneInputCountry, resolveReactPhoneInputValue } from './phone-recipes.js'

@@ -1,11 +1,13 @@
 import {
   formatLumenPhoneNumber,
   getLumenPhoneCountries,
-  getLumenPhoneFlagSource,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
+// The country sheet shows every flag at once, and Metro bundles all modules anyway, so native reads
+// the artwork synchronously.
+import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
 import { type ReactElement, useMemo, useState } from 'react'
 import { FlatList, Image, Pressable, Text, TextInput, type TextStyle, View, type ViewProps } from 'react-native'
 

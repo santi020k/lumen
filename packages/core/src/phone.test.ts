@@ -1,4 +1,4 @@
-import { describe, expect, test as it, test } from 'vitest'
+import { describe, expect, test as it, test, vi } from 'vitest'
 
 import {
   createEmptyLumenPhoneNumber,
@@ -62,13 +62,63 @@ describe('phone contracts', () => {
 })
 
 test('bundles artwork for every supported phone country with a safe fallback', async () => {
-  const { getLumenPhoneFlagSource, getLumenPhoneFlag } = await import('./phone.js')
+  const { getLumenPhoneFlag } = await import('./phone.js')
+  const { getLumenPhoneFlagSource } = await import('./phone-flag-sources.js')
+  const { hasLumenPhoneFlag, loadLumenPhoneFlagSource } = await import('./phone-flags.js')
+
   for (const country of getLumenPhoneCountries()) {
-    expect(getLumenPhoneFlagSource(country.regionCode)).toMatch(/^data:image\/png;base64,/)
+    const eager = getLumenPhoneFlagSource(country.regionCode)
+
+    expect(eager).toMatch(/^data:image\/png;base64,/)
+    expect(hasLumenPhoneFlag(country.regionCode)).toBe(true)
+    expect(await loadLumenPhoneFlagSource(country.regionCode)).toBe(eager)
   }
+
   expect(getLumenPhoneFlagSource('co')).toBe(getLumenPhoneFlagSource('CO'))
-  expect(getLumenPhoneFlagSource('../../secret')).toBeNull()
+  expect(await loadLumenPhoneFlagSource('co')).toBe(getLumenPhoneFlagSource('CO'))
+
+  for (const unsafe of ['../../secret', 'constructor', '__proto__', 'toString', '']) {
+    expect(getLumenPhoneFlagSource(unsafe)).toBeNull()
+    expect(hasLumenPhoneFlag(unsafe)).toBe(false)
+    expect(await loadLumenPhoneFlagSource(unsafe)).toBeNull()
+  }
+
   expect(getLumenPhoneFlag('12')).toBe('')
+})
+
+test('reuses one pending flag request per region', async () => {
+  const { loadLumenPhoneFlagSource } = await import('./phone-flags.js')
+
+  expect(loadLumenPhoneFlagSource('br')).toBe(loadLumenPhoneFlagSource('BR'))
+  expect(await loadLumenPhoneFlagSource('BR')).toMatch(/^data:image\/png;base64,/)
+})
+
+test('reads a flag synchronously only once it has loaded', async () => {
+  vi.resetModules()
+
+  const { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } = await import('./phone-flags.js')
+
+  expect(getLoadedLumenPhoneFlagSource('pe')).toBeNull()
+
+  const source = await loadLumenPhoneFlagSource('pe')
+
+  expect(source).toMatch(/^data:image\/png;base64,/)
+  expect(getLoadedLumenPhoneFlagSource('PE')).toBe(source)
+  expect(getLoadedLumenPhoneFlagSource('constructor')).toBeNull()
+})
+
+test('keeps phone helpers and flag artwork out of the root entry', async () => {
+  const root: Record<string, unknown> = await import('./index.js')
+
+  for (const name of [
+    'getLoadedLumenPhoneFlagSource',
+    'getLumenPhoneCountry',
+    'getLumenPhoneFlagSource',
+    'loadLumenPhoneFlagSource',
+    'resolveLumenPhoneNumber'
+  ]) {
+    expect(root).not.toHaveProperty(name)
+  }
 })
 
 test.each(['en_US', 'en--US', ['en_US']])(

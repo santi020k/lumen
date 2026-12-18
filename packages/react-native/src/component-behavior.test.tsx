@@ -1,8 +1,8 @@
 // cspell:words Espacios Configuración Cambios guardados Registro actualizado Otro
 
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
-import { getLumenPhoneCountry } from '@santi020k/lumen-core'
 import type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
+import { getLumenPhoneCountry } from '@santi020k/lumen-core/phone'
 import {
   act,
   type ComponentRef,

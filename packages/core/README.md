@@ -157,8 +157,10 @@ pnpm add @santi020k/lumen-core
 ```
 
 Core provides data and helpers; it does not register elements, render components, or load CSS.
-Use documented subpath exports such as `/charts`, `/phone`, `/language`, `/native-input`, and
-`/icon-data` for focused imports. The chart entrypoint includes the shared bullet, comparison,
+Use documented subpath exports such as `/charts`, `/phone`, `/phone-flags`, `/language`,
+`/native-input`, and `/icon-data` for focused imports. Phone helpers are available only from
+`/phone`, and the synchronous map of every flag only from `/phone-flag-sources`, for server
+rendering and native apps. The chart entrypoint includes the shared bullet, comparison,
 heatmap, histogram, and waterfall helpers. `/native-input` provides decimal, numeric OTP, and time
 selection helpers without loading the root catalog.
 Image-comparison helpers use `/image-comparison`; DOM windowing uses
@@ -419,7 +421,8 @@ independently; unspecified edges fall back to `padding`.
 
 `@santi020k/lumen-core/phone` provides localized country metadata, supplementary flag labels,
 as-you-type formatting, validation, pasted international-number detection, and E.164 output for the
-web and React Native adapters.
+web and React Native adapters. It's built on libphonenumber-js and adds about 54 KB gzip to a
+browser bundle. Since Lumen 7 the root entry no longer re-exports it.
 Malformed locale tags retain ISO country-name fallbacks and use English collation for country lists.
 
 ```ts
@@ -429,6 +432,21 @@ const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
 const phone = resolveLumenPhoneNumber(colombia, '6015550123')
+```
+
+Flag artwork is separate, and each flag is its own module of about a kilobyte.
+`@santi020k/lumen-core/phone-flags` loads one flag on demand, so a browser downloads only the flags
+it shows. Once a flag has loaded, `getLoadedLumenPhoneFlagSource` returns it synchronously, so a
+component can show it without waiting. `@santi020k/lumen-core/phone-flag-sources` returns every
+flag synchronously (about 200 KB gzip); use it only for server rendering and native apps.
+
+```ts
+import { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
+
+const source = getLoadedLumenPhoneFlagSource('CO') ?? (await loadLumenPhoneFlagSource('CO'))
+
+if (source) image.src = source
+else image.removeAttribute('src')
 ```
 
 It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
