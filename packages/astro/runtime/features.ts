@@ -643,13 +643,43 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
-    name: 'visual-interactions',
-    selector:
-      '[data-ui-tab-indicator], [data-ui-chart-motion], [data-ui-motion-group], [data-ui-visual-effect="spotlight"], [data-ui-prompt-composer], [data-ui-approval-card], [data-ui-reasoning], [data-ui-message-actions], [data-ui-prompt-suggestions]',
+    name: 'tab-indicator',
+    selector: '[data-ui-tab-indicator]',
     load: () =>
-      import('./controllers/visual-interactions.js').then(m => ({
+      import('./controllers/tab-indicator.js').then(m => ({
         init: scope => {
-          m.initVisualInteractionControllers(scope)
+          m.initTabIndicatorControllers(scope)
+        }
+      }))
+  },
+  {
+    name: 'motion-groups',
+    selector: '[data-ui-chart-motion], [data-ui-motion-group]',
+    load: () =>
+      import('./controllers/motion-groups.js').then(m => ({
+        init: scope => {
+          m.initMotionGroupControllers(scope)
+        }
+      }))
+  },
+  {
+    name: 'spotlight',
+    selector: '[data-ui-visual-effect="spotlight"]',
+    load: () =>
+      import('./controllers/spotlight.js').then(m => ({
+        init: scope => {
+          m.initSpotlightControllers(scope)
+        }
+      }))
+  },
+  {
+    name: 'ai-surfaces',
+    selector:
+      '[data-ui-prompt-composer], [data-ui-approval-card], [data-ui-reasoning], [data-ui-message-actions], [data-ui-prompt-suggestions]',
+    load: () =>
+      import('./controllers/ai-surfaces.js').then(m => ({
+        init: scope => {
+          m.initAiSurfaceControllers(scope)
         }
       }))
   },

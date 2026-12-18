@@ -5,10 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import {
-  clearVisualInteractionControllers,
-  initVisualInteractionControllers
-} from './runtime/controllers/visual-interactions.js'
+import { clearMotionGroupControllers, initMotionGroupControllers } from './runtime/controllers/motion-groups.js'
 
 const animate = vi.fn(() => ({ cancel: vi.fn(), finish: vi.fn(), finished: new Promise<void>(() => undefined) }))
 
@@ -41,7 +38,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  clearVisualInteractionControllers()
+  clearMotionGroupControllers()
   document.body.replaceChildren()
   Reflect.deleteProperty(HTMLElement.prototype, 'animate')
   vi.unstubAllGlobals()
@@ -51,7 +48,7 @@ test('the runtime staggers entering items from the rendered data attributes', as
   document.body.innerHTML =
     '<div data-ui-motion-group data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
 
-  initVisualInteractionControllers(document)
+  initMotionGroupControllers(document)
 
   const group = document.querySelector('[data-ui-motion-group]')
 
@@ -66,7 +63,7 @@ test('a zero max delay lets every entering item rise together', async () => {
   document.body.innerHTML =
     '<div data-ui-motion-group data-ui-motion-max-delay="0" data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
 
-  initVisualInteractionControllers(document)
+  initMotionGroupControllers(document)
 
   const group = document.querySelector('[data-ui-motion-group]')
 
