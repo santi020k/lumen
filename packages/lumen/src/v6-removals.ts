@@ -194,7 +194,7 @@ interface Lumen6IconNameRemoval {
 
 export type Lumen6Removal = Lumen6CoreRemoval | Lumen6IconNameRemoval | Lumen6IconRemoval | Lumen6MarkupRemoval
 
-interface ModuleBinding {
+export interface ModuleBinding {
   imported: string
   local: string
   module: string
@@ -272,7 +272,8 @@ const readScriptBody = (source: string, file: string): { body: string; leadingOn
   return { body: source.slice(opening + 3, bodyEnd), leadingOnly: false }
 }
 
-const readModuleBindings = (source: string, file: string): ModuleBinding[] => {
+/** Reads the named and default import and re-export bindings of a script, or an Astro file's front matter. */
+export const readModuleBindings = (source: string, file: string): ModuleBinding[] => {
   const script = readScriptBody(source, file)
 
   if (!script || (!script.body.includes('import') && !script.body.includes('export'))) return []

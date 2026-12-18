@@ -1202,3 +1202,60 @@ describe('Lumen 6 removed surfaces', () => {
     expect(performance.now() - started).toBeLessThan(2_000)
   })
 })
+
+describe('Lumen 7 moved phone imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points each root phone import at the phone subpath and keeps type and alias bindings', async () => {
+    const source =
+      "import { getLumenPhoneCountry, resolveLumenPhoneNumber as resolve, type LumenPhoneNumber } from '@santi020k/lumen-core'\n"
+    const findings = (await inspectFile('phone.ts', source)).filter(item => item.rule === 'moved-phone-export')
+
+    expect(findings).toHaveLength(3)
+    expect(findings[0]).toMatchObject({ file: 'phone.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation).sort()).toEqual([
+      "Import it from the phone subpath instead: import { getLumenPhoneCountry } from '@santi020k/lumen-core/phone'.",
+      "Import it from the phone subpath instead: import { resolveLumenPhoneNumber as resolve } from '@santi020k/lumen-core/phone'.",
+      "Import it from the phone subpath instead: import { type LumenPhoneNumber } from '@santi020k/lumen-core/phone'."
+    ])
+  })
+
+  it.each([
+    ['flag.ts', "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core'\n"],
+    [
+      'flag.astro',
+      "---\nimport { getLumenPhoneFlagSource as flag } from '@santi020k/lumen-core/phone'\n---\n<img src={flag('CO')} />\n"
+    ]
+  ])('sends getLumenPhoneFlagSource in %s to the lazy loader or the eager map', async (name, source) => {
+    const findings = (await inspectFile(name, source)).filter(item => item.rule === 'moved-phone-flag-source')
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flags'")
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flag-sources'")
+  })
+
+  it('does not flag the new subpaths or unrelated modules', async () => {
+    const source = [
+      "import { getLumenPhoneCountry, type LumenPhoneNumber } from '@santi020k/lumen-core/phone'",
+      "import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'",
+      "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'",
+      "import { resolveLumenPhoneNumber } from './local-phone'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('ok.ts', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-phone-export')
+    expect(rules).not.toContain('moved-phone-flag-source')
+  })
+})

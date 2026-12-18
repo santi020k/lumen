@@ -16,8 +16,8 @@ types and release documentation. Verify target publication independently of work
 Read the migration guide and release notes for the requested source and target versions. Determine
 which preview/apply commands the target CLI actually supports; do not assume every major has the
 same automation. Read [references/v4.md](references/v4.md) for Lumen 4,
-[references/v5.md](references/v5.md) for Lumen 5, or [references/v6.md](references/v6.md) for
-Lumen 6. When MCP
+[references/v5.md](references/v5.md) for Lumen 5, [references/v6.md](references/v6.md) for
+Lumen 6, or [references/v7.md](references/v7.md) for Lumen 7. When MCP
 is connected, read the migration contract without a package filter before narrowing to affected
 packages so cross-package changes are not missed. A project-scoped server registers
 `lumen_get_migration` only while a Lumen dependency is on an older major; if the tool is missing,

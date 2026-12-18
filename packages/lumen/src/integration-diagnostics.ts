@@ -36,6 +36,7 @@ import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
 import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
 import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
+import { findLumen7Removals, type Lumen7Removal } from './v7-removals.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -456,11 +457,35 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
   )
 }
 
+const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagnosticFinding => {
+  if (removal.kind === 'phone-flag-source') {
+    return finding(
+      file,
+      'moved-phone-flag-source',
+      `getLumenPhoneFlagSource moved out of ${removal.module} in Lumen 7.0, so phone helpers no longer bundle every flag.`,
+      "In browser code, load one flag on demand: import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags' and await it. On a server or in a native app, keep the synchronous call: " +
+        `import { getLumenPhoneFlagSource${removal.local === 'getLumenPhoneFlagSource' ? '' : ` as ${removal.local}`} } from '@santi020k/lumen-core/phone-flag-sources'.`
+    )
+  }
+
+  const name = removal.local === removal.moved ? removal.moved : `${removal.moved} as ${removal.local}`
+  // The moved names that start with Lumen are the phone types.
+  const binding = removal.moved.startsWith('Lumen') ? `type ${name}` : name
+
+  return finding(
+    file,
+    'moved-phone-export',
+    `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; phone helpers moved to a subpath so the root entry doesn't load libphonenumber-js.`,
+    `Import it from the phone subpath instead: import { ${binding} } from '@santi020k/lumen-core/phone'.`
+  )
+}
+
 const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
   sources.flatMap(item => {
     const file = relative(root, item.file)
 
     return [
+      ...findLumen7Removals(item.source, item.file).map(removal => lumen7RemovalFinding(file, removal)),
       ...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)),
       ...findLumen6ThemeRemovals(item.source, item.file).map(removal =>
         finding(
