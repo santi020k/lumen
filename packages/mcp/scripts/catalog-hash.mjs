@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 
 // Approving a bundled major contract must not change the catalog hash of the reviewed snapshot.
-const contractFields = ['migrationV5', 'migrationV6']
+const contractFields = ['migrationV6', 'migrationV7']
 
 const withoutApproval = contract => {
   const migration = structuredClone(contract)

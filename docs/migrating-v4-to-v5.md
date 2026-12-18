@@ -1,7 +1,9 @@
 # Migrating from Lumen 4 to 5
 
-This guide and the [versioned contract](../registry/lumen-5-contract.json) describe Lumen 5 migration
-behavior. Bundled guidance does not query the registry or establish publication availability.
+This guide and the
+[versioned contract](https://github.com/santi020k/lumen/blob/v6.1.0/registry/lumen-5-contract.json)
+describe Lumen 5 migration behavior. Lumen 7 removed `lumen migrate v5`. The commands below install
+the Lumen 5 CLI, which ships it; the Lumen 6 CLI (`npx @santi020k/lumen@6`) ships it too. Bundled guidance does not query the registry or establish publication availability.
 For a release candidate, validate packed packages from one reviewed revision. Use registry install
 commands below only after that version is published to your configured registry.
 

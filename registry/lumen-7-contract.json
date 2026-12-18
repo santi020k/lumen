@@ -148,9 +148,48 @@
         "packages/elements/README.md",
         "packages/react/README.md"
       ]
+    },
+    {
+      "id": "cli-typescript-peer",
+      "kind": "breaking",
+      "area": "cli dependencies",
+      "currentContract": "Lumen 6 @santi020k/lumen depends on typescript and imports it when the root entry or CLI loads, so every install of the umbrella package pulls in TypeScript.",
+      "replacement": "Lumen 7 lists typescript ^5.9.0 || ^6.0.0 as an optional peer dependency of @santi020k/lumen and loads it on the first source parse. Importing the package or running a command that parses no source doesn't load it.",
+      "migration": "Install typescript as a development dependency if the project doesn't already have it. lumen doctor, add, audit-consumer and rollout, and the diagnostics APIs behind them, stop with an install hint when it is missing.",
+      "packages": ["@santi020k/lumen"],
+      "evidence": [
+        "packages/lumen/package.json",
+        "packages/lumen/src/typescript-runtime.ts",
+        "packages/lumen/src/typescript-runtime.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md"]
+    },
+    {
+      "id": "retired-v5-migration",
+      "kind": "breaking",
+      "area": "cli migrations",
+      "currentContract": "The Lumen 6 CLI runs lumen migrate v5 with its --dependencies rollout from the bundled v5-migration.json contract, @santi020k/lumen exports migrateLumenVersion and formatLumenVersionMigration with their types, lumen rollout and audit-consumer accept a 5.0.0 target from the bundled v5 publication graph, and the MCP migration tool serves 5.0.0 and 6.0.0 contracts.",
+      "replacement": "Lumen 7 lumen migrate runs no migration and names the CLI that still ships each one: v2 to v4 in Lumen 5, v5 in Lumen 6. The programmatic exports, the --dependencies option, v5-migration.json and registry/lumen-5-contract.json are removed; a 5.x rollout or audit target points to the Lumen 6 CLI. The MCP migration tool serves 6.0.0 and 7.0.0, with 7.0.0 as the default. lumen audit-consumer --version 7.0.0 adds the moved phone import findings and, for consumers below Lumen 6, the v6 behavior reviews.",
+      "migration": "Finish the v5 migration with npx @santi020k/lumen@6 migrate v5 before upgrading a Lumen 4 consumer. Replace migrateLumenVersion calls with the Lumen 6 CLI. For Lumen 6 and 7, run lumen doctor and lumen audit-consumer . --version 7.0.0.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/lumen/src/retired-migrations.ts",
+        "packages/lumen/src/retired-migrations.test.ts",
+        "packages/lumen/src/consumer-upgrade-audit.test.ts",
+        "packages/mcp/src/migration.ts",
+        "packages/mcp/src/migration.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md", "packages/mcp/README.md"]
     }
   ],
   "removedExports": [
+    "@santi020k/lumen#LumenMigrationVersion",
+    "@santi020k/lumen#LumenVersionMigrationFinding",
+    "@santi020k/lumen#LumenVersionMigrationOptions",
+    "@santi020k/lumen#LumenVersionMigrationReport",
+    "@santi020k/lumen#LumenVersionSourceMigration",
+    "@santi020k/lumen#formatLumenVersionMigration",
+    "@santi020k/lumen#migrateLumenVersion",
     "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
     "@santi020k/lumen-core#formatLumenPhoneNumber",
     "@santi020k/lumen-core#getLumenPhoneCountries",

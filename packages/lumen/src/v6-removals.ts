@@ -1,19 +1,7 @@
-import {
-  createSourceFile,
-  type ExportDeclaration,
-  type ImportDeclaration,
-  isExportDeclaration,
-  isImportDeclaration,
-  isNamedExports,
-  isNamedImports,
-  isStringLiteral,
-  ScriptKind,
-  ScriptTarget,
-  type SourceFile,
-  type Statement
-} from 'typescript'
+import type { ExportDeclaration, ImportDeclaration, ScriptKind, SourceFile, Statement } from 'typescript'
 
 import { findMarkupTagEnd, getMarkupStart, getTagNameEnd, parseMarkupAttributes } from './source-parsing.js'
+import { ts } from './typescript-runtime.js'
 import { lumen6RemovedIconNames } from './v6-removed-icon-names.js'
 
 /**
@@ -201,16 +189,16 @@ export interface ModuleBinding {
 }
 
 const scriptKind = (file: string): ScriptKind => {
-  if (/\.[cm]?ts$/u.test(file)) return ScriptKind.TS
+  if (/\.[cm]?ts$/u.test(file)) return ts().ScriptKind.TS
 
-  if (/\.[cm]?js$/u.test(file)) return ScriptKind.JS
+  if (/\.[cm]?js$/u.test(file)) return ts().ScriptKind.JS
 
-  return ScriptKind.TSX
+  return ts().ScriptKind.TSX
 }
 
 const parseScript = (body: string, kind: ScriptKind): SourceFile | undefined => {
   try {
-    return createSourceFile('lumen-v6-removals.tsx', body, ScriptTarget.Latest, false, kind)
+    return ts().createSourceFile('lumen-v6-removals.tsx', body, ts().ScriptTarget.Latest, false, kind)
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
@@ -223,7 +211,7 @@ const importBindings = (statement: ImportDeclaration, module: string): ModuleBin
   const bindings = clause?.namedBindings
   const defaultBinding = clause?.name ? [{ imported: 'default', local: clause.name.text, module }] : []
 
-  if (!bindings || !isNamedImports(bindings)) return defaultBinding
+  if (!bindings || !ts().isNamedImports(bindings)) return defaultBinding
 
   return [
     ...defaultBinding,
@@ -238,7 +226,8 @@ const importBindings = (statement: ImportDeclaration, module: string): ModuleBin
 const exportBindings = (statement: ExportDeclaration): ModuleBinding[] => {
   const { exportClause, moduleSpecifier } = statement
 
-  if (!moduleSpecifier || !isStringLiteral(moduleSpecifier) || !exportClause || !isNamedExports(exportClause)) return []
+  if (!moduleSpecifier || !ts().isStringLiteral(moduleSpecifier) || !exportClause || !ts().isNamedExports(exportClause))
+    return []
 
   const moduleName = moduleSpecifier.text
 
@@ -250,11 +239,13 @@ const exportBindings = (statement: ExportDeclaration): ModuleBinding[] => {
 }
 
 const statementBindings = (statement: Statement): ModuleBinding[] => {
-  if (isImportDeclaration(statement)) {
-    return isStringLiteral(statement.moduleSpecifier) ? importBindings(statement, statement.moduleSpecifier.text) : []
+  if (ts().isImportDeclaration(statement)) {
+    return ts().isStringLiteral(statement.moduleSpecifier)
+      ? importBindings(statement, statement.moduleSpecifier.text)
+      : []
   }
 
-  return isExportDeclaration(statement) ? exportBindings(statement) : []
+  return ts().isExportDeclaration(statement) ? exportBindings(statement) : []
 }
 
 const readScriptBody = (source: string, file: string): { body: string; leadingOnly: boolean } | undefined => {
@@ -281,7 +272,7 @@ export const readModuleBindings = (source: string, file: string): ModuleBinding[
   const bindings: ModuleBinding[] = []
 
   for (const statement of parseScript(script.body, scriptKind(file))?.statements ?? []) {
-    if (script.leadingOnly && !isImportDeclaration(statement)) break
+    if (script.leadingOnly && !ts().isImportDeclaration(statement)) break
 
     bindings.push(...statementBindings(statement))
   }

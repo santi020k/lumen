@@ -51,32 +51,6 @@ const bundledReleaseVersions = async (): Promise<Readonly<Record<string, string>
   return releaseVersions(npmPackages(manifest))
 }
 
-/** Preserve the immutable v5 publication graph when the CLI advances to another major. */
-export const bundledV5ReleaseVersions = async (): Promise<Readonly<Record<string, string>>> => {
-  const versions = await bundledReleaseVersions()
-  const bundledMajor = major(consumerPackageVersion('@santi020k/lumen', '', versions))
-
-  if (bundledMajor === 5) return versions
-
-  if (bundledMajor < 5) throw new Error('The bundled release manifest does not describe a v5 release.')
-
-  const contract: unknown = JSON.parse(await readFile(new URL('../v5-migration.json', import.meta.url), 'utf8'))
-
-  if (!record(contract) || contract.targetVersion !== '5.0.0' || !record(contract.npmPublicationVersions)) {
-    throw new Error('Invalid bundled v5 publication contract.')
-  }
-
-  const historical = releaseVersions(
-    Object.fromEntries(Object.entries(contract.npmPublicationVersions).map(([name, version]) => [name, { version }]))
-  )
-
-  if (consumerPackageVersion('@santi020k/lumen', '', historical) !== contract.targetVersion) {
-    throw new Error('The bundled v5 publication graph must match its contract target.')
-  }
-
-  return historical
-}
-
 // The initial v6 publication predates independent minor releases of its adapters.
 const initialV6Versions = {
   '@santi020k/lumen': '6.0.0',
@@ -99,7 +73,13 @@ export const consumerReleaseVersions = async (
 
   if (major(targetVersion) < 5) return undefined
 
-  const versions = major(targetVersion) === 5 ? await bundledV5ReleaseVersions() : await bundledReleaseVersions()
+  if (major(targetVersion) === 5) {
+    throw new Error(
+      `Lumen 7 no longer bundles the Lumen 5 publication graph. Review or roll out ${targetVersion} with the Lumen 6 CLI: npx @santi020k/lumen@6 audit-consumer . --version ${targetVersion}`
+    )
+  }
+
+  const versions = await bundledReleaseVersions()
 
   const bundledTarget = consumerPackageVersion('@santi020k/lumen', targetVersion, versions)
 

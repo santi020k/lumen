@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { major } from 'semver'
 import { describe, expect, test as it } from 'vitest'
 
 import { bundledReleaseTarget } from './consumer-release-versions.js'
@@ -91,16 +92,19 @@ describe('consumer upgrade review signals', () => {
       await symlink(join(root, 'styles.css'), join(root, 'linked.css'))
 
       const report = await inspectLumenConsumerUpgrade(root)
+      const bundledTarget = await bundledReleaseTarget()
 
-      expect(report.targetVersion).toBe(await bundledReleaseTarget())
+      expect(report.targetVersion).toBe(bundledTarget)
       expect(
         report.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)
-      ).toEqual([
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md',
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md',
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md',
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md'
-      ])
+      ).toEqual(
+        [3, 4, 5, 6, 7]
+          .filter(nextMajor => nextMajor <= major(bundledTarget))
+          .map(
+            nextMajor =>
+              `https://github.com/santi020k/lumen/blob/main/docs/migrating-v${nextMajor - 1}-to-v${nextMajor}.md`
+          )
+      )
       const historical = await inspectLumenConsumerUpgrade(root, '4.0.0')
 
       expect(
@@ -115,6 +119,69 @@ describe('consumer upgrade review signals', () => {
       expect(report.findings.filter(item => item.rule === 'consumer-package-patch')).toHaveLength(1)
       expect(report.findings.filter(item => item.rule === 'consumer-css-review')).toHaveLength(1)
       expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('reports moved Lumen 7 phone imports and reviews Lumen 6 behavior only for consumers below 6', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-v7-upgrade-audit-'))
+
+    try {
+      const manifestPath = join(root, 'release-manifest.json')
+      const packages = {
+        '@santi020k/lumen': { version: '7.0.0' },
+        '@santi020k/lumen-core': { version: '7.0.0' },
+        '@santi020k/lumen-react': { version: '7.0.0' }
+      }
+
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          release: {
+            compose: { version: '7.0.0' },
+            npm: { packages },
+            swift: { tag: 'v7.0.0' },
+            version: '7.0.0'
+          }
+        })
+      )
+      await writeFile(
+        join(root, 'package.json'),
+        JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.2.0' }, packageManager: 'pnpm@12.8.1' })
+      )
+      await writeFile(join(root, 'pnpm-lock.yaml'), "packages:\n  '@santi020k/lumen-react@6.2.0': {}\n")
+      await writeFile(
+        join(root, 'view.tsx'),
+        [
+          "import { formatLumenPhoneNumber } from '@santi020k/lumen-core'",
+          "import { Select } from '@santi020k/lumen-react'",
+          'export const View = () => <Select options={[]} />'
+        ].join('\n')
+      )
+
+      const report = await inspectLumenConsumerUpgrade(root, '7.0.0', manifestPath)
+
+      expect(report.findings.find(finding => finding.rule === 'moved-phone-export')).toMatchObject({
+        classification: 'compatibility-failure',
+        file: 'view.tsx'
+      })
+      expect(
+        report.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)
+      ).toEqual(['https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md'])
+      expect(report.findings.some(finding => finding.rule.startsWith('v6-'))).toBe(false)
+
+      await writeFile(join(root, 'pnpm-lock.yaml'), "packages:\n  '@santi020k/lumen-react@5.4.0': {}\n")
+
+      const fromV5 = await inspectLumenConsumerUpgrade(root, '7.0.0', manifestPath)
+
+      expect(fromV5.findings.map(finding => finding.rule)).toContain('v6-select-submission-review')
+      expect(
+        fromV5.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)
+      ).toEqual([
+        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md',
+        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md'
+      ])
     } finally {
       await rm(root, { recursive: true, force: true })
     }

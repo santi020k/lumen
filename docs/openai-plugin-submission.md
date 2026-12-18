@@ -215,10 +215,10 @@ The local stdio configuration pins `@santi020k/lumen-mcp@6.1.1`. Publish that pa
 distributing the plugin update.
 
 The candidate includes three skills (build, review, migration), seventeen read-only catalog tools,
-and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v5 and v6
+and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v6 and v7
 migration discovery, concrete nested schemas, and English/Spanish search. Request
-`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 or `"6.0.0"` for v6; the default is
-`"6.0.0"`. No hooks or new credentials
+`lumen_get_migration` with `targetVersion: "6.0.0"` for v6 or `"7.0.0"` for v7; the default is
+`"7.0.0"`. No hooks or new credentials
 are required. The published 1.0.0 record above describes the previous release.
 
 Before submission, rerun strict schema/package validation, the actual agent benchmarks in
@@ -236,7 +236,7 @@ preserves existing output. It requires the system `zip` executable.
 Before uploading, verify the deployed catalog reports the pinned MCP package version and matches
 the released snapshot hash. Check all seventeen tools and the three workflow prompts, including
 `lumen_get_setup`, `lumen_search_icons`, `lumen_check_compatibility`, and
-`lumen_get_migration` with an explicit v5 target. Check both a consumer matching the
+`lumen_get_migration` with an explicit v6 target. Check both a consumer matching the
 [release manifest](../registry/release-manifest.json) and an older consumer: the latter must use
 installed contracts without silently upgrading. Every published package shares the Lumen major;
 the coordinated v6 release prepares the web, native, and companion packages at 6.0.0. Use the

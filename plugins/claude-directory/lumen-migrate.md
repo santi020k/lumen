@@ -6,8 +6,8 @@ Only change the application within an explicitly requested upgrade.
 
 Keep private source, project paths, personal data and credentials out of catalog queries.
 Compare public versions with `lumen_check_compatibility`. Read the matching release notes and
-verify availability of the target versions. For Lumen 5 or 6, request `lumen_get_migration`
-with `targetVersion` set to `5.0.0` or `6.0.0` before narrowing to individual packages.
+verify availability of the target versions. For Lumen 6 or 7, request `lumen_get_migration`
+with `targetVersion` set to `6.0.0` or `7.0.0` before narrowing to individual packages.
 If the catalog lacks that target, use the release's published contracts.
 
 Work through each major in order. Separate required changes from optional adoption.
@@ -20,6 +20,9 @@ Work through each major in order. Separate required changes from optional adopti
   Review retired icons with `lumen_search_icons`, theme replacements, Card glass styling and
   PhoneInput country options. Check dynamic names and spreads by hand. Verify native signatures
   and Rust enum changes against the actual target.
+- For Lumen 7, move phone helpers and flag sources to the `@santi020k/lumen-core` subpaths that
+  the `7.0.0` contract names. The Lumen 7 CLI runs no source migration, so finish the v5 step with
+  the Lumen 6 CLI first.
 
 Review the diff and keep workarounds until equivalent behavior is verified. Check types,
 interaction evidence, platform compilation, keyboard focus and responsive layout as applicable.

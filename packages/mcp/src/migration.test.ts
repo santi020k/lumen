@@ -1,6 +1,6 @@
-import { describe, expect, test as it, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import { loadLumenData } from './data.js'
+import { type LumenData, type LumenMigrationContract, loadLumenData } from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 
 const v6Removals = [
@@ -11,11 +11,78 @@ const v6Removals = [
   'retired-legacy-migrations'
 ]
 
+// A small Lumen 7 contract keeps the target and guidance checks independent of the bundled snapshot.
+const v7Contract: LumenMigrationContract = {
+  changes: [
+    {
+      currentContract: 'Lumen 6 re-exports the phone helpers from the @santi020k/lumen-core root entry.',
+      docs: ['docs/migrating-v6-to-v7.md'],
+      id: 'core-phone-subpath',
+      kind: 'breaking',
+      migration: 'Import the phone helpers from @santi020k/lumen-core/phone.',
+      packages: ['@santi020k/lumen', '@santi020k/lumen-core'],
+      replacement: 'Lumen 7 exports the phone helpers only from @santi020k/lumen-core/phone.'
+    },
+    {
+      currentContract: 'Lumen 6 React phone inputs ship every flag.',
+      docs: ['docs/migrating-v6-to-v7.md'],
+      id: 'react-flag-loading',
+      kind: 'adoption',
+      migration: 'Await loadLumenPhoneFlagSource from @santi020k/lumen-core/phone-flags in browser code.',
+      packages: ['@santi020k/lumen-react'],
+      replacement: 'Lumen 7 React phone inputs load each flag on demand.'
+    }
+  ],
+  publication: 'unverified',
+  status: 'draft',
+  targetVersion: '7.0.0'
+}
+
+const withV7 = (contract: LumenMigrationContract = v7Contract): LumenData => ({
+  ...loadLumenData(),
+  migrationV7: contract
+})
+
 describe('migration inventory', () => {
-  it('defaults to the latest v6 contract', () => {
+  it('defaults to the latest v7 contract', () => {
+    const result = getMigration({}, withV7())
+
+    expect(lumenMigrationTargets).toEqual(['6.0.0', '7.0.0'])
+    expect(result.data.targetVersion).toBe('7.0.0')
+    expect(result.data.contractSource).toBe('registry/lumen-7-contract.json')
+    expect(result.data.status).toBe('draft')
+    expect(result.data.publication).toBe('unverified')
+    expect(result.data.changes.map(change => change.id)).toEqual(['core-phone-subpath', 'react-flag-loading'])
+    expect(result.text).toContain('Lumen 7.0.0 migration (draft).')
+    expect(result.text).toContain('Lumen 7 has no source migration.')
+    expect(result.text).toContain('lumen doctor')
+    expect(result.text).toContain('lumen audit-consumer . --version 7.0.0')
+    expect(result.text).toContain('@santi020k/lumen-core subpaths')
+    expect(result.text).toContain('targetVersion "6.0.0"')
+    expect(result.text).toContain('does not establish registry availability')
+    expect(result.text).not.toMatch(/migrate v\d/u)
+  })
+
+  // Reads the bundled snapshot: passes once `generate` has written migrationV7 into data/lumen-data.json.
+  it('serves the bundled Lumen 7 contract', () => {
+    const data = loadLumenData()
     const result = getMigration()
 
-    expect(lumenMigrationTargets).toEqual(['5.0.0', '6.0.0'])
+    expect(result.data.targetVersion).toBe('7.0.0')
+    expect(result.data.contractSource).toBe('registry/lumen-7-contract.json')
+    expect(result.data.status).toBe(data.migrationV7.status)
+    expect(result.data.changes).toHaveLength(data.migrationV7.changes.length)
+
+    for (const id of ['core-phone-subpath', 'phone-flags-on-demand']) {
+      expect(result.data.changes).toContainEqual(
+        expect.objectContaining({ id, classification: 'compatibility-review' })
+      )
+    }
+  })
+
+  it('selects v6 explicitly and runs earlier migrations with the CLI that still ships them', () => {
+    const result = getMigration({ targetVersion: '6.0.0' })
+
     expect(result.data.targetVersion).toBe('6.0.0')
     expect(result.data.contractSource).toBe('registry/lumen-6-contract.json')
     expect(result.data.status).toBe(loadLumenData().migrationV6.status)
@@ -23,30 +90,10 @@ describe('migration inventory', () => {
     expect(result.data.changes.map(change => change.id)).toEqual(expect.arrayContaining(v6Removals))
     expect(result.text).toContain('lumen doctor')
     expect(result.text).toContain('lumen audit-consumer . --version 6.0.0')
-    expect(result.text).toContain('npx @santi020k/lumen@5 migrate')
+    expect(result.text).toContain('npx @santi020k/lumen@5 migrate v2')
+    expect(result.text).toContain('npx @santi020k/lumen@6 migrate v5')
+    expect(result.text).not.toContain('npx @santi020k/lumen@5 migrate v5')
     expect(result.text).not.toContain('migrate v6')
-  })
-
-  it('selects v5 explicitly and separates optional adoption from contract reviews', () => {
-    const result = getMigration({ targetVersion: '5.0.0', packageName: '@santi020k/lumen-astro' })
-
-    expect(result.data.targetVersion).toBe('5.0.0')
-    expect(result.data.contractSource).toBe('registry/lumen-5-contract.json')
-    expect(result.data.publication).toBe('unverified')
-    expect(result.data.changes).toContainEqual(
-      expect.objectContaining({
-        id: 'async-astro-runtime',
-        classification: 'compatibility-review'
-      })
-    )
-    expect(result.data.changes).toContainEqual(
-      expect.objectContaining({
-        id: 'component-css',
-        classification: 'adoption-opportunity'
-      })
-    )
-    expect(result.text).toContain('migrate v5 --dry-run --json')
-    expect(result.text).toContain('does not establish registry availability')
   })
 
   it('classifies v6 removals as compatibility reviews and additions as adoption', () => {
@@ -66,8 +113,17 @@ describe('migration inventory', () => {
     )
   })
 
-  it.each(['5.2.1', '6.0.0', '6.3.0'])('uses the latest supported migration contract with release %s', version => {
-    const data = loadLumenData()
+  it('classifies v7 breaking changes as compatibility reviews and additions as adoption', () => {
+    const result = getMigration({ targetVersion: '7.0.0' }, withV7())
+
+    expect(result.data.changes).toEqual([
+      expect.objectContaining({ id: 'core-phone-subpath', classification: 'compatibility-review' }),
+      expect.objectContaining({ id: 'react-flag-loading', classification: 'adoption-opportunity' })
+    ])
+  })
+
+  it.each(['6.3.0', '7.0.0', '7.1.0'])('uses the latest supported migration contract with release %s', version => {
+    const data = withV7()
     const fixture = {
       ...data,
       releaseManifest: {
@@ -77,27 +133,38 @@ describe('migration inventory', () => {
     }
     const result = getMigration({}, fixture)
 
-    expect(result.data.contractSource).toBe('registry/lumen-6-contract.json')
+    expect(result.data.contractSource).toBe('registry/lumen-7-contract.json')
   })
 
-  it.each(['4.0.0', '7.0.0'])('rejects the unsupported target %s instead of returning another contract', target => {
+  it.each(['4.0.0', '5.0.0', '8.0.0'])('rejects the unsupported target %s instead of another contract', target => {
     expect(() => {
-      Reflect.apply(getMigration, undefined, [{ targetVersion: target }])
-    }).toThrow(`Unsupported migration target ${target}; available contracts are 5.0.0 and 6.0.0.`)
+      Reflect.apply(getMigration, undefined, [{ targetVersion: target }, withV7()])
+    }).toThrow(`Unsupported migration target ${target}; available contracts are 6.0.0 and 7.0.0.`)
   })
 
   it.each(['draft', 'approved'])('preserves the %s publication status without changing inventory', status => {
-    const data = loadLumenData()
-    const fixture = { ...data, migrationV6: { ...data.migrationV6, status } }
-    const result = getMigration({ targetVersion: '6.0.0' }, fixture)
+    const result = getMigration({ targetVersion: '7.0.0' }, withV7({ ...v7Contract, status }))
 
     expect(result.data.status).toBe(status)
     expect(result.text).toContain(`migration (${status})`)
-    expect(result.data.changes).toHaveLength(data.migrationV6.changes.length)
+    expect(result.data.changes).toHaveLength(v7Contract.changes.length)
+  })
+
+  it('drops the publication caveat once the contract no longer records one', () => {
+    const published: LumenMigrationContract = {
+      changes: v7Contract.changes,
+      status: 'approved',
+      targetVersion: '7.0.0'
+    }
+    const result = getMigration({}, withV7(published))
+
+    expect(result.data).not.toHaveProperty('publication')
+    expect(result.text).not.toContain('Publication:')
+    expect(result.text).not.toContain('does not establish registry availability')
   })
 
   it('filters v6 changes by package', () => {
-    const compose = getMigration({ packageName: 'com.santi020k:lumen-compose' })
+    const compose = getMigration({ packageName: 'com.santi020k:lumen-compose', targetVersion: '6.0.0' })
     const composeIds = compose.data.changes.map(change => change.id)
 
     expect(composeIds).toContain('removed-compose-4-1-overloads')
@@ -105,22 +172,18 @@ describe('migration inventory', () => {
     expect(composeIds).not.toContain('removed-core-aliases')
     expect(compose.data.changes.every(change => change.packages.includes('com.santi020k:lumen-compose'))).toBe(true)
 
-    const core = getMigration({ packageName: '@santi020k/lumen-core' })
+    const core = getMigration({ packageName: '@santi020k/lumen-core', targetVersion: '6.0.0' })
 
     expect(core.data.changes.map(change => change.id)).toContain('removed-core-aliases')
     expect(core.data.changes.map(change => change.id)).not.toContain('removed-compose-4-1-overloads')
   })
 
-  it('keeps web-only v5 changes out of Swift migration results', () => {
-    const result = getMigration({ packageName: 'LumenUI', targetVersion: '5.0.0' })
+  it('filters v7 changes by package', () => {
+    const data = withV7()
+    const ids = (packageName: string) => getMigration({ packageName }, data).data.changes.map(change => change.id)
 
-    expect(result.data.changes.every(change => change.packages.includes('LumenUI'))).toBe(true)
-    expect(result.data.changes.map(change => change.id)).not.toContain('runtime-only-adapters')
+    expect(ids('@santi020k/lumen-core')).toEqual(['core-phone-subpath'])
+    expect(ids('@santi020k/lumen-react')).toEqual(['react-flag-loading'])
+    expect(ids('LumenUI')).toEqual([])
   })
-})
-
-test.each(['astro', 'react', 'elements'])('v5 palette guidance reaches %s consumers', adapter => {
-  const result = getMigration({ targetVersion: '5.0.0', packageName: `@santi020k/lumen-${adapter}` })
-
-  expect(result.data.changes.map(change => change.id)).toContain('default-palette-refresh')
 })

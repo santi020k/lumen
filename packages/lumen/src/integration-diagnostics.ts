@@ -11,29 +11,13 @@ import {
   lumenStylingContracts
 } from '@santi020k/lumen-core'
 import { componentCssName } from '@santi020k/lumen-core/component-delivery'
-import {
-  createSourceFile,
-  forEachChild,
-  type ImportDeclaration,
-  type ImportSpecifier,
-  isForOfStatement,
-  isImportDeclaration,
-  isJsxAttribute,
-  isNamedImports,
-  isStringLiteral,
-  type JsxAttribute,
-  type Node,
-  ScriptKind,
-  ScriptTarget,
-  type SourceFile,
-  type Statement,
-  SyntaxKind
-} from 'typescript'
+import type { ImportDeclaration, ImportSpecifier, JsxAttribute, Node, SourceFile, Statement } from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
+import { ts } from './typescript-runtime.js'
 import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
 import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
 import { findLumen7Removals, type Lumen7Removal } from './v7-removals.js'
@@ -705,8 +689,8 @@ const getGlobalRuntimeBehaviors = (sources: SourceEntry[]): string[] =>
     .map(behavior => behavior.name)
 
 const isRuntimeImport = (statement: Statement): statement is ImportDeclaration =>
-  isImportDeclaration(statement) &&
-  isStringLiteral(statement.moduleSpecifier) &&
+  ts().isImportDeclaration(statement) &&
+  ts().isStringLiteral(statement.moduleSpecifier) &&
   statement.moduleSpecifier.text === '@santi020k/lumen-astro/runtime'
 
 const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
@@ -715,12 +699,12 @@ const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
 const getImportRuntimeNames = (statement: ImportDeclaration): string[] => {
   const clause = statement.importClause
 
-  if (!clause || clause.phaseModifier === SyntaxKind.TypeKeyword) return []
+  if (!clause || clause.phaseModifier === ts().SyntaxKind.TypeKeyword) return []
 
   const names = clause.name ? [clause.name.text] : []
   const bindings = clause.namedBindings
 
-  if (!bindings || !isNamedImports(bindings)) return names
+  if (!bindings || !ts().isNamedImports(bindings)) return names
 
   return [...names, ...bindings.elements.flatMap(getDefaultRuntimeName)]
 }
@@ -729,7 +713,7 @@ const getRuntimeBindingNames = ({ file, source }: SourceEntry): Set<string> => {
   if (!source.includes('@santi020k/lumen-astro/runtime')) return new Set(['UIPrimitives'])
 
   try {
-    const parsed = createSourceFile(file, source, ScriptTarget.Latest, false, ScriptKind.TS)
+    const parsed = ts().createSourceFile(file, source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TS)
     const imports = parsed.statements.filter(isRuntimeImport)
 
     // Preserve canonical-name detection for legacy imports and wrapper components.
@@ -804,7 +788,7 @@ const getForOfRegexStarts = (source: string): Set<number> => {
   const starts = new Set<number>()
 
   try {
-    const parsed = createSourceFile('runtime.tsx', source, ScriptTarget.Latest, true, ScriptKind.TSX)
+    const parsed = ts().createSourceFile('runtime.tsx', source, ts().ScriptTarget.Latest, true, ts().ScriptKind.TSX)
     const pending: Node[] = [parsed]
 
     while (pending.length > 0) {
@@ -812,9 +796,9 @@ const getForOfRegexStarts = (source: string): Set<number> => {
 
       if (!node) continue
 
-      if (isForOfStatement(node)) starts.add(node.expression.getStart(parsed))
+      if (ts().isForOfStatement(node)) starts.add(node.expression.getStart(parsed))
 
-      forEachChild(node, child => {
+      ts().forEachChild(node, child => {
         pending.push(child)
       })
     }
@@ -1289,7 +1273,7 @@ const attributeAppearance = (attribute: JsxAttribute, parsed: SourceFile): strin
   if (name === 'glass')
     return attribute.initializer?.getText(parsed).replaceAll(/\s/gu, '') === '{false}' ? undefined : 'glass'
 
-  if (!attribute.initializer || !isStringLiteral(attribute.initializer)) return undefined
+  if (!attribute.initializer || !ts().isStringLiteral(attribute.initializer)) return undefined
 
   return namedAppearance(name, attribute.initializer.text)
 }
@@ -1323,7 +1307,7 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
     const markup = entry.source.slice(getMarkupStart(entry.source, entry.file))
     const source = ['.astro', '.html', '.htm'].includes(extname(entry.file)) ? withoutHtmlComments(markup) : markup
 
-    parsed = createSourceFile('appearance.tsx', source, ScriptTarget.Latest, false, ScriptKind.TSX)
+    parsed = ts().createSourceFile('appearance.tsx', source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TSX)
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
@@ -1338,7 +1322,7 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
 
     if (!node) continue
 
-    if (isJsxAttribute(node)) {
+    if (ts().isJsxAttribute(node)) {
       const appearance = attributeAppearance(node, parsed)
 
       if (appearance) found.add(appearance)

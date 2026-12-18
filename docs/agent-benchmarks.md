@@ -7,8 +7,8 @@ the [Lumen 4 verification record](archive/lumen-4-ai.md).
 
 ## Sources and deterministic gates
 
-- `registry/lumen-5-contract.json` supplies the v5 migration data for the CLI and the MCP
-  migration tool.
+- `registry/lumen-6-contract.json` and `registry/lumen-7-contract.json` supply the MCP migration
+  tool's `6.0.0` and `7.0.0` contracts.
 - Root `skills/`, portable `plugins/lumen-ui/plugin.json`, and `mcp.json` generate client wrappers.
 - The official portable plugin and MCP JSON schemas are vendored under `scripts/schemas/`, preserving
   their upstream identifiers. AJV validates the portable manifests; mutation tests reject drifting
@@ -22,7 +22,6 @@ the [Lumen 4 verification record](archive/lumen-4-ai.md).
   checks establish catalog routing and response contracts, not generated-app or device quality.
 
 ```bash
-pnpm run check:v5-migration
 pnpm run check:plugin-package
 pnpm run test:plugin-package
 pnpm run check:mcp-evaluation

@@ -414,7 +414,7 @@ describe('Lumen MCP protocol server', () => {
       name: 'lumen_search'
     },
     {
-      arguments: { targetVersion: '4.0.0' },
+      arguments: { targetVersion: '5.0.0' },
       name: 'lumen_get_migration'
     },
     {

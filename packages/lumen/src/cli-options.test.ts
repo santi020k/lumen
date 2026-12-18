@@ -222,26 +222,28 @@ describe('CLI option validation', () => {
     30_000
   )
 
-  it.skipIf(!existsSync(distCliPath))('help lists the current migration without removed migration ranges', async () => {
+  it.skipIf(!existsSync(distCliPath))('help lists no source migration', async () => {
     const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
 
-    expect(stdout).toContain('lumen migrate v5')
-    expect(stdout).not.toContain('v2|v3')
-    expect(stdout).not.toContain('v4|v5')
+    expect(stdout).toContain('Lumen 7 has no source migration')
+    expect(stdout).not.toContain('lumen migrate v5')
+    expect(stdout).not.toContain('--dependencies')
   })
 
-  it.skipIf(!existsSync(distCliPath))('explains that Lumen 6 has no v6 source migration', async () => {
-    await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v6', '--dry-run'])).rejects.toThrow(
-      'run lumen doctor and lumen audit-consumer . --version 6.0.0'
+  it.skipIf(!existsSync(distCliPath))('explains that Lumen 7 has no source migration', async () => {
+    await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v7', '--dry-run'])).rejects.toThrow(
+      'run lumen doctor and lumen audit-consumer . --version 7.0.0'
     )
   })
 
-  it.skipIf(!existsSync(distCliPath)).each(['v2', 'v3', 'v4'])(
-    'points the removed %s migration to the Lumen 5 CLI',
-    async version => {
-      await expect(execFileAsync(process.execPath, [binPath, 'migrate', version, '--dry-run'])).rejects.toThrow(
-        `npx @santi020k/lumen@5 migrate ${version} --dry-run`
-      )
-    }
-  )
+  it.skipIf(!existsSync(distCliPath)).each([
+    ['v2', 5],
+    ['v3', 5],
+    ['v4', 5],
+    ['v5', 6]
+  ])('points the removed %s migration to the Lumen %i CLI', async (version, cliMajor) => {
+    await expect(execFileAsync(process.execPath, [binPath, 'migrate', version, '--dry-run'])).rejects.toThrow(
+      `npx @santi020k/lumen@${cliMajor} migrate ${version} --dry-run`
+    )
+  })
 })

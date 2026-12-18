@@ -20,8 +20,8 @@ const reviewedRevision = 'a'.repeat(40)
 const readContract = async major =>
   JSON.parse(await readFile(resolve(repositoryRoot, releaseContractPath(major)), 'utf8'))
 
-const lumen5Contract = await readContract(5)
 const lumen6Contract = await readContract(6)
+const lumen7Contract = await readContract(7)
 
 const createDraft = (contract = lumen6Contract) => {
   const draft = structuredClone(contract)
@@ -124,8 +124,8 @@ test('the v6 draft documents the v5 to v6 migration guide and every removal area
   }
 })
 
-test('validates the published v5 contract with the generic release rules', () => {
-  assert.deepEqual(validateReleaseContract(lumen5Contract, { major: 5, requireApproved: true }), [])
+test('validates the current v7 contract with the generic release rules', () => {
+  assert.deepEqual(validateReleaseContract(lumen7Contract, { major: 7 }), [])
 })
 
 test('accepts named human approval bound to the exact reviewed revision and decision record', () => {

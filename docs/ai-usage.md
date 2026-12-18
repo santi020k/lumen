@@ -1306,13 +1306,18 @@ metadata or native lock files. A manifest range is not an installed version. Whe
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
 
-For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"` (the default), then
-run `lumen doctor --json` and `lumen audit-consumer . --version 6.0.0 --json`. Lumen 6 has no source
+For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` (the default), then
+run `lumen doctor --json` and `lumen audit-consumer . --version 7.0.0 --json`. Lumen 7 has no source
+migration; the doctor reports phone helpers that moved to `@santi020k/lumen-core/phone` and the
+audit adds them to its review. See [the v7 migration guide](migrating-v6-to-v7.md).
+
+For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"`, then run
+`lumen doctor --json` and `lumen audit-consumer . --version 6.0.0 --json`. Lumen 6 has no source
 migration; the doctor reports removed surfaces and the audit flags behavior to review. The v6
 removals and their doctor ids are listed in [the v6 migration guide](migrating-v5-to-v6.md).
 
-For a v5 upgrade, request `lumen_get_migration` with `targetVersion: "5.0.0"`, then run
-`lumen migrate v5 --dry-run --json` from the matching CLI. V5 performs no source rewrites;
+For a v5 upgrade, run `npx @santi020k/lumen@6 migrate v5 --dry-run --json`: Lumen 7 removed the v5
+migration from the CLI and the MCP catalog. V5 performs no source rewrites;
 `--dependencies --apply` opts into dependency changes through the existing pnpm workflow.
 The v5 contract supplies each package's 5.0.0 release version, including companions still on v4;
 projects already on Lumen 5 skip this step.

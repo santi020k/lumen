@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test } from 'vitest'
 
-import {
-  clearVisualInteractionControllers,
-  initVisualInteractionControllers
-} from './runtime/controllers/visual-interactions.js'
+import { clearAiSurfaceControllers, initAiSurfaceControllers } from './runtime/controllers/ai-surfaces.js'
 
 afterEach(() => {
-  clearVisualInteractionControllers()
+  clearAiSurfaceControllers()
   document.body.replaceChildren()
 })
 
@@ -21,14 +18,14 @@ test('Astro initialization is idempotent and view swaps remove approval listener
   root.addEventListener('ui:approval-response', () => {
     count++
   })
-  initVisualInteractionControllers(document)
-  initVisualInteractionControllers(document)
+  initAiSurfaceControllers(document)
+  initAiSurfaceControllers(document)
   button.click()
   expect(count).toBe(1)
   document.dispatchEvent(new Event('astro:before-swap'))
   button.click()
   expect(count).toBe(1)
-  initVisualInteractionControllers(document)
+  initAiSurfaceControllers(document)
   button.click()
   expect(count).toBe(2)
 })
@@ -38,9 +35,9 @@ test('detached Astro roots are cleaned before new controllers bind', () => {
     '<form data-ui-prompt-composer><textarea data-ui-prompt-input>Hello</textarea><button data-ui-prompt-send>Send</button></form>'
   const form = document.querySelector('form')
   if (!form) throw new Error('Expected prompt form')
-  initVisualInteractionControllers(document)
+  initAiSurfaceControllers(document)
   form.remove()
-  initVisualInteractionControllers(document)
+  initAiSurfaceControllers(document)
   const submit = new Event('submit', { cancelable: true })
   form.dispatchEvent(submit)
   expect(submit.defaultPrevented).toBe(false)
@@ -62,8 +59,8 @@ test('Astro binds Reasoning, MessageActions, and PromptSuggestions once and rele
   actions.addEventListener('ui:message-feedback', () => {
     ratings++
   })
-  initVisualInteractionControllers(document)
-  initVisualInteractionControllers(document)
+  initAiSurfaceControllers(document)
+  initAiSurfaceControllers(document)
   reasoning.dataset.status = 'streaming'
   await new Promise(resolve => setTimeout(resolve, 0))
   expect(reasoning.open).toBe(true)

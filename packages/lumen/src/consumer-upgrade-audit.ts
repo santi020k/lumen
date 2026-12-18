@@ -8,7 +8,6 @@ import { bundledReleaseTarget, consumerPackageVersion, consumerReleaseVersions }
 import { type ConsumerInventory, inspectLumenConsumer } from './consumer-rollout.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
 import { discoverSourceFiles } from './source-parsing.js'
-import { type LumenV5Contract, loadLumenV5Contract } from './v5-contract.js'
 import { findLumen6BehaviorReviews } from './v6-consumer-review.js'
 
 interface LumenConsumerUpgradeFinding extends LumenDiagnosticFinding {
@@ -17,7 +16,6 @@ interface LumenConsumerUpgradeFinding extends LumenDiagnosticFinding {
 
 export interface LumenConsumerUpgradeAudit {
   nativeTargets?: { composeVersion: string; swiftTag: string }
-  contract?: { publication: string; status: string; targetVersion: string }
   findings: LumenConsumerUpgradeFinding[]
   repository: string
   targetVersion: string
@@ -82,7 +80,7 @@ const versionFindings = (
     if (!satisfies(expectedVersion, reference.version)) {
       const migrations: Readonly<Partial<Record<number, string>>> = {
         4: 'npx @santi020k/lumen@5 migrate v4 --dependencies',
-        5: 'lumen migrate v5 --dependencies'
+        5: 'npx @santi020k/lumen@6 migrate v5 --dependencies'
       }
 
       const migration = migrations[major(targetVersion)] ?? 'the package-manager upgrade'
@@ -119,8 +117,16 @@ const versionFindings = (
     findings.push({ ...finding, classification: 'compatibility-review' })
   }
 
-  if (major(targetVersion) === 6) {
-    for (const finding of inventory.integration.findings.filter(item => item.rule.startsWith('removed-'))) {
+  // lumen doctor reports Lumen 6 removals as removed-* rules and Lumen 7 moves as moved-* rules.
+  const upgradeRules = [
+    ...(major(targetVersion) >= 6 ? ['removed-'] : []),
+    ...(major(targetVersion) >= 7 ? ['moved-'] : [])
+  ]
+
+  if (upgradeRules.length) {
+    for (const finding of inventory.integration.findings.filter(item =>
+      upgradeRules.some(prefix => item.rule.startsWith(prefix))
+    )) {
       findings.push({
         ...finding,
         classification: finding.severity === 'error' ? 'compatibility-failure' : 'compatibility-review'
@@ -174,42 +180,28 @@ const sourceFindings = (file: string, source: string): LumenConsumerUpgradeFindi
   return findings
 }
 
-const contractFindings = (file: string, source: string, contract: LumenV5Contract): LumenConsumerUpgradeFinding[] =>
-  contract.changes.flatMap(change => {
-    if (!change.extensions.includes(extname(file))) return []
+const webAdapters = new Set(['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements'])
 
-    const signals = change.signals.filter(signal => source.includes(signal))
-
-    if (!signals.length) return []
-
-    return [
-      review(
-        file,
-        change.id,
-        `Source review signals: ${signals.join(', ')}. These matches can include comments or examples.`,
-        change.migration,
-        change.kind === 'adoption' ? 'adoption-opportunity' : 'compatibility-review'
+/** The lowest installed web adapter major, or Infinity when the lockfile names none. */
+const installedWebMajor = (inventory: ConsumerInventory): number =>
+  Math.min(
+    ...inventory.references
+      .filter(
+        reference =>
+          reference.source === 'lockfile' && webAdapters.has(reference.packageName) && valid(reference.version)
       )
-    ]
-  })
+      .map(reference => major(reference.version))
+  )
 
 const migrationHistoryFindings = (
   inventory: ConsumerInventory,
   targetVersion: string
 ): LumenConsumerUpgradeFinding[] => {
   const reviews: LumenConsumerUpgradeFinding[] = []
-  const webAdapters = new Set(['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements'])
+  const fromMajor = installedWebMajor(inventory)
 
-  const installedMajors = inventory.references
-    .filter(
-      reference => reference.source === 'lockfile' && webAdapters.has(reference.packageName) && valid(reference.version)
-    )
-    .map(reference => major(reference.version))
-
-  const fromMajor = Math.min(...installedMajors)
-
-  // The v1 to v2 and v2 to v3 guides remain; their automated migrations need the Lumen 5 CLI.
-  for (const nextMajor of [2, 3, 4, 5, 6]) {
+  // Every guide remains; the automated v2 to v4 migrations need the Lumen 5 CLI and v5 the Lumen 6 CLI.
+  for (const nextMajor of [2, 3, 4, 5, 6, 7]) {
     if (fromMajor >= nextMajor || nextMajor > major(targetVersion)) continue
 
     reviews.push(
@@ -226,11 +218,7 @@ const migrationHistoryFindings = (
   return reviews
 }
 
-const inspectConsumerSource = async (
-  root: string,
-  contract?: LumenV5Contract,
-  reviewV6 = false
-): Promise<LumenConsumerUpgradeFinding[]> => {
+const inspectConsumerSource = async (root: string, reviewV6: boolean): Promise<LumenConsumerUpgradeFinding[]> => {
   const findings: LumenConsumerUpgradeFinding[] = []
 
   const files = await discoverSourceFiles(
@@ -240,8 +228,7 @@ const inspectConsumerSource = async (
       '.patch',
       '.yaml',
       '.json',
-      ...(reviewV6 ? ['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx'] : []),
-      ...(contract ? contract.changes.flatMap(change => change.extensions) : [])
+      ...(reviewV6 ? ['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx'] : [])
     ])
   )
 
@@ -250,8 +237,6 @@ const inspectConsumerSource = async (
     const source = await readFile(path, 'utf8')
 
     findings.push(...sourceFindings(file, source))
-
-    if (contract) findings.push(...contractFindings(file, source, contract))
 
     if (reviewV6 && !['.patch', '.yaml', '.json'].includes(extname(file))) {
       findings.push(
@@ -281,33 +266,25 @@ export const inspectLumenConsumerUpgrade = async (
   const inventory = await inspectLumenConsumer(root, targetVersion, release)
   const versions = inventory.packageTargets ?? (await consumerReleaseVersions(targetVersion))
   const findings = versionFindings(inventory, targetVersion, versions)
-  const contract = major(targetVersion) === 5 ? await loadLumenV5Contract() : undefined
+  // Lumen 6 behavior reviews apply to any upgrade that crosses into Lumen 6.
+  const reviewV6 = major(targetVersion) === 6 || (major(targetVersion) > 6 && installedWebMajor(inventory) < 6)
 
   findings.push(...migrationHistoryFindings(inventory, targetVersion))
 
-  findings.push(...(await inspectConsumerSource(root, contract, major(targetVersion) === 6)))
+  findings.push(...(await inspectConsumerSource(root, reviewV6)))
 
   return {
     findings,
     ...(release ? { nativeTargets: { composeVersion: release.composeVersion, swiftTag: release.swiftTag } } : {}),
     repository: root,
-    targetVersion,
-    ...(contract
-      ? {
-          contract: {
-            publication: contract.publication,
-            status: contract.status,
-            targetVersion: contract.targetVersion
-          }
-        }
-      : {})
+    targetVersion
   }
 }
 
 const auditSummary = (report: LumenConsumerUpgradeAudit): string => {
   if (report.findings.length) return 'These are review signals, not permission to remove consumer code.'
 
-  if (major(report.targetVersion) === 6) {
+  if (major(report.targetVersion) >= 6) {
     return 'No package-version, patch, CSS or supported component review signals found. Dynamic values and application behavior still need manual review.'
   }
 
@@ -319,11 +296,6 @@ export const formatLumenConsumerUpgradeAudit = (report: LumenConsumerUpgradeAudi
     `Consumer upgrade review for ${report.targetVersion}: ${report.repository}`,
     ...(report.nativeTargets
       ? [`Native targets: Swift ${report.nativeTargets.swiftTag}, Compose ${report.nativeTargets.composeVersion}`]
-      : []),
-    ...(report.contract
-      ? [
-          `Contract ${report.contract.targetVersion}: ${report.contract.status}, ${report.contract.publication}. This is not evidence of registry availability.`
-        ]
       : []),
     ...report.findings.map(
       item => `${item.file} [${item.classification}: ${item.rule}] ${item.message}\n  ${item.remediation}`
