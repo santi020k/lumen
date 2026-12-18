@@ -367,6 +367,85 @@ Breaking removals considered for 7.0.0 on `release/v7.0.0`. Each one needs a con
 - Add a `migrationV7` field to the MCP snapshot and teach `lumen audit-consumer --version 7.0.0`
   the moved phone imports.
 
+### Lumen 7 consumer survey
+
+On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselves. The
+[survey record](archive/lumen-7-consumer-survey.md) holds the evidence, paths and counts. Apply the
+[recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a component.
+
+For 7.0.0, these items turn private class contracts into public API:
+
+- **P1: Public parts for documented raw classes.**
+  - Add a Table cell part for the records roles, replacing the `ui-table__cell--*` classes that
+    `Table` asks consumers to write.
+  - Add a `WorkspacePanel` component for React, Astro, Elements and Dioxus. It wraps
+    `workspace-panel.css`, which today ships without a component: fenix patches 6.1.0 to get it and
+    writes the classes in 59 places.
+  - Record both in `registry/lumen-7-contract.json`.
+- **P1: `ThemeScript` for the document head.** 18 projects copy the pre-paint script from
+  `docs/ai-usage.md`.
+  - Give it a storage key, theme names, legacy value mapping, `dark` class and `theme-color`
+    sync, and restore after Astro view transitions.
+  - Add a core script builder for React and Elements, a system option for `ThemeToggle`, and a
+    public sync event.
+- **P1: React `Combobox` object options.** Match Astro's `{value, label, disabled}` options and
+  add a form value, clear, and a no-match message. fenix and nomad-counter rebuild this control.
+
+After 7.0.0:
+
+- **P1: SiteHeader and SiteFooter features, then adoption.** 24 projects hand-build the header and
+  25 the footer.
+  - SiteHeader needs:
+    - submenu items;
+    - a collapsed-menu slot that differs from the desktop nav;
+    - `aria-current` matching;
+    - a published header height;
+    - closing on view-transition swaps;
+    - a scrolled state.
+  - SiteFooter needs a titled `SiteFooterGroup` and a colophon slot.
+- **P1: LanguageToggle link mode.** Add an `href` per locale with `hreflang`, `lang` and
+  `aria-current`, plus a segmented variant. 10 projects build route links because
+  `LumenLocaleOption` has no `href`.
+- **P2: Page recipes.**
+  - Add `ErrorState kind="not-found"` (14 hand-built 404 pages).
+  - Promote the docs site's internal `LegalPage` to a `legal-page` recipe (11 projects).
+- **P2: InstallCommand `managers` mode.** pnpm, npm, yarn and bun; add, dev and exec forms; one
+  persisted choice per page. 8 projects build these tabs, and so does Lumen's docs.
+- **P2: Web `Banner`.** A top banner that publishes its height for sticky headers, matching the
+  native `banner`. 8 projects build one, four of them the same archive notice.
+- **P2: Feedback and captcha.**
+  - Port `captcha-field` to Astro and Elements (5 projects wire Turnstile by hand).
+  - Add a `support-feedback` recipe for web and native that keeps submission in the application.
+- **P2: Native settings kit** (6 apps).
+  - SwiftUI and Compose `LumenScreen`.
+  - A settings section with help and footer.
+  - External-link and SwiftUI `NavigationLink` settings rows.
+  - An about section with version and build.
+  - A system value for `LumenColorScheme`.
+- **P2: Section help.** A help action on `SectionHeader` with popover and inline modes, on web and
+  native, and topics for Compose `LumenTooltip`. 4 projects build it.
+- **P2: SearchDialog static JSON provider.** 4 projects write the same fetch-and-rank provider.
+  This joins the docs search item above.
+- **P2: React Native foundations.** `LumenStack`, safe-area insets from `LumenProvider`, heading
+  text variants, and a native page header with a back action (kinjar, roadscore, komori).
+- **P2: Recipe and bridge updates.**
+  - The `auth-onboarding` recipe gets InputOTP, resend, OAuth and captcha slots (3 projects,
+    6 sign-in flows).
+  - The Tailwind bridge gets shadcn token names, so memudo and aaronmgz can drop their shadcn
+    copies.
+- **P2: Markdown adapter for `lumen-astro`.** Rehype output for Code, CodeTabs, Table and Callout,
+  so Markdown sites stop writing private classes (website).
+- **P3: Smaller survey items.**
+  - Terminal segments and an agent replay recipe (pawl and quality fork 1,350 lines).
+  - `TextRoll` slot content.
+  - Editorial display headers.
+  - Blog parts for `article-reading`.
+  - Skeleton presets.
+  - The fenix input gaps.
+  - A diagnostics panel, haptics, and a macOS sidebar.
+  - Widget templates.
+  - A store download recipe.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while
