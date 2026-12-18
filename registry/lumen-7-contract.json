@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "targetVersion": "7.0.0",
+  "status": "draft",
+  "publication": "unverified",
+  "swiftApiBaseline": "v6.1.0",
+  "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 7.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files; packages without a breaking change are version-aligned with no API changes. If Lumen 6.2.0 publishes first, move swiftApiBaseline to its Swift tag.",
+  "changes": [
+    {
+      "id": "core-phone-subpath",
+      "kind": "breaking",
+      "area": "core exports",
+      "currentContract": "Lumen 6 re-exports createEmptyLumenPhoneNumber, formatLumenPhoneNumber, getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, getLumenPhoneFlagSource, resolveLumenPhoneNumber, sanitizeLumenPhoneInput and the LumenPhoneCountry, LumenPhoneCountryOptions and LumenPhoneNumber types from the @santi020k/lumen-core root entry, which loads libphonenumber-js and every flag wherever the root entry is evaluated without tree shaking.",
+      "replacement": "Lumen 7 exports the phone helpers and types only from the existing @santi020k/lumen-core/phone subpath.",
+      "migration": "Import the phone helpers and types from @santi020k/lumen-core/phone. lumen doctor reports moved-phone-export for each root import.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core"],
+      "evidence": [
+        "packages/core/src/index.ts",
+        "packages/core/src/phone.test.ts",
+        "packages/lumen/src/v7-removals.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md"]
+    },
+    {
+      "id": "phone-flags-on-demand",
+      "kind": "breaking",
+      "area": "phone flags",
+      "currentContract": "Lumen 6 getLumenPhoneFlagSource, exported from @santi020k/lumen-core and @santi020k/lumen-core/phone, returns flags synchronously from one generated map of every flag, about 200 KB gzip, so any browser bundle that shows a flag ships all of them.",
+      "replacement": "Lumen 7 generates one module per flag. @santi020k/lumen-core/phone-flags exports loadLumenPhoneFlagSource, which loads one flag on demand, getLoadedLumenPhoneFlagSource, which returns a loaded flag synchronously, and hasLumenPhoneFlag. @santi020k/lumen-core/phone-flag-sources exports the synchronous getLumenPhoneFlagSource for servers and native apps. React, Elements and the Astro browser runtime load flags on demand and leave the image empty, never showing another country's flag, until the flag arrives. React server rendering includes only flags loaded before rendering; Astro server rendering and React Native keep the eager map.",
+      "migration": "In browser code, await loadLumenPhoneFlagSource from @santi020k/lumen-core/phone-flags. On a server or in a native app, import getLumenPhoneFlagSource from @santi020k/lumen-core/phone-flag-sources. Tests that read a React or Elements flag src right after render must wait for it. lumen doctor reports moved-phone-flag-source.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "apps/docs/scripts/generate-phone-flags.mjs",
+        "packages/core/src/phone-flags.ts",
+        "packages/core/src/phone-flag-sources.ts",
+        "packages/react/src/phone-input.test.ts",
+        "packages/elements/src/phone-input.test.ts",
+        "packages/astro/phone-input.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
+    }
+  ],
+  "removedExports": [
+    "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
+    "@santi020k/lumen-core#formatLumenPhoneNumber",
+    "@santi020k/lumen-core#getLumenPhoneCountries",
+    "@santi020k/lumen-core#getLumenPhoneCountry",
+    "@santi020k/lumen-core#getLumenPhoneFlag",
+    "@santi020k/lumen-core#getLumenPhoneFlagSource",
+    "@santi020k/lumen-core#resolveLumenPhoneNumber",
+    "@santi020k/lumen-core#sanitizeLumenPhoneInput",
+    "@santi020k/lumen-core/phone#getLumenPhoneFlagSource"
+  ],
+  "documentation": ["docs/releases/v7.0.0.md", "docs/migrating-v6-to-v7.md", "CONTRIBUTING.md"],
+  "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
+  "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."
+}

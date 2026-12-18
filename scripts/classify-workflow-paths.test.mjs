@@ -460,18 +460,19 @@ test('retired Lumen 2 and 3 contract paths no longer select contract gates', () 
   }
 })
 
-test('the Lumen 6 contract selects native and publication qualification gates', () => {
-  const path = 'registry/lumen-6-contract.json'
-  const ci = classifyCiPaths([path])
-  const canary = classifyCanaryPaths([path])
+test('the Lumen 6 and 7 contracts select native and publication qualification gates', () => {
+  for (const path of ['registry/lumen-6-contract.json', 'registry/lumen-7-contract.json']) {
+    const ci = classifyCiPaths([path])
+    const canary = classifyCanaryPaths([path])
 
-  assert.equal(ci.apple, true)
+    assert.equal(ci.apple, true, path)
 
-  assert.equal(ci['native-contracts'], true)
+    assert.equal(ci['native-contracts'], true, path)
 
-  assert.equal(canary.native, true)
+    assert.equal(canary.native, true, path)
 
-  assert.equal(canary.swift, true)
+    assert.equal(canary.swift, true, path)
+  }
 })
 
 test('canaries isolate web, Swift, and Compose package changes', () => {

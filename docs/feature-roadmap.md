@@ -346,12 +346,26 @@ Carried from the 6.0 release review; check each against the current branch befor
   "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
   WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
   runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
-- Split the `phone-input` runtime chunk of `@santi020k/lumen-astro` (517 kB, mostly phone metadata).
-  The runtime loads it only for pages with `[data-ui-phone-input]`, but every consumer build, such
-  as the Astro starter, warns about a chunk over 500 kB.
+- Confirm that the `phone-input` runtime chunk of `@santi020k/lumen-astro` (517 kB in 6.x) falls
+  below Vite's 500 kB warning now that Lumen 7 loads flags on demand, and that the Astro starter
+  build no longer warns.
 - Check the [Claude directory review](claude-code-plugin.md#directory-publication) after the next
   stable release updates the Lumen UI mirror. Confirm that the hosted workflows clear the automated
   checks before announcing the plugin listing.
+
+### Lumen 7 cleanup candidates
+
+Breaking removals considered for 7.0.0 on `release/v7.0.0`. Each one needs a contract entry in
+`registry/lumen-7-contract.json`, a migration section and, where it applies, a `lumen doctor` rule.
+
+- Retire `lumen migrate v5`, `registry/lumen-5-contract.json`, `generate:v5-migration` and the MCP
+  `5.0.0` migration target, as Lumen 6 retired `migrate v2` to `v4`. Keep the v6 doctor rules.
+- Narrow the `@santi020k/lumen-react-hook-form` peer range from `^4.0.0 || ^5.0.0 || ^6.0.0` to
+  `^7.0.0` when versions are prepared.
+- Make `typescript` a peer dependency of `@santi020k/lumen` instead of a dependency. The CLI parses
+  consumer sources with it, but every install of the umbrella package currently pulls it in.
+- Add a `migrationV7` field to the MCP snapshot and teach `lumen audit-consumer --version 7.0.0`
+  the moved phone imports.
 
 ### Web delivery
 

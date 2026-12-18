@@ -79,6 +79,7 @@ const releaseInputs = [
   'registry/compose-api-classification.json',
   'registry/lumen-5-contract.json',
   'registry/lumen-6-contract.json',
+  'registry/lumen-7-contract.json',
   'registry/native-api-baseline.json',
   'registry/swift-api-baseline.json',
   'registry/swift-widget-api-baseline.json',
@@ -628,6 +629,7 @@ test('major release contract changes trigger canaries and are checked before pub
 
   for (const path of [
     'registry/lumen-6-contract.json',
+    'registry/lumen-7-contract.json',
     'scripts/check-release-contract.mjs',
     'scripts/check-release-contract.test.mjs'
   ]) {

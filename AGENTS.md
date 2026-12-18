@@ -269,7 +269,10 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
   tool's v5 contract; run `pnpm run generate:v5-migration` and regenerate the MCP snapshot after
   changing it.
 - `registry/lumen-6-contract.json` is the current major's release contract that release CI validates;
-  regenerate the MCP snapshot after changing it.
+  regenerate the MCP snapshot after changing it. `registry/lumen-7-contract.json` is the draft
+  contract for Lumen 7, prepared on `release/v7.0.0`; release CI validates it once the umbrella
+  package moves to 7. Record each breaking change there with a section in
+  [docs/migrating-v6-to-v7.md](docs/migrating-v6-to-v7.md).
 - Actual authenticated agent benchmarks are opt-in; see `docs/agent-benchmarks.md`. They are separate
   from deterministic CI and public publication evidence.
 
