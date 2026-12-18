@@ -934,11 +934,26 @@ ARIA, keyboard, Escape, dismissal, context menu, form
 validation, calendar grids, OTP segmentation, date range syncing, rich text command, schedule
 drag/drop, controlled Kanban move requests, theme export and switching, resizable pane sizing, and
 toast controller semantics for React applications.
-`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme })` shares the theme contract of
-the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document root, saves
-the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On mount it
-only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark` to the
-toggle's `aria-pressed`.
+`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme, system })` shares the theme
+contract of the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document
+root, saves the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On
+mount it only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark`
+to the toggle's `aria-pressed`. With `system`, choosing the theme that matches the system preference
+forgets the saved choice, so the page follows the system again.
+Render `ThemeScript` from `@santi020k/lumen-react` or `@santi020k/lumen-react/server` in the
+document head to apply the saved or system theme before first paint. Give it the hook's theme names
+and storage key, and add `suppressHydrationWarning` to `<html>`, because the script sets its
+attributes before React hydrates:
+
+```tsx
+;<html lang="en" suppressHydrationWarning>
+  <head>
+    <ThemeScript storageKey="app-theme" themeColor={{ dark: '#101014', light: '#ffffff' }} />
+  </head>
+</html>
+```
+
+It takes the same options as `createLumenThemeScript` from `@santi020k/lumen-core`, plus `nonce`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.

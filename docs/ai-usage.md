@@ -394,26 +394,37 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
 
 ### Theme bootstrap and generated command output
 
-When the application owns theme state, use `ThemeToggle controlled` and its own click handler.
-Initialize the document in the head before paint; unavailable storage must not prevent rendering:
+Set the theme before first paint with `ThemeScript`, early in `<head>`, and give it the storage key
+and theme names of the page's `ThemeToggle`. Do not copy a hand-written pre-paint script:
 
-```html
-<script>
-  let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  try {
-    const saved = localStorage.getItem('application-theme')
-    if (saved === 'light' || saved === 'dark') theme = saved
-  } catch {
-    // Private browsing or storage policy can deny access.
-  }
-  document.documentElement.dataset.theme = theme
-  document.documentElement.classList.toggle('dark', theme === 'dark')
-</script>
+```astro
+---
+import ThemeScript from '@santi020k/lumen-astro/theme-script'
+import { ThemeToggle } from '@santi020k/lumen-astro'
+---
+
+<head>
+  <ThemeScript storageKey="application-theme" themeColor={{ dark: '#101014', light: '#ffffff' }} />
+</head>
+<body>
+  <ThemeToggle storageKey="application-theme" system />
+</body>
 ```
 
-The owner's click handler updates the document and the toggle's `aria-pressed` state, and persists
-inside a guarded storage write. Use a server-rendered theme when the application already has one.
-A controlled Lumen toggle does not read storage or change that state itself.
+React renders `ThemeScript` from `@santi020k/lumen-react/server` with the same props and needs
+`suppressHydrationWarning` on `<html>`. Elements pages and other HTML templates inline the string
+from `createLumenThemeScript` in `@santi020k/lumen-core`.
+
+- The script follows `prefers-color-scheme` until the visitor chooses. `system` on the toggle lets a
+  visitor return to the system preference.
+- Map values an earlier version saved with `aliases` instead of reading two keys.
+- Listen for `ui:theme-change` to react to any theme change, including system changes, where the
+  detail has `followsSystem: true`. Do not write toggle attributes by hand.
+
+When the application owns theme state, use `ThemeToggle controlled` and its own click handler. The
+owner's click handler updates the document and the toggle's `aria-pressed` state, and persists inside
+a guarded storage write. Use a server-rendered theme when the application already has one. A
+controlled Lumen toggle does not read storage or change that state itself.
 
 For links and generated text, use `CopyButton recoveryLabel="Select and copy the complete value"`
 (`recovery-label` in Elements) when manual recovery is useful. A failed clipboard request exposes a

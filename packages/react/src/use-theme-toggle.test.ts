@@ -185,6 +185,22 @@ test('reports the default without writing it when the root declares no theme', a
   expect(announced).toEqual([])
 })
 
+test('system forgets the saved choice when toggling back to the system theme', () => {
+  rootElement.dataset.theme = 'light'
+
+  const container = mount({ system: true })
+
+  click(container, 'toggle')
+
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+
+  click(container, 'toggle')
+
+  expect(reportedTheme(container)).toBe('light')
+  expect(localStorage.getItem('lumen-theme')).toBeNull()
+  expect(announcedThemes()).toEqual(['dark', 'light'])
+})
+
 test('restores a choice saved under lumen-theme without saving or announcing it again', async () => {
   localStorage.setItem('lumen-theme', 'dark')
 

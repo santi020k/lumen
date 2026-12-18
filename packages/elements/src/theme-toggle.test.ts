@@ -194,6 +194,28 @@ test('storage-key names where the choice is saved and restored', () => {
   expect(bubbledFrom(changes, toggle)).toBe(true)
 })
 
+test('system forgets the saved choice when the toggle returns to the system theme', () => {
+  stubReducedMotion()
+
+  root.dataset.theme = 'light'
+
+  const changes = recordThemeChanges()
+  const toggle = mountToggle({ system: '' })
+
+  toggle.click()
+
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+
+  toggle.click()
+
+  expect(root.dataset.theme).toBe('light')
+  expect(localStorage.getItem('lumen-theme')).toBeNull()
+  expect(detailsOf(changes)).toEqual([
+    { previousTheme: 'light', storageKey: 'lumen-theme', theme: 'dark' },
+    { followsSystem: true, previousTheme: 'dark', storageKey: 'lumen-theme', theme: 'light' }
+  ])
+})
+
 test('a theme ending in -dark counts as dark and switches to the light theme', () => {
   stubReducedMotion()
 

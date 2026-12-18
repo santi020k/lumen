@@ -9,6 +9,7 @@ interface ToggleFixture {
   darkTheme?: string
   lightTheme?: string
   storageKey?: string
+  system?: boolean
 }
 
 interface RecordedChange {
@@ -45,7 +46,8 @@ const renderToggle = ({
   controlled = false,
   darkTheme = 'dark',
   lightTheme = 'light',
-  storageKey = 'lumen-theme'
+  storageKey = 'lumen-theme',
+  system = false
 }: ToggleFixture = {}): HTMLButtonElement => {
   const toggle = document.createElement('button')
 
@@ -62,6 +64,8 @@ const renderToggle = ({
   toggle.dataset.storageKey = storageKey
 
   if (controlled) toggle.dataset.uiControlled = ''
+
+  if (system) toggle.dataset.system = ''
 
   toggle.dataset.uiThemeToggle = ''
 
@@ -318,6 +322,23 @@ describe('ThemeToggle runtime', () => {
 
     expect(rootElement.dataset.theme).toBe('paper-light')
     expect(rootElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('forgets the saved choice when a system toggle returns to the system theme', () => {
+    rootElement.dataset.theme = 'light'
+
+    const toggle = renderToggle({ system: true })
+
+    initThemeToggles(document)
+
+    toggle.click()
+
+    expect(localStorage.getItem('lumen-theme')).toBe('dark')
+
+    toggle.click()
+
+    expect(rootElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('lumen-theme')).toBeNull()
   })
 
   it('keeps controlled toggles from restoring, switching or saving the theme', async () => {

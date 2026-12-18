@@ -12948,7 +12948,8 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     return resolveLumenThemeToggleOptions({
       darkTheme: this.getAttribute('dark-theme') ?? undefined,
       lightTheme: this.getAttribute('light-theme') ?? undefined,
-      storageKey: this.getAttribute('storage-key') ?? undefined
+      storageKey: this.getAttribute('storage-key') ?? undefined,
+      system: this.hasAttribute('system')
     })
   }
 

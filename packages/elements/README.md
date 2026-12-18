@@ -284,6 +284,8 @@ the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook
   Lumen's CSS uses, so `santi020k-dark` switches to the light theme.
 - `storage-key` names the `localStorage` key for the visitor's choice. It defaults to `lumen-theme`.
   Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
+- `system` makes choosing the theme that matches the system preference forget the saved choice, so
+  the page follows the system again. The event then carries `followsSystem: true`.
 
 On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
 `data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
@@ -310,6 +312,20 @@ updates to match, so toggles from different adapters stay in sync.
 The toggle reveals the new theme with a circular transition that starts at the toggle. The overlay
 uses the page's background from just before the change, so it fits any theme or palette. The theme
 switches at once when the visitor prefers reduced motion or uses a touch screen.
+
+A custom element defines itself after the page parses, so a visitor who chose dark sees a light
+flash first. Generate the head script with `createLumenThemeScript` from `@santi020k/lumen-core`
+when you build the page, and place it early in `<head>`:
+
+```js
+import { createLumenThemeScript } from '@santi020k/lumen-core'
+
+const themeScript = `<script>${createLumenThemeScript({ storageKey: 'site-theme' })}</script>`
+```
+
+It applies the saved choice, or the system preference when nothing is saved, before first paint.
+Its options match the Astro `ThemeScript`: `lightTheme`, `darkTheme`, `storageKey`, `defaultTheme`,
+`themes`, `aliases` and `themeColor`.
 
 ## Forms
 

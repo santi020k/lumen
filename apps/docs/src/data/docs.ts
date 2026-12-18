@@ -1449,10 +1449,11 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after pointer or keyboard activation changes the selected tab.'
   },
   {
-    detail: '{ previousTheme?: string, storageKey: string, theme: string }',
+    detail: '{ followsSystem?: boolean, previousTheme?: string, storageKey: string, theme: string }',
     name: 'ui:theme-change',
-    target: 'ThemeToggle control ([data-ui-theme-toggle] or lumen-theme-toggle), or the root for React setTheme',
-    when: 'Fires after a ThemeToggle in any adapter applies and saves a theme the visitor picked. It bubbles to window; restoring a saved theme on load does not fire it.'
+    target:
+      'ThemeToggle control ([data-ui-theme-toggle] or lumen-theme-toggle), or the root for React setTheme and ThemeScript',
+    when: 'Fires after a ThemeToggle in any adapter applies and saves a theme the visitor picked, and after ThemeScript follows a system preference change. followsSystem is true when the page follows the system instead of a saved choice. It bubbles to window; restoring a saved theme on load does not fire it.'
   },
   {
     detail:

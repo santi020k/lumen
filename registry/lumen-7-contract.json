@@ -45,6 +45,35 @@
         "packages/astro/phone-input.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
+    },
+    {
+      "id": "theme-script",
+      "kind": "adoption",
+      "area": "theme bootstrap",
+      "currentContract": "Lumen 6 documents a pre-paint theme script in docs/ai-usage.md for each app to copy, and ThemeToggle always saves the visitor's choice, so a page can't return to following the system preference.",
+      "replacement": "Lumen 7 adds createLumenThemeScript to @santi020k/lumen-core, ThemeScript at @santi020k/lumen-astro/theme-script and in @santi020k/lumen-react and its /server entry, and a system option on ThemeToggle, useThemeToggle and lumen-theme-toggle. The script applies the saved or system theme before first paint, follows the system until the visitor chooses, maps legacy saved values, keeps theme-color in step and themes pages during Astro view transitions. ui:theme-change details gain followsSystem, and ResolvedLumenThemeToggleOptions gains system.",
+      "migration": "Replace a copied pre-paint script with ThemeScript, or with the createLumenThemeScript string in Elements pages, using the storage key and theme names of the page's ThemeToggle. Code that builds a ResolvedLumenThemeToggleOptions object adds system.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/theme-script.ts",
+        "packages/core/src/theme-script.test.ts",
+        "packages/core/src/theme-toggle.test.ts",
+        "packages/astro/runtime/ThemeScript.astro",
+        "packages/react/src/theme-script.tsx"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
     }
   ],
   "removedExports": [

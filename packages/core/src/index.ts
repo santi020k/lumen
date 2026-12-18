@@ -1023,6 +1023,11 @@ export {
   parseLumenPaletteSeeds
 } from './theme-palette.js'
 export {
+  createLumenThemeScript,
+  type LumenThemeScriptColors,
+  type LumenThemeScriptOptions
+} from './theme-script.js'
+export {
   applyLumenRootTheme,
   type CommitLumenThemeOptions,
   commitLumenTheme,
@@ -1037,6 +1042,7 @@ export {
   readLumenRootTheme,
   readLumenStoredTheme,
   resolveLumenNextTheme,
+  resolveLumenSystemTheme,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme
 } from './theme-toggle.js'

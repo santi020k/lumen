@@ -24,7 +24,8 @@ const readOptions = (control: HTMLElement): ResolvedLumenThemeToggleOptions =>
   resolveLumenThemeToggleOptions({
     darkTheme: control.dataset.darkTheme,
     lightTheme: control.dataset.lightTheme,
-    storageKey: control.dataset.storageKey
+    storageKey: control.dataset.storageKey,
+    system: control.hasAttribute('data-system')
   })
 
 /** Reflects the root theme on every toggle in the document, whichever adapter or script set it. */

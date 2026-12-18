@@ -15,6 +15,8 @@ interface Props extends HTMLAttributes<'button'> {
   darkTheme?: string
   lightTheme?: string
   storageKey?: string
+  /** Choosing the theme that matches the system preference forgets the saved choice. */
+  system?: boolean
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   darkTheme = 'dark',
   lightTheme = 'light',
   storageKey = 'lumen-theme',
+  system = false,
   type = 'button',
   ...rest
 } = Astro.props
@@ -37,6 +40,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-theme-toggl
   data-light-theme={lightTheme}
   data-slot="theme-toggle"
   data-storage-key={storageKey}
+  data-system={system || undefined}
   data-ui-controlled={controlled || undefined}
   data-ui-theme-toggle
   type={type}

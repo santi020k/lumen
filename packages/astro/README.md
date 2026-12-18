@@ -246,12 +246,47 @@ and the page root is the source of truth, so toggles from any adapter on one pag
   `{ previousTheme, storageKey, theme }` in `event.detail`. Restoring a saved choice doesn't dispatch it.
 - **Pressed state:** `aria-pressed` is `true` while the page shows a dark theme. It follows the root,
   so it also updates when React, Elements or your own script changes the theme.
+- **System:** with `system`, choosing the theme that matches the visitor's system preference forgets
+  the saved choice, so the page follows the system again. The event then carries `followsSystem: true`.
 - **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
   press and set the theme yourself; the toggle still reflects it.
 
 ```astro
 <ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
 ```
+
+### Theme before first paint
+
+A toggle runs after the page loads, so a visitor who chose dark sees a light flash first. Render
+`ThemeScript` early in `<head>` with the toggle's theme names and storage key. It puts the saved
+choice, or the system preference when nothing is saved, on `html` before first paint.
+
+```astro
+---
+import ThemeScript from '@santi020k/lumen-astro/theme-script'
+---
+
+<head>
+  <ThemeScript
+    darkTheme="paper-dark"
+    lightTheme="paper-light"
+    storageKey="docs-theme"
+    themeColor={{ dark: '#101014', light: '#ffffff' }}
+  />
+</head>
+```
+
+- **System preference:** with the default `defaultTheme="system"`, the page follows
+  `prefers-color-scheme` until the visitor chooses, and announces each change with
+  `ui:theme-change` and `followsSystem: true`. Pass a theme name to start from it instead.
+- **Saved values:** only the light theme, the dark theme and the names in `themes` are accepted. Map
+  values an older version of your site saved with `aliases`, such as `{ 'site-dark': 'paper-dark' }`;
+  the script rewrites them under the storage key.
+- **Blocked storage:** a choice made on the page still holds across view transitions.
+- **View transitions:** the incoming page gets the theme before it shows, and again after the swap.
+- **`theme-color`:** with `themeColor`, the `theme-color` meta tag without a `media` query follows
+  the root's mode. The script adds one when the page has none.
+- **Content Security Policy:** pass `nonce` when your policy allows inline scripts by nonce.
 
 ## Compound interactive components
 

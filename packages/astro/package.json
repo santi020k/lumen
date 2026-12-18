@@ -55,6 +55,7 @@
     },
     "./components/*": "./components/*.astro",
     "./runtime": "./runtime/UIPrimitives.astro",
+    "./theme-script": "./runtime/ThemeScript.astro",
     "./layers.css": "./styles/layers.css",
     "./styles.css": "./styles/lumen.css",
     "./styles/critical.css": "./styles/critical.css",

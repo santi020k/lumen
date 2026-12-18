@@ -3753,7 +3753,7 @@ const subscribeToRootTheme = (onChange: () => void): (() => void) =>
  * left as it is.
  */
 export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleController => {
-  const { darkTheme, lightTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const { darkTheme, lightTheme, storageKey, system } = resolveLumenThemeToggleOptions(options)
   const defaultTheme = options.defaultTheme || lightTheme
   const getSnapshot = useCallback(
     () => readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme,
@@ -3768,9 +3768,9 @@ export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleCon
 
   const commitTheme = useCallback(
     (nextTheme: string, source?: EventTarget) => {
-      commitLumenTheme(document.documentElement, nextTheme, { darkTheme, source, storageKey })
+      commitLumenTheme(document.documentElement, nextTheme, { darkTheme, lightTheme, source, storageKey, system })
     },
-    [darkTheme, storageKey]
+    [darkTheme, lightTheme, storageKey, system]
   )
 
   const setTheme: Dispatch<SetStateAction<string>> = useCallback(
