@@ -101,6 +101,7 @@
     "fonts",
     "FONT_NOTICES.md",
     "dist",
+    "!dist/**/*.d.ts.map",
     "layers.css",
     "native-components.json",
     "release-manifest.json",

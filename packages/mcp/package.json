@@ -53,6 +53,7 @@
   "files": [
     "bin",
     "dist",
+    "!dist/**/*.d.ts.map",
     "data",
     "README.md",
     "LICENSE"

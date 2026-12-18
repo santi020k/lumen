@@ -94,6 +94,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
+    "!dist/static-icon-exports.generated.*",
     "fonts",
     "AGENTS.md",
     "README.md",
