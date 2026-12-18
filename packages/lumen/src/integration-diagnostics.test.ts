@@ -1245,11 +1245,34 @@ describe('Lumen 7 moved phone imports', () => {
     expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flag-sources'")
   })
 
+  it('points root icon catalog imports at the catalog subpath and the loader', async () => {
+    const source = [
+      "import { getLumenIcon, registerLumenIconPack, renderLumenIconSvg as svg } from '@santi020k/lumen-core'",
+      'export { lumenIconNames } from "@santi020k/lumen-core"',
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('icons.ts', source)).filter(item => item.rule === 'moved-icon-catalog-export')
+
+    expect(findings.map(item => item.message.split(' ')[0]).sort()).toEqual([
+      'getLumenIcon',
+      'lumenIconNames',
+      'renderLumenIconSvg'
+    ])
+    expect(findings[0]).toMatchObject({ file: 'icons.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toContainEqual(
+      expect.stringContaining("import { renderLumenIconSvg as svg } from '@santi020k/lumen-core/icons'")
+    )
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/icon-loader'")
+  })
+
   it('does not flag the new subpaths or unrelated modules', async () => {
     const source = [
       "import { getLumenPhoneCountry, type LumenPhoneNumber } from '@santi020k/lumen-core/phone'",
       "import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'",
       "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'",
+      "import { getLumenIcon, lumenIcons } from '@santi020k/lumen-core/icons'",
+      "import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'",
+      "import { registerLumenIconPack, type LumenIconData } from '@santi020k/lumen-core'",
       "import { resolveLumenPhoneNumber } from './local-phone'",
       ''
     ].join('\n')
@@ -1257,5 +1280,6 @@ describe('Lumen 7 moved phone imports', () => {
 
     expect(rules).not.toContain('moved-phone-export')
     expect(rules).not.toContain('moved-phone-flag-source')
+    expect(rules).not.toContain('moved-icon-catalog-export')
   })
 })

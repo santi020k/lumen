@@ -449,8 +449,25 @@ if (source) image.src = source
 else image.removeAttribute('src')
 ```
 
-It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
-`renderLumenIconSvg` so framework adapters can render icons by name.
+## Icons by name
+
+`@santi020k/lumen-core/icon-loader` loads one Lucide icon at a time, by any name `getLumenIcon`
+takes. Each icon is its own module of a few hundred bytes, so a browser downloads only the icons a
+page shows; the first icon also loads a 35 KB gzip map of icon modules. `getLoadedLumenIcon` returns
+an icon that has already loaded, and registered packs such as `brand:github` are available at once.
+
+```ts
+import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
+
+await loadLumenIcon('search')
+element.innerHTML = renderLoadedLumenIconSvg('search') ?? ''
+```
+
+`@santi020k/lumen-core/icons` holds the whole Lucide-backed map (`lumenIcons`, `lumenIconNames`)
+with `getLumenIcon`, `resolveLumenIconName` and `renderLumenIconSvg`, about 170 KB gzip. Use it on
+servers, in build scripts and on pages that list the catalog. Since Lumen 7 the root entry no longer
+re-exports them; it keeps `registerLumenIconPack`, `createLumenIconElement`, `renderLumenIconDataSvg`
+and the icon types.
 
 Client code that draws a few known icons can skip the full map: `createLumenIconElement` builds the
 same decorative `<svg>` with DOM APIs from one definition in `@santi020k/lumen-core/icon-data`.
@@ -612,8 +629,8 @@ import { Search, X } from '@santi020k/lumen-core/icon-data'
 ```
 
 React consumers can import both the renderer and definitions from
-`@santi020k/lumen-react/icons`. Existing `getLumenIcon`, runtime names, and registered icon packs
-remain supported through the original API. The interface selection in `icons/lumen.icons.json`
+`@santi020k/lumen-react/icons`. Runtime names and registered icon packs load through
+`@santi020k/lumen-core/icon-loader`, and `getLumenIcon` remains in `@santi020k/lumen-core/icons`. The interface selection in `icons/lumen.icons.json`
 controls the generated exports; run `pnpm run generate:platform-icons` after catalog changes.
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#static-react-icons).
 

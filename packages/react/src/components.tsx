@@ -30,7 +30,6 @@ import {
   getLumenChartTicks,
   getLumenChartToneClassName,
   getLumenHeatmapColor,
-  getLumenIcon,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
   hasLumenChartData,
@@ -57,6 +56,7 @@ import {
   type LumenFormStatus,
   type LumenHeatmapDatum,
   type LumenHeatmapOptions,
+  type LumenIconData,
   type LumenIconName,
   type LumenIllustrationElement,
   type LumenLineChartOptions,
@@ -101,6 +101,7 @@ import {
   Sun,
   Upload
 } from '@santi020k/lumen-core/icon-data'
+import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
 import {
   formatLumenPhoneNumber,
   getLumenPhoneCountries,
@@ -131,6 +132,7 @@ import {
   createElement,
   type ElementType,
   Fragment,
+  type FulfilledReactPromise,
   type HTMLAttributes,
   isValidElement,
   type KeyboardEvent,
@@ -138,6 +140,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  Suspense,
   use,
   useCallback,
   useEffect,
@@ -4051,14 +4054,71 @@ export const HoverCard = ({
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
+  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */
+  icon?: LumenIconData
   label?: string
+  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */
   name?: LumenIconName
   size?: IconSize
 }
 
-export const Icon = ({ name, ...props }: IconProps) => (
-  <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />
-)
+type IconRequest = FulfilledReactPromise<LumenIconData | null> | Promise<LumenIconData | null>
+
+// use() reads the status of a fulfilled request, so an icon that has already loaded draws on the
+// first render instead of suspending, including on a server that loaded it before rendering.
+const settledIconRequest = (icon: LumenIconData): FulfilledReactPromise<LumenIconData | null> =>
+  Object.assign(Promise.resolve(icon), { status: 'fulfilled' as const, value: icon })
+
+// Core shares one request per icon while it loads. Keeping each request here as well means a failed
+// load keeps its result until the icon unmounts, instead of starting a new request on every render.
+const iconRequests = new Map<string, Promise<LumenIconData | null>>()
+
+const getIconRequest = (name: string): IconRequest => {
+  const loadedIcon = getLoadedLumenIcon(name)
+
+  if (loadedIcon) return settledIconRequest(loadedIcon)
+
+  const existing = iconRequests.get(name)
+
+  if (existing) return existing
+
+  const request = loadLumenIcon(name)
+
+  iconRequests.set(name, request)
+
+  return request
+}
+
+const NamedIconSvg = ({ fallback, name }: { fallback: ReactNode; name: string }) => {
+  const request = getIconRequest(name)
+  const icon = use(request)
+
+  // An unknown name or a failed load keeps showing the children, and the next icon with this name to
+  // mount asks again.
+  useEffect(
+    () => () => {
+      if (!icon && iconRequests.get(name) === request) iconRequests.delete(name)
+    },
+    [icon, name, request]
+  )
+
+  return icon ? renderCatalogIconSvg(icon) : fallback
+}
+
+// A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
+// streaming server waits for it, and hydration keeps the server's artwork until the icon loads.
+export const Icon = ({ children, icon, name, ...props }: IconProps) =>
+  icon || !name ? (
+    <IconView {...props} icon={icon}>
+      {children}
+    </IconView>
+  ) : (
+    <IconView {...props}>
+      <Suspense fallback={children}>
+        <NamedIconSvg fallback={children} name={name} />
+      </Suspense>
+    </IconView>
+  )
 
 export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode

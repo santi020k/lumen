@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { lumenIcons, renderLumenIconSvg } from '@santi020k/lumen-core'
+import { lumenIcons, renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 import { lumenBrandIconNames, registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 
 import type { IconEntry } from '../lib/icon-catalog'

@@ -583,7 +583,7 @@ describe('@santi020k/lumen-elements', () => {
     }
   })
 
-  it('renders named Lucide icons with accessible labels', () => {
+  it('renders named Lucide icons with accessible labels', async () => {
     const icon = document.createElement('lumen-icon')
 
     icon.setAttribute('name', 'search')
@@ -593,7 +593,9 @@ describe('@santi020k/lumen-elements', () => {
     expect([...icon.classList]).toEqual(['ui-icon'])
     expect(icon.getAttribute('role')).toBe('img')
     expect(icon.getAttribute('aria-label')).toBe('Search')
-    expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
+    await vi.waitFor(() => {
+      expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
+    })
 
     icon.setAttribute('decorative', '')
     expect(icon.getAttribute('aria-hidden')).toBe('true')

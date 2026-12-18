@@ -469,6 +469,16 @@ const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagno
   }
 
   const name = removal.local === removal.moved ? removal.moved : `${removal.moved} as ${removal.local}`
+
+  if (removal.kind === 'icon-catalog-export') {
+    return finding(
+      file,
+      'moved-icon-catalog-export',
+      `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; the icon catalog moved to a subpath so the root entry doesn't load every icon.`,
+      `On a server, in a build script or on a page that lists the catalog, import it from the catalog subpath: import { ${name} } from '@santi020k/lumen-core/icons'. In browser code, load icons by name with loadLumenIcon from '@santi020k/lumen-core/icon-loader'.`
+    )
+  }
+
   // The moved names that start with Lumen are the phone types.
   const binding = removal.moved.startsWith('Lumen') ? `type ${name}` : name
 

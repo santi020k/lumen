@@ -74,6 +74,7 @@ import {
   type LumenDataTableSortingController,
   type LumenFunnelDatum,
   type LumenHistogramBin,
+  type LumenIconData,
   type LumenIllustrationName,
   type LumenKanbanFeedbackController,
   type LumenKanbanMoveDetail,
@@ -107,7 +108,7 @@ import {
   parseThemeCss,
   type ResolvedLumenThemeToggleOptions,
   readLumenRootTheme,
-  renderLumenIconSvg,
+  renderLumenIconDataSvg,
   renderLumenIllustrationSvg,
   resolveLumenChartSize,
   resolveLumenChartTone,
@@ -127,6 +128,19 @@ import {
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  Eye,
+  EyeOff,
+  Moon,
+  MoveHorizontal,
+  Sun
+} from '@santi020k/lumen-core/icon-data'
+import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { getLumenPhoneCountries, getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
 import {
   getLoadedLumenPhoneFlagSource,
@@ -2233,8 +2247,8 @@ const initLumenForms = (scope: ParentNode): void => {
   }
 }
 
-const passwordToggleIconHtml = (state: 'hide' | 'show', icon: 'eye' | 'eye-off'): string =>
-  `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconSvg(icon)}</span>`
+const passwordToggleIconHtml = (state: 'hide' | 'show', icon: LumenIconData): string =>
+  `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconDataSvg(icon)}</span>`
 
 export const enhanceLumenPasswordFields = (scope: ParentNode = document): void => {
   for (const root of getScopedElements<HTMLElement>(scope, 'lumen-password-field, [data-ui-password-field]')) {
@@ -2288,7 +2302,7 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
 
       toggle.type = 'button'
 
-      const icons = passwordToggleIconHtml('show', 'eye') + passwordToggleIconHtml('hide', 'eye-off')
+      const icons = passwordToggleIconHtml('show', Eye) + passwordToggleIconHtml('hide', EyeOff)
 
       toggle.innerHTML = `<span class="ui-button__content">${icons}</span>`
 
@@ -3897,7 +3911,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     previous.setAttribute('aria-label', 'Previous month')
 
-    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-left')}</span>`
+    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(ChevronLeft)}</span>`
 
     label.className = 'ui-calendar__label'
 
@@ -3913,7 +3927,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     next.setAttribute('aria-label', 'Next month')
 
-    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-right')}</span>`
+    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(ChevronRight)}</span>`
 
     header.append(previous, label, next)
 
@@ -6859,18 +6873,45 @@ class LumenIconBehaviorElement extends LumenElement {
     this.#renderIcon()
   }
 
+  // The name whose artwork the element shows, so a newer name's artwork never shows an older icon.
+  #drawnIcon: string | undefined
+
+  #drawIcon(name: string | undefined, svg: string) {
+    this.#drawnIcon = name
+
+    if (svg !== this.innerHTML) {
+      this.innerHTML = svg
+    }
+  }
+
+  #showIcon(name: string) {
+    const svg = renderLoadedLumenIconSvg(name)
+
+    if (svg !== null) {
+      this.#drawIcon(name, svg)
+
+      return
+    }
+
+    // Another icon drawn earlier would be wrong while this one loads; first content is kept.
+    if (this.#drawnIcon !== undefined && this.#drawnIcon !== name) this.#drawIcon(undefined, '')
+
+    this.#loadIcon(name).catch(() => undefined)
+  }
+
+  async #loadIcon(name: string) {
+    await loadLumenIcon(name)
+
+    // An unknown name, or an icon that can't load, leaves the element empty.
+    if (this.getAttribute('name') === name) this.#drawIcon(name, renderLoadedLumenIconSvg(name) ?? '')
+  }
+
   #renderIcon() {
     const name = this.getAttribute('name')
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
 
-    if (name) {
-      const svg = renderLumenIconSvg(name)
-
-      if (svg !== this.innerHTML) {
-        this.innerHTML = svg
-      }
-    }
+    if (name) this.#showIcon(name)
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')
@@ -8324,7 +8365,7 @@ class LumenTableBehaviorElement extends LumenElement {
     cue.dataset.slot = 'scroll-cue'
     cue.hidden = true
     cue.id = createId('ui-scroll-cue')
-    cue.innerHTML = renderLumenIconSvg('move-horizontal')
+    cue.innerHTML = renderLumenIconDataSvg(MoveHorizontal)
     cue.append(cueLabel)
 
     viewport.dataset.scrollCueViewport = ''
@@ -10240,7 +10281,7 @@ class LumenCodeBehaviorElement extends LumenElement {
 
         symbol.className = 'ui-code__symbol'
 
-        symbol.innerHTML = renderLumenIconSvg('code-xml')
+        symbol.innerHTML = renderLumenIconDataSvg(CodeXml)
 
         header.append(symbol, decoration, meta)
 
@@ -10258,8 +10299,8 @@ class LumenCodeBehaviorElement extends LumenElement {
       button.dataset.state = 'idle'
 
       button.innerHTML =
-        renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' }) +
-        renderLumenIconSvg('check', { className: 'ui-code__check-icon' })
+        renderLumenIconDataSvg(Copy, { className: 'ui-code__copy-icon' }) +
+        renderLumenIconDataSvg(Check, { className: 'ui-code__check-icon' })
 
       header.append(button)
 
@@ -12883,7 +12924,10 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     super.connectedCallback()
 
     if (!this.hasChildNodes()) {
-      for (const name of ['sun', 'moon'] as const) {
+      for (const [name, artwork] of [
+        ['sun', Sun],
+        ['moon', Moon]
+      ] as const) {
         const icon = this.ownerDocument.createElement('span')
 
         icon.className = `ui-icon ui-theme-toggle__${name}`
@@ -12892,7 +12936,7 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
         icon.setAttribute('aria-hidden', 'true')
 
-        icon.innerHTML = renderLumenIconSvg(name)
+        icon.innerHTML = renderLumenIconDataSvg(artwork)
 
         this.append(icon)
       }

@@ -7,12 +7,12 @@ import '../styles/components/page-nav.css'
 import {
   type LumenPageNavLabels,
   type LumenPageNavLink,
-  renderLumenIconSvg,
   resolveLumenAstroProps,
   resolveLumenOptionalText,
   resolveLumenPageNavLabels,
   resolveLumenPageNavLink
 } from '@santi020k/lumen-core'
+import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 
 interface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {
   class?: string | null

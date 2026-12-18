@@ -1087,7 +1087,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ;<Icon icon={Search} label="Search" />
 ```
 
-The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
+The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
+loads each catalog icon on demand, a few hundred bytes per icon plus a 35 KB map with the first icon,
+instead of the 170 KB catalog, and shows its children until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
+imported artwork at once. A server that should send named icons in its HTML loads them first with
+`loadLumenIcon` from `@santi020k/lumen-core/icon-loader`, or streams the page so React waits for them.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
 shared mobile labels are documented in the consumer recipe linked above. `layout="condensed"` keeps
 the row layout and hides `ui-table__cell--secondary` columns while the table is narrower than 48rem;

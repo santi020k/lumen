@@ -45,15 +45,38 @@
         "packages/astro/phone-input.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
+    },
+    {
+      "id": "icons-on-demand",
+      "kind": "breaking",
+      "area": "icons",
+      "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
+      "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon also loads the map of icon modules, about 35 KB gzip, and each icon is a chunk of a few hundred bytes. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
+      "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/icon-loader.ts",
+        "packages/core/src/icon-loader.test.ts",
+        "packages/core/src/icon-modules.ts",
+        "packages/react/src/named-icon.test.ts",
+        "packages/elements/src/icon-loading.test.ts",
+        "packages/lumen/src/v7-removals.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md", "packages/react/README.md"]
     }
   ],
   "removedExports": [
     "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
     "@santi020k/lumen-core#formatLumenPhoneNumber",
+    "@santi020k/lumen-core#getLumenIcon",
     "@santi020k/lumen-core#getLumenPhoneCountries",
     "@santi020k/lumen-core#getLumenPhoneCountry",
     "@santi020k/lumen-core#getLumenPhoneFlag",
     "@santi020k/lumen-core#getLumenPhoneFlagSource",
+    "@santi020k/lumen-core#lumenIconNames",
+    "@santi020k/lumen-core#lumenIcons",
+    "@santi020k/lumen-core#renderLumenIconSvg",
+    "@santi020k/lumen-core#resolveLumenIconName",
     "@santi020k/lumen-core#resolveLumenPhoneNumber",
     "@santi020k/lumen-core#sanitizeLumenPhoneInput",
     "@santi020k/lumen-core/phone#getLumenPhoneFlagSource"

@@ -373,9 +373,8 @@ export {
   resolveLumenHeadingAnchorHref,
   resolveLumenHeadingAnchorUrl
 } from './heading-anchor.js'
-export { createLumenIconElement, type LumenIconSvgOptions } from './icon-element.js'
+export { createLumenIconElement, type LumenIconSvgOptions, renderLumenIconDataSvg } from './icon-element.js'
 export {
-  getLumenIcon,
   getLumenIconPack,
   getRegisteredLumenIconNames,
   type LumenIconData,
@@ -383,12 +382,8 @@ export {
   type LumenIconNode,
   type LumenIconPack,
   type LumenIconStyle,
-  lumenIconNames,
-  lumenIcons,
-  registerLumenIconPack,
-  renderLumenIconSvg,
-  resolveLumenIconName
-} from './icons.js'
+  registerLumenIconPack
+} from './icon-packs.js'
 export {
   type LumenIllustrationElement,
   type LumenIllustrationName,

@@ -62,6 +62,10 @@
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
     },
+    "./icon-loader": {
+      "types": "./dist/icon-loader.d.ts",
+      "import": "./dist/icon-loader.js"
+    },
     "./phone": {
       "types": "./dist/phone.d.ts",
       "import": "./dist/phone.js"

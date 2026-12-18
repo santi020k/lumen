@@ -712,6 +712,7 @@ exclude = [
     ".astro",
     ".turbo",
     "packages/mcp/data/**",
+    "packages/core/src/icon-modules.generated.ts",
     "packages/react-native/src/icons.generated.tsx",
     "packages/swift/Sources/LumenUI/Icons.generated.swift",
     "packages/swift/Sources/LumenUI/Resources/**",

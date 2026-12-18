@@ -1,4 +1,4 @@
-import { resolveLumenIconName } from '@santi020k/lumen-core'
+import { resolveLumenIconName } from '@santi020k/lumen-core/icons'
 import { describe, expect, test as it } from 'vitest'
 
 import { lumen6RemovedIconNames, lumen6RemovedNativeIconNames } from './v6-removed-icon-names.js'
