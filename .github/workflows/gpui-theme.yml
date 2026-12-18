@@ -156,6 +156,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -163,7 +169,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/gpui-theme/examples/${{ matrix.example }}/target
-          key: gpui-example-${{ matrix.example }}-${{ runner.os }}-${{ hashFiles(format('packages/gpui-theme/examples/{0}/Cargo.lock', matrix.example)) }}
+          key: gpui-example-${{ matrix.example }}-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles(format('packages/gpui-theme/examples/{0}/Cargo.lock', matrix.example)) }}
+          restore-keys: |
+            gpui-example-${{ matrix.example }}-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Check formatting
         run: cargo fmt --check
@@ -194,6 +202,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -201,7 +215,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/gpui/target
-          key: lumen-gpui-${{ runner.os }}-${{ hashFiles('packages/gpui/Cargo.lock') }}
+          key: lumen-gpui-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/gpui/Cargo.lock') }}
+          restore-keys: |
+            lumen-gpui-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Check formatting
         run: cargo fmt --check
@@ -239,6 +255,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -246,7 +268,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/gpui-ce/target
-          key: lumen-gpui-ce-${{ runner.os }}-${{ hashFiles('packages/gpui-ce/Cargo.lock') }}
+          key: lumen-gpui-ce-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/gpui-ce/Cargo.lock') }}
+          restore-keys: |
+            lumen-gpui-ce-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       # The AI widget state is framework-independent and shared with lumen-gpui word for word.
       - name: Check the shared widget state matches lumen-gpui

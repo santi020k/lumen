@@ -78,6 +78,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -85,7 +91,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
@@ -145,6 +153,12 @@ jobs:
           rustup default stable
           echo "LUMEN_DIOXUS_MSRV=$msrv" >> "$GITHUB_ENV"
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -152,7 +166,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-compat-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-compat-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-compat-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Check the minimum supported Rust version
         run: cargo "+${LUMEN_DIOXUS_MSRV}" check --locked --lib --features brand-icons
@@ -181,6 +197,12 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -188,7 +210,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-renderers-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-renderers-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-renderers-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Build the Dioxus Native gallery
         run: cargo check --locked --example gallery --features native-example
