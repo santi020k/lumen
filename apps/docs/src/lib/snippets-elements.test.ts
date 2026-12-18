@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import * as elements from '@santi020k/lumen-elements'
 import { lumenElementDefinitions } from '@santi020k/lumen-elements'
-import { lumenChartElementDefinitions } from '@santi020k/lumen-elements/charts'
+import * as chartElements from '@santi020k/lumen-elements/charts'
 import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'
 import * as reactAdapter from '@santi020k/lumen-react'
 import { isValidElement } from 'react'
@@ -23,7 +23,7 @@ test('only uses registered custom elements throughout the Elements catalog examp
 
   const directory = join(dirname(testPath), '../examples')
   const registered = new Set<string>(
-    [...lumenElementDefinitions, ...lumenChartElementDefinitions].map(([tagName]) => tagName)
+    [...lumenElementDefinitions, ...chartElements.lumenChartElementDefinitions].map(([tagName]) => tagName)
   )
 
   registered.add(LumenPhoneInputElement.config.tagName)
@@ -53,13 +53,19 @@ test('connects the copied Elements Toast example through the public controller',
 })
 
 test.each([
-  { name: 'CalendarHeatmap', value: 'Aug 31, 2026', label: 'Not available', rows: 184 },
-  { name: 'FunnelChart', value: '600', label: 'Activated', rows: 3 },
-  { name: 'BoxPlot', value: '190 ms', label: 'Median', rows: 2 },
-  { name: 'LollipopChart', value: '91', label: 'Score', rows: 3 },
-  { name: 'DumbbellChart', value: '91', label: 'Previous', rows: 3 },
-  { name: 'BulletChart', value: '86%', label: 'Goal', rows: 5 }
-])('copied $name example renders its data and units', ({ name, value, label, rows }) => {
+  {
+    name: 'CalendarHeatmap',
+    tagName: 'lumen-calendar-heatmap',
+    value: 'Aug 31, 2026',
+    label: 'Not available',
+    rows: 184
+  },
+  { name: 'FunnelChart', tagName: 'lumen-funnel-chart', value: '600', label: 'Activated', rows: 3 },
+  { name: 'BoxPlot', tagName: 'lumen-box-plot', value: '190 ms', label: 'Median', rows: 2 },
+  { name: 'LollipopChart', tagName: 'lumen-lollipop-chart', value: '91', label: 'Score', rows: 3 },
+  { name: 'DumbbellChart', tagName: 'lumen-dumbbell-chart', value: '91', label: 'Previous', rows: 3 },
+  { name: 'BulletChart', tagName: 'lumen-bullet-chart', value: '86%', label: 'Goal', rows: 5 }
+])('copied $name example renders its data and units', async ({ name, tagName, value, label, rows }) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -81,6 +87,9 @@ test.each([
   document.body.replaceChildren(template.content)
 
   for (const scriptSource of scriptSources) runExampleModule(scriptSource)
+
+  // defineLumenElements loads chart elements on demand; the chart entry defines them at once.
+  await customElements.whenDefined(tagName)
 
   expect(document.body.querySelector('.ui-chart__empty')).toBeNull()
   expect(document.body.textContent).toContain(value)
@@ -104,6 +113,8 @@ const runExampleModule = (source: string): Record<string, unknown> => {
     exports,
     require: (specifier: string): unknown => {
       if (specifier === '@santi020k/lumen-elements' || specifier === '@santi020k/lumen-elements/define') return elements
+
+      if (specifier === '@santi020k/lumen-elements/charts') return chartElements
 
       if (specifier === '@santi020k/lumen-react') return reactAdapter
 
