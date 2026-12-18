@@ -272,9 +272,11 @@ choices.
 | `list`              | `String`                      | required       | Id of the list; options get `{list}-option-{index}`           |
 | `label`             | `Option<String>`              |                | Visible label; it also names the list                         |
 | `options`           | `Vec<SelectOption>`           | `[]`           | Suggestions, matched by label or value                        |
-| `value`             | `Option<String>`              |                | Controlled text                                               |
-| `default_value`     | `String`                      | `""`           | Initial text when uncontrolled                                |
-| `on_value_change`   | `EventHandler<String>`        |                | New text after an edit or a choice                            |
+| `mode`              | `ComboboxMode`                | `Text`         | `Text` keeps free text; `Select` chooses an option            |
+| `value`             | `Option<String>`              |                | Controlled text, or the chosen value in select mode           |
+| `default_value`     | `String`                      | `""`           | Initial value when uncontrolled                               |
+| `on_value_change`   | `EventHandler<String>`        |                | New text after an edit or a choice; the new choice in select  |
+| `name`              | `Option<String>`              |                | Form name: on the input, or on the hidden input in select     |
 | `id`                | `Option<String>`              | `{list}-input` | Id of the input                                               |
 | `r#type`            | `String`                      | `"text"`       | The native input type                                         |
 | `disabled`          | `bool`                        | `false`        | Disables the input and keeps the list closed                  |
@@ -286,8 +288,8 @@ choices.
 | `class`             | `Option<String>`              |                | Extra classes on the input (lumen-react `className`)          |
 | `wrapper_class`     | `Option<String>`              |                | Extra classes on the wrapper (lumen-react `wrapperClassName`) |
 
-Other `<input>` attributes, such as `name`, `placeholder`, and `form`, pass through to the input,
-as in lumen-react. With `name`, the input submits its text with the form.
+Other `<input>` attributes, such as `placeholder` and `form`, pass through to the input, as in
+lumen-react. With `name`, the input submits its text with the form.
 
 ```rust
 let mut framework = use_signal(String::new);
@@ -305,6 +307,34 @@ rsx! {
         ],
         value: framework(),
         on_value_change: move |value: String| framework.set(value),
+    }
+}
+```
+
+### Select mode
+
+`mode: ComboboxMode::Select` turns the field into a searchable choice. The input shows the chosen
+option's label and a hidden input submits its value under `name`. Opening the list shows every
+option, typing filters them, and closing the list without a choice puts the label back; emptying
+the text and leaving clears the choice. `value`, `default_value`, and `on_value_change` hold the
+option value, and `on_value_change` runs only when the choice changes.
+
+```rust
+let mut country = use_signal(|| "co".to_string());
+
+rsx! {
+    Combobox {
+        label: "Country",
+        list: "countries",
+        mode: ComboboxMode::Select,
+        name: "country",
+        options: vec![
+            SelectOption::new("co", "Colombia"),
+            SelectOption::new("jp", "Japan"),
+            SelectOption::new("pe", "Peru"),
+        ],
+        value: country(),
+        on_value_change: move |value: String| country.set(value),
     }
 }
 ```
@@ -329,6 +359,8 @@ Renderer notes and deviations:
   the caret can land inside the new value; press End to continue typing.
 - A form reset does not restore `default_value`, because Dioxus has no form reset event on the
   input.
+- In select mode, `form` and other passed-through attributes stay on the visible input; the hidden
+  input that submits the value takes only `name` and `disabled`.
 
 ## ErrorSummary
 

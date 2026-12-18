@@ -458,6 +458,32 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "combobox-select",
+            rsx! {
+                Combobox {
+                    default_value: "react",
+                    label: "Framework",
+                    list: "framework-select",
+                    mode: ComboboxMode::Select,
+                    name: "framework",
+                    options: vec![SelectOption::new("astro", "Astro"), SelectOption::new("react", "React")],
+                }
+            },
+        ),
+        (
+            "combobox-select-empty-disabled",
+            rsx! {
+                Combobox {
+                    disabled: true,
+                    label: "Framework",
+                    list: "framework-select-disabled",
+                    mode: ComboboxMode::Select,
+                    name: "framework",
+                    options: frameworks(),
+                }
+            },
+        ),
+        (
             "mentions-custom",
             rsx! {
                 Mentions {

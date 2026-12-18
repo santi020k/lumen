@@ -49,7 +49,7 @@ pub use character_count::{
 pub use checkbox_group::{
     CheckboxGroup, CheckboxGroupItem, CheckboxGroupItemProps, CheckboxGroupProps,
 };
-pub use combobox::{Combobox, ComboboxProps};
+pub use combobox::{Combobox, ComboboxMode, ComboboxProps};
 pub use error_summary::{ErrorSummary, ErrorSummaryProps};
 pub use inline_edit::{InlineEdit, InlineEditChangeDetail, InlineEditLabels, InlineEditProps};
 pub use input_form::{Form, FormProps, FormStatus};

@@ -145,6 +145,29 @@ test('combobox binds late children, replaces controls and stops binding when dis
   root.remove()
 })
 
+test('combobox switches to select mode when a hidden value input joins it', async () => {
+  const root = document.createElement('lumen-combobox')
+
+  document.body.append(root)
+  root.innerHTML =
+    '<input role="combobox"><div role="listbox"><button type="button" role="option" data-value="co">Colombia</button><button type="button" role="option" data-value="jp">Japan</button></div>'
+  await Promise.resolve()
+  root.insertAdjacentHTML('beforeend', '<input type="hidden" data-ui-combobox-value name="country" value="jp">')
+  await Promise.resolve()
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const colombia = root.querySelector<HTMLElement>('[data-value="co"]')
+
+  if (!input || !hidden || !colombia) throw new Error('Expected select-mode combobox parts')
+
+  expect(input.value).toBe('Japan')
+  input.focus()
+  colombia.click()
+  expect(hidden.value).toBe('co')
+  expect(input.value).toBe('Colombia')
+  root.remove()
+})
+
 test('visually-hidden applies focusable modifier class from attribute', () => {
   const hidden = document.createElement('lumen-visually-hidden')
 

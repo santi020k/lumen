@@ -114,6 +114,26 @@ const ControlledCountry = ({ changes, initial = '' }: { changes: string[]; initi
   )
 }
 
+const ControlledSelect = ({ changes }: { changes: string[] }) => {
+  const [value, setValue] = useState('cl')
+
+  return (
+    <Combobox
+      clearLabel="Clear country"
+      label="Country"
+      list="controlled-select"
+      mode="select"
+      options={countries}
+      value={value}
+      onValueChange={next => {
+        changes.push(next)
+
+        setValue(next)
+      }}
+    />
+  )
+}
+
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 })
@@ -444,4 +464,158 @@ test('keeps the server markup of string options free of the new parts', () => {
   expect(html).not.toContain('ui-combobox__clear')
   expect(html).not.toContain('role="status"')
   expect(html).toContain('data-value="Web Components"')
+})
+
+describe('Combobox select mode', () => {
+  const hiddenOf = (container: HTMLElement): HTMLInputElement => {
+    const hidden = container.querySelector('input[type="hidden"][data-ui-combobox-value]')
+
+    if (!(hidden instanceof HTMLInputElement)) throw new Error('Expected the select-mode value input')
+
+    return hidden
+  }
+
+  const blur = (input: HTMLInputElement): void => {
+    const outside = document.createElement('button')
+
+    document.body.append(outside)
+
+    act(() => {
+      outside.focus()
+    })
+
+    outside.remove()
+
+    expect(document.activeElement).not.toBe(input)
+  }
+
+  it('renders the chosen label in the field and the value in a named hidden input', () => {
+    const markup = renderToStaticMarkup(
+      <Combobox
+        defaultValue="cl"
+        label="Country"
+        list="country-options"
+        mode="select"
+        name="country"
+        options={countries}
+      />
+    )
+
+    const parsed = new DOMParser().parseFromString(markup, 'text/html')
+    const field = parsed.querySelector('[role="combobox"]')
+    const hidden = parsed.querySelector('input[type="hidden"][data-ui-combobox-value]')
+
+    expect(parsed.querySelector('.ui-combobox')?.getAttribute('data-mode')).toBe('select')
+    expect(field?.getAttribute('value')).toBe('Chile')
+    expect(field?.getAttribute('autocomplete')).toBe('off')
+    expect(field?.hasAttribute('name')).toBe(false)
+    expect(hidden?.getAttribute('name')).toBe('country')
+    expect(hidden?.getAttribute('value')).toBe('cl')
+  })
+
+  it('chooses with the keyboard, shows the label and reports the value', async () => {
+    const onValueChange = vi.fn<(value: string) => void>()
+    const { container, input } = renderCountries({ mode: 'select', name: 'country', onValueChange })
+
+    focus(input)
+    typeInto(input, 'chi')
+
+    await press(input, 'ArrowDown')
+    await press(input, 'Enter')
+
+    expect(input.value).toBe('Chile')
+    expect(hiddenOf(container).value).toBe('cl')
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('cl')
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('reverts typed text on Escape and when focus leaves', async () => {
+    const onValueChange = vi.fn<(value: string) => void>()
+    const { container, input } = renderCountries({ defaultValue: 'co', mode: 'select', onValueChange })
+
+    expect(input.value).toBe('Colombia')
+
+    focus(input)
+    typeInto(input, 'zzz')
+
+    await press(input, 'Escape')
+
+    expect(input.value).toBe('Colombia')
+
+    typeInto(input, 'chi')
+    blur(input)
+
+    expect(input.value).toBe('Colombia')
+    expect(hiddenOf(container).value).toBe('co')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('opens on every option and clears the choice when the text is emptied', () => {
+    const onValueChange = vi.fn<(value: string) => void>()
+    const { container, input, listbox } = renderCountries({ defaultValue: 'co', mode: 'select', onValueChange })
+
+    focus(input)
+
+    expect(labelsOf(listbox)).toEqual(['Colombia', 'Canada', 'Chile', 'Cuba', 'Costa Rica'])
+
+    typeInto(input, ' ')
+    blur(input)
+
+    expect(input.value).toBe('')
+    expect(hiddenOf(container).value).toBe('')
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('')
+  })
+
+  it('lets Enter without an active option revert and keep its default action', async () => {
+    const { input } = renderCountries({ defaultValue: 'co', mode: 'select' })
+
+    focus(input)
+    typeInto(input, 'chi')
+
+    const enter = await press(input, 'Enter')
+
+    expect(enter.defaultPrevented).toBe(false)
+    expect(input.value).toBe('Colombia')
+  })
+
+  it('follows a controlled value and the clear button', () => {
+    const changes: string[] = []
+    const { container, input } = mount(() => <ControlledSelect changes={changes} />)
+
+    expect(input.value).toBe('Chile')
+
+    click(requireElement(container, '[data-ui-combobox-clear]'))
+
+    expect(changes).toEqual([''])
+    expect(input.value).toBe('')
+    expect(hiddenOf(container).value).toBe('')
+  })
+
+  it('restores the default choice on form reset', async () => {
+    const { container, input } = mount(() => (
+      <form>
+        <Combobox defaultValue="co" label="Country" list="reset-select" mode="select" options={countries} />
+      </form>
+    ))
+    const form = container.querySelector('form')
+
+    if (!form) throw new Error('Expected the form')
+
+    focus(input)
+    typeInto(input, 'chi')
+
+    await press(input, 'ArrowDown')
+    await press(input, 'Enter')
+
+    expect(hiddenOf(container).value).toBe('cl')
+
+    await act(async () => {
+      form.reset()
+
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+
+    expect(hiddenOf(container).value).toBe('co')
+    expect(input.value).toBe('Colombia')
+  })
 })

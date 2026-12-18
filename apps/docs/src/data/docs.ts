@@ -2431,6 +2431,18 @@ const apiReferenceByComponent = {
       'Creates selectable listbox options from strings or value/label objects. Choosing one writes its value into the input; disabled options are skipped. React exports the object type as ComboboxOption.'
     ),
     apiRow(
+      'mode',
+      '"text" | "select"',
+      '"text"',
+      'Text mode submits the typed text. Select mode makes the field a searchable choice: it shows the chosen option’s label, a hidden input submits the option’s value under name, typed text reverts when the list closes, and emptying the text clears the choice. value and defaultValue then hold the option value.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: string) => void',
+      '-',
+      'React. Reports the new text in text mode, and the chosen option’s value in select mode. In select mode onChange reports only typing.'
+    ),
+    apiRow(
       'clearLabel',
       'string',
       '-',
@@ -7233,7 +7245,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
-    when: 'Use when people need to search and choose from a controlled list of options. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Use when people need to search and choose from a controlled list of options. Set mode="select" when the field must submit an option’s value rather than the typed text. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
     distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
@@ -7742,8 +7754,8 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ],
   Combobox: [
     {
-      framework: 'React',
-      text: 'React options are strings. For separate labels and submitted values, use Select or compose the behavior hook instead.'
+      framework: 'Elements',
+      text: 'For select mode, add <input type="hidden" data-ui-combobox-value name="…" value="…"> inside lumen-combobox and leave the visible input without a name. The element shows the chosen label and writes choices to the hidden input.'
     }
   ],
   CoverImage: [

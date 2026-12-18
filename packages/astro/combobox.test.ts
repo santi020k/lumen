@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFile } from 'node:fs/promises'
+
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { clearComboboxes, initComboboxes } from './runtime/controllers/combobox.js'
@@ -121,4 +123,48 @@ test('moving a connected combobox into a shadow root rebinds reset without chang
   expect(input.value).toBe('')
 
   expect(list.hidden).toBe(true)
+})
+
+test('select mode renders the label in the field and the value in a hidden input', async () => {
+  const source = await readFile(new URL('./components/Combobox.astro', import.meta.url), 'utf8')
+
+  expect(source).toContain('const mode = resolveLumenComboboxMode(modeProp)')
+  expect(source).toContain('data-ui-combobox-value')
+  expect(source).toContain('type="hidden"')
+  expect(source).toContain('autocomplete="off"')
+  expect(source).toContain('value={selectText}')
+  expect(source).toContain('value={selectValue}')
+})
+
+test('the runtime enhances select mode: a choice writes the hidden value and shows its label', () => {
+  const form = document.createElement('form')
+
+  form.innerHTML = `<div data-ui-combobox data-mode="select">
+    <input role="combobox" autocomplete="off" value="Colombia">
+    <input type="hidden" data-ui-combobox-value name="country" value="co">
+    <div role="listbox" hidden>
+      <button type="button" role="option" data-value="co">Colombia</button>
+      <button type="button" role="option" data-value="jp">Japan</button>
+    </div>
+  </div>`
+
+  document.body.append(form)
+
+  const input = form.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const japan = form.querySelector<HTMLElement>('[data-value="jp"]')
+
+  if (!input || !japan) throw new Error('Missing select-mode combobox fixture')
+
+  initComboboxes(document)
+
+  input.focus()
+
+  input.value = 'jap'
+
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+
+  japan.click()
+
+  expect(new FormData(form).get('country')).toBe('jp')
+  expect(input.value).toBe('Japan')
 })

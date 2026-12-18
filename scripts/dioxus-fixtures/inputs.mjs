@@ -147,6 +147,25 @@ export default ({ h, L }) => ({
     type: 'search',
     value: 'web'
   }),
+  'combobox-select': h(L.Combobox, {
+    defaultValue: 'react',
+    label: 'Framework',
+    list: 'framework-select',
+    mode: 'select',
+    name: 'framework',
+    options: [
+      { label: 'Astro', value: 'astro' },
+      { label: 'React', value: 'react' }
+    ]
+  }),
+  'combobox-select-empty-disabled': h(L.Combobox, {
+    disabled: true,
+    label: 'Framework',
+    list: 'framework-select-disabled',
+    mode: 'select',
+    name: 'framework',
+    options: comboboxFrameworks
+  }),
   'error-summary-empty': h(L.ErrorSummary, null),
   'error-summary-field-errors': h(L.ErrorSummary, {
     errors: [

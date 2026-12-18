@@ -369,11 +369,9 @@ On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselv
 
 For 7.0.0, these items turn private class contracts into public API:
 
-- **P1: `Combobox` form value.** fenix and nomad-counter rebuild Combobox as a searchable select:
-  the field shows the chosen label, the form submits its value, and typed text reverts on close.
-  Decide whether that is a `Combobox` mode or a searchable `Select`, then ship it in every web
-  adapter. Bring `clearLabel` and `emptyMessage`, which React added in 7.0.0, to Astro, Elements and
-  Dioxus, and option objects to Dioxus.
+- **P1: `Combobox` clear action and no-match message beyond React.** Bring `clearLabel` and
+  `emptyMessage`, which React added in 7.0.0, to Astro, Elements and Dioxus. Select mode, the form
+  value fenix and nomad-counter rebuild by hand, shipped in every web adapter in 7.0.0.
 
 After 7.0.0:
 

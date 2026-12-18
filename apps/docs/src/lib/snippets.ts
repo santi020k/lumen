@@ -1499,10 +1499,19 @@ export const Example = () => (
   </Stack>
 )
 `,
-  Combobox: `import { Combobox } from '@santi020k/lumen-react'
+  Combobox: `import { Combobox, Stack } from '@santi020k/lumen-react'
+
+const countries = [
+  { label: 'Colombia', value: 'co' },
+  { label: 'Japan', value: 'jp' },
+  { label: 'Peru', value: 'pe' }
+]
 
 export const Example = () => (
-  <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
+  <Stack gap="related">
+    <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
+    <Combobox defaultValue="co" label="Country" list="country-options" mode="select" name="country" options={countries} />
+  </Stack>
 )
 `,
   CoverImage: `import { CoverImage, Grid, Image } from '@santi020k/lumen-react'
@@ -2490,6 +2499,27 @@ const accent = "hsl(var(--accent))";</code></pre>
     <button data-ui-combobox-option data-value="Astro" role="option" type="button">Astro</button>
     <button data-ui-combobox-option data-value="React" role="option" type="button">React</button>
     <button data-ui-combobox-option data-value="Web Components" role="option" type="button">Web Components</button>
+  </div>
+</lumen-combobox>
+
+<lumen-combobox data-ui-combobox data-mode="select">
+  <label class="ui-label" for="ex-countries-input">Country</label>
+  <input
+    aria-autocomplete="list"
+    aria-controls="ex-countries"
+    aria-expanded="false"
+    autocomplete="off"
+    class="ui-input"
+    id="ex-countries-input"
+    role="combobox"
+    type="text"
+    value="Colombia"
+  />
+  <input data-ui-combobox-value name="country" type="hidden" value="co" />
+  <div class="ui-combobox__list" hidden id="ex-countries" role="listbox">
+    <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
+    <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
+    <button data-ui-combobox-option data-value="pe" role="option" type="button">Peru</button>
   </div>
 </lumen-combobox>
 `,

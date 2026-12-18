@@ -14,6 +14,7 @@ icon, and accessibility conventions.
 - Copy text or referenced content: `CopyButton`
 - Labeled form control: `Field`, `Label`, `Input`, `Textarea`, `Select`
 - Search or suggestion input: `SearchField`, `Autocomplete`, `Combobox`, `Command`
+- Searchable choice that submits an option value: `Combobox` with `mode="select"`
 - Boolean or mode choice: `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`
 - Compact metadata or status: `Badge`, `Marker`, `Pill`, `TagGroup`
 - Inline guidance or feedback: `Alert`, `Callout`, `Note`, `Progress`, `ScrollProgress`, `Spinner`,
