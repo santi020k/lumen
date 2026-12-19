@@ -11,7 +11,28 @@ const repositoryRoot = resolve(import.meta.dirname, '..')
 const checkerPath = resolve(repositoryRoot, 'scripts', 'check-maven-release-artifacts.mjs')
 
 const version = '2.0.0'
-const artifactIds = ['lumen-compose', 'lumen-compose-wear']
+const artifactMetadata = {
+  'lumen-compose': [
+    'Lumen UI for Jetpack Compose',
+    'Accessible Jetpack Compose foundations and primitives for Lumen UI.'
+  ],
+  'lumen-compose-fonts': [
+    'Lumen UI fonts for Jetpack Compose',
+    'The bundled Lumen theme fonts and an opt-in typography helper.'
+  ],
+  'lumen-compose-icons': [
+    'Lumen UI icons for Jetpack Compose',
+    'The Lumen icon catalog as vector drawables with direct references.'
+  ],
+  'lumen-compose-phone': [
+    'Lumen UI phone input for Jetpack Compose',
+    'Phone number input, country picker and flags for Lumen UI.'
+  ],
+  'lumen-compose-qr': ['Lumen UI QR code for Jetpack Compose', 'An offline QR code view for Lumen UI.'],
+  'lumen-compose-wear': ['Lumen UI for Wear OS', 'At-a-glance, accessible wearable primitives for Lumen UI.']
+}
+
+const artifactIds = Object.keys(artifactMetadata)
 
 const primarySuffixes = ['.aar', '.module', '.pom', '-sources.jar', '-javadoc.jar']
 
@@ -20,8 +41,8 @@ const pomFor = (artifactId, tag = 'compose-v2.0.0') => `<?xml version="1.0"?>
   <groupId>com.santi020k</groupId>
   <artifactId>${artifactId}</artifactId>
   <version>${version}</version>
-  <name>${artifactId === 'lumen-compose' ? 'Lumen UI for Jetpack Compose' : 'Lumen UI for Wear OS'}</name>
-  <description>${artifactId === 'lumen-compose' ? 'Accessible Jetpack Compose foundations and primitives for Lumen UI.' : 'At-a-glance, accessible wearable primitives for Lumen UI.'}</description>
+  <name>${artifactMetadata[artifactId][0]}</name>
+  <description>${artifactMetadata[artifactId][1]}</description>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -95,7 +116,7 @@ test('accepts signed artifacts whose checksums and source tags match', async () 
     result => {
       assert.equal(result.status, 0, result.stderr)
 
-      assert.match(result.stdout, /Verified 10 signed Maven artifacts/)
+      assert.match(result.stdout, /Verified 30 signed Maven artifacts/)
     }
   )
 })

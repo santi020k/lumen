@@ -16,6 +16,7 @@ const sourcePhonePath = resolve(
   repositoryRoot,
   'packages',
   'compose',
+  'phone',
   'src',
   'main',
   'kotlin',
@@ -120,16 +121,23 @@ public final class com/santi020k/lumen/LumenTimerSnapshot {
 const runFacadeClassification = async supported => {
   const temporaryDirectory = await mkdtemp(resolve(tmpdir(), 'lumen-compose-facade-'))
   const scriptsDirectory = resolve(temporaryDirectory, 'scripts')
-  const apiDirectory = resolve(temporaryDirectory, 'packages', 'compose', 'api')
+  const composeDirectory = resolve(temporaryDirectory, 'packages', 'compose')
+  const apiDirectory = resolve(composeDirectory, 'api')
+  const artifacts = ['icons', 'phone', 'qr', 'fonts']
   const fixtureCheckerPath = resolve(scriptsDirectory, 'check-compose-api-classification.mjs')
   const classificationPath = resolve(temporaryDirectory, 'classification.json')
   const phoneSourcePath = resolve(temporaryDirectory, 'PhoneComponents.kt')
 
   try {
-    await Promise.all([mkdir(scriptsDirectory), mkdir(apiDirectory, { recursive: true })])
+    await Promise.all([
+      mkdir(scriptsDirectory),
+      mkdir(apiDirectory, { recursive: true }),
+      ...artifacts.map(artifact => mkdir(resolve(composeDirectory, artifact, 'api'), { recursive: true }))
+    ])
     await Promise.all([
       readFile(checkerPath, 'utf8').then(source => writeFile(fixtureCheckerPath, source)),
       writeFile(resolve(apiDirectory, 'lumen-compose.api'), facadeApi),
+      ...artifacts.map(artifact => writeFile(resolve(composeDirectory, artifact, 'api', `${artifact}.api`), '')),
       writeFile(
         classificationPath,
         JSON.stringify({

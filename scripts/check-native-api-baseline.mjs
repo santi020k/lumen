@@ -125,7 +125,7 @@ for (const [adapterName, adapter] of Object.entries(baseline.adapters)) {
 }
 
 const composePhoneSource = await readFile(
-  resolve(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/PhoneComponents.kt'),
+  resolve(repositoryRoot, 'packages/compose/phone/src/main/kotlin/com/santi020k/lumen/PhoneComponents.kt'),
   'utf8'
 )
 

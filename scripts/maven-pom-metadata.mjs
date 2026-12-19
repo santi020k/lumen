@@ -94,6 +94,22 @@ export const validateMavenPomMetadata = ({ artifactId, pom, version }) => {
       description: 'Accessible Jetpack Compose foundations and primitives for Lumen UI.',
       name: 'Lumen UI for Jetpack Compose'
     },
+    'lumen-compose-fonts': {
+      description: 'The bundled Lumen theme fonts and an opt-in typography helper.',
+      name: 'Lumen UI fonts for Jetpack Compose'
+    },
+    'lumen-compose-icons': {
+      description: 'The Lumen icon catalog as vector drawables with direct references.',
+      name: 'Lumen UI icons for Jetpack Compose'
+    },
+    'lumen-compose-phone': {
+      description: 'Phone number input, country picker and flags for Lumen UI.',
+      name: 'Lumen UI phone input for Jetpack Compose'
+    },
+    'lumen-compose-qr': {
+      description: 'An offline QR code view for Lumen UI.',
+      name: 'Lumen UI QR code for Jetpack Compose'
+    },
     'lumen-compose-wear': {
       description: 'At-a-glance, accessible wearable primitives for Lumen UI.',
       name: 'Lumen UI for Wear OS'

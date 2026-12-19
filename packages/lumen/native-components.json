@@ -14,7 +14,11 @@
     "compose": {
       "package": "com.santi020k:lumen-compose",
       "sourceDirectory": "packages/compose/src/main/kotlin/com/santi020k/lumen",
-      "additionalSourceDirectories": ["packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"],
+      "additionalSourceDirectories": [
+        "packages/compose/phone/src/main/kotlin/com/santi020k/lumen",
+        "packages/compose/qr/src/main/kotlin/com/santi020k/lumen",
+        "packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"
+      ],
       "toolchain": {
         "androidGradlePlugin": "9.5.0",
         "compileSdk": 37,
