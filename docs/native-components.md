@@ -122,9 +122,9 @@ SharedProfileActions().lumenControlDensity(.regular)
 
 Applications can initialize `LumenColorPalette` and `LumenTheme` from product-owned light and dark
 palettes. Use `LumenColors.light.overriding(...)` or `LumenColors.dark.overriding(...)` to replace
-only the semantic colors a product owns. Use
-`.lumenTheme(productTheme, enforceColorScheme: false, applyTint: false)` when the application's
-stored appearance and native tint remain application-owned. Apply the modifier to every independent
+only the semantic colors a product owns. `.lumenTheme(productTheme)` leaves the stored appearance
+to the application; pass `enforceColorScheme: true` to set it from the theme. Pass
+`applyTint: false` when the native tint remains application-owned. Apply the modifier to every independent
 window, settings, menu-bar, widget, and preview scene that renders Lumen content.
 
 ### Jetpack Compose
@@ -164,6 +164,8 @@ should remain consistent across the product:
 ```
 
 ```swift
+import LumenIcons // The catalog is a separate product in Lumen 7.
+
 LumenIcon(name: .search, label: "Search")
 LumenIconButton(name: .settings, label: "Settings", action: openSettings)
 LumenIcon(name: .brandGithub, label: "GitHub")
