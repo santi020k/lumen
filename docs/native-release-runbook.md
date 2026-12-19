@@ -46,6 +46,14 @@ For one-time setup:
    repository variables. The shared `github-actions-secrets` OIDC identity needs a viewer role in
    that project.
 
+After the first sync publishes `v7.0.0`, list the mirror on the
+[Swift Package Index](https://swiftpackageindex.com), the search site for Swift packages. Open the
+[prefilled request](https://github.com/SwiftPackageIndex/PackageList/issues/new?template=add_package.yml&title=Add+Lumen&list=https%3A%2F%2Fgithub.com%2Fsanti020k%2Flumen-swift.git)
+in a browser and submit it there: the index ignores requests opened through the GitHub API. The
+staged `.spi.yml` asks it to build documentation for every product on iOS. Once the package is
+listed, add the index's platform and Swift version badges to `packages/swift/README.md`. CocoaPods
+trunk stopped accepting new pods on 2 December 2026, so Lumen publishes no pod.
+
 `node --test scripts/stage-swift-package.test.mjs` checks the staging and the sync against a local
 repository.
 

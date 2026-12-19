@@ -6,7 +6,12 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
-import { mirrorRepository, readSwiftPackageRoots, stageSwiftPackage } from './stage-swift-package.mjs'
+import {
+  documentationTargets,
+  mirrorRepository,
+  readSwiftPackageRoots,
+  stageSwiftPackage
+} from './stage-swift-package.mjs'
 
 const execute = promisify(execFile)
 const root = resolve(import.meta.dirname, '..')
@@ -58,6 +63,7 @@ test('the stage holds the manifest, its package folders and mirror metadata', as
 
   assert.deepEqual(entries, [
     '.gitignore',
+    '.spi.yml',
     'LICENSE',
     'Package.swift',
     'README.md',
@@ -74,6 +80,17 @@ test('the stage holds the manifest, its package folders and mirror metadata', as
 
   assert.match(readme, new RegExp(`https://github.com/${mirrorRepository}", from: "7\\.0\\.0"`, 'u'))
   assert.match(readme, /Lumen v7\.0\.0/u)
+
+  // The Swift Package Index documents targets that Package.swift declares.
+  const spi = await readFile(join(destination, '.spi.yml'), 'utf8')
+  const manifest = await readFile(join(root, 'Package.swift'), 'utf8')
+
+  assert.match(spi, /^version: 1\n/u)
+  assert.match(spi, /- platform: ios\n/u)
+  assert.ok(spi.includes(`documentation_targets: [${documentationTargets.join(', ')}]`))
+
+  for (const target of documentationTargets) assert.ok(manifest.includes(`name: "${target}"`), target)
+
   await assert.rejects(stageSwiftPackage(root, destination, '7.0.0'), /stable release tag/u)
   await assert.rejects(stageSwiftPackage(root, destination, 'v7.0.0-beta.1'), /stable release tag/u)
 })

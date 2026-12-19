@@ -8,6 +8,16 @@ export const mirrorPackageUrl = `https://github.com/${mirrorRepository}`
 // The license and the third-party notices SwiftPM consumers find at the package root.
 export const rootFiles = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
 
+// Targets the Swift Package Index documents, built for iOS so iOS-only components are included.
+export const documentationTargets = [
+  'LumenUI',
+  'LumenTokens',
+  'LumenIcons',
+  'LumenPhone',
+  'LumenFonts',
+  'LumenWidgetUI'
+]
+
 const sourceRepository = 'santi020k/lumen'
 const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u
 
@@ -65,6 +75,13 @@ The [package guide](packages/swift/README.md) lists the products and their setup
 `
 }
 
+const spiManifest = () => `version: 1
+builder:
+  configs:
+    - platform: ios
+      documentation_targets: [${documentationTargets.join(', ')}]
+`
+
 // The package as SwiftPM checks it out: the manifest, the root notices and every package folder the
 // manifest names, without local build output. The release smoke check stages its candidate with it.
 export const copySwiftPackage = async (sourceRoot, destination) => {
@@ -93,6 +110,7 @@ export const stageSwiftPackage = async (sourceRoot, destination, tag) => {
 
   await writeFile(join(destination, 'README.md'), mirrorReadme(tag))
   await writeFile(join(destination, '.gitignore'), '.build/\n.swiftpm/\n')
+  await writeFile(join(destination, '.spi.yml'), spiManifest())
 
   return roots
 }
