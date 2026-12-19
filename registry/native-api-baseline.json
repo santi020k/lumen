@@ -3405,72 +3405,56 @@
         "./themes/classic": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/classic.ts",
-          "supported": [
-            "classicTheme"
-          ],
+          "supported": ["classicTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/paper": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/paper.ts",
-          "supported": [
-            "paperTheme"
-          ],
+          "supported": ["paperTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/santi020k": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/santi020k.ts",
-          "supported": [
-            "santi020kTheme"
-          ],
+          "supported": ["santi020kTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/luminous": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/luminous.ts",
-          "supported": [
-            "luminousTheme"
-          ],
+          "supported": ["luminousTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/voltage": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/voltage.ts",
-          "supported": [
-            "voltageTheme"
-          ],
+          "supported": ["voltageTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/signal": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/signal.ts",
-          "supported": [
-            "signalTheme"
-          ],
+          "supported": ["signalTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/studio": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/studio.ts",
-          "supported": [
-            "studioTheme"
-          ],
+          "supported": ["studioTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/aura": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/aura.ts",
-          "supported": [
-            "auraTheme"
-          ],
+          "supported": ["auraTheme"],
           "experimental": [],
           "deprecated": []
         },
