@@ -20,7 +20,8 @@ struct KanbanBoardParityExample: View {
         VStack(alignment: .leading) {
             LumenKanbanBoard("Project board", columns: empty ? .constant([]) : $columns, readOnly: readOnly,
                              loading: loading, error: error ? "Board unavailable" : nil, onMove: { move in
-                lastMove = "\(move.card.label): \(move.fromColumnId) → \(move.toColumnId), position \(move.toIndex + 1)"
+                let position = move.beforeId.map { "before \($0)" } ?? "at the end"
+                lastMove = "\(move.itemId): \(move.fromColumn) → \(move.toColumn), \(position) (\(move.input.rawValue))"
             }) { card in
                 KanbanExampleCardContent(card: card)
             }.disabled(disabled)

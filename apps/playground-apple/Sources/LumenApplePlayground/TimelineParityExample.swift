@@ -1,4 +1,5 @@
 #if os(iOS) || os(macOS) || os(visionOS)
+import LumenIcons
 import LumenUI
 import SwiftUI
 

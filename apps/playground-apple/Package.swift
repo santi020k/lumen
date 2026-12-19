@@ -11,7 +11,10 @@ let package = Package(
         .executableTarget(
             name: "LumenApplePlayground",
             dependencies: [
-                .product(name: "LumenUI", package: "lumen")
+                .product(name: "LumenUI", package: "lumen"),
+                .product(name: "LumenIcons", package: "lumen"),
+                .product(name: "LumenPhone", package: "lumen"),
+                .product(name: "LumenFonts", package: "lumen")
             ]
         ),
         .executableTarget(

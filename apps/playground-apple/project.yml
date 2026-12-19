@@ -31,6 +31,12 @@ targets:
     dependencies:
       - package: LumenUI
         product: LumenUI
+      - package: LumenUI
+        product: LumenIcons
+      - package: LumenUI
+        product: LumenPhone
+      - package: LumenUI
+        product: LumenFonts
       - target: LumenWidgetPlayground
         embed: true
         codeSign: true
@@ -68,6 +74,12 @@ targets:
     dependencies:
       - package: LumenUI
         product: LumenUI
+      - package: LumenUI
+        product: LumenIcons
+      - package: LumenUI
+        product: LumenPhone
+      - package: LumenUI
+        product: LumenFonts
     entitlements:
       path: Supporting/LumenMacPlayground.entitlements
       properties:
@@ -136,6 +148,10 @@ targets:
     dependencies:
       - package: LumenUI
         product: LumenUI
+      - package: LumenUI
+        product: LumenIcons
+      - package: LumenUI
+        product: LumenFonts
     settings:
       base:
         CURRENT_PROJECT_VERSION: 1

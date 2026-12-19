@@ -1,3 +1,5 @@
+import LumenFonts
+import LumenIcons
 import LumenUI
 import SwiftUI
 
@@ -7,6 +9,7 @@ struct LumenWatchPlaygroundApp: App {
     private let launchAppearance: WatchAppearance?
 
     init() {
+        LumenFonts.register()
         let arguments = ProcessInfo.processInfo.arguments
         component = Self.value(after: "--component", in: arguments)
         launchAppearance = Self.value(after: "--theme", in: arguments).flatMap(WatchAppearance.init(id:))

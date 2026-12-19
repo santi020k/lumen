@@ -42,7 +42,7 @@ private struct LumenWidgetPlaygroundView: View {
   }
 
   private var backgroundColor: Color {
-    colorScheme == .dark ? LumenWidgetColors.dark.canvas : LumenWidgetColors.light.canvas
+    colorScheme == .dark ? LumenColors.dark.canvas : LumenColors.light.canvas
   }
 
   private var content: some View {
@@ -66,17 +66,17 @@ private struct LumenWidgetPlaygroundView: View {
   }
 
   private var compactContent: some View {
-    VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
       if !dynamicTypeSize.isAccessibilitySize {
         LumenWidgetBadge(.verbatim("Focus demo"), iconSystemName: "sparkles", tone: .accent)
       }
-      Spacer(minLength: LumenWidgetSpacing.zero)
+      Spacer(minLength: LumenSpacing.zero)
       LumenWidgetCompactStat(
         label: .verbatim("Minutes left"),
         value: .verbatim("07:00"),
         tone: .primary
       )
-      Spacer(minLength: LumenWidgetSpacing.zero)
+      Spacer(minLength: LumenSpacing.zero)
       if !dynamicTypeSize.isAccessibilitySize {
         sessionProgress(showsValue: false)
       }
@@ -84,10 +84,10 @@ private struct LumenWidgetPlaygroundView: View {
   }
 
   private var mediumContent: some View {
-    HStack(alignment: .top, spacing: LumenWidgetSpacing.xl) {
-      VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+    HStack(alignment: .top, spacing: LumenSpacing.xl) {
+      VStack(alignment: .leading, spacing: LumenSpacing.sm) {
         LumenWidgetBadge(.verbatim("Focus demo"), iconSystemName: "sparkles", tone: .accent)
-        Spacer(minLength: LumenWidgetSpacing.zero)
+        Spacer(minLength: LumenSpacing.zero)
         LumenWidgetCompactStat(
           label: .verbatim("Minutes left"),
           value: .verbatim("07:00"),
@@ -97,9 +97,9 @@ private struct LumenWidgetPlaygroundView: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
 
-      VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
+      VStack(alignment: .leading, spacing: LumenSpacing.md) {
         LumenWidgetIcon(systemName: "timer", tone: .accent, size: 24)
-        Spacer(minLength: LumenWidgetSpacing.zero)
+        Spacer(minLength: LumenSpacing.zero)
         sessionProgress(showsValue: true)
         LumenWidgetText(.verbatim("18 of 25 minutes"), style: .caption, tone: .secondary)
       }
@@ -108,7 +108,7 @@ private struct LumenWidgetPlaygroundView: View {
   }
 
   private var rectangularContent: some View {
-    VStack(alignment: .leading, spacing: LumenWidgetSpacing.xs) {
+    VStack(alignment: .leading, spacing: LumenSpacing.xs) {
       LumenWidgetText(.verbatim("Focus demo · 7 min left"), style: .label)
       LumenWidgetProgress(
         .verbatim("Session"),

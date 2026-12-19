@@ -1,4 +1,5 @@
 import Foundation
+import LumenIcons
 import LumenUI
 import SwiftUI
 

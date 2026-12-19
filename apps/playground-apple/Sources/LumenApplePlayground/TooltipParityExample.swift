@@ -1,4 +1,5 @@
 import SwiftUI
+import LumenIcons
 import LumenUI
 
 struct TooltipParityExample: View {

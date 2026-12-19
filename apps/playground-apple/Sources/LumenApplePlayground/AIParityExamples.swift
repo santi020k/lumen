@@ -1,4 +1,5 @@
 // cspell:words Asistente
+import LumenIcons
 import LumenUI
 import SwiftUI
 
