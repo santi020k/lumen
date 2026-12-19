@@ -174,6 +174,7 @@ or store update is implied by this audit.
 | `SidebarItem`         | Composition     | `list-row` inside host navigation with selected and disabled state; no matching standalone export.                                                                    |
 | `SidebarTrigger`      | Platform / host | Web-only popover trigger for a sheet Sidebar. Native apps use NavigationSplitView, the Compose adaptive navigation scaffold or a React Native drawer.                 |
 | `SiteFooter`          | Platform / host | Web website footer landmark; native apps own settings, legal and about screens.                                                                                       |
+| `SiteFooterGroup`     | Platform / host | Web footer link group inside `SiteFooter`; native apps own settings, legal and about screens.                                                                         |
 | `SiteHeader`          | Platform / host | Web website header with collapsible navigation; native apps use platform navigation chrome.                                                                           |
 | `Skeleton`            | Counterpart     | `skeleton`                                                                                                                                                            |
 | `SkipLink`            | Platform / host | Native layout direction and accessibility traversal.                                                                                                                  |
@@ -280,3 +281,4 @@ or store update is implied by this audit.
 | `Reasoning`           | Counterpart     | `reasoning`; host owns reasoning text and stream status.                                                                                                              |
 | `MessageActions`      | Counterpart     | `message-actions`; host owns retry, rating persistence and, on React Native, the clipboard.                                                                           |
 | `PromptSuggestions`   | Counterpart     | `prompt-suggestions`; host fills and submits its own composer.                                                                                                        |
+| `WorkspacePanel`      | Composition     | `card` plus host title, actions and body; no matching standalone export.                                                                                              |
