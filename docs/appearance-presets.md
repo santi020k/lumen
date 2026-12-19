@@ -405,7 +405,7 @@ LumenSurface {
     LumenText("Photo workspace", variant: .title)
     LumenCard(material: .glass) { LumenText("Supporting controls") }
 }
-.lumenTheme(theme, enforceColorScheme: false)
+.lumenTheme(theme)
 ```
 
 `LumenAppearance` provides radius and spacing multipliers, border width, elevation metadata and

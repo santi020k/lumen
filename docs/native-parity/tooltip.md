@@ -14,8 +14,9 @@ intercept taps, so dismissal keeps the user's focus on their existing control.
 Lumen button's visible label without replacing its accessible name.
 
 SwiftUI exposes `LumenTooltip(label, text: ..., isPresented: ...)`. The text button
-opens on tap, long press or pointer hover. Pass `icon: .info` for an icon button
-that opens on activation by tap, click or keyboard. Its label names the button for
+opens on tap, long press or pointer hover. Pass `systemName: "info.circle"`, or a
+catalog `icon:` from `LumenIcons`, for an icon button that opens on activation by
+tap, click or keyboard. Its label names the button for
 assistive technology. The icon stays highlighted while open and regains keyboard
 and accessibility focus on dismissal.
 

@@ -28,10 +28,12 @@
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Progress](#progress) · [Rendering and accessibility](#rendering-and-accessibility) · [Preview tools](#preview-tools) · [Resources](#resources)
 
-`LumenWidgetUI` is a focused Swift Package product for WidgetKit presentation. It contains generated
-semantic colors, spacing, and radii plus text, SF Symbol, badge, compact-stat, and determinate-progress treatments. It does
-not link `LumenUI`, application controls, timelines, App Intents, deep links, or
-container-background policy.
+`LumenWidgetUI` is a focused Swift Package product for WidgetKit presentation. It contains text,
+SF Symbol, badge, compact-stat, and determinate-progress treatments, and re-exports the generated
+semantic colors, spacing, and radii it shares with `LumenUI`: `LumenColors`, `LumenSpacing`, and
+`LumenRadius` are the same types in an app and its widget. It carries no resources and does not
+link `LumenUI`, application controls, timelines, App Intents, deep links, or container-background
+policy.
 
 ## Install
 
@@ -52,7 +54,7 @@ import WidgetKit
 
 struct StatusWidgetView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             LumenWidgetBadge(
                 .verbatim("Ready"),
                 iconSystemName: "checkmark.circle.fill",

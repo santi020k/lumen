@@ -544,7 +544,7 @@ Every row shares a numeric domain enclosing all statistics and outliers. Explici
 truncate observations fail closed. Equal statistics remain visible, and numeric extremes produce
 finite positions. The box shows the middle two quartiles, a contrasting median, capped whiskers,
 and outlined outlier dots. Format every statistic with the same unit. `statisticLabels` customizes
-whisker, quartile, median and outlier names; SwiftUI uses `LumenBoxPlotLabels`.
+whisker, quartile, median and outlier names; SwiftUI uses `LumenBoxPlotStatisticLabels`.
 
 Applications own sample selection, quartile algorithms, whisker policy and outlier detection.
 Lumen renders the supplied summaries without changing their statistical meaning.

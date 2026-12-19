@@ -218,12 +218,7 @@
       "currentContract": "Lumen 6 Combobox offers no clear action or no-match message, so Astro, Elements and Dioxus applications build them by hand.",
       "replacement": "Lumen 7 Astro Combobox takes clearLabel and emptyMessage, and lumen-dioxus takes clear_label and empty_message, as React does. The core controller behind Astro and Elements reads an authored [data-ui-combobox-clear] button and a [data-ui-combobox-empty] status that carries data-message. The button shows while an editable field has text and empties the text, or the choice in select mode; the status replaces the list while a typed query matches no option.",
       "migration": "No change is needed. Replace a hand-built clear button or no-match message with clearLabel and emptyMessage, or in Elements with the documented markup.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-elements"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-elements"],
       "evidence": [
         "packages/core/src/combobox.ts",
         "packages/core/src/combobox.test.ts",
@@ -420,6 +415,98 @@
         "packages/mcp/src/scope.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "swift-resource-products",
+      "kind": "breaking",
+      "area": "Swift packages",
+      "currentContract": "Lumen 6 LumenUI bundles about 26 MB of resources: the icon catalog assets, the phone flags and metadata, and five font files. LumenIcon, LumenIconButton, Image(lumenIcon:), LumenNavigationItem and the icon: initializers of LumenEmptyState, LumenBanner, LumenStat, LumenGauge, LumenStatusBar, LumenSettingsRow, LumenMenuItem, LumenAttachment, LumenToggleButton, LumenCheckboxCard, LumenSelectionCardOption, LumenSpeedDialAction, LumenTooltip, LumenTooltipTopic and LumenWatchStatus take LumenIconName from LumenUI, its chrome draws catalog icons, and LumenPhoneInput and the phone types ship in LumenUI.",
+      "replacement": "Lumen 7 LumenUI carries no resources. Its chrome uses SF Symbols, and every component that shows an icon takes systemName:. The LumenIcons product holds LumenIconName, its assets and the name: and icon: initializers. The LumenPhone product holds LumenPhoneInput, LumenPhoneNumberView, LumenCountryFlag, the phone types, the flags and the metadata, with one image per distinct flag. The LumenFonts product holds the font files. The icon, selectedIcon and LumenSpeedDialAction and LumenTooltipTopic icon properties are no longer public. LumenAttachment defaults to the doc symbol and an icon LumenTooltip to info.circle.",
+      "migration": "Link LumenIcons and import it where code passes a catalog name: or icon:, or switch the call to systemName:. Link LumenPhone and import it where code uses the phone field or phone types. Link LumenFonts when the app uses theme fonts; see swift-fonts-opt-in.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "Package.swift",
+        "packages/swift/Sources/LumenIcons/LumenIcons.swift",
+        "packages/swift/Sources/LumenIcons/ComponentIcons.swift",
+        "packages/swift/Sources/LumenUI/ChromeIcons.swift",
+        "packages/swift/Sources/LumenPhone/PhoneFlags.generated.swift",
+        "packages/swift/Tests/LumenIconsTests/CatalogIconTests.swift",
+        "packages/swift/Tests/LumenPhoneTests/PhoneComponentsTests.swift",
+        "scripts/smoke-swift-package-candidate.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+    },
+    {
+      "id": "swift-shared-tokens",
+      "kind": "breaking",
+      "area": "Swift widget tokens",
+      "currentContract": "Lumen 6 LumenWidgetUI generates its own LumenWidgetColors, LumenWidgetColorPalette, LumenWidgetSpacing and LumenWidgetRadius, copies of the LumenUI tokens under other names.",
+      "replacement": "Lumen 7 generates the tokens once, in a resource-free LumenTokens module that LumenUI and LumenWidgetUI both re-export. LumenColors, LumenColorPalette, LumenSpacing, LumenRadius and the other token types are the same types in an app and its widget, with unchanged values.",
+      "migration": "In widget code, replace LumenWidgetColors with LumenColors, LumenWidgetColorPalette with LumenColorPalette, LumenWidgetSpacing with LumenSpacing and LumenWidgetRadius with LumenRadius.",
+      "packages": ["LumenUI", "LumenWidgetUI"],
+      "evidence": [
+        "Package.swift",
+        "packages/swift/Sources/LumenTokens/Tokens.generated.swift",
+        "packages/swift-widget/Sources/LumenWidgetUI/Exports.swift",
+        "packages/swift-widget/Tests/LumenWidgetUITests/WidgetComponentTests.swift",
+        "scripts/generate-platform-tokens.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/swift/README.md",
+        "packages/swift-widget/README.md"
+      ]
+    },
+    {
+      "id": "swift-fonts-opt-in",
+      "kind": "breaking",
+      "area": "Swift theme fonts",
+      "currentContract": "Lumen 6 LumenUI registers its bundled Inter, Geist, Manrope, Montserrat and Bricolage Grotesque files on first use, so the default, Glass, santi020k, Luminous, Voltage, Signal, Classic, Studio and Aura themes draw text in those faces. LumenThemeTypography takes the bundled file name in resource:.",
+      "replacement": "Lumen 7 themes draw text in the system font until their family is enabled. LumenFonts.register() registers the five faces from the LumenFonts product and enables them; LumenFontRegistry.enable(family:) enables a face the app registers itself. LumenThemeTypography drops resource and takes init(family:headingWeight:headingTracking:). LumenTheme.light and .dark resolve their fonts when read.",
+      "migration": "Link LumenFonts and call LumenFonts.register() once at launch, before the first theme is built, to keep the Lumen 6 type. Remove resource: from LumenThemeTypography; for an app-owned face, register it with Core Text and call LumenFontRegistry.enable(family:).",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenFonts/LumenFonts.swift",
+        "packages/swift/Sources/LumenUI/ThemeTreatments.swift",
+        "packages/swift/Sources/LumenUI/LumenTheme.swift",
+        "packages/swift/Tests/LumenFontsTests/LumenFontsTests.swift",
+        "packages/swift/Tests/LumenUITests/NamedThemeTreatmentTests.swift",
+        "scripts/lib/named-themes.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+    },
+    {
+      "id": "swift-theme-color-scheme-default",
+      "kind": "breaking",
+      "area": "Swift theme appearance",
+      "currentContract": "Lumen 6 lumenTheme(_:enforceColorScheme:applyTint:) defaults enforceColorScheme to true, so a theme sets its scene's appearance unless the call passes false.",
+      "replacement": "Lumen 7 defaults enforceColorScheme to false. The scene keeps the system or application appearance, and Lumen components still read the theme's palette.",
+      "migration": "Pass enforceColorScheme: true where the theme should set the scene's appearance. Calls that pass false can drop the argument.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/LumenTheme.swift",
+        "packages/swift/Tests/LumenUITests/ThemeAppearanceTests.swift"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+    },
+    {
+      "id": "swift-native-names",
+      "kind": "breaking",
+      "area": "Swift names",
+      "currentContract": "Lumen 6 SwiftUI names LumenTableColumnAlignment, LumenBoxPlotLabels, LumenSelectionOrientation and LumenButtonGroupOrientation, and LumenKanbanMoveDetail reports card, fromColumnId, toColumnId, fromIndex and toIndex.",
+      "replacement": "Lumen 7 uses LumenTableCellAlignment and LumenBoxPlotStatisticLabels, SwiftUI Axis for checkbox group, radio card group and button group orientation, and the core move detail shape: LumenKanbanMoveDetail reports itemId, fromColumn, toColumn, beforeId and input, a LumenKanbanMoveInput of keyboard or pointer.",
+      "migration": "Rename LumenTableColumnAlignment to LumenTableCellAlignment and LumenBoxPlotLabels to LumenBoxPlotStatisticLabels. Replace LumenSelectionOrientation and LumenButtonGroupOrientation with Axis; .horizontal and .vertical call sites compile unchanged. In onMove, read itemId, fromColumn and toColumn, and use beforeId in place of toIndex; look the card up by itemId where the label is needed.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/KanbanModels.swift",
+        "packages/swift/Sources/LumenUI/TableModels.swift",
+        "packages/swift/Sources/LumenUI/ExpandedChartComponents.swift",
+        "packages/swift/Sources/LumenUI/EverydaySelectionComponents.swift",
+        "packages/swift/Sources/LumenUI/AdditionalComponents.swift",
+        "packages/swift/Tests/LumenUITests/KanbanTests.swift"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
     }
   ],
   "removedExports": [

@@ -996,7 +996,9 @@ LumenIcon(
     name = LumenIconName.BrandGithub,
     contentDescription = "GitHub"
 )`,
-      apple: `LumenIcon(
+      apple: `import LumenIcons
+
+LumenIcon(
     name: .search,
     size: .md,
     label: "Search"
@@ -1097,7 +1099,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     contentDescription = "Settings",
     onClick = ::openSettings
 )`,
-      apple: `LumenIconButton(
+      apple: `import LumenIcons
+
+LumenIconButton(
     name: .settings,
     label: "Settings",
     action: openSettings
@@ -1315,7 +1319,8 @@ struct SaveActionsExample: View {
           label: 'Loading and disabled'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NewProjectButtonExample: View {
@@ -5386,7 +5391,8 @@ fun NoResultsExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NoProjectsExample: View {
@@ -5402,7 +5408,8 @@ struct NoProjectsExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct EmptyDraftsExample: View {
@@ -5423,7 +5430,8 @@ struct EmptyDraftsExample: View {
           label: 'With action'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NoResultsExample: View {
@@ -5678,7 +5686,8 @@ fun MemberRowExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FolderRowExample: View {
@@ -5697,7 +5706,8 @@ struct FolderRowExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct MemberRowExample: View {
@@ -5875,7 +5885,8 @@ fun TrialBannerExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct MaintenanceBannerExample: View {
@@ -7827,7 +7838,8 @@ fun FileMenuExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ProjectMenuExample: View {
@@ -7849,7 +7861,8 @@ struct ProjectMenuExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FileMenuExample: View {
@@ -9256,7 +9269,8 @@ struct PrivacyHelpExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ProjectRolesHelp: View {
@@ -11817,7 +11831,8 @@ fun FavoriteToggle() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ToggleButtonExample: View {
@@ -11916,7 +11931,8 @@ fun FormattingToolbar() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ToggleGroupExample: View {
@@ -12115,7 +12131,8 @@ fun ActivitySummariesCard() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct CheckboxCardExample: View {
@@ -12212,7 +12229,8 @@ fun WorkspacePlanPicker() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct RadioCardExample: View {
@@ -12584,7 +12602,8 @@ fun WebsiteField() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct InputGroupExample: View {
@@ -13058,7 +13077,8 @@ fun ReportAttachment() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct AttachmentExample: View {
@@ -13145,7 +13165,8 @@ fun ProjectFiles() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct AttachmentListExample: View {
@@ -13225,7 +13246,8 @@ fun NotificationsButton() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FloatingBadgeExample: View {
@@ -13469,7 +13491,8 @@ fun CreateSpeedDial() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct SpeedDialExample: View {
@@ -13745,7 +13768,8 @@ fun EditorToolbars(onUndo: () -> Unit, onRedo: () -> Unit, onPublish: () -> Unit
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FormattingToolbar: View {

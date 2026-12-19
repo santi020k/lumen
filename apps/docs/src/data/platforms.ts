@@ -504,7 +504,7 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
       },
       {
         description:
-          'Select the LumenUI library product and attach it to the application target that renders your SwiftUI views.',
+          'Select the LumenUI library product and attach it to the application target that renders your SwiftUI views. Add LumenIcons for the shared icon catalog, LumenPhone for phone fields and LumenFonts for theme fonts only when the app uses them.',
         title: 'Link LumenUI to the target'
       },
       {
@@ -569,7 +569,7 @@ var body: some Scene {
           value: 'preference'
         }
       ],
-      note: 'The v6 default uses cool neutrals, graphite actions, violet emphasis and bundled Inter. Apply .lumenThemeScope(.classic) to keep the earlier warm palette and Montserrat. Use public components and semantic roles so SF Symbols, native controls, and presented views follow the same appearance.',
+      note: 'The default theme uses cool neutrals, graphite actions and violet emphasis, in Inter once the app calls LumenFonts.register() at launch and in the system font before. Apply .lumenThemeScope(.classic) to keep the earlier warm palette and Montserrat. Use public components and semantic roles so SF Symbols, native controls, and presented views follow the same appearance.',
       verification: [
         'Preview every supported device family in light and dark appearances.',
         'Check sheets, menus, focus rings, and system controls as well as the main view.',

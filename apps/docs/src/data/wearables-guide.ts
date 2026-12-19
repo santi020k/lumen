@@ -45,8 +45,9 @@ export const wearableSetupExamples: WearableCodeExample[] = [
     exact: "${releaseManifest.release.swift.tag.slice(1)}"
 )
 
-// In that target's dependencies:
-.product(name: "LumenUI", package: "lumen")`,
+// In that target's dependencies. Add LumenIcons for the catalog icons the screen below uses.
+.product(name: "LumenUI", package: "lumen"),
+.product(name: "LumenIcons", package: "lumen")`,
     label: 'Swift Package Manager',
     language: 'swift',
     value: 'swift'
@@ -74,7 +75,8 @@ dependencies {
 
 export const wearableScreenExamples: WearableCodeExample[] = [
   {
-    code: String.raw`import LumenUI
+    code: String.raw`import LumenIcons
+import LumenUI
 import SwiftUI
 
 @main

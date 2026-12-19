@@ -60,18 +60,17 @@ Try the native components in [Lumen Playground on the App Store](https://apps.ap
 for iPhone, iPad, and Mac, or browse the
 [Apple playground guide](https://lumen.santi020k.com/docs/apple/playground).
 
-`LumenPhoneInput` is implemented entirely inside `LumenUI`; consumers do not resolve or link a
-separate phone-number package. Lumen ships a compact generated metadata resource and owns the Swift
-parsing, validation, E.164, country-detection, formatting, and picker behavior. Maintainers refresh
-that resource with `pnpm run generate:swift-phone-metadata` when the workspace phone metadata is
-updated.
+`LumenPhoneInput` lives in the `LumenPhone` product, with its flag images and a compact generated
+metadata resource. Lumen owns the Swift parsing, validation, E.164, country-detection, formatting,
+and picker behavior, so no other phone-number package is needed. Maintainers refresh that resource
+with `pnpm run generate:swift-phone-metadata` when the workspace phone metadata is updated.
 
 Widget extensions that only need semantic presentation should link the separate `LumenWidgetUI`
 product documented in [`packages/swift-widget`](https://github.com/santi020k/lumen/tree/main/packages/swift-widget). It avoids linking the complete
 application component catalog and keeps timelines, App Intents, deep links, and backgrounds owned
 by the widget target.
 
-Checkbox, radio-group, and segmented-control labels follow the active theme’s bundled font,
+Checkbox, radio-group, and segmented-control labels follow the active theme’s font,
 including their supporting descriptions. Their native target sizes and Dynamic Type scaling remain
 unchanged when switching themes.
 
@@ -143,6 +142,19 @@ targets: [
 ]
 ```
 
+Add only the products the app uses. `LumenUI` carries no resources; the others bundle files:
+
+| Product         | Contents                                                                                                                   | Import                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `LumenUI`       | Theme, tokens and components. Icons are SF Symbols and text uses the system font.                                          | `import LumenUI`       |
+| `LumenIcons`    | The shared icon catalog: `LumenIconName` and the `name:` and `icon:` initializers.                                         | `import LumenIcons`    |
+| `LumenPhone`    | `LumenPhoneInput`, `LumenPhoneNumberView`, flags and phone metadata.                                                       | `import LumenPhone`    |
+| `LumenFonts`    | Inter, Geist, Manrope, Montserrat and Bricolage Grotesque, and `LumenFonts.register()`.                                    | `import LumenFonts`    |
+| `LumenWidgetUI` | WidgetKit presentation. See [`packages/swift-widget`](https://github.com/santi020k/lumen/tree/main/packages/swift-widget). | `import LumenWidgetUI` |
+
+`LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
+one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
+
 Use `.package(url: "https://github.com/santi020k/lumen", from: "6.2.0")` instead when the
 application's update policy accepts later compatible releases. Commit `Package.resolved` for
 applications, generated Xcode projects, and CI builds, then verify its `version` is `6.2.0` and its
@@ -166,7 +178,7 @@ struct AppContent: View {
             LumenText("Welcome", variant: .title)
             LumenButton("Continue", action: continueFlow)
             LumenIconButton(
-                name: .search,
+                systemName: "magnifyingglass",
                 label: "Search",
                 action: openSearch
             )
@@ -377,11 +389,12 @@ the selected Lumen light or dark palette. Construct `LumenColorPalette` directly
 application intentionally owns every semantic color.
 
 Apply the modifier to every independent scene that presents Lumen content, including macOS window,
-settings, menu-bar, widget, and preview roots. With `enforceColorScheme: false`, system appearance
-changes remain application-owned while Lumen components read the supplied palette. With
-`applyTint: false`, Lumen does not replace an application-owned native tint.
+settings, menu-bar, widget, and preview roots. By default, system appearance changes remain
+application-owned while Lumen components read the supplied palette. Pass `enforceColorScheme: true`
+to set the scene's appearance from the theme's scheme. With `applyTint: false`, Lumen does not
+replace an application-owned native tint.
 
-As of v4.2, `enforceColorScheme: false` leaves the host's appearance preference untouched in either
+Without `enforceColorScheme: true`, Lumen leaves the host's appearance preference untouched in either
 modifier order. A caller's `.preferredColorScheme(.dark)` or `.preferredColorScheme(.light)` remains
 effective whether it appears before or after `.lumenTheme(...)`; without a caller preference, the
 host appearance is inherited. The supplied Lumen palette still determines Lumen semantic colors.
@@ -434,17 +447,20 @@ expanded/compact content with `.lumenTabViewBottomAccessory` and `LumenTabAccess
 the system tab behavior; earlier supported iOS releases retain the normal tab bar and use a
 token-aware safe-area accessory fallback.
 Components preserve Dynamic Type, SwiftUI environment behavior, and native accessibility instead
-of reproducing DOM behavior. `LumenIconName` provides all canonical Lucide interface icons and
-namespaced Font Awesome Free brands used by web, React Native, and Compose. Use
+of reproducing DOM behavior. `LumenUI` draws its own chrome, such as chevrons, check marks, close
+buttons and status icons, with SF Symbols, and every component that shows an icon takes
+`systemName:`.
+
+The `LumenIcons` product adds `LumenIconName`, the canonical Lucide interface icons and namespaced
+Font Awesome Free brands used by web, React Native, and Compose. Import it to use
 `LumenIcon(name: .search)`, `LumenIcon(name: .brandGithub)`, or
-`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. `LumenEmptyState`,
-`LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`,
-`LumenWatchStatus`, and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
-`Image(lumenIcon: .house)` returns a template image for native `tabItem`, `Menu`, `Label`, and
-toolbar content. Banner and status bar tones default to the same catalog icons as Compose and React
-Native. The existing `systemName` initializers remain available for platform-specific controls
-that should follow SF Symbols conventions. Standalone icons are decorative unless labeled, and
-icon-only buttons require a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
+`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. With it,
+`LumenEmptyState`, `LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`,
+`LumenMenuItem`, `LumenAttachment`, `LumenToggleButton`, `LumenCheckboxCard`, `LumenSpeedDialAction`,
+`LumenTooltip`, `LumenWatchStatus`, and `LumenNavigationItem` (with `selectedIcon:`) also take
+`icon: LumenIconName`, and `Image(lumenIcon: .house)` returns a template image for native `tabItem`,
+`Menu`, `Label`, and toolbar content. Examples on this page that pass `name:` or `icon:` import
+`LumenIcons`. Standalone icons are decorative unless labeled, and icon-only buttons require a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
 boundary.
 
 `LumenDisclosure` supports concise text labels and rich application-owned label views, with either
@@ -724,13 +740,33 @@ chrome that keeps the full hit target, and its cards are flat, with full line bo
 shadow. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
 corners of 8, 12 and 20 pt, rounded controls, and a violet-to-blue brand gradient on primary
 actions. Its glow elevation lights raised layers with the brand color. Dark Aura uses light
-gradient stops under a dark label. LumenUI registers the bundled
-variable fonts for the process on first use and falls back to the system font when registration
-fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
-[FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
-The default and Glass presets and the santi020k theme use bundled Inter through the same automatic
-registration, as on the web. No app font-loader step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
-and platform setup differences.
+gradient stops under a dark label.
+
+Themes use the system font until their family is registered. Link the `LumenFonts` product and
+call `LumenFonts.register()` once at launch, before the first theme is built:
+
+```swift
+import LumenFonts
+import SwiftUI
+
+@main
+struct ExampleApp: App {
+    init() {
+        LumenFonts.register()
+    }
+
+    var body: some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+```
+
+The default and Glass presets and the santi020k theme then use Inter, as on the web. An app that
+bundles a face itself can call `LumenFontRegistry.enable(family:)` after registering it. Text keeps
+Dynamic Type scaling either way. The fonts are licensed under the SIL Open Font License; see
+[FONT_NOTICES.md](Sources/LumenFonts/Resources/FONT_NOTICES.md). See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog and platform setup
+differences.
 
 Each named theme uses solid surfaces by default. Pick the Glass preset through
 `LumenTheme(preset: .glass, scheme: .light)`. Surface and Card also support explicitly selected
@@ -984,7 +1020,7 @@ increase. The application owns conversion calculations and stage order.
 `LumenBoxPlot` accepts `LumenBoxPlotDatum` with precomputed `min`, `q1`, `median`, `q3`, `max`
 and `outliers`. Statistics must be all missing or all finite and ordered; missing statistics cannot
 have outliers. All rows share one domain, including outliers. Supply `statisticLabels` using
-`LumenBoxPlotLabels` to localize quartiles and other statistic labels.
+`LumenBoxPlotStatisticLabels` to localize quartiles and other statistic labels.
 
 ```swift
 LumenFunnelChart(data: [
@@ -1532,12 +1568,12 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default and Glass presets and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. `LumenNamedTheme.santi020k` uses Inter too, with the default heading style. Dynamic Type and explicitly supplied text styles remain supported. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
+The v6 default and Glass presets and `LumenTheme.light` / `.dark` use Inter once `LumenFonts.register()` has run, and the system font before. `LumenNamedTheme.santi020k` uses Inter too, with the default heading style. Dynamic Type and explicitly supplied text styles remain supported. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
 
 ## Lumen Classic
 
 Use `LumenTheme(.classic, scheme: .light)` for the previous warm neutrals, teal actions, Montserrat,
-and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
+and 6/10/12px radii. Montserrat needs `LumenFonts.register()`; without it, Classic uses the system font.
 The redesigned default remains unchanged. Native charts use the existing named-theme teal
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
@@ -1627,7 +1663,9 @@ ring. Counts from 2 through 24 match web Meter; other counts preserve a continuo
 values remain proportional, and the host-localized `valueLabel` describes one accessible measurement.
 
 Both `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove`, called after updating their binding
-for a valid drag or accessible-control request. `LumenKanbanMoveDetail` provides the original `card`,
-`fromColumnId`, `toColumnId`, `fromIndex` and `toIndex`. Indices are zero-based, with the destination
-measured after removing the card. No-op, disabled, read-only or capacity-blocked moves emit nothing.
+for a valid drag or accessible-control request. `LumenKanbanMoveDetail` has the same shape as the
+web detail: `itemId`, `fromColumn`, `toColumn`, `beforeId` and `input`. `beforeId` names the card the
+moved card now sits before, or is `nil` at the end of the column. `input` is `.pointer` for a drag
+and `.keyboard` for the move buttons. No-op, disabled, read-only or capacity-blocked moves emit
+nothing.
 The host owns persistence and confirmation; this callback reports a request, not a successful save.

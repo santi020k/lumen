@@ -6,7 +6,8 @@
 Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
 engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
 on every page that shows one, browser phone inputs load the phone engine when they render, and Elements loads chart and phone
-elements only when a page registers one. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
+elements only when a page registers one. Web component APIs don't change; SwiftUI apps link
+the resource products they use. Start by updating packages together, then run `lumen doctor`
 and fix the imports it reports.
 
 The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
@@ -26,6 +27,8 @@ the replacement.
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
+| SwiftUI packages          | `LumenUI` has no resources; icons, phone and fonts are separate products                     | Link the products you use; see [SwiftUI](#5-update-swiftui-apps)                               |
+| SwiftUI themes            | System font until `LumenFonts.register()`; appearance left to the app                        | Register fonts at launch; see [SwiftUI fonts](#swiftui-fonts)                                  |
 
 ## 1. Update packages together
 
@@ -301,3 +304,111 @@ places look different:
   variable instead, for example `--ui-text-body-sm`, so the change reaches every component.
 
 Screenshot tests of Paper pages and phone-width heroes need new baselines.
+
+## 5. Update SwiftUI apps
+
+Lumen 7 splits the Swift package so an app bundles only the resources it uses. `LumenUI` drops from
+about 26 MB of resources to none.
+
+### SwiftUI products
+
+| Product         | Holds                                                              | Link it when the app                     |
+| --------------- | ------------------------------------------------------------------ | ---------------------------------------- |
+| `LumenUI`       | Themes, tokens and components, with SF Symbols and the system font | Uses Lumen                               |
+| `LumenIcons`    | `LumenIconName`, its images and the `name:` and `icon:` arguments  | Shows icons from the shared catalog      |
+| `LumenPhone`    | `LumenPhoneInput`, the phone types, flags and metadata             | Has a phone field or shows phone numbers |
+| `LumenFonts`    | Inter, Geist, Manrope, Montserrat and Bricolage Grotesque          | Wants the theme fonts                    |
+| `LumenWidgetUI` | WidgetKit presentation                                             | Has a widget extension                   |
+
+```swift
+.target(
+    name: "YourApp",
+    dependencies: [
+        .product(name: "LumenUI", package: "lumen"),
+        .product(name: "LumenIcons", package: "lumen")
+    ]
+)
+```
+
+Catalog icons need `import LumenIcons`. Without it, these calls don't compile:
+
+- `LumenIcon(name:)`, `LumenIconButton(name:)` and `Image(lumenIcon:)`.
+- `LumenNavigationItem(_:value:icon:selectedIcon:)`.
+- The `icon: LumenIconName` initializers of `LumenEmptyState`, `LumenBanner`, `LumenStat`,
+  `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`, `LumenAttachment`,
+  `LumenToggleButton`, `LumenCheckboxCard`, `LumenSelectionCardOption`, `LumenSpeedDialAction`,
+  `LumenTooltip`, `LumenTooltipTopic` and `LumenWatchStatus`.
+
+Each of these components also takes `systemName:` for an SF Symbol, so an app that doesn't need the
+shared catalog can switch to that instead.
+
+Also changed:
+
+- Lumen's own chevrons, check marks, close buttons and status icons are SF Symbols. Update
+  screenshot baselines.
+- `LumenAttachment` without an icon shows the `doc` symbol, and `LumenTooltip` with an icon button
+  defaults to `info.circle`.
+- The `icon` and `selectedIcon` properties of `LumenNavigationItem`, and the `icon` property of
+  `LumenSelectionCardOption`, `LumenTooltipTopic` and `LumenSpeedDialAction`, are no longer public.
+  `systemName` and `selectedSystemName` stay public.
+
+Phone fields need `import LumenPhone`, for `LumenPhoneInput`, `LumenPhoneNumberView`,
+`LumenCountryFlag`, `LumenPhoneNumber`, `LumenPhoneCountry` and `LumenPhoneCountries`.
+
+### SwiftUI widget tokens
+
+`LumenUI` and `LumenWidgetUI` both re-export one token module, so a widget uses the app's token
+types. The values don't change.
+
+| Lumen 6                   | Lumen 7             |
+| ------------------------- | ------------------- |
+| `LumenWidgetColors`       | `LumenColors`       |
+| `LumenWidgetColorPalette` | `LumenColorPalette` |
+| `LumenWidgetSpacing`      | `LumenSpacing`      |
+| `LumenWidgetRadius`       | `LumenRadius`       |
+
+### SwiftUI fonts
+
+Themes draw text in the system font until their family is registered. To keep the Lumen 6 type,
+link `LumenFonts` and register the faces once at launch, before the first theme is built:
+
+```swift
+import LumenFonts
+import SwiftUI
+
+@main
+struct ExampleApp: App {
+    init() {
+        LumenFonts.register()
+    }
+
+    var body: some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+```
+
+`LumenThemeTypography` drops `resource:`. A theme with its own face takes
+`LumenThemeTypography(family:headingWeight:headingTracking:)`; register the font with Core Text or
+`UIAppFonts`, then call `LumenFontRegistry.enable(family:)`.
+
+### SwiftUI appearance
+
+`lumenTheme(_:enforceColorScheme:applyTint:)` now defaults `enforceColorScheme` to `false`. The
+scene keeps the system or app appearance, and Lumen components still read the theme's palette.
+Pass `enforceColorScheme: true` where the theme should set the appearance. A call that passes
+`false` can drop the argument.
+
+### SwiftUI names
+
+| Lumen 6                                                    | Lumen 7                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------- |
+| `LumenTableColumnAlignment`                                | `LumenTableCellAlignment`                            |
+| `LumenBoxPlotLabels`                                       | `LumenBoxPlotStatisticLabels`                        |
+| `LumenSelectionOrientation`, `LumenButtonGroupOrientation` | SwiftUI `Axis`                                       |
+| `LumenKanbanMoveDetail.card`, `fromColumnId`, `toColumnId` | `itemId`, `fromColumn`, `toColumn`                   |
+| `LumenKanbanMoveDetail.fromIndex`, `toIndex`               | `beforeId`, the card it now sits before, and `input` |
+
+`orientation: .horizontal` and `.vertical` compile unchanged. `input` is `.pointer` for a drag and
+`.keyboard` for the move buttons. Where `onMove` shows the card's label, look the card up by
+`itemId`.
