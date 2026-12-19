@@ -26,12 +26,20 @@ app_path="${build_dir}/Build/Products/Debug/Lumen Playground.app"
 
 # An unscoped PRODUCT_BUNDLE_IDENTIFIER override also renames SwiftPM resource
 # bundles. Asset catalogs with the same identifier collide when the app loads them.
+# LumenUI itself has no resources; the icon, phone and font products each bring a bundle.
 app_identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app_path}/Contents/Info.plist")"
-resource_identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app_path}/Contents/Resources/LumenUI_LumenUI.bundle/Contents/Info.plist")"
-if [[ "${app_identifier}" != com.santi020k.lumen.playground.local || -z "${resource_identifier}" || "${resource_identifier}" == "${app_identifier}" ]]; then
-  echo "The local app and LumenUI resources must have distinct bundle identifiers." >&2
+resource_bundles=("${app_path}/Contents/Resources/"LumenUI_*.bundle)
+if [[ "${app_identifier}" != com.santi020k.lumen.playground.local || ! -d "${resource_bundles[0]}" ]]; then
+  echo "The local app and Lumen resources must have distinct bundle identifiers." >&2
   exit 1
 fi
+for resource_bundle in "${resource_bundles[@]}"; do
+  resource_identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${resource_bundle}/Contents/Info.plist")"
+  if [[ -z "${resource_identifier}" || "${resource_identifier}" == "${app_identifier}" ]]; then
+    echo "The local app and Lumen resources must have distinct bundle identifiers." >&2
+    exit 1
+  fi
+done
 
 # Local ad-hoc signing enables launching the development bundle without a team.
 # Distribution continues through the repository's protected release workflow.
