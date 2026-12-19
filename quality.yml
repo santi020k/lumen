@@ -156,6 +156,9 @@ hooks:
         command: pnpm
         args: [run, pre-commit]
   pre-push:
+    # Quality exports QUALITY_PUSH_BASE and QUALITY_PUSH_HEAD for one fast-forward update of an existing
+    # branch; scripts/pre-push.mjs then checks only what changed since the remote branch.
+    expose_push_range: true
     steps:
       - name: Run pre-push gate
         command: pnpm

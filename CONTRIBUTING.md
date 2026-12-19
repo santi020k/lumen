@@ -116,7 +116,12 @@ pnpm run validate
 
 Use `pnpm run check:affected` for the normal development loop. It compares the current branch with
 `origin/main`, runs build, typecheck, and tests only for changed packages and their downstream
-consumers, then lints and spell-checks the changed files. The pre-push hook uses the same command.
+consumers, then lints and spell-checks the changed files.
+
+The pre-push hook runs `scripts/pre-push.mjs`. When `pnpm run validate` last passed on the exact
+tree being pushed, from a checkout with no local changes, the hook skips its checks. Otherwise it
+runs `check:affected`: against the remote branch when Quality reports one fast-forward of an
+existing branch (`expose_push_range`), and against `origin/main` for a new branch or any other push.
 
 Set `TURBO_SCM_BASE` and, when needed, `TURBO_SCM_HEAD` to compare another range. Use the individual
 `build:affected`, `typecheck:affected`, `test:affected`, and `lint:affected` commands when iterating
@@ -218,7 +223,8 @@ import it; `test:pawl` fails if a repository file starts importing another works
 `pawl` task; `quality check --only pawl --require-checks` exercises that integration.
 `pnpm run test:pawl` covers its reporting.
 It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't execute.
-The pre-commit hook runs `pawl fix`, `pawl check`, and Tilde on staged files.
+The pre-commit hook runs `pawl fix` and Tilde on staged files. `pawl fix` fails on every finding
+it can't fix, with the same exit code as `pawl check`, so a second check would only repeat it.
 
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.
@@ -462,10 +468,12 @@ so they are excluded from site-navigation validation. Run
 `pnpm --filter @santi020k/lumen-docs run audit:seo` against the current build when changing navigation
 or search data. The same audit checks sitemap coverage and excludes internal/noindex pages.
 
-Keep docs routes without a file extension or trailing slash (except `/`). The docs post-build step
-packages validated Astro output from `dist` into `cloudflare/dist`, using flat HTML files so
-Cloudflare Pages serves canonical URLs directly. Deploy that artifact; raw directory output redirects
-to trailing-slash URLs. Keep navigation, sitemap, structured data, and RSS links consistent.
+Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
+packages validated Astro output from `dist` into `cloudflare/dist` with the docs
+`prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
+directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
+rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
 verify something they could not confidently complete before reading it.

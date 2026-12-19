@@ -161,10 +161,11 @@ any broader instruction to validate during development, at handoff, or after loc
   Still write or update the tests the change needs, and still run the required `generate:*` scripts,
   because their output is committed source.
 - Local commits and local merges into the release branch need no extra checks. The `pre-commit`
-  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and Tilde on the staged
-  files; fix what it reports instead of bypassing it.
-- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
-  The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.
+  hook already runs `lint-staged`, which runs `pawl fix` (it fails on what it can't fix) and
+  Tilde on the staged files; fix what it reports instead of bypassing it.
+- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision,
+  from a checkout with no local changes. The `pre-push` hook then skips that exact tree; for any
+  other tree it runs `pnpm run check:affected`.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
   resolve by reading the code. Prefer one test file, such as `pnpm exec vitest run <file>`.
 - In the handoff, say which checks were deferred. Never claim a check passed unless it ran.

@@ -100,7 +100,9 @@ jobs:
 
       - name: Build fresh docs
         # Direct execution keeps docs, OG generation, and the deployment archive fresh.
-        run: pnpm --filter @santi020k/lumen-docs run build
+        run: >-
+          pnpm --filter @santi020k/lumen-docs run build &&
+          pnpm --filter @santi020k/lumen-docs run prepare:cloudflare
 
       - name: Bind the built archive to this revision
         id: archive
