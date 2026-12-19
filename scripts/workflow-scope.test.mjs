@@ -166,7 +166,9 @@ test('Apple CLI keeps manual and release qualification full with no changed file
       { event: 'workflow_dispatch', branch: '', base: '', full: true },
       { event: 'pull_request', branch: 'release/v5.3.0', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'release/next', base: 'HEAD', full: true },
-      { event: 'pull_request', branch: 'feature/button', base: 'HEAD', full: false }
+      { event: 'pull_request', branch: 'feature/button', base: 'HEAD', full: false },
+      // A draft release pull request defers every Apple gate until it is ready for review.
+      { event: 'pull_request', branch: 'release/v7.0.0', base: 'HEAD', draft: 'true', full: false }
     ]) {
       const outputPath = join(directory, crypto.randomUUID())
 
@@ -181,7 +183,8 @@ test('Apple CLI keeps manual and release qualification full with no changed file
             GITHUB_EVENT_NAME: context.event,
             HEAD_REF: context.branch,
             GITHUB_REPOSITORY: 'santi020k/lumen',
-            HEAD_REPOSITORY: 'santi020k/lumen'
+            HEAD_REPOSITORY: 'santi020k/lumen',
+            PULL_REQUEST_DRAFT: context.draft ?? 'false'
           }
         }
       )
@@ -785,10 +788,17 @@ test('browser caches follow the Playwright version and cache hits retain operati
 
   assert.doesNotMatch(action, /--with-deps/u)
 
-  for (const source of [ci, canary]) {
-    assert.match(source, /task-cache-path: \.turbo\/cache/u)
+  assert.match(canary, /task-cache-path: \.turbo\/cache/u)
 
-    assert.match(source, /cache: gradle/u)
+  // The required build reads task outputs from Turbo's remote cache, not from a cache this pull request saves.
+  const build = ci.split('  build:\n')[1]
+
+  assert.doesNotMatch(build, /task-cache-(?:path|key):/u)
+
+  assert.match(build, /TURBO_TOKEN: \$\{\{ secrets\.TURBO_TOKEN \}\}/u)
+
+  for (const source of [ci, canary]) {
+    assert.match(source, /uses: \.\/\.github\/actions\/compose-gradle-cache\n/u)
   }
 })
 
@@ -1523,17 +1533,23 @@ test('Compose library gates and device checks run as independent jobs', async ()
     assert.ok(device.includes(command), command)
   }
 
+  // Instrumentation and captures each boot an emulator, so they run as two suites side by side.
+  assert.match(device, /suite: \[instrumentation, captures\]/u)
+
+  assert.match(device, /name: compose-android-test-reports-\$\{\{ matrix\.suite \}\}/u)
+
   for (const job of [library, device]) {
     assert.match(job, /if: needs\.classify\.outputs\.android == 'true'/u)
 
-    assert.match(job, /cache: gradle/u)
+    assert.match(job, /uses: \.\/\.github\/actions\/compose-gradle-cache\n/u)
+
+    assert.doesNotMatch(job, /cache: gradle/u)
   }
 })
 
 test('main seeds the shared caches with the exact keys pull request jobs read', async () => {
   const seed = await readRepositoryFile('.github/workflows/ci-caches.yml')
   const keys = source => [...source.matchAll(/^ {10}key: (swift-[^\n]+)$/gmu)].map(match => match[1]).sort()
-  const gradlePaths = source => /cache: gradle\n\s+cache-dependency-path: \|\n((?: {12}[^\n]+\n)+)/u.exec(source)?.[1]
 
   assert.match(seed, /push:\n\s+branches: \[main\]/u)
 
@@ -1569,11 +1585,48 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: xcode-27/u)
 
-  assert.ok(gradlePaths(seed))
+  // Pull requests restore the Compose Gradle cache through one action, so every job computes the same key.
+  // Only main saves it, under the key that action computes.
+  const gradleAction = await readRepositoryFile('.github/actions/compose-gradle-cache/action.yml')
+  const seedGradle = seed.split('  gradle:\n')[1].split('\n  apple:\n')[0]
 
-  assert.equal(gradlePaths(seed), gradlePaths(ci.split('  native-android:\n')[1]))
+  assert.match(gradleAction, /uses: actions\/cache\/restore@[a-f0-9]{40}/u)
 
-  assert.equal(gradlePaths(seed), gradlePaths(canary.split('  compose:\n')[1]))
+  assert.doesNotMatch(gradleAction, /uses: actions\/cache(?:\/save)?@/u)
+
+  assert.match(seedGradle, /uses: \.\/\.github\/actions\/compose-gradle-cache\n\s+with:\n\s+lookup-only: "true"\n/u)
+
+  assert.match(
+    seedGradle,
+    /uses: actions\/cache\/save@[a-f0-9]{40}[^\n]*\n(?:\s+[^\n]+\n)*?\s+key: \$\{\{ steps\.gradle\.outputs\.key \}\}/u
+  )
+
+  assert.doesNotMatch(seed, /cache: gradle/u)
+
+  for (const job of [
+    ci.split('  native-android:\n')[1].split('\n  native-android-device:\n')[0],
+    ci.split('  native-android-device:\n')[1].split('\n  browser-contracts:\n')[0],
+    canary.split('  compose:\n')[1].split('\n  react-native-android:\n')[0]
+  ]) {
+    assert.match(job, /uses: \.\/\.github\/actions\/compose-gradle-cache\n/u)
+
+    assert.doesNotMatch(job, /cache: gradle|lookup-only/u)
+  }
+
+  // Browsers follow the same rule: the action restores them, and only the seeding jobs ask it to save.
+  const playwright = await readRepositoryFile('.github/actions/setup-playwright/action.yml')
+
+  assert.doesNotMatch(playwright, /uses: actions\/cache@/u)
+
+  assert.match(playwright, /if: inputs\.save-cache == 'true' && steps\.browsers\.outputs\.cache-hit != 'true'/u)
+
+  assert.equal(seed.match(/save-cache: "true"/gu).length, 2)
+
+  for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
+    if (name === 'ci-caches.yml') continue
+
+    assert.doesNotMatch(await readRepositoryFile(`.github/workflows/${name}`), /save-cache:/u, name)
+  }
 
   const seeded = /browsers: \[([^\]]+)\]/u.exec(seed)[1].split(', ')
 
@@ -1594,5 +1647,26 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   for (const job of ['gradle', 'apple']) {
     assert.match(seed.split(`  ${job}:\n`)[1].split('    steps:')[0], /github\.event_name != 'schedule'/u)
+  }
+})
+
+test('draft release pull requests wait for review before any macOS job', async () => {
+  const types = /pull_request:\n(?: {4}[^\n]+\n)*? {4}types: \[opened, synchronize, reopened, ready_for_review\]\n/u
+
+  // Apple gates keep their required names and report the deferral from Linux.
+  assert.match(appleWorkflow, types)
+
+  assert.match(appleWorkflow, /PULL_REQUEST_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/u)
+
+  const gate = `if: \${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}`
+
+  for (const name of ['dioxus.yml', 'gpui-theme.yml', 'figma-plugin.yml']) {
+    const workflow = await readRepositoryFile(`.github/workflows/${name}`)
+
+    assert.match(workflow, types, name)
+
+    for (const job of workflow.split('\njobs:\n')[1].split(/\n(?= {2}[a-z][a-z0-9-]*:\n)/u)) {
+      if (job.includes('runs-on: xcode-27')) assert.ok(job.includes(gate), `${name}: ${job.split('\n')[0]}`)
+    }
   }
 })

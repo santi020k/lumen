@@ -65,14 +65,18 @@ const appleScopeRules = [
   }
 ]
 
-/** @param {readonly string[]} paths @param {{ full?: boolean }} options */
-export const classifyApplePaths = (paths, { full = false } = {}) => {
+/** @param {readonly string[]} paths @param {{ full?: boolean, deferred?: boolean }} options */
+export const classifyApplePaths = (paths, { full = false, deferred = false } = {}) => {
   const matches = paths.map(path => appleScopeRules.filter(rule => rule.pattern.test(path)))
   const unknown = matches.some(rules => rules.length === 0)
-  const selected = new Set(full || unknown ? appleChecks : matches.flat().flatMap(rule => rule.checks))
+  let selected = new Set(full || unknown ? appleChecks : matches.flat().flatMap(rule => rule.checks))
   let reason = 'owned-inputs'
 
-  if (full) reason = 'release-or-manual'
+  if (deferred) {
+    selected = new Set()
+
+    reason = 'draft-release'
+  } else if (full) reason = 'release-or-manual'
   else if (unknown) reason = 'unmapped-input'
 
   return {
@@ -90,6 +94,15 @@ export const classifyApplePaths = (paths, { full = false } = {}) => {
 export const requiresFullAppleChecks = ({ eventName, headRef, headRepository, repository }) =>
   eventName === 'workflow_dispatch' ||
   Boolean(repository && headRepository === repository && /^release\//u.test(headRef ?? ''))
+
+/**
+ * A draft release pull request is still being assembled, and each push to it would start the full
+ * macOS qualification again. It waits until the pull request is ready for review: that event, and
+ * every push after it, runs every Apple gate on the revision that can merge. A draft can't merge.
+ * @param {{ draft?: boolean, eventName?: string, headRef?: string, headRepository?: string, repository?: string }} context
+ */
+export const defersAppleChecks = context =>
+  context.eventName === 'pull_request' && context.draft === true && requiresFullAppleChecks(context)
 
 // Mirrors the CI workflow trigger: every pull request that targets main.
 /** @param {{ eventName?: string, baseRef?: string }} context */
@@ -427,13 +440,17 @@ const runCli = async () => {
   let classification
 
   if (workflow === 'apple') {
+    const context = {
+      draft: process.env.PULL_REQUEST_DRAFT === 'true',
+      eventName: process.env.GITHUB_EVENT_NAME,
+      headRef: process.env.HEAD_REF,
+      headRepository: process.env.HEAD_REPOSITORY,
+      repository: process.env.GITHUB_REPOSITORY
+    }
+
     classification = classifyApplePaths(paths, {
-      full: requiresFullAppleChecks({
-        eventName: process.env.GITHUB_EVENT_NAME,
-        headRef: process.env.HEAD_REF,
-        headRepository: process.env.HEAD_REPOSITORY,
-        repository: process.env.GITHUB_REPOSITORY
-      })
+      deferred: defersAppleChecks(context),
+      full: requiresFullAppleChecks(context)
     })
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })

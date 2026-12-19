@@ -109,11 +109,9 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
         uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
@@ -144,12 +142,17 @@ jobs:
           assembleDebug :app:verifyLumenArtifactIsolation
 
   native-android-device:
-    name: Compose device checks
-    # Instrumentation and captures build from source, so they run beside the library gates.
+    name: Compose device checks (${{ matrix.suite }})
+    # Instrumentation and captures build from source, so they run beside the library gates. Each suite
+    # boots its own emulator: run one after the other, they took about 25 minutes.
     needs: [classify, preflight]
     if: needs.classify.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [instrumentation, captures]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -159,11 +162,9 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
         uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
@@ -180,8 +181,10 @@ jobs:
             "emulator" \
             "system-images;android-35;google_apis;x86_64"
 
-      - name: Run Compose accessibility tests on Android
+      - name: Run Compose ${{ matrix.suite }} on Android
         working-directory: packages/compose
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           adb="$android_sdk_root/platform-tools/adb"
@@ -254,19 +257,22 @@ jobs:
             echo "$label completed in $(( SECONDS - started )) seconds"
             echo "::endgroup::"
           }
-          run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
-          run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
-          run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
-            ../../apps/playground-android/build/screenshots
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=android --source=default --tolerance=0.12
+          if [[ "$SUITE" == instrumentation ]]; then
+            run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
+          else
+            run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
+            run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
+              ../../apps/playground-android/build/screenshots
+            pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
+              scripts/sync-native-component-captures.mjs \
+              --compare --platform=android --source=default --tolerance=0.12
+          fi
 
       - name: Preserve Compose Android test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: compose-android-test-reports
+          name: compose-android-test-reports-${{ matrix.suite }}
           path: |
             packages/compose/build/reports/androidTests/
             packages/compose/build/outputs/androidTest-results/
@@ -471,12 +477,12 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
 
+      # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
+      # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
         uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
         with:
           node-version: ${{ matrix.node-version }}
-          task-cache-path: .turbo/cache
-          task-cache-key: ci-build
 
       - name: Bind task cache to the resolved runtime
         shell: bash

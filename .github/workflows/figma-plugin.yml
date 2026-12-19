@@ -3,6 +3,7 @@ name: Figma plugin candidate
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "apps/figma-plugin/**"
       - "packages/core/**"
@@ -54,6 +55,8 @@ concurrency:
 
 jobs:
   apple-exports:
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     runs-on: xcode-27
     timeout-minutes: 30
     env:

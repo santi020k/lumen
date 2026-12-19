@@ -13,6 +13,7 @@ on:
     paths:
       - ".github/actions/setup-playwright/**"
       - ".github/workflows/ci-caches.yml"
+      - ".github/actions/compose-gradle-cache/**"
       - "Package.swift"
       - "apps/playground-android/**/*.gradle*"
       - "apps/playground-apple/Package.swift"
@@ -48,6 +49,7 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: ${{ matrix.browsers }}
+          save-cache: "true"
 
   gradle:
     name: Compose Gradle dependencies
@@ -62,22 +64,34 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+      - name: Look up the Compose Gradle cache
+        id: gradle
+        uses: ./.github/actions/compose-gradle-cache
+        with:
+          lookup-only: "true"
       - name: Install Android platform
+        if: steps.gradle.outputs.cache-hit != 'true'
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-37.0" \
             "build-tools;36.0.0"
       - name: Resolve the dependencies of the pull request Compose jobs
+        if: steps.gradle.outputs.cache-hit != 'true'
         working-directory: packages/compose
         run: |
           ./gradlew test lint apiCheck assembleDebugAndroidTest verifyMavenPublication
           ./gradlew -p ../../apps/playground-android :app:assembleDebug
+          # A running daemon holds cache files open; stop it so the saved copy is consistent.
+          ./gradlew --stop
+      - name: Save the Compose Gradle cache
+        if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.key }}
 
   apple:
     name: Apple dependencies and Swift builds
@@ -96,6 +110,7 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+          save-cache: "true"
       - name: Look up the Swift build cache
         id: swift
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

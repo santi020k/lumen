@@ -6,6 +6,13 @@ inputs:
   browsers:
     description: Space-separated Playwright browser names.
     required: true
+  save-cache:
+    description: >-
+      Save the browsers and package files after a cache miss. Only the cache seeding workflow on main
+      sets it: a cache saved by a pull request is visible to that pull request alone and pushes main's
+      out of the limit.
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
@@ -26,13 +33,14 @@ runs:
         echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
     - name: Restore Playwright browser binaries
       id: browsers
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ github.workspace }}/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ inputs.browsers }}-${{ steps.keys.outputs.version }}
     - name: Restore browser system packages
+      id: system
       if: runner.os == 'Linux'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ github.workspace }}/.cache/playwright-apt
         key: playwright-apt-${{ runner.arch }}-${{ inputs.browsers }}-${{ steps.keys.outputs.version }}-${{ steps.keys.outputs.image }}
@@ -58,3 +66,15 @@ runs:
       run: |
         read -r -a browsers <<< "$BROWSERS"
         bash "$GITHUB_ACTION_PATH/install-system-packages.sh" "$GITHUB_WORKSPACE/.cache/playwright-apt" "${browsers[@]}"
+    - name: Save Playwright browser binaries
+      if: inputs.save-cache == 'true' && steps.browsers.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.cache/ms-playwright
+        key: ${{ steps.browsers.outputs.cache-primary-key }}
+    - name: Save browser system packages
+      if: runner.os == 'Linux' && inputs.save-cache == 'true' && steps.system.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.cache/playwright-apt
+        key: ${{ steps.system.outputs.cache-primary-key }}

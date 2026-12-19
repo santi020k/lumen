@@ -270,11 +270,8 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
       - name: Install Android platform
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"

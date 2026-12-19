@@ -4,6 +4,8 @@ name: Apple native checks
 on:
   pull_request:
     branches: [main]
+    # A draft release pull request defers its macOS gates; marking it ready runs them.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch: {}
 
 permissions:
@@ -45,6 +47,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PULL_REQUEST_DRAFT: ${{ github.event.pull_request.draft }}
         run: >-
           node scripts/classify-workflow-paths.mjs apple
           --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
@@ -75,7 +78,7 @@ jobs:
           test "$CLASSIFICATION_RESULT" = success
           case "$SELECTED" in
             true) echo "Running Apple gate ($SCOPE_REASON)." ;;
-            false) echo "Apple gate is unaffected by these owned inputs." ;;
+            false) echo "Apple gate is not selected ($SCOPE_REASON)." ;;
             *) echo "Missing or invalid Apple scope." >&2; exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

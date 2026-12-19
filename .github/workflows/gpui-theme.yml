@@ -3,6 +3,7 @@ name: GPUI Theme
 on:
   pull_request:
     branches: [main, "release/**"]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/gpui-theme.yml
       - .github/workflows/publish-gpui-ce.yml
@@ -133,6 +134,8 @@ jobs:
 
   examples:
     name: GPUI example (${{ matrix.example }})
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
     # gpui-component (gpui-kit on gpui-pre), and the gpui-ce example runs a headless gpui-ce app.
     runs-on: xcode-27
@@ -184,6 +187,8 @@ jobs:
 
   gpui:
     name: lumen-gpui crate
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     # lumen-gpui builds on gpui-kit (gpui-component on gpui-pre), which compiles a real GPUI backend.
     runs-on: xcode-27
     timeout-minutes: 45
@@ -237,6 +242,8 @@ jobs:
 
   gpui-ce:
     name: lumen-gpui-ce crate
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
     runs-on: xcode-27
     timeout-minutes: 45

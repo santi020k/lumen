@@ -11,6 +11,7 @@ import {
   classifyCanaryPaths,
   classifyChangedNpmPackages,
   classifyCiPaths,
+  defersAppleChecks,
   isCiPullRequest,
   requiresFullAppleChecks
 } from './classify-workflow-paths.mjs'
@@ -115,6 +116,33 @@ test('manual and same-repository release branches retain every Apple gate', () =
   assert.equal(requiresFullAppleChecks({ headRef: 'feature/button', headRepository: repository, repository }), false)
 
   assert.equal(requiresFullAppleChecks({ headRef: 'release/v5.3.0' }), false)
+})
+
+test('a draft release pull request waits for review before its macOS qualification', () => {
+  const repository = 'santi020k/lumen'
+  const release = { eventName: 'pull_request', headRef: 'release/v7.0.0', headRepository: repository, repository }
+
+  assert.equal(defersAppleChecks({ ...release, draft: true }), true)
+
+  const deferred = classifyApplePaths(['packages/swift/Sources/LumenUI/Button.swift', 'new-toolchain.toml'], {
+    deferred: true,
+    full: true
+  })
+
+  assert.equal(deferred.reason, 'draft-release')
+
+  for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual', 'full'])
+    assert.equal(deferred[check], false, check)
+
+  // Ready for review, a manual run, any other pull request, and a fork's release branch keep their gates.
+  for (const context of [
+    { ...release, draft: false },
+    { ...release },
+    { eventName: 'workflow_dispatch', draft: true },
+    { eventName: 'pull_request', draft: true, headRef: 'feature/button', headRepository: repository, repository },
+    { ...release, draft: true, headRepository: 'contributor/lumen' }
+  ])
+    assert.equal(defersAppleChecks(context), false, JSON.stringify(context))
 })
 
 test('Git scope includes both rename sides, deletions and unusual names from the merge base', () => {

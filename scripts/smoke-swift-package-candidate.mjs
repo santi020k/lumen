@@ -1,3 +1,4 @@
+// cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -267,51 +268,42 @@ struct SwiftTaggedConsumer: App {
     ['watchOS', 'generic/platform=watchOS Simulator']
   ]
 
+  const widgetPlatforms = new Set(['iOS', 'watchOS'])
+
+  const buildConsumer = (scheme, destination, derivedData) =>
+    run(
+      'xcodebuild',
+      [
+        '-scheme',
+        scheme,
+        '-destination',
+        destination,
+        '-derivedDataPath',
+        derivedData,
+        // A generic simulator destination otherwise builds every simulator architecture. The API
+        // baseline reads arm64 symbol graphs only, as its own builds do.
+        'ARCHS=arm64',
+        'ONLY_ACTIVE_ARCH=YES',
+        'CODE_SIGNING_ALLOWED=NO',
+        'build'
+      ],
+      consumerDirectory
+    )
+
   for (const [platform, destination] of destinations) {
+    // Both consumers of a platform share its derived data, so the second build reuses the resolved
+    // package graph instead of fetching and planning it again.
     const derivedData = join(temporaryRoot, `DerivedData-${platform}`)
 
-    run(
-      'xcodebuild',
-      [
-        '-scheme',
-        'SwiftTaggedConsumer',
-        '-destination',
-        destination,
-        '-derivedDataPath',
-        derivedData,
-        'CODE_SIGNING_ALLOWED=NO',
-        'build'
-      ],
-      consumerDirectory
-    )
+    buildConsumer('SwiftTaggedConsumer', destination, derivedData)
 
     apiProducts.LumenUI[platform] = join(derivedData, 'Build/Products')
-  }
 
-  const widgetDestinations = [
-    ['iOS', 'generic/platform=iOS Simulator'],
-    ['watchOS', 'generic/platform=watchOS Simulator']
-  ]
+    if (widgetPlatforms.has(platform)) {
+      buildConsumer('SwiftWidgetTaggedConsumer', destination, derivedData)
 
-  for (const [platform, destination] of widgetDestinations) {
-    const derivedData = join(temporaryRoot, `DerivedData-Widget-${platform}`)
-
-    run(
-      'xcodebuild',
-      [
-        '-scheme',
-        'SwiftWidgetTaggedConsumer',
-        '-destination',
-        destination,
-        '-derivedDataPath',
-        derivedData,
-        'CODE_SIGNING_ALLOWED=NO',
-        'build'
-      ],
-      consumerDirectory
-    )
-
-    apiProducts.LumenWidgetUI[platform] = join(derivedData, 'Build/Products')
+      apiProducts.LumenWidgetUI[platform] = join(derivedData, 'Build/Products')
+    }
   }
 
   if (checkApiBaseline) {

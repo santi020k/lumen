@@ -3,6 +3,7 @@ name: Dioxus
 on:
   pull_request:
     branches: [main, "release/**"]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/dioxus.yml
       - .github/workflows/publish-dioxus.yml
@@ -182,6 +183,8 @@ jobs:
 
   renderers:
     name: Native and desktop gallery
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     runs-on: xcode-27
     timeout-minutes: 40
     env:
