@@ -16,12 +16,58 @@ struct UtilityParityExamples: View {
     @State private var members: Set<String> = ["amina"]
     @State private var assignee: String? = "theo"
     @State private var toastCount = 0
+    @State private var hasDiagnostics = true
 
     var body: some View {
         dataExamples
         actionExamples
         formExamples
         feedbackExamples
+        appSupportExamples
+    }
+
+    // MARK: App support
+
+    @ViewBuilder private var appSupportExamples: some View {
+        #if os(iOS) || os(macOS) || os(visionOS)
+        if matches("About header") {
+            PlaygroundSection("About header", description: "The brand, a short story and the version an About screen opens with.") {
+                LumenAboutHeader(
+                    story: .verbatim("An offline catalog of native SwiftUI components, with no account or tracking."),
+                    version: .verbatim(LumenAppVersion(version: "2.4.0", build: "318").formatted("Version %@ (%@)"))
+                ) {
+                    LumenText("Lumen Playground", variant: .title)
+                }
+            }
+        }
+        if matches("External link row") {
+            PlaygroundSection("External link row", description: "Settings rows that open a page outside the app.") {
+                LumenSettingsGroup {
+                    LumenExternalLinkRow("Documentation", destination: PlaygroundLinks.documentation, icon: .bookOpen)
+                    LumenExternalLinkRow("Privacy", destination: PlaygroundLinks.privacy, icon: .lock)
+                    LumenExternalLinkRow("Support", destination: PlaygroundLinks.support, systemName: "lifepreserver")
+                }
+            }
+        }
+        if matches("Diagnostics controls") {
+            PlaygroundSection("Diagnostics controls", description: "Share the report, or clear it after a confirmation.") {
+                LumenDiagnosticsControls(
+                    report: hasDiagnostics ? "Launches: 12\nLast sync: today" : "No events recorded.",
+                    canClear: hasDiagnostics
+                ) {
+                    hasDiagnostics = false
+                    return true
+                }
+            }
+        }
+        if matches("Feedback form") {
+            PlaygroundSection("Feedback form", description: "A bug report or idea, checked before it can be sent.") {
+                LumenFeedbackForm(send: { _ in }) {
+                    LumenText("The diagnostics report is attached.", variant: .caption, tone: .muted)
+                }
+            }
+        }
+        #endif
     }
 
     // MARK: Data
