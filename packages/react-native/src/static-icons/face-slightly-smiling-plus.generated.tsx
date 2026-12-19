@@ -24,10 +24,10 @@ const LumenFaceSlightlySmilingPlusIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M13.267 2.08a10 10 0 108.653 8.653" />
+      <Path d="M13.267 2.08a10 10 0 1 0 8.653 8.653" />
       <Path d="M15 10V9" />
       <Path d="M16 5h6" />
-      <Path d="M16.472 15a6 6 0 01-8.943 0" />
+      <Path d="M16.472 15a6 6 0 0 1-8.943 0" />
       <Path d="M19 2v6" />
       <Path d="M9 10V9" />
   </Svg>

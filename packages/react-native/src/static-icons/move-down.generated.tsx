@@ -24,8 +24,8 @@ const LumenMoveDownIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M8 18L12 22L16 18" />
-      <Path d="M12 2V22" />
+      <Path d="m8 18 4 4 4-4" />
+      <Path d="M12 2v20" />
   </Svg>
 )
 

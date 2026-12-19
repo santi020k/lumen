@@ -25,7 +25,7 @@ const LumenSwissFrancIconGraphic = ({
     width={size}
   >
       <Path d="M10 10h7" />
-      <Path d="M10 20V5a1 1 0 011-1h7" />
+      <Path d="M10 20V5a1 1 0 0 1 1-1h7" />
       <Path d="M6 16h9" />
   </Svg>
 )

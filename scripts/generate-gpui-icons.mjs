@@ -8,6 +8,8 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { lucideRenamedIcons } from './lib/lucide-renamed-icons.mjs'
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 const check = process.argv.includes('--check')
 const catalog = JSON.parse(await readFile(join(root, 'icons/lumen.icons.json'), 'utf8'))
@@ -84,6 +86,21 @@ for (const { exportName, icon } of lucide) {
 
   for (const alias of [icon.name, toKebabCase(exportName)]) {
     if (!lucideIndex.has(alias)) lucideIndex.set(alias, constant)
+  }
+}
+
+// A name kept after Lucide renamed the icon is the constant of its new name, and resolves to it.
+for (const { exportName, icon, name } of lucideRenamedIcons(lucideIcons)) {
+  const constant = constName(name)
+  const target = constName(icon.name)
+
+  assert.ok(!lucideConstants.has(constant), `Duplicate icon constant ${constant}`)
+  lucideConstants.add(constant)
+
+  lucideSource += `/// The \`${name}\` icon, which Lucide renamed \`${icon.name}\`.\npub const ${constant}: IconSvg = ${target};\n`
+
+  for (const alias of [name, toKebabCase(exportName)]) {
+    if (!lucideIndex.has(alias)) lucideIndex.set(alias, target)
   }
 }
 

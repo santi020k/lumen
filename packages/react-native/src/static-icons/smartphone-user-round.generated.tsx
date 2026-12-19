@@ -25,8 +25,8 @@ const LumenSmartphoneUserRoundIconGraphic = ({
     width={size}
   >
       <Path d="M10 18h.01" />
-      <Path d="M21 22a4 4 0 00-8 0" />
-      <Path d="M9 22H6a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4" />
+      <Path d="M21 22a4 4 0 0 0-8 0" />
+      <Path d="M9 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4" />
       <Circle cx="17" cy="15" r="3" />
   </Svg>
 )

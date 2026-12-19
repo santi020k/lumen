@@ -25,7 +25,7 @@ const LumenRouteArrowRightIconGraphic = ({
     width={size}
   >
       <Path d="m18 22 3-3-3-3" />
-      <Path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H21" />
+      <Path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H21" />
       <Circle cx="6" cy="5" r="3" />
   </Svg>
 )

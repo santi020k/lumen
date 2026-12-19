@@ -1,6 +1,7 @@
 import { icons as lucideIcons } from '@lucide/icons'
 
 import { type LumenIconSvgOptions, renderLumenIconDataSvg } from './icon-element.js'
+import { lumenIconModuleAliases } from './icon-modules.generated.js'
 import {
   getRegisteredLumenIcon,
   type LumenIconData,
@@ -25,14 +26,22 @@ export {
 } from './icon-packs.js'
 
 const createLumenIconEntries = () => {
-  const entries: [string, LumenIconData][] = []
+  const entries = new Map<string, LumenIconData>()
 
   for (const [exportName, icon] of Object.entries(lucideIcons)) {
-    entries.push([toLumenIconKebabCase(exportName), icon])
+    entries.set(toLumenIconKebabCase(exportName), icon)
 
     if (icon.name) {
-      entries.push([icon.name, icon])
+      entries.set(icon.name, icon)
     }
+  }
+
+  // The loader's other names, including names Lumen kept after Lucide renamed an icon, such as
+  // `unlink` for `link-broken`, so that both APIs take the same names.
+  for (const [name, lucideName] of Object.entries(lumenIconModuleAliases)) {
+    const icon = entries.get(lucideName)
+
+    if (icon && !entries.has(name)) entries.set(name, icon)
   }
 
   return entries

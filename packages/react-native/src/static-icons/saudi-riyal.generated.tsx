@@ -24,8 +24,8 @@ const LumenSaudiRiyalIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M10 2.977v13.19a2 2 0 01-1.23 1.846L4 19.999" />
-      <Path d="M14 4v9.523a1 1 0 001.371.928L19 13" />
+      <Path d="M10 2.977v13.19a2 2 0 0 1-1.23 1.846L4 19.999" />
+      <Path d="M14 4v9.523a1 1 0 0 0 1.371.928L19 13" />
       <Path d="m19 18-5 2" />
       <Path d="M19 8 4 14" />
   </Svg>

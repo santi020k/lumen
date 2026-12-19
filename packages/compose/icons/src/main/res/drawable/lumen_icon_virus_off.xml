@@ -63,7 +63,7 @@
             android:strokeWidth="2" />
         <path
             android:fillColor="@android:color/transparent"
-            android:pathData="M18.891 13.235a7 7 0 00-8.126-8.126"
+            android:pathData="M18.891 13.235a7 7 0 0 0-8.126-8.126"
             android:strokeColor="#FF000000"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
@@ -126,7 +126,7 @@
             android:strokeWidth="2" />
         <path
             android:fillColor="@android:color/transparent"
-            android:pathData="M7.05 7.05a7 7 0 009.9 9.9"
+            android:pathData="M7.05 7.05a7 7 0 0 0 9.9 9.9"
             android:strokeColor="#FF000000"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"

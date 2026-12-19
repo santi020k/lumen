@@ -24,7 +24,7 @@ const LumenLineDotRightHorizontalIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M 3 12 L 15 12" />
+      <Path d="M3 12h12" />
       <Circle cx="18" cy="12" r="3" />
   </Svg>
 )

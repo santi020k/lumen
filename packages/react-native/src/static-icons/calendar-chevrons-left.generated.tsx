@@ -27,7 +27,7 @@ const LumenCalendarChevronsLeftIconGraphic = ({
       <Path d="m11 21-3-3 3-3" />
       <Path d="M16 2v3" />
       <Path d="M21 9H3" />
-      <Path d="M3 11.5V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2h-4" />
+      <Path d="M3 11.5V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
       <Path d="m5 21-3-3 3-3" />
       <Path d="M8 2v3" />
   </Svg>

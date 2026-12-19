@@ -556,8 +556,9 @@ on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` draw a gr
 and every namespaced Font Awesome Free brand, such as `brand:github`, has its own module under
 `@santi020k/lumen-react-native/icons/<name>`. These render the same Lumen-managed geometry as the
 SwiftUI, Compose, and web adapters. Former Lucide names such as `trash-2` and `triangle-alert` were
-removed in 6.0. Applications can also pass any graphic component with `color`, `size`, and
-`strokeWidth` props; Lucide React Native components work directly. Standalone icons are decorative unless
+removed in 6.0. Names of icons Lucide renamed later, such as `unlink` for `link-broken`, keep their
+modules and draw the renamed icon. Applications can also pass any graphic component with `color`,
+`size`, and `strokeWidth` props; Lucide React Native components work directly. Standalone icons are decorative unless
 given a label, while every `LumenIconButton` requires an accessible label and supports `loading` to
 swap its artwork for a hidden spinner while marking the button `busy` and `disabled`. `LumenSpinner`
 defaults to `"Loading"` (`progressbar`), inherits control content color, and accepts `decorative` to
@@ -1079,7 +1080,7 @@ Icon paths use the catalog name; replace the brand namespace colon with a hyphen
 `brand:github` becomes `icons/brand-github`, exporting `LumenBrandGithubIconGraphic`.
 For icons chosen at runtime, such as names stored in settings, `@santi020k/lumen-react-native/icons`
 exports `LumenIcon` and `LumenIconButton` that take a `name`, with `lumenIcons`, `lumenIconNames`,
-`getLumenIconGraphic` and the `LumenIconName` type. That entry bundles the whole 2,723-icon catalog,
+`getLumenIconGraphic` and the `LumenIconName` type. That entry bundles the whole 2,782-icon catalog,
 so import it only on screens that need it:
 
 ```tsx

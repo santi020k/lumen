@@ -25,7 +25,7 @@ const LumenTombstoneIconGraphic = ({
     width={size}
   >
       <Path d="M11 10h2" />
-      <Path d="M19 21V10a7 7 0 00-14 0v11" />
+      <Path d="M19 21V10a7 7 0 0 0-14 0v11" />
       <Path d="M2 21h20" />
       <Path d="M9 14h6" />
   </Svg>

@@ -26,7 +26,7 @@ export { LumenIconName } from './IconNames.generated'
 
 // Small dispatch modules keep generated source and ArkTS bytecode methods bounded.
 export const lumenIconVector = (name: string): LumenIconVector => {
-  if (name.length > 36) return new LumenIconVector(24, 0, 0, [new LumenIconPath("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", false, 2), new LumenIconPath("M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5", false, 2), new LumenIconPath("M12 17h.01", false, 2)])
+  if (name.length > 36) return new LumenIconVector(24, 0, 0, [new LumenIconPath("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", false, 2), new LumenIconPath("M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5", false, 2), new LumenIconPath("M12 17h.01", false, 2)])
 
   let hash = 0
 
@@ -55,5 +55,5 @@ export const lumenIconVector = (name: string): LumenIconVector => {
     case 15: vector = lumenIconVector15(name); break
   }
 
-  return vector ?? new LumenIconVector(24, 0, 0, [new LumenIconPath("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", false, 2), new LumenIconPath("M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5", false, 2), new LumenIconPath("M12 17h.01", false, 2)])
+  return vector ?? new LumenIconVector(24, 0, 0, [new LumenIconPath("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", false, 2), new LumenIconPath("M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5", false, 2), new LumenIconPath("M12 17h.01", false, 2)])
 }

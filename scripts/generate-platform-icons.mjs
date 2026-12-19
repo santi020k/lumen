@@ -3,6 +3,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
 import { formatGenerated } from './format-generated.mjs'
+import { lucideRenamedIcons } from './lib/lucide-renamed-icons.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const catalogPath = join(repositoryRoot, 'icons/lumen.icons.json')
@@ -418,7 +419,17 @@ ${icon.node.map(renderReactNativeNode).join('\n')}
 
 const graphicSlug = icon => icon.publicName.replace(':', '-')
 
+const reactNativeComponentName = name => `Lumen${toPascalCase(name)}IconGraphic`
+
 const generateReactNativeGraphic = icon => {
+  // A name kept after Lucide renamed the icon exports the graphic of the new name.
+  if (icon.renamedTo) {
+    return `${generatedHeader}
+
+export { ${reactNativeComponentName(icon.renamedTo)} as ${reactNativeComponentName(icon.publicName)} } from './${icon.renamedTo}.generated.js'
+`
+  }
+
   const elements = [...new Set(icon.node.map(([tagName]) => reactNativeElement(tagName)))].sort()
   const componentName = `Lumen${toPascalCase(icon.publicName)}IconGraphic`
 
@@ -440,10 +451,13 @@ const generateReactNative = icons => {
     .sort()
     .join(',\n  ')
 
-  const components = icons.map(generateReactNativeComponent).join('\n\n')
+  const components = icons
+    .filter(icon => !icon.renamedTo)
+    .map(generateReactNativeComponent)
+    .join('\n\n')
 
   const entries = icons
-    .map(icon => `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`)
+    .map(icon => `  '${icon.publicName}': ${reactNativeComponentName(icon.renamedTo ?? icon.publicName)}`)
     .join(',\n')
 
   return `${generatedHeader}
@@ -801,17 +815,25 @@ const createBrandIcons = fab => {
   }))
 }
 
+const createInterfaceIcon = (name, icon) => ({
+  height: 'size' in icon ? icon.size : icon.height,
+  node: icon.node,
+  publicName: name,
+  source: 'lucide',
+  style: 'stroke',
+  width: 'size' in icon ? icon.size : icon.width
+})
+
 const createInterfaceIcons = lucideIcons => {
   const interfaceIcons = new Map(Object.values(lucideIcons).map(icon => [icon.name, icon]))
 
-  return [...interfaceIcons].map(([name, icon]) => ({
-    height: 'size' in icon ? icon.size : icon.height,
-    node: icon.node,
-    publicName: name,
-    source: 'lucide',
-    style: 'stroke',
-    width: 'size' in icon ? icon.size : icon.width
+  // Names Lumen kept after Lucide renamed the icon draw the icon under its new name on every platform.
+  const renamedIcons = lucideRenamedIcons(lucideIcons).map(({ icon, name }) => ({
+    ...createInterfaceIcon(name, icon),
+    renamedTo: icon.name
   }))
+
+  return [...[...interfaceIcons].map(([name, icon]) => createInterfaceIcon(name, icon)), ...renamedIcons]
 }
 
 const validateIcons = icons => {

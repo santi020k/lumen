@@ -152,11 +152,11 @@ mapped Lumen values when the application needs them independently.
 
 ### Cross-platform icon catalog
 
-The native adapters include all 2,151 interface icon names and all 572 namespaced Font
-Awesome Free brand entries used by Lumen on the web. Use a semantic Lumen name when the artwork
-should remain consistent across the product. React Native imports each icon as a graphic from
-`/icons/<name>`, so Metro bundles only the icons the app draws; `/icons` draws names chosen at
-runtime:
+The native adapters include all 2,199 Lucide interface icon names, 11 former names of icons Lucide
+renamed, such as `unlink` for `link-broken`, and all 572 namespaced Font Awesome Free brand entries
+used by Lumen on the web. Use a semantic Lumen name when the artwork should remain consistent across
+the product. React Native imports each icon as a graphic from `/icons/<name>`, so Metro bundles only
+the icons the app draws; `/icons` draws names chosen at runtime:
 
 ```tsx
 import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native'

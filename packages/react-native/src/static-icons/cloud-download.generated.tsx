@@ -25,7 +25,7 @@ const LumenCloudDownloadIconGraphic = ({
     width={size}
   >
       <Path d="M12 21v-8" />
-      <Path d="M5 16.748A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742" />
+      <Path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742" />
       <Path d="m9 18 3 3 3-3" />
   </Svg>
 )

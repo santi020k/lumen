@@ -25,7 +25,7 @@ const LumenLetterQIconGraphic = ({
     width={size}
   >
       <Circle cx="12" cy="12" r="8" />
-      <Path d="M20 20L15 15" />
+      <Path d="m20 20-5-5" />
   </Svg>
 )
 

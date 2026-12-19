@@ -25,7 +25,7 @@ const LumenAzerbaijaniManatIconGraphic = ({
     width={size}
   >
       <Path d="M12 4v16" />
-      <Path d="M18 20v-8a6 6 0 00-12 0v8" />
+      <Path d="M18 20v-8a6 6 0 0 0-12 0v8" />
   </Svg>
 )
 

@@ -27,7 +27,7 @@ const LumenElevatorIconGraphic = ({
       <Path d="m18 10 2-2 2 2" />
       <Path d="m18 14 2 2 2-2" />
       <Path d="M2 19h14" />
-      <Path d="M4 19V7a2 2 0 012-2h6a2 2 0 012 2v12" />
+      <Path d="M4 19V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v12" />
       <Path d="M9 5v14" />
   </Svg>
 )

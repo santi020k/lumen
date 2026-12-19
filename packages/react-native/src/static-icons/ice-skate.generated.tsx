@@ -24,7 +24,7 @@ const LumenIceSkateIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12 3 6.45 4.585A2 2 0 005 6.51V16a2 2 0 002 2h10a2 2 0 002-2 3 3 0 00-1.8-2.8L12 11l-3 1" />
+      <Path d="M12 3 6.45 4.585A2 2 0 0 0 5 6.51V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2 3 3 0 0 0-1.8-2.8L12 11l-3 1" />
       <Path d="M12 2v9" />
       <Path d="M12 7 9 8" />
       <Path d="M16 18v4" />

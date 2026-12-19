@@ -32,7 +32,7 @@ const LumenVirusOffIconGraphic = ({
       <Path d="M13 2h-2" />
       <Path d="m16.5 19.794-1-1.733" />
       <Path d="m16.5 4.205-1 1.732" />
-      <Path d="M18.891 13.235a7 7 0 00-8.126-8.126" />
+      <Path d="M18.891 13.235a7 7 0 0 0-8.126-8.126" />
       <Path d="m19.794 7.5-1.732 1" />
       <Path d="M2 12h3" />
       <Path d="M2 13v-2" />
@@ -41,7 +41,7 @@ const LumenVirusOffIconGraphic = ({
       <Path d="M22 13v-2" />
       <Path d="m4.206 16.5 1.732-1" />
       <Path d="m4.206 7.5 1.732 1" />
-      <Path d="M7.05 7.05a7 7 0 009.9 9.9" />
+      <Path d="M7.05 7.05a7 7 0 0 0 9.9 9.9" />
       <Path d="m7.5 19.794 1-1.733" />
       <Path d="M9 12h.01" />
   </Svg>

@@ -27,7 +27,7 @@ const LumenCalendarX2IconGraphic = ({
       <Path d="M16 2v3" />
       <Path d="m17 16 5 5" />
       <Path d="m17 21 5-5" />
-      <Path d="M21 12V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8" />
+      <Path d="M21 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
       <Path d="M3 9h18" />
       <Path d="M8 2v3" />
   </Svg>

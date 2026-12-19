@@ -26,8 +26,8 @@ const LumenPackageArrowBendUpLeftIconGraphic = ({
   >
       <Path d="M12 15.343V12l8.71-5" />
       <Path d="m17 22-3-3 3-3" />
-      <Path d="M21 15V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4" />
-      <Path d="M22 22v-1a2 2 0 00-2-2h-6" />
+      <Path d="M21 15V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4" />
+      <Path d="M22 22v-1a2 2 0 0 0-2-2h-6" />
       <Path d="M3.29 7 12 12" />
       <Path d="m7.5 4.27 9 5.15" />
   </Svg>

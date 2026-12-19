@@ -24,7 +24,7 @@ const LumenBelarusianRubleIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M3 16 L13 16" />
+      <Path d="M3 16h10" />
       <Path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7" />
   </Svg>
 )

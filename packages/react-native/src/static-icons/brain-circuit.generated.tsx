@@ -25,17 +25,17 @@ const LumenBrainCircuitIconGraphic = ({
     width={size}
   >
       <Path d="M12 13h4" />
-      <Path d="M12 18h6a2 2 0 012 2v1" />
+      <Path d="M12 18h6a2 2 0 0 1 2 2v1" />
       <Path d="M12 8h8" />
-      <Path d="M12 9a4.17 4.17 0 01-3 4" />
-      <Path d="M16 8V5a2 2 0 012-2" />
-      <Path d="M6 18a4 4 0 01-2-7.465" />
-      <Path d="M6.004 5.125a4 4 0 00-2.526 5.77" />
-      <Path d="M6.294 6.294A3 3 0 1112 5v13a4 4 0 11-7.967-.518" />
-      <Circle cx="16" cy="13" r="0.5" fill={color} />
-      <Circle cx="18" cy="3" r="0.5" fill={color} />
-      <Circle cx="20" cy="21" r="0.5" fill={color} />
-      <Circle cx="20" cy="8" r="0.5" fill={color} />
+      <Path d="M12 9a4.17 4.17 0 0 1-3 4" />
+      <Path d="M16 8V5a2 2 0 0 1 2-2" />
+      <Path d="M6 18a4 4 0 0 1-2-7.465" />
+      <Path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />
+      <Path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518" />
+      <Circle cx="16" cy="13" r=".5" fill={color} />
+      <Circle cx="18" cy="3" r=".5" fill={color} />
+      <Circle cx="20" cy="21" r=".5" fill={color} />
+      <Circle cx="20" cy="8" r=".5" fill={color} />
   </Svg>
 )
 

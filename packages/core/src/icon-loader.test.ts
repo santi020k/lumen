@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
-import { Search } from './icon-data.generated.js'
+import { LinkBroken, LinkHorizontal, Search, Unlink } from './icon-data.generated.js'
 import { lumenIconModuleAliases, lumenRetiredIconModuleNames } from './icon-modules.generated.js'
 import { findLumenIconModule } from './icon-modules.js'
-import { getLumenIcon, lumenIconNames, renderLumenIconSvg } from './icons.js'
+import { getLumenIcon, lumenIconNames, renderLumenIconSvg, resolveLumenIconName } from './icons.js'
 
 afterEach(() => {
   vi.doUnmock('@lucide/icons/dynamic')
@@ -23,6 +23,24 @@ describe('icon modules', () => {
     for (const name of ['not-an-icon', 'constructor', '__proto__', 'hasOwnProperty', '']) {
       expect(findLumenIconModule(name)).toBeUndefined()
     }
+  })
+
+  it('keep names Lucide renamed, drawing the icon under its new name', async () => {
+    expect(Unlink).toBe(LinkBroken)
+
+    for (const [name, lucideName] of [
+      ['unlink', 'link-broken'],
+      ['Unlink', 'link-broken'],
+      ['link-2', 'link-horizontal'],
+      ['Link2', 'link-horizontal'],
+      ['square-split-horizontal', 'square-axis-vertical']
+    ] as const) {
+      expect(lumenIconNames).toContain(name.toLowerCase())
+      expect(getLumenIcon(name)?.name).toBe(lucideName)
+      expect(findLumenIconModule(resolveLumenIconName(name) ?? '')?.name).toBe(lucideName)
+    }
+
+    expect((await findLumenIconModule('link-2')?.load())?.default).toEqual(LinkHorizontal)
   })
 
   it('load the same artwork as the catalog for every alternate spelling', async () => {

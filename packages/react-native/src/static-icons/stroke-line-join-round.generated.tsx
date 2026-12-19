@@ -25,9 +25,9 @@ const LumenStrokeLineJoinRoundIconGraphic = ({
     width={size}
   >
       <Path d="M11 21v-2.002" />
-      <Path d="M3 3h8a10 10 0 0110 10v8" />
+      <Path d="M3 3h8a10 10 0 0 1 10 10v8" />
       <Path d="M5 13H3" />
-      <Path d="M9 13h1a1 1 0 011 1v1" />
+      <Path d="M9 13h1a1 1 0 0 1 1 1v1" />
   </Svg>
 )
 

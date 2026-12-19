@@ -29,7 +29,7 @@ const LumenAppWindowPlusIconGraphic = ({
       <Path d="M18 4v4" />
       <Path d="M19 14v6" />
       <Path d="M2 8h20" />
-      <Path d="M22 11V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h9" />
+      <Path d="M22 11V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9" />
   </Svg>
 )
 

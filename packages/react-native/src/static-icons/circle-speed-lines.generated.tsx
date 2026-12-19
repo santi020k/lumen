@@ -25,8 +25,8 @@ const LumenCircleSpeedLinesIconGraphic = ({
     width={size}
   >
       <Path d="M6 12H2" />
-      <Path d="M7.338 17 L4 17" />
-      <Path d="M7.338 7 L3.5 7" />
+      <Path d="M7.338 17H4" />
+      <Path d="M7.338 7H3.5" />
       <Circle cx="16" cy="12" r="6" />
   </Svg>
 )

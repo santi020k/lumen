@@ -1,4 +1,4 @@
-// The named icon catalog behind `@santi020k/lumen-react-native/icons`. It loads all 2,723 icons, so
+// The named icon catalog behind `@santi020k/lumen-react-native/icons`. It loads all 2,782 icons, so
 // only that entry imports it.
 import type { ReactElement } from 'react'
 

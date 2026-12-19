@@ -24,7 +24,7 @@ const LumenZodiacOphiuchusIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M3 10A6.06 6.06 0 0 1 12 10 A6.06 6.06 0 0 0 21 10" />
+      <Path d="M3 10a6.06 6.06 0 0 1 9 0 6.06 6.06 0 0 0 9 0" />
       <Path d="M6 3v12a6 6 0 0 0 12 0V3" />
   </Svg>
 )

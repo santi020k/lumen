@@ -25,7 +25,7 @@ const LumenLensIconGraphic = ({
     width={size}
   >
       <Path d="M15.725 7.296h.01" />
-      <Path d="M6 12a6 6 0 016-6" />
+      <Path d="M6 12a6 6 0 0 1 6-6" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>
 )

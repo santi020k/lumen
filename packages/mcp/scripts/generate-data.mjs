@@ -26,6 +26,7 @@ import {
   rustFiles,
   unwrapCodeSpan
 } from '../../../scripts/lib/dioxus-catalog.mjs'
+import { lucideRenamedIconNames, lucideRenamedIcons } from '../../../scripts/lib/lucide-renamed-icons.mjs'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
 import { parseTypeScale } from '../../../scripts/lib/type-scale.mjs'
 import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
@@ -2050,6 +2051,13 @@ const buildIconCatalog = async repoRoot => {
     if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
   }
 
+  // It also resolves a name Lumen published before Lucide renamed the icon, such as unlink for link-broken.
+  for (const { exportName, icon, name } of lucideRenamedIcons(lucidePackage.module.icons)) {
+    for (const key of [name, toKebab(exportName)]) {
+      if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
+    }
+  }
+
   return {
     brandNames,
     lucideNames,
@@ -2190,10 +2198,20 @@ const buildIconSnapshot = (catalog, tables) => {
     name.startsWith(brandPrefix) ? brand.has(name.slice(brandPrefix.length)) : lucide.has(name)
   )
 
+  // A Lumen 6 replacement that Lucide has since renamed, such as square-split-horizontal, points
+  // straight at the icon's current name, so a search finds it.
+  const currentNames = table =>
+    Object.fromEntries(
+      Object.entries(table).map(([removed, replacement]) => [
+        removed,
+        Object.hasOwn(lucideRenamedIconNames, replacement) ? lucideRenamedIconNames[replacement] : replacement
+      ])
+    )
+
   return {
     names: { brand: catalog.brandNames, lucide: catalog.lucideNames },
     packs: catalog.packs,
-    removedAliases: { native: tables.removedNativeNames, web: tables.removedWebNames },
+    removedAliases: { native: currentNames(tables.removedNativeNames), web: currentNames(tables.removedWebNames) },
     webAliases: catalog.webAliases
   }
 }

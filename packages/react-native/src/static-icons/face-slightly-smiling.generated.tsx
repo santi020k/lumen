@@ -25,7 +25,7 @@ const LumenFaceSlightlySmilingIconGraphic = ({
     width={size}
   >
       <Path d="M15 10V9" />
-      <Path d="M16.472 15a6 6 0 01-8.943 0" />
+      <Path d="M16.472 15a6 6 0 0 1-8.943 0" />
       <Path d="M9 10V9" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>

@@ -1,4 +1,4 @@
-// `@santi020k/lumen-react-native/icons`: the named icon catalog. Importing it loads all 2,723 icons,
+// `@santi020k/lumen-react-native/icons`: the named icon catalog. Importing it loads all 2,782 icons,
 // so the root entry and its components never do. For a few known icons, import each one from
 // `@santi020k/lumen-react-native/icons/<name>` instead.
 export {

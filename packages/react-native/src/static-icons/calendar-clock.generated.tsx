@@ -26,7 +26,7 @@ const LumenCalendarClockIconGraphic = ({
   >
       <Path d="M16 2v3" />
       <Path d="M17 15.5v1.7l1 .625" />
-      <Path d="M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935" />
+      <Path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" />
       <Path d="M3 9h9.873" />
       <Path d="M8 2v3" />
       <Circle cx="17" cy="17" r="5" />

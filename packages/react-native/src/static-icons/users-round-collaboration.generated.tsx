@@ -24,10 +24,10 @@ const LumenUsersRoundCollaborationIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M20.453 8.911a9 9 0 00-6.696-5.738" />
-      <Path d="M21 22a4 4 0 00-8 0" />
-      <Path d="M3 12a4 4 0 017.963-.543" />
-      <Path d="M3.889 15.9a9 9 0 005.247 4.632" />
+      <Path d="M20.453 8.911a9 9 0 0 0-6.696-5.738" />
+      <Path d="M21 22a4 4 0 0 0-8 0" />
+      <Path d="M3 12a4 4 0 0 1 7.963-.543" />
+      <Path d="M3.889 15.9a9 9 0 0 0 5.247 4.632" />
       <Circle cx="17" cy="15" r="3" />
       <Circle cx="7" cy="5" r="3" />
   </Svg>

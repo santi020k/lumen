@@ -14,7 +14,7 @@
             android:strokeWidth="2" />
         <path
             android:fillColor="@android:color/transparent"
-            android:pathData="M16.472 15a6 6 0 01-8.943 0"
+            android:pathData="M16.472 15a6 6 0 0 1-8.943 0"
             android:strokeColor="#FF000000"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"

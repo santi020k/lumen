@@ -25,9 +25,9 @@ const LumenStrokeLineJoinMiterIconGraphic = ({
     width={size}
   >
       <Path d="M11 21v-2.002" />
-      <Path d="M3 3h16a2 2 0 012 2v16" />
+      <Path d="M3 3h16a2 2 0 0 1 2 2v16" />
       <Path d="M5 13H3" />
-      <Path d="M9 13h1a1 1 0 011 1v1" />
+      <Path d="M9 13h1a1 1 0 0 1 1 1v1" />
   </Svg>
 )
 
