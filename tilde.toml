@@ -726,6 +726,7 @@ exclude = [
     "packages/gpui-theme/src/icons/lucide.rs",
     "examples/ai-benchmark/apps/**",
     "examples/ai-benchmark/harness/**",
+    "examples/ai-benchmark/v7-round/**",
     "packages/dioxus/src/content/unit_locales_data.rs",
     "packages/dioxus/src/content/localized_number_fixtures.rs",
     "packages/dioxus/assets/lumen.css",

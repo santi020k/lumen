@@ -68,7 +68,8 @@ export default definePolicy({
     // Benchmark evidence: the apps two isolated agents wrote and the harness that measured them, kept byte-for-byte
     // as recorded. Fixing them would change what was measured; examples/ai-benchmark/README.md documents them.
     'examples/ai-benchmark/apps/**',
-    'examples/ai-benchmark/harness/**'
+    'examples/ai-benchmark/harness/**',
+    'examples/ai-benchmark/v7-round/**'
   ],
   rules: {
     // Lumen ships its own `ui-*` classes, which Tailwind's class list doesn't know.

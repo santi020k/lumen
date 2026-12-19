@@ -36,7 +36,8 @@
       "!apps/playground-arkui/.native-build",
       "!apps/playground-react-native/.expo",
       "!examples/ai-benchmark/apps",
-      "!examples/ai-benchmark/harness"
+      "!examples/ai-benchmark/harness",
+      "!examples/ai-benchmark/v7-round"
     ]
   },
   "vcs": {

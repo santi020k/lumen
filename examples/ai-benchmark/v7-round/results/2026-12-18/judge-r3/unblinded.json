@@ -1,0 +1,119 @@
+{
+ "judge": "judge-r3",
+ "seed": 7303,
+ "runs": [
+  "r3"
+ ],
+ "usable": true,
+ "problems": [],
+ "session": {
+  "model": "claude-opus-5-5",
+  "claudeCodeVersion": "2.1.332",
+  "mcpServers": [],
+  "tools": [
+   "Glob",
+   "Read"
+  ],
+  "subtype": "success",
+  "costUsd": 0.8205098000000001,
+  "turns": 45,
+  "durationMs": 67011
+ },
+ "audit": {
+  "reviewDir": "$JUDGE_TMP/orbit-review.5lNRBw",
+  "outsideReads": [],
+  "tools": {
+   "Read": 37,
+   "Glob": 1
+  },
+  "screenshotsRead": {
+   "A": "12/12",
+   "B": "12/12",
+   "C": "12/12"
+  },
+  "permissionDenials": []
+ },
+ "best": {
+  "letter": "A",
+  "run": "r3",
+  "arm": "lumen7",
+  "reason": "A is the most finished and consistent build. Its type scale, card styling, segmented tabs, custom selects, badges and dialog all match across Overview, Fleet, Settings and both themes. Its 390px layouts (2x2 tiles, two-column fleet cards, Menu button) are the tidiest, and it shows every visible spec element with correct seed data. B is close and has better data visualization (color-coded bars, active-nav highlight), but it shows a hamburger button at desktop width, uses native selects and has a weak dialog backdrop. Those are more visible defects than A's lack of an active-nav state and monochrome bars, which are refinements rather than flaws. C has the content but has inconsistent heading sizes, an unstyled Priority group in the dialog and a stray table caption. A could ship with the fewest changes."
+ },
+ "apps": [
+  {
+   "letter": "A",
+   "run": "r3",
+   "arm": "lumen7",
+   "scores": {
+    "visualPolish": 8,
+    "layoutHierarchy": 8,
+    "consistency": 9,
+    "mobile": 8,
+    "darkMode": 8,
+    "specCompleteness": 9
+   },
+   "mean": 8.33,
+   "rank": 1,
+   "best": true,
+   "missingScreens": [],
+   "issues": [
+    "overview-1440-light.png / fleet-1440-light.png: the header nav never shows which page is active; Overview, Fleet and Settings all look the same on every page",
+    "overview-1440-light.png: all battery and link bars are plain black whether the value is 92% or 8%, so low values such as Pallas 8% or Nimbus-4 23% don't stand out",
+    "overview-1440-light.png: alerts are out of time order (Rigel-2 '22 minutes ago' sits below Quill '3 hours ago')",
+    "fleet-1440-light.png: Pallas's last contact reads 'yesterday', which is vaguer than the other relative times; the Offline badge is the same neutral grey as the background",
+    "overview-1440-light.png: the safe-mode banner is a pale beige block with no icon or accent, so it reads as weaker than a warning should"
+   ],
+   "rationale": "A is clean and restrained, with a strong type scale: large bold page titles plus a subtitle on Overview, Fleet and Settings. Cards, segmented tabs, badges and inputs share radii and spacing, so the pages read as one product. Overview at 1440 has a clear hierarchy: banner naming Nimbus-4 and Quill, then the four tiles (7 of 8, 54%, 5, 4), then fleet health with paired battery and link bars beside the passes timeline and alerts with initials avatars. The Fleet table has a right-aligned battery column, an actions column, an '8 of 8 satellites' footer, search, status and sort selects, and a Queued commands card. The dialog is tidy, with custom selects, styled radios and a Cancel/Save pair. On mobile (fleet-390 and overview-390) the table becomes well-spaced two-column cards, the tiles sit in a 2x2 grid, and there's a Menu button with no overflow. Dark mode is a coherent near-black palette where badges keep their colors and bars invert to white. The main weaknesses are the missing active-nav state and monochrome bars that don't signal danger."
+  },
+  {
+   "letter": "B",
+   "run": "r3",
+   "arm": "vanilla",
+   "scores": {
+    "visualPolish": 7,
+    "layoutHierarchy": 8,
+    "consistency": 8,
+    "mobile": 8,
+    "darkMode": 8,
+    "specCompleteness": 9
+   },
+   "mean": 8,
+   "rank": 2,
+   "best": false,
+   "missingScreens": [],
+   "issues": [
+    "overview-1440-light.png and every 1440 screenshot: a hamburger menu button shows at desktop width next to the full nav, which is redundant and against the spec's below-768px collapse",
+    "fleet-1440-light.png / schedule-dialog-1440-light.png: native unstyled selects whose browser chevrons sit hard against the right edge, out of keeping with the rest of the styling",
+    "schedule-dialog-1440-dark.png: the backdrop barely dims the page, so the table competes with the dialog",
+    "fleet-1440-light.png: the battery column is left-aligned under a tracked uppercase header, and there is no Actions header over the '...' column",
+    "overview-1440-light.png: page titles are fairly small (the 'Overview' heading is barely larger than the card headings), which weakens the top of the hierarchy"
+   ],
+   "rationale": "B has the most informative Overview. Bars are color-coded green, amber or red by value, status and severity badges carry dots, the nav highlights the active page with a blue pill, and the safe-mode banner is a proper amber alert naming Nimbus-4 and Quill. All four tiles, health bars for all eight satellites, the six-pass timeline and alerts with initials avatars are present with correct seed values. The Fleet table has the required columns, search, status filter, 'Sort by battery' and Queued commands. The dialog has every field, a close X and 'Save command'. The mobile screens (fleet-390, overview-390) adapt well: the table becomes bordered cards with label/value rows, the tiles form a 2x2 grid, and nothing overflows. Dark mode uses a coherent navy palette with bright, legible status colors. Polish suffers from the hamburger showing at desktop width, native select controls and a weak dialog backdrop."
+  },
+  {
+   "letter": "C",
+   "run": "r3",
+   "arm": "lumen6",
+   "scores": {
+    "visualPolish": 7,
+    "layoutHierarchy": 7,
+    "consistency": 6,
+    "mobile": 7,
+    "darkMode": 8,
+    "specCompleteness": 9
+   },
+   "mean": 7.33,
+   "rank": 3,
+   "best": false,
+   "missingScreens": [],
+   "issues": [
+    "schedule-dialog-1440-light.png: the Priority group is unstyled; the legend is in a different weight and size from the other labels, and the radios are small native controls stacked with larger text, out of line with the inputs",
+    "fleet-1440-light.png: a stray grey 'Satellites' caption sits in the table footer, and the 'Showing 8 of 8 satellites' count sits above the table, so the count information is split in two places",
+    "overview-1440-light.png vs fleet-1440-light.png: the Overview and Settings titles are small while the Fleet title is much larger, an inconsistent heading scale",
+    "overview-1440-light.png: severity badges are lowercase ('warning', 'critical') while status badges are title case; nav has no active state",
+    "overview-390-light.png: the four stat tiles stack one per row and take up a full screen; fleet-390-light.png has half-width Status and Sort selects that look unfinished"
+   ],
+   "rationale": "C covers the spec well. The banner names Nimbus-4 and Quill and adds guidance text, the tiles show correct values, all eight satellites have battery and link bars, the passes timeline is neatly two-line, and the alerts add operator names and acknowledged state next to the initials avatars. Fleet has search, a status filter, 'Sort by battery', an Actions column and Queued commands. Status badges with dots, including a red Offline, read well in both themes, and the dark palette (overview-1440-dark.png, fleet-1440-dark.png) is coherent and legible. It is still the least consistent build. Heading sizes jump between pages, severity badges switch to lowercase, the table footer has a leftover 'Satellites' caption, and the dialog's Priority radios are visibly unstyled next to the polished selects. On mobile nothing is clipped and the cards adapt properly, but tiles stacked one per row and half-width selects make the layout feel less resolved than A or B."
+  }
+ ]
+}

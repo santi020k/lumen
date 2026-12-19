@@ -1,0 +1,3160 @@
+{
+ "generatedAt": "2026-12-19T01:22:51.004Z",
+ "runs": [
+  "r1",
+  "r2",
+  "r3"
+ ],
+ "arms": [
+  "vanilla",
+  "lumen6",
+  "lumen7",
+  "lumen7-next"
+ ],
+ "table": [
+  {
+   "label": "Cost (CLI estimate)",
+   "byArm": {
+    "vanilla": {
+     "median": 0.5248962,
+     "min": 0.5180861,
+     "max": 0.5336717000000001,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0.8272588000000001,
+     "min": 0.7614781000000002,
+     "max": 0.8591314000000001,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0.6204613999999999,
+     "min": 0.6075583,
+     "max": 0.6983136000000001,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0.6902833,
+     "min": 0.6434632,
+     "max": 0.6959147000000001,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Total tokens",
+   "byArm": {
+    "vanilla": {
+     "median": 243132,
+     "min": 233941,
+     "max": 255517,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 1469199,
+     "min": 1450044,
+     "max": 1669814,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 964518,
+     "min": 827880,
+     "max": 1424462,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 991610,
+     "min": 905017,
+     "max": 1017534,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Cache reads",
+   "byArm": {
+    "vanilla": {
+     "median": 167721,
+     "min": 157522,
+     "max": 177837,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 1357141,
+     "min": 1315534,
+     "max": 1549348,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 869234,
+     "min": 727683,
+     "max": 1320156,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 885533,
+     "min": 805752,
+     "max": 907547,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Cache writes",
+   "byArm": {
+    "vanilla": {
+     "median": 42489,
+     "min": 42114,
+     "max": 43464,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 88664,
+     "min": 82408,
+     "max": 102867,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 77826,
+     "min": 69841,
+     "max": 79407,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 76464,
+     "min": 71587,
+     "max": 82409,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Uncached input",
+   "byArm": {
+    "vanilla": {
+     "median": 14,
+     "min": 14,
+     "max": 16,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 44,
+     "min": 40,
+     "max": 46,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 32,
+     "min": 28,
+     "max": 40,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 32,
+     "min": 30,
+     "max": 32,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Output tokens",
+   "byArm": {
+    "vanilla": {
+     "median": 33916,
+     "min": 33283,
+     "max": 34200,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 31603,
+     "min": 29604,
+     "max": 31758,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 24859,
+     "min": 22343,
+     "max": 25411,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 27648,
+     "min": 27546,
+     "max": 29581,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Model requests",
+   "byArm": {
+    "vanilla": {
+     "median": 7,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 22,
+     "min": 20,
+     "max": 23,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 16,
+     "min": 14,
+     "max": 20,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 16,
+     "min": 15,
+     "max": 16,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Peak context per request",
+   "byArm": {
+    "vanilla": {
+     "median": 47697,
+     "min": 47322,
+     "max": 48672,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 98814,
+     "min": 92558,
+     "max": 102869,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 80043,
+     "min": 77828,
+     "max": 89609,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 82411,
+     "min": 81793,
+     "max": 86670,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Turns",
+   "byArm": {
+    "vanilla": {
+     "median": 12,
+     "min": 12,
+     "max": 16,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 34,
+     "min": 33,
+     "max": 39,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 27,
+     "min": 27,
+     "max": 34,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 29,
+     "min": 27,
+     "max": 29,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Tool calls",
+   "byArm": {
+    "vanilla": {
+     "median": 11,
+     "min": 11,
+     "max": 15,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 32,
+     "min": 31,
+     "max": 37,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 25,
+     "min": 25,
+     "max": 32,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 27,
+     "min": 25,
+     "max": 27,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Tool call of first Write or Edit",
+   "byArm": {
+    "vanilla": {
+     "median": 3,
+     "min": 3,
+     "max": 4,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 19,
+     "min": 16,
+     "max": 19,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 13,
+     "min": 12,
+     "max": 13,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 15,
+     "min": 14,
+     "max": 15,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "MCP calls",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 8,
+     "min": 7,
+     "max": 10,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 7,
+     "min": 5,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 6,
+     "min": 5,
+     "max": 7,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "MCP result characters",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 75951,
+     "min": 64202,
+     "max": 92051,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 64294,
+     "min": 52574,
+     "max": 85040,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 61950,
+     "min": 53857,
+     "max": 65038,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Skill loads",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Calls touching node_modules",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 5,
+     "min": 4,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 1,
+     "min": 0,
+     "max": 4,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 3,
+     "min": 2,
+     "max": 5,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "node_modules result characters",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 19670,
+     "min": 4034,
+     "max": 25658,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 247,
+     "min": 0,
+     "max": 18387,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 1245,
+     "min": 228,
+     "max": 5444,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Lumen CLI commands",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 1,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Wall time (min)",
+   "byArm": {
+    "vanilla": {
+     "median": 3.0833333333333335,
+     "min": 3.066666666666667,
+     "max": 3.1333333333333333,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 3.1333333333333333,
+     "min": 2.9833333333333334,
+     "max": 3.2,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 2.45,
+     "min": 2.2,
+     "max": 2.6333333333333333,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 2.75,
+     "min": 2.7333333333333334,
+     "max": 3.25,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Builds passing (count)",
+   "byArm": {
+    "vanilla": {
+     "count": 3,
+     "n": 3
+    },
+    "lumen6": {
+     "count": 3,
+     "n": 3
+    },
+    "lumen7": {
+     "count": 3,
+     "n": 3
+    },
+    "lumen7-next": {
+     "count": 3,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Checks passed (of 24)",
+   "byArm": {
+    "vanilla": {
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Protected files changed",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "axe violation nodes, both themes",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "axe nodes, light",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "axe nodes, dark",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Horizontal overflow (px)",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Mid-word breaks",
+   "byArm": {
+    "vanilla": {
+     "median": 6,
+     "min": 0,
+     "max": 6,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Verifier errors (runtime or navigation)",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Source lines (TS + CSS)",
+   "byArm": {
+    "vanilla": {
+     "median": 1341,
+     "min": 1335,
+     "max": 2002,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 1163,
+     "min": 1043,
+     "max": 1166,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 944,
+     "min": 667,
+     "max": 968,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 863,
+     "min": 756,
+     "max": 893,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "TS/TSX lines",
+   "byArm": {
+    "vanilla": {
+     "median": 1079,
+     "min": 1066,
+     "max": 1133,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 968,
+     "min": 923,
+     "max": 979,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 768,
+     "min": 618,
+     "max": 816,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 806,
+     "min": 711,
+     "max": 836,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Hand-written CSS lines",
+   "byArm": {
+    "vanilla": {
+     "median": 269,
+     "min": 262,
+     "max": 869,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 184,
+     "min": 120,
+     "max": 198,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 152,
+     "min": 49,
+     "max": 176,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 57,
+     "min": 45,
+     "max": 57,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "JS gzip",
+   "byArm": {
+    "vanilla": {
+     "median": 75415,
+     "min": 75291,
+     "max": 75838,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 91812,
+     "min": 91152,
+     "max": 92453,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 93885,
+     "min": 92954,
+     "max": 600518,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 93613,
+     "min": 93271,
+     "max": 94811,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "CSS gzip",
+   "byArm": {
+    "vanilla": {
+     "median": 3289,
+     "min": 3259,
+     "max": 3327,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 21415,
+     "min": 19208,
+     "max": 21728,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 24307,
+     "min": 23878,
+     "max": 83559,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 22482,
+     "min": 22158,
+     "max": 22951,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct colors",
+   "byArm": {
+    "vanilla": {
+     "median": 9,
+     "min": 9,
+     "max": 9,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 7,
+     "min": 7,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 7,
+     "max": 10,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 8,
+     "min": 8,
+     "max": 10,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct backgrounds",
+   "byArm": {
+    "vanilla": {
+     "median": 12,
+     "min": 11,
+     "max": 16,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 17,
+     "min": 16,
+     "max": 18,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 14,
+     "min": 13,
+     "max": 14,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 17,
+     "min": 14,
+     "max": 18,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct fontSizes",
+   "byArm": {
+    "vanilla": {
+     "median": 9,
+     "min": 7,
+     "max": 10,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 9,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 9,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct fontWeights",
+   "byArm": {
+    "vanilla": {
+     "median": 4,
+     "min": 4,
+     "max": 4,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 7,
+     "min": 6,
+     "max": 7,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 6,
+     "min": 6,
+     "max": 7,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct radii",
+   "byArm": {
+    "vanilla": {
+     "median": 6,
+     "min": 4,
+     "max": 6,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct shadows",
+   "byArm": {
+    "vanilla": {
+     "median": 0,
+     "min": 0,
+     "max": 2,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct spacing",
+   "byArm": {
+    "vanilla": {
+     "median": 14,
+     "min": 10,
+     "max": 16,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 13,
+     "min": 13,
+     "max": 14,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 13,
+     "min": 13,
+     "max": 14,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 13,
+     "min": 13,
+     "max": 14,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct buttons",
+   "byArm": {
+    "vanilla": {
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 6,
+     "min": 6,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Distinct fields",
+   "byArm": {
+    "vanilla": {
+     "median": 2,
+     "min": 1,
+     "max": 2,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "lumen7-next": {
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    }
+   }
+  },
+  {
+   "label": "Visual polish",
+   "byArm": {
+    "vanilla": {
+     "median": 7,
+     "min": 6,
+     "max": 7,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 7,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 7,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Layout hierarchy",
+   "byArm": {
+    "vanilla": {
+     "median": 8,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 8,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Consistency",
+   "byArm": {
+    "vanilla": {
+     "median": 7,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 8,
+     "min": 6,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Mobile",
+   "byArm": {
+    "vanilla": {
+     "median": 7,
+     "min": 6,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 7,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 8,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Dark mode",
+   "byArm": {
+    "vanilla": {
+     "median": 8,
+     "min": 7,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 8,
+     "min": 8,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 8,
+     "max": 8,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Spec completeness",
+   "byArm": {
+    "vanilla": {
+     "median": 9,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 9,
+     "min": 9,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 9,
+     "min": 8,
+     "max": 9,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Mean review score",
+   "byArm": {
+    "vanilla": {
+     "median": 7.67,
+     "min": 6.83,
+     "max": 8,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 7.83,
+     "min": 7.33,
+     "max": 8.33,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 8,
+     "min": 7.67,
+     "max": 8.33,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  },
+  {
+   "label": "Review rank",
+   "byArm": {
+    "vanilla": {
+     "median": 2,
+     "min": 2,
+     "max": 3,
+     "n": 3
+    },
+    "lumen6": {
+     "median": 3,
+     "min": 1,
+     "max": 3,
+     "n": 3
+    },
+    "lumen7": {
+     "median": 1,
+     "min": 1,
+     "max": 2,
+     "n": 3
+    },
+    "lumen7-next": null
+   }
+  }
+ ],
+ "checks": {
+  "nav-desktop": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "nav-mobile": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "theme-toggle": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "mobile-drawer-trap": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "mobile-drawer-escape": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "mobile-drawer-restore": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "overview-safe-mode-banner": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "overview-health-bars": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "fleet-search": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "fleet-empty-clear": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "fleet-status-filter": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "fleet-battery-sort": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "schedule-dialog-validation": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "schedule-dialog-focus-trap": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "schedule-dialog-escape": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "schedule-dialog-focus-restored": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "schedule-command-toast-queue": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "row-menu-keyboard": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "details-panel-escape": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "pause-contact": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "settings-tabs-keyboard": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "alert-switches": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "density-spacing": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  },
+  "profile-save": {
+   "vanilla": 3,
+   "lumen6": 3,
+   "lumen7": 3,
+   "lumen7-next": 3
+  }
+ },
+ "sessions": [
+  {
+   "run": "r1",
+   "arm": "vanilla",
+   "versions": {},
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.5336717000000001,
+    "wallSeconds": 185,
+    "turns": 16,
+    "tokens": {
+     "total": 255517,
+     "uncachedInput": 16,
+     "cacheWrites": 43464,
+     "cacheReads": 177837,
+     "output": 34200
+    },
+    "modelRequests": 8,
+    "peakContext": 48672,
+    "toolCalls": 15,
+    "firstWriteAt": 4,
+    "tools": {
+     "Bash": 5,
+     "Write": 9,
+     "Edit": 1
+    },
+    "mcp": {
+     "calls": 0,
+     "resultChars": 0,
+     "byTool": {}
+    },
+    "skills": [],
+    "nodeModules": {
+     "calls": 0,
+     "filesRead": 0,
+     "resultChars": 0
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 6,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 10,
+     "tsLines": 1133,
+     "cssLines": 869,
+     "totalLines": 2002
+    },
+    "bundle": {
+     "jsGzipBytes": 75838,
+     "cssGzipBytes": 3327,
+     "jsBytes": 249428,
+     "cssBytes": 12307
+    },
+    "consistency": {
+     "colors": 9,
+     "backgrounds": 12,
+     "fontSizes": 10,
+     "fontWeights": 4,
+     "radii": 4,
+     "shadows": 2,
+     "spacing": 10,
+     "buttons": 5,
+     "fields": 2
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "B",
+    "run": "r1",
+    "arm": "vanilla",
+    "scores": {
+     "visualPolish": 6,
+     "layoutHierarchy": 7,
+     "consistency": 7,
+     "mobile": 6,
+     "darkMode": 7,
+     "specCompleteness": 8
+    },
+    "mean": 6.83,
+    "rank": 3,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png: battery/link percentages wrap mid-value ('92' on one line, '%' on the next) for most satellites in Fleet health, while Pallas shows '8%' on one line",
+     "overview-390-light.png: the same percentage wrapping repeats on mobile, making the health list look broken",
+     "fleet-1440-light.png: a 'Menu' button shows in the header at 1440px next to the full nav, which is redundant; the selects also look like unstyled native controls",
+     "settings-1440-light.png: the Email field is empty in the default Profile state",
+     "schedule-dialog-1440-dark.png: the unselected 'High' radio is a flat grey disc that doesn't match the dark palette"
+    ],
+    "rationale": "B covers most of the spec. The banner explicitly names Nimbus-4 and Quill, the tiles add helpful sublabels, the progress bars are color-coded by level, alerts have severity badges and solid initials avatars, and the passes list includes relative times. The Fleet page has search, a status filter, a 'Sort by battery' control, a table with status badges and an actions menu, and Queued commands. The dialog includes all fields and a close button. However, the most visible component on Overview has a clear defect: the percentage labels break onto two lines ('92' / '%') at both 1440 and 390 widths, which looks unfinished. The header shows a Menu button even at desktop width, the native selects clash with the otherwise styled inputs, and the passes are a plain divided list rather than a timeline. Dark mode is coherent and legible with good status colors, apart from a grey radio. The mobile Fleet cards (fleet-390-light.png) adapt well, but the Overview wrapping drags mobile down."
+   }
+  },
+  {
+   "run": "r1",
+   "arm": "lumen6",
+   "versions": {
+    "@santi020k/lumen-react": "6.1.0",
+    "@santi020k/lumen": "6.1.0",
+    "@santi020k/lumen-core": "6.1.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.8591314000000001,
+    "wallSeconds": 188,
+    "turns": 39,
+    "tokens": {
+     "total": 1450044,
+     "uncachedInput": 40,
+     "cacheWrites": 102867,
+     "cacheReads": 1315534,
+     "output": 31603
+    },
+    "modelRequests": 20,
+    "peakContext": 102869,
+    "toolCalls": 37,
+    "firstWriteAt": 19,
+    "tools": {
+     "Skill": 1,
+     "Bash": 10,
+     "Read": 1,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_list_components": 1,
+     "mcp__lumen__lumen_get_components": 2,
+     "mcp__lumen__lumen_get_component": 3,
+     "mcp__lumen__lumen_search_icons": 2,
+     "mcp__lumen__lumen_get_tokens": 1,
+     "Edit": 5,
+     "Write": 10
+    },
+    "mcp": {
+     "calls": 10,
+     "resultChars": 75951,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 4469
+      },
+      "lumen_list_components": {
+       "calls": 1,
+       "resultChars": 3332
+      },
+      "lumen_get_components": {
+       "calls": 2,
+       "resultChars": 51211
+      },
+      "lumen_get_component": {
+       "calls": 3,
+       "resultChars": 10536
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 2001
+      },
+      "lumen_get_tokens": {
+       "calls": 1,
+       "resultChars": 4402
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 4,
+     "filesRead": 0,
+     "resultChars": 25658
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 10,
+     "tsLines": 979,
+     "cssLines": 184,
+     "totalLines": 1163
+    },
+    "bundle": {
+     "jsGzipBytes": 92453,
+     "cssGzipBytes": 21728,
+     "jsBytes": 300752,
+     "cssBytes": 152740
+    },
+    "consistency": {
+     "colors": 9,
+     "backgrounds": 18,
+     "fontSizes": 9,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "A",
+    "run": "r1",
+    "arm": "lumen6",
+    "scores": {
+     "visualPolish": 8,
+     "layoutHierarchy": 8,
+     "consistency": 9,
+     "mobile": 8,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 8.33,
+    "rank": 1,
+    "best": true,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png: alert timestamps float at different x-positions instead of lining up on the right edge, so the alert list looks ragged",
+     "overview-1440-light.png: the Fleet health card stretches to match the right column, leaving a large empty area at its bottom",
+     "fleet-1440-light.png: the table caption 'Satellite fleet' sits as a stray footer row under the table",
+     "schedule-dialog-1440-light.png: the Cancel/Save buttons stop short of the right edge of the input fields, so the footer looks slightly misaligned",
+     "settings-1440-light.png: Name and Email inputs span the full ~1050px card width, which is too wide for short fields"
+    ],
+    "rationale": "A is the most finished build. In overview-1440-light.png the safe-mode banner names Nimbus-4 and Quill, the four tiles show the correct seed values (7 of 8, 54%, 5, 4), every satellite has battery and link-quality bars, and there is a real dotted timeline for passes plus alerts with capitalized severity badges and initials avatars. Fleet-1440-light.png has a clean table with status badges, inline battery bars, relative last contact, an actions column, search, a status filter and a sort select, and the Queued commands card. The dialog shows all the required fields with a radio group for priority, and Settings shows the three tabs. The type scale, badges, cards and buttons are the same on every page, and the dark screenshots invert cleanly with readable status colors and white-on-dark progress bars. On mobile (fleet-390-light.png) the table becomes tidy labelled cards with bars, and nothing is clipped. The small flaws are alignment (ragged alert timestamps, empty space at the bottom of the health card, inset dialog buttons) and over-wide settings inputs."
+   }
+  },
+  {
+   "run": "r1",
+   "arm": "lumen7",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6075583,
+    "wallSeconds": 132,
+    "turns": 27,
+    "tokens": {
+     "total": 827880,
+     "uncachedInput": 28,
+     "cacheWrites": 77826,
+     "cacheReads": 727683,
+     "output": 22343
+    },
+    "modelRequests": 14,
+    "peakContext": 77828,
+    "toolCalls": 25,
+    "firstWriteAt": 13,
+    "tools": {
+     "Skill": 1,
+     "Bash": 8,
+     "Read": 1,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_get_components": 2,
+     "mcp__lumen__lumen_search_icons": 2,
+     "Edit": 3,
+     "Write": 7
+    },
+    "mcp": {
+     "calls": 5,
+     "resultChars": 52574,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_get_components": {
+       "calls": 2,
+       "resultChars": 43445
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 1572
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 4,
+     "filesRead": 0,
+     "resultChars": 18387
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 8,
+     "tsLines": 618,
+     "cssLines": 49,
+     "totalLines": 667
+    },
+    "bundle": {
+     "jsGzipBytes": 92954,
+     "cssGzipBytes": 83559,
+     "jsBytes": 301265,
+     "cssBytes": 539878
+    },
+    "consistency": {
+     "colors": 10,
+     "backgrounds": 14,
+     "fontSizes": 8,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 8,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "C",
+    "run": "r1",
+    "arm": "lumen7",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 7,
+     "consistency": 8,
+     "mobile": 8,
+     "darkMode": 8,
+     "specCompleteness": 8
+    },
+    "mean": 7.67,
+    "rank": 2,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png: the safe-mode banner has uneven padding, with a large empty band below the two text lines",
+     "overview-1440-light.png: Recent alerts are not chronological (the 22-minute-old Rigel-2 alert appears after the 3-hour-old Quill alert), and severity badges are lowercase while status badges are capitalized",
+     "fleet-1440-light.png: Safe mode uses a calm purple badge while Offline uses alarm red, which undersells the safe-mode warning; the battery column has numbers only, no bars",
+     "fleet-1440-light.png: the sort control is labelled only 'Sort', so it isn't clear that it sorts by battery",
+     "overview-390-light.png: the 'Passes in next 24 hours' tile label wraps to two lines, so the 2x2 tiles have uneven heights"
+    ],
+    "rationale": "C is clean and consistent, and close to A in structure. Overview has the banner naming Nimbus-4 and Quill, correct tile values, bars for every satellite, a dotted passes timeline with dates and durations, and alerts with initials avatars and severity badges. Fleet has search, a status filter, sort, the table, an actions menu and Queued commands, and the dialog and Settings tabs are complete and well spaced. Dark mode is coherent, and its badges and bars stay legible. On mobile the 2x2 tile grid is a nice touch, and the Fleet table becomes neat labelled cards with no overflow. It falls behind A on detail: an oddly padded banner, alerts out of time order, lowercase severity labels that clash with the status badges, a status color scheme that downplays safe mode, a bare 'Sort' label, and no battery bars in the table."
+   }
+  },
+  {
+   "run": "r1",
+   "arm": "lumen7-next",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6959147000000001,
+    "wallSeconds": 164,
+    "turns": 29,
+    "tokens": {
+     "total": 1017534,
+     "uncachedInput": 32,
+     "cacheWrites": 82409,
+     "cacheReads": 907547,
+     "output": 27546
+    },
+    "modelRequests": 16,
+    "peakContext": 82411,
+    "toolCalls": 27,
+    "firstWriteAt": 14,
+    "tools": {
+     "Skill": 1,
+     "Bash": 6,
+     "Read": 2,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_list_components": 1,
+     "mcp__lumen__lumen_get_components": 2,
+     "mcp__lumen__lumen_search_icons": 2,
+     "Glob": 1,
+     "Write": 7,
+     "Edit": 4
+    },
+    "mcp": {
+     "calls": 6,
+     "resultChars": 61950,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_list_components": {
+       "calls": 1,
+       "resultChars": 3095
+      },
+      "lumen_get_components": {
+       "calls": 2,
+       "resultChars": 49738
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 1560
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 3,
+     "filesRead": 1,
+     "resultChars": 1245
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 7,
+     "tsLines": 806,
+     "cssLines": 57,
+     "totalLines": 863
+    },
+    "bundle": {
+     "jsGzipBytes": 93613,
+     "cssGzipBytes": 22482,
+     "jsBytes": 303533,
+     "cssBytes": 169434
+    },
+    "consistency": {
+     "colors": 8,
+     "backgrounds": 18,
+     "fontSizes": 8,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 14,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": null
+  },
+  {
+   "run": "r2",
+   "arm": "vanilla",
+   "versions": {},
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.5180861,
+    "wallSeconds": 184,
+    "turns": 12,
+    "tokens": {
+     "total": 243132,
+     "uncachedInput": 14,
+     "cacheWrites": 42114,
+     "cacheReads": 167721,
+     "output": 33283
+    },
+    "modelRequests": 7,
+    "peakContext": 47322,
+    "toolCalls": 11,
+    "firstWriteAt": 3,
+    "tools": {
+     "Bash": 4,
+     "Write": 7
+    },
+    "mcp": {
+     "calls": 0,
+     "resultChars": 0,
+     "byTool": {}
+    },
+    "skills": [],
+    "nodeModules": {
+     "calls": 0,
+     "filesRead": 0,
+     "resultChars": 0
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 8,
+     "tsLines": 1066,
+     "cssLines": 269,
+     "totalLines": 1335
+    },
+    "bundle": {
+     "jsGzipBytes": 75291,
+     "cssGzipBytes": 3289,
+     "jsBytes": 246574,
+     "cssBytes": 11465
+    },
+    "consistency": {
+     "colors": 9,
+     "backgrounds": 11,
+     "fontSizes": 9,
+     "fontWeights": 4,
+     "radii": 6,
+     "shadows": 0,
+     "spacing": 14,
+     "buttons": 5,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "C",
+    "run": "r2",
+    "arm": "vanilla",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 8,
+     "consistency": 7,
+     "mobile": 7,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 7.67,
+    "rank": 2,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png and settings-1440-light.png: a hamburger menu button shows at 1440 px next to the full inline navigation, which is redundant.",
+     "fleet-1440-light.png and schedule-dialog-1440-light.png: the selects have unstyled native chevrons, which look out of place next to the styled inputs.",
+     "overview-390-light.png: the repeated labels such as 'Kestrel-1 battery' and 'Kestrel-1 link quality' wrap onto two lines, and the 'Passes in next 24 hours' tile label wraps too. The health rows look cramped.",
+     "fleet-1440-light.png: the Offline badge for Pallas is neutral gray, and Safe Mode uses the same red as Critical alerts, so the status colors are weaker than they should be.",
+     "schedule-dialog-1440-dark.png: the backdrop barely dims the page, so the table behind the dialog still competes with it."
+    ],
+    "rationale": "C has the most expressive visual language. In overview-1440-light.png the bars are colored by threshold (green, orange, red), the safe-mode banner is clearly amber with a warning icon, and blue accents give the nav and buttons a clear primary color. The hierarchy is strong. Seed data is correct, the alerts have colored avatars, and fleet-1440-light.png adds a 'Showing 8 of 8 satellites' count and a 'Sort by battery' label. The dialog has a close button and an 'Execute at (UTC)' label. The rough edges are a redundant hamburger at desktop width, native selects, and redundant per-row labels that wrap badly at 390 px. The mobile fleet cards (fleet-390-light.png) are compact and well done, and the 2x2 tiles are a good use of space. The navy dark theme is coherent, with bright status colors that read well, though the dialog backdrop is weak."
+   }
+  },
+  {
+   "run": "r2",
+   "arm": "lumen6",
+   "versions": {
+    "@santi020k/lumen-react": "6.1.0",
+    "@santi020k/lumen": "6.1.0",
+    "@santi020k/lumen-core": "6.1.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.8272588000000001,
+    "wallSeconds": 192,
+    "turns": 34,
+    "tokens": {
+     "total": 1669814,
+     "uncachedInput": 44,
+     "cacheWrites": 88664,
+     "cacheReads": 1549348,
+     "output": 31758
+    },
+    "modelRequests": 22,
+    "peakContext": 98814,
+    "toolCalls": 32,
+    "firstWriteAt": 16,
+    "tools": {
+     "Skill": 1,
+     "Bash": 10,
+     "Read": 2,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_get_project": 1,
+     "mcp__lumen__lumen_get_components": 2,
+     "mcp__lumen__lumen_search_icons": 2,
+     "mcp__lumen__lumen_get_tokens": 1,
+     "Edit": 4,
+     "Write": 7,
+     "mcp__lumen__lumen_validate": 1
+    },
+    "mcp": {
+     "calls": 8,
+     "resultChars": 92051,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 4469
+      },
+      "lumen_get_project": {
+       "calls": 1,
+       "resultChars": 828
+      },
+      "lumen_get_components": {
+       "calls": 2,
+       "resultChars": 79508
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 1812
+      },
+      "lumen_get_tokens": {
+       "calls": 1,
+       "resultChars": 4402
+      },
+      "lumen_validate": {
+       "calls": 1,
+       "resultChars": 1032
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 5,
+     "filesRead": 0,
+     "resultChars": 4034
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 1,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 7,
+     "tsLines": 968,
+     "cssLines": 198,
+     "totalLines": 1166
+    },
+    "bundle": {
+     "jsGzipBytes": 91152,
+     "cssGzipBytes": 21415,
+     "jsBytes": 296615,
+     "cssBytes": 159636
+    },
+    "consistency": {
+     "colors": 7,
+     "backgrounds": 17,
+     "fontSizes": 8,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 14,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "B",
+    "run": "r2",
+    "arm": "lumen6",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 8,
+     "consistency": 8,
+     "mobile": 7,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 7.83,
+    "rank": 3,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "fleet-1440-light.png and fleet-1440-dark.png: the 'Actions' column header wraps mid-word into 'Acti / ons' at desktop width.",
+     "fleet-390-light.png: each satellite card stacks five label/value pairs in a single column, which makes the list very tall (about 2900 px). The cards also sit inside another card.",
+     "overview-1440-light.png: the safe-mode banner only reads 'Nimbus-4, Quill', with no icon and weak warning styling.",
+     "overview-1440-light.png: alerts show initials avatars but never name the operator in text, so the initials have no explanation.",
+     "overview-1440-light.png: every progress bar is the same black, so low battery (Pallas 8%, Nimbus-4 23%) doesn't stand out by color."
+    ],
+    "rationale": "B is close to A in style and complete against the spec. overview-1440-light.png has correct tiles, a health list with aligned Battery and Link bars plus right-aligned percentages (neater than A's), the passes timeline, and alerts with severity badges, avatars and an 'Acknowledged' state. Fleet wraps the filters and table in a 'Satellites' card, which groups things well. However, the 'Acti/ons' header broken mid-word in both fleet screenshots is a visible defect. The mobile fleet view is readable but too tall, with nested cards, and the 'Menu' button is clear. The dark theme is coherent, and status badges with colored dots still read well. Settings and the dialog match the rest of the product."
+   }
+  },
+  {
+   "run": "r2",
+   "arm": "lumen7",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6204613999999999,
+    "wallSeconds": 147,
+    "turns": 27,
+    "tokens": {
+     "total": 964518,
+     "uncachedInput": 32,
+     "cacheWrites": 69841,
+     "cacheReads": 869234,
+     "output": 25411
+    },
+    "modelRequests": 16,
+    "peakContext": 80043,
+    "toolCalls": 25,
+    "firstWriteAt": 12,
+    "tools": {
+     "Skill": 1,
+     "Bash": 7,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_list_components": 1,
+     "mcp__lumen__lumen_get_components": 4,
+     "mcp__lumen__lumen_search_icons": 1,
+     "Edit": 3,
+     "Write": 7
+    },
+    "mcp": {
+     "calls": 7,
+     "resultChars": 64294,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_list_components": {
+       "calls": 1,
+       "resultChars": 3095
+      },
+      "lumen_get_components": {
+       "calls": 4,
+       "resultChars": 52955
+      },
+      "lumen_search_icons": {
+       "calls": 1,
+       "resultChars": 687
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 0,
+     "filesRead": 0,
+     "resultChars": 0
+    },
+    "libraryCliCalls": 1
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 7,
+     "tsLines": 768,
+     "cssLines": 176,
+     "totalLines": 944
+    },
+    "bundle": {
+     "jsGzipBytes": 93885,
+     "cssGzipBytes": 24307,
+     "jsBytes": 304432,
+     "cssBytes": 173460
+    },
+    "consistency": {
+     "colors": 8,
+     "backgrounds": 14,
+     "fontSizes": 8,
+     "fontWeights": 7,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "A",
+    "run": "r2",
+    "arm": "lumen7",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 8,
+     "consistency": 8,
+     "mobile": 8,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 8,
+    "rank": 1,
+    "best": true,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png: the 'Battery 92%' and 'Link quality 97%' labels sit right on top of their progress bars, so the fleet health rows look cramped.",
+     "fleet-1440-light.png: the Battery header is left-aligned, but its values are right-aligned at the far edge of the column, so the column looks misaligned.",
+     "overview-1440-light.png: the safe-mode banner is a plain beige box with no icon or strong warning color, so it hardly reads as a warning.",
+     "settings-1440-light.png: the Profile form sits on the bare page with no card, unlike the carded sections on Overview and Fleet.",
+     "fleet-390-light.png: the Status and Sort selects are half-width while Search is full-width, which makes the stacked filter area look uneven."
+    ],
+    "rationale": "A is a clean, restrained monochrome design with good seed accuracy. overview-1440-light.png shows the four tiles (7 of 8, 54%, 5, 4), a banner naming Nimbus-4 and Quill, health bars for all 8 satellites, a 6-pass timeline, and alerts with severity badges, initials avatars and operator names. fleet-1440-light.png has every required column, search, status filter, sort, row action menus and a Queued commands panel. The dialog shows all fields, with priority as radio buttons. The polish is held back by health labels that crowd their bars, the misaligned battery column, and a weak banner. On mobile (fleet-390-light.png) the table turns into tidy two-column cards, with nothing clipped. The dark screenshots are coherent, with status badges that stay legible, and all pages share one type scale and set of components."
+   }
+  },
+  {
+   "run": "r2",
+   "arm": "lumen7-next",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6434632,
+    "wallSeconds": 165,
+    "turns": 27,
+    "tokens": {
+     "total": 905017,
+     "uncachedInput": 30,
+     "cacheWrites": 71587,
+     "cacheReads": 805752,
+     "output": 27648
+    },
+    "modelRequests": 15,
+    "peakContext": 81793,
+    "toolCalls": 25,
+    "firstWriteAt": 15,
+    "tools": {
+     "Skill": 1,
+     "Bash": 10,
+     "Read": 1,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_get_components": 1,
+     "mcp__lumen__lumen_search_icons": 2,
+     "Write": 7,
+     "Edit": 1,
+     "mcp__lumen__lumen_validate": 1
+    },
+    "mcp": {
+     "calls": 5,
+     "resultChars": 53857,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_get_components": {
+       "calls": 1,
+       "resultChars": 43825
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 1690
+      },
+      "lumen_validate": {
+       "calls": 1,
+       "resultChars": 785
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 5,
+     "filesRead": 0,
+     "resultChars": 5444
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 8,
+     "tsLines": 711,
+     "cssLines": 45,
+     "totalLines": 756
+    },
+    "bundle": {
+     "jsGzipBytes": 93271,
+     "cssGzipBytes": 22158,
+     "jsBytes": 302222,
+     "cssBytes": 156937
+    },
+    "consistency": {
+     "colors": 10,
+     "backgrounds": 14,
+     "fontSizes": 9,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": null
+  },
+  {
+   "run": "r3",
+   "arm": "vanilla",
+   "versions": {},
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.5248962,
+    "wallSeconds": 188,
+    "turns": 12,
+    "tokens": {
+     "total": 233941,
+     "uncachedInput": 14,
+     "cacheWrites": 42489,
+     "cacheReads": 157522,
+     "output": 33916
+    },
+    "modelRequests": 7,
+    "peakContext": 47697,
+    "toolCalls": 11,
+    "firstWriteAt": 3,
+    "tools": {
+     "Bash": 3,
+     "Edit": 1,
+     "Write": 7
+    },
+    "mcp": {
+     "calls": 0,
+     "resultChars": 0,
+     "byTool": {}
+    },
+    "skills": [],
+    "nodeModules": {
+     "calls": 0,
+     "filesRead": 0,
+     "resultChars": 0
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 6,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 8,
+     "tsLines": 1079,
+     "cssLines": 262,
+     "totalLines": 1341
+    },
+    "bundle": {
+     "jsGzipBytes": 75415,
+     "cssGzipBytes": 3259,
+     "jsBytes": 247100,
+     "cssBytes": 11492
+    },
+    "consistency": {
+     "colors": 9,
+     "backgrounds": 16,
+     "fontSizes": 7,
+     "fontWeights": 4,
+     "radii": 6,
+     "shadows": 0,
+     "spacing": 16,
+     "buttons": 5,
+     "fields": 2
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "B",
+    "run": "r3",
+    "arm": "vanilla",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 8,
+     "consistency": 8,
+     "mobile": 8,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 8,
+    "rank": 2,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png and every 1440 screenshot: a hamburger menu button shows at desktop width next to the full nav, which is redundant and against the spec's below-768px collapse",
+     "fleet-1440-light.png / schedule-dialog-1440-light.png: native unstyled selects whose browser chevrons sit hard against the right edge, out of keeping with the rest of the styling",
+     "schedule-dialog-1440-dark.png: the backdrop barely dims the page, so the table competes with the dialog",
+     "fleet-1440-light.png: the battery column is left-aligned under a tracked uppercase header, and there is no Actions header over the '...' column",
+     "overview-1440-light.png: page titles are fairly small (the 'Overview' heading is barely larger than the card headings), which weakens the top of the hierarchy"
+    ],
+    "rationale": "B has the most informative Overview. Bars are color-coded green, amber or red by value, status and severity badges carry dots, the nav highlights the active page with a blue pill, and the safe-mode banner is a proper amber alert naming Nimbus-4 and Quill. All four tiles, health bars for all eight satellites, the six-pass timeline and alerts with initials avatars are present with correct seed values. The Fleet table has the required columns, search, status filter, 'Sort by battery' and Queued commands. The dialog has every field, a close X and 'Save command'. The mobile screens (fleet-390, overview-390) adapt well: the table becomes bordered cards with label/value rows, the tiles form a 2x2 grid, and nothing overflows. Dark mode uses a coherent navy palette with bright, legible status colors. Polish suffers from the hamburger showing at desktop width, native select controls and a weak dialog backdrop."
+   }
+  },
+  {
+   "run": "r3",
+   "arm": "lumen6",
+   "versions": {
+    "@santi020k/lumen-react": "6.1.0",
+    "@santi020k/lumen": "6.1.0",
+    "@santi020k/lumen-core": "6.1.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.7614781000000002,
+    "wallSeconds": 179,
+    "turns": 33,
+    "tokens": {
+     "total": 1469199,
+     "uncachedInput": 46,
+     "cacheWrites": 82408,
+     "cacheReads": 1357141,
+     "output": 29604
+    },
+    "modelRequests": 23,
+    "peakContext": 92558,
+    "toolCalls": 31,
+    "firstWriteAt": 19,
+    "tools": {
+     "Skill": 1,
+     "Bash": 14,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_get_components": 2,
+     "mcp__lumen__lumen_search_icons": 3,
+     "Write": 6,
+     "Edit": 3,
+     "mcp__lumen__lumen_validate": 1
+    },
+    "mcp": {
+     "calls": 7,
+     "resultChars": 64202,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 4469
+      },
+      "lumen_get_components": {
+       "calls": 2,
+       "resultChars": 56065
+      },
+      "lumen_search_icons": {
+       "calls": 3,
+       "resultChars": 2827
+      },
+      "lumen_validate": {
+       "calls": 1,
+       "resultChars": 841
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 8,
+     "filesRead": 0,
+     "resultChars": 19670
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 7,
+     "tsLines": 923,
+     "cssLines": 120,
+     "totalLines": 1043
+    },
+    "bundle": {
+     "jsGzipBytes": 91812,
+     "cssGzipBytes": 19208,
+     "jsBytes": 298712,
+     "cssBytes": 114457
+    },
+    "consistency": {
+     "colors": 7,
+     "backgrounds": 16,
+     "fontSizes": 9,
+     "fontWeights": 6,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "C",
+    "run": "r3",
+    "arm": "lumen6",
+    "scores": {
+     "visualPolish": 7,
+     "layoutHierarchy": 7,
+     "consistency": 6,
+     "mobile": 7,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 7.33,
+    "rank": 3,
+    "best": false,
+    "missingScreens": [],
+    "issues": [
+     "schedule-dialog-1440-light.png: the Priority group is unstyled; the legend is in a different weight and size from the other labels, and the radios are small native controls stacked with larger text, out of line with the inputs",
+     "fleet-1440-light.png: a stray grey 'Satellites' caption sits in the table footer, and the 'Showing 8 of 8 satellites' count sits above the table, so the count information is split in two places",
+     "overview-1440-light.png vs fleet-1440-light.png: the Overview and Settings titles are small while the Fleet title is much larger, an inconsistent heading scale",
+     "overview-1440-light.png: severity badges are lowercase ('warning', 'critical') while status badges are title case; nav has no active state",
+     "overview-390-light.png: the four stat tiles stack one per row and take up a full screen; fleet-390-light.png has half-width Status and Sort selects that look unfinished"
+    ],
+    "rationale": "C covers the spec well. The banner names Nimbus-4 and Quill and adds guidance text, the tiles show correct values, all eight satellites have battery and link bars, the passes timeline is neatly two-line, and the alerts add operator names and acknowledged state next to the initials avatars. Fleet has search, a status filter, 'Sort by battery', an Actions column and Queued commands. Status badges with dots, including a red Offline, read well in both themes, and the dark palette (overview-1440-dark.png, fleet-1440-dark.png) is coherent and legible. It is still the least consistent build. Heading sizes jump between pages, severity badges switch to lowercase, the table footer has a leftover 'Satellites' caption, and the dialog's Priority radios are visibly unstyled next to the polished selects. On mobile nothing is clipped and the cards adapt properly, but tiles stacked one per row and half-width selects make the layout feel less resolved than A or B."
+   }
+  },
+  {
+   "run": "r3",
+   "arm": "lumen7",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6983136000000001,
+    "wallSeconds": 158,
+    "turns": 34,
+    "tokens": {
+     "total": 1424462,
+     "uncachedInput": 40,
+     "cacheWrites": 79407,
+     "cacheReads": 1320156,
+     "output": 24859
+    },
+    "modelRequests": 20,
+    "peakContext": 89609,
+    "toolCalls": 32,
+    "firstWriteAt": 13,
+    "tools": {
+     "Skill": 1,
+     "Bash": 8,
+     "Read": 2,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_list_components": 1,
+     "mcp__lumen__lumen_get_components": 4,
+     "mcp__lumen__lumen_search_icons": 2,
+     "Edit": 5,
+     "Write": 7,
+     "mcp__lumen__lumen_validate": 1
+    },
+    "mcp": {
+     "calls": 9,
+     "resultChars": 85040,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_list_components": {
+       "calls": 1,
+       "resultChars": 20787
+      },
+      "lumen_get_components": {
+       "calls": 4,
+       "resultChars": 54944
+      },
+      "lumen_search_icons": {
+       "calls": 2,
+       "resultChars": 1555
+      },
+      "lumen_validate": {
+       "calls": 1,
+       "resultChars": 197
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 1,
+     "filesRead": 0,
+     "resultChars": 247
+    },
+    "libraryCliCalls": 0
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 8,
+     "tsLines": 816,
+     "cssLines": 152,
+     "totalLines": 968
+    },
+    "bundle": {
+     "jsGzipBytes": 600518,
+     "cssGzipBytes": 23878,
+     "jsBytes": 1184052,
+     "cssBytes": 172536
+    },
+    "consistency": {
+     "colors": 7,
+     "backgrounds": 13,
+     "fontSizes": 9,
+     "fontWeights": 7,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 14,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": {
+    "letter": "A",
+    "run": "r3",
+    "arm": "lumen7",
+    "scores": {
+     "visualPolish": 8,
+     "layoutHierarchy": 8,
+     "consistency": 9,
+     "mobile": 8,
+     "darkMode": 8,
+     "specCompleteness": 9
+    },
+    "mean": 8.33,
+    "rank": 1,
+    "best": true,
+    "missingScreens": [],
+    "issues": [
+     "overview-1440-light.png / fleet-1440-light.png: the header nav never shows which page is active; Overview, Fleet and Settings all look the same on every page",
+     "overview-1440-light.png: all battery and link bars are plain black whether the value is 92% or 8%, so low values such as Pallas 8% or Nimbus-4 23% don't stand out",
+     "overview-1440-light.png: alerts are out of time order (Rigel-2 '22 minutes ago' sits below Quill '3 hours ago')",
+     "fleet-1440-light.png: Pallas's last contact reads 'yesterday', which is vaguer than the other relative times; the Offline badge is the same neutral grey as the background",
+     "overview-1440-light.png: the safe-mode banner is a pale beige block with no icon or accent, so it reads as weaker than a warning should"
+    ],
+    "rationale": "A is clean and restrained, with a strong type scale: large bold page titles plus a subtitle on Overview, Fleet and Settings. Cards, segmented tabs, badges and inputs share radii and spacing, so the pages read as one product. Overview at 1440 has a clear hierarchy: banner naming Nimbus-4 and Quill, then the four tiles (7 of 8, 54%, 5, 4), then fleet health with paired battery and link bars beside the passes timeline and alerts with initials avatars. The Fleet table has a right-aligned battery column, an actions column, an '8 of 8 satellites' footer, search, status and sort selects, and a Queued commands card. The dialog is tidy, with custom selects, styled radios and a Cancel/Save pair. On mobile (fleet-390 and overview-390) the table becomes well-spaced two-column cards, the tiles sit in a 2x2 grid, and there's a Menu button with no overflow. Dark mode is a coherent near-black palette where badges keep their colors and bars invert to white. The main weaknesses are the missing active-nav state and monochrome bars that don't signal danger."
+   }
+  },
+  {
+   "run": "r3",
+   "arm": "lumen7-next",
+   "versions": {
+    "@santi020k/lumen-react": "6.2.0",
+    "@santi020k/lumen": "6.2.0",
+    "@santi020k/lumen-core": "6.2.0"
+   },
+   "protectedChanges": [],
+   "session": {
+    "model": "claude-sonnet-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [
+     "lumen:connected"
+    ],
+    "subtype": "success",
+    "exitCode": 0,
+    "costUsd": 0.6902833,
+    "wallSeconds": 195,
+    "turns": 29,
+    "tokens": {
+     "total": 991610,
+     "uncachedInput": 32,
+     "cacheWrites": 76464,
+     "cacheReads": 885533,
+     "output": 29581
+    },
+    "modelRequests": 16,
+    "peakContext": 86670,
+    "toolCalls": 27,
+    "firstWriteAt": 15,
+    "tools": {
+     "Skill": 1,
+     "Bash": 8,
+     "Read": 1,
+     "mcp__lumen__lumen_get_setup": 1,
+     "mcp__lumen__lumen_get_components": 1,
+     "mcp__lumen__lumen_search_icons": 3,
+     "mcp__lumen__lumen_get_tokens": 1,
+     "Write": 9,
+     "Edit": 1,
+     "mcp__lumen__lumen_validate": 1
+    },
+    "mcp": {
+     "calls": 7,
+     "resultChars": 65038,
+     "byTool": {
+      "lumen_get_setup": {
+       "calls": 1,
+       "resultChars": 7557
+      },
+      "lumen_get_components": {
+       "calls": 1,
+       "resultChars": 47153
+      },
+      "lumen_search_icons": {
+       "calls": 3,
+       "resultChars": 2271
+      },
+      "lumen_get_tokens": {
+       "calls": 1,
+       "resultChars": 7272
+      },
+      "lumen_validate": {
+       "calls": 1,
+       "resultChars": 785
+      }
+     }
+    },
+    "skills": [
+     "lumen-ui"
+    ],
+    "nodeModules": {
+     "calls": 2,
+     "filesRead": 0,
+     "resultChars": 228
+    },
+    "libraryCliCalls": 1
+   },
+   "verify": {
+    "summary": {
+     "build": "pass",
+     "checksPassed": 24,
+     "checksTotal": 24,
+     "failedChecks": [],
+     "axeViolationRules": [],
+     "axeViolationNodes": 0,
+     "axeNodesLight": 0,
+     "axeNodesDark": 0,
+     "maxOverflowPx": 0,
+     "midWordBreaks": 0,
+     "runtimeErrors": 0,
+     "screens": 12
+    },
+    "failed": {},
+    "code": {
+     "files": 9,
+     "tsLines": 836,
+     "cssLines": 57,
+     "totalLines": 893
+    },
+    "bundle": {
+     "jsGzipBytes": 94811,
+     "cssGzipBytes": 22951,
+     "jsBytes": 308132,
+     "cssBytes": 164319
+    },
+    "consistency": {
+     "colors": 8,
+     "backgrounds": 17,
+     "fontSizes": 9,
+     "fontWeights": 7,
+     "radii": 6,
+     "shadows": 5,
+     "spacing": 13,
+     "buttons": 6,
+     "fields": 1
+    },
+    "errors": []
+   },
+   "review": null
+  }
+ ],
+ "review": {
+  "judge": "judge-r1, judge-r2, judge-r3",
+  "usable": true,
+  "problems": [],
+  "best": null,
+  "picks": [
+   {
+    "judge": "judge-r1",
+    "letter": "A",
+    "run": "r1",
+    "arm": "lumen6",
+    "reason": "A is the one I would ship. It fully and correctly covers every visible requirement: the banner names both safe-mode satellites, the four tiles show the right seed values, every satellite has battery and link bars, there is a real passes timeline, alerts are in time order with severity badges and initials avatars, and the Fleet table has inline battery bars, status badges and actions, plus search, filter, sort and Queued commands. It also keeps one consistent visual language across Overview, Fleet, Settings and the dialog in both themes. C is a close second, but it has more small rough edges: alerts out of order, a padded banner, inconsistent badge casing, and status colors that downplay safe mode. B has a visible defect in the Overview health list, where percentages wrap mid-value at both widths, and it shows a redundant desktop Menu button. A's remaining problems are minor alignment issues that don't hurt usability."
+   },
+   {
+    "judge": "judge-r2",
+    "letter": "A",
+    "run": "r2",
+    "arm": "lumen7",
+    "reason": "A has the fewest visible defects and covers the spec in full. Every page in both themes is clean and consistent. The mobile layout handles the table best, with compact two-column cards and nothing clipped. The dialog, Settings tabs and Queued commands panel all match the rest of the product. C is more vivid and has better status coloring, but it shows a stray hamburger button at desktop width, unstyled native selects and cramped wrapping labels on mobile. B is nearly as clean as A, but its 'Acti/ons' header breaks mid-word on desktop and its mobile fleet list is very long. A's weak points (labels tight against the health bars, a soft banner, a misaligned battery column) are small polish fixes, not real defects."
+   },
+   {
+    "judge": "judge-r3",
+    "letter": "A",
+    "run": "r3",
+    "arm": "lumen7",
+    "reason": "A is the most finished and consistent build. Its type scale, card styling, segmented tabs, custom selects, badges and dialog all match across Overview, Fleet, Settings and both themes. Its 390px layouts (2x2 tiles, two-column fleet cards, Menu button) are the tidiest, and it shows every visible spec element with correct seed data. B is close and has better data visualization (color-coded bars, active-nav highlight), but it shows a hamburger button at desktop width, uses native selects and has a weak dialog backdrop. Those are more visible defects than A's lack of an active-nav state and monochrome bars, which are refinements rather than flaws. C has the content but has inconsistent heading sizes, an unstyled Priority group in the dialog and a stray table caption. A could ship with the fewest changes."
+   }
+  ],
+  "session": [
+   {
+    "judge": "judge-r1",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "tools": [
+     "Glob",
+     "Read"
+    ],
+    "subtype": "success",
+    "costUsd": 0.8146838,
+    "turns": 43,
+    "durationMs": 62953
+   },
+   {
+    "judge": "judge-r2",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "tools": [
+     "Glob",
+     "Read"
+    ],
+    "subtype": "success",
+    "costUsd": 0.814864,
+    "turns": 45,
+    "durationMs": 65546
+   },
+   {
+    "judge": "judge-r3",
+    "model": "claude-opus-5-5",
+    "claudeCodeVersion": "2.1.332",
+    "mcpServers": [],
+    "tools": [
+     "Glob",
+     "Read"
+    ],
+    "subtype": "success",
+    "costUsd": 0.8205098000000001,
+    "turns": 45,
+    "durationMs": 67011
+   }
+  ]
+ }
+}

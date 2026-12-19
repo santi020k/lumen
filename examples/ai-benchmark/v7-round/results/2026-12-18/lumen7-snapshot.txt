@@ -1,0 +1,5 @@
+The lumen7 and lumen7-next arms used tarballs packed from a working tree at commit bca04daa7 on
+release/v7.0.0 with 373 uncommitted paths from several concurrent sessions (329 files changed, 12,484
+insertions, 2,262 deletions against that commit). The MCP server and skills were frozen from the same tree
+before the first run. lumen7-next differs from lumen7 only in dist/server.js and dist/tools.js of
+@santi020k/lumen-mcp; its catalog data and skills are byte-identical copies.
