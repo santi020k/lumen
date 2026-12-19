@@ -141,9 +141,12 @@ export const reactServerComponents: readonly string[] = [
   'StatusDot',
   'Steps',
   'StepsItem',
+  'TableCell',
   'Textarea',
+  'ThemeScript',
   'Typography',
-  'VisuallyHidden'
+  'VisuallyHidden',
+  'WorkspacePanel'
 ]
 
 export const getComponentEntry = (name: string, target: 'elements' | 'react'): string | undefined => {
