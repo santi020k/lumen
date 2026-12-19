@@ -37,7 +37,7 @@ not your local checkout. Changes made here become available through these comman
 to `main`. Installation requires `@santi020k/lumen-astro` and the directly used
 `@santi020k/lumen-core` 6.0.0 or compatible versions to be available on npm.
 
-The starter pins pnpm 12.25.1 in `packageManager`, but uses plain dependency version ranges:
+The starter pins pnpm 12.30.1 in `packageManager`, but uses plain dependency version ranges:
 npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable
 is unavailable in your environment.
 

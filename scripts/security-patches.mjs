@@ -51,6 +51,31 @@ const resolveDependency = async (parent, name) => {
   assert.fail(`Missing installed dependency: ${name}`)
 }
 
+const isLinkedPackage = node => typeof node.version === 'string' && node.version.startsWith('link:')
+
+// pnpm 12.30 lists a dependency of a `link:` workspace package as `<package's parent directory>/<name>`
+// whenever that directory exists, so `react` under packages/react-native comes out as packages/react
+// (pnpm/pnpm e524462736, still unfixed in 12.30.1). The package's own project entry keeps the
+// lockfile path, so the edge is checked against that entry instead.
+const linkedDependency = (project, parent, name, child) => {
+  assert.ok(project, `Missing pnpm dependency inventory for linked package: ${parent.from ?? parent.path}`)
+
+  const listed = dependencyGroups
+    .map(group => (isRecord(project[group]) ? project[group][name] : undefined))
+    .find(entry => entry !== undefined)
+
+  assert.ok(listed, `Missing linked package dependency inventory: ${name}`)
+
+  assertDependency(listed)
+
+  // A `link:` version is relative to the project that lists it, so only its kind can match here; the
+  // resolution check below compares where it points.
+  if (isLinkedPackage(child)) assert.ok(isLinkedPackage(listed), `Linked package inventory differs: ${name}`)
+  else assert.equal(listed.version, child.version, `Linked package inventory differs: ${name}`)
+
+  return { ...child, path: listed.path }
+}
+
 export const collectPatchedInstances = async (root, projects, policies) => {
   assert.ok(Array.isArray(projects) && projects.length > 0, 'Missing pnpm dependency inventory')
 
@@ -58,6 +83,15 @@ export const collectPatchedInstances = async (root, projects, policies) => {
   const pending = [...projects]
   const instances = new Map(policies.map(policy => [policy.name, new Map()]))
   const patchedVersions = new Map(policies.map(policy => [policy.name, policy.version]))
+  const projectsByPath = new Map()
+
+  for (const project of projects) {
+    assert.ok(isRecord(project) && typeof project.path === 'string', 'Invalid dependency inventory node')
+
+    const projectPath = await realpath(project.path)
+
+    if (!projectsByPath.has(projectPath)) projectsByPath.set(projectPath, project)
+  }
 
   while (pending.length > 0) {
     const parent = pending.pop()
@@ -77,9 +111,12 @@ export const collectPatchedInstances = async (root, projects, policies) => {
 
       assert.ok(isRecord(parent[group]), 'Invalid dependency inventory group')
 
-      for (const [name, child] of Object.entries(parent[group])) {
-        assertDependency(child)
+      for (const [name, entry] of Object.entries(parent[group])) {
+        assertDependency(entry)
 
+        const child = isLinkedPackage(parent)
+          ? linkedDependency(projectsByPath.get(parentPath), parent, name, entry)
+          : entry
         const childPath = await realpath(child.path)
 
         // Check actual resolution as well as pnpm's lockfile-derived inventory.
