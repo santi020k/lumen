@@ -38,6 +38,7 @@ nothing. Every target path in `Package.swift` must stay inside a `packages/<name
 For one-time setup:
 
 1. Create the empty public `santi020k/lumen-swift` repository with `main` as its default branch.
+   Done on 2026-12-19, with issues and the wiki turned off.
 2. Add a write-enabled deploy key restricted to that repository.
 3. Store its private key in a dedicated **Lumen Swift Package** Infisical project at
    `prod:/swift-package` as `SWIFT_PACKAGE_DEPLOY_KEY`.
