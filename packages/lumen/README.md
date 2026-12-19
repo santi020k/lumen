@@ -326,6 +326,7 @@ to the version, patch and CSS review:
 | `moved-phone-flag-source`   | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       |
 | `moved-icon-catalog-export` | Icon catalog helpers imported from `@santi020k/lumen-core`                        |
 | `moved-elements-export`     | Chart and phone element constructors imported from the Elements root or `/define` |
+| `moved-react-native-export` | Icon catalog and phone names imported from the React Native root entry            |
 
 See the
 [v6-to-v7 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md).
