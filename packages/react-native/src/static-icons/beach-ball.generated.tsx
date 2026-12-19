@@ -25,7 +25,7 @@ const LumenBeachBallIconGraphic = ({
     width={size}
   >
       <Circle cx="12" cy="12" r="10" />
-      <Path d="M19.07 4.93A10 4 135 004.93 19.07 10 4 135 0019.07 4.93" />
+      <Path d="M19.07 4.93A10 4 135 0 0 4.93 19.07 10 4 135 0 0 19.07 4.93" />
   </Svg>
 )
 

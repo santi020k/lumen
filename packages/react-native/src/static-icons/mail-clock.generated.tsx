@@ -26,7 +26,7 @@ const LumenMailClockIconGraphic = ({
   >
       <Path d="M17 15.5v1.7l1 .625" />
       <Path d="m22 7-2.244 1.43" />
-      <Path d="M22 9.516V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h4.512" />
+      <Path d="M22 9.516V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4.512" />
       <Path d="M9.62 11.848 2 7" />
       <Circle cx="17" cy="17" r="5" />
   </Svg>

@@ -25,7 +25,7 @@ const LumenSunriseIconGraphic = ({
     width={size}
   >
       <Path d="M12 3v6" />
-      <Path d="M16 17a4 4 0 00-8 0" />
+      <Path d="M16 17a4 4 0 0 0-8 0" />
       <Path d="m19.07 9.93-1.41 1.41" />
       <Path d="M2 17h2" />
       <Path d="M20 17h2" />

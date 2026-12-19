@@ -26,7 +26,7 @@ const LumenGeorgianLariIconGraphic = ({
   >
       <Path d="M10 10V3" />
       <Path d="M14 10V3" />
-      <Path d="M19 13a7 7 0 10-7 7" />
+      <Path d="M19 13a7 7 0 1 0-7 7" />
       <Path d="M5 20h14" />
   </Svg>
 )

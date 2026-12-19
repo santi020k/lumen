@@ -25,7 +25,7 @@ const LumenFolderNetworkIconGraphic = ({
     width={size}
   >
       <Path d="M12 14v4" />
-      <Path d="M17 4a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2h2.5a1.5 1.5 0 011.2.6l.6.8a1.5 1.5 0 001.2.6z" />
+      <Path d="M17 4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z" />
       <Path d="M21 20h-7" />
       <Path d="M3 20h7" />
       <Circle cx="12" cy="20" r="2" />

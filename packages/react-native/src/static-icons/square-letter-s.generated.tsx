@@ -24,7 +24,7 @@ const LumenSquareLetterSIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M14.5 8H11a2 2 0 100 4h2a2 2 0 110 4H9" />
+      <Path d="M14.5 8H11a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4H9" />
       <Rect x="3" y="3" width="18" height="18" rx="2" />
   </Svg>
 )

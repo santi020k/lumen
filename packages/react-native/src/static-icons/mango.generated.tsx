@@ -25,7 +25,7 @@ const LumenMangoIconGraphic = ({
     width={size}
   >
       <Path d="m17 6 3-3" />
-      <Path d="M7 22a4 4 0 01-2.62-7.023A2 2 0 005 13.383V10a8 8 0 1116 0A12 12 0 019 22z" />
+      <Path d="M7 22a4 4 0 0 1-2.62-7.023A2 2 0 0 0 5 13.383V10a8 8 0 1 1 16 0A12 12 0 0 1 9 22z" />
   </Svg>
 )
 

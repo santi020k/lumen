@@ -24,7 +24,7 @@ const LumenLetterVIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="m6 4 5.765 15.835a.25.25 0 00.47 0L18 4" />
+      <Path d="m6 4 5.765 15.835a.25.25 0 0 0 .47 0L18 4" />
   </Svg>
 )
 

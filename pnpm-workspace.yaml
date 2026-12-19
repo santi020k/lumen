@@ -22,7 +22,7 @@ catalog:
   "@figma/plugin-typings": 1.143.0
   "@fortawesome/free-brands-svg-icons": ^7.3.1
   "@hookform/resolvers": 7.0.22
-  "@lucide/icons": ^1.84.0
+  "@lucide/icons": ^1.94.0
   "@modelcontextprotocol/client": ^2.6.0
   "@modelcontextprotocol/express": ^2.0.3
   "@modelcontextprotocol/server": ^2.6.0
@@ -152,8 +152,6 @@ minimumReleaseAgeExclude:
   - "@santi020k/tilde-*"
 minimumReleaseAgeStrict: true
 overrides:
-  # Lucide 1.88 removes icons re-exported by the current and published Lumen cores.
-  "@lucide/icons": 1.84.0
   # The Figma export fixtures verify exact releases; keep each pinned adapter on the core it shipped with.
   # Lumen Elements 5.0.0 cannot start with core 5.3, whose component list is longer than its own.
   "@santi020k/lumen-astro@5.0.0>@santi020k/lumen-core": 5.0.0

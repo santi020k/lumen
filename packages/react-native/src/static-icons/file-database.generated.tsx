@@ -24,10 +24,10 @@ const LumenFileDatabaseIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12 12v8a5 2 0 01-10 0v-8" />
-      <Path d="M12 16a5 2 0 01-10 0" />
-      <Path d="M14 2v5a1 1 0 001 1h5" />
-      <Path d="M4 6.3V4a2 2 0 012-2h8a2.4 2.4 0 011.706.706l3.588 3.588A2.4 2.4 0 0120 8v12a2 2 0 01-2 2h-2.43" />
+      <Path d="M12 12v8a5 2 0 0 1-10 0v-8" />
+      <Path d="M12 16a5 2 0 0 1-10 0" />
+      <Path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <Path d="M4 6.3V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-2.43" />
       <Ellipse cx="7" cy="12" rx="5" ry="2" />
   </Svg>
 )

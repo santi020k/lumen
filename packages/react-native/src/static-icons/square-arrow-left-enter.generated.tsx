@@ -26,7 +26,7 @@ const LumenSquareArrowLeftEnterIconGraphic = ({
   >
       <Path d="m15 8-4 4 4 4" />
       <Path d="M21 12H11" />
-      <Path d="M21 16v3a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v3" />
+      <Path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3" />
   </Svg>
 )
 

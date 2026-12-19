@@ -26,6 +26,7 @@ the replacement.
 | Web phone flags           | React, Elements and the Astro runtime load each flag after render, about a kilobyte per flag | Wait for the image in tests; see [flag loading](#flag-loading)                                 |
 | Core icon catalog         | `@santi020k/lumen-core` no longer re-exports `getLumenIcon`, `lumenIcons` and their helpers  | Import them from `@santi020k/lumen-core/icons`; see [icon catalog](#icon-catalog)              |
 | Named web icons           | React `Icon` and the Elements `lumen-icon` load each named icon after render                 | Wait for the svg in tests; see [icon loading](#icon-loading)                                   |
+| Lucide icons              | Lucide 1.94 renames 11 icons and redraws others, such as `mountain` and `send`               | None: the former names draw the renamed icons; see [Lucide icons](#lucide-icons)               |
 | Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)               |
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
 | Dioxus fonts              | `LUMEN_CSS` drops the theme fonts, and text falls back to the system font                    | Enable the `fonts` feature; see [Dioxus fonts](#dioxus-fonts)                                  |
@@ -428,7 +429,8 @@ A strict Content Security Policy that already allows your bundle's scripts needs
 
 ### Icon loading
 
-The icon artwork doesn't change. When a named icon appears does:
+Loading doesn't change the icon artwork; [Lucide icons](#lucide-icons) lists what Lucide redrew.
+When a named icon appears does:
 
 - **React** `Icon name="search"` renders its children inside its own Suspense boundary until the
   icon loads, then the icon. An icon that already loaded shows on the first render, and `Icon` also
@@ -442,6 +444,28 @@ The icon artwork doesn't change. When a named icon appears does:
 
 A test that reads the icon `svg` right after rendering now needs to wait for it, for example with
 `await vi.waitFor(...)`, or by awaiting `loadLumenIcon` for the same name before rendering.
+
+### Lucide icons
+
+Lumen 7 moves from Lucide 1.84 to 1.94, which adds 50 icons and redraws others, such as `mountain`,
+`mountain-snow`, `send`, `navigation` and `mouse-pointer`. Lucide also renamed 11 icons, and merged two
+of them into the existing `square-axis-*` icons. Their former names still work on every platform and
+draw the icon under its new name: the web `Icon` and `/icon-data` exports, such as `Unlink`, React
+Native, SwiftUI, Compose, ArkUI, Dioxus and GPUI. Use the new name in new code.
+
+| Former name               | Draws                        |
+| ------------------------- | ---------------------------- |
+| `accessibility`           | `person-wheelchair-mobility` |
+| `bike`                    | `person-cycling`             |
+| `link-2`                  | `link-horizontal`            |
+| `link-2-off`              | `link-horizontal-off`        |
+| `navigation-2`            | `navigation-vertical`        |
+| `navigation-2-off`        | `navigation-vertical-off`    |
+| `person-standing`         | `person-arms-spread`         |
+| `square-split-horizontal` | `square-axis-vertical`       |
+| `square-split-vertical`   | `square-axis-horizontal`     |
+| `unlink`                  | `link-broken`                |
+| `unlink-2`                | `link-horizontal-broken`     |
 
 ### Phone engine loading
 

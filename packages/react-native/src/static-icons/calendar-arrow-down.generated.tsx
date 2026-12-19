@@ -27,7 +27,7 @@ const LumenCalendarArrowDownIconGraphic = ({
       <Path d="m15 18 3 3v-6" />
       <Path d="M16 2v3" />
       <Path d="m18 21 3-3" />
-      <Path d="M21 12.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h7.37" />
+      <Path d="M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37" />
       <Path d="M3 9h18" />
       <Path d="M8 2v3" />
   </Svg>

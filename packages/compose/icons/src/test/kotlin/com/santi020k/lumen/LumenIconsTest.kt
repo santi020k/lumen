@@ -12,7 +12,7 @@ class LumenIconsTest {
     fun sharedIconCatalogHasStableUniqueNames() {
         val names = LumenIconCatalog.names
 
-        assertEquals(2_723, names.size)
+        assertEquals(2_782, names.size)
         assertEquals(names.size, names.toSet().size)
         assertEquals(names.sorted(), names)
         assertEquals(572, names.count { it.startsWith("brand:") })

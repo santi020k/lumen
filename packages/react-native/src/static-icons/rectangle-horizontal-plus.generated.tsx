@@ -24,8 +24,8 @@ const LumenRectangleHorizontalPlusIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M 12 9 L 12 15" />
-      <Path d="M 9 12 L 15 12" />
+      <Path d="M12 9v6" />
+      <Path d="M9 12h6" />
       <Rect x="2" y="5" width="20" height="14" rx="2" />
   </Svg>
 )

@@ -40,7 +40,12 @@ import {
   type LumenIconGraphicProps
 } from './graphics.js'
 import { type LumenToastHookController, type LumenToastHookOptions, useToast } from './hooks.js'
-import { LumenIcon as NamedIcon, LumenIconButton as NamedIconButton } from './icons.js'
+import {
+  getLumenIconGraphic,
+  lumenIconNames,
+  LumenIcon as NamedIcon,
+  LumenIconButton as NamedIconButton
+} from './icons.js'
 import { LumenMediaThumbnail, LumenMediaViewport } from './media-workspace-components.js'
 import { LumenMultiSelect } from './multi-select-components.js'
 import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './overlay-components.js'
@@ -62,7 +67,11 @@ import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
 import { LumenProgress } from './shared-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
+import { LumenLinkBrokenIconGraphic } from './static-icons/link-broken.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
+import { LumenSquareAxisVerticalIconGraphic } from './static-icons/square-axis-vertical.generated.js'
+import { LumenSquareSplitHorizontalIconGraphic } from './static-icons/square-split-horizontal.generated.js'
+import { LumenUnlinkIconGraphic } from './static-icons/unlink.generated.js'
 import { LumenStepper } from './stepper-components.js'
 import { resolveLumenStepState } from './stepper-recipes.js'
 import { LumenBanner, LumenErrorState, LumenStatusBar } from './structured-components.js'
@@ -2807,6 +2816,30 @@ describe('Static graphic icon accessibility', () => {
     expect(geometry(graphics[2])).toEqual(geometry(graphics[3]))
     const icons = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'image')
     expect(icons.map(icon => readProp(icon, 'accessibilityLabel'))).toEqual(['Named search', 'Static search'])
+  })
+
+  it('draws names Lucide renamed from /icons and their per-icon entrypoints', async () => {
+    expect(lumenIconNames).toEqual(expect.arrayContaining(['unlink', 'link-broken', 'square-split-horizontal']))
+    expect(getLumenIconGraphic('unlink')).toBe(getLumenIconGraphic('link-broken'))
+    expect(LumenUnlinkIconGraphic).toBe(LumenLinkBrokenIconGraphic)
+    expect(LumenSquareSplitHorizontalIconGraphic).toBe(LumenSquareAxisVerticalIconGraphic)
+
+    const root = await renderNative(
+      <>
+        <NamedIcon name="unlink" label="Former name" />
+        <GraphicIcon icon={LumenUnlinkIconGraphic} label="Former entrypoint" />
+        <GraphicIcon icon={LumenLinkBrokenIconGraphic} label="Current entrypoint" />
+      </>
+    )
+    const graphics = root.container.queryAll(instance => instance.type === 'Svg')
+    expect(graphics).toHaveLength(3)
+    const children = graphics.map(graphic =>
+      graphic.children
+        .filter(child => typeof child !== 'string')
+        .map(child => ({ type: child.type, props: child.props }))
+    )
+    expect(children[0]).toEqual(children[2])
+    expect(children[1]).toEqual(children[2])
   })
 
   it('keeps graphic buttons named and announces disabled state', async () => {

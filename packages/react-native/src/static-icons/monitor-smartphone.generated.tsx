@@ -25,7 +25,7 @@ const LumenMonitorSmartphoneIconGraphic = ({
     width={size}
   >
       <Path d="M10 14v4" />
-      <Path d="M18 5a2 2 0 00-2-2H4a2 2 0 00-2 2v7a2 2 0 002 2h7" />
+      <Path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" />
       <Path d="M7 18h4" />
       <Rect x="15" y="9" width="7" height="12" rx="2" />
   </Svg>

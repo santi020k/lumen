@@ -25,8 +25,8 @@ const LumenArchiveArrowDownIconGraphic = ({
     width={size}
   >
       <Path d="M12 13v8" />
-      <Path d="M20 8v11a2 2 0 01-2 2h-.343" />
-      <Path d="M4 8v11a2 2 0 002 2h.343" />
+      <Path d="M20 8v11a2 2 0 0 1-2 2h-.343" />
+      <Path d="M4 8v11a2 2 0 0 0 2 2h.343" />
       <Path d="m9 18 3 3 3-3" />
       <Rect x="2" y="3" width="20" height="5" rx="1" />
   </Svg>

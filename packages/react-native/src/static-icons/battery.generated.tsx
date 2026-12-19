@@ -24,7 +24,7 @@ const LumenBatteryIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M 22 14 L 22 10" />
+      <Path d="M22 14v-4" />
       <Rect x="2" y="6" width="16" height="12" rx="2" />
   </Svg>
 )

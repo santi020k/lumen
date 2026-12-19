@@ -27,7 +27,7 @@ const LumenLineHeightIconGraphic = ({
       <Path d="M15 14H9" />
       <Path d="M21 21H3" />
       <Path d="M21 3H3" />
-      <Path d="m8 16 3.453-7.648a.6.6 0 011.094.001L16 16" />
+      <Path d="m8 16 3.453-7.648a.6.6 0 0 1 1.094.001L16 16" />
   </Svg>
 )
 

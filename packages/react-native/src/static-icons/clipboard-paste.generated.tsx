@@ -25,9 +25,9 @@ const LumenClipboardPasteIconGraphic = ({
     width={size}
   >
       <Path d="M12 14h8" />
-      <Path d="M16 4h2a2 2 0 012 2v2.37" />
+      <Path d="M16 4h2a2 2 0 0 1 2 2v2.37" />
       <Path d="m17 17 3-3-3-3" />
-      <Path d="M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-.37" />
+      <Path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37" />
       <Rect x="8" y="2" width="8" height="4" rx="1" />
   </Svg>
 )

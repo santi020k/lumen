@@ -24,7 +24,7 @@ const LumenCircleLetterNIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M9 16V8.576a.496.496 0 01.937-.243l4.126 7.43A.496.496 0 0015 15.52V8" />
+      <Path d="M9 16V8.576a.496.496 0 0 1 .937-.243l4.126 7.43A.496.496 0 0 0 15 15.52V8" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>
 )

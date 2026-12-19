@@ -26,7 +26,7 @@ const LumenStrokeLineCapRoundIconGraphic = ({
   >
       <Path d="M13.99 12H14" />
       <Path d="M2 12h2" />
-      <Path d="M2 4h12a8 8 0 010 16H2" />
+      <Path d="M2 4h12a8 8 0 0 1 0 16H2" />
       <Path d="M8 12h2" />
   </Svg>
 )

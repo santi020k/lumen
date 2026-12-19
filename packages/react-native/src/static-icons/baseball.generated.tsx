@@ -25,8 +25,8 @@ const LumenBaseballIconGraphic = ({
     width={size}
   >
       <Circle cx="12" cy="12" r="10" />
-      <Path d="M2 12A10 10 0 0012 2" />
-      <Path d="M22 12a10 10 0 00-10 10" />
+      <Path d="M2 12A10 10 0 0 0 12 2" />
+      <Path d="M22 12a10 10 0 0 0-10 10" />
       <Path d="m11.5 8.5-2-2" />
       <Path d="m14.5 17.5-2-2" />
       <Path d="m17.5 14.5-2-2" />

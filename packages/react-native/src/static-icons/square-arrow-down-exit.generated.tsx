@@ -25,7 +25,7 @@ const LumenSquareArrowDownExitIconGraphic = ({
     width={size}
   >
       <Path d="M12 11v10" />
-      <Path d="M17.67 21H19a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h1.33" />
+      <Path d="M17.67 21H19a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h1.33" />
       <Path d="m8 17 4 4 4-4" />
   </Svg>
 )

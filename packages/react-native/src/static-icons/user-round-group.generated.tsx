@@ -24,9 +24,9 @@ const LumenUserRoundGroupIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M17 21a5 5 0 00-10 0" />
-      <Path d="M22 10.5a3.5 3.5 0 00-5.507-2.868" />
-      <Path d="M7.507 7.632A3.5 3.5 0 002 10.5" />
+      <Path d="M17 21a5 5 0 0 0-10 0" />
+      <Path d="M22 10.5a3.5 3.5 0 0 0-5.507-2.868" />
+      <Path d="M7.507 7.632A3.5 3.5 0 0 0 2 10.5" />
       <Circle cx="12" cy="13" r="3" />
       <Circle cx="18.5" cy="4.5" r="2.5" />
       <Circle cx="5.5" cy="4.5" r="2.5" />

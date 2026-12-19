@@ -33,7 +33,7 @@ const LumenCalendarCogIconGraphic = ({
       <Path d="m19.53 21.696-.382-.924" />
       <Path d="m20.773 16.852.924-.383" />
       <Path d="m20.773 19.148.924.383" />
-      <Path d="M21 10.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h5.5" />
+      <Path d="M21 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5.5" />
       <Path d="M3 9h18" />
       <Path d="M8 2v3" />
       <Circle cx="18" cy="18" r="3" />

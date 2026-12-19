@@ -26,13 +26,13 @@ const LumenSquareDashedXCornerIconGraphic = ({
   >
       <Path d="M14 3h1" />
       <Path d="m16 16 5 5" />
-      <Path d="M19 3a2 2 0 012 2" />
+      <Path d="M19 3a2 2 0 0 1 2 2" />
       <Path d="m21 16-5 5" />
       <Path d="M21 9v1" />
       <Path d="M3 14v1" />
       <Path d="M3 9v1" />
-      <Path d="M5 21a2 2 0 01-2-2" />
-      <Path d="M5 3a2 2 0 00-2 2" />
+      <Path d="M5 21a2 2 0 0 1-2-2" />
+      <Path d="M5 3a2 2 0 0 0-2 2" />
       <Path d="M9 21h1" />
       <Path d="M9 3h1" />
   </Svg>

@@ -26,12 +26,12 @@ const LumenGrid3x3OffIconGraphic = ({
   >
       <Path d="M15 9.344V3" />
       <Path d="m2 2 20 20" />
-      <Path d="M20.414 20.414A2 2 0 0119 21H5a2 2 0 01-2-2V5a2 2 0 01.586-1.414" />
+      <Path d="M20.414 20.414A2 2 0 0 1 19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 .586-1.414" />
       <Path d="M20.656 15H21" />
       <Path d="M21 9h-6.344" />
       <Path d="M3 15h12v6" />
       <Path d="M3 9h6v12" />
-      <Path d="M8.656 3H19a2 2 0 012 2v10.343" />
+      <Path d="M8.656 3H19a2 2 0 0 1 2 2v10.343" />
       <Path d="M9 3v.344" />
   </Svg>
 )

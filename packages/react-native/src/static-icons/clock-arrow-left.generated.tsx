@@ -25,7 +25,7 @@ const LumenClockArrowLeftIconGraphic = ({
     width={size}
   >
       <Path d="M12 6v6l2.229 1.114" />
-      <Path d="M13.265 21.92a10 10 0 118.565-8.073" />
+      <Path d="M13.265 21.92a10 10 0 1 1 8.565-8.073" />
       <Path d="M15 18h6" />
       <Path d="m18 15-3 3 3 3" />
   </Svg>

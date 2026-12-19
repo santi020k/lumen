@@ -25,7 +25,7 @@ const LumenDoorClosedPackageIconGraphic = ({
     width={size}
   >
       <Path d="M18 13v3" />
-      <Path d="M19 9V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+      <Path d="M19 9V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16" />
       <Path d="M2 21h8" />
       <Path d="M9 12h.01" />
       <Rect x="14" y="13" width="8" height="8" rx="1" />

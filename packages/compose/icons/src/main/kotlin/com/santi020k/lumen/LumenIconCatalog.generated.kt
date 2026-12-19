@@ -98,8 +98,10 @@ private fun lumenIconNames0(): List<String> = listOf(
         "app-window-mac",
         "app-window-mac-minus",
         "app-window-mac-plus",
+        "app-window-mac-x",
         "app-window-minus",
         "app-window-plus",
+        "app-window-x",
         "apple",
         "archive",
         "archive-arrow-down",
@@ -226,12 +228,12 @@ private fun lumenIconNames0(): List<String> = listOf(
         "bed",
         "bed-double",
         "bed-single",
-        "beef",
-        "beef-off",
-        "beer"
+        "beef"
 )
 
 private fun lumenIconNames1(): List<String> = listOf(
+        "beef-off",
+        "beer",
         "beer-off",
         "belarusian-ruble",
         "bell",
@@ -247,6 +249,7 @@ private fun lumenIconNames1(): List<String> = listOf(
         "between-vertical-end",
         "between-vertical-start",
         "biceps-flexed",
+        "big-wave",
         "bike",
         "binary",
         "binoculars",
@@ -408,13 +411,13 @@ private fun lumenIconNames1(): List<String> = listOf(
         "brand:codiepie",
         "brand:confluence",
         "brand:connectdevelop",
-        "brand:contao",
-        "brand:copilot",
-        "brand:cotton-bureau",
-        "brand:cpanel"
+        "brand:contao"
 )
 
 private fun lumenIconNames2(): List<String> = listOf(
+        "brand:copilot",
+        "brand:cotton-bureau",
+        "brand:cpanel",
         "brand:creative-commons",
         "brand:creative-commons-by",
         "brand:creative-commons-nc",
@@ -591,13 +594,13 @@ private fun lumenIconNames2(): List<String> = listOf(
         "brand:leetcode",
         "brand:less",
         "brand:lets-encrypt",
-        "brand:letterboxd",
-        "brand:line",
-        "brand:linkedin",
-        "brand:linkedin-in"
+        "brand:letterboxd"
 )
 
 private fun lumenIconNames3(): List<String> = listOf(
+        "brand:line",
+        "brand:linkedin",
+        "brand:linkedin-in",
         "brand:linktree",
         "brand:linode",
         "brand:linux",
@@ -774,13 +777,13 @@ private fun lumenIconNames3(): List<String> = listOf(
         "brand:square-web-awesome",
         "brand:square-web-awesome-stroke",
         "brand:square-whatsapp",
-        "brand:square-x-twitter",
-        "brand:square-xing",
-        "brand:square-youtube",
-        "brand:squarespace"
+        "brand:square-x-twitter"
 )
 
 private fun lumenIconNames4(): List<String> = listOf(
+        "brand:square-xing",
+        "brand:square-youtube",
+        "brand:squarespace",
         "brand:stack-exchange",
         "brand:stack-overflow",
         "brand:stackpath",
@@ -922,6 +925,8 @@ private fun lumenIconNames4(): List<String> = listOf(
         "bug",
         "bug-off",
         "bug-play",
+        "bug-stop",
+        "bug-x",
         "building",
         "building-complex",
         "building-complex-plus",
@@ -953,17 +958,20 @@ private fun lumenIconNames4(): List<String> = listOf(
         "calendar-plus",
         "calendar-plus-2",
         "calendar-range",
+        "calendar-rss",
         "calendar-search",
-        "calendar-sync",
-        "calendar-x",
-        "calendar-x-2",
-        "calendars",
-        "camera",
-        "camera-off",
-        "can"
+        "calendar-sync"
 )
 
 private fun lumenIconNames5(): List<String> = listOf(
+        "calendar-x",
+        "calendar-x-2",
+        "calendars",
+        "camcorder",
+        "camcorder-off",
+        "camera",
+        "camera-off",
+        "can",
         "can-soda",
         "candy",
         "candy-cane",
@@ -1092,6 +1100,7 @@ private fun lumenIconNames5(): List<String> = listOf(
         "circle-dashed-check",
         "circle-divide",
         "circle-dollar-sign",
+        "circle-dollar-sign-off",
         "circle-dot",
         "circle-dot-dashed",
         "circle-ellipsis",
@@ -1130,10 +1139,14 @@ private fun lumenIconNames5(): List<String> = listOf(
         "circle-letter-x",
         "circle-letter-y",
         "circle-letter-z",
+        "circle-list",
         "circle-minus",
         "circle-off",
         "circle-pause",
-        "circle-percent",
+        "circle-percent"
+)
+
+private fun lumenIconNames6(): List<String> = listOf(
         "circle-person-arms-spread",
         "circle-pile",
         "circle-play",
@@ -1143,16 +1156,15 @@ private fun lumenIconNames5(): List<String> = listOf(
         "circle-question-mark",
         "circle-slash",
         "circle-slash-2",
-        "circle-small"
-)
-
-private fun lumenIconNames6(): List<String> = listOf(
+        "circle-small",
+        "circle-small-off",
         "circle-speed-lines",
         "circle-star",
         "circle-stop",
         "circle-user",
         "circle-user-round",
         "circle-x",
+        "circles-small",
         "circuit-board",
         "citrus",
         "clapperboard",
@@ -1192,6 +1204,7 @@ private fun lumenIconNames6(): List<String> = listOf(
         "clock-exclamation-point",
         "clock-fading",
         "clock-plus",
+        "clock-x",
         "closed-caption",
         "cloud",
         "cloud-backup",
@@ -1311,8 +1324,12 @@ private fun lumenIconNames6(): List<String> = listOf(
         "disc-2",
         "disc-3",
         "disc-album",
+        "display-port",
         "divide",
-        "dna",
+        "dna"
+)
+
+private fun lumenIconNames7(): List<String> = listOf(
         "dna-off",
         "dock",
         "dog",
@@ -1326,10 +1343,7 @@ private fun lumenIconNames6(): List<String> = listOf(
         "door-closed-package",
         "door-open",
         "door-stairwell",
-        "dot"
-)
-
-private fun lumenIconNames7(): List<String> = listOf(
+        "dot",
         "download",
         "drafting-compass",
         "drama",
@@ -1340,6 +1354,7 @@ private fun lumenIconNames7(): List<String> = listOf(
         "droplets",
         "drum",
         "drumstick",
+        "duck",
         "dumbbell",
         "ear",
         "ear-off",
@@ -1349,6 +1364,7 @@ private fun lumenIconNames7(): List<String> = listOf(
         "earth-lock",
         "eclipse",
         "egg",
+        "egg-crack",
         "egg-fried",
         "egg-off",
         "eighth-note",
@@ -1472,6 +1488,7 @@ private fun lumenIconNames7(): List<String> = listOf(
         "folder",
         "folder-archive",
         "folder-bookmark",
+        "folder-box",
         "folder-check",
         "folder-clock",
         "folder-closed",
@@ -1492,7 +1509,10 @@ private fun lumenIconNames7(): List<String> = listOf(
         "folder-open-dot",
         "folder-output",
         "folder-pen",
-        "folder-plus",
+        "folder-plus"
+)
+
+private fun lumenIconNames8(): List<String> = listOf(
         "folder-plus-corner",
         "folder-root",
         "folder-search",
@@ -1509,10 +1529,7 @@ private fun lumenIconNames7(): List<String> = listOf(
         "football-helmet",
         "footprints",
         "forklift",
-        "form"
-)
-
-private fun lumenIconNames8(): List<String> = listOf(
+        "form",
         "forward",
         "frame",
         "fuel",
@@ -1583,6 +1600,9 @@ private fun lumenIconNames8(): List<String> = listOf(
         "grid-3x2",
         "grid-3x3",
         "grid-3x3-off",
+        "grid-lines",
+        "grid-lines-horizontal",
+        "grid-lines-vertical",
         "grip",
         "grip-horizontal",
         "grip-vertical",
@@ -1594,6 +1614,7 @@ private fun lumenIconNames8(): List<String> = listOf(
         "ham",
         "hamburger",
         "hammer",
+        "hammer-ball-peen",
         "hand",
         "hand-coins",
         "hand-fist",
@@ -1605,6 +1626,7 @@ private fun lumenIconNames8(): List<String> = listOf(
         "hand-truck",
         "handbag",
         "handle-bottom-right",
+        "hands-folded",
         "handshake",
         "hard-drive",
         "hard-drive-download",
@@ -1650,9 +1672,11 @@ private fun lumenIconNames8(): List<String> = listOf(
         "house-arrow-left",
         "house-arrow-right",
         "house-cog",
+        "house-crack-ground",
         "house-heart",
         "house-plug",
         "house-plus",
+        "house-plus-center",
         "house-wifi",
         "houses",
         "ice-cream-bowl",
@@ -1662,12 +1686,16 @@ private fun lumenIconNames8(): List<String> = listOf(
         "id-card-lanyard",
         "image",
         "image-down",
+        "image-exclamation-point",
         "image-minus",
         "image-off",
         "image-play",
         "image-plus",
         "image-sparkles",
-        "image-up",
+        "image-up"
+)
+
+private fun lumenIconNames9(): List<String> = listOf(
         "image-upscale",
         "images",
         "import",
@@ -1692,10 +1720,7 @@ private fun lumenIconNames8(): List<String> = listOf(
         "keyboard",
         "keyboard-music",
         "keyboard-off",
-        "lambda"
-)
-
-private fun lumenIconNames9(): List<String> = listOf(
+        "lambda",
         "lamp",
         "lamp-ceiling",
         "lamp-desk",
@@ -1732,6 +1757,7 @@ private fun lumenIconNames9(): List<String> = listOf(
         "layout-template",
         "leaf",
         "leafy-green",
+        "leather",
         "lectern",
         "lens",
         "lens-concave",
@@ -1781,6 +1807,12 @@ private fun lumenIconNames9(): List<String> = listOf(
         "link",
         "link-2",
         "link-2-off",
+        "link-broken",
+        "link-horizontal",
+        "link-horizontal-broken",
+        "link-horizontal-off",
+        "link-interlocked",
+        "link-off",
         "list",
         "list-check",
         "list-checks",
@@ -1843,7 +1875,10 @@ private fun lumenIconNames9(): List<String> = listOf(
         "map-minus",
         "map-pin",
         "map-pin-check",
-        "map-pin-check-inside",
+        "map-pin-check-inside"
+)
+
+private fun lumenIconNames10(): List<String> = listOf(
         "map-pin-house",
         "map-pin-minus",
         "map-pin-minus-inside",
@@ -1875,10 +1910,7 @@ private fun lumenIconNames9(): List<String> = listOf(
         "menu",
         "merge",
         "message-circle",
-        "message-circle-check"
-)
-
-private fun lumenIconNames10(): List<String> = listOf(
+        "message-circle-check",
         "message-circle-code",
         "message-circle-dashed",
         "message-circle-dashed-check",
@@ -1983,6 +2015,8 @@ private fun lumenIconNames10(): List<String> = listOf(
         "navigation-2",
         "navigation-2-off",
         "navigation-off",
+        "navigation-vertical",
+        "navigation-vertical-off",
         "nepali-rupee",
         "network",
         "newspaper",
@@ -2024,7 +2058,10 @@ private fun lumenIconNames10(): List<String> = listOf(
         "paint-gun",
         "paint-roller",
         "paintbrush",
-        "paintbrush-vertical",
+        "paintbrush-vertical"
+)
+
+private fun lumenIconNames11(): List<String> = listOf(
         "palette",
         "panda",
         "panel-bottom",
@@ -2058,10 +2095,7 @@ private fun lumenIconNames10(): List<String> = listOf(
         "pause",
         "paw-print",
         "pc-case",
-        "pen"
-)
-
-private fun lumenIconNames11(): List<String> = listOf(
+        "pen",
         "pen-line",
         "pen-off",
         "pen-tool",
@@ -2073,7 +2107,21 @@ private fun lumenIconNames11(): List<String> = listOf(
         "pentagon",
         "percent",
         "perfume-bottle",
+        "person",
+        "person-arms-spread",
+        "person-cycling",
+        "person-ellipse",
+        "person-height",
+        "person-running",
+        "person-sitting",
         "person-standing",
+        "person-swimming",
+        "person-walking",
+        "person-walking-cane",
+        "person-walking-stick",
+        "person-wheelchair",
+        "person-wheelchair-mobility",
+        "persons-holding-hands",
         "phi",
         "philippine-peso",
         "phone",
@@ -2163,6 +2211,7 @@ private fun lumenIconNames11(): List<String> = listOf(
         "rectangle-horizontal-play",
         "rectangle-horizontal-plus",
         "rectangle-vertical",
+        "rectangle-vertical-arrow-down",
         "recycle",
         "redo",
         "redo-2",
@@ -2192,7 +2241,10 @@ private fun lumenIconNames11(): List<String> = listOf(
         "roller-coaster",
         "rose",
         "rotate-3d",
-        "rotate-ccw",
+        "rotate-ccw"
+)
+
+private fun lumenIconNames12(): List<String> = listOf(
         "rotate-ccw-clock",
         "rotate-ccw-key",
         "rotate-ccw-square",
@@ -2241,10 +2293,7 @@ private fun lumenIconNames11(): List<String> = listOf(
         "scan-square",
         "scan-text",
         "school",
-        "scissors"
-)
-
-private fun lumenIconNames12(): List<String> = listOf(
+        "scissors",
         "scissors-line-dashed",
         "scooter",
         "scratch-blocks",
@@ -2259,6 +2308,7 @@ private fun lumenIconNames12(): List<String> = listOf(
         "search-code",
         "search-exclamation-point",
         "search-slash",
+        "search-sparkles",
         "search-x",
         "section",
         "send",
@@ -2281,6 +2331,7 @@ private fun lumenIconNames12(): List<String> = listOf(
         "shell",
         "shelving-unit",
         "shield",
+        "shield-arrow-right-enter",
         "shield-ban",
         "shield-check",
         "shield-cog",
@@ -2373,7 +2424,10 @@ private fun lumenIconNames12(): List<String> = listOf(
         "square-arrow-down-right-exit",
         "square-arrow-left",
         "square-arrow-left-enter",
-        "square-arrow-left-exit",
+        "square-arrow-left-exit"
+)
+
+private fun lumenIconNames13(): List<String> = listOf(
         "square-arrow-right",
         "square-arrow-right-enter",
         "square-arrow-right-exit",
@@ -2424,10 +2478,7 @@ private fun lumenIconNames12(): List<String> = listOf(
         "square-function",
         "square-kanban",
         "square-kanban-plus",
-        "square-letter-a"
-)
-
-private fun lumenIconNames13(): List<String> = listOf(
+        "square-letter-a",
         "square-letter-b",
         "square-letter-c",
         "square-letter-d",
@@ -2455,6 +2506,7 @@ private fun lumenIconNames13(): List<String> = listOf(
         "square-letter-y",
         "square-letter-z",
         "square-library",
+        "square-list",
         "square-menu",
         "square-minus",
         "square-mouse-pointer",
@@ -2555,7 +2607,10 @@ private fun lumenIconNames13(): List<String> = listOf(
         "swatch-book",
         "swiss-franc",
         "switch-camera",
-        "sword",
+        "sword"
+)
+
+private fun lumenIconNames14(): List<String> = listOf(
         "swords",
         "syringe",
         "table",
@@ -2563,6 +2618,7 @@ private fun lumenIconNames13(): List<String> = listOf(
         "table-cells-merge",
         "table-cells-split",
         "table-columns-split",
+        "table-dictionary",
         "table-of-contents",
         "table-properties",
         "table-rows-split",
@@ -2607,10 +2663,7 @@ private fun lumenIconNames13(): List<String> = listOf(
         "thermometer",
         "thermometer-snowflake",
         "thermometer-sun",
-        "thumbs-down"
-)
-
-private fun lumenIconNames14(): List<String> = listOf(
+        "thumbs-down",
         "thumbs-up",
         "tic-tac-toe",
         "ticket",
@@ -2665,6 +2718,7 @@ private fun lumenIconNames14(): List<String> = listOf(
         "triangle-exclamation-point",
         "triangle-right",
         "trophy",
+        "trowel",
         "truck",
         "truck-electric",
         "tube-lotion",
@@ -2700,6 +2754,7 @@ private fun lumenIconNames14(): List<String> = listOf(
         "user-minus",
         "user-pen",
         "user-plus",
+        "user-question-mark",
         "user-round",
         "user-round-arrow-left",
         "user-round-check",
@@ -2711,9 +2766,11 @@ private fun lumenIconNames14(): List<String> = listOf(
         "user-round-minus",
         "user-round-pen",
         "user-round-plus",
+        "user-round-question-mark",
         "user-round-search",
         "user-round-shield",
         "user-round-star",
+        "user-round-stethoscope",
         "user-round-x",
         "user-search",
         "user-shield",
@@ -2733,7 +2790,10 @@ private fun lumenIconNames14(): List<String> = listOf(
         "vector-square",
         "vegan",
         "venetian-mask",
-        "venus",
+        "venus"
+)
+
+private fun lumenIconNames15(): List<String> = listOf(
         "venus-and-mars",
         "vibrate",
         "vibrate-off",
@@ -2744,6 +2804,7 @@ private fun lumenIconNames14(): List<String> = listOf(
         "virus",
         "virus-off",
         "voicemail",
+        "volcano",
         "volleyball",
         "volume",
         "volume-1",
@@ -2757,6 +2818,7 @@ private fun lumenIconNames14(): List<String> = listOf(
         "wallpaper",
         "wand",
         "wand-sparkles",
+        "wardrobe",
         "warehouse",
         "warehouse-waves",
         "washing-machine",
@@ -2790,10 +2852,7 @@ private fun lumenIconNames14(): List<String> = listOf(
         "wind-arrow-down",
         "wind-arrow-up",
         "wine",
-        "wine-off"
-)
-
-private fun lumenIconNames15(): List<String> = listOf(
+        "wine-off",
         "workflow",
         "worm",
         "wrench",
@@ -3129,6 +3188,7 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
     "moon" -> R.drawable.lumen_icon_moon
     "move" -> R.drawable.lumen_icon_move
     "move-diagonal" -> R.drawable.lumen_icon_move_diagonal
+    "navigation-vertical-off" -> R.drawable.lumen_icon_navigation_vertical_off
     "non-binary" -> R.drawable.lumen_icon_non_binary
     "omega" -> R.drawable.lumen_icon_omega
     "package-check" -> R.drawable.lumen_icon_package_check
@@ -3136,6 +3196,9 @@ private fun lumenIconResourceId1(name: String): Int = when (name) {
     "package-plus" -> R.drawable.lumen_icon_package_plus
     "package-x" -> R.drawable.lumen_icon_package_x
     "paint-gun" -> R.drawable.lumen_icon_paint_gun
+    "person-arms-spread" -> R.drawable.lumen_icon_person_arms_spread
+    "person-walking" -> R.drawable.lumen_icon_person_walking
+    "person-walking-cane" -> R.drawable.lumen_icon_person_walking_cane
     "phi" -> R.drawable.lumen_icon_phi
     "radiation" -> R.drawable.lumen_icon_radiation
     "radio-receiver" -> R.drawable.lumen_icon_radio_receiver
@@ -3272,6 +3335,7 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
     "corner-up-right" -> R.drawable.lumen_icon_corner_up_right
     "crosshair" -> R.drawable.lumen_icon_crosshair
     "donut" -> R.drawable.lumen_icon_donut
+    "egg-crack" -> R.drawable.lumen_icon_egg_crack
     "ellipsis-vertical" -> R.drawable.lumen_icon_ellipsis_vertical
     "engine" -> R.drawable.lumen_icon_engine
     "ev-charger" -> R.drawable.lumen_icon_ev_charger
@@ -3307,6 +3371,7 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
     "package-pen" -> R.drawable.lumen_icon_package_pen
     "panel-top-bottom-dashed" -> R.drawable.lumen_icon_panel_top_bottom_dashed
     "panel-top-dashed" -> R.drawable.lumen_icon_panel_top_dashed
+    "person-wheelchair" -> R.drawable.lumen_icon_person_wheelchair
     "radius" -> R.drawable.lumen_icon_radius
     "receipt-euro" -> R.drawable.lumen_icon_receipt_euro
     "receipt-text" -> R.drawable.lumen_icon_receipt_text
@@ -3314,6 +3379,7 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
     "rss" -> R.drawable.lumen_icon_rss
     "ruler-dimension-line" -> R.drawable.lumen_icon_ruler_dimension_line
     "search-code" -> R.drawable.lumen_icon_search_code
+    "search-sparkles" -> R.drawable.lumen_icon_search_sparkles
     "shapes" -> R.drawable.lumen_icon_shapes
     "shopping-cart-plus" -> R.drawable.lumen_icon_shopping_cart_plus
     "slice" -> R.drawable.lumen_icon_slice
@@ -3339,7 +3405,9 @@ private fun lumenIconResourceId2(name: String): Int = when (name) {
     "toothbrush" -> R.drawable.lumen_icon_toothbrush
     "toy-brick" -> R.drawable.lumen_icon_toy_brick
     "tv" -> R.drawable.lumen_icon_tv
+    "user-question-mark" -> R.drawable.lumen_icon_user_question_mark
     "vault" -> R.drawable.lumen_icon_vault
+    "volcano" -> R.drawable.lumen_icon_volcano
     "wallpaper" -> R.drawable.lumen_icon_wallpaper
     "waves-arrow-up" -> R.drawable.lumen_icon_waves_arrow_up
     "waypoints" -> R.drawable.lumen_icon_waypoints
@@ -3404,6 +3472,7 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
     "brand:y-combinator" -> R.drawable.lumen_icon_brand_y_combinator
     "brand:yelp" -> R.drawable.lumen_icon_brand_yelp
     "briefcase-business" -> R.drawable.lumen_icon_briefcase_business
+    "calendar-rss" -> R.drawable.lumen_icon_calendar_rss
     "car-taxi-front" -> R.drawable.lumen_icon_car_taxi_front
     "carrot" -> R.drawable.lumen_icon_carrot
     "chart-column-decreasing" -> R.drawable.lumen_icon_chart_column_decreasing
@@ -3416,6 +3485,7 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
     "circle-arrow-down" -> R.drawable.lumen_icon_circle_arrow_down
     "circle-arrow-up-left-exit" -> R.drawable.lumen_icon_circle_arrow_up_left_exit
     "circle-chevrons-up" -> R.drawable.lumen_icon_circle_chevrons_up
+    "circle-dollar-sign-off" -> R.drawable.lumen_icon_circle_dollar_sign_off
     "circle-exclamation-point" -> R.drawable.lumen_icon_circle_exclamation_point
     "circle-letter-m" -> R.drawable.lumen_icon_circle_letter_m
     "circle-minus" -> R.drawable.lumen_icon_circle_minus
@@ -3450,6 +3520,7 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
     "layout-panel-left" -> R.drawable.lumen_icon_layout_panel_left
     "letter-j" -> R.drawable.lumen_icon_letter_j
     "letter-z" -> R.drawable.lumen_icon_letter_z
+    "link-interlocked" -> R.drawable.lumen_icon_link_interlocked
     "list-start" -> R.drawable.lumen_icon_list_start
     "loader" -> R.drawable.lumen_icon_loader
     "mail-dot" -> R.drawable.lumen_icon_mail_dot
@@ -3503,6 +3574,7 @@ private fun lumenIconResourceId3(name: String): Int = when (name) {
     "trash-leaf" -> R.drawable.lumen_icon_trash_leaf
     "trending-up" -> R.drawable.lumen_icon_trending_up
     "unlink" -> R.drawable.lumen_icon_unlink
+    "user-round-question-mark" -> R.drawable.lumen_icon_user_round_question_mark
     "user-round-star" -> R.drawable.lumen_icon_user_round_star
     "van" -> R.drawable.lumen_icon_van
     "warehouse" -> R.drawable.lumen_icon_warehouse
@@ -3641,7 +3713,9 @@ private fun lumenIconResourceId4(name: String): Int = when (name) {
     "panel-right-open" -> R.drawable.lumen_icon_panel_right_open
     "parking-meter" -> R.drawable.lumen_icon_parking_meter
     "pencil-line" -> R.drawable.lumen_icon_pencil_line
+    "person-sitting" -> R.drawable.lumen_icon_person_sitting
     "person-standing" -> R.drawable.lumen_icon_person_standing
+    "person-walking-stick" -> R.drawable.lumen_icon_person_walking_stick
     "play" -> R.drawable.lumen_icon_play
     "playing-cards" -> R.drawable.lumen_icon_playing_cards
     "printer-3d" -> R.drawable.lumen_icon_printer_3d
@@ -3780,6 +3854,7 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
     "folders" -> R.drawable.lumen_icon_folders
     "forward" -> R.drawable.lumen_icon_forward
     "grid-2x2" -> R.drawable.lumen_icon_grid_2x2
+    "hammer-ball-peen" -> R.drawable.lumen_icon_hammer_ball_peen
     "headphones" -> R.drawable.lumen_icon_headphones
     "import" -> R.drawable.lumen_icon_import
     "layers-minus" -> R.drawable.lumen_icon_layers_minus
@@ -3805,6 +3880,8 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
     "octagon" -> R.drawable.lumen_icon_octagon
     "option" -> R.drawable.lumen_icon_option
     "percent" -> R.drawable.lumen_icon_percent
+    "person" -> R.drawable.lumen_icon_person
+    "person-swimming" -> R.drawable.lumen_icon_person_swimming
     "phone-forwarded" -> R.drawable.lumen_icon_phone_forwarded
     "phone-incoming" -> R.drawable.lumen_icon_phone_incoming
     "phone-log" -> R.drawable.lumen_icon_phone_log
@@ -3846,6 +3923,7 @@ private fun lumenIconResourceId5(name: String): Int = when (name) {
     "star-plus" -> R.drawable.lumen_icon_star_plus
     "stone" -> R.drawable.lumen_icon_stone
     "sunrise" -> R.drawable.lumen_icon_sunrise
+    "table-dictionary" -> R.drawable.lumen_icon_table_dictionary
     "table-rows-split" -> R.drawable.lumen_icon_table_rows_split
     "tag-x" -> R.drawable.lumen_icon_tag_x
     "tangent" -> R.drawable.lumen_icon_tangent
@@ -3885,6 +3963,7 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
     "barrel" -> R.drawable.lumen_icon_barrel
     "beef-off" -> R.drawable.lumen_icon_beef_off
     "bell-minus" -> R.drawable.lumen_icon_bell_minus
+    "big-wave" -> R.drawable.lumen_icon_big_wave
     "blocks" -> R.drawable.lumen_icon_blocks
     "book-down" -> R.drawable.lumen_icon_book_down
     "bookmark" -> R.drawable.lumen_icon_bookmark
@@ -4001,6 +4080,8 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
     "pause" -> R.drawable.lumen_icon_pause
     "paw-print" -> R.drawable.lumen_icon_paw_print
     "pencil-ruler" -> R.drawable.lumen_icon_pencil_ruler
+    "person-ellipse" -> R.drawable.lumen_icon_person_ellipse
+    "person-wheelchair-mobility" -> R.drawable.lumen_icon_person_wheelchair_mobility
     "plane-landing" -> R.drawable.lumen_icon_plane_landing
     "play-off" -> R.drawable.lumen_icon_play_off
     "radar" -> R.drawable.lumen_icon_radar
@@ -4055,6 +4136,7 @@ private fun lumenIconResourceId6(name: String): Int = when (name) {
 private fun lumenIconResourceId7(name: String): Int = when (name) {
     "align-horizontal-distribute-start" -> R.drawable.lumen_icon_align_horizontal_distribute_start
     "align-start-horizontal" -> R.drawable.lumen_icon_align_start_horizontal
+    "app-window-x" -> R.drawable.lumen_icon_app_window_x
     "arrow-big-left-dash" -> R.drawable.lumen_icon_arrow_big_left_dash
     "arrow-down-a-z" -> R.drawable.lumen_icon_arrow_down_a_z
     "arrow-down-z-a" -> R.drawable.lumen_icon_arrow_down_z_a
@@ -4157,6 +4239,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
     "handshake" -> R.drawable.lumen_icon_handshake
     "heading-2" -> R.drawable.lumen_icon_heading_2
     "helicopter" -> R.drawable.lumen_icon_helicopter
+    "house-crack-ground" -> R.drawable.lumen_icon_house_crack_ground
     "house-plus" -> R.drawable.lumen_icon_house_plus
     "indian-rupee" -> R.drawable.lumen_icon_indian_rupee
     "iteration-ccw" -> R.drawable.lumen_icon_iteration_ccw
@@ -4167,6 +4250,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
     "layers-2" -> R.drawable.lumen_icon_layers_2
     "lectern" -> R.drawable.lumen_icon_lectern
     "letter-n" -> R.drawable.lumen_icon_letter_n
+    "link-horizontal" -> R.drawable.lumen_icon_link_horizontal
     "list-filter" -> R.drawable.lumen_icon_list_filter
     "mail" -> R.drawable.lumen_icon_mail
     "map-pin-house" -> R.drawable.lumen_icon_map_pin_house
@@ -4187,6 +4271,7 @@ private fun lumenIconResourceId7(name: String): Int = when (name) {
     "panel-left-open" -> R.drawable.lumen_icon_panel_left_open
     "panel-top-close" -> R.drawable.lumen_icon_panel_top_close
     "paper-bag" -> R.drawable.lumen_icon_paper_bag
+    "person-running" -> R.drawable.lumen_icon_person_running
     "pin-off" -> R.drawable.lumen_icon_pin_off
     "pipette" -> R.drawable.lumen_icon_pipette
     "plane-takeoff" -> R.drawable.lumen_icon_plane_takeoff
@@ -4328,6 +4413,7 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
     "folder-git-2" -> R.drawable.lumen_icon_folder_git_2
     "globe-check" -> R.drawable.lumen_icon_globe_check
     "globe-x" -> R.drawable.lumen_icon_globe_x
+    "grid-lines" -> R.drawable.lumen_icon_grid_lines
     "hand-heart" -> R.drawable.lumen_icon_hand_heart
     "hard-drive" -> R.drawable.lumen_icon_hard_drive
     "hat-glasses" -> R.drawable.lumen_icon_hat_glasses
@@ -4346,6 +4432,7 @@ private fun lumenIconResourceId8(name: String): Int = when (name) {
     "landmark" -> R.drawable.lumen_icon_landmark
     "letter-o" -> R.drawable.lumen_icon_letter_o
     "line-style" -> R.drawable.lumen_icon_line_style
+    "link-broken" -> R.drawable.lumen_icon_link_broken
     "list-sort-ascending" -> R.drawable.lumen_icon_list_sort_ascending
     "list-sort-descending" -> R.drawable.lumen_icon_list_sort_descending
     "mail-clock" -> R.drawable.lumen_icon_mail_clock
@@ -4402,6 +4489,7 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
     "a-large-small" -> R.drawable.lumen_icon_a_large_small
     "align-start-vertical" -> R.drawable.lumen_icon_align_start_vertical
     "app-window-mac-plus" -> R.drawable.lumen_icon_app_window_mac_plus
+    "app-window-mac-x" -> R.drawable.lumen_icon_app_window_mac_x
     "armchair" -> R.drawable.lumen_icon_armchair
     "arrow-up-from-line" -> R.drawable.lumen_icon_arrow_up_from_line
     "banknote-check" -> R.drawable.lumen_icon_banknote_check
@@ -4484,6 +4572,7 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
     "clock-arrow-right" -> R.drawable.lumen_icon_clock_arrow_right
     "clock-check" -> R.drawable.lumen_icon_clock_check
     "clock-plus" -> R.drawable.lumen_icon_clock_plus
+    "clock-x" -> R.drawable.lumen_icon_clock_x
     "cloud-moon" -> R.drawable.lumen_icon_cloud_moon
     "cloud-rain-wind" -> R.drawable.lumen_icon_cloud_rain_wind
     "cloud-upload" -> R.drawable.lumen_icon_cloud_upload
@@ -4497,6 +4586,7 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
     "door-closed-cog" -> R.drawable.lumen_icon_door_closed_cog
     "door-open" -> R.drawable.lumen_icon_door_open
     "dot" -> R.drawable.lumen_icon_dot
+    "duck" -> R.drawable.lumen_icon_duck
     "dumbbell" -> R.drawable.lumen_icon_dumbbell
     "file-input" -> R.drawable.lumen_icon_file_input
     "file-pen-line" -> R.drawable.lumen_icon_file_pen_line
@@ -4513,9 +4603,11 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
     "georgian-lari" -> R.drawable.lumen_icon_georgian_lari
     "germ" -> R.drawable.lumen_icon_germ
     "grid-3x3-off" -> R.drawable.lumen_icon_grid_3x3_off
+    "grid-lines-horizontal" -> R.drawable.lumen_icon_grid_lines_horizontal
     "hamburger" -> R.drawable.lumen_icon_hamburger
     "hand-metal" -> R.drawable.lumen_icon_hand_metal
     "handbag" -> R.drawable.lumen_icon_handbag
+    "hands-folded" -> R.drawable.lumen_icon_hands_folded
     "hard-hat" -> R.drawable.lumen_icon_hard_hat
     "heading-4" -> R.drawable.lumen_icon_heading_4
     "heart-minus" -> R.drawable.lumen_icon_heart_minus
@@ -4527,7 +4619,9 @@ private fun lumenIconResourceId9(name: String): Int = when (name) {
     "layout-arrow-down" -> R.drawable.lumen_icon_layout_arrow_down
     "layout-grid" -> R.drawable.lumen_icon_layout_grid
     "layout-panel-top" -> R.drawable.lumen_icon_layout_panel_top
+    "leather" -> R.drawable.lumen_icon_leather
     "letter-p" -> R.drawable.lumen_icon_letter_p
+    "link-horizontal-off" -> R.drawable.lumen_icon_link_horizontal_off
     "list-check" -> R.drawable.lumen_icon_list_check
     "list-plus" -> R.drawable.lumen_icon_list_plus
     "list-x" -> R.drawable.lumen_icon_list_x
@@ -4654,6 +4748,7 @@ private fun lumenIconResourceId10(name: String): Int = when (name) {
     "brush" -> R.drawable.lumen_icon_brush
     "calendar-arrow-left" -> R.drawable.lumen_icon_calendar_arrow_left
     "calendar-sync" -> R.drawable.lumen_icon_calendar_sync
+    "camcorder" -> R.drawable.lumen_icon_camcorder
     "card-sim" -> R.drawable.lumen_icon_card_sim
     "carets-from-axis-dashed-horizontal" -> R.drawable.lumen_icon_carets_from_axis_dashed_horizontal
     "carets-from-axis-horizontal" -> R.drawable.lumen_icon_carets_from_axis_horizontal
@@ -4832,6 +4927,7 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
     "brand:weebly" -> R.drawable.lumen_icon_brand_weebly
     "brand:wpexplorer" -> R.drawable.lumen_icon_brand_wpexplorer
     "brand:x-twitter" -> R.drawable.lumen_icon_brand_x_twitter
+    "bug-stop" -> R.drawable.lumen_icon_bug_stop
     "cannabis-off" -> R.drawable.lumen_icon_cannabis_off
     "carets-to-axis-dashed-vertical" -> R.drawable.lumen_icon_carets_to_axis_dashed_vertical
     "carets-to-axis-horizontal" -> R.drawable.lumen_icon_carets_to_axis_horizontal
@@ -4843,6 +4939,7 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
     "circle-fading-play" -> R.drawable.lumen_icon_circle_fading_play
     "circle-letter-e" -> R.drawable.lumen_icon_circle_letter_e
     "circle-letter-u" -> R.drawable.lumen_icon_circle_letter_u
+    "circle-list" -> R.drawable.lumen_icon_circle_list
     "circle-x" -> R.drawable.lumen_icon_circle_x
     "cloud-snow" -> R.drawable.lumen_icon_cloud_snow
     "cog" -> R.drawable.lumen_icon_cog
@@ -4871,12 +4968,14 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
     "germ-off" -> R.drawable.lumen_icon_germ_off
     "globe-lock" -> R.drawable.lumen_icon_globe_lock
     "grape" -> R.drawable.lumen_icon_grape
+    "grid-lines-vertical" -> R.drawable.lumen_icon_grid_lines_vertical
     "groceries" -> R.drawable.lumen_icon_groceries
     "heading-6" -> R.drawable.lumen_icon_heading_6
     "hiking-stick" -> R.drawable.lumen_icon_hiking_stick
     "hop-off" -> R.drawable.lumen_icon_hop_off
     "house-arrow-right" -> R.drawable.lumen_icon_house_arrow_right
     "house-plug" -> R.drawable.lumen_icon_house_plug
+    "house-plus-center" -> R.drawable.lumen_icon_house_plus_center
     "image" -> R.drawable.lumen_icon_image
     "inspection-panel" -> R.drawable.lumen_icon_inspection_panel
     "key-square" -> R.drawable.lumen_icon_key_square
@@ -4889,6 +4988,7 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
     "ligature" -> R.drawable.lumen_icon_ligature
     "line-dot-bottom-vertical" -> R.drawable.lumen_icon_line_dot_bottom_vertical
     "line-dot-top-vertical" -> R.drawable.lumen_icon_line_dot_top_vertical
+    "link-horizontal-broken" -> R.drawable.lumen_icon_link_horizontal_broken
     "lock" -> R.drawable.lumen_icon_lock
     "lollipop" -> R.drawable.lumen_icon_lollipop
     "map-plus" -> R.drawable.lumen_icon_map_plus
@@ -4904,6 +5004,8 @@ private fun lumenIconResourceId11(name: String): Int = when (name) {
     "panel-right-dashed" -> R.drawable.lumen_icon_panel_right_dashed
     "panel-top-open" -> R.drawable.lumen_icon_panel_top_open
     "pen-off" -> R.drawable.lumen_icon_pen_off
+    "person-cycling" -> R.drawable.lumen_icon_person_cycling
+    "persons-holding-hands" -> R.drawable.lumen_icon_persons_holding_hands
     "phone-outgoing" -> R.drawable.lumen_icon_phone_outgoing
     "radio" -> R.drawable.lumen_icon_radio
     "ratio" -> R.drawable.lumen_icon_ratio
@@ -5003,6 +5105,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "brush-cleaning" -> R.drawable.lumen_icon_brush_cleaning
     "bus-front" -> R.drawable.lumen_icon_bus_front
     "calendar-cog" -> R.drawable.lumen_icon_calendar_cog
+    "camcorder-off" -> R.drawable.lumen_icon_camcorder_off
     "carets-from-axis-dashed-vertical" -> R.drawable.lumen_icon_carets_from_axis_dashed_vertical
     "carets-from-axis-vertical" -> R.drawable.lumen_icon_carets_from_axis_vertical
     "chart-area" -> R.drawable.lumen_icon_chart_area
@@ -5012,6 +5115,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "circle-gauge" -> R.drawable.lumen_icon_circle_gauge
     "circle-letter-f" -> R.drawable.lumen_icon_circle_letter_f
     "circle-letter-v" -> R.drawable.lumen_icon_circle_letter_v
+    "circle-small-off" -> R.drawable.lumen_icon_circle_small_off
     "circle-speed-lines" -> R.drawable.lumen_icon_circle_speed_lines
     "clipboard-copy" -> R.drawable.lumen_icon_clipboard_copy
     "clipboard-paste" -> R.drawable.lumen_icon_clipboard_paste
@@ -5024,6 +5128,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "diamond-percent" -> R.drawable.lumen_icon_diamond_percent
     "dice-2" -> R.drawable.lumen_icon_dice_2
     "dices" -> R.drawable.lumen_icon_dices
+    "display-port" -> R.drawable.lumen_icon_display_port
     "dog" -> R.drawable.lumen_icon_dog
     "door-closed-locked" -> R.drawable.lumen_icon_door_closed_locked
     "droplet" -> R.drawable.lumen_icon_droplet
@@ -5039,6 +5144,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "file-up" -> R.drawable.lumen_icon_file_up
     "file-user" -> R.drawable.lumen_icon_file_user
     "flag" -> R.drawable.lumen_icon_flag
+    "folder-box" -> R.drawable.lumen_icon_folder_box
     "folder-code" -> R.drawable.lumen_icon_folder_code
     "folder-cog" -> R.drawable.lumen_icon_folder_cog
     "folder-search-2" -> R.drawable.lumen_icon_folder_search_2
@@ -5051,6 +5157,7 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "letter-c" -> R.drawable.lumen_icon_letter_c
     "letter-s" -> R.drawable.lumen_icon_letter_s
     "letter-spacing" -> R.drawable.lumen_icon_letter_spacing
+    "link-off" -> R.drawable.lumen_icon_link_off
     "list-collapse" -> R.drawable.lumen_icon_list_collapse
     "list-end" -> R.drawable.lumen_icon_list_end
     "list-video" -> R.drawable.lumen_icon_list_video
@@ -5108,9 +5215,11 @@ private fun lumenIconResourceId12(name: String): Int = when (name) {
     "user-plus" -> R.drawable.lumen_icon_user_plus
     "user-round" -> R.drawable.lumen_icon_user_round
     "user-round-arrow-left" -> R.drawable.lumen_icon_user_round_arrow_left
+    "user-round-stethoscope" -> R.drawable.lumen_icon_user_round_stethoscope
     "variable" -> R.drawable.lumen_icon_variable
     "volleyball" -> R.drawable.lumen_icon_volleyball
     "volume-off" -> R.drawable.lumen_icon_volume_off
+    "wardrobe" -> R.drawable.lumen_icon_wardrobe
     "wifi-low" -> R.drawable.lumen_icon_wifi_low
     else -> 0
 }
@@ -5184,6 +5293,7 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
     "circle-chevron-right" -> R.drawable.lumen_icon_circle_chevron_right
     "circle-letter-g" -> R.drawable.lumen_icon_circle_letter_g
     "circle-letter-w" -> R.drawable.lumen_icon_circle_letter_w
+    "circles-small" -> R.drawable.lumen_icon_circles_small
     "cloud-sun-rain" -> R.drawable.lumen_icon_cloud_sun_rain
     "clover" -> R.drawable.lumen_icon_clover
     "code" -> R.drawable.lumen_icon_code
@@ -5289,6 +5399,7 @@ private fun lumenIconResourceId13(name: String): Int = when (name) {
     "text-align-center" -> R.drawable.lumen_icon_text_align_center
     "text-align-justify-start" -> R.drawable.lumen_icon_text_align_justify_start
     "toilet" -> R.drawable.lumen_icon_toilet
+    "trowel" -> R.drawable.lumen_icon_trowel
     "user-group" -> R.drawable.lumen_icon_user_group
     "user-key" -> R.drawable.lumen_icon_user_key
     "user-lock" -> R.drawable.lumen_icon_user_lock
@@ -5395,6 +5506,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
     "globe-clock" -> R.drawable.lumen_icon_globe_clock
     "hash" -> R.drawable.lumen_icon_hash
     "house-cog" -> R.drawable.lumen_icon_house_cog
+    "image-exclamation-point" -> R.drawable.lumen_icon_image_exclamation_point
     "image-minus" -> R.drawable.lumen_icon_image_minus
     "info" -> R.drawable.lumen_icon_info
     "jacket" -> R.drawable.lumen_icon_jacket
@@ -5448,6 +5560,7 @@ private fun lumenIconResourceId14(name: String): Int = when (name) {
     "square-arrow-up-right" -> R.drawable.lumen_icon_square_arrow_up_right
     "square-letter-e" -> R.drawable.lumen_icon_square_letter_e
     "square-letter-u" -> R.drawable.lumen_icon_square_letter_u
+    "square-list" -> R.drawable.lumen_icon_square_list
     "star-half" -> R.drawable.lumen_icon_star_half
     "stretch-vertical" -> R.drawable.lumen_icon_stretch_vertical
     "switch-camera" -> R.drawable.lumen_icon_switch_camera
@@ -5511,6 +5624,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
     "brand:upwork" -> R.drawable.lumen_icon_brand_upwork
     "brand:webflow" -> R.drawable.lumen_icon_brand_webflow
     "brand:wirsindhandwerk" -> R.drawable.lumen_icon_brand_wirsindhandwerk
+    "bug-x" -> R.drawable.lumen_icon_bug_x
     "calendar-clock" -> R.drawable.lumen_icon_calendar_clock
     "captions-off" -> R.drawable.lumen_icon_captions_off
     "carton" -> R.drawable.lumen_icon_carton
@@ -5574,6 +5688,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
     "message-square-more" -> R.drawable.lumen_icon_message_square_more
     "mic-vocal" -> R.drawable.lumen_icon_mic_vocal
     "mouse-left" -> R.drawable.lumen_icon_mouse_left
+    "navigation-vertical" -> R.drawable.lumen_icon_navigation_vertical
     "notebook-text" -> R.drawable.lumen_icon_notebook_text
     "nut-off" -> R.drawable.lumen_icon_nut_off
     "package-search" -> R.drawable.lumen_icon_package_search
@@ -5581,10 +5696,12 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
     "panel-left-right-dashed" -> R.drawable.lumen_icon_panel_left_right_dashed
     "pencil-off" -> R.drawable.lumen_icon_pencil_off
     "perfume-bottle" -> R.drawable.lumen_icon_perfume_bottle
+    "person-height" -> R.drawable.lumen_icon_person_height
     "playing-card" -> R.drawable.lumen_icon_playing_card
     "pointer-off" -> R.drawable.lumen_icon_pointer_off
     "rectangle-ellipsis" -> R.drawable.lumen_icon_rectangle_ellipsis
     "rectangle-horizontal-play" -> R.drawable.lumen_icon_rectangle_horizontal_play
+    "rectangle-vertical-arrow-down" -> R.drawable.lumen_icon_rectangle_vertical_arrow_down
     "repeat-1" -> R.drawable.lumen_icon_repeat_1
     "rose" -> R.drawable.lumen_icon_rose
     "rows-2-plus-bottom" -> R.drawable.lumen_icon_rows_2_plus_bottom
@@ -5592,6 +5709,7 @@ private fun lumenIconResourceId15(name: String): Int = when (name) {
     "save-off" -> R.drawable.lumen_icon_save_off
     "share" -> R.drawable.lumen_icon_share
     "sheet" -> R.drawable.lumen_icon_sheet
+    "shield-arrow-right-enter" -> R.drawable.lumen_icon_shield_arrow_right_enter
     "shield-lock" -> R.drawable.lumen_icon_shield_lock
     "shield-user" -> R.drawable.lumen_icon_shield_user
     "shrimp" -> R.drawable.lumen_icon_shrimp

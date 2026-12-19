@@ -26,7 +26,7 @@ const LumenRobotVacuumIconGraphic = ({
   >
       <Path d="M11 17h2" />
       <Path d="M12 12h.01" />
-      <Path d="M17 12a5 5 0 00-10 0" />
+      <Path d="M17 12a5 5 0 0 0-10 0" />
       <Path d="M19 2v2.8" />
       <Path d="M2 5h2.8" />
       <Path d="M22 5h-2.8" />

@@ -162,10 +162,17 @@ describe('icon snapshot', () => {
     }
 
     const names = allIconNames()
+    const { webAliases } = loadLumenData().icons
+    // The native catalogs also keep the names of icons Lucide renamed, which resolve as web aliases.
+    const renamed = [...swift.keys()].filter(name => !names.includes(name))
 
-    expect(swift.size).toBe(names.length)
-    expect(compose.size).toBe(names.length)
-    expect(arkui.size).toBe(names.length)
+    expect(renamed).toEqual(expect.arrayContaining(['link-2', 'square-split-horizontal', 'unlink']))
+
+    for (const name of renamed) expect(names).toContain(webAliases[name])
+
+    expect(swift.size).toBe(names.length + renamed.length)
+    expect(compose.size).toBe(swift.size)
+    expect(arkui.size).toBe(swift.size)
 
     for (const name of names) {
       const usage = iconUsageFor(name)

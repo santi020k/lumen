@@ -58,8 +58,10 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getAppWindowMac-6MrFB3M ()I
 	public final fun getAppWindowMacMinus-6MrFB3M ()I
 	public final fun getAppWindowMacPlus-6MrFB3M ()I
+	public final fun getAppWindowMacX-6MrFB3M ()I
 	public final fun getAppWindowMinus-6MrFB3M ()I
 	public final fun getAppWindowPlus-6MrFB3M ()I
+	public final fun getAppWindowX-6MrFB3M ()I
 	public final fun getApple-6MrFB3M ()I
 	public final fun getArchive-6MrFB3M ()I
 	public final fun getArchiveArrowDown-6MrFB3M ()I
@@ -204,6 +206,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getBetweenVerticalEnd-6MrFB3M ()I
 	public final fun getBetweenVerticalStart-6MrFB3M ()I
 	public final fun getBicepsFlexed-6MrFB3M ()I
+	public final fun getBigWave-6MrFB3M ()I
 	public final fun getBike-6MrFB3M ()I
 	public final fun getBinary-6MrFB3M ()I
 	public final fun getBinoculars-6MrFB3M ()I
@@ -870,6 +873,8 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getBug-6MrFB3M ()I
 	public final fun getBugOff-6MrFB3M ()I
 	public final fun getBugPlay-6MrFB3M ()I
+	public final fun getBugStop-6MrFB3M ()I
+	public final fun getBugX-6MrFB3M ()I
 	public final fun getBuilding-6MrFB3M ()I
 	public final fun getBuildingComplex-6MrFB3M ()I
 	public final fun getBuildingComplexPlus-6MrFB3M ()I
@@ -901,11 +906,14 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getCalendarPlus-6MrFB3M ()I
 	public final fun getCalendarPlus2-6MrFB3M ()I
 	public final fun getCalendarRange-6MrFB3M ()I
+	public final fun getCalendarRss-6MrFB3M ()I
 	public final fun getCalendarSearch-6MrFB3M ()I
 	public final fun getCalendarSync-6MrFB3M ()I
 	public final fun getCalendarX-6MrFB3M ()I
 	public final fun getCalendarX2-6MrFB3M ()I
 	public final fun getCalendars-6MrFB3M ()I
+	public final fun getCamcorder-6MrFB3M ()I
+	public final fun getCamcorderOff-6MrFB3M ()I
 	public final fun getCamera-6MrFB3M ()I
 	public final fun getCameraOff-6MrFB3M ()I
 	public final fun getCan-6MrFB3M ()I
@@ -1037,6 +1045,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getCircleDashedCheck-6MrFB3M ()I
 	public final fun getCircleDivide-6MrFB3M ()I
 	public final fun getCircleDollarSign-6MrFB3M ()I
+	public final fun getCircleDollarSignOff-6MrFB3M ()I
 	public final fun getCircleDot-6MrFB3M ()I
 	public final fun getCircleDotDashed-6MrFB3M ()I
 	public final fun getCircleEllipsis-6MrFB3M ()I
@@ -1075,6 +1084,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getCircleLetterX-6MrFB3M ()I
 	public final fun getCircleLetterY-6MrFB3M ()I
 	public final fun getCircleLetterZ-6MrFB3M ()I
+	public final fun getCircleList-6MrFB3M ()I
 	public final fun getCircleMinus-6MrFB3M ()I
 	public final fun getCircleOff-6MrFB3M ()I
 	public final fun getCirclePause-6MrFB3M ()I
@@ -1089,12 +1099,14 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getCircleSlash-6MrFB3M ()I
 	public final fun getCircleSlash2-6MrFB3M ()I
 	public final fun getCircleSmall-6MrFB3M ()I
+	public final fun getCircleSmallOff-6MrFB3M ()I
 	public final fun getCircleSpeedLines-6MrFB3M ()I
 	public final fun getCircleStar-6MrFB3M ()I
 	public final fun getCircleStop-6MrFB3M ()I
 	public final fun getCircleUser-6MrFB3M ()I
 	public final fun getCircleUserRound-6MrFB3M ()I
 	public final fun getCircleX-6MrFB3M ()I
+	public final fun getCirclesSmall-6MrFB3M ()I
 	public final fun getCircuitBoard-6MrFB3M ()I
 	public final fun getCitrus-6MrFB3M ()I
 	public final fun getClapperboard-6MrFB3M ()I
@@ -1134,6 +1146,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getClockExclamationPoint-6MrFB3M ()I
 	public final fun getClockFading-6MrFB3M ()I
 	public final fun getClockPlus-6MrFB3M ()I
+	public final fun getClockX-6MrFB3M ()I
 	public final fun getClosedCaption-6MrFB3M ()I
 	public final fun getCloud-6MrFB3M ()I
 	public final fun getCloudBackup-6MrFB3M ()I
@@ -1253,6 +1266,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getDisc2-6MrFB3M ()I
 	public final fun getDisc3-6MrFB3M ()I
 	public final fun getDiscAlbum-6MrFB3M ()I
+	public final fun getDisplayPort-6MrFB3M ()I
 	public final fun getDivide-6MrFB3M ()I
 	public final fun getDna-6MrFB3M ()I
 	public final fun getDnaOff-6MrFB3M ()I
@@ -1279,6 +1293,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getDroplets-6MrFB3M ()I
 	public final fun getDrum-6MrFB3M ()I
 	public final fun getDrumstick-6MrFB3M ()I
+	public final fun getDuck-6MrFB3M ()I
 	public final fun getDumbbell-6MrFB3M ()I
 	public final fun getEar-6MrFB3M ()I
 	public final fun getEarOff-6MrFB3M ()I
@@ -1288,6 +1303,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getEarthLock-6MrFB3M ()I
 	public final fun getEclipse-6MrFB3M ()I
 	public final fun getEgg-6MrFB3M ()I
+	public final fun getEggCrack-6MrFB3M ()I
 	public final fun getEggFried-6MrFB3M ()I
 	public final fun getEggOff-6MrFB3M ()I
 	public final fun getEighthNote-6MrFB3M ()I
@@ -1411,6 +1427,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getFolder-6MrFB3M ()I
 	public final fun getFolderArchive-6MrFB3M ()I
 	public final fun getFolderBookmark-6MrFB3M ()I
+	public final fun getFolderBox-6MrFB3M ()I
 	public final fun getFolderCheck-6MrFB3M ()I
 	public final fun getFolderClock-6MrFB3M ()I
 	public final fun getFolderClosed-6MrFB3M ()I
@@ -1519,6 +1536,9 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getGrid3x2-6MrFB3M ()I
 	public final fun getGrid3x3-6MrFB3M ()I
 	public final fun getGrid3x3Off-6MrFB3M ()I
+	public final fun getGridLines-6MrFB3M ()I
+	public final fun getGridLinesHorizontal-6MrFB3M ()I
+	public final fun getGridLinesVertical-6MrFB3M ()I
 	public final fun getGrip-6MrFB3M ()I
 	public final fun getGripHorizontal-6MrFB3M ()I
 	public final fun getGripVertical-6MrFB3M ()I
@@ -1530,6 +1550,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getHam-6MrFB3M ()I
 	public final fun getHamburger-6MrFB3M ()I
 	public final fun getHammer-6MrFB3M ()I
+	public final fun getHammerBallPeen-6MrFB3M ()I
 	public final fun getHand-6MrFB3M ()I
 	public final fun getHandCoins-6MrFB3M ()I
 	public final fun getHandFist-6MrFB3M ()I
@@ -1541,6 +1562,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getHandTruck-6MrFB3M ()I
 	public final fun getHandbag-6MrFB3M ()I
 	public final fun getHandleBottomRight-6MrFB3M ()I
+	public final fun getHandsFolded-6MrFB3M ()I
 	public final fun getHandshake-6MrFB3M ()I
 	public final fun getHardDrive-6MrFB3M ()I
 	public final fun getHardDriveDownload-6MrFB3M ()I
@@ -1586,9 +1608,11 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getHouseArrowLeft-6MrFB3M ()I
 	public final fun getHouseArrowRight-6MrFB3M ()I
 	public final fun getHouseCog-6MrFB3M ()I
+	public final fun getHouseCrackGround-6MrFB3M ()I
 	public final fun getHouseHeart-6MrFB3M ()I
 	public final fun getHousePlug-6MrFB3M ()I
 	public final fun getHousePlus-6MrFB3M ()I
+	public final fun getHousePlusCenter-6MrFB3M ()I
 	public final fun getHouseWifi-6MrFB3M ()I
 	public final fun getHouses-6MrFB3M ()I
 	public final fun getIceCreamBowl-6MrFB3M ()I
@@ -1598,6 +1622,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getIdCardLanyard-6MrFB3M ()I
 	public final fun getImage-6MrFB3M ()I
 	public final fun getImageDown-6MrFB3M ()I
+	public final fun getImageExclamationPoint-6MrFB3M ()I
 	public final fun getImageMinus-6MrFB3M ()I
 	public final fun getImageOff-6MrFB3M ()I
 	public final fun getImagePlay-6MrFB3M ()I
@@ -1665,6 +1690,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getLayoutTemplate-6MrFB3M ()I
 	public final fun getLeaf-6MrFB3M ()I
 	public final fun getLeafyGreen-6MrFB3M ()I
+	public final fun getLeather-6MrFB3M ()I
 	public final fun getLectern-6MrFB3M ()I
 	public final fun getLens-6MrFB3M ()I
 	public final fun getLensConcave-6MrFB3M ()I
@@ -1714,6 +1740,12 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getLink-6MrFB3M ()I
 	public final fun getLink2-6MrFB3M ()I
 	public final fun getLink2Off-6MrFB3M ()I
+	public final fun getLinkBroken-6MrFB3M ()I
+	public final fun getLinkHorizontal-6MrFB3M ()I
+	public final fun getLinkHorizontalBroken-6MrFB3M ()I
+	public final fun getLinkHorizontalOff-6MrFB3M ()I
+	public final fun getLinkInterlocked-6MrFB3M ()I
+	public final fun getLinkOff-6MrFB3M ()I
 	public final fun getList-6MrFB3M ()I
 	public final fun getListCheck-6MrFB3M ()I
 	public final fun getListChecks-6MrFB3M ()I
@@ -1913,6 +1945,8 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getNavigation2-6MrFB3M ()I
 	public final fun getNavigation2Off-6MrFB3M ()I
 	public final fun getNavigationOff-6MrFB3M ()I
+	public final fun getNavigationVertical-6MrFB3M ()I
+	public final fun getNavigationVerticalOff-6MrFB3M ()I
 	public final fun getNepaliRupee-6MrFB3M ()I
 	public final fun getNetwork-6MrFB3M ()I
 	public final fun getNewspaper-6MrFB3M ()I
@@ -2000,7 +2034,21 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getPentagon-6MrFB3M ()I
 	public final fun getPercent-6MrFB3M ()I
 	public final fun getPerfumeBottle-6MrFB3M ()I
+	public final fun getPerson-6MrFB3M ()I
+	public final fun getPersonArmsSpread-6MrFB3M ()I
+	public final fun getPersonCycling-6MrFB3M ()I
+	public final fun getPersonEllipse-6MrFB3M ()I
+	public final fun getPersonHeight-6MrFB3M ()I
+	public final fun getPersonRunning-6MrFB3M ()I
+	public final fun getPersonSitting-6MrFB3M ()I
 	public final fun getPersonStanding-6MrFB3M ()I
+	public final fun getPersonSwimming-6MrFB3M ()I
+	public final fun getPersonWalking-6MrFB3M ()I
+	public final fun getPersonWalkingCane-6MrFB3M ()I
+	public final fun getPersonWalkingStick-6MrFB3M ()I
+	public final fun getPersonWheelchair-6MrFB3M ()I
+	public final fun getPersonWheelchairMobility-6MrFB3M ()I
+	public final fun getPersonsHoldingHands-6MrFB3M ()I
 	public final fun getPhi-6MrFB3M ()I
 	public final fun getPhilippinePeso-6MrFB3M ()I
 	public final fun getPhone-6MrFB3M ()I
@@ -2090,6 +2138,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getRectangleHorizontalPlay-6MrFB3M ()I
 	public final fun getRectangleHorizontalPlus-6MrFB3M ()I
 	public final fun getRectangleVertical-6MrFB3M ()I
+	public final fun getRectangleVerticalArrowDown-6MrFB3M ()I
 	public final fun getRecycle-6MrFB3M ()I
 	public final fun getRedo-6MrFB3M ()I
 	public final fun getRedo2-6MrFB3M ()I
@@ -2183,6 +2232,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getSearchCode-6MrFB3M ()I
 	public final fun getSearchExclamationPoint-6MrFB3M ()I
 	public final fun getSearchSlash-6MrFB3M ()I
+	public final fun getSearchSparkles-6MrFB3M ()I
 	public final fun getSearchX-6MrFB3M ()I
 	public final fun getSection-6MrFB3M ()I
 	public final fun getSend-6MrFB3M ()I
@@ -2205,6 +2255,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getShell-6MrFB3M ()I
 	public final fun getShelvingUnit-6MrFB3M ()I
 	public final fun getShield-6MrFB3M ()I
+	public final fun getShieldArrowRightEnter-6MrFB3M ()I
 	public final fun getShieldBan-6MrFB3M ()I
 	public final fun getShieldCheck-6MrFB3M ()I
 	public final fun getShieldCog-6MrFB3M ()I
@@ -2376,6 +2427,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getSquareLetterY-6MrFB3M ()I
 	public final fun getSquareLetterZ-6MrFB3M ()I
 	public final fun getSquareLibrary-6MrFB3M ()I
+	public final fun getSquareList-6MrFB3M ()I
 	public final fun getSquareMenu-6MrFB3M ()I
 	public final fun getSquareMinus-6MrFB3M ()I
 	public final fun getSquareMousePointer-6MrFB3M ()I
@@ -2484,6 +2536,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getTableCellsMerge-6MrFB3M ()I
 	public final fun getTableCellsSplit-6MrFB3M ()I
 	public final fun getTableColumnsSplit-6MrFB3M ()I
+	public final fun getTableDictionary-6MrFB3M ()I
 	public final fun getTableOfContents-6MrFB3M ()I
 	public final fun getTableProperties-6MrFB3M ()I
 	public final fun getTableRowsSplit-6MrFB3M ()I
@@ -2583,6 +2636,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getTriangleExclamationPoint-6MrFB3M ()I
 	public final fun getTriangleRight-6MrFB3M ()I
 	public final fun getTrophy-6MrFB3M ()I
+	public final fun getTrowel-6MrFB3M ()I
 	public final fun getTruck-6MrFB3M ()I
 	public final fun getTruckElectric-6MrFB3M ()I
 	public final fun getTubeLotion-6MrFB3M ()I
@@ -2618,6 +2672,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getUserMinus-6MrFB3M ()I
 	public final fun getUserPen-6MrFB3M ()I
 	public final fun getUserPlus-6MrFB3M ()I
+	public final fun getUserQuestionMark-6MrFB3M ()I
 	public final fun getUserRound-6MrFB3M ()I
 	public final fun getUserRoundArrowLeft-6MrFB3M ()I
 	public final fun getUserRoundCheck-6MrFB3M ()I
@@ -2629,9 +2684,11 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getUserRoundMinus-6MrFB3M ()I
 	public final fun getUserRoundPen-6MrFB3M ()I
 	public final fun getUserRoundPlus-6MrFB3M ()I
+	public final fun getUserRoundQuestionMark-6MrFB3M ()I
 	public final fun getUserRoundSearch-6MrFB3M ()I
 	public final fun getUserRoundShield-6MrFB3M ()I
 	public final fun getUserRoundStar-6MrFB3M ()I
+	public final fun getUserRoundStethoscope-6MrFB3M ()I
 	public final fun getUserRoundX-6MrFB3M ()I
 	public final fun getUserSearch-6MrFB3M ()I
 	public final fun getUserShield-6MrFB3M ()I
@@ -2662,6 +2719,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getVirus-6MrFB3M ()I
 	public final fun getVirusOff-6MrFB3M ()I
 	public final fun getVoicemail-6MrFB3M ()I
+	public final fun getVolcano-6MrFB3M ()I
 	public final fun getVolleyball-6MrFB3M ()I
 	public final fun getVolume-6MrFB3M ()I
 	public final fun getVolume1-6MrFB3M ()I
@@ -2675,6 +2733,7 @@ public final class com/santi020k/lumen/LumenIcons {
 	public final fun getWallpaper-6MrFB3M ()I
 	public final fun getWand-6MrFB3M ()I
 	public final fun getWandSparkles-6MrFB3M ()I
+	public final fun getWardrobe-6MrFB3M ()I
 	public final fun getWarehouse-6MrFB3M ()I
 	public final fun getWarehouseWaves-6MrFB3M ()I
 	public final fun getWashingMachine-6MrFB3M ()I

@@ -25,7 +25,7 @@ const LumenDollarSignIconGraphic = ({
     width={size}
   >
       <Path d="M12 3v18" />
-      <Path d="M17 5H9.5a1 1 0 000 7h5a1 1 0 010 7H6" />
+      <Path d="M17 5H9.5a1 1 0 0 0 0 7h5a1 1 0 0 1 0 7H6" />
   </Svg>
 )
 

@@ -25,7 +25,7 @@ const LumenTrainHighSpeedIconGraphic = ({
     width={size}
   >
       <Path d="M2 21h20" />
-      <Path d="M2 3c4 0 11 0 18 7 2 2 4 7 -2 7 H2" />
+      <Path d="M2 3c4 0 11 0 18 7 2 2 4 7-2 7H2" />
       <Path d="M2 9h3a1 1 0 0 1 0 4H2" />
       <Path d="M9 4c0 4 3 7 11 7" />
   </Svg>

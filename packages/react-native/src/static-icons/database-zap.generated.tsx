@@ -25,10 +25,10 @@ const LumenDatabaseZapIconGraphic = ({
     width={size}
   >
       <Ellipse cx="12" cy="5" rx="9" ry="3" />
-      <Path d="M3 5V19A9 3 0 0 0 15 21.84" />
-      <Path d="M21 5V8" />
-      <Path d="M21 12L18 17H22L19 22" />
-      <Path d="M3 12A9 3 0 0 0 14.59 14.87" />
+      <Path d="M3 5v14a9 3 0 0 0 12 2.84" />
+      <Path d="M21 5v3" />
+      <Path d="m21 12-3 5h4l-3 5" />
+      <Path d="M3 12a9 3 0 0 0 11.59 2.87" />
   </Svg>
 )
 

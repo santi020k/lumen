@@ -31,7 +31,7 @@ restores the native font. Custom family names must be registered by the host. Re
 failures fall back to the system font and call `onFontRegistrationError`. Platform dialogs and API
 12 Hyperlink text retain system typography. All Lumen text continues to follow system font scaling.
 
-The complete 2,723-icon catalog shares the canonical vector source. Graphic, Backdrop and
+The complete 2,782-icon catalog shares the canonical vector source. Graphic, Backdrop and
 Illustration use native vector artwork; decorative content stays outside the accessibility tree.
 Images retain native loading/error callbacks and explicit accessible labels.
 
