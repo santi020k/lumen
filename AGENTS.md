@@ -135,6 +135,11 @@ swift test
 (cd packages/compose && ./gradlew test lint)
 ```
 
+`tsc` is TypeScript 7 (`typescript-7` in the catalog). It has no JavaScript API, so `typescript`
+resolves to Microsoft's TypeScript 6 package for `astro check`, typescript-eslint, knip, Next.js, the
+`lumen` CLI, the React and MCP generators and the tests that parse source with it. Drop the alias once
+those tools support 7.
+
 ### Linting and formatting
 
 [Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.

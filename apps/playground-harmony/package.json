@@ -31,7 +31,7 @@
     "@react-native/babel-preset": "catalog:harmony",
     "@react-native/metro-config": "catalog:harmony",
     "@types/react": "catalog:",
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   }
 }

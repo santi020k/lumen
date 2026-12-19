@@ -81462,7 +81462,7 @@
     }
   },
   "meta": {
-    "catalogHash": "47af1b67751001afee25b930f86a3e2654cefc5680ae684e089ce320e4a37ce5",
+    "catalogHash": "768238ad603bfe69d5ff28964a4c7f590463a3a554aaca97c582c9971c7387b2",
     "componentCount": 241,
     "nativeComponentCount": 176,
     "packages": [
@@ -117506,7 +117506,7 @@
           },
           "@santi020k/lumen-react": {
             "peerDependencies": {
-              "motion": "^14.0.0",
+              "motion": "^14.0.0 || ^15.0.0",
               "react": ">=19"
             },
             "version": "6.2.0"
@@ -118133,7 +118133,7 @@
             "install": false,
             "name": "motion",
             "optional": true,
-            "range": "^14.0.0"
+            "range": "^14.0.0 || ^15.0.0"
           },
           {
             "install": false,

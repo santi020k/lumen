@@ -1,14 +1,29 @@
 'use client'
 
-import { MotionConfig, motion, useReducedMotion } from 'motion/react'
-import type { ComponentProps } from 'react'
+import { MotionConfig, type MotionProps, motion, useReducedMotion } from 'motion/react'
+import type { ComponentProps, ComponentType } from 'react'
 
 import { Button, Card, Stack } from './components.js'
 
-const AnimatedButton = motion.create(Button)
+/*
+ * Motion 15 types `motion.create` with a `MotionProps` declaration that its packages don't export, so
+ * emitted declarations couldn't name it. These aliases restate Motion's component props with the
+ * exported `MotionProps`.
+ */
+type MotionComponentProps<Props> = { [K in Exclude<keyof Props, keyof MotionProps>]?: Props[K] } & MotionProps
+
+type MotionComponent<Props> = ComponentType<
+  Omit<MotionComponentProps<Props>, 'children'> & {
+    children?: 'children' extends keyof Props
+      ? Props['children'] | MotionComponentProps<Props>['children']
+      : MotionComponentProps<Props>['children']
+  }
+>
+
+const AnimatedButton: MotionComponent<ComponentProps<typeof Button>> = motion.create(Button)
 /** Optional entry point: import only when the application has installed Motion. */
-const AnimatedCard = motion.create(Card)
-const AnimatedStack = motion.create(Stack)
+const AnimatedCard: MotionComponent<ComponentProps<typeof Card>> = motion.create(Card)
+const AnimatedStack: MotionComponent<ComponentProps<typeof Stack>> = motion.create(Stack)
 
 export const MotionCard = (props: ComponentProps<typeof AnimatedCard>) => <AnimatedCard {...props} />
 export const MotionStack = (props: ComponentProps<typeof AnimatedStack>) => <AnimatedStack {...props} />

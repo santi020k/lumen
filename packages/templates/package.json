@@ -24,6 +24,7 @@
     "@types/node": "catalog:",
     "astro": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

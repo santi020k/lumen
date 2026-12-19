@@ -255,10 +255,11 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "motion": "^14.0.0",
+    "motion": "^14.0.0 || ^15.0.0",
     "react": ">=19"
   },
   "peerDependenciesMeta": {

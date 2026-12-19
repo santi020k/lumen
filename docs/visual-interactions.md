@@ -228,7 +228,7 @@ completion when a consumer must finish a request before showing its own success/
 
 ## Optional Motion integration
 
-Install `motion@^14.0.0` only in React applications that need spring, layout, or gesture composition.
+Install `motion` 14 or 15 only in React applications that need spring, layout, or gesture composition.
 Import `LumenMotionConfig`, `MotionButton`, `MotionCard`, and `MotionStack` from
 `@santi020k/lumen-react/motion`. The optional entry point wraps public Lumen components and preserves
 native semantics and tokens. The configuration fixes `reducedMotion="user"`; MotionButton removes
@@ -245,7 +245,8 @@ import { LumenMotionConfig, MotionButton } from '@santi020k/lumen-react/motion'
 </LumenMotionConfig>
 ```
 
-The integration uses Motion 14's public API, checked against the installed types. See the official
+The integration uses the public API that Motion 14 and 15 share, checked against the installed
+Motion 15 types. See the official
 [Motion component documentation](https://motion.dev/docs/react-motion-component) and
 [release notes](https://motion.dev/changelog). SDK code is not imported by the ordinary Lumen entry.
 
