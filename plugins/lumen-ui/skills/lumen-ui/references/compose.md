@@ -24,8 +24,15 @@ LumenTheme {
 
 `LumenSurface` stacks its children in a `Box`, so lay out several children with a `Column` or `Row`.
 
+Lumen 7 moves catalog icons, `LumenPhoneInput`, `LumenQRCode` and the bundled fonts into
+`lumen-compose-icons`, `lumen-compose-phone`, `lumen-compose-qr` and `lumen-compose-fonts`. Add the
+ones the screen uses at the same version as `lumen-compose`; the Kotlin package stays
+`com.santi020k.lumen`.
+
 Preserve Compose state, navigation, focus, Material 3 conventions, and TalkBack semantics. Use
-`LumenIconName` values for catalog icons, or app-provided `ImageVector` icons. Do not translate web markup or CSS APIs into Compose.
+`LumenIcons` references such as `LumenIcons.Search` for catalog icons, `LumenIconResource` for app
+drawables, or app-provided `ImageVector` icons. Avoid the opt-in `LumenIconCatalog` name lookup
+unless names arrive at run time, since it keeps every icon. Do not translate web markup or CSS APIs into Compose.
 
 Use `lumen_get_setup` with `target: "compose"` and native component lookup with
 `platform: "compose"`; check `supportedPlatforms` and the returned artifact. Keep the consumer's

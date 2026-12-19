@@ -100,7 +100,7 @@ body tracking), so `LumenButton { LumenText("Save") }` matches `LumenButton { Te
 
 ```kotlin
 LumenButton(onClick = ::cancel, intent = LumenButtonIntent.Outline) { LumenText("Cancel") }
-LumenIconButton(LumenIconName.Settings, "Settings", onClick = ::openSettings, intent = LumenButtonIntent.Outline)
+LumenIconButton(LumenIcons.Settings, "Settings", onClick = ::openSettings, intent = LumenButtonIntent.Outline)
 LumenButton(onClick = {}, loading = true, loadingLabel = "Saving") { LumenText("Saving") }
 ```
 
@@ -179,11 +179,11 @@ in passive rows. Use both in a list beside its detail so the open record stays h
 LumenListRow(
     selected = record.id == openId,
     onClick = { openId = record.id },
-    trailing = { LumenIcon(LumenIconName.ChevronRight, contentDescription = null) }
+    trailing = { LumenIcon(LumenIcons.ChevronRight, contentDescription = null) }
 ) { LumenText(record.name) }
 ```
 
-`LumenDivider` takes `orientation = LumenDividerOrientation.Vertical` for a rule between inline
+`LumenDivider` takes `orientation = Orientation.Vertical` for a rule between inline
 items. A vertical divider fills the available height, at least 24 dp, so put it in a bounded row
 such as `Row(Modifier.height(IntrinsicSize.Min))`. Both orientations use the named theme's border
 width and stay hidden from TalkBack.
@@ -219,12 +219,26 @@ pair, accessible name, interaction, and disabled state; this provider changes co
 
 ```kotlin
 LumenControlContent(color = foreground) {
-    LumenIcon(LumenIconName.Check, contentDescription = null)
+    LumenIcon(LumenIcons.Check, contentDescription = null)
     LumenText("Save")
 }
 ```
 
 ## Install
+
+### Lumen 7 changes
+
+Lumen 7 splits Compose into a foundation and add-on artifacts, so an app ships only what it uses.
+See the [6 to 7 guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md#jetpack-compose).
+
+- `lumen-compose-icons`, `lumen-compose-phone`, `lumen-compose-qr` and `lumen-compose-fonts` hold the
+  icon catalog, `LumenPhoneInput`, `LumenQRCode` and the bundled fonts. Each exposes the foundation.
+- Components take `LumenIconResource` instead of `LumenIconName`. Use `LumenIcons.Search` and other
+  direct references; the name lookup moves to the opt-in `LumenIconCatalog`.
+- Themes draw the system font unless the app adds `lumen-compose-fonts` and calls
+  `withBundledFont()`.
+- `disabled` becomes `enabled` on 15 composables, the four orientation enums become Compose
+  `Orientation`, and `LumenKanbanMoveDetail` matches the other platforms.
 
 ### 6.0.0 release notes
 
@@ -287,13 +301,28 @@ dependencies {
 }
 ```
 
+Add the artifacts the app uses at the same version. Each one brings the foundation with it.
+
+| Artifact                            | Adds                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `com.santi020k:lumen-compose-icons` | The icon catalog: `LumenIcons.Search` and 2,722 more references    |
+| `com.santi020k:lumen-compose-phone` | `LumenPhoneInput`, `LumenCountryFlag`, libphonenumber and flags    |
+| `com.santi020k:lumen-compose-qr`    | `LumenQRCode` and `encodeLumenQRCode`, with the ZXing core encoder |
+| `com.santi020k:lumen-compose-fonts` | The bundled theme fonts and `withBundledFont()`                    |
+
+```kotlin
+dependencies {
+    implementation("com.santi020k:lumen-compose-icons:6.1.0")
+}
+```
+
 ## Usage
 
 Sync Gradle and wrap the application content in `LumenTheme`:
 
 ```kotlin
 import com.santi020k.lumen.LumenTheme
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LocalLumenTheme
 
 LumenTheme {
@@ -303,7 +332,7 @@ LumenTheme {
             Text("Continue")
         }
         LumenIconButton(
-            name = LumenIconName.Search,
+            name = LumenIcons.Search,
             contentDescription = "Search",
             onClick = ::openSearch
         )
@@ -372,15 +401,17 @@ composition mounted; the application still owns saved destination and draft stat
 `LumenFloatingActionButton`, with Material-native geometry, semantic intents, and optional hide or
 follow-navigation behavior.
 
-`LumenPhoneInput` is supported and uses Google libphonenumber metadata to provide a searchable,
+`LumenPhoneInput`, in `lumen-compose-phone`, uses Google libphonenumber metadata to provide a searchable,
 localized country picker, calling codes, as-you-type formatting, validation, and normalized E.164
 output. Country flags supplement the visible country name and calling code; they are never the only
 country identifier.
 The module intentionally uses
-Material 3/Compose APIs and TalkBack semantics rather than translating DOM behavior. `LumenIconName`
-provides all canonical Lucide interface icons and namespaced Font Awesome Free brands used by web,
-React Native, and SwiftUI; for example, `LumenIconName.Search` and
-`LumenIconName.BrandGithub`. Icons also continue to accept app-provided `ImageVector` values for
+Material 3/Compose APIs and TalkBack semantics rather than translating DOM behavior. Components take
+icons as `LumenIconResource`, a drawable reference. `LumenIcons` in `lumen-compose-icons` provides all
+canonical Lucide interface icons and namespaced Font Awesome Free brands used by web, React Native,
+and SwiftUI; for example, `LumenIcons.Search` and `LumenIcons.BrandGithub`. Each is a direct
+reference, so R8 drops the icons an app doesn't use. `LumenIconResource(R.drawable.logo)` wraps an
+app drawable. Icons also continue to accept app-provided `ImageVector` values for
 Material or product-specific escape hatches. They remain decorative when their content description
 is omitted and require a description inside `LumenIconButton`. See `THIRD_PARTY_NOTICES.md` for
 artwork licenses, attribution, and the brand-trademark boundary.
@@ -390,25 +421,33 @@ Both `LumenIconButton` overloads accept `loading` and a localized `loadingLabel`
 `contentDescription` and semantic tone, and disables activation. The button exposes the busy copy
 as its state description; completing the operation restores the icon and its requested enabled state.
 
-Catalog names work wherever these components take an icon: `lumenNavigationItem` builds a
+Icon resources work wherever these components take an icon: `lumenNavigationItem` builds a
 navigation item from `iconName` and an optional `selectedIconName`, `LumenMenuItem` takes
 `leadingIconName`, and `LumenFloatingActionButton` has a `name` overload. `lumenIconPainter` returns
-a catalog icon as a `Painter` for `LumenImage` or Material slots. Build navigation items during
-composition, because catalog icons load from resources.
+an icon as a `Painter` for `LumenImage` or Material slots. Build navigation items during
+composition, because icons load from resources.
+
+To pick an icon by name at run time, such as from server data, opt in to `LumenIconCatalog`. It
+keeps every catalog icon in the app, so prefer direct references:
+
+```kotlin
+@OptIn(LumenIconCatalogApi::class)
+val icon = LumenIconCatalog.resource(name) ?: LumenIcons.CircleQuestionMark
+```
 
 ```kotlin
 LumenFloatingActionButton(
-    name = LumenIconName.Plus,
+    name = LumenIcons.Plus,
     contentDescription = "Create project",
     onClick = ::createProject
 )
 
 val destinations = listOf(
-    lumenNavigationItem(Destination.Home, "Home", LumenIconName.House),
-    lumenNavigationItem(Destination.Updates, "Updates", LumenIconName.Bell, badge = LumenNavigationBadge.count(3))
+    lumenNavigationItem(Destination.Home, "Home", LumenIcons.House),
+    lumenNavigationItem(Destination.Updates, "Updates", LumenIcons.Bell, badge = LumenNavigationBadge.count(3))
 )
 
-LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy, onClick = ::duplicate)
+LumenMenuItem("Duplicate", leadingIconName = LumenIcons.Copy, onClick = ::duplicate)
 ```
 
 ```kotlin
@@ -418,7 +457,7 @@ Scaffold(
     modifier = Modifier.lumenNavigationBarScrollBehavior(navigationScrollState),
     floatingActionButton = {
         LumenFloatingActionButton(
-            name = LumenIconName.Plus,
+            name = LumenIcons.Plus,
             contentDescription = "Create project",
             onClick = ::createProject,
             scrollState = navigationScrollState,
@@ -525,13 +564,20 @@ second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are 
 overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
 8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
 These six themes apply their
-heading weight and tracking to display, headline and large title styles. When the scope inherits
-its typography, they also apply their bundled variable font; a `typography` passed to
-`LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
-releases keep the inherited font family. The fonts are redistributed under the SIL Open Font
-License 1.1; see `FONT_NOTICES.md`.
-The default and Glass scopes and `LumenNamedThemes.Santi020k` use bundled Inter under the same
-Android version and typography-inheritance rules, as on the web. No app font-loader step is needed. See the
+heading weight and tracking to display, headline and large title styles. Themes draw the system
+font by default. To draw a theme's own family, add `lumen-compose-fonts` and call
+`withBundledFont()`:
+
+```kotlin
+LumenThemeScope(LumenNamedThemes.Luminous.withBundledFont()) { AccountSettings() }
+```
+
+When the scope inherits its typography, the bundled variable font applies; a `typography` passed
+to `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
+releases keep the inherited font family. `lumenBundledTypography()` builds a Material 3 `Typography`
+in bundled Inter, as the web default and Glass scopes and `LumenNamedThemes.Santi020k` draw it, and
+`LumenFonts.fontFamily("Manrope")` returns one family. The fonts are redistributed under the SIL
+Open Font License 1.1; see `fonts/FONT_NOTICES.md`. See the
 [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog and platform differences.
 The santi020k theme uses ink for a Lumen primary button, violet for emphasis, and its own
 chart accents. Material controls receive the named theme's solid action and paired foreground.
@@ -721,7 +767,7 @@ LumenHistogram(label = "Response time", frequency = LumenHistogramFrequency.Dens
 
 ### Phone presentation in v4
 
-`LumenPhoneInput` uses bundled flag artwork and a continuous control frame, and accepts `readOnly`
+`LumenPhoneInput` uses flag artwork bundled in `lumen-compose-phone` and a continuous control frame, and accepts `readOnly`
 in addition to `enabled`. Read-only fields also lock country selection. `LumenCountryFlag` and
 `LumenPhoneNumberView` expose the same artwork and normalized read-only phone presentation.
 Unsupported flag codes retain the same `contentDescription` semantics in their text fallback:
@@ -777,7 +823,7 @@ See [advanced control contracts](https://github.com/santi020k/lumen/blob/main/do
 LumenPasswordField("Password", password, onValueChange = { password = it })
 LumenInputOTP("Verification code", code, onValueChange = { code = it }, length = 6)
 LumenTooltip("Save this project") {
-    LumenIconButton(LumenIconName.Bookmark, "Save", onClick = ::saveProject, size = LumenControlSize.Lg)
+    LumenIconButton(LumenIcons.Bookmark, "Save", onClick = ::saveProject, size = LumenControlSize.Lg)
 }
 LumenImageComparison(
     "Compare edits", beforePainter, afterPainter, position,
@@ -820,7 +866,7 @@ Scaffold(
     modifier = Modifier.nestedScroll(appBarBehavior.nestedScrollConnection),
     topBar = {
         LumenTopAppBar("Projects", scrollBehavior = appBarBehavior,
-            navigationIcon = { LumenIconButton(LumenIconName.ArrowLeft, "Back", onClick = ::goBack) })
+            navigationIcon = { LumenIconButton(LumenIcons.ArrowLeft, "Back", onClick = ::goBack) })
     }
 ) { padding ->
     LazyColumn(Modifier.padding(padding)) { /* application-owned rows */ }
@@ -950,7 +996,7 @@ See the [native Tree contract](https://github.com/santi020k/lumen/blob/main/docs
 
 ## QRCode and Cascader
 
-`LumenQRCode` generates accessible offline QR values with explicit capacity errors,
+`LumenQRCode`, in `lumen-compose-qr`, generates accessible offline QR values with explicit capacity errors,
 quiet zones and scanner-safe contrast. See the [QRCode contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/qrcode.md).
 The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Image
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
@@ -1078,7 +1124,7 @@ LumenStreamMessage(
             copyValue = answer.text,
             feedback = feedback,
             onFeedback = { _, next -> feedback = next },
-            disabled = pending
+            enabled = !pending
         )
     },
     sources = { LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs") }
@@ -1230,7 +1276,7 @@ LumenSelectionBar(count = selected.size, onClear = { selected = emptySet() }) {
 }
 
 LumenSpeedDial(
-    actions = listOf(LumenSpeedDialAction("New note", LumenIconName.Pencil, "note")),
+    actions = listOf(LumenSpeedDialAction("New note", LumenIcons.Pencil, "note")),
     onAction = { value -> create(value) },
     label = "Create"
 )
@@ -1299,9 +1345,9 @@ var italic by remember { mutableStateOf(false) }
 LumenAnimatedNumber(value = 12840.0, prefix = "$", variant = LumenAnimatedNumberVariant.Odometer)
 
 LumenToolbar(label = "Formatting") {
-    LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
+    LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIcons.Italic, iconOnly = true)
     LumenDivider()
-    LumenIconButton(LumenIconName.Undo2, "Undo", onClick = { undo() })
+    LumenIconButton(LumenIcons.Undo2, "Undo", onClick = { undo() })
 }
 
 LumenSecretValue(label = "API key", loadValue = { repository.revealApiKey() }, autoHideAfterMillis = 30_000)
@@ -1365,12 +1411,12 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. The Glass preset and the santi020k theme use Inter too, with the default heading style. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
+The default scope names Inter with the default heading style, as do the Glass preset and the santi020k theme. Since Lumen 7 it draws the system font unless the app passes `typography = lumenBundledTypography()` from `lumen-compose-fonts`. Explicitly supplied typography keeps its font families. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
 
 ## Lumen Classic
 
 Use `LumenThemeScope(LumenNamedThemes.Classic) { ... }` for the previous warm neutrals, teal actions, Montserrat,
-and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
+and 6/10/12px radii. Call `withBundledFont()` with `lumen-compose-fonts` to draw Montserrat.
 The redesigned default remains unchanged. Native charts use the existing named-theme teal
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
@@ -1435,7 +1481,7 @@ ring. Partial values remain proportional. Keep the host-localized `valueLabel` m
 single accessible measurement.
 
 Both Kanban board and column accept `onMove`, called after the controlled-state callback for valid
-drag and accessible-control requests. `LumenKanbanMoveDetail` supplies `card`, `fromColumnId`,
-`toColumnId`, `fromIndex` and `toIndex`. Indices are zero-based, and the destination is measured after
-removal. No-op, disabled, read-only or capacity-blocked moves emit nothing. Hosts still own saving
+drag and accessible-control requests. `LumenKanbanMoveDetail` has the shape every Lumen platform
+reports: `itemId`, `fromColumn`, `toColumn`, `beforeId`, the card the moved card now precedes or
+`null` at the end of the column, and `input`, `Keyboard` for move buttons or `Pointer` for drags. No-op, disabled, read-only or capacity-blocked moves emit nothing. Hosts still own saving
 and confirmation: a request does not prove persistence succeeded.

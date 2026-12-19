@@ -101,7 +101,7 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
       <div class="docs-resource-grid">
         <Card>
           <h3>SwiftUI and Compose</h3>
-          <p>SwiftUI registers its bundled fonts on first use and preserves Dynamic Type. Compose applies bundled variable fonts when theme typography is inherited on Android 8.0 or later; explicit typography keeps its own families. Both retain platform fallbacks.</p>
+          <p>SwiftUI registers its bundled fonts on first use and preserves Dynamic Type. Compose draws the system font unless the app adds <code>lumen-compose-fonts</code> and calls <code>withBundledFont()</code>; the bundled variable fonts then apply when theme typography is inherited on Android 8.0 or later, and explicit typography keeps its own families. Both retain platform fallbacks.</p>
           <p><Link href="/docs/apple/theming">Apple typography</Link> · <Link href="/docs/android/theming">Android typography</Link></p>
         </Card>
         <Card>

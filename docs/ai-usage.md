@@ -316,8 +316,10 @@ adapters do not install the `lumen` command since v5.
 For React Native, mount one `LumenProvider` near the app root. For SwiftUI, attach the `LumenUI`
 Swift Package product to the application target, use an exact or compatible release-version rule,
 and apply `.lumenTheme(...)` near the root. For Compose, install
-`com.santi020k:lumen-compose:6.1.0` from Maven Central and wrap content in `LumenTheme`. Native
-adapters do not load CSS or the Astro runtime.
+`com.santi020k:lumen-compose:6.1.0` from Maven Central and wrap content in `LumenTheme`. Add
+`lumen-compose-icons`, `lumen-compose-phone`, `lumen-compose-qr` or `lumen-compose-fonts` at the same
+version for catalog icons, `LumenPhoneInput`, `LumenQRCode` or the bundled fonts. Native adapters
+do not load CSS or the Astro runtime.
 
 WidgetKit extensions use `LumenWidgetUI`, and Wear OS apps use the dedicated Wear artifact and
 `LumenWearTheme`; their focused presentation and wearable components are not the full app catalog.
@@ -353,9 +355,9 @@ React, or Web Component `Icon` API. Lumen 6 removed the `brand:x` alias; use `br
 
 Brand marks keep their recognizable filled geometry instead of being redrawn as Lucide outlines.
 They still inherit the same Lumen size, alignment, `currentColor`, and accessible-label behavior as
-the default icon catalog. React Native, SwiftUI, and Compose already include the corresponding
-complete brand catalog and accept `brand:github`, `.brandGithub`, and
-`LumenIconName.BrandGithub`, respectively, without a separate package.
+the default icon catalog. React Native and SwiftUI already include the corresponding complete brand
+catalog and accept `brand:github` and `.brandGithub`, respectively, without a separate package.
+Compose takes `LumenIcons.BrandGithub` from the `com.santi020k:lumen-compose-icons` artifact.
 
 ## Consumer composition in v4
 

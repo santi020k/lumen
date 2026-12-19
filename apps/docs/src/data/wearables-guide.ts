@@ -61,6 +61,8 @@ android {
 
 dependencies {
     implementation("com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}")
+    // Catalog icons such as LumenIcons.Plus.
+    implementation("com.santi020k:lumen-compose-icons:${releaseManifest.release.compose.version}")
     // Keep the application's Activity Compose dependency and Compose BOM.
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.runtime:runtime-saveable")
@@ -145,7 +147,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextVariant
@@ -190,7 +192,7 @@ class RoundsActivity : ComponentActivity() {
                             dimension = 88.dp
                         ) {
                             LumenIcon(
-                                LumenIconName.Plus,
+                                LumenIcons.Plus,
                                 contentDescription = null,
                                 size = LumenIconSize.Lg
                             )

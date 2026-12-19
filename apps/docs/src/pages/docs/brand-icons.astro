@@ -70,13 +70,14 @@ LumenIcon(name: .brandGithub, label: "GitHub")
   },
   {
     code: `import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 
+// LumenIcons comes from com.santi020k:lumen-compose-icons.
 LumenIcon(
-    name = LumenIconName.BrandGithub,
+    name = LumenIcons.BrandGithub,
     contentDescription = "GitHub"
 )
-// LumenIconName.entries contains every interface and brand name.`,
+// LumenIconCatalog.names lists every interface and brand name, behind @OptIn(LumenIconCatalogApi::class).`,
     label: 'Compose',
     language: 'kotlin' as const,
     value: 'compose'
