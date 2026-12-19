@@ -7848,6 +7848,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ],
   Combobox: [
     {
+      framework: 'React',
+      text: 'Read the value from onValueChange: it reports the text in text mode and the chosen option’s value in select mode. In select mode, onChange reports only typing.'
+    },
+    {
       framework: 'Elements',
       text: 'For select mode, add <input type="hidden" data-ui-combobox-value name="…" value="…"> inside lumen-combobox and leave the visible input without a name. The element shows the chosen label and writes choices to the hidden input.'
     },
