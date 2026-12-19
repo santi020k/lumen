@@ -48,9 +48,17 @@
       "types": "./dist/graphics.d.ts",
       "import": "./dist/graphics.js"
     },
+    "./phone": {
+      "types": "./dist/phone.d.ts",
+      "import": "./dist/phone.js"
+    },
     "./fonts": {
       "types": "./dist/fonts.d.ts",
       "import": "./dist/fonts.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
     },
     "./icons/*": {
       "types": "./dist/static-icons/*.generated.d.ts",

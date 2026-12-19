@@ -1,22 +1,35 @@
+// React Native web is browser code: each flag and the phone engine load on demand, so bundlers that
+// split modules, such as Expo web, download them only when a phone field shows them.
+import {
+  getLoadedLumenPhoneFlagSource,
+  hasLumenPhoneFlag,
+  loadLumenPhoneFlagSource
+} from '@santi020k/lumen-core/phone-flags'
 import {
   formatLumenPhoneNumber,
+  getLoadedLumenPhoneEngine,
   getLumenPhoneCountries,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
-  type LumenPhoneNumber
-} from '@santi020k/lumen-core/phone'
-// The country sheet shows every flag at once, and Metro bundles all modules anyway, so native reads
-// the artwork synchronously.
-import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
-import { type ReactElement, useMemo, useState } from 'react'
+  type LumenPhoneEngine,
+  type LumenPhoneNumber,
+  loadLumenPhoneEngine
+} from '@santi020k/lumen-core/phone-loader'
+import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { FlatList, Image, Pressable, Text, TextInput, type TextStyle, View, type ViewProps } from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
 import { LumenSearchField } from './form-components.js'
+import { LumenStaticIcon } from './icon-primitives.js'
 import { LumenSheet } from './overlay-components.js'
-import { resolveLumenPhoneControlledValue, resolveLumenPhoneInputValue } from './phone-recipes.js'
-import { LumenIcon } from './primitives.js'
+import {
+  createLumenPhoneResolver,
+  isLumenPhoneValueAwaitingEngine,
+  resolveLumenPhoneControlledValue
+} from './phone-recipes.js'
 import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
+import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenPhoneInputProps extends Omit<ViewProps, 'children'> {
@@ -38,26 +51,56 @@ export interface LumenPhoneInputProps extends Omit<ViewProps, 'children'> {
   value: LumenPhoneNumber
 }
 
-export const LumenCountryFlag = ({
-  regionCode,
-  decorative = false
-}: {
+export interface LumenCountryFlagProps {
   regionCode: string
   decorative?: boolean
-}): ReactElement => {
-  const source = getLumenPhoneFlagSource(regionCode)
+}
+
+const flagFrame = { borderRadius: 2, height: 18, width: 24 } as const
+
+/**
+ * Loads a region's flag and returns it once it has arrived. Until then, or if it can't load, the
+ * flag slot stays empty rather than showing another country's flag.
+ */
+const useLumenPhoneFlagSource = (region: string, hasArtwork: boolean): string | null => {
+  const subscribe = useCallback(
+    (onLoad: () => void) => {
+      let current = true
+
+      const load = async (): Promise<void> => {
+        await loadLumenPhoneFlagSource(region)
+
+        if (current) onLoad()
+      }
+
+      if (hasArtwork && !getLoadedLumenPhoneFlagSource(region)) load().catch(() => undefined)
+
+      return () => {
+        current = false
+      }
+    },
+    [hasArtwork, region]
+  )
+
+  const getSource = useCallback(() => getLoadedLumenPhoneFlagSource(region), [region])
+
+  return useSyncExternalStore(subscribe, getSource, getSource)
+}
+
+export const LumenCountryFlag = ({ regionCode, decorative = false }: LumenCountryFlagProps): ReactElement => {
+  const region = regionCode.toUpperCase()
+  const hasArtwork = hasLumenPhoneFlag(region)
+  const source = useLumenPhoneFlagSource(region, hasArtwork)
   const theme = useLumenTheme()
 
-  if (!source) return <Text style={{ color: theme.colors.ink }}>{regionCode.toUpperCase().slice(0, 2)}</Text>
+  if (!hasArtwork) return <Text style={{ color: theme.colors.ink }}>{region.slice(0, 2)}</Text>
 
-  return (
-    <Image
-      accessibilityLabel={decorative ? undefined : regionCode.toUpperCase()}
-      accessible={!decorative}
-      source={{ uri: source }}
-      style={{ width: 24, height: 18, borderRadius: 2 }}
-    />
-  )
+  const accessibility = { accessibilityLabel: decorative ? undefined : region, accessible: !decorative }
+
+  // The empty slot keeps the flag's size, so the row doesn't shift when the artwork arrives.
+  if (!source) return <View {...accessibility} style={flagFrame} />
+
+  return <Image {...accessibility} source={{ uri: source }} style={flagFrame} />
 }
 
 export const LumenPhoneNumberView = ({ value }: { value: LumenPhoneNumber }): ReactElement => {
@@ -190,7 +233,7 @@ const LumenPhoneCountryPicker = ({
                 >
                   {country.displayName} ({country.callingCode})
                 </Text>
-                {selected ? <LumenIcon decorative name="check" size="sm" /> : null}
+                {selected ? <LumenStaticIcon decorative icon={LumenCheckIconGraphic} size="sm" /> : null}
               </Pressable>
             )
           }}
@@ -209,6 +252,27 @@ const phoneBorderToken = (error: string | undefined, focused: boolean): 'danger'
 
   return focused ? 'brand' : 'line'
 }
+
+// Subscribing loads the phone engine, libphonenumber-js with its metadata. Until it arrives, the field
+// accepts typing and country choices, keeps the number as typed and reports no validation error.
+const subscribePhoneEngine = (onLoad: () => void): (() => void) => {
+  let current = true
+
+  const load = async (): Promise<void> => {
+    const engine = await loadLumenPhoneEngine()
+
+    if (current && engine) onLoad()
+  }
+
+  if (!getLoadedLumenPhoneEngine()) load().catch(() => undefined)
+
+  return () => {
+    current = false
+  }
+}
+
+const useLumenPhoneEngine = (): LumenPhoneEngine | null =>
+  useSyncExternalStore(subscribePhoneEngine, getLoadedLumenPhoneEngine, getLoadedLumenPhoneEngine)
 
 const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
   const [numberFocused, setNumberFocused] = useState(false)
@@ -237,12 +301,38 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
     [availableCountries, countryQuery]
   )
 
-  const value = useMemo(
-    () => resolveLumenPhoneControlledValue(availableCountries, props.value, phoneOptions),
-    [availableCountries, phoneOptions, props.value]
+  const engine = useLumenPhoneEngine()
+
+  const resolver = useMemo(
+    () => createLumenPhoneResolver(engine, availableCountries, phoneOptions),
+    [availableCountries, engine, phoneOptions]
   )
 
-  const effectiveError = getPhoneError(props.errorMessage, labels.invalidNumberMessage, showValidationError, value)
+  const value = useMemo(
+    () => resolveLumenPhoneControlledValue(resolver, availableCountries, props.value),
+    [availableCountries, props.value, resolver]
+  )
+
+  const awaitsEngine = isLumenPhoneValueAwaitingEngine(resolver, props.value)
+  const { onValueChange } = props
+  const reportedValue = useRef<LumenPhoneNumber | null>(null)
+
+  // A number typed before the engine loaded is formatted and validated once it has. Report it once,
+  // so the application's state holds the validated number.
+  useEffect(() => {
+    if (!awaitsEngine || reportedValue.current === props.value) return
+
+    reportedValue.current = props.value
+
+    onValueChange(value)
+  }, [awaitsEngine, onValueChange, props.value, value])
+
+  const effectiveError = getPhoneError(
+    props.errorMessage,
+    labels.invalidNumberMessage,
+    showValidationError && resolver.canValidate,
+    value
+  )
 
   const dismissPicker = (): void => {
     setPickerVisible(false)
@@ -251,7 +341,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
   }
 
   const selectCountry = (country: LumenPhoneCountry): void => {
-    props.onValueChange(resolveLumenPhoneInputValue(availableCountries, country, value.nationalNumber, phoneOptions))
+    props.onValueChange(resolver.resolveOffered(country, value.nationalNumber))
 
     dismissPicker()
   }
@@ -332,7 +422,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
           >
             <LumenCountryFlag decorative regionCode={value.country.regionCode} />
             <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{value.country.callingCode}</Text>
-            <LumenIcon decorative name="chevron-down" size="sm" />
+            <LumenStaticIcon decorative icon={LumenChevronDownIconGraphic} size="sm" />
           </Pressable>
           <TextInput
             accessibilityHint={resolveLumenValidationHint(effectiveError, description)}
@@ -349,7 +439,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
               setNumberFocused(false)
             }}
             onChangeText={input => {
-              props.onValueChange(resolveLumenPhoneInputValue(availableCountries, value.country, input, phoneOptions))
+              props.onValueChange(resolver.resolveOffered(value.country, input))
             }}
             placeholder={labels.numberLabel}
             placeholderTextColor={theme.colors.inkMuted}

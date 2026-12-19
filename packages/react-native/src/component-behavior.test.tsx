@@ -2,7 +2,7 @@
 
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
-import { getLumenPhoneCountry } from '@santi020k/lumen-core/phone'
+import { getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
 import {
   act,
   type ComponentRef,
@@ -40,11 +40,11 @@ import {
   type LumenIconGraphicProps
 } from './graphics.js'
 import { type LumenToastHookController, type LumenToastHookOptions, useToast } from './hooks.js'
+import { LumenIcon as NamedIcon, LumenIconButton as NamedIconButton } from './icons.js'
 import { LumenMediaThumbnail, LumenMediaViewport } from './media-workspace-components.js'
 import { LumenMultiSelect } from './multi-select-components.js'
 import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './overlay-components.js'
 import { LumenPhoneInput } from './phone-components.js'
-import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
 import {
   LumenButton,
@@ -1090,7 +1090,7 @@ describe('Lumen React Native component behavior', () => {
     expect(restingStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })]))
 
     const iconRoot = await renderNative(
-      <LumenIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />
+      <NamedIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />
     )
     const icon = findByAccessibilityLabel(iconRoot, 'Remove device')
     expect(readProp(icon, 'accessibilityRole')).toBe('button')
@@ -1292,7 +1292,7 @@ describe('Lumen React Native component behavior', () => {
         label="Phone"
         onValueChange={vi.fn()}
         readOnly
-        value={resolveLumenPhoneInputValue([country], country, '', {})}
+        value={resolveLumenPhoneNumber(country, '', {})}
       />
     )
     expect(readProp(findByAccessibilityLabel(root, 'Country code, Colombia, +57'), 'disabled')).toBe(true)
@@ -1306,7 +1306,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const root = await renderNative(
       <LumenPhoneInput countries={[country]} enabled={false} label="Phone" onValueChange={vi.fn()} value={value} />
     )
@@ -1327,7 +1327,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '415', {})
+    const value = resolveLumenPhoneNumber(country, '415', {})
     const root = await renderNative(
       <LumenPhoneInput
         countries={[country]}
@@ -1350,7 +1350,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const root = await renderNative(
       <LumenPhoneInput countries={[]} label="Phone" onValueChange={vi.fn()} value={value} />
     )
@@ -1831,7 +1831,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const renderPhone = (enabled: boolean): ReactElement => (
       <LumenProvider scheme="light">
         <LumenPhoneInput countries={[country]} enabled={enabled} label="Phone" onValueChange={vi.fn()} value={value} />
@@ -2761,12 +2761,12 @@ describe('Static graphic icon accessibility', () => {
     expect(readProp(named, 'aria-hidden')).toBeUndefined()
   })
 
-  it('preserves named and custom icons through the root entrypoint', async () => {
+  it('draws named icons from /icons and graphics from both entrypoints', async () => {
     const root = await renderNative(
       <>
-        <LumenIcon name="search" label="Named search" />
+        <NamedIcon name="search" label="Named search" />
         <LumenIcon icon={Graphic} label="Custom search" />
-        <LumenIconButton name="search" label="Named search action" disabled />
+        <NamedIconButton name="search" label="Named search action" disabled />
         <LumenIconButton icon={Graphic} label="Custom search action" disabled />
       </>
     )
@@ -2786,9 +2786,9 @@ describe('Static graphic icon accessibility', () => {
   it('canonical per-icon imports match named artwork and preserve accessible labels', async () => {
     const root = await renderNative(
       <>
-        <LumenIcon name="search" label="Named search" size="lg" strokeWidth={3} />
+        <NamedIcon name="search" label="Named search" size="lg" strokeWidth={3} />
         <GraphicIcon icon={LumenSearchIconGraphic} label="Static search" size="lg" strokeWidth={3} />
-        <LumenIcon name="brand:github" decorative />
+        <NamedIcon name="brand:github" decorative />
         <GraphicIcon icon={LumenBrandGithubIconGraphic} decorative />
       </>
     )
@@ -3745,7 +3745,7 @@ test.each(['light', 'dark'] as const)(
           <LumenText accessibilityLabel="Explicit tone" tone="danger">
             Warning
           </LumenText>
-          <LumenIcon name="search" label="Inherited icon" />
+          <NamedIcon name="search" label="Inherited icon" />
         </LumenButton>
         <LumenText accessibilityLabel="Outside control">Outside</LumenText>
       </LumenProvider>
@@ -4023,9 +4023,9 @@ test('icon buttons expose loading busy state, hide icons while loading, and matc
   const onStaticPress = vi.fn()
   const root = await renderNative(
     <LumenThemeScope definition={signalTheme}>
-      <LumenIconButton intent="primary" label="Sync item" loading name="search" onPress={onNamedPress} size="lg" />
+      <NamedIconButton intent="primary" label="Sync item" loading name="search" onPress={onNamedPress} size="lg" />
       <GraphicIconButton icon={StaticGraphic} intent="secondary" label="Refresh item" loading onPress={onStaticPress} />
-      <LumenIconButton intent="quiet" label="Dismiss item" loading name="search" />
+      <NamedIconButton intent="quiet" label="Dismiss item" loading name="search" />
     </LumenThemeScope>
   )
   const named = findByAccessibilityLabel(root, 'Sync item')

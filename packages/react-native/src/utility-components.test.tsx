@@ -8,6 +8,7 @@ import { LumenButton, LumenDivider } from './foundation-primitives.js'
 import { LumenAlertDialog } from './overlay-components.js'
 import { LumenIconButton } from './primitives.js'
 import { mixLumenColors } from './recipes.js'
+import { LumenItalicIconGraphic } from './static-icons/italic.generated.js'
 import { createLumenTheme } from './theme.js'
 import { LumenLanguageToggle, LumenThemeToggle, LumenToolbar } from './utility-action-components.js'
 import { LumenAnimatedNumber, LumenChangeSummary } from './utility-display-components.js'
@@ -550,7 +551,7 @@ describe('LumenToolbar', () => {
     const root = render(
       <LumenToolbar label="Formatting">
         <LumenButton intent="quiet">Bold</LumenButton>
-        <LumenIconButton label="Italic" name="italic" />
+        <LumenIconButton icon={LumenItalicIconGraphic} label="Italic" />
         <LumenDivider />
         <LumenToggleButton label="Underline" />
         <LumenButton size="lg">Publish</LumenButton>

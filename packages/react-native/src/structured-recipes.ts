@@ -1,6 +1,5 @@
 import type { PlatformOSType, TextStyle } from 'react-native'
 
-import type { LumenIconName } from './icons.generated.js'
 import {
   type LumenToneMixTone,
   type LumenToneSurfaceColors,
@@ -56,7 +55,10 @@ export const resolveLumenMetricColor = (colors: LumenTheme['colors'], tone: Lume
   return colors.inkMuted
 }
 
-export const resolveLumenStatusBarIconName = (tone: LumenMetricTone): LumenIconName => {
+/** The catalog icon a status bar or banner draws for each tone. */
+export type LumenStatusBarIconName = 'circle' | 'circle-check' | 'info' | 'octagon-x' | 'triangle-exclamation-point'
+
+export const resolveLumenStatusBarIconName = (tone: LumenMetricTone): LumenStatusBarIconName => {
   if (tone === 'accent' || tone === 'brand') return 'info'
 
   if (tone === 'danger') return 'octagon-x'
