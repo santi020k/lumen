@@ -389,7 +389,8 @@ Classic keeps the Lumen 5 default look with bundled Montserrat: import `classicT
 `LumenNamedThemes.Classic` in Compose. Its success buttons keep a white label in light mode and a
 dark label in dark mode.
 The santi020k theme uses ink for filled primary actions and violet for emphasis and charts.
-In light mode status labels use ink on pale surfaces. Success buttons use a dark label in both schemes.
+In light mode status labels use ink on pale surfaces. Success buttons use a white label in light mode
+and a dark label in dark mode.
 Each has a light and a dark palette. Use a named theme at the root or give a single section its
 own theme. Let a child follow the parent scheme or pin its scheme for a reading view.
 The application owns the user's appearance preference.

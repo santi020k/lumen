@@ -307,9 +307,19 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
     })
   )
 
-  // Native success buttons use a solid status fill. White works on the brand fill but
-  // fails contrast on both site greens. Use black in light mode and the site canvas in dark.
-  const onSuccess = { light: '#000000', dark: colors.dark.canvas }
+  // Native success buttons use a solid status fill. Use white, as on the brand fill, where it meets
+  // 4.5:1 on the site green; otherwise black in light mode and the site canvas in dark.
+  const onSuccess = Object.fromEntries(
+    schemes.map(scheme => {
+      const fill = hexChannels(colors[scheme].success)
+      const candidates = ['#FFFFFF', scheme === 'light' ? '#000000' : colors.dark.canvas]
+      const label = candidates.find(candidate => contrast(hexChannels(candidate), fill) >= 4.5)
+
+      if (!label) throw new Error(`santi020k ${scheme} success fill has no success-button label with 4.5:1 contrast`)
+
+      return [scheme, label]
+    })
+  )
 
   themes.santi020k = {
     ...colors,
