@@ -7,15 +7,18 @@ import { afterEach, describe, expect, expectTypeOf, test as it, vi } from 'vites
 import { LumenNumberField } from './advanced-form-components.js'
 import { LumenDateField } from './datetime-components.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
-import { getLumenIconGraphic } from './icons.generated.js'
 import { LumenMediaThumbnail } from './media-workspace-components.js'
 import { LumenMenu } from './overlay-components.js'
 import { LumenNavigationBar, type LumenNavigationItem } from './platform-components.js'
 import { LumenIcon, LumenText } from './primitives.js'
 import { LumenProvider } from './provider.js'
+import { LumenBellIconGraphic } from './static-icons/bell.generated.js'
+import { LumenBellRingIconGraphic } from './static-icons/bell-ring.generated.js'
 import { LumenCalendarIconGraphic } from './static-icons/calendar.generated.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import { LumenClockIconGraphic } from './static-icons/clock.generated.js'
+import { LumenEllipsisIconGraphic } from './static-icons/ellipsis.generated.js'
+import { LumenHouseIconGraphic } from './static-icons/house.generated.js'
 import { LumenMinusIconGraphic } from './static-icons/minus.generated.js'
 import { LumenPlusIconGraphic } from './static-icons/plus.generated.js'
 import { createLumenTheme } from './theme.js'
@@ -197,8 +200,8 @@ describe('decorative icons', () => {
   it('hide their whole subtree, like component chrome glyphs', async () => {
     const root = await render(
       <>
-        <LumenIcon decorative name="check" />
-        <LumenIcon label="Complete" name="check" />
+        <LumenIcon decorative icon={LumenCheckIconGraphic} />
+        <LumenIcon icon={LumenCheckIconGraphic} label="Complete" />
       </>
     )
     const decorative = one(root, isHiddenIcon)
@@ -363,7 +366,7 @@ describe('menu trigger', () => {
       <LumenMenu
         accessibilityLabel="More actions"
         items={[{ label: 'Duplicate', onPress: vi.fn() }]}
-        trigger={<LumenIcon name="ellipsis" />}
+        trigger={<LumenIcon icon={LumenEllipsisIconGraphic} />}
       />
     )
     const trigger = one(root, withRole('button', 'More actions'))
@@ -376,40 +379,30 @@ describe('menu trigger', () => {
 
 describe('navigation item icons', () => {
   const items: readonly LumenNavigationItem[] = [
-    { iconName: 'house', label: 'Home', value: 'home' },
-    { iconName: 'bell', label: 'Updates', selectedIconName: 'bell-ring', value: 'updates' },
+    { icon: LumenHouseIconGraphic, label: 'Home', value: 'home' },
+    { icon: LumenBellIconGraphic, label: 'Updates', selectedIcon: LumenBellRingIconGraphic, value: 'updates' },
     { icon: LumenCheckIconGraphic, label: 'Done', value: 'done' }
   ]
 
   const destinationArtwork = (root: Root, label: string): string =>
     artwork(one(one(root, withRole('tab', label)), isSvg))
 
-  it('draws shared catalog icons by name and swaps to the selected name', async () => {
+  it('draws each destination graphic and swaps to the selected graphic', async () => {
     const root = await render(<LumenNavigationBar items={items} onValueChange={vi.fn()} value="updates" />)
 
-    expect(destinationArtwork(root, 'Home')).toBe(await graphicArtwork(getLumenIconGraphic('house')))
-    expect(destinationArtwork(root, 'Updates')).toBe(await graphicArtwork(getLumenIconGraphic('bell-ring')))
+    expect(destinationArtwork(root, 'Home')).toBe(await graphicArtwork(LumenHouseIconGraphic))
+    expect(destinationArtwork(root, 'Updates')).toBe(await graphicArtwork(LumenBellRingIconGraphic))
     expect(destinationArtwork(root, 'Done')).toBe(await graphicArtwork(LumenCheckIconGraphic))
 
     const resting = await render(<LumenNavigationBar items={items} onValueChange={vi.fn()} value="home" />)
 
-    expect(destinationArtwork(resting, 'Updates')).toBe(await graphicArtwork(getLumenIconGraphic('bell')))
+    expect(destinationArtwork(resting, 'Updates')).toBe(await graphicArtwork(LumenBellIconGraphic))
   })
 
-  it('accepts one icon source per slot', () => {
-    expectTypeOf<{ iconName: 'house'; label: string; value: string }>().toExtend<LumenNavigationItem>()
+  it('takes graphics rather than catalog names', () => {
+    expectTypeOf<{ icon: LumenIconGraphic; label: string; value: string }>().toExtend<LumenNavigationItem>()
     expectTypeOf<{ label: string; value: string }>().toExtend<LumenNavigationItem>()
-    expectTypeOf<{
-      icon: LumenIconGraphic
-      iconName: 'house'
-      label: string
-      value: string
-    }>().not.toExtend<LumenNavigationItem>()
-    expectTypeOf<{
-      label: string
-      selectedIcon: LumenIconGraphic
-      selectedIconName: 'house'
-      value: string
-    }>().not.toExtend<LumenNavigationItem>()
+    expectTypeOf<{ icon: 'house'; label: string; value: string }>().not.toExtend<LumenNavigationItem>()
+    expectTypeOf<{ label: string; selectedIcon: 'bell-ring'; value: string }>().not.toExtend<LumenNavigationItem>()
   })
 })

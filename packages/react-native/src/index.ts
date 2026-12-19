@@ -13,15 +13,6 @@ export type {
 } from '@santi020k/lumen-core/charts'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
-export {
-  createEmptyLumenPhoneNumber,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
-  resolveLumenPhoneNumber
-} from '@santi020k/lumen-core/phone'
 export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'
 export type { LumenTimerAnnounce, LumenTimerFormat, LumenTimerMode, LumenTimerUnit } from '@santi020k/lumen-core/timer'
 export {
@@ -264,12 +255,6 @@ export {
   useThemeToggle,
   useToast
 } from './hooks.js'
-export {
-  getLumenIconGraphic,
-  type LumenIconName,
-  lumenIconNames,
-  lumenIcons
-} from './icons.generated.js'
 export { LumenKanbanBoard, type LumenKanbanBoardProps } from './kanban-board-components.js'
 export { LumenKanbanColumn, type LumenKanbanColumnProps } from './kanban-column-components.js'
 export {
@@ -322,12 +307,6 @@ export {
   type LumenMenuPositionInput,
   resolveLumenMenuPosition
 } from './overlay-recipes.js'
-export {
-  LumenCountryFlag,
-  LumenPhoneInput,
-  type LumenPhoneInputProps,
-  LumenPhoneNumberView
-} from './phone-components.js'
 export {
   LumenCollapsibleNavigationBar,
   type LumenCollapsibleNavigationBarProps,

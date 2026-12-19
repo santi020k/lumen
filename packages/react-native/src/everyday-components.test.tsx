@@ -31,6 +31,7 @@ import {
 import { LumenPopover } from './popover-components.js'
 import { LumenProvider } from './provider.js'
 import { resolveLumenCardBorderColor } from './recipes.js'
+import { LumenHeadphonesIconGraphic } from './static-icons/headphones.generated.js'
 import { createLumenTheme } from './theme.js'
 import { LumenThemeContext, useLumenTheme } from './theme-context.js'
 
@@ -307,7 +308,7 @@ describe('everyday selection', () => {
         <LumenCheckboxCard
           label="Support"
           description="Next business day"
-          icon="headphones"
+          icon={LumenHeadphonesIconGraphic}
           checked={false}
           onCheckedChange={() => undefined}
         />
@@ -321,7 +322,7 @@ describe('everyday selection', () => {
     const indicator = nodes(root, 'View').find(node => property(node, 'accessibilityElementsHidden') === true)
     if (!indicator) throw new Error('Missing selection indicator')
     expect(property(indicator, 'style')).toMatchObject({ width: 18, height: 18, marginTop: (firstLine - 18) / 2 })
-    const icon = nodes(root, 'Icon').find(node => property(node, 'name') === 'headphones')
+    const icon = nodes(root, 'Icon').find(node => property(node, 'icon') === LumenHeadphonesIconGraphic)
     if (!icon) throw new Error('Missing selection card icon')
     expect(property(icon, 'style')).toEqual({ marginTop: (firstLine - 20) / 2 })
   })

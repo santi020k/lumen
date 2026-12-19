@@ -15,8 +15,8 @@ import { LumenIllustration } from './content-components.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenCountPill } from './count-pill.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
-import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenFocusRingStyle } from './overlay-recipes.js'
 import { adaptLumenViewKeyDown, useLumenPressableInteraction } from './pressable-interaction.js'
@@ -29,6 +29,11 @@ import {
 } from './recipes.js'
 import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
 import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
+import { LumenCircleIconGraphic } from './static-icons/circle.generated.js'
+import { LumenCircleCheckIconGraphic } from './static-icons/circle-check.generated.js'
+import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
+import { LumenOctagonXIconGraphic } from './static-icons/octagon-x.generated.js'
+import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
   type LumenBannerVariant,
@@ -36,6 +41,7 @@ import {
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   type LumenMetricTone,
+  type LumenStatusBarIconName,
   resolveLumenBannerColors,
   resolveLumenBannerTone,
   resolveLumenEmptyStatePanel,
@@ -51,6 +57,15 @@ import {
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlHeights, lumenControlMetrics } from './tokens.generated.js'
+
+// Each tone's icon, imported one by one so status bars and banners never load the icon catalog.
+const statusBarIcons: Readonly<Record<LumenStatusBarIconName, LumenIconGraphic>> = {
+  circle: LumenCircleIconGraphic,
+  'circle-check': LumenCircleCheckIconGraphic,
+  info: LumenInfoIconGraphic,
+  'octagon-x': LumenOctagonXIconGraphic,
+  'triangle-exclamation-point': LumenTriangleExclamationPointIconGraphic
+}
 
 export interface LumenEmptyStateProps extends ViewProps {
   actions?: ReactNode
@@ -501,7 +516,7 @@ export const LumenBanner = ({
           <LumenIcon
             color={iconColor}
             decorative
-            name={resolveLumenStatusBarIconName(resolveLumenBannerTone(variant))}
+            icon={statusBarIcons[resolveLumenStatusBarIconName(resolveLumenBannerTone(variant))]}
             size="md"
           />
         )}
@@ -768,7 +783,8 @@ export const LumenSectionHeader = ({
 }
 
 export interface LumenStatusBarProps extends ViewProps {
-  iconName?: LumenIconName
+  /** Replaces the tone's icon with a graphic such as `LumenWifiOffIconGraphic` from `/icons/wifi-off`. */
+  icon?: LumenIconGraphic
   message: string
   ref?: LumenViewRef
   tone?: LumenMetricTone
@@ -776,7 +792,7 @@ export interface LumenStatusBarProps extends ViewProps {
 }
 
 export const LumenStatusBar = ({
-  iconName,
+  icon,
   message,
   ref,
   style,
@@ -805,7 +821,7 @@ export const LumenStatusBar = ({
       <LumenIcon
         color={resolveLumenMetricColor(theme.colors, tone)}
         decorative
-        name={iconName ?? resolveLumenStatusBarIconName(tone)}
+        icon={icon ?? statusBarIcons[resolveLumenStatusBarIconName(tone)]}
         size="sm"
       />
       <Text

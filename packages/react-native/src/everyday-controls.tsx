@@ -4,7 +4,7 @@ import { Platform, Pressable, type PressableProps, View, type ViewProps, type Vi
 import { resolveLumenToggleAccessibility } from './ai-recipes.js'
 import { assertLumenUniqueValues } from './everyday-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
-import type { LumenIconName } from './icons.generated.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenIcon, LumenText } from './primitives.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
@@ -42,7 +42,8 @@ const resolveSelectionCardMark = (theme: LumenTheme, checked: boolean): ViewStyl
 
 export interface LumenToggleButtonProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
   label: string
-  icon?: LumenIconName
+  /** A graphic such as `LumenItalicIconGraphic` from `@santi020k/lumen-react-native/icons/italic`. */
+  icon?: LumenIconGraphic
   iconOnly?: boolean
   pressed?: boolean
   defaultPressed?: boolean
@@ -140,7 +141,7 @@ export const LumenToggleButton = ({
             }}
           >
             {icon ? (
-              <LumenIcon name={icon} size="sm" color={selected || down ? theme.colors.ink : theme.colors.inkSoft} />
+              <LumenIcon icon={icon} size="sm" color={selected || down ? theme.colors.ink : theme.colors.inkSoft} />
             ) : null}
             {!iconOnly || !icon ? (
               <LumenText
@@ -163,7 +164,7 @@ export const LumenToggleButton = ({
 interface ToolbarToggleContentProps {
   /** Pressed, or hovered on the web. */
   active: boolean
-  icon: LumenIconName | undefined
+  icon: LumenIconGraphic | undefined
   iconOnly: boolean
   label: string
   selected: boolean
@@ -204,7 +205,7 @@ const ToolbarToggleContent = ({ active, icon, iconOnly, label, selected }: Toolb
         paddingHorizontal: lumenToolbarMetrics.togglePaddingHorizontal - resolveLumenBorderWidth(theme)
       }}
     >
-      {icon ? <LumenIcon color={color} name={icon} size="sm" /> : null}
+      {icon ? <LumenIcon color={color} icon={icon} size="sm" /> : null}
       {!iconOnly || !icon ? (
         <LumenText style={{ color, fontSize: lumenToolbarMetrics.fontSize, fontWeight: '500' }}>{label}</LumenText>
       ) : null}
@@ -215,7 +216,7 @@ const ToolbarToggleContent = ({ active, icon, iconOnly, label, selected }: Toolb
 export interface LumenToggleGroupItem {
   value: string
   label: string
-  icon?: LumenIconName
+  icon?: LumenIconGraphic
   disabled?: boolean
 }
 export interface LumenToggleGroupProps extends Omit<ViewProps, 'children'> {
@@ -397,7 +398,7 @@ interface SelectionCardProps extends Omit<PressableProps, 'children' | 'disabled
   description?: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
-  icon?: LumenIconName
+  icon?: LumenIconGraphic
   /** Non-interactive supporting content; the entire card is one selection control. */
   addon?: ReactNode
   variant?: 'outline' | 'soft'
@@ -490,7 +491,7 @@ const SelectionCard = ({
       </View>
       {icon ? (
         <LumenIcon
-          name={icon}
+          icon={icon}
           color={theme.colors.inkSoft}
           style={{ marginTop: resolveFirstLineOffset(theme, resolveLumenIconSize('md')) }}
         />
@@ -511,7 +512,7 @@ const SelectionCard = ({
 export const LumenCheckboxCard = (props: LumenCheckboxCardProps): ReactElement => <SelectionCard {...props} />
 
 export interface LumenRadioCardOption extends LumenSelectionOption {
-  icon?: LumenIconName
+  icon?: LumenIconGraphic
 }
 export interface LumenRadioCardGroupProps extends Omit<ViewProps, 'children'> {
   label: string

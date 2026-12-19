@@ -90,12 +90,18 @@ try {
   assert.deepEqual(installedManifest.peerDependenciesMeta, sourceManifest.peerDependenciesMeta)
 
   assert.equal(installedManifest.exports['./datetime'].import, './dist/datetime.js')
+  assert.equal(installedManifest.exports['./icons'].import, './dist/icons.js')
+  assert.equal(installedManifest.exports['./phone'].import, './dist/phone.js')
 
   await Promise.all([
     access(join(installedPackageDirectory, 'dist', 'datetime.d.ts')),
     access(join(installedPackageDirectory, 'dist', 'datetime.js')),
     access(join(installedPackageDirectory, 'dist', 'index.js')),
     access(join(installedPackageDirectory, 'dist', 'index.d.ts')),
+    access(join(installedPackageDirectory, 'dist', 'icons.js')),
+    access(join(installedPackageDirectory, 'dist', 'icons.d.ts')),
+    access(join(installedPackageDirectory, 'dist', 'phone.js')),
+    access(join(installedPackageDirectory, 'dist', 'phone.d.ts')),
     access(join(installedPackageDirectory, 'AGENTS.md')),
     access(join(installedPackageDirectory, 'LICENSE')),
     access(join(installedPackageDirectory, 'README.md')),
@@ -175,6 +181,13 @@ import { LumenButton as FoundationButton } from '@santi020k/lumen-react-native/f
 import { LumenIcon as GraphicIcon, type LumenIconGraphicProps } from '@santi020k/lumen-react-native/graphics'
 import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenIcon as NamedIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput,
+  type LumenPhoneNumber
+} from '@santi020k/lumen-react-native/phone'
 
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
@@ -193,11 +206,14 @@ const auraElevation: LumenThemeElevation = auraTheme.elevation
 const auraGradient: LumenThemeBrandGradient = auraTheme.brandGradient
 const geistWeights: readonly [number, number] = lumenThemeFonts.geist.weights
 const manropeWeights: readonly [number, number] = lumenThemeFonts.manrope.weights
+const namedIcon: LumenIconName = 'search'
+const phoneCountry = getLumenPhoneCountry('US')
 
 export function PackedConsumer(): ReactElement {
   const [enabled, setEnabled] = useState(false)
   const [name, setName] = useState('')
   const range: LumenDateRangeValue = { end: null, start: null }
+  const [phone, setPhone] = useState<LumenPhoneNumber | null>(phoneCountry ? createEmptyLumenPhoneNumber(phoneCountry) : null)
 
   return (
     <LumenProvider scheme="light" definition={santi020kTheme}>
@@ -237,6 +253,8 @@ export function PackedConsumer(): ReactElement {
         <GraphicIcon icon={SearchGraphic} label="Search" />
         <GraphicIcon icon={LumenSearchIconGraphic} label="Canonical search" />
         <GraphicIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />
+        <NamedIcon name={namedIcon} label="Named search" />
+        {phone ? <LumenPhoneInput label="Phone" value={phone} onValueChange={setPhone} /> : null}
         <FoundationButton onPress={() => setEnabled(false)}>Reset</FoundationButton>
       </LumenSurface>
     </LumenProvider>
