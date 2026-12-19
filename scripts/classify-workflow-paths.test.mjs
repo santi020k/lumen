@@ -460,6 +460,18 @@ test('retired Lumen 2 and 3 contract paths no longer select contract gates', () 
   }
 })
 
+test('the Swift package mirror selects the native release gates', () => {
+  for (const path of [
+    '.github/scripts/stage-swift-package.sh',
+    '.github/scripts/sync-swift-package.sh',
+    '.github/workflows/sync-swift-package.yml',
+    'scripts/stage-swift-package.mjs',
+    'scripts/stage-swift-package.test.mjs'
+  ]) {
+    assert.equal(classifyCanaryPaths([path]).native, true, path)
+  }
+})
+
 test('the Lumen 6 and 7 contracts select native and publication qualification gates', () => {
   for (const path of ['registry/lumen-6-contract.json', 'registry/lumen-7-contract.json']) {
     const ci = classifyCiPaths([path])

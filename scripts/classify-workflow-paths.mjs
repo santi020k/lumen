@@ -362,6 +362,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^tokens\//u,
     /^registry\/(compose-api-classification|lumen-(?:6|7)-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
+    /^scripts\/stage-swift-package(?:\.test)?\.mjs$/u,
+    /^\.github\/(?:scripts\/(?:stage|sync)-swift-package\.sh|workflows\/sync-swift-package\.yml)$/u,
     sharedConfiguration
   ])
 

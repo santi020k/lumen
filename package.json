@@ -214,7 +214,7 @@
     "test:react-native-import-fixtures": "node --test scripts/react-native-import-fixtures.test.mjs",
     "test:react-native-peer-docs": "node --test scripts/check-react-native-peer-docs.test.mjs",
     "test:release-contract": "node --test scripts/check-release-contract.test.mjs",
-    "test:release-workflows": "node --test .github/scripts/install-react-native-ndk.test.mjs scripts/swift-api-products.test.mjs scripts/check-release-workflows.test.mjs scripts/classify-workflow-paths.test.mjs scripts/release-scope.test.mjs scripts/version-packages.test.mjs scripts/workflow-scope.test.mjs .github/scripts/monitor-xcode-cloud.test.mjs scripts/check-affected-files.test.mjs",
+    "test:release-workflows": "node --test .github/scripts/install-react-native-ndk.test.mjs scripts/stage-swift-package.test.mjs scripts/swift-api-products.test.mjs scripts/check-release-workflows.test.mjs scripts/classify-workflow-paths.test.mjs scripts/release-scope.test.mjs scripts/version-packages.test.mjs scripts/workflow-scope.test.mjs .github/scripts/monitor-xcode-cloud.test.mjs scripts/check-affected-files.test.mjs",
     "test:rendered-audit": "pnpm --filter @santi020k/lumen... run build && playwright test -c playwright.rendered-audit.config.ts",
     "test:security-patches": "node --test scripts/security-patches.test.mjs",
     "test:spacing-tokens": "node --test scripts/spacing-tokens.test.mjs scripts/type-scale.test.mjs scripts/theme-presets.test.mjs scripts/named-themes.test.mjs scripts/spring-easing.test.mjs scripts/oklch.test.mjs",

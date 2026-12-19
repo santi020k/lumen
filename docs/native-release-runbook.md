@@ -21,6 +21,33 @@ publication shortcuts do not authorize later store uploads. Any source change re
 exact-source approval before delivery. For patch and minor versions, retain the major milestone
 contract's target version and refresh its reviewed revision to cover the current source.
 
+## Swift package mirror
+
+SwiftPM clones the whole repository at a package URL, so a consumer of the monorepo downloads its
+full history, several gigabytes. From Lumen 7, apps add the Swift package from the slim
+[`santi020k/lumen-swift`](https://github.com/santi020k/lumen-swift) mirror instead. Lumen 6 and
+earlier stay on the monorepo URL.
+
+The source stays in this repository. After the Release workflow succeeds on `main`,
+[`sync-swift-package.yml`](../.github/workflows/sync-swift-package.yml) takes the latest stable tag
+and copies `Package.swift`, `LICENSE` and the `packages/` folders the manifest names into the
+mirror. It commits only when the package changed, and tags every release with the same `vX.Y.Z`
+name, because SwiftPM resolves versions from tags. A rerun for a tag the mirror already has changes
+nothing. Every target path in `Package.swift` must stay inside a `packages/<name>/` folder.
+
+For one-time setup:
+
+1. Create the empty public `santi020k/lumen-swift` repository with `main` as its default branch.
+2. Add a write-enabled deploy key restricted to that repository.
+3. Store its private key in a dedicated **Lumen Swift Package** Infisical project at
+   `prod:/swift-package` as `SWIFT_PACKAGE_DEPLOY_KEY`.
+4. Set the `INFISICAL_SWIFT_PACKAGE_IDENTITY_ID` and `INFISICAL_SWIFT_PACKAGE_PROJECT_SLUG`
+   repository variables. The shared `github-actions-secrets` OIDC identity needs a viewer role in
+   that project.
+
+`node --test scripts/stage-swift-package.test.mjs` checks the staging and the sync against a local
+repository.
+
 ## Local wearable playgrounds
 
 Apple Watch and Wear OS playground executables are for local development and automated validation
