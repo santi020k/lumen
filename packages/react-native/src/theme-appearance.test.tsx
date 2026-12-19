@@ -4,7 +4,7 @@ import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
-import { LumenProvider } from './provider.js'
+import { LumenProvider, LumenThemeScope } from './provider.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.js'
 import { LumenAlert, LumenCard, LumenProgress } from './shared-components.js'
@@ -100,12 +100,13 @@ const styleOf = (instance: TestInstance, pressed = false): Style => {
   return flatten(typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed }]) : style)
 }
 
+// These cases check each theme's look, so they opt in to the fonts the themes name.
 const render = (appearance: LumenTheme | LumenThemeDefinition | undefined, element: ReactElement): Root => {
   const root = createRoot({ publicTextComponentTypes: ['Text'], textComponentTypes: ['Text'] })
   const theme =
     appearance && 'colors' in appearance
       ? appearance
-      : createLumenTheme('light', appearance ? { definition: appearance } : {})
+      : createLumenTheme('light', { ...(appearance && { definition: appearance }), fonts: 'bundled' })
 
   mountedRoots.push(root)
 
@@ -138,13 +139,59 @@ const sample = (
 const lightTheme = createLumenTheme('light')
 const smallShadow = resolveLumenShadowStyle(lightTheme, 'sm').boxShadow
 
+describe('theme fonts', () => {
+  const mount = (element: ReactElement): Root => {
+    const root = createRoot({ publicTextComponentTypes: ['Text'], textComponentTypes: ['Text'] })
+
+    mountedRoots.push(root)
+
+    act(() => {
+      root.render(element)
+    })
+
+    return root
+  }
+
+  it('renders the system font unless the app opts in to bundled fonts', () => {
+    const system = mount(
+      <LumenProvider definition={luminousTheme}>
+        <LumenText>Body</LumenText>
+      </LumenProvider>
+    )
+
+    const bundled = mount(
+      <LumenProvider definition={luminousTheme} fonts="bundled">
+        <LumenText>Body</LumenText>
+      </LumenProvider>
+    )
+
+    expect(styleOf(first(system, 'Text'))).not.toHaveProperty('fontFamily')
+    expect(styleOf(first(bundled, 'Text'))).toHaveProperty('fontFamily', 'Manrope')
+  })
+
+  it('passes the provider font choice to a theme scope', () => {
+    const scoped = (fonts: 'bundled' | 'system'): Root =>
+      mount(
+        <LumenProvider fonts={fonts}>
+          <LumenThemeScope definition={studioTheme}>
+            <LumenText>Body</LumenText>
+          </LumenThemeScope>
+        </LumenProvider>
+      )
+
+    expect(styleOf(first(scoped('system'), 'Text'))).not.toHaveProperty('fontFamily')
+    expect(styleOf(first(scoped('bundled'), 'Text'))).toHaveProperty('fontFamily', 'Inter')
+  })
+})
+
 describe('themed primitives', () => {
   it('give the default appearance token depth and lighter card edges', () => {
     const root = render(undefined, sample)
     const button = styleOf(first(root, 'Pressable'))
     const card = styleOf(first(root, 'View'))
 
-    // The default theme names Inter; hosts that don't register it fall back to the system font.
+    // With bundled fonts the default theme names Inter; hosts that don't register it fall back to the
+    // system font.
     expect(styleOf(first(root, 'Text'))).toHaveProperty('fontFamily', 'Inter')
     expect(styleOf(first(root, 'Text'))).not.toHaveProperty('letterSpacing')
     expect(button).toMatchObject({ borderRadius: lumenRadii.sm, borderWidth: 1, boxShadow: smallShadow })

@@ -216,7 +216,7 @@ export function PackedConsumer(): ReactElement {
   const [phone, setPhone] = useState<LumenPhoneNumber | null>(phoneCountry ? createEmptyLumenPhoneNumber(phoneCountry) : null)
 
   return (
-    <LumenProvider scheme="light" definition={santi020kTheme}>
+    <LumenProvider scheme="light" definition={santi020kTheme} fonts="bundled">
       <LumenThemeScope definition={enabled ? paperTheme : classicTheme} scheme="dark">
         <LumenText variant="title">Preview</LumenText>
       </LumenThemeScope>

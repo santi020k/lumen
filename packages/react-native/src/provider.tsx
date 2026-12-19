@@ -6,6 +6,7 @@ import {
   type LumenMotionIntensity,
   type LumenTheme,
   type LumenThemeDefinition,
+  type LumenThemeFonts,
   type LumenThemePreset,
   resolveLumenThemeMotion
 } from './theme.js'
@@ -16,6 +17,11 @@ export interface LumenProviderProps {
   children: ReactNode
   scheme?: LumenColorScheme | 'system'
   definition?: LumenThemeDefinition
+  /**
+   * `bundled` renders the font a theme names, which the app registers first with
+   * `lumenThemeFontSources` from `@santi020k/lumen-react-native/fonts`. Defaults to `system`.
+   */
+  fonts?: LumenThemeFonts
   theme?: LumenTheme
   preset?: LumenThemePreset
   /** How much components move: `calm`, `standard` (the default) or `expressive`. Ignored with `theme`. */
@@ -34,6 +40,7 @@ const resolveLumenProviderScheme = (
 export const LumenProvider = ({
   children,
   definition,
+  fonts = 'system',
   motionIntensity,
   preset = 'default',
   scheme = 'system',
@@ -47,10 +54,11 @@ export const LumenProvider = ({
       theme ??
       createLumenTheme(resolvedScheme, {
         ...(definition && { definition }),
+        fonts,
         ...(motionIntensity && { motionIntensity }),
         preset
       }),
-    [definition, motionIntensity, preset, resolvedScheme, theme]
+    [definition, fonts, motionIntensity, preset, resolvedScheme, theme]
   )
 
   return <LumenThemeContext value={value}>{children}</LumenThemeContext>
@@ -62,14 +70,16 @@ export interface LumenThemeScopeProps {
   scheme?: LumenColorScheme
 }
 
-/** A local appearance. Omit the scheme to follow the surrounding Lumen provider. */
+/** A local appearance. Omit the scheme to follow the surrounding Lumen provider; fonts always follow it. */
 export const LumenThemeScope = ({ children, definition, scheme }: LumenThemeScopeProps) => {
   const parent = useLumenTheme()
   const resolvedScheme = scheme ?? parent.scheme
+  const fonts = parent.fonts ?? 'system'
   const motionIntensity = resolveLumenThemeMotion(parent).intensity
+
   const theme = useMemo(
-    () => createLumenTheme(resolvedScheme, { definition, motionIntensity }),
-    [definition, motionIntensity, resolvedScheme]
+    () => createLumenTheme(resolvedScheme, { definition, fonts, motionIntensity }),
+    [definition, fonts, motionIntensity, resolvedScheme]
   )
 
   return <LumenThemeContext value={theme}>{children}</LumenThemeContext>

@@ -477,6 +477,7 @@ export {
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,
+  type LumenThemeFonts,
   type LumenThemeMotion,
   type LumenThemeOptions,
   type LumenThemePreset,

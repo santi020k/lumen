@@ -70,12 +70,13 @@ export interface PlaygroundThemeOptions {
   fontsLoaded?: boolean
 }
 
+// The playground registers every bundled family, so its themes opt in to them.
 const createPresetTheme = (preset: ThemePreset, scheme: PlaygroundColorScheme): LumenTheme => {
-  if (preset === 'lumen') return createLumenTheme(scheme)
+  if (preset === 'lumen') return createLumenTheme(scheme, { fonts: 'bundled' })
 
-  if (preset === 'glass') return createLumenTheme(scheme, { preset })
+  if (preset === 'glass') return createLumenTheme(scheme, { fonts: 'bundled', preset })
 
-  return createLumenTheme(scheme, { definition: namedThemes[preset] })
+  return createLumenTheme(scheme, { definition: namedThemes[preset], fonts: 'bundled' })
 }
 
 export const createPlaygroundTheme = (
