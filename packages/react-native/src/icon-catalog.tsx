@@ -1,6 +1,5 @@
-// `@santi020k/lumen-react-native/icons`: the named icon catalog. Importing it loads all 2,723 icons,
-// so the root entry and its components never do. For a few known icons, import each one from
-// `@santi020k/lumen-react-native/icons/<name>` instead.
+// The named icon catalog behind `@santi020k/lumen-react-native/icons`. It loads all 2,723 icons, so
+// only that entry imports it.
 import type { ReactElement } from 'react'
 
 import {
@@ -11,9 +10,6 @@ import {
   type LumenStaticIconProps
 } from './icon-primitives.js'
 import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
-
-export type { LumenIconGraphic, LumenIconGraphicProps } from './icon-primitives.js'
-export { getLumenIconGraphic, type LumenIconName, lumenIconNames, lumenIcons } from './icons.generated.js'
 
 type LumenIconSourceProps = { icon: LumenIconGraphic; name?: never } | { icon?: never; name: LumenIconName }
 

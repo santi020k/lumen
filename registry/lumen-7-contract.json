@@ -583,7 +583,8 @@
       "migration": "Pass per-icon graphics such as LumenSearchIconGraphic from @santi020k/lumen-react-native/icons/search to icon props. Code that picks icons by name at runtime imports LumenIcon, lumenIcons or getLumenIconGraphic from @santi020k/lumen-react-native/icons. TypeScript reports each name left at the root, and lumen doctor reports moved-react-native-export for each moved import.",
       "packages": ["@santi020k/lumen-react-native", "@santi020k/lumen"],
       "evidence": [
-        "packages/react-native/src/icons.tsx",
+        "packages/react-native/src/icons.ts",
+        "packages/react-native/src/icon-catalog.tsx",
         "packages/react-native/src/primitives.tsx",
         "packages/react-native/src/root-entry-graph.test.ts",
         "packages/react-native/src/icon-usage.test.tsx",

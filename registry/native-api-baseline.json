@@ -131,7 +131,6 @@
         "LumenComparisonDatum",
         "LumenControlShape",
         "LumenControlSize",
-        "LumenCountryFlag",
         "LumenDataTable",
         "LumenDataTableProps",
         "LumenDescriptionItem",
@@ -184,7 +183,6 @@
         "LumenIconButtonProps",
         "LumenIconGraphic",
         "LumenIconGraphicProps",
-        "LumenIconName",
         "LumenIconProps",
         "LumenIconSize",
         "LumenIllustration",
@@ -210,6 +208,7 @@
         "LumenKanbanColumnProps",
         "LumenKanbanModel",
         "LumenKanbanMoveDetail",
+        "LumenKanbanMoveInput",
         "LumenLanguageToggle",
         "LumenLanguageToggleController",
         "LumenLanguageToggleOptions",
@@ -267,12 +266,6 @@
         "LumenNumberFieldProps",
         "LumenPasswordField",
         "LumenPasswordFieldProps",
-        "LumenPhoneCountry",
-        "LumenPhoneCountryOptions",
-        "LumenPhoneInput",
-        "LumenPhoneInputProps",
-        "LumenPhoneNumber",
-        "LumenPhoneNumberView",
         "LumenPicker",
         "LumenPickerOption",
         "LumenPickerProps",
@@ -421,6 +414,7 @@
         "LumenThemeDefinition",
         "LumenThemeDensity",
         "LumenThemeElevation",
+        "LumenThemeFonts",
         "LumenThemeMotion",
         "LumenThemeOptions",
         "LumenThemePreset",
@@ -498,16 +492,12 @@
         "LumenWaterfallDatum",
         "addLumenCalendarDays",
         "addLumenCalendarMonths",
-        "createEmptyLumenPhoneNumber",
         "createLumenNavigationVisibilityState",
         "createLumenTheme",
         "encodeLumenQRCode",
         "filterLumenMentionOptions",
         "formatLumenAgendaMinute",
         "formatLumenColor",
-        "getLumenIconGraphic",
-        "getLumenPhoneCountries",
-        "getLumenPhoneCountry",
         "getLumenTableCell",
         "insertLumenMention",
         "isLumenAgendaEventsValid",
@@ -546,8 +536,6 @@
         "lumenGraphicOpacities",
         "lumenGraphicStrokeWidths",
         "lumenHSVAToRGBA",
-        "lumenIconNames",
-        "lumenIcons",
         "lumenIllustrationSizes",
         "lumenLightTheme",
         "lumenOklchColorTokens",
@@ -572,7 +560,6 @@
         "resolveLumenMenuPosition",
         "resolveLumenNavigationBadge",
         "resolveLumenNavigationVisibility",
-        "resolveLumenPhoneNumber",
         "resolveLumenRating",
         "resolveLumenStepState",
         "resolveLumenThemeMotion",
@@ -3418,56 +3405,72 @@
         "./themes/classic": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/classic.ts",
-          "supported": ["classicTheme"],
+          "supported": [
+            "classicTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/paper": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/paper.ts",
-          "supported": ["paperTheme"],
+          "supported": [
+            "paperTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/santi020k": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/santi020k.ts",
-          "supported": ["santi020kTheme"],
+          "supported": [
+            "santi020kTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/luminous": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/luminous.ts",
-          "supported": ["luminousTheme"],
+          "supported": [
+            "luminousTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/voltage": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/voltage.ts",
-          "supported": ["voltageTheme"],
+          "supported": [
+            "voltageTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/signal": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/signal.ts",
-          "supported": ["signalTheme"],
+          "supported": [
+            "signalTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/studio": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/studio.ts",
-          "supported": ["studioTheme"],
+          "supported": [
+            "studioTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
         "./themes/aura": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/aura.ts",
-          "supported": ["auraTheme"],
+          "supported": [
+            "auraTheme"
+          ],
           "experimental": [],
           "deprecated": []
         },
@@ -3480,6 +3483,46 @@
             "LumenThemeFontId",
             "lumenThemeFontSources",
             "lumenThemeFonts"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./icons": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/icons.ts",
+          "supported": [
+            "LumenIcon",
+            "LumenIconButton",
+            "LumenIconButtonProps",
+            "LumenIconGraphic",
+            "LumenIconGraphicProps",
+            "LumenIconName",
+            "LumenIconProps",
+            "getLumenIconGraphic",
+            "lumenIconNames",
+            "lumenIcons"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./phone": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/phone.ts",
+          "supported": [
+            "LumenCountryFlag",
+            "LumenCountryFlagProps",
+            "LumenPhoneCountry",
+            "LumenPhoneCountryOptions",
+            "LumenPhoneEngine",
+            "LumenPhoneInput",
+            "LumenPhoneInputProps",
+            "LumenPhoneNumber",
+            "LumenPhoneNumberView",
+            "createEmptyLumenPhoneNumber",
+            "getLoadedLumenPhoneEngine",
+            "getLumenPhoneCountries",
+            "getLumenPhoneCountry",
+            "loadLumenPhoneEngine"
           ],
           "experimental": [],
           "deprecated": []
