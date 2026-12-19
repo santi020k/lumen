@@ -19,7 +19,8 @@ const [
   reactServerComponentsSource
 ] = await Promise.all([
   Promise.all(
-    ['define', 'consumer-behaviors', 'editorial-behaviors'].map(name =>
+    // Chart and phone elements load on demand from their own modules.
+    ['define', 'consumer-behaviors', 'editorial-behaviors', 'chart-elements', 'phone-elements'].map(name =>
       readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8')
     )
   ).then(sources => sources.join('\n')),

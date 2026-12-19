@@ -499,7 +499,7 @@ const processGranularElementDeclaration = (declaration, initializer, sourceFile)
 const processElementConfigCollection = (declaration, initializer, entries, sourceFile) => {
   if (
     !ts.isIdentifier(declaration.name) ||
-    declaration.name.text !== 'elementConfigs' ||
+    !['chartElementConfigs', 'elementConfigs'].includes(declaration.name.text) ||
     !initializer ||
     !ts.isObjectLiteralExpression(initializer)
   )
@@ -1459,6 +1459,9 @@ const loadWorkspaceFiles = async p => ({
   arkuiDocsSource: await readIfExists(p('apps/docs/src/data/arkui-components.generated.ts')),
   elementsSource: [
     await readIfExists(p('packages/elements/src/define.ts')),
+    // Chart and phone elements load on demand from their own modules.
+    await readIfExists(p('packages/elements/src/chart-elements.ts')),
+    await readIfExists(p('packages/elements/src/phone-elements.ts')),
     await readIfExists(p('packages/elements/src/editorial-behaviors.ts')),
     await readIfExists(p('packages/elements/src/components/timeline.ts')),
     await readIfExists(p('packages/elements/src/consumer-behaviors.ts')),
@@ -1507,7 +1510,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/share-links.ts')),
     await readIfExists(p('packages/elements/src/components/testimonial.ts')),
     await readIfExists(p('packages/elements/src/components/text-roll.ts')),
-    await readIfExists(p('packages/elements/src/components/scroll-motion.ts'))
+    await readIfExists(p('packages/elements/src/components/scroll-motion.ts')),
+    await readIfExists(p('packages/elements/src/components/workspace-panel.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),

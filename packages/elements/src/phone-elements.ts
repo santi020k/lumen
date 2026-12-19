@@ -631,14 +631,14 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
   }
 }
 
-const phoneInputElementConfig = {
+const lumenPhoneInputElementConfig = {
   baseClassName: 'ui-phone-field',
   observedAttributes: observedAttributeNames,
   tagName: 'lumen-phone-input'
 } as const satisfies LumenElementConfig
 
 export const LumenPhoneInputElement: LumenElementConstructor = class extends LumenPhoneInputBehaviorElement {
-  static override config = phoneInputElementConfig
+  static override config = lumenPhoneInputElementConfig
 }
 
 /**
