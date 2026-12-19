@@ -37,7 +37,10 @@ export const TableCell = ({
 
   return (
     <Cell
-      className={composeClassName(...resolveLumenTableCellClasses({ header, record, scope, secondary }), className)}
+      // A header without a slot class gets no class attribute rather than an empty one.
+      className={
+        composeClassName(...resolveLumenTableCellClasses({ header, record, scope, secondary }), className) || undefined
+      }
       data-numeric={numeric ? 'true' : undefined}
       data-slot="table-cell"
       scope={header ? (scope ?? 'col') : scope}

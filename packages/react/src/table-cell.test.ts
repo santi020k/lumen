@@ -36,7 +36,7 @@ describe('TableCell', () => {
 
   it('keeps consumer classes and attributes', () => {
     expect(render({ className: 'invoice-cell', colSpan: 2, record: 'wide' })).toBe(
-      '<td class="ui-table__cell--wide invoice-cell" data-slot="table-cell" colspan="2"></td>'
+      '<td class="ui-table__cell--wide invoice-cell" data-slot="table-cell" colSpan="2"></td>'
     )
   })
 

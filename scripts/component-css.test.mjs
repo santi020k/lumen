@@ -960,6 +960,7 @@ const themeFontParts = {
   StatTrend: 'Stat',
   StatValue: 'Stat',
   StepsItem: 'Steps',
+  TableCell: 'Table',
   TabsList: 'Tabs',
   TabsPanel: 'Tabs',
   TabsTrigger: 'Tabs',

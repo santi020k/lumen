@@ -562,7 +562,8 @@ const isBooleanTrue = (value: string | undefined): boolean => value === undefine
 // TableCell is an Astro and React part. A custom element can't sit in a table row, so the Elements
 // example writes the native cell with the classes, numeric marker and label TableCell renders.
 const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 'th'; text: string } => {
-  const attributesEnd = tag.end - (tag.selfClosing ? 2 : 1)
+  // Parse only the tag's attributes, so a bare boolean before `>` ends at the tag.
+  const attributeSource = source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1))
   const options: {
     header: boolean
     label?: string
@@ -577,14 +578,14 @@ const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 't
   }
   const passthrough: string[] = []
   const classes: string[] = []
-  let cursor = tag.nameEnd
+  let cursor = 0
 
-  while (cursor < attributesEnd) {
-    const start = whitespaceEnd(source, cursor)
+  while (cursor < attributeSource.length) {
+    const start = whitespaceEnd(attributeSource, cursor)
 
-    if (start >= attributesEnd) break
+    if (start >= attributeSource.length) break
 
-    const attribute = snippetAttribute(source, start)
+    const attribute = snippetAttribute(attributeSource, start)
     const text = quotedAttributeContent(attribute.value)
 
     if (attribute.name === 'header') options.header = isBooleanTrue(attribute.value)
@@ -595,7 +596,7 @@ const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 't
     else if (attribute.name === 'class' && text !== undefined) classes.push(text)
     else {
       if (attribute.name === 'scope') options.scope = text ?? ''
-      passthrough.push(elementsAttributes(source.slice(cursor, attribute.end)))
+      passthrough.push(elementsAttributes(attributeSource.slice(cursor, attribute.end)))
     }
 
     cursor = attribute.end
