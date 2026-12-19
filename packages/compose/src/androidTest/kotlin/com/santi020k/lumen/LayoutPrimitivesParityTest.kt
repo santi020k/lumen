@@ -2,6 +2,7 @@ package com.santi020k.lumen
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -61,11 +62,11 @@ class LayoutPrimitivesParityTest {
                 LumenDivider(Modifier.testTag("horizontal"))
                 Row(Modifier.height(IntrinsicSize.Min)) {
                     Box(Modifier.size(40.dp))
-                    LumenDivider(Modifier.testTag("vertical"), orientation = LumenDividerOrientation.Vertical)
+                    LumenDivider(Modifier.testTag("vertical"), orientation = Orientation.Vertical)
                     Box(Modifier.size(width = 40.dp, height = 56.dp))
                 }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LumenDivider(Modifier.testTag("unbounded"), orientation = LumenDividerOrientation.Vertical)
+                    LumenDivider(Modifier.testTag("unbounded"), orientation = Orientation.Vertical)
                 }
             }
         } }

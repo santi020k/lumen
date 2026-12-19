@@ -49,11 +49,12 @@ internal val LumenCarouselSlideGap: Dp = LumenSpacing.Md
 @Composable
 fun LumenCarousel(
     label: String, slides: List<LumenCarouselSlide>, index: Int, onIndexChange: (Int) -> Unit,
-    modifier: Modifier = Modifier, height: Dp = 200.dp, disabled: Boolean = false,
+    modifier: Modifier = Modifier, height: Dp = 200.dp, enabled: Boolean = true,
     status: LumenCarouselStatus = LumenCarouselStatus.Ready, labels: LumenCarouselLabels = LumenCarouselLabels(),
     peek: Dp = LumenCarouselPeek,
     content: @Composable (LumenCarouselSlide, Int) -> Unit
 ) {
+    val disabled = !enabled
     val state = resolveLumenCarousel(slides, index)
     val announcement = when {
         status == LumenCarouselStatus.Loading -> labels.loading
@@ -106,12 +107,12 @@ private fun CarouselReady(
     val rtl = lumenIsRtl()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End)) {
         LumenIconButton(
-            name = if (rtl) LumenIconName.ChevronRight else LumenIconName.ChevronLeft, contentDescription = labels.previous,
+            name = if (rtl) LumenChromeIcons.ChevronRight else LumenChromeIcons.ChevronLeft, contentDescription = labels.previous,
             onClick = { navigate(index - 1) }, enabled = !disabled && index > 0,
             intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm
         )
         LumenIconButton(
-            name = if (rtl) LumenIconName.ChevronLeft else LumenIconName.ChevronRight, contentDescription = labels.next,
+            name = if (rtl) LumenChromeIcons.ChevronLeft else LumenChromeIcons.ChevronRight, contentDescription = labels.next,
             onClick = { navigate(index + 1) }, enabled = !disabled && index < slides.size - 1,
             intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm
         )

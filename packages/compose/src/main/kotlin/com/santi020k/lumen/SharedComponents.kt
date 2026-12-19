@@ -169,11 +169,11 @@ internal const val LumenAlertToneFillMix = 0.09f
 internal const val LumenAlertWarningFillMix = 0.12f
 
 /** The leading status icon for each alert tone. */
-internal fun lumenAlertIconName(variant: LumenAlertVariant): LumenIconName = when (variant) {
-    LumenAlertVariant.Default -> LumenIconName.Info
-    LumenAlertVariant.Destructive -> LumenIconName.CircleExclamationPoint
-    LumenAlertVariant.Success -> LumenIconName.CircleCheck
-    LumenAlertVariant.Warning -> LumenIconName.TriangleExclamationPoint
+internal fun lumenAlertIconName(variant: LumenAlertVariant): LumenIconResource = when (variant) {
+    LumenAlertVariant.Default -> LumenChromeIcons.Info
+    LumenAlertVariant.Destructive -> LumenChromeIcons.CircleExclamationPoint
+    LumenAlertVariant.Success -> LumenChromeIcons.CircleCheck
+    LumenAlertVariant.Warning -> LumenChromeIcons.TriangleExclamationPoint
 }
 
 /** The alert icon color: brand for a neutral alert, else the tone. */
@@ -196,7 +196,7 @@ internal fun lumenAlertShadowLevel(variant: LumenAlertVariant): LumenShadowLevel
 fun LumenAlert(
     modifier: Modifier = Modifier,
     variant: LumenAlertVariant = LumenAlertVariant.Default,
-    icon: LumenIconName? = lumenAlertIconName(variant),
+    icon: LumenIconResource? = lumenAlertIconName(variant),
     content: @Composable () -> Unit
 ) {
     val theme = LocalLumenTheme.current

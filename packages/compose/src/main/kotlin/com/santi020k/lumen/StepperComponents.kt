@@ -249,7 +249,7 @@ private fun LumenStepMarker(index: Int, state: LumenStepState, colors: LumenColo
         contentAlignment = Alignment.Center
     ) {
         if (style.showsCheck) {
-            LumenGlyph(LumenIconName.Check, LumenStepperMetrics.CheckSize, style.content)
+            LumenGlyph(LumenChromeIcons.Check, LumenStepperMetrics.CheckSize, style.content)
         } else {
             Text(
                 text = "${index + 1}",

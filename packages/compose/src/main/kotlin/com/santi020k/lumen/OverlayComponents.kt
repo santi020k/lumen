@@ -324,7 +324,7 @@ fun LumenSheet(
 }
 
 /**
- * One menu action. [leadingIconName] shows a Lumen catalog icon before the label; when
+ * One menu action. [leadingIconName] shows a Lumen icon before the label; when
  * [leadingIcon] is also set, the vector wins.
  */
 class LumenMenuItem(
@@ -332,7 +332,7 @@ class LumenMenuItem(
     val enabled: Boolean = true,
     val destructive: Boolean = false,
     val leadingIcon: ImageVector? = null,
-    val leadingIconName: LumenIconName? = null,
+    val leadingIconName: LumenIconResource? = null,
     val onClick: () -> Unit
 )
 
@@ -501,7 +501,7 @@ fun LumenShareButton(
         enabled = enabled && payload.hasContent
     ) {
         // An outline action with a leading share glyph, as the web share button.
-        LumenIcon(LumenIconName.Share2, contentDescription = null, size = LumenIconSize.Sm)
+        LumenIcon(LumenChromeIcons.Share2, contentDescription = null, size = LumenIconSize.Sm)
         Spacer(Modifier.width(LumenSpacing.Sm))
         Text(label)
     }

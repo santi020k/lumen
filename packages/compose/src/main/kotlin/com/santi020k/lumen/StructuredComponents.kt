@@ -127,12 +127,12 @@ fun lumenMetricColor(colors: LumenColorPalette, tone: LumenMetricTone): Color = 
     LumenMetricTone.Warning -> colors.warning
 }
 
-internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconName = when (tone) {
-    LumenMetricTone.Accent, LumenMetricTone.Brand -> LumenIconName.Info
-    LumenMetricTone.Danger -> LumenIconName.OctagonX
-    LumenMetricTone.Neutral -> LumenIconName.Circle
-    LumenMetricTone.Success -> LumenIconName.CircleCheck
-    LumenMetricTone.Warning -> LumenIconName.TriangleExclamationPoint
+internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconResource = when (tone) {
+    LumenMetricTone.Accent, LumenMetricTone.Brand -> LumenChromeIcons.Info
+    LumenMetricTone.Danger -> LumenChromeIcons.OctagonX
+    LumenMetricTone.Neutral -> LumenChromeIcons.Circle
+    LumenMetricTone.Success -> LumenChromeIcons.CircleCheck
+    LumenMetricTone.Warning -> LumenChromeIcons.TriangleExclamationPoint
 }
 
 internal fun LumenBannerVariant.metricTone(): LumenMetricTone = when (this) {
@@ -163,7 +163,7 @@ fun lumenBannerPalette(
 @Composable
 internal fun LumenDismissButton(label: String, onDismiss: () -> Unit) {
     LumenIconButton(
-        name = LumenIconName.X,
+        name = LumenChromeIcons.X,
         contentDescription = label,
         onClick = onDismiss,
         intent = LumenButtonIntent.Quiet,
@@ -725,7 +725,7 @@ fun LumenStatusBar(
     message: String,
     modifier: Modifier = Modifier,
     tone: LumenMetricTone = LumenMetricTone.Neutral,
-    iconName: LumenIconName? = null,
+    iconName: LumenIconResource? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors

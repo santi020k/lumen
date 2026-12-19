@@ -39,10 +39,10 @@ class NavigationLabelLayoutTest {
                     Box(Modifier.width(width.value)) {
                         LumenNavigationBar(
                             items = listOf(
-                                lumenNavigationItem("home", "Home", LumenIconName.House),
-                                lumenNavigationItem("examples", "Examples", LumenIconName.Layers),
-                                lumenNavigationItem("components", "Components", LumenIconName.Blocks),
-                                lumenNavigationItem("settings", "Settings", LumenIconName.Settings)
+                                lumenNavigationItem("home", "Home", LumenChromeIcons.Globe),
+                                lumenNavigationItem("examples", "Examples", LumenChromeIcons.File),
+                                lumenNavigationItem("components", "Components", LumenChromeIcons.Copy),
+                                lumenNavigationItem("settings", "Settings", LumenChromeIcons.Sun)
                             ),
                             selectedValue = selected.value,
                             onValueChange = { selected.value = it }

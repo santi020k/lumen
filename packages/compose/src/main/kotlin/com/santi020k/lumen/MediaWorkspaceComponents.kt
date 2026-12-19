@@ -235,7 +235,7 @@ fun LumenMediaThumbnail(
                         .padding(2.dp)
                         .background(colors.brand, CircleShape),
                     contentAlignment = Alignment.Center
-                ) { LumenGlyph(LumenIconName.Check, 14.dp, colors.onBrand) }
+                ) { LumenGlyph(LumenChromeIcons.Check, 14.dp, colors.onBrand) }
             }
             if (order != null && order > 0) {
                 Box(
@@ -264,7 +264,7 @@ fun LumenMediaThumbnail(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (state == LumenMediaThumbnailState.Loading) LumenSpinner(Modifier.size(14.dp), label = stateLabel)
-                    else LumenGlyph(LumenIconName.ImageOff, 14.dp, colors.inkMuted)
+                    else LumenGlyph(LumenChromeIcons.ImageOff, 14.dp, colors.inkMuted)
                     Text(stateLabel, color = colors.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         style = lumenTextStyle(12.sp, lineHeight = 16.sp))
                 }

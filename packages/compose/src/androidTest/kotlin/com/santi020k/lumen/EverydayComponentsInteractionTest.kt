@@ -146,7 +146,7 @@ class EverydayComponentsInteractionTest {
             LumenAccordion(listOf(LumenAccordionItem("a", "Account")), setOf("a"), {}) {
                 Column {
                     LumenText("ACCORDION BODY", Modifier.testTag("accordion-text"))
-                    LumenIcon(LumenIconName.Check, contentDescription = "Accordion icon", modifier = Modifier.testTag("accordion-icon"))
+                    LumenIcon(LumenChromeIcons.Check, contentDescription = "Accordion icon", modifier = Modifier.testTag("accordion-icon"))
                     LumenText("ACCORDION DANGER", Modifier.testTag("accordion-danger"), tone = LumenTextTone.Danger)
                 }
             }
@@ -154,7 +154,7 @@ class EverydayComponentsInteractionTest {
                 LumenButton(onClick = {}, modifier = anchorModifier) { LumenText("Details") }
             }) {
                 LumenText("POPOVER BODY", Modifier.testTag("popover-text"))
-                LumenIcon(LumenIconName.Check, contentDescription = "Popover icon", modifier = Modifier.testTag("popover-icon"))
+                LumenIcon(LumenChromeIcons.Check, contentDescription = "Popover icon", modifier = Modifier.testTag("popover-icon"))
                 LumenButton(onClick = {}) { LumenText("Done", Modifier.testTag("popover-action")) }
             }
         } } }

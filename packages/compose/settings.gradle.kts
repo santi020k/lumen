@@ -23,4 +23,9 @@ apply(from = "gradle/security-dependencies.gradle")
 
 rootProject.name = "lumen-compose"
 
+// Each module publishes its own Maven artifact; see the artifact list in build.gradle.kts.
+include(":fonts")
+include(":icons")
+include(":phone")
+include(":qr")
 include(":wear")

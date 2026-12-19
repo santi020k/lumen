@@ -89,6 +89,9 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
 
     implementation("com.santi020k:lumen-compose:${lumenComposeVersion.get()}")
+    implementation("com.santi020k:lumen-compose-icons:${lumenComposeVersion.get()}")
+    implementation("com.santi020k:lumen-compose-phone:${lumenComposeVersion.get()}")
+    implementation("com.santi020k:lumen-compose-qr:${lumenComposeVersion.get()}")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.foundation:foundation")
@@ -105,36 +108,30 @@ dependencies {
 
 tasks.register("verifyLumenArtifactIsolation") {
     group = "verification"
-    description = "Verifies that the phone consumer does not acquire the Wear-only artifact."
+    description = "Verifies that the phone consumer resolves only the Lumen artifacts it asks for."
 
     doLast {
-        val moduleNames = configurations
-            .getByName("debugRuntimeClasspath")
-            .incoming
-            .resolutionResult
-            .allComponents
-            .mapNotNull { it.moduleVersion?.name }
-            .toSet()
-
-        require("lumen-compose" in moduleNames) {
-            "The phone consumer did not resolve lumen-compose."
-        }
-        require("lumen-compose-wear" !in moduleNames) {
-            "The phone consumer acquired the Wear-only artifact."
-        }
-
-        val resolvedVersion = configurations
+        // A published artifact resolves as lumen-compose-icons; the included build resolves the
+        // same module as its project, icons. Both spellings name the same artifact here.
+        val lumenModules = configurations
             .getByName("debugRuntimeClasspath")
             .incoming
             .resolutionResult
             .allComponents
             .mapNotNull { it.moduleVersion }
-            .single { it.name == "lumen-compose" }
-            .version
+            .filter { it.group == "com.santi020k" }
+        val resolved = lumenModules.map { it.name.removePrefix("lumen-compose-") }.toSet()
+        val expected = setOf("lumen-compose", "icons", "phone", "qr")
 
-        require(resolvedVersion == lumenComposeVersion.get()) {
-            "The phone consumer resolved lumen-compose $resolvedVersion instead of " +
-                lumenComposeVersion.get() + "."
+        // Wear stays off phones, and the bundled fonts stay opt-in.
+        require(resolved == expected) {
+            "The phone consumer resolved Lumen modules $resolved instead of $expected."
+        }
+        lumenModules.forEach { module ->
+            require(module.version == lumenComposeVersion.get()) {
+                "The phone consumer resolved ${module.name} ${module.version} instead of " +
+                    lumenComposeVersion.get() + "."
+            }
         }
     }
 }

@@ -72,7 +72,7 @@ fun LumenAdaptiveListDetailScaffold(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LumenGlyph(
-                                LumenIconName.ChevronLeft,
+                                LumenChromeIcons.ChevronLeft,
                                 LumenIconSize.Sm.dimension,
                                 LocalContentColor.current,
                                 mirrored = lumenIsRtl()

@@ -201,7 +201,7 @@ fun LumenSettingsRow(
         }
         control?.invoke()
         if (onClick != null) {
-            LumenGlyph(LumenIconName.ChevronRight, LumenSettingsRowChevronSize, colors.inkMuted, mirrored = lumenIsRtl())
+            LumenGlyph(LumenChromeIcons.ChevronRight, LumenSettingsRowChevronSize, colors.inkMuted, mirrored = lumenIsRtl())
         }
     }
 }
@@ -244,7 +244,7 @@ fun LumenSearchField(
     val colors = LocalLumenTheme.current.colors
     val searchState = LumenSearchFieldState.resolve(value, enabled)
     val trailingIcon: (@Composable () -> Unit)? = if (searchState.showClearAction) {
-        { LumenGhostIconButton(name = LumenIconName.X, contentDescription = clearLabel, onClick = { onValueChange("") }) }
+        { LumenGhostIconButton(name = LumenChromeIcons.X, contentDescription = clearLabel, onClick = { onValueChange("") }) }
     } else {
         null
     }
@@ -258,7 +258,7 @@ fun LumenSearchField(
         placeholder = prompt,
         accessibleName = prompt,
         minHeight = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight,
-        leadingIcon = graphic ?: { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) },
+        leadingIcon = graphic ?: { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) },
         trailingIcon = trailingIcon
     )
 }
@@ -329,7 +329,7 @@ private fun LumenDateFieldLayout(
         LumenFieldLabel(label)
         LumenFieldTrigger(
             text = value,
-            trailingIcon = LumenIconName.Calendar,
+            trailingIcon = LumenChromeIcons.Calendar,
             placeholder = placeholder,
             expanded = expanded,
             enabled = enabled,

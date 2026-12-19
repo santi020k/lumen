@@ -226,26 +226,15 @@ class AccessibilityTest {
     }
 
     @Test
-    fun dateAndPhoneControlsExposeValidationContextOnTheActionableNode() {
-        val country = LumenPhoneCountry("US", "+1", "United States")
-
+    fun dateControlsExposeValidationContextOnTheActionableNode() {
         composeRule.setContent {
             LumenTheme {
-                Column {
-                    LumenDateField(
-                        label = "Start date",
-                        value = null,
-                        onValueChange = {},
-                        errorMessage = "Start date is required"
-                    )
-                    LumenPhoneInput(
-                        value = LumenPhoneNumber.empty(country),
-                        onValueChange = {},
-                        label = "Contact number",
-                        countries = listOf(country),
-                        errorMessage = "Contact number is invalid"
-                    )
-                }
+                LumenDateField(
+                    label = "Start date",
+                    value = null,
+                    onValueChange = {},
+                    errorMessage = "Start date is required"
+                )
             }
         }
 
@@ -256,12 +245,6 @@ class AccessibilityTest {
                     "Start date is required"
                 )
             )
-        composeRule.onNode(
-            SemanticsMatcher.expectValue(
-                SemanticsProperties.Error,
-                "Contact number is invalid"
-            ) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
-        ).assertExists()
     }
 
     @Test
@@ -312,31 +295,6 @@ class AccessibilityTest {
         composeRule.onNodeWithText("Balanced").assertDoesNotExist()
         composeRule.runOnIdle { enabled.value = true }
         composeRule.onNodeWithText("Balanced").assertDoesNotExist()
-    }
-
-    @Test
-    fun disablingAnOpenPhoneCountryPickerDismissesItsSheetWithoutReopening() {
-        val country = LumenPhoneCountry("US", "+1", "United States")
-        val enabled = mutableStateOf(true)
-
-        composeRule.setContent {
-            LumenTheme {
-                LumenPhoneInput(
-                    value = LumenPhoneNumber.empty(country),
-                    onValueChange = {},
-                    label = "Contact number",
-                    countries = listOf(country),
-                    enabled = enabled.value
-                )
-            }
-        }
-
-        composeRule.onNodeWithContentDescription("Country code, United States, +1").performClick()
-        composeRule.onNodeWithText("Select country").assertExists()
-        composeRule.runOnIdle { enabled.value = false }
-        composeRule.onNodeWithText("Select country").assertDoesNotExist()
-        composeRule.runOnIdle { enabled.value = true }
-        composeRule.onNodeWithText("Select country").assertDoesNotExist()
     }
 
     @Test

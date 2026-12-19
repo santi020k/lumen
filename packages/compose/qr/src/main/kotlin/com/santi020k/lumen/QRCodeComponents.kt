@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,6 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -116,7 +119,7 @@ fun LumenQRCode(
                 value,
                 modifier = if (drawable) Modifier.widthIn(max = tileWidth) else Modifier,
                 color = theme.colors.inkMuted,
-                style = lumenTextStyle(13.sp).copy(fontFeatureSettings = "tnum"),
+                style = lumenQRCodeValueStyle(),
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -127,3 +130,13 @@ fun LumenQRCode(
 
 /** The web frame's 0.75rem padding around the code. */
 internal val LumenQRCodeFramePadding = 12.dp
+
+/** The web's 13 px value caption: the theme font at regular weight, tabular figures, no tracking. */
+@Composable
+private fun lumenQRCodeValueStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
+    fontSize = 13.sp,
+    fontWeight = FontWeight(LumenTypography.RegularWeight),
+    lineHeight = 13.sp * 1.5f,
+    letterSpacing = 0.sp,
+    fontFeatureSettings = "tnum"
+)

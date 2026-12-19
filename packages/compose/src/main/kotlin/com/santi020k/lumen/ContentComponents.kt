@@ -622,7 +622,7 @@ fun LumenDisclosure(
                         .background(colors.surfaceMuted, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    LumenGlyph(LumenIconName.ChevronDown, 16.dp, colors.inkSoft, rotation = rotation)
+                    LumenGlyph(LumenChromeIcons.ChevronDown, 16.dp, colors.inkSoft, rotation = rotation)
                 }
             }
             if (expanded) {

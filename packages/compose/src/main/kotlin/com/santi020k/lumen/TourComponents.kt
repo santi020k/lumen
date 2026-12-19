@@ -106,7 +106,7 @@ private fun TourOverlay(label: String, viewport: LumenTourRect, layout: LumenTou
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(status ?: step?.title ?: label, modifier = Modifier.weight(1f).semantics { heading() }, color = colors.ink,
                     style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, lineHeight = 21.sp))
-                LumenGhostIconButton(name = LumenIconName.X, contentDescription = closeLabel, onClick = close)
+                LumenGhostIconButton(name = LumenChromeIcons.X, contentDescription = closeLabel, onClick = close)
             }
             if (status == null && step != null) {
                 Column(Modifier.fillMaxWidth().padding(end = LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {

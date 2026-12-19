@@ -206,25 +206,6 @@ class PrimitivesTest {
     }
 
     @Test
-    fun sharedIconCatalogHasStableUniqueNames() {
-        val icons = LumenIconName.entries
-
-        assertEquals(2_723, icons.size)
-        assertTrue(LumenIconName.SquareBookmark in icons)
-        assertTrue(LumenIconName.Trash in icons)
-        assertTrue(icons.none { it.rawValue in setOf("album", "trash-2", "triangle-alert", "brand:x") })
-        assertTrue(LumenIconName.BangladeshiTaka in icons)
-        assertTrue(LumenIconName.LayoutGridCircles in icons)
-        assertTrue(LumenIconName.Letters in icons)
-        assertTrue(LumenIconName.Printer3d in icons)
-        assertEquals(icons.size, icons.map { it.rawValue }.toSet().size)
-        assertEquals(572, icons.count { it.rawValue.startsWith("brand:") })
-        assertEquals(true, LumenIconName.Search in icons)
-        assertEquals(true, LumenIconName.Settings in icons)
-        assertEquals(true, LumenIconName.BrandGithub in icons)
-    }
-
-    @Test
     fun floatingActionButtonsUseMaterialMetricsAndSemanticIntents() {
         assertEquals(
             LumenFloatingActionButtonMetrics(40.dp, LumenIconSize.Md),
@@ -427,7 +408,6 @@ class PrimitivesTest {
             LumenPickerOption(value = "balanced", label = "Balanced"),
             LumenPickerOption(value = "balanced", label = "Balanced", enabled = true)
         )
-        assertEquals(LumenButtonGroupOrientation.Horizontal, LumenButtonGroupOrientation.valueOf("Horizontal"))
         assertEquals(LumenProgressValue(100f, 72f), LumenProgressValue.resolve(72f, 100f))
     }
 

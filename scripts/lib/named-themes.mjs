@@ -591,7 +591,7 @@ const kotlinStyle = theme => {
   // heading style that LumenTheme gives the default scope (weight 700, no tracking).
   if (typography)
     args.push(
-      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
+      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
     )
 
   if (theme.controlShape) args.push(`controlShape = LumenControlShape.${pascal(theme.controlShape)}`)

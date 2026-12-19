@@ -107,7 +107,7 @@ fun LumenImageComparison(
                             .border(1.dp, colors.line, CircleShape)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center
-                    ) { LumenGlyph(LumenIconName.ChevronsLeftRight, 16.dp, colors.ink) }
+                    ) { LumenGlyph(LumenChromeIcons.ChevronsLeftRight, 16.dp, colors.ink) }
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

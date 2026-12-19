@@ -32,7 +32,7 @@ fun KanbanBoardParityExample() {
         LumenCheckbox("Error", error, { error = it })
         LumenKanbanBoard("Project board", if (empty) emptyList() else columns, { columns = it }, enabled = !disabled, readOnly = readOnly,
             loading = loading, error = if (error) "Board unavailable" else null,
-            onMove = { move -> lastMove = "${move.card.label}: ${move.fromColumnId} → ${move.toColumnId}, position ${move.toIndex + 1}" })
+            onMove = { move -> lastMove = "${move.itemId}: ${move.fromColumn} → ${move.toColumn}, before ${move.beforeId ?: "the end"} (${move.input})" })
         LumenText(lastMove)
     }
 }

@@ -57,8 +57,8 @@ class OverlayDisplayParityTest {
 
     @Test
     fun menuItemsAcceptACatalogIconNameWithoutAVector() {
-        val named = LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy) {}
-        assertEquals(LumenIconName.Copy, named.leadingIconName)
+        val named = LumenMenuItem("Duplicate", leadingIconName = LumenChromeIcons.Copy) {}
+        assertEquals(LumenChromeIcons.Copy, named.leadingIconName)
         assertEquals(null, named.leadingIcon)
 
         val plain = LumenMenuItem("Archive", enabled = false) {}
@@ -203,10 +203,10 @@ class OverlayDisplayParityTest {
 
     @Test
     fun kanbanMoveControlsPointTowardTheirDestination() {
-        assertEquals(LumenIconName.ChevronLeft, lumenKanbanMoveIcon(fromColumn = 1, toColumn = 0, fromIndex = 0, toIndex = 2))
-        assertEquals(LumenIconName.ChevronRight, lumenKanbanMoveIcon(fromColumn = 1, toColumn = 3, fromIndex = 2, toIndex = 0))
-        assertEquals(LumenIconName.ArrowUp, lumenKanbanMoveIcon(fromColumn = 0, toColumn = 0, fromIndex = 2, toIndex = 1))
-        assertEquals(LumenIconName.ArrowDown, lumenKanbanMoveIcon(fromColumn = 0, toColumn = 0, fromIndex = 0, toIndex = 1))
+        assertEquals(LumenChromeIcons.ChevronLeft, lumenKanbanMoveIcon(fromColumn = 1, toColumn = 0, fromIndex = 0, toIndex = 2))
+        assertEquals(LumenChromeIcons.ChevronRight, lumenKanbanMoveIcon(fromColumn = 1, toColumn = 3, fromIndex = 2, toIndex = 0))
+        assertEquals(LumenChromeIcons.ArrowUp, lumenKanbanMoveIcon(fromColumn = 0, toColumn = 0, fromIndex = 2, toIndex = 1))
+        assertEquals(LumenChromeIcons.ArrowDown, lumenKanbanMoveIcon(fromColumn = 0, toColumn = 0, fromIndex = 0, toIndex = 1))
         // Move controls keep the Android hit slot around their smaller visual.
         assertTrue(LumenKanbanMoveVisualSize < LumenMinTouchTarget)
     }

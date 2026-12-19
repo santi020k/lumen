@@ -140,8 +140,8 @@ internal fun LumenPlanningHeader(
         if (showNavigation) {
             // The 48 dp hit slots overhang the panel padding so the visuals sit on its edge.
             Row(Modifier.offset(x = LumenPlanningNavigationOverhang)) {
-                LumenGhostIconButton(LumenIconName.ChevronLeft, previousLabel, onPrevious, enabled = previousEnabled, autoMirror = true)
-                LumenGhostIconButton(LumenIconName.ChevronRight, nextLabel, onNext, enabled = nextEnabled, autoMirror = true)
+                LumenGhostIconButton(LumenChromeIcons.ChevronLeft, previousLabel, onPrevious, enabled = previousEnabled, autoMirror = true)
+                LumenGhostIconButton(LumenChromeIcons.ChevronRight, nextLabel, onNext, enabled = nextEnabled, autoMirror = true)
             }
         }
     }

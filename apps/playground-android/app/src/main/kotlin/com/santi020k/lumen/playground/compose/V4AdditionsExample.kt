@@ -28,7 +28,7 @@ import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIconButton
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenMultiSelect
@@ -61,7 +61,7 @@ internal fun V4AdditionsExample(component: String) {
                 var saved by rememberSaveable { mutableStateOf(false) }
                 Scaffold(Modifier.height(320.dp).nestedScroll(behavior.nestedScrollConnection), topBar = {
                     LumenTopAppBar(text("Projects", "Proyectos"), scrollBehavior = behavior,
-                        actions = { LumenIconButton(LumenIconName.Bookmark, text("Save project", "Guardar proyecto"), onClick = { saved = true }, enabled = !disabled) })
+                        actions = { LumenIconButton(LumenIcons.Bookmark, text("Save project", "Guardar proyecto"), onClick = { saved = true }, enabled = !disabled) })
                 }) { padding ->
                     LazyColumn(Modifier.padding(padding)) {
                         if (saved) item { LumenText(text("Project saved", "Proyecto guardado")) }
@@ -128,7 +128,7 @@ internal fun AdaptiveListDetailExample(modifier: Modifier = Modifier, spanish: B
                         selected = name
                     },
                     trailing = {
-                        LumenIcon(LumenIconName.ChevronRight, contentDescription = null, size = LumenIconSize.Md,
+                        LumenIcon(LumenIcons.ChevronRight, contentDescription = null, size = LumenIconSize.Md,
                             tint = LocalLumenTheme.current.colors.inkMuted)
                     }
                 ) { LumenText(name) }

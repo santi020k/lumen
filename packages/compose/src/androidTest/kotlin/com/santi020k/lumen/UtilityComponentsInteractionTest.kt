@@ -457,7 +457,7 @@ class UtilityComponentsInteractionTest {
     @Test fun disabledListBoxTurnsEveryOptionOff() {
         val value = mutableStateOf(listOf("Starter"))
         rule.setContent { LumenTheme {
-            LumenListBox("Plan", listOf(LumenListBoxOption("Starter"), LumenListBoxOption("Team")), value.value, { value.value = it }, disabled = true)
+            LumenListBox("Plan", listOf(LumenListBoxOption("Starter"), LumenListBoxOption("Team")), value.value, { value.value = it }, enabled = false)
         } }
         rule.onNodeWithText("Starter").assertIsNotEnabled()
         rule.onNodeWithText("Team").assertIsNotEnabled().performClick()

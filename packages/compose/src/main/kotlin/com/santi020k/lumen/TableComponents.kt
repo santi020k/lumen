@@ -69,12 +69,12 @@ internal fun lumenTableUsesTabularFigures(align: LumenTableColumnAlign): Boolean
 
 /** The glyph a sort header shows, and whether its column is the sorted one. */
 @Immutable
-internal data class LumenTableSortIndicator(val glyph: LumenIconName, val sorted: Boolean)
+internal data class LumenTableSortIndicator(val glyph: LumenIconResource, val sorted: Boolean)
 
 internal fun lumenTableSortIndicator(sort: LumenTableSort?, key: String): LumenTableSortIndicator = when {
-    sort == null || sort.key != key -> LumenTableSortIndicator(LumenIconName.ChevronsUpDown, sorted = false)
-    sort.direction == LumenTableSortDirection.Ascending -> LumenTableSortIndicator(LumenIconName.ChevronUp, sorted = true)
-    else -> LumenTableSortIndicator(LumenIconName.ChevronDown, sorted = true)
+    sort == null || sort.key != key -> LumenTableSortIndicator(LumenChromeIcons.ChevronsUpDown, sorted = false)
+    sort.direction == LumenTableSortDirection.Ascending -> LumenTableSortIndicator(LumenChromeIcons.ChevronUp, sorted = true)
+    else -> LumenTableSortIndicator(LumenChromeIcons.ChevronDown, sorted = true)
 }
 
 /** Header label and sort glyph colors: ink beside a brand chevron when sorted, muted otherwise. */

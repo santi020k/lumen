@@ -85,7 +85,7 @@ fun LumenMultiSelect(
         if (description != null) LumenFieldMessage(description, isError = false)
         LumenFieldTrigger(
             text = summary,
-            trailingIcon = LumenIconName.ChevronDown,
+            trailingIcon = LumenChromeIcons.ChevronDown,
             placeholder = values.isEmpty(),
             expanded = open && editable,
             enabled = enabled,

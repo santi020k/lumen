@@ -210,7 +210,7 @@ class WorkflowModelsTest {
         val upload = LumenSpeedDialAction("Upload file")
         val repeated = LumenSpeedDialAction("New document", value = "create")
         // The value defaults to the label, so a repeated label without a value also repeats.
-        val sameLabel = LumenSpeedDialAction("Upload file", LumenIconName.Upload)
+        val sameLabel = LumenSpeedDialAction("Upload file", LumenChromeIcons.ArrowUp)
         assertEquals(listOf(note, upload), lumenUniqueSpeedDialActions(listOf(note, upload, repeated, sameLabel)))
     }
 

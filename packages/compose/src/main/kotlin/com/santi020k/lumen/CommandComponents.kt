@@ -110,7 +110,7 @@ fun LumenCommand(label: String, groups: List<LumenCommandGroup>, open: Boolean, 
                 color = colors.ink,
                 style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight)
             )
-            LumenGhostIconButton(name = LumenIconName.X, contentDescription = closeLabel, onClick = { onOpenChange(false) })
+            LumenGhostIconButton(name = LumenChromeIcons.X, contentDescription = closeLabel, onClick = { onOpenChange(false) })
         }
         if (status != null) {
             HorizontalDivider(color = colors.line)
@@ -148,8 +148,8 @@ fun LumenCommand(label: String, groups: List<LumenCommandGroup>, open: Boolean, 
                     style = lumenTextStyle(12.sp)
                 )
                 listOf(
-                    Triple(LumenCommandNavigation.Previous, previousLabel, LumenIconName.ChevronUp),
-                    Triple(LumenCommandNavigation.Next, nextLabel, LumenIconName.ChevronDown)
+                    Triple(LumenCommandNavigation.Previous, previousLabel, LumenChromeIcons.ChevronUp),
+                    Triple(LumenCommandNavigation.Next, nextLabel, LumenChromeIcons.ChevronDown)
                 ).forEach { (direction, title, icon) ->
                     LumenGhostIconButton(
                         name = icon,
@@ -241,7 +241,7 @@ private fun LumenCommandSearch(
         singleLine = true,
         textStyle = textStyle,
         placeholder = { Text(text = label, style = textStyle) },
-        leadingIcon = { LumenGlyph(name = LumenIconName.Search, size = 16.dp, tint = colors.inkMuted) },
+        leadingIcon = { LumenGlyph(name = LumenChromeIcons.Search, size = 16.dp, tint = colors.inkMuted) },
         interactionSource = interaction,
         shape = RectangleShape,
         colors = OutlinedTextFieldDefaults.colors(

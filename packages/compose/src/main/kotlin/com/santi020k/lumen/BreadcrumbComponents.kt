@@ -194,7 +194,7 @@ private fun BreadcrumbSeparated(separated: Boolean, content: @Composable () -> U
     val colors = LocalLumenTheme.current.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         LumenGlyph(
-            name = LumenIconName.ChevronRight,
+            name = LumenChromeIcons.ChevronRight,
             size = LumenBreadcrumbSeparatorSize,
             tint = colors.inkMuted,
             modifier = Modifier
@@ -263,7 +263,7 @@ private fun BreadcrumbOverflow(
     var open by remember { mutableStateOf(false) }
     Box {
         LumenGhostIconButton(
-            name = LumenIconName.Ellipsis,
+            name = LumenChromeIcons.Ellipsis,
             contentDescription = overflowLabel,
             onClick = { if (enabled) open = true },
             enabled = enabled,

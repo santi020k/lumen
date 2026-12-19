@@ -92,7 +92,7 @@ object LumenNamedThemes {
         lightChartBrand = null, darkChartBrand = null,
         lightOnSuccess = null, darkOnSuccess = null,
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Manrope", fontResource = R.font.lumen_manrope, headingWeight = 700, headingTracking = -0.03f),
+        typography = LumenThemeTypography(family = "Manrope", headingWeight = 700, headingTracking = -0.03f),
         controlShape = LumenControlShape.Pill,
         elevation = LumenThemeElevation.Soft,
         borderWidth = 1f,
@@ -142,7 +142,7 @@ object LumenNamedThemes {
         lightChartBrand = null, darkChartBrand = null,
         lightOnSuccess = null, darkOnSuccess = null,
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Inter", fontResource = R.font.lumen_inter, headingWeight = 600, headingTracking = -0.025f),
+        typography = LumenThemeTypography(family = "Inter", headingWeight = 600, headingTracking = -0.025f),
         controlShape = LumenControlShape.Rounded,
         elevation = LumenThemeElevation.Ring,
         borderWidth = 1f,
@@ -192,7 +192,7 @@ object LumenNamedThemes {
         lightChartBrand = null, darkChartBrand = null,
         lightOnSuccess = null, darkOnSuccess = null,
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Bricolage Grotesque", fontResource = R.font.lumen_bricolage_grotesque, headingWeight = 800, headingTracking = -0.035f),
+        typography = LumenThemeTypography(family = "Bricolage Grotesque", headingWeight = 800, headingTracking = -0.035f),
         controlShape = LumenControlShape.Rounded,
         elevation = LumenThemeElevation.Offset,
         borderWidth = 1.5f,
@@ -242,7 +242,7 @@ object LumenNamedThemes {
         lightChartBrand = Color(0xFF0E6077), darkChartBrand = Color(0xFF90D9E0),
         lightOnSuccess = Color(0xFFFFFFFF), darkOnSuccess = Color(0xFF121617),
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Montserrat", fontResource = R.font.lumen_montserrat, headingWeight = 700, headingTracking = 0f),
+        typography = LumenThemeTypography(family = "Montserrat", headingWeight = 700, headingTracking = 0f),
         flatCards = true
     )
 
@@ -289,7 +289,7 @@ object LumenNamedThemes {
         lightChartBrand = Color(0xFF115FC5), darkChartBrand = Color(0xFF6BABFA),
         lightOnSuccess = null, darkOnSuccess = null,
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Inter", fontResource = R.font.lumen_inter, headingWeight = 600, headingTracking = -0.02f),
+        typography = LumenThemeTypography(family = "Inter", headingWeight = 600, headingTracking = -0.02f),
         controlShape = LumenControlShape.Rounded,
         elevation = LumenThemeElevation.Ring,
         borderWidth = 1f,
@@ -340,7 +340,7 @@ object LumenNamedThemes {
         lightChartBrand = null, darkChartBrand = null,
         lightOnSuccess = null, darkOnSuccess = null,
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Geist", fontResource = R.font.lumen_geist, headingWeight = 600, headingTracking = -0.03f),
+        typography = LumenThemeTypography(family = "Geist", headingWeight = 600, headingTracking = -0.03f),
         controlShape = LumenControlShape.Rounded,
         elevation = LumenThemeElevation.Glow,
         borderWidth = 1f,
@@ -391,6 +391,6 @@ object LumenNamedThemes {
         lightChartBrand = Color(0xFF6319BE), darkChartBrand = Color(0xFF945DF4),
         lightOnSuccess = Color(0xFF000000), darkOnSuccess = Color(0xFF0A0A0A),
         lightStatusText = Color(0xFF171717), darkStatusText = null,
-        typography = LumenThemeTypography(family = "Inter", fontResource = R.font.lumen_inter, headingWeight = 700, headingTracking = 0f)
+        typography = LumenThemeTypography(family = "Inter", headingWeight = 700, headingTracking = 0f)
     )
 }

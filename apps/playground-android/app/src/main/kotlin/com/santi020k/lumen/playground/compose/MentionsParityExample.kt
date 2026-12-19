@@ -20,7 +20,7 @@ internal fun MentionsParityExample() {
         LumenMentionOption("archived", "Albert — Archived", "albert", true))
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenMentions(if (spanish) "Menciones de ejemplo" else "Example mentions", value, { value = it }, options,
-            disabled = disabled, readOnly = readOnly, status = status,
+            enabled = !disabled, readOnly = readOnly, status = status,
             labels = if (spanish) LumenMentionsLabels("Sugerencias", "Sin coincidencias", "Cargando sugerencias",
                 "No se pudieron cargar las sugerencias", "Selección inválida", "Solo lectura") else LumenMentionsLabels())
         PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {

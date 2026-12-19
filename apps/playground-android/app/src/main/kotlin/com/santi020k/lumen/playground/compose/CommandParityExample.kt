@@ -26,7 +26,7 @@ fun CommandParityExample() {
     )))
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenButton(onClick = { open = true }, intent = LumenButtonIntent.Outline) {
-            LumenIcon(LumenIconName.Search, contentDescription = null, size = LumenIconSize.Sm)
+            LumenIcon(LumenIcons.Search, contentDescription = null, size = LumenIconSize.Sm)
             Spacer(Modifier.width(LumenSpacing.Sm))
             LumenText("Open commands")
         }

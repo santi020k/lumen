@@ -34,7 +34,7 @@ class IconButtonLoadingTest {
             LumenTheme {
                 Column {
                     LumenIconButton(
-                        name = LumenIconName.Check,
+                        name = LumenChromeIcons.Check,
                         contentDescription = "Save catalog",
                         onClick = { catalogClicks += 1 },
                         loading = loading.value,
@@ -44,7 +44,7 @@ class IconButtonLoadingTest {
                         tone = LumenButtonTone.Success
                     )
                     LumenIconButton(
-                        imageVector = lumenIconVector(LumenIconName.Check),
+                        imageVector = lumenIconVector(LumenChromeIcons.Check),
                         contentDescription = "Save vector",
                         onClick = { vectorClicks += 1 },
                         loading = loading.value,

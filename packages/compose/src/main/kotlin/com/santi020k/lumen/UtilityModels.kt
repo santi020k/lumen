@@ -177,9 +177,6 @@ internal fun getLumenLocalePair(locales: List<LumenLocaleOption>, value: String?
 
 // Toolbar ----------------------------------------------------------------------------------------
 
-/** The direction a [LumenToolbar] lays out its controls. */
-enum class LumenToolbarOrientation { Horizontal, Vertical }
-
 // Secret value -----------------------------------------------------------------------------------
 
 /** The state a [LumenSecretValue] reports to `onStateChange`. */

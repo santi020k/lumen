@@ -396,7 +396,7 @@ fun LumenErrorSummary(
             .semantics { isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)
     ) {
-        LumenGlyph(LumenIconName.CircleExclamationPoint, 18.dp, colors.danger, Modifier.padding(top = 1.dp))
+        LumenGlyph(LumenChromeIcons.CircleExclamationPoint, 18.dp, colors.danger, Modifier.padding(top = 1.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 heading,
@@ -624,10 +624,10 @@ private fun LumenFilterBarSummary(label: String, open: Boolean, expandedLabel: S
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LumenGlyph(LumenIconName.ListFilter, 16.dp, colors.inkMuted)
+        LumenGlyph(LumenChromeIcons.ListFilter, 16.dp, colors.inkMuted)
         Text(label, color = colors.ink, style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 20.sp), maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        LumenGlyph(LumenIconName.ChevronDown, 16.dp, colors.inkMuted, rotation = rotation)
+        LumenGlyph(LumenChromeIcons.ChevronDown, 16.dp, colors.inkMuted, rotation = rotation)
     }
 }
 
@@ -707,6 +707,6 @@ private fun LumenFilterPill(text: String, removeLabel: String?, enabled: Boolean
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (removable) LumenGlyph(LumenIconName.X, 14.dp, if (active) colors.ink else colors.inkMuted)
+        if (removable) LumenGlyph(LumenChromeIcons.X, 14.dp, if (active) colors.ink else colors.inkMuted)
     }
 }

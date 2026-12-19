@@ -32,6 +32,9 @@ if (!lumenComposeRepository.isPresent) {
     includeBuild("../../packages/compose") {
         dependencySubstitution {
             substitute(module("com.santi020k:lumen-compose")).using(project(":"))
+            substitute(module("com.santi020k:lumen-compose-icons")).using(project(":icons"))
+            substitute(module("com.santi020k:lumen-compose-phone")).using(project(":phone"))
+            substitute(module("com.santi020k:lumen-compose-qr")).using(project(":qr"))
             substitute(module("com.santi020k:lumen-compose-wear")).using(project(":wear"))
         }
     }

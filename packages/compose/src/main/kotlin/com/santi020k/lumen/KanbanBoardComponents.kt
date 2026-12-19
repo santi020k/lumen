@@ -92,7 +92,7 @@ fun LumenKanbanBoard(
                                                 val before = remaining.indexOfFirst { candidate ->
                                                     cardBounds[candidate.id]?.let { position.y < it.center.y } == true
                                                 }
-                                                val next = model.movingWithDetail(card.id, target.id, if (before < 0) remaining.size else before)
+                                                val next = model.movingWithDetail(card.id, target.id, if (before < 0) remaining.size else before, LumenKanbanMoveInput.Pointer)
                                                 if (next != null) { reportColumns(next.columns); reportMove?.invoke(next.detail) }
                                             }
                                         }
@@ -104,7 +104,7 @@ fun LumenKanbanBoard(
                                 columns.forEachIndexed { targetIndex, target ->
                                     val positions = if (target.id == column.id) listOf(index - 1, index + 1).filter { it in column.cards.indices } else listOf(target.cards.size)
                                     positions.forEach { position ->
-                                        val next = model.movingWithDetail(card.id, target.id, position)
+                                        val next = model.movingWithDetail(card.id, target.id, position, LumenKanbanMoveInput.Keyboard)
                                         LumenGhostIconButton(
                                             name = lumenKanbanMoveIcon(columnIndex, targetIndex, index, position),
                                             contentDescription = formatMove(card.label, target.label, position + 1),

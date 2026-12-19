@@ -25,8 +25,9 @@
 
 <!-- cspell:words screencap Automator Pandroid keyboardqualification performancequalification -->
 
-A polished Jetpack Compose reference application for `lumen-compose`, plus a local Wear
-application that compiles the separate `lumen-compose-wear` artifact. Only the phone application
+A polished Jetpack Compose reference application for `lumen-compose` with the icons, phone and QR
+artifacts, plus a local Wear application that compiles the separate `lumen-compose-wear` artifact.
+Both draw the system font; neither depends on `lumen-compose-fonts`. Only the phone application
 is published; the Wear OS application stays available for local testing and captures. The phone
 experience has four adaptive destinations: Home, complete Examples, the searchable Components
 catalog, and Settings.
@@ -115,7 +116,9 @@ and Google Play distribution.
 ## Candidate artifact checks
 
 Release canaries first publish the candidate AARs to the local staging repository, then force both
-consumers to resolve those artifacts instead of the included source build:
+consumers to resolve those artifacts instead of the included source build. The isolation task also
+fails if the phone app resolves an artifact it doesn't use, such as `lumen-compose-wear` or
+`lumen-compose-fonts`:
 
 ```bash
 (cd packages/compose && ./gradlew verifyMavenPublication)

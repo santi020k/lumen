@@ -40,7 +40,7 @@ import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenFieldGroup
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenSearchField
@@ -90,7 +90,7 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)
                         ) {
                             LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) {
-                                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                                LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                                 Spacer(Modifier.width(LumenSpacing.Sm))
                                 Text(text("Back to examples", "Volver a ejemplos"))
                             }
@@ -125,7 +125,7 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                             },
                             trailing = {
                                 LumenIcon(
-                                    LumenIconName.ChevronRight,
+                                    LumenIcons.ChevronRight,
                                     contentDescription = null,
                                     size = LumenIconSize.Md,
                                     tint = LocalLumenTheme.current.colors.inkMuted

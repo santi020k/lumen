@@ -1,0 +1,15 @@
+public final class com/santi020k/lumen/LumenFonts {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/santi020k/lumen/LumenFonts;
+	public final fun fontFamily (Ljava/lang/String;I)Landroidx/compose/ui/text/font/FontFamily;
+	public static synthetic fun fontFamily$default (Lcom/santi020k/lumen/LumenFonts;Ljava/lang/String;IILjava/lang/Object;)Landroidx/compose/ui/text/font/FontFamily;
+	public final fun getFamilies ()Ljava/util/Set;
+}
+
+public final class com/santi020k/lumen/LumenFontsKt {
+	public static final fun lumenBundledTypography (Ljava/lang/String;Landroidx/compose/material3/Typography;)Landroidx/compose/material3/Typography;
+	public static synthetic fun lumenBundledTypography$default (Ljava/lang/String;Landroidx/compose/material3/Typography;ILjava/lang/Object;)Landroidx/compose/material3/Typography;
+	public static final fun withBundledFont (Lcom/santi020k/lumen/LumenNamedTheme;)Lcom/santi020k/lumen/LumenNamedTheme;
+	public static final fun withBundledFont (Lcom/santi020k/lumen/LumenThemeTypography;)Lcom/santi020k/lumen/LumenThemeTypography;
+}
+

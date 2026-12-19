@@ -88,14 +88,15 @@ class KanbanBoardInteractionTest {
         } }
         rule.onNodeWithContentDescription("Move First to Work, position 2").performClick()
         rule.runOnIdle {
-            assertEquals(listOf(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1)), details)
+            assertEquals(listOf(LumenKanbanMoveDetail("a", "work", "work", LumenKanbanMoveInput.Keyboard)), details)
         }
         rule.onNodeWithContentDescription("Move First to Work, position 1").performClick()
         val destination = rule.onNodeWithContentDescription("Move Second to Work, position 1").fetchSemanticsNode().boundsInRoot.center
         drag("First", destination)
         rule.runOnIdle {
             assertEquals(3, details.size)
-            assertEquals(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1), details.last())
+            assertEquals(LumenKanbanMoveDetail("a", "work", "work", LumenKanbanMoveInput.Keyboard, beforeId = "b"), details[1])
+            assertEquals(LumenKanbanMoveDetail("a", "work", "work", LumenKanbanMoveInput.Pointer), details.last())
         }
     }
 

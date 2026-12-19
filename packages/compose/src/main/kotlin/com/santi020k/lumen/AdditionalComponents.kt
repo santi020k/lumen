@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,20 +57,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-enum class LumenButtonGroupOrientation {
-    Horizontal,
-    Vertical
-}
-
 @Composable
 fun LumenButtonGroup(
     modifier: Modifier = Modifier,
-    orientation: LumenButtonGroupOrientation = LumenButtonGroupOrientation.Horizontal,
+    orientation: Orientation = Orientation.Horizontal,
     content: @Composable () -> Unit
 ) {
     // Inside a toolbar a group is a tight run of compact controls, 2 dp apart.
     val gap = if (lumenInToolbar()) LumenToolbarMetrics.Gap else LumenSpacing.Sm
-    if (orientation == LumenButtonGroupOrientation.Horizontal && LocalDensity.current.fontScale < 2f) {
+    if (orientation == Orientation.Horizontal && LocalDensity.current.fontScale < 2f) {
         FlowRow(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(gap),
@@ -228,7 +224,7 @@ private fun LumenChipRemoveButton(label: String, enabled: Boolean, onRemove: () 
                 .background(colors.ink.copy(alpha = LumenChipRemoveFillOpacity), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            LumenGlyph(LumenIconName.X, 12.dp, colors.inkSoft)
+            LumenGlyph(LumenChromeIcons.X, 12.dp, colors.inkSoft)
         }
     }
 }
@@ -336,7 +332,7 @@ fun <T> LumenPicker(
     Box(modifier = modifier.onSizeChanged { anchorWidth = it.width }) {
         LumenFieldTrigger(
             text = selectedLabel,
-            trailingIcon = LumenIconName.ChevronDown,
+            trailingIcon = LumenChromeIcons.ChevronDown,
             expanded = open,
             enabled = controlEnabled,
             onClick = { expanded = !expanded },
