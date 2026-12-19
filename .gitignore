@@ -35,6 +35,9 @@ playwright-report/
 test-results/
 blob-report/
 
+# Screenshot baselines, checked out from santi020k/lumen-visual-baselines.
+.visual-baselines/
+
 # Cloudflare Wrangler's local state and development variables.
 .wrangler/
 .dev.vars

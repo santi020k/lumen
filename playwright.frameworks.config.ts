@@ -22,6 +22,9 @@ export default defineConfig({
   ],
   reporter: process.env.CI ? 'github' : 'list',
   retries: 0,
+  // The screenshots live in santi020k/lumen-visual-baselines at the commit tests/visual/baselines.json
+  // pins. `pnpm run test:framework-visual` fetches them into .visual-baselines first.
+  snapshotDir: './.visual-baselines/tests/frameworks',
   testDir: './tests/frameworks',
   testMatch: 'framework-visual-hosts.spec.ts',
   workers: playwrightWorkers,

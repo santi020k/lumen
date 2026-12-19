@@ -488,9 +488,12 @@ Still open for 7.0.0:
 
 - **P1: Swift mirror setup.** Create the `santi020k/lumen-swift` repository, its deploy key and the
   Infisical secret before the 7.0.0 release, as the runbook lists.
-- **P2: Visual baselines.** Keep new `tests/visual` baselines out of Git through Git LFS or a
-  separate repository. The Apple native workflow compares the `visual` and `framework-visual`
-  suites against them on macOS, so CI must still be able to fetch them.
+- **P1: Visual baselines repository.** The Playwright screenshots moved to
+  `santi020k/lumen-visual-baselines`, and `tests/visual/baselines.json` pins its seed commit
+  `cf528bf7d`, which so far exists only in the local `.visual-baselines/` checkout. Create the empty
+  public repository and run `git -C .visual-baselines push -u origin main` before pushing
+  `release/v7.0.0`: the Apple native `visual` and `framework-visual` checks fetch the pinned commit
+  from GitHub. See [Contributing](../CONTRIBUTING.md) for the refresh steps.
 - **P2: React Native icon codemod** from `name=` to `icon=`, beyond the doctor report.
 - **P2: `@lucide/icons` in core.** It is a runtime dependency for the `/icons` and `/icon-loader`
   subpaths only, and installs 44 MB for React Native apps that never import it. Make it an optional

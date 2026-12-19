@@ -366,6 +366,23 @@ Run `pnpm run test:visual` for documentation screenshots. It builds the dependen
 server. `test:visual:update` uses the same preparation. Direct `pnpm exec playwright test` requires
 `pnpm run prepare:visual` first. Screenshot assertions and server-start limits remain unchanged.
 
+The screenshot baselines live in the
+[`santi020k/lumen-visual-baselines`](https://github.com/santi020k/lumen-visual-baselines)
+repository, not here, because each refresh of the full-page set would add hundreds of megabytes to
+Lumen's history. `tests/visual/baselines.json` pins the commit a Lumen revision was checked
+against. `test:visual` and `test:framework-visual` fetch only that commit, and only their suite's
+folder, into the ignored `.visual-baselines/` checkout before Playwright starts. To change
+screenshots:
+
+1. Run `pnpm run test:visual:update` or `pnpm run test:framework-visual:update`. Playwright writes
+   the new screenshots into `.visual-baselines/`.
+2. Run `pnpm run push:visual-baselines`. It commits them, pushes them to the baselines
+   repository and writes the new commit to `tests/visual/baselines.json`.
+3. Commit `tests/visual/baselines.json` with the change that moved the screenshots.
+
+The checkout keeps unpublished screenshots: a suite won't move it to another pin until you publish
+or discard them there.
+
 `pnpm run test:a11y` likewise runs `prepare:a11y` before Playwright starts its preview server.
 Preparation builds the docs dependencies, including the Expo web playground, through Turbo with
 two concurrent tasks and reuses valid build caches. It then refreshes the embedded native preview

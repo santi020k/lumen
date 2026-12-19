@@ -115,6 +115,9 @@ and visual guidance.
   bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).
 - Keep generated or built output out of commits unless the repo already tracks it.
+- Playwright screenshot baselines live in `santi020k/lumen-visual-baselines`, not in this
+  repository. After `test:visual:update`, run `pnpm run push:visual-baselines` and commit the
+  updated `tests/visual/baselines.json` pin with the change.
 
 ## Commands
 

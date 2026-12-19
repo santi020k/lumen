@@ -31,6 +31,9 @@ export default defineConfig({
   ],
   reporter: process.env.CI ? 'github' : 'list',
   retries: 0,
+  // The screenshots live in santi020k/lumen-visual-baselines at the commit tests/visual/baselines.json
+  // pins. `pnpm run test:visual` fetches them into .visual-baselines first.
+  snapshotDir: './.visual-baselines/tests/visual',
   testDir: './tests/visual',
   // Room for page setup plus a slow capture on a busy macOS runner.
   timeout: 60_000,
