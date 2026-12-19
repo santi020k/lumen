@@ -10,7 +10,7 @@ import {
   buildDioxusCss,
   embedLocalFontUrls,
   inlineImports,
-  removeDuplicateFontFaces
+  splitFontFaces
 } from './generate-dioxus-css.mjs'
 import { buildDioxusChartPaints, readDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
@@ -135,42 +135,60 @@ test('external, embedded, non-font and quoted lookalike URLs remain unchanged', 
   assert.equal(await embedLocalFontUrls(css, '/unused/entry.css'), css)
 })
 
-test('repeated font faces keep only their first declaration', () => {
+test('font faces move out of the stylesheet, and repeats keep only their first declaration', () => {
   const inter = '@font-face { font-family: "Lumen Inter"; src: url("data:font/woff2;base64,AAAA"); }'
   const geist = '@font-face { font-family: "Lumen Geist"; src: url("data:font/woff2;base64,BBBB"); }'
   const css = [inter, '.a { b: c; }', geist, inter, '@layer theme {', inter, '}', '.d { e: f; }'].join('\n')
 
-  assert.equal(
-    removeDuplicateFontFaces(css),
-    [inter, '.a { b: c; }', geist, '@layer theme {', '}', '.d { e: f; }'].join('\n')
-  )
+  assert.deepEqual(splitFontFaces(css), {
+    css: ['.a { b: c; }', '@layer theme {', '}', '.d { e: f; }'].join('\n'),
+    faces: [inter, geist]
+  })
+})
+
+test('a stylesheet without font faces, or with only lookalike at-rules, is returned unchanged', () => {
+  const css = [
+    '@layer a { .b { c: d; } }',
+    '@font-feature-values Font { @swash { fancy: 1; } }',
+    '@font-faces { a: b; }'
+  ].join('\n')
+
+  assert.deepEqual(splitFontFaces(css), { css, faces: [] })
 })
 
 test('font faces in comments and strings are not rules', () => {
   const css = [
-    '@font-face { font-family: "A"; }',
     '/* @font-face { font-family: "A"; } */',
     '.x::before { content: "@font-face { font-family: \\"A\\"; }"; }'
   ].join('\n')
 
-  assert.equal(removeDuplicateFontFaces(css), css)
+  const face = '@font-face { font-family: "A"; }'
+
+  assert.deepEqual(splitFontFaces(`${face}\n${css}`), { css, faces: [face] })
 })
 
-test('font face deduplication rejects an unterminated rule and stays linear', () => {
-  assert.throws(() => removeDuplicateFontFaces('@font-face { font-family: "A";'), /Unterminated @font-face/u)
+test('font face extraction rejects an unterminated rule and stays linear', () => {
+  assert.throws(() => splitFontFaces('@font-face { font-family: "A";'), /Unterminated @font-face/u)
 
   const rule = '@font-face { font-family: "A"; }\n'
   const started = performance.now()
-  const css = removeDuplicateFontFaces(rule.repeat(50_000))
+  const { css, faces } = splitFontFaces(`${rule.repeat(50_000)}.a { b: c; }`)
 
-  assert.equal(css, rule)
+  assert.equal(css, '.a { b: c; }')
+
+  assert.deepEqual(faces, [rule.trim()])
 
   assert.ok(performance.now() - started < 2000)
 })
 
-test('the bundled stylesheet declares each font face once', async () => {
-  const css = await buildDioxusCss()
-  const faces = css
+test('the bundled stylesheet has no font faces, and the fonts stylesheet declares each face once', async () => {
+  const { css, fonts } = await buildDioxusCss()
+
+  assert.doesNotMatch(css, /@font-face/u)
+
+  assert.doesNotMatch(css, /data:font\/woff2/u)
+
+  const faces = fonts
     .split('@font-face')
     .slice(1)
     .map(rule => rule.slice(0, rule.indexOf('}')))
@@ -178,16 +196,33 @@ test('the bundled stylesheet declares each font face once', async () => {
   assert.ok(faces.length > 0)
 
   assert.equal(new Set(faces).size, faces.length)
+
+  assert.ok(faces.every(face => face.includes('data:font/woff2;base64,')))
+
+  assert.doesNotMatch(fonts, /url\(["']?\.\.?\/[^)]*\.woff2/u)
+})
+
+test('every theme font in the bundled stylesheet has a face and a system fallback', async () => {
+  const { css, fonts } = await buildDioxusCss()
+  const stacks = [...css.matchAll(/--ui-font(?:-heading|-mono)?:([^;]*);/gu)].map(match => match[1].trim())
+  const families = new Set(stacks.flatMap(stack => stack.split(',').map(family => family.trim())))
+  const lumenFamilies = [...families].filter(family => family.startsWith('"Lumen '))
+
+  assert.ok(lumenFamilies.length > 0)
+
+  for (const family of lumenFamilies) assert.ok(fonts.includes(`font-family: ${family};`), family)
+
+  for (const stack of stacks) {
+    const fallback = stack.split(',').at(-1).trim()
+
+    assert.ok(['sans-serif', 'serif', 'monospace', 'initial', 'inherit'].includes(fallback), stack)
+  }
 })
 
 test('the bundled stylesheet is self-contained and carries the button resets', async () => {
-  const css = await buildDioxusCss()
+  const { css } = await buildDioxusCss()
 
   assert.doesNotMatch(css, /@import/u)
-
-  assert.match(css, /data:font\/woff2;base64,/u)
-
-  assert.doesNotMatch(css, /url\(["']?\.\.?\/[^)]*\.woff2/u)
 
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 
