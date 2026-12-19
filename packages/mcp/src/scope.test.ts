@@ -12,6 +12,7 @@ import {
   scopeFromSearchParams,
   scopeInstructions,
   scopePlatforms,
+  structuredOption,
   targetOption
 } from './scope.js'
 
@@ -202,5 +203,16 @@ describe('scopeFromSearchParams', () => {
       'This server is scoped to react (set by ?target= in the server URL); framework defaults to react. ' +
         'Remove ?target= from the server URL for every tool.'
     )
+  })
+})
+
+describe('structuredOption', () => {
+  it('reads the flag, the environment and the URL', () => {
+    expect(structuredOption({})).toBe(false)
+    expect(structuredOption({ argv: ['--target', 'react', '--structured'] })).toBe(true)
+    expect(structuredOption({ env: 'TRUE' })).toBe(true)
+    expect(structuredOption({ env: '0' })).toBe(false)
+    expect(structuredOption({ searchParams: new URLSearchParams('target=react&structured=1') })).toBe(true)
+    expect(structuredOption({ searchParams: new URLSearchParams('structured=no') })).toBe(false)
   })
 })

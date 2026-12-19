@@ -11,7 +11,7 @@ const searchCases = JSON.parse(await readFile(new URL('../evaluations/search-cas
 const searchOnly = process.argv.includes('--search-only')
 const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
 const client = new Client({ name: 'lumen-mcp-evaluation', version: '1.0.0' })
-const server = createLumenServer()
+const server = createLumenServer({ structured: true })
 
 await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 

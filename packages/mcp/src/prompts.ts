@@ -122,7 +122,7 @@ const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'dioxus')
     return 'Read each selected contract with lumen_get_component, framework "dioxus", at detail "usage"; request "source" only for a specific missing detail.'
 
-  return 'Read each selected contract with lumen_get_component at detail "usage" for the target framework; request "source" only for a specific missing detail.'
+  return 'Read every selected contract in one lumen_get_components call for the target framework, then write the code; use lumen_get_component only for a name the batch deferred or lumen_validate keeps rejecting.'
 }
 
 const reviewContractStep = (target: LumenPromptTarget | undefined): string => {

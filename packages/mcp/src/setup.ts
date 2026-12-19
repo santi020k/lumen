@@ -20,6 +20,7 @@ import { resolveImportStatements } from './imports.js'
 import { normalize } from './normalize.js'
 import { resolveTheme } from './themes.js'
 import { type LumenToolResult, resolveComponent, resolveNativeComponent, resolveRecipe } from './tools.js'
+import { reactTranslationGuide } from './translations.js'
 
 export const lumenPackageManagers = ['pnpm', 'npm', 'yarn', 'bun'] as const
 
@@ -1095,6 +1096,9 @@ const formatSetup = (setup: LumenSetupDetails): string => {
       ...setup.recipe.instructions.map(line => `- ${line}`)
     )
   }
+
+  // React agents bring shadcn/ui and Radix names; the guide maps them before the first draft.
+  if (setup.target === 'react') sections.push('', '## Coming from shadcn/ui or Radix', ...reactTranslationGuide())
 
   sections.push('', '## Verify', ...setup.verification.map(line => `- ${line}`))
 

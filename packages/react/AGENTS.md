@@ -57,3 +57,37 @@ ls node_modules/@santi020k/lumen-react/dist/types
 
 `dist/types/index.json` maps each component to its file, exports and stylesheets. Search it with
 `grep` for one name instead of reading it whole.
+
+## Write first, then check
+
+Lumen components wrap native HTML, so most screens need no lookup beyond this card. Write the code,
+run the type check or `lumen_validate`, and look up only what fails.
+
+```tsx
+<Button variant="default|secondary|outline|ghost|link|destructive" size="default|sm|lg|icon" loading asChild>
+<Card variant density="compact|comfortable|spacious"><CardHeader><CardTitle/><CardDescription/></CardHeader><CardContent/><CardFooter/></Card>
+<Stack gap="related|group|section">  <Grid>  <PageHeader title description actions eyebrow />
+<Field invalid describedBy="hint"><Label htmlFor="id"/><Input id="id"/><p id="hint"/><FieldError/></Field>
+<Select id options={[{ value, label }]} value onValueChange placeholder />
+<Combobox id list="options-id" options emptyMessage onValueChange />
+<Switch checked onChange={e => set(e.currentTarget.checked)} aria-label />   // Checkbox the same
+<RadioGroup aria-label><label><input type="radio" name value/> Text</label></RadioGroup>
+<Table><table><thead><tr><th scope="col"/></tr></thead><tbody><tr><td/></tr></tbody></table></Table>
+<Tabs defaultValue><TabsList><TabsTrigger value/></TabsList><TabsPanel value/></Tabs>
+<Dialog open onOpenChange aria-labelledby><DialogHeader><DialogTitle id/></DialogHeader><DialogBody/><DialogFooter><DialogClose/></DialogFooter></Dialog>
+<Accordion><details><summary/>…</details></Accordion>
+<Alert variant="default|success|warning|destructive"><strong/><p/></Alert>
+<Badge variant="default|secondary|outline|success|warning|destructive|info">
+<Empty><h2/><p/>actions</Empty>   <Avatar src alt fallback />   <Progress value max />
+<Stat><StatLabel/><StatValue/><StatTrend/></Stat>
+<ToastProvider>…</ToastProvider> + useToast().create({ title, description, variant })
+<ThemeToggle />  or  useThemeToggle()
+```
+
+Names from shadcn/ui or Radix that Lumen doesn't have: `DialogContent`, `DialogTrigger`,
+`TableRow`, `TableHeader`, `TabsContent` (use `TabsPanel`), `SelectItem`, `AccordionItem`,
+`AvatarImage`, `AlertTitle`, `EmptyState` (use `Empty`), `FormField`, `Toaster` (use
+`ToastProvider`), `ThemeProvider`, `useTheme`, `Text` and `Heading` (use native elements). Props
+they don't have: `onCheckedChange` (use `onChange`), `label` on `Switch` or `Select` (use `Label`
+or a `<label>`), `leftIcon` (put the icon in the children), `tone` on `Badge` or `Alert` (use
+`variant`). `lumen_validate` gives the Lumen form for each.

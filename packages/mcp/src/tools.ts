@@ -1511,6 +1511,13 @@ export const getComponent = (args: ComponentLookupArgs, data: LumenData = loadLu
 /** Most names one lumen_get_components call reads. */
 export const maxBatchComponents = 30
 
+/**
+ * Most names one lumen_get_components request may carry. A screen often needs a few more than
+ * `maxBatchComponents`; rejecting the request costs the agent a retry, so names past the first
+ * `maxBatchComponents` come back in `deferred` instead.
+ */
+export const maxRequestedComponents = 60
+
 export type BatchDetailLevel = Exclude<ComponentDetailLevel, 'source'>
 
 /** A recipe that already composes several of the requested components for the selected framework. */
@@ -1522,12 +1529,20 @@ export interface BatchRecipeSuggestion {
 }
 
 /**
- * Most characters of component entries, hooks, shared notes, related parts and types one
- * lumen_get_components result carries. MCP clients cap a tool result (Claude Code at 25,000 tokens
- * by default); components past the budget are named in `deferred` for a second call instead of
- * overflowing the result.
+ * Most characters of component entries, hooks, related parts and types one lumen_get_components
+ * result carries: web entries count the text the model reads, Dioxus entries their JSON. MCP clients
+ * cap a tool result (Claude Code at 25,000 tokens by default); components past the budget are named
+ * in `deferred` for a second call instead of overflowing the result.
  */
 export const maxBatchCharacters = 40_000
+
+/**
+ * Text results of web batches count the compact text instead, which carries about twice as many
+ * contracts per character as JSON. A deferred name costs the agent another request that sends its
+ * whole context again, so a screen's worth of contracts (about 30) fits in one result, still well under
+ * the 25,000-token cap. Structured results keep `maxBatchCharacters` of JSON.
+ */
+export const maxWebBatchCharacters = 60_000
 
 type ApiReferenceRow = LumenComponentSnapshot['apiReference'][number]
 type FrameworkBehavior = NonNullable<LumenFrameworkSnapshot['behavior']>
@@ -1932,12 +1947,51 @@ const batchReactAdditions = (
   }
 }
 
+/** Longest description a batch line keeps; contracts for one component keep the full text. */
+const maxBatchDescription = 120
+
+/**
+ * The first sentence of a description, cut at a word near `max` characters. A linear scan: the
+ * text comes from the catalog, but nothing here may backtrack on long input.
+ */
+export const briefText = (text: string, max = maxBatchDescription): string => {
+  const trimmed = text.trim()
+  let end = trimmed.length
+
+  for (let index = 0; index < trimmed.length - 1; index++) {
+    const char = trimmed.charAt(index)
+
+    if ((char === '.' || char === '!' || char === '?') && trimmed.charAt(index + 1) === ' ') {
+      end = index + 1
+
+      break
+    }
+  }
+
+  const sentence = trimmed.slice(0, end)
+
+  if (sentence.length <= max) return sentence
+
+  const space = sentence.lastIndexOf(' ', max - 1)
+
+  return `${sentence.slice(0, space > max / 2 ? space : max - 1)}…`
+}
+
+// A named type such as LumenGlassProp says something its literal values don't; a literal union adds nothing.
+const isNamedType = (type: string): boolean => {
+  for (const char of type) {
+    if (char === '|' || char === "'" || char === '"' || char === ' ') return false
+  }
+
+  return type.length > 0
+}
+
 const formatBatchProp = (prop: BatchProp): string =>
   [
     `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.values ?? prop.type}`,
-    prop.values ? ` (${prop.type})` : '',
+    prop.values && isNamedType(prop.type) ? ` (${prop.type})` : '',
     prop.defaultValue ? ` = ${prop.defaultValue}` : '',
-    prop.description ? ` — ${prop.description}` : ''
+    prop.description ? ` — ${briefText(prop.description)}` : ''
   ].join('')
 
 const formatBatchProps = (entry: BatchWebComponent): string => {
@@ -1945,43 +1999,98 @@ const formatBatchProps = (entry: BatchWebComponent): string => {
 
   const props = entry.props ?? []
 
-  if (props.length === 0) return formatProps({ props: [], propsExtends: entry.propsExtends ?? null })
+  if (props.length === 0) {
+    return entry.propsExtends ? `Props: those of ${entry.propsExtends}` : 'Props: none of its own'
+  }
 
-  const header = entry.propsExtends ? `Props (extends ${entry.propsExtends}):` : 'Props:'
+  const header = entry.propsExtends ? `Props (also ${entry.propsExtends}):` : 'Props:'
 
   return [header, ...props.map(formatBatchProp)].join('\n')
 }
+
+/** One line per part: its props inline, its stylesheet already in the merged imports. */
+const formatBatchParts = (parts: readonly WebPart[]): string[] =>
+  parts.map(part => {
+    const props = part.props.map(prop => `${prop.name}${prop.optional ? '?' : ''}: ${prop.type}`)
+    const extended = part.propsExtends ? [`…${part.propsExtends}`] : []
+    const signature = [...props, ...extended].join('; ')
+
+    return `- ${part.name}${part.description ? ` — ${briefText(part.description)}` : ''}${signature ? ` { ${signature} }` : ''}`
+  })
+
+/** The keys of a row such as "Enter, Space on the trigger": the text before " on ", split at commas. */
+const rowKeys = (key: string): string[] => {
+  const target = key.indexOf(' on ')
+
+  return (target === -1 ? key : key.slice(0, target))
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean)
+}
+
+/** Keys only: a component handles its own keyboard support, and lumen_get_component has each key's action. */
+const keyboardLine = (rows: readonly { key: string }[] | undefined): string =>
+  rows && rows.length > 0
+    ? `Keyboard (built in): ${[...new Set(rows.flatMap(row => rowKeys(row.key)))].join(', ')}`
+    : ''
+
+/** Whether an example drives the component through its hook, so the hook's options matter. */
+const exampleUsesHook = (example: string | undefined, hook: string): boolean => example?.includes(`${hook}(`) ?? false
 
 const formatBatchWebComponent = (entry: BatchWebComponent, language: string): string => {
   const sections = [
     `# ${entry.name}`,
     entry.description,
     entry.tagName ? `Custom element: <${entry.tagName}>` : '',
-    typesFileLine(entry.typesFile),
-    entry.hook ? `Hook: ${entry.hook} (options and controller under Hooks)` : '',
-    entry.relatedComponents ? `Related components: ${entry.relatedComponents.join(', ')}` : ''
+    entry.relatedComponents ? `Parts and companions: ${entry.relatedComponents.join(', ')}` : ''
   ].filter(Boolean)
 
   if (entry.example !== undefined) {
-    sections.push('', formatBatchProps(entry))
+    sections.push(formatBatchProps(entry))
 
-    if (entry.parts) sections.push('', '## Parts', ...formatParts({ parts: entry.parts }))
+    if (entry.parts) sections.push('Parts:', ...formatBatchParts(entry.parts))
 
-    sections.push('', '## Example', `\`\`\`${language}`, entry.example, '```')
+    sections.push(`\`\`\`${language}`, entry.example, '```')
   }
 
-  appendBehaviorSections(sections, entry.behavior)
+  if (entry.hook && exampleUsesHook(entry.example, entry.hook)) sections.push(`Hook: ${entry.hook} (under Hooks)`)
 
-  appendGuidanceSections(sections, {
-    apiReference: entry.apiReference ?? [],
-    guidance: entry.guidance,
-    keyboardInteractions: entry.keyboardInteractions ?? [],
-    runtimeEvents: entry.runtimeEvents ?? []
-  })
-
-  if (entry.sharedAttributes) {
-    sections.push(`Shared attributes: ${entry.sharedAttributes.join(', ')} (rows under Shared attributes)`)
+  // Setup that every component shares is listed once under Behavior; options and controllers stay here.
+  if (entry.behavior?.options || entry.behavior?.controller) {
+    sections.push(
+      ...behaviorDetailLines({
+        ...(entry.behavior.controller ? { controller: entry.behavior.controller } : {}),
+        ...(entry.behavior.options ? { options: entry.behavior.options } : {}),
+        setup: ''
+      }).filter(Boolean)
+    )
   }
+
+  if (entry.guidance) sections.push(`Use: ${entry.guidance.when}`)
+
+  const keyboard = keyboardLine(entry.keyboardInteractions)
+
+  if (keyboard) sections.push(keyboard)
+
+  if (entry.apiReference) {
+    sections.push(
+      language === 'tsx' ? 'More props:' : 'Attributes:',
+      ...entry.apiReference.map(row => {
+        const description = briefText(row.description)
+
+        return `- \`${row.attribute}\` ${row.values}${description ? ` — ${description}` : ''}`
+      })
+    )
+  }
+
+  // React passes callbacks instead of listening for runtime events.
+  if (entry.runtimeEvents && language !== 'tsx') {
+    sections.push(
+      `Events: ${entry.runtimeEvents.map(event => `${event.name} (${briefText(event.when, 80)})`).join('; ')}`
+    )
+  }
+
+  if (entry.sharedAttributes) sections.push(`Shared attributes: ${entry.sharedAttributes.join(', ')}`)
 
   return sections.join('\n')
 }
@@ -2021,19 +2130,52 @@ const formatBatchDioxusComponent = (entry: BatchDioxusComponent): string => {
   return sections.join('\n')
 }
 
-const formatBatchShared = (summary: BatchSummary): string[] => [
-  ...(summary.setup ? ['', '## Setup', summary.setup] : []),
-  ...Object.entries(summary.hooks ?? {}).flatMap(([name, hook], index) => [
-    ...(index === 0 ? ['', '## Hooks'] : []),
+/** What the shared sections need to know about the listed web components. */
+interface BatchTextContext {
+  /** Behavior setup sentences, each once, such as "Mount UIPrimitives once in the layout". */
+  behaviorSetups: string[]
+  /** Hooks an example calls; other hooks are named in one line, since the components need no hook. */
+  usedHooks: ReadonlySet<string>
+}
+
+const formatBatchHooks = (hooks: Readonly<Record<string, BatchHook>>, used: ReadonlySet<string>): string[] => {
+  const entries = Object.entries(hooks)
+
+  if (entries.length === 0) return []
+
+  const detailed = entries.filter(([name]) => used.has(name))
+  const unused = entries.filter(([name]) => !used.has(name)).map(([name]) => name)
+
+  return [
     '',
-    `### ${name}`,
-    ...behaviorDetailLines(hook)
-  ]),
+    '## Hooks',
+    ...detailed.flatMap(([name, hook]) => [
+      '',
+      `### ${name}`,
+      ...behaviorDetailLines({ ...hook, setup: briefText(hook.setup) })
+    ]),
+    ...(unused.length > 0
+      ? [
+          '',
+          `Optional headless hooks, not needed with the components: ${unused.join(', ')}. lumen_get_component lists their options.`
+        ]
+      : [])
+  ]
+}
+
+const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): string[] => [
+  ...(summary.setup ? ['', '## Setup', summary.setup] : []),
+  ...(context.behaviorSetups.length > 0 ? ['', '## Behavior', ...context.behaviorSetups] : []),
+  ...formatBatchHooks(summary.hooks ?? {}, context.usedHooks),
   ...(summary.sharedApiReference
     ? [
         '',
         '## Shared attributes',
-        ...summary.sharedApiReference.map(row => `- \`${row.attribute}\` ${row.values} — ${row.description}`)
+        ...summary.sharedApiReference.map(row => {
+          const description = briefText(row.description)
+
+          return `- \`${row.attribute}\` ${row.values}${description ? ` — ${description}` : ''}`
+        })
       ]
     : []),
   ...(summary.groups ?? []).flatMap((group, index) => [
@@ -2045,7 +2187,17 @@ const formatBatchShared = (summary: BatchSummary): string[] => [
   ])
 ]
 
-const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSummary, texts: readonly string[]) =>
+const batchTextContext = (entries: readonly BatchWebComponent[], hooks: Readonly<Record<string, BatchHook>>) => ({
+  behaviorSetups: [...new Set(entries.flatMap(entry => (entry.behavior?.setup ? [entry.behavior.setup] : [])))],
+  usedHooks: new Set(Object.keys(hooks).filter(name => entries.some(entry => exampleUsesHook(entry.example, name))))
+})
+
+const formatBatchText = (
+  framework: ComponentFrameworkFilter,
+  summary: BatchSummary,
+  texts: readonly string[],
+  context: BatchTextContext
+) =>
   [
     `# ${texts.length} Lumen component contract(s) for ${framework}`,
     '',
@@ -2070,12 +2222,12 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
       ? [
           '',
           '## Deferred',
-          `These did not fit in one result. Call lumen_get_components again with: ${summary.deferred.join(', ')}.`
+          `These did not fit in one result. Call lumen_get_components again with: ${summary.deferred.join(', ')}, at the same detail: a summary leaves out the props.`
         ]
       : []),
-    ...formatBatchShared(summary),
-    ...texts.flatMap(text => ['', '---', '', text]),
-    ...(summary.parts ? ['', '---', '', '## Related parts', ...formatParts({ parts: summary.parts })] : []),
+    ...formatBatchShared(summary, context),
+    ...texts.flatMap(text => ['', text]),
+    ...(summary.parts ? ['', '## Related parts', ...formatBatchParts(summary.parts)] : []),
     ...formatTypes(summary.types)
   ].join('\n')
 
@@ -2094,7 +2246,8 @@ export const getComponents = (
     framework?: ComponentFrameworkFilter | undefined
     names: readonly string[]
   },
-  data: LumenData = loadLumenData()
+  data: LumenData = loadLumenData(),
+  options: { structured?: boolean | undefined } = {}
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
@@ -2114,6 +2267,7 @@ export const getComponents = (
   const parts = new Map<string, WebPart>()
   const types = new Map<string, string>()
   const names = args.names.slice(0, maxBatchComponents)
+  const overflow = args.names.slice(maxBatchComponents, maxRequestedComponents)
   // Requested components keep their own entries, so they are never listed again as related parts.
   const requested = new Set(names.flatMap(name => findComponent(name, data)?.component.name ?? []))
   let used = 0
@@ -2157,14 +2311,20 @@ export const getComponents = (
         ? batchReactAdditions(component, requested, { parts, types }, data)
         : { parts: [], styleImports: [], types: [] }
 
+    // Text results are measured as the text the model reads; structured results and Dioxus entries by their JSON.
     const size =
-      jsonLength(entry) +
-      (hook ? jsonLength(hook.value) : 0) +
-      (group ? jsonLength(group) : 0) +
-      (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
-      (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
+      web && !options.structured
+        ? formatBatchWebComponent(web.entry, batchLanguages[framework]).length +
+          (hook ? behaviorDetailLines(hook.value).join('\n').length : 0) +
+          formatBatchParts(additions.parts).join('\n').length +
+          additions.types.reduce((total, [, text]) => total + text.length + 1, 0)
+        : jsonLength(entry) +
+          (hook ? jsonLength(hook.value) : 0) +
+          (group ? jsonLength(group) : 0) +
+          (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
+          (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
 
-    if (included.size > 0 && used + size > maxBatchCharacters) {
+    if (included.size > 0 && used + size > (web && !options.structured ? maxWebBatchCharacters : maxBatchCharacters)) {
       deferred.push(component.name)
 
       continue
@@ -2196,6 +2356,16 @@ export const getComponents = (
     if ('hook' in contract && contract.hook) importHooks.add(contract.hook)
 
     if ('packageName' in contract) packages.add(contract.packageName)
+  }
+
+  // Names past the per-call limit wait for the next call, unless an earlier name already covered them.
+  for (const name of overflow) {
+    const known = findComponent(name, data)?.component.name
+    const deferredName = known ?? name
+
+    if (resolved.has(deferredName) || deferred.includes(deferredName)) continue
+
+    deferred.push(deferredName)
   }
 
   const shared = hoistSharedAttributes(webEntries)
@@ -2237,7 +2407,7 @@ export const getComponents = (
   return {
     data: { components, framework, ...summary },
     ...(components.length === 0 ? { isError: true } : {}),
-    text: formatBatchText(framework, summary, texts)
+    text: formatBatchText(framework, summary, texts, batchTextContext(shared.components, summary.hooks ?? {}))
   }
 }
 

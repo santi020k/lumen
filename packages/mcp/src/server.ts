@@ -32,7 +32,9 @@ import {
   lumenProjectOutputSchema,
   lumenProjectScanLimits,
   maxProjectPathLength,
-  readLumenProjectUsage
+  projectContextLines,
+  readLumenProjectUsage,
+  scanLumenProject
 } from './project.js'
 import { registerLumenPrompts } from './prompts.js'
 import { type LumenServerScope, scopeFrameworks, scopeInstructions, scopePlatforms } from './scope.js'
@@ -60,6 +62,7 @@ import {
   listComponents,
   listNativeComponents,
   maxBatchComponents,
+  maxRequestedComponents,
   resolveNativeComponent,
   type SearchResult,
   search
@@ -375,6 +378,12 @@ const toMcpResult = (result: LumenToolResult) => ({
   structuredContent: structuredData(result.data)
 })
 
+// Without structured output the model reads only the text, which is written for it.
+const toTextResult = (result: LumenToolResult) => ({
+  content: [{ text: result.text, type: 'text' as const }],
+  isError: result.isError ?? false
+})
+
 /** lumen_validate with projectPath: compare the snippet with the components the local app already uses. */
 const validateInProject = async (
   args: { code: string; framework: LumenFramework; projectPath?: string | undefined },
@@ -456,6 +465,12 @@ export interface LumenServerOptions {
   project?: { cwd: string } | undefined
   /** Register only the tools these kinds of project use and default to their framework; omit for every tool. */
   scope?: LumenServerScope | undefined
+  /**
+   * Also return each result as `structuredContent` and declare each tool's output schema. Off by
+   * default: clients such as Claude Code give the model the structured JSON instead of the text, and
+   * the JSON is larger and harder for a model to read. Turn it on for programmatic clients.
+   */
+  structured?: boolean | undefined
 }
 
 const isWebFramework = (framework: LumenComponentFramework): framework is LumenFramework => framework !== 'dioxus'
@@ -510,6 +525,27 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const frameworkContractNote = `Framework contract to return${hasDioxus ? '; dioxus is the lumen-dioxus Rust crate' : ''}.`
   // Project tools read the local disk, so only a stdio server that passes `project` gets them.
   const localProject = webFrameworks.length > 0 ? options.project : undefined
+  const structured = options.structured ?? false
+  const respond = structured ? toMcpResult : toTextResult
+
+  /**
+   * A local server leads setup and contract results with the existing app's appearance and variants,
+   * so a session adding a page or a sibling app sees them without asking for lumen_get_project.
+   */
+  const withProjectContext = async <Data>(result: LumenToolResult<Data>): Promise<LumenToolResult<Data>> => {
+    if (!localProject) return result
+
+    try {
+      const lines = projectContextLines(await scanLumenProject(undefined, { cwd: localProject.cwd }))
+
+      return lines.length > 0 ? { ...result, text: `${lines.join('\n')}\n\n${result.text}` } : result
+    } catch {
+      return result
+    }
+  }
+  // An output schema obliges the server to send structured content, so it is declared only with it.
+  const outputSchemaFor = <Schema>(schema: Schema): { outputSchema?: Schema } =>
+    structured ? { outputSchema: schema } : {}
 
   const server = new McpServer(
     { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion },
@@ -517,8 +553,10 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       instructions:
         'Compare resolved installed versions with lumen_check_compatibility; on a mismatch use the installed public types or a matching catalog. ' +
         'lumen://meta gives the snapshot versions and lumen://diagnostics checks a new connection. ' +
-        'Read lumen://rules only when no Lumen skill is loaded or you need the full docs index. Search or list the catalog, ' +
-        'then inspect the selected web, Dioxus, or native component for the target framework or platform at usage detail before requesting source. ' +
+        'Read lumen://rules only when no Lumen skill is loaded or you need the full docs index. ' +
+        'To build a web screen, get every planned component in one lumen_get_components call, write the code, then run lumen_validate: ' +
+        'it names the Lumen form of names other libraries use, such as DialogContent or TableRow, so fix what it reports instead of reading type files. ' +
+        'Use lumen_get_component only for a component the batch left out or the validator keeps rejecting. ' +
         'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
         'and lumen_search_icons with framework for icon names and target snippets. ' +
         'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.' +
@@ -561,12 +599,12 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const unusedIconFilters = { ...(iconTargets.length > 0 ? {} : { framework: true as const }) }
 
   const runSearch = (args: Parameters<typeof search>[0]) =>
-    toMcpResult(
+    respond(
       search({ ...args, framework: args.framework ?? scopedFramework, platform: args.platform ?? scopedPlatform })
     )
 
   const runIconSearch = (args: Parameters<typeof searchIcons>[0]) =>
-    toMcpResult(searchIcons({ ...args, framework: args.framework ?? scopedIconTarget }))
+    respond(searchIcons({ ...args, framework: args.framework ?? scopedIconTarget }))
 
   const iconUsageNote = (): string => {
     if (!scope)
@@ -626,9 +664,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .optional()
             .meta({ description: 'Only list components that belong to this recipe.' })
         }),
-        outputSchema: listComponentsOutputSchema
+        ...outputSchemaFor(listComponentsOutputSchema)
       },
-      args => toMcpResult(listComponents({ ...args, framework: args.framework ?? scopedFramework }))
+      args => respond(listComponents({ ...args, framework: args.framework ?? scopedFramework }))
     )
 
   if (hasWeb)
@@ -659,9 +697,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
                 '"Modal", resolve to the Lumen component; an unknown name returns the closest components.'
             })
         }),
-        outputSchema: componentOutputSchema
+        ...outputSchemaFor(componentOutputSchema)
       },
-      args => toMcpResult(getComponent(args))
+      args => respond(getComponent(args))
     )
 
   if (hasWeb)
@@ -672,8 +710,8 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         description:
           'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
           'parts, keyboard support and an example, plus one merged import block with stylesheets in load ' +
-          'order, each shared hook once, and recipes that already compose the set. Names past the size ' +
-          'limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
+          `order, each shared hook once, and recipes that already compose the set. Names past ${maxBatchComponents} or ` +
+          'the size limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
         inputSchema: z.strictObject({
           detail: z
             .enum(['summary', 'usage'])
@@ -683,7 +721,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           names: z
             .array(z.string().trim().min(1).max(maxCatalogNameLength))
             .min(1)
-            .max(maxBatchComponents)
+            .max(maxRequestedComponents)
             .meta({
               description:
                 'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component. ' +
@@ -691,9 +729,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
                 'listed in resolved; unknown names come back in missing with the closest components.'
             })
         }),
-        outputSchema: componentsOutputSchema
+        ...outputSchemaFor(componentsOutputSchema)
       },
-      args => toMcpResult(getComponents(args))
+      async args => respond(await withProjectContext(getComponents(args, undefined, { structured })))
     )
 
   if (hasNative)
@@ -724,9 +762,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .optional()
             .meta({ description: 'Natural-language component or native use-case query.' })
         }),
-        outputSchema: listNativeComponentsOutputSchema
+        ...outputSchemaFor(listNativeComponentsOutputSchema)
       },
-      args => toMcpResult(listNativeComponents({ ...args, platform: args.platform ?? nativeDefault }))
+      args => respond(listNativeComponents({ ...args, platform: args.platform ?? nativeDefault }))
     )
 
   if (hasNative)
@@ -745,9 +783,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .meta({ description: 'Native component name, id, export, or symbol.' }),
           platform: nativePlatformArgument
         }),
-        outputSchema: nativeComponentOutputSchema
+        ...outputSchemaFor(nativeComponentOutputSchema)
       },
-      args => toMcpResult(getNativeComponent(args))
+      args => respond(getNativeComponent(args))
     )
 
   if (hasNative)
@@ -769,9 +807,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           }),
           platform: nativePlatformArgument
         }),
-        outputSchema: nativeComponentsOutputSchema
+        ...outputSchemaFor(nativeComponentsOutputSchema)
       },
-      args => toMcpResult(getNativeComponents(args))
+      args => respond(getNativeComponents(args))
     )
 
   if (hasWebFramework)
@@ -796,9 +834,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .max(maxCatalogNameLength)
             .meta({ description: 'Recipe name, for example "scheduler" or "advanced-fields".' })
         }),
-        outputSchema: recipeOutputSchema
+        ...outputSchemaFor(recipeOutputSchema)
       },
-      args => toMcpResult(getRecipe(args))
+      args => respond(getRecipe(args))
     )
 
   server.registerTool(
@@ -842,9 +880,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             description: `Theme id from lumen_get_tokens: ${data.tokens.themes.map(theme => theme.id).join(', ')}.`
           })
       }),
-      outputSchema: lumenSetupOutputSchema
+      ...outputSchemaFor(lumenSetupOutputSchema)
     },
-    args => toMcpResult(getSetup(args))
+    async args => respond(await withProjectContext(getSetup(args)))
   )
 
   server.registerTool(
@@ -887,7 +925,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .meta({ description: 'Keyword or natural-language use-case to search for.' })
         })
         .omit(unusedSearchFilters),
-      outputSchema: searchOutputSchema
+      ...outputSchemaFor(searchOutputSchema)
     },
     runSearch
   )
@@ -917,9 +955,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
               'Resolved versions from installed package metadata or native lock files, not manifest ranges. Include only Lumen packages.'
           })
       }),
-      outputSchema: compatibilityOutputSchema
+      ...outputSchemaFor(compatibilityOutputSchema)
     },
-    args => toMcpResult(checkCompatibility(args))
+    args => respond(checkCompatibility(args))
   )
 
   if (hasMigration)
@@ -933,25 +971,27 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           packageName: z.string().trim().min(1).max(160).optional(),
           targetVersion: z.enum(lumenMigrationTargets).optional()
         }),
-        outputSchema: z.strictObject({
-          changes: z.array(
-            z.strictObject({
-              classification: z.enum(['compatibility-review', 'adoption-opportunity']),
-              currentContract: z.string().trim(),
-              docs: z.array(z.string().trim()),
-              id: z.string().trim(),
-              migration: z.string().trim(),
-              packages: z.array(z.string().trim()),
-              replacement: z.string().trim()
-            })
-          ),
-          contractSource: z.string().trim(),
-          publication: z.string().trim().optional(),
-          status: z.string().trim(),
-          targetVersion: z.string().trim()
-        })
+        ...outputSchemaFor(
+          z.strictObject({
+            changes: z.array(
+              z.strictObject({
+                classification: z.enum(['compatibility-review', 'adoption-opportunity']),
+                currentContract: z.string().trim(),
+                docs: z.array(z.string().trim()),
+                id: z.string().trim(),
+                migration: z.string().trim(),
+                packages: z.array(z.string().trim()),
+                replacement: z.string().trim()
+              })
+            ),
+            contractSource: z.string().trim(),
+            publication: z.string().trim().optional(),
+            status: z.string().trim(),
+            targetVersion: z.string().trim()
+          })
+        )
       },
-      args => toMcpResult(getMigration(args))
+      args => respond(getMigration(args))
     )
 
   if (hasCatalogTools)
@@ -963,9 +1003,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           'Return snapshot provenance: server and package versions, schema version, component count, ' +
           'and a deterministic catalog hash for freshness checks.',
         inputSchema: z.strictObject({}),
-        outputSchema: metaOutputSchema
+        ...outputSchemaFor(metaOutputSchema)
       },
-      () => toMcpResult(getMeta())
+      () => respond(getMeta())
     )
 
   if (hasCatalogTools)
@@ -976,9 +1016,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         description:
           'Return stable per-component and per-recipe fingerprints that a client can retain for later change detection.',
         inputSchema: z.strictObject({}),
-        outputSchema: catalogManifestOutputSchema
+        ...outputSchemaFor(catalogManifestOutputSchema)
       },
-      () => toMcpResult(getCatalogManifest())
+      () => respond(getCatalogManifest())
     )
 
   if (hasCatalogTools)
@@ -999,9 +1039,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .optional()
             .meta({ description: 'Optional previous catalog hash for a fast unchanged check.' })
         }),
-        outputSchema: catalogDiffOutputSchema
+        ...outputSchemaFor(catalogDiffOutputSchema)
       },
-      args => toMcpResult(diffCatalog(args))
+      args => respond(diffCatalog(args))
     )
 
   if (hasCatalogTools)
@@ -1012,9 +1052,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         description:
           'Run deterministic snapshot integrity checks and report web framework, Dioxus, and native platform coverage. Useful when testing a new MCP connection.',
         inputSchema: z.strictObject({}),
-        outputSchema: diagnosticsOutputSchema
+        ...outputSchemaFor(diagnosticsOutputSchema)
       },
-      () => toMcpResult(diagnose())
+      () => respond(diagnose())
     )
 
   server.registerTool(
@@ -1036,9 +1076,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             description: `Theme id or label to return in full instead of the tokens: ${data.tokens.themes.map(theme => theme.id).join(', ')}. Omit it unless you are applying a theme.`
           })
       }),
-      outputSchema: tokensOutputSchema
+      ...outputSchemaFor(tokensOutputSchema)
     },
-    args => toMcpResult(getTokens(args))
+    args => respond(getTokens(args))
   )
 
   server.registerTool(
@@ -1074,7 +1114,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           })
         })
         .omit(unusedIconFilters),
-      outputSchema: iconSearchOutputSchema
+      ...outputSchemaFor(iconSearchOutputSchema)
     },
     runIconSearch
   )
@@ -1097,9 +1137,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
               'App directory with a package.json, absolute or relative to the server working directory. Defaults to the working directory.'
           })
         }),
-        outputSchema: lumenProjectOutputSchema
+        ...outputSchemaFor(lumenProjectOutputSchema)
       },
-      async args => toMcpResult(await getProject(args, localProject.cwd))
+      async args => respond(await getProject(args, localProject.cwd))
     )
 
   const validationRules =
@@ -1136,9 +1176,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
               'Directory of the existing app this code joins, absolute or relative to the server working directory.'
           })
         }),
-        outputSchema: validationOutputSchema
+        ...outputSchemaFor(validationOutputSchema)
       },
-      async args => toMcpResult(await validateInProject(args, localProject.cwd))
+      async args => respond(await validateInProject(args, localProject.cwd))
     )
   else if (hasWebFramework)
     server.registerTool(
@@ -1149,9 +1189,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           `Statically check ${validatedFrameworks} snippet against the bundled Lumen contracts: ${validationRules}` +
           'Does not read files, render markup, or prove installed-version compatibility.',
         inputSchema: z.strictObject({ code: validationCode, framework: validationFramework }),
-        outputSchema: validationOutputSchema
+        ...outputSchemaFor(validationOutputSchema)
       },
-      args => toMcpResult(validateCode(args))
+      args => respond(validateCode(args))
     )
 
   server.registerTool(
@@ -1162,9 +1202,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         'Return the full Lumen agent rules and documentation index (llms.txt). A loaded Lumen skill already carries these rules; ' +
         'call this only without one or when you need the docs index.',
       inputSchema: z.strictObject({}),
-      outputSchema: rulesOutputSchema
+      ...outputSchemaFor(rulesOutputSchema)
     },
-    () => toMcpResult(getRules())
+    () => respond(getRules())
   )
 
   server.registerResource(

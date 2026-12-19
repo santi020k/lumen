@@ -10,9 +10,11 @@ import { loadLumenData } from './data.js'
 import { iconNameStatus, nearestIconNames } from './icons.js'
 import type { LumenProjectUsage } from './project.js'
 import type { LumenToolResult } from './tools.js'
+import { propTranslationFor, translationFor, translationText } from './translations.js'
 import {
   type ImportScan,
   isDynamicValue,
+  isLumenSource,
   isVariantProp,
   isWhitespace,
   lineStarts,
@@ -63,7 +65,8 @@ export const validationRuleIds = [
   'raw-spacing',
   'removed-api',
   'unknown-component',
-  'unknown-icon'
+  'unknown-icon',
+  'unknown-prop'
 ] as const
 
 export type ValidationRuleId = (typeof validationRuleIds)[number]
@@ -247,6 +250,8 @@ interface ResolvedTag {
 
 interface ValidationContext {
   checked: Set<string>
+  /** Lumen import names already reported as missing, so their tags aren't reported again. */
+  reportedImports: Set<string>
   code: string
   data: LumenData
   /** Start offsets, in document order, of the parts the DatePicker enhancer requires besides its children. */
@@ -1191,6 +1196,29 @@ const removedExportSuggestion = (removed: LumenRemovedExportSnapshot): string =>
   return `Import ${binding} from ${replacementModule}${use} instead.${note ? ` ${note}` : ''}`
 }
 
+/**
+ * Names other libraries export that Lumen doesn't, such as DialogContent or useTheme, imported from a
+ * Lumen package. The suggestion gives the Lumen form, so the next attempt is right without a lookup.
+ */
+const checkTranslatedImports = (context: ValidationContext): void => {
+  for (const { imported, source, start } of context.imports.specifiers) {
+    if (!isLumenSource(source) || context.index.byName.has(imported) || context.index.reactParts.has(imported)) continue
+
+    const translation = translationFor(imported)
+
+    if (!translation) continue
+
+    context.reportedImports.add(imported)
+
+    context.report(start, {
+      message: `${source} has no ${imported} export.`,
+      ruleId: 'unknown-component',
+      severity: 'error',
+      suggestion: translationText(translation)
+    })
+  }
+}
+
 const checkRemovedImports = (context: ValidationContext): void => {
   const removedExports = removedExportIndex(context.data)
   const { modules, renames } = context.data.removalsV6.iconExports
@@ -1297,6 +1325,34 @@ const checkWrapperNamedChildren = (context: ValidationContext): void => {
   }
 }
 
+/** Whether a component's contract names a prop, as a typed prop, an attribute row or a plain attribute. */
+const componentHasProp = (resolved: ResolvedTag, prop: string): boolean =>
+  resolved.detail.props.some(entry => entry.name === prop) ||
+  resolved.component.apiReference.some(row => apiAttributeNames(row.attribute).includes(prop)) ||
+  (resolved.detail.attributes ?? []).some(attribute => attribute === prop || attribute.startsWith(`${prop}=`))
+
+/** Props other libraries' versions of a component take, such as onCheckedChange, with the Lumen form. */
+const checkTranslatedProps = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
+  for (const entry of tag.attributes) {
+    const translation = propTranslationFor(resolved.component.name, entry.name)
+
+    if (!translation || componentHasProp(resolved, entry.name)) continue
+
+    const values = translation.valuesOf
+      ? cachedAllowedValues(context, resolved.component).get(translation.valuesOf)
+      : undefined
+    const valueList = values ? ` ${translation.valuesOf}: ${values.map(value => `"${value}"`).join(', ')}.` : ''
+
+    context.report(entry.start, {
+      component: resolved.component.name,
+      message: `${resolved.component.name} has no ${entry.name} prop.`,
+      ruleId: 'unknown-prop',
+      severity: 'warning',
+      suggestion: `${translationText(translation)}${valueList}`
+    })
+  }
+}
+
 const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
   const { component, detail } = resolved
 
@@ -1307,6 +1363,8 @@ const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved
   context.usesElements ||= context.framework === 'elements'
 
   checkPropValues(context, tag, component)
+
+  checkTranslatedProps(context, tag, resolved)
 
   checkRequiredProps(context, tag, resolved)
 
@@ -1605,12 +1663,19 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
   if (context.project) checkNewVariants(context, tag, context.project)
 
   if (resolved === 'unknown') {
-    context.report(tag.start, {
-      message: `<${tag.name}> is not in the bundled Lumen ${context.framework} catalog.`,
-      ruleId: 'unknown-component',
-      severity: 'warning',
-      suggestion: 'Search the catalog with lumen_search, or confirm the export in the installed package types.'
-    })
+    const imported = lumenImportName(context.imports, tag.name) ?? tag.name
+    const translation = translationFor(imported)
+
+    if (!context.reportedImports.has(imported)) {
+      context.report(tag.start, {
+        message: `<${tag.name}> is not in the bundled Lumen ${context.framework} catalog.`,
+        ruleId: 'unknown-component',
+        severity: 'warning',
+        suggestion: translation
+          ? translationText(translation)
+          : 'Search the catalog with lumen_search, or confirm the export in the installed package types.'
+      })
+    }
   } else if (resolved && resolved !== 'part') {
     openNativeChildScope(context, tag, resolved.component)
 
@@ -2293,6 +2358,7 @@ export const validateCode = (
 
   const context: ValidationContext = {
     checked: new Set(),
+    reportedImports: new Set(),
     code,
     data,
     datePickerParts: {
@@ -2357,6 +2423,8 @@ export const validateCode = (
   checkImports(context)
 
   checkRemovedImports(context)
+
+  checkTranslatedImports(context)
 
   for (const tag of markup.tags) checkTag(context, tag)
 

@@ -56,10 +56,15 @@ were single lookups made before any code was written.
    contract in one `lumen_get_native_components` call with up to 30 names;
    `lumen_list_native_components` lists names by category unless you pass a query or
    `detail: "descriptions"`. A missing `supportedPlatforms` list means unspecified, not every OS.
-4. When a recipe covers a screen, run `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`,
-   apply the imports and setup it prints, and edit the starter. Recipes are web-only.
+4. Start from recipes: `pnpm exec lumen list recipes --target <framework>` lists headers, footers,
+   settings, dashboards, error pages and other screens. When a recipe covers a screen, run
+   `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`, apply the imports and setup it
+   prints, and edit the starter. Recipes are web-only.
 5. Collect icon names into one `lumen_search_icons` call with the `framework`.
 6. Write several files per turn when they don't depend on each other.
+7. Then check, don't read: run `lumen_validate` on each new file, or the project's type check. The
+   validator names the Lumen form of names from other libraries, such as `DialogContent`,
+   `TableRow` or `onCheckedChange`. Fetch a single contract only for a name it keeps rejecting.
 
 Get the contract of every component before you write code with it, including when the app already
 uses it: existing code shows one use, not the API. When `lumen_check_compatibility` matches, treat

@@ -1287,6 +1287,47 @@ export const formatLumenProjectSummary = (summary: LumenProjectSummary): string 
   ].join('\n')
 }
 
+const maxContextComponents = 8
+
+/**
+ * The few lines of a project summary that a session adding to an existing app must not miss: the
+ * appearance on <html>, values set only at runtime, the page base, and the variants already in use.
+ * Empty for a project with no Lumen appearance and no components, such as a new app.
+ */
+export const projectContextLines = (summary: LumenProjectSummary): string[] => {
+  const { appearance, components } = summary
+  const used = Object.entries(components).filter(([, usage]) => Object.keys(usage.props ?? {}).length > 0)
+  const hasAppearance = appearance.documents.some(document => Object.keys(document.attributes).length > 0)
+
+  if (!hasAppearance && appearance.runtime.length === 0 && Object.keys(components).length === 0) return []
+
+  return [
+    '## This project',
+    ...appearance.documents.map(
+      document => `Root document ${document.file}:${document.line}: ${attributeList(document.attributes)}.`
+    ),
+    ...appearance.runtime
+      .slice(0, 4)
+      .map(
+        setter => `Runtime ${setter.attribute} in ${setter.file}:${setter.line}: ${clip(setter.code, maxExcerptLength)}`
+      ),
+    ...appearance.notes.map(note => `Note: ${note}`),
+    summary.styles.pageBase ? `Page base: ${summary.styles.pageBase.file}:${summary.styles.pageBase.line}.` : '',
+    used.length > 0
+      ? `Variants in use (reuse these before adding new ones): ${used
+          .slice(0, maxContextComponents)
+          .map(
+            ([name, usage]) =>
+              `${name} ${Object.entries(usage.props ?? {})
+                .map(([prop, values]) => `${prop}: ${Object.keys(values).join('/')}`)
+                .join(', ')}`
+          )
+          .join('; ')}.`
+      : '',
+    'lumen_get_project has the full summary.'
+  ].filter(Boolean)
+}
+
 /** The lumen_get_project tool and `lumen context`: a summary, or a not-found result explaining why. */
 export const getProject = async (
   args: { path?: string | undefined },

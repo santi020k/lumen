@@ -21,6 +21,7 @@ import {
   listNativeComponents,
   maxBatchCharacters,
   maxBatchComponents,
+  maxWebBatchCharacters,
   resolveComponent,
   resolveNativeComponent,
   resolveRecipe,
@@ -2144,7 +2145,7 @@ describe('getComponents', () => {
     }
   })
 
-  it(`defers components past ${maxBatchCharacters} characters to a later call`, () => {
+  it(`defers components past ${maxWebBatchCharacters} characters to a later call`, () => {
     const data = loadLumenData()
     const largest = [...data.components]
       .sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)
@@ -2155,20 +2156,49 @@ describe('getComponents', () => {
 
     expect(deferred.length).toBeGreaterThan(0)
     expect(components.length + deferred.length + first.data.missing.length).toBe(maxBatchComponents)
-    expect(
-      JSON.stringify([
-        components,
-        first.data.hooks ?? {},
-        first.data.sharedApiReference ?? [],
-        first.data.parts ?? [],
-        first.data.types ?? {}
-      ]).length
-    ).toBeLessThanOrEqual(maxBatchCharacters + 1000)
-    expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}.`)
+    // Web batches are measured as the text the model reads; shared imports and hooks come on top.
+    expect(first.text.length).toBeLessThanOrEqual(maxWebBatchCharacters + 6000)
+    expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}, at the same detail`)
 
     const second = getComponents({ framework: 'react', names: deferred.slice(0, 3) })
 
     expect(second.data.components.map(component => component.name)).toEqual(deferred.slice(0, 3))
+  })
+
+  it(`keeps structured web batches under ${maxBatchCharacters} characters of JSON`, () => {
+    const data = loadLumenData()
+    const largest = [...data.components]
+      .sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)
+      .slice(0, maxBatchComponents)
+      .map(component => component.name)
+    const text = getComponents({ framework: 'react', names: largest }, data)
+    const structured = getComponents({ framework: 'react', names: largest }, data, { structured: true })
+
+    expect(structured.data.deferred.length).toBeGreaterThan(text.data.deferred.length)
+    expect(JSON.stringify(structured.data.components).length).toBeLessThanOrEqual(maxBatchCharacters + 2_000)
+  })
+
+  it(`defers names past ${maxBatchComponents} instead of dropping them`, () => {
+    const names = loadLumenData()
+      .components.filter(component => component.frameworkDetails.react.available)
+      .slice(0, maxBatchComponents + 3)
+      .map(component => component.name)
+    const result = getComponents({ detail: 'summary', framework: 'react', names: [...names, names[0] ?? ''] })
+
+    expect(result.data.components).toHaveLength(maxBatchComponents)
+    expect(result.data.deferred).toEqual(names.slice(maxBatchComponents))
+    expect(result.text).toContain(`Call lumen_get_components again with: ${names.slice(maxBatchComponents).join(', ')}`)
+  })
+
+  it('fits a 27-component dashboard screen in one text result', () => {
+    const screen = ['AppHeader', 'Button', 'ThemeToggle', 'Drawer', 'Stat', 'Progress', 'Alert', 'Badge', 'Avatar']
+      .concat(['Card', 'Table', 'Input', 'Select', 'Dialog', 'AlertDialog', 'Field', 'RadioGroup', 'Textarea'])
+      .concat(['Toast', 'DropdownMenu', 'Sheet', 'Tabs', 'Switch', 'Empty', 'Timeline', 'Label', 'PageHeader'])
+    const result = getComponents({ framework: 'react', names: screen })
+
+    expect(result.data.deferred).toEqual([])
+    // Claude Code caps a tool result at 25,000 tokens, about 100,000 characters.
+    expect(result.text.length).toBeLessThan(80_000)
   })
 
   it('lists related parts nobody requested and every type the batch names once', () => {
@@ -2197,7 +2227,7 @@ describe('getComponents', () => {
     expect(parsed.types?.DialogOptions).toMatch(/^interface DialogOptions /)
     expect(parsed.types?.lumenStatTones).toContain('as const')
     expect(result.text).toContain('## Related parts')
-    expect(result.text).toContain('### CardTitle')
+    expect(result.text).toContain('\n- CardTitle — ')
     expect(result.text).toContain('## Types\n```ts\n')
   })
 

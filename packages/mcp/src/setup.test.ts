@@ -544,7 +544,7 @@ describe('lumen_get_setup over MCP', () => {
   const withClient = async (callback: (client: Client) => Promise<void>) => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     const client = new Client({ name: 'lumen-mcp-setup-tests', version: '1.0.0' })
-    const server = createLumenServer()
+    const server = createLumenServer({ structured: true })
 
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 

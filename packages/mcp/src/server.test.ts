@@ -51,7 +51,7 @@ const withClient = async (
 ) => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'lumen-mcp-tests', version: '1.0.0' })
-  const server = createLumenServer(options)
+  const server = createLumenServer({ structured: true, ...options })
 
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
@@ -65,6 +65,34 @@ const withClient = async (
 }
 
 describe('Lumen MCP protocol server', () => {
+  it('sends only text unless structured output is requested', async () => {
+    await withClient(
+      async client => {
+        const { tools } = await client.listTools()
+
+        expect(tools.length).toBeGreaterThan(0)
+        expect(tools.every(tool => tool.outputSchema === undefined)).toBe(true)
+
+        const result = await client.callTool({
+          arguments: { framework: 'react', names: ['Dialog'] },
+          name: 'lumen_get_components'
+        })
+
+        expect(result.structuredContent).toBeUndefined()
+        expect(result.content).toEqual([expect.objectContaining({ type: 'text' })])
+      },
+      { structured: false }
+    )
+  })
+
+  it('declares output schemas and returns structured content when asked', async () => {
+    await withClient(async client => {
+      const { tools } = await client.listTools()
+
+      expect(tools.find(tool => tool.name === 'lumen_get_components')?.outputSchema).toBeDefined()
+    })
+  })
+
   it('reports the package version and usage instructions', async () => {
     await withClient(client => {
       expect(client.getServerVersion()).toEqual({

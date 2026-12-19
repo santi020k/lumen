@@ -52,5 +52,8 @@ if (!process.exitCode) {
   const { startLumenMcp } = await import('../dist/index.js')
 
   // Maintainers work across every target, and the repository root would otherwise scope the server to Astro.
-  await startLumenMcp({ envTarget: process.env.LUMEN_MCP_TARGET ?? 'all' })
+  await startLumenMcp({
+    envStructured: process.env.LUMEN_MCP_STRUCTURED,
+    envTarget: process.env.LUMEN_MCP_TARGET ?? 'all'
+  })
 }

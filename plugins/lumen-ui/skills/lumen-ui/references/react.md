@@ -35,6 +35,35 @@ cross-instance synchronization. Inspect the current package exports before selec
 `defaultOpen`), compose `DialogHeader`, `DialogTitle`, `DialogBody`, `DialogFooter`, and close with
 `DialogClose`. Spread `useDialog` props only onto plain surfaces such as `Drawer` and `Sheet`.
 
+## Coming from shadcn/ui or Radix
+
+Lumen components wrap native HTML. Where shadcn/ui or Radix add a part component, Lumen usually takes
+the native element inside the Lumen wrapper. These names don't exist in Lumen:
+
+| Other libraries                                                | Lumen                                                                                                                                                          |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DialogContent`, `DialogTrigger`, `DialogDescription`          | `<Dialog open onOpenChange>` holds `DialogHeader`, `DialogTitle`, `DialogBody`, `DialogFooter`; a `Button` sets `open`; a `<p id>` named by `aria-describedby` |
+| `AlertDialogContent`, `AlertDialogAction`, `AlertDialogCancel` | `AlertDialog` with the Dialog parts, `DialogClose` for Cancel and a `Button` for the action                                                                    |
+| `TableHeader`, `TableBody`, `TableRow`, `TableHead`            | `<Table><table><thead><tr><th>`; `TableCell` only for record labels and numeric cells                                                                          |
+| `AccordionItem`, `AccordionTrigger`, `AccordionContent`        | `<Accordion><details><summary>Title</summary>…</details></Accordion>`                                                                                          |
+| `SelectTrigger`, `SelectContent`, `SelectItem`, `SelectValue`  | `<Select options value onValueChange placeholder />`                                                                                                           |
+| `ComboboxInput`, `ComboboxContent`, `ComboboxItem`             | `<Combobox list options emptyMessage onValueChange />`                                                                                                         |
+| `TabsContent`                                                  | `TabsPanel`                                                                                                                                                    |
+| `TooltipTrigger`, `TooltipProvider`                            | `useTooltip()` with the trigger directly inside `Tooltip`, then `TooltipContent`                                                                               |
+| `RadioGroupItem`                                               | `<RadioGroup><label><input type="radio" name value /> Text</label></RadioGroup>`                                                                               |
+| `AvatarImage`, `AvatarFallback`                                | `<Avatar src alt fallback />`                                                                                                                                  |
+| `AlertTitle`, `AlertDescription`                               | `<Alert variant><strong>…</strong><p>…</p></Alert>`                                                                                                            |
+| `EmptyState` and its parts                                     | `<Empty><h2/><p/>actions</Empty>`                                                                                                                              |
+| `FormField`, `FormItem`, `FormLabel`, `FormMessage`            | `<Field invalid describedBy><Label htmlFor/>control<FieldError/></Field>`                                                                                      |
+| `Toaster`                                                      | `ToastProvider` around the app, then `useToast().create({ title, description, variant })`                                                                      |
+| `ThemeProvider`, `useTheme`                                    | No provider: `ThemeToggle` or `useThemeToggle()`                                                                                                               |
+| `Text`, `Heading`                                              | Native `<h1>`–`<h6>` and `<p>`, or `Typography`; `PageHeader` for a page title and actions                                                                     |
+| `onCheckedChange`, `label` on `Switch` or `Checkbox`           | Native `onChange` with `event.currentTarget.checked`; name it with a `<label>`                                                                                 |
+| `leftIcon`, `startIcon`                                        | The icon as a child before the text                                                                                                                            |
+| `tone` or `color` on `Badge` or `Alert`                        | `variant`                                                                                                                                                      |
+
+`lumen_validate` reports each of these with the Lumen form, so write first and let it correct you.
+
 MCP contracts include each component's parts and the Lumen types its props use. When a type is still
 missing, read the component's generated declaration file,
 `node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`,

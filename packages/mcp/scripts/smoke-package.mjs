@@ -62,7 +62,7 @@ try {
   const client = new Client({ name: 'lumen-package-smoke', version: '1.0.0' })
 
   const transport = new StdioClientTransport({
-    args: [executable],
+    args: [executable, '--structured'],
     command: process.execPath,
     cwd: consumerDirectory,
     stderr: 'pipe'
