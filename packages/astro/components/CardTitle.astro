@@ -4,17 +4,25 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/card-title.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { mergeLumenTransitionStyle, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   as?: 'div' | 'h2' | 'h3' | 'h4'
   class?: string | null
   className?: string
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page morphs from this one; names must be unique on a page. See styles/page-transitions.css.
+   */
+  transitionName?: string
 }
 
-const { as: Tag = 'div', class: classProp = '', className = '', ...rest } = Astro.props
+const { as: Tag = 'div', class: classProp = '', className = '', transitionName, ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-card__title'], classProp, className)
+
+// Shared-element view transitions read the name from the inline style.
+if (transitionName !== undefined) passthrough.style = mergeLumenTransitionStyle(passthrough.style, transitionName)
 ---
 
 <Tag class:list={classList} data-slot="card-title" {...passthrough}>

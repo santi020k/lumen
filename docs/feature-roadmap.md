@@ -359,6 +359,34 @@ Breaking removals considered for 7.0.0 on `release/v7.0.0`. Each one needs a con
 - Narrow the `@santi020k/lumen-react-hook-form` peer range from `^4.0.0 || ^5.0.0 || ^6.0.0` to
   `^7.0.0` when versions are prepared.
 
+### Names agents guess
+
+The [guess-the-API run](ai-efficiency.md#guess-the-api) found that models write shadcn/ui and Radix
+names for Lumen React. `lumen_validate` now names the Lumen form of each. Decide which also
+deserve a public alias or part, measured by whether the next benchmark round fetches fewer contracts:
+
+- `TabsContent` as an alias of `TabsPanel`, guessed in 4 of 6 runs.
+- `DialogDescription` as a part that sets the dialog's `aria-describedby`, guessed in 5 of 6.
+- `TableHeader`, `TableBody` and `TableRow` as thin parts over the native elements, guessed in every
+  run, if the native `<table>` contract keeps costing lookups.
+- `IconButton` as a named `Button size="icon"` that requires `aria-label`, guessed in every run.
+
+### Found by the Orbit benchmark round
+
+The [18 December 2026 round](../examples/ai-benchmark/v7-round/README.md#results-18-december-2026)
+left Lumen 7 short of the [acceptance bar](ai-efficiency.md#lumen-7-acceptance-bar) and found:
+
+- `Alert` keeps the default bottom margin of a `<p>` child, the form `packages/react/AGENTS.md`
+  recommends, so a banner has more space below its text than above. Reset the margins of the
+  alert's direct children and keep the 0.25rem gap between them.
+- `Icon` from the root of `@santi020k/lumen-react` can load icons by name, so a Vite build that
+  imports it emits all 2,198 icons as lazy chunks (about 600 KB gzipped on disk). Point agents at
+  `@santi020k/lumen-react/icons`, or keep the name loader out of the root `Icon`.
+- Lumen agents made 16 model requests at about 80k of context against vanilla's 7 at 48k. Every
+  Lumen agent searched icons, usually for a menu and an ellipsis, and read setup separately. Bundle the icons
+  a contract's example uses into `lumen_get_components`, and measure whether one call can replace
+  setup, contracts and icon searches.
+
 ### Lumen 7 consumer survey
 
 On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselves. The
@@ -376,7 +404,9 @@ The items planned for 7.0.0 shipped. After 7.0.0:
     - a published header height;
     - closing on view-transition swaps;
     - a scrolled state.
-  - SiteFooter needs a titled `SiteFooterGroup` and a colophon slot.
+  - SiteFooter's titled `SiteFooterGroup` and `colophon` slot shipped in Astro, React, Elements and
+    Dioxus in 7.0.0, and the marketing-shell recipe uses them. What remains is moving the 25
+    hand-built footers to them.
 - **P1: LanguageToggle link mode.** Add an `href` per locale with `hreflang`, `lang` and
   `aria-current`, plus a segmented variant. 10 projects build route links because
   `LumenLocaleOption` has no `href`.
@@ -385,7 +415,10 @@ The items planned for 7.0.0 shipped. After 7.0.0:
   keeps its own grouping, and add a Lumen UI Library asset so the Figma plugin recognizes it.
   Then move fenix's 59 hand-written panels to the component.
 - **P2: Page recipes.**
-  - Add `ErrorState kind="not-found"` (14 hand-built 404 pages).
+  - `ErrorState kind="not-found"` shipped in Astro, React, Elements and Dioxus in 7.0.0, with
+    default copy, an icon and a `homeHref` link. Move the 14 hand-built 404 pages to it. Add the
+    kind to SwiftUI, Compose, React Native and ArkUI when an app needs it, and decide whether
+    `lumen-error-state` should generate the default copy as well as the styling.
   - Promote the docs site's internal `LegalPage` to a `legal-page` recipe (11 projects).
 - **P2: InstallCommand `managers` mode.** pnpm, npm, yarn and bun; add, dev and exec forms; one
   persisted choice per page. 8 projects build these tabs, and so does Lumen's docs.
@@ -495,6 +528,22 @@ After 7.0.0:
   interaction tests land.
 - Keep full-browser interaction checks focused on behavior contracts; keep pixel regression on one
   deterministic browser and operating system.
+
+### Motion
+
+Lumen 7 adds motion intensity, press feedback on selection controls, shared-element transitions,
+list motion for toasts, tags and sorted tables, hide-on-scroll `SiteHeader`, settled icon swaps, a
+`Skeleton` crossfade and `TextRoll` slot content; [visual interactions](visual-interactions.md#motion-intensity)
+documents them.
+
+- **P2: Native preset intensity.** SwiftUI, Compose, React Native and ArkUI take an explicit
+  intensity but don't yet default Aura and Signal to expressive and Studio to calm, as the web does.
+- **P2: Dioxus parity.** Port `transitionName`, the toast-stack and `DataTable` sort motion, and
+  the `TagGroup` removal glide to `lumen-dioxus`.
+- **P3: React list motion.** React `DataTable` sorting and `TagGroup` removal don't glide yet;
+  wrap them in the `MotionGroup` controller as Astro does.
+- **P3: Playground intensity control.** Add calm, standard and expressive to the motion
+  playground's motion selector, and update `tests/motion/playground.spec.ts`.
 
 ### Themes
 

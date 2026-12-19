@@ -46,9 +46,9 @@ Open a Community listing to get your own copy, or use the working file to inspec
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
 The working library source uses the v6 foundation values and Inter text styles while preserving
-existing component and variable IDs. Its 247 public assets cover 239 of the 240 registry component
-families, plus seven presentation sets and the preserved legacy Sonner asset. WorkspacePanel,
-added in Lumen 7, has no library asset yet. The December 5 update added
+existing component and variable IDs. Its 247 public assets cover 239 of the 241 registry component
+families, plus seven presentation sets and the preserved legacy Sonner asset. WorkspacePanel and
+SiteFooterGroup, added in Lumen 7, have no library asset yet. The December 5 update added
 SearchDialog, SearchDialogTrigger, DialogForm, InlineEdit and SidebarTrigger. The source has 310
 top-level assets in total, including 63 private dependencies, and 1,123 variables. Sheet and
 SectionHeader are now component sets with Side and Size axes. Glass treatments use a `Glass` variant

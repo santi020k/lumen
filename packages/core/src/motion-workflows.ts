@@ -82,9 +82,13 @@ export const getLumenWorkflowTiming = (
   }
 }
 
+/** The reduced-motion query, or undefined where the window has no matchMedia, as in some test DOMs. */
+const reducedMotionQuery = (view: Window | null | undefined): MediaQueryList | undefined =>
+  typeof view?.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : undefined
+
 export const isLumenWorkflowMotionReduced = (element: Element): boolean =>
   Boolean(element.closest('[data-ui-motion="reduce"]')) ||
-  Boolean(element.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  Boolean(reducedMotionQuery(element.ownerDocument.defaultView)?.matches)
 
 const snapshots = (root: HTMLElement): Map<string, MotionSnapshot> => {
   const result = new Map<string, MotionSnapshot>()
@@ -164,7 +168,7 @@ export const createLumenMotionGroupController = (
   const animations = new Map<Animation, (() => void) | undefined>()
   // Entrances never shift where other items are measured, so they do not interrupt later updates.
   const entrances = new Map<HTMLElement, Animation>()
-  const preference = root.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+  const preference = reducedMotionQuery(root.ownerDocument.defaultView)
   const pointerInput = trackLumenPointerInput(root.ownerDocument)
 
   const cancel = (): void => {

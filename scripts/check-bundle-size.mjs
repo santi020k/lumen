@@ -26,6 +26,7 @@ const measurements = [
   // 7ac2ff6f7 formatting and lint comments (+600 raw bytes) and the b90ac3742 reveal mask fix (+508, with a changeset).
   { file: 'packages/lumen/styles/motion.css', gzip: 1_150, packageName: '@santi020k/lumen', raw: 4_900 },
   { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
+  { file: 'packages/lumen/styles/page-transitions.css', gzip: 700, packageName: '@santi020k/lumen', raw: 1_800 },
   {
     file: 'packages/elements/dist/consumer-behaviors.js',
     gzip: 1_100,

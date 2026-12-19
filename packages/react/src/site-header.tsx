@@ -4,8 +4,10 @@ import {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderCollapse,
+  type LumenSiteHeaderScrollHideState,
   resolveLumenOptionalText,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderScrollHide
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
@@ -40,6 +42,11 @@ export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {
   navLabel?: string
   /** Keep the header pinned to the top of the viewport while the page scrolls. */
   sticky?: boolean
+  /**
+   * Slide a sticky header out of view while the page scrolls down and back on any scroll up. It
+   * stays in view while it holds focus or its menu is open.
+   */
+  hideOnScroll?: boolean
 }
 
 const subscribeNothing = (): (() => void) => () => undefined
@@ -53,6 +60,40 @@ const subscribeScroll = (onChange: () => void): (() => void) => {
 }
 
 const readScrolled = (): boolean => isLumenSiteHeaderScrolled(window.scrollY)
+
+/** Panel-mode hide on scroll, mirroring the core controller that the sheet mode uses. */
+const useScrollHidden = (enabled: boolean, rootRef: RefObject<HTMLElement | null>): boolean => {
+  const [hidden, setHidden] = useState(false)
+
+  useEffect(() => {
+    const root = rootRef.current
+
+    if (!enabled || !root) return
+
+    let state: LumenSiteHeaderScrollHideState = { anchor: window.scrollY, hidden: false }
+
+    const update = (): void => {
+      state = resolveLumenSiteHeaderScrollHide(state, {
+        headerHeight: root.offsetHeight,
+        pinned: root.dataset.state === 'open' || root.matches(':focus-within'),
+        scrollY: window.scrollY
+      })
+
+      setHidden(state.hidden)
+    }
+
+    window.addEventListener('scroll', update, { passive: true })
+    root.addEventListener('focusin', update)
+
+    return () => {
+      window.removeEventListener('scroll', update)
+      root.removeEventListener('focusin', update)
+      setHidden(false)
+    }
+  }, [enabled, rootRef])
+
+  return enabled && hidden
+}
 
 type SetOpen = (open: boolean) => void
 
@@ -169,9 +210,11 @@ const PanelSiteHeader = ({
   brand,
   children,
   className,
+  hideOnScroll = false,
   id,
   menuLabel = 'Menu',
   navLabel = 'Main',
+  ref,
   sticky = true,
   ...props
 }: SiteHeaderModeProps) => {
@@ -179,6 +222,9 @@ const PanelSiteHeader = ({
   const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`
   const toggleRef = useRef<HTMLButtonElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLElement | null>(null)
+  const setRootRef = useMemo(() => composeRefs(rootRef, ref), [ref])
+  const scrollHidden = useScrollHidden(hideOnScroll && sticky, rootRef)
   const [open, setOpen] = useState(false)
   // False for the server render and hydration, so the markup matches the no-script contract.
   const enhanced = useSyncExternalStore(
@@ -197,9 +243,12 @@ const PanelSiteHeader = ({
       className={composeClassName('ui-site-header', sticky && 'ui-site-header--sticky', className)}
       data-slot="site-header"
       {...siteHeaderRootData({ enhanced, open, scrolled, sticky })}
+      data-hide-on-scroll={hideOnScroll && sticky ? '' : undefined}
+      data-scroll-hidden={scrollHidden ? '' : undefined}
       data-ui-owner="react"
       data-ui-site-header
       id={id}
+      ref={setRootRef}
       {...props}
     >
       <div className="ui-site-header__inner" data-slot="site-header-inner" ref={innerRef}>
@@ -255,6 +304,7 @@ const SheetSiteHeader = ({
   children,
   className,
   closeLabel,
+  hideOnScroll = false,
   id,
   menuLabel = 'Menu',
   navLabel = 'Main',
@@ -287,6 +337,7 @@ const SheetSiteHeader = ({
         className
       )}
       data-collapse="sheet"
+      data-hide-on-scroll={hideOnScroll && sticky ? '' : undefined}
       data-slot="site-header"
       data-sticky={sticky ? 'true' : 'false'}
       data-ui-owner="react"

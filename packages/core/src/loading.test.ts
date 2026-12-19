@@ -4,8 +4,10 @@ import {
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from './index.js'
 
 describe('normalizeLumenProgress', () => {
@@ -120,5 +122,29 @@ describe('resolveLumenLoadingSemantics', () => {
     expect(resolve({ ariaLabel: { trim: 'Loading' } })).toEqual(unnamed)
     expect(resolve({ ariaLabelledby: ['title'] })).toEqual(unnamed)
     expect(resolve({ ariaLabel: 123, ariaLabelledby: 'title' })).toEqual({ ariaHidden: undefined, role: 'status' })
+  })
+})
+
+describe('Skeleton loaded state', () => {
+  it('reads booleans and attribute strings, leaving other values as a plain placeholder', () => {
+    expect(resolveLumenSkeletonState(true)).toBe('loaded')
+    expect(resolveLumenSkeletonState('')).toBe('loaded')
+    expect(resolveLumenSkeletonState('true')).toBe('loaded')
+    expect(resolveLumenSkeletonState(false)).toBe('loading')
+    expect(resolveLumenSkeletonState('false')).toBe('loading')
+
+    for (const value of [undefined, null, 'yes', 0, 1]) expect(resolveLumenSkeletonState(value)).toBeUndefined()
+  })
+
+  it('drops the placeholder semantics once the content has loaded', () => {
+    expect(resolveLumenSkeletonSemantics({}, 'loading')).toEqual({ ariaHidden: 'true', role: undefined })
+    expect(resolveLumenSkeletonSemantics({ ariaLabel: 'Loading posts' }, undefined)).toEqual({
+      ariaHidden: undefined,
+      role: 'status'
+    })
+    expect(resolveLumenSkeletonSemantics({ ariaLabel: 'Loading posts' }, 'loaded')).toEqual({
+      ariaHidden: undefined,
+      role: undefined
+    })
   })
 })

@@ -512,9 +512,10 @@
   .ui-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 }
 
@@ -522,9 +523,10 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 }
 

@@ -103,6 +103,7 @@ public final class LumenToastQueue: ObservableObject {
 public struct LumenToastViewport: View {
     @ObservedObject private var queue: LumenToastQueue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.layoutDirection) private var layoutDirection
     private let placement: LumenToastPlacement
     private let maxCount: Int
@@ -144,23 +145,25 @@ public struct LumenToastViewport: View {
             // Placements are physical, so the stack keeps its side under right-to-left layout.
             .environment(\.layoutDirection, .leftToRight)
         }
-        .animation(reduceMotion ? .easeOut(duration: LumenMotion.standardDuration) : LumenMotion.standardSpring.animation,
+        .animation(reduceMotion ? .easeOut(duration: LumenMotion.standardDuration) : motionIntensity.moveSpring.animation,
                    value: visible.map(\.id))
         .onAppear(perform: closeOverflow)
         .lumenOnValueChange(of: queue.toasts.map(\.id)) { _ in closeOverflow() }
     }
 
-    /// Web `.ui-tvp` motion: a toast fades in over 160 ms while it slides in on the standard spring,
-    /// and leaves over 240 ms.
+    /// Web `.ui-tvp` motion: a toast fades in over 160 ms while it slides in on the move spring, and
+    /// leaves over 240 ms, both scaled by the motion intensity.
     private var transition: AnyTransition {
         guard !reduceMotion else { return .opacity }
         let direction: CGFloat = placement.isTop ? -1 : 1
-        let fade = LumenMotion.standardEasing.animation(duration: LumenMotion.standardDuration)
-        let exit = LumenMotion.standardEasing.animation(duration: LumenToastViewportMetrics.exitDuration)
+        let fade = LumenMotion.standardEasing.animation(duration: motionIntensity.seconds(.standard))
+        let exit = LumenMotion.standardEasing.animation(
+            duration: LumenToastViewportMetrics.exitDuration * motionIntensity.durationScale
+        )
         return .asymmetric(
             insertion: AnyTransition.opacity.animation(fade)
                 .combined(with: AnyTransition.offset(y: LumenToastViewportMetrics.entranceOffset * direction)
-                    .animation(LumenMotion.standardSpring.animation)),
+                    .animation(motionIntensity.moveSpring.animation)),
             removal: AnyTransition.opacity
                 .combined(with: .offset(y: LumenToastViewportMetrics.exitOffset * direction))
                 .combined(with: .scale(scale: LumenToastViewportMetrics.exitScale))

@@ -15,9 +15,11 @@
     font-weight: 600;
     padding: 0.45rem 0.75rem;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
+      background-color var(--ui-duration) var(--ui-ease),
+      border-color var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
 }
 
@@ -34,6 +36,14 @@
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-toggle:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 }
 

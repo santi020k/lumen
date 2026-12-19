@@ -55,3 +55,15 @@ test('markup in the label stays text', () => {
 
   expect(root.querySelector('img')).toBeNull()
 })
+
+test('without text, children roll as one line even when chars mode is requested', () => {
+  const root = render(
+    renderToStaticMarkup(
+      createElement(TextRoll, { mode: 'chars' }, 'Read ', createElement('strong', { key: 'more' }, 'more'))
+    )
+  )
+
+  expect(root.dataset.mode).toBe('line')
+  expect(root.querySelector('.ui-text-roll__line')?.innerHTML).toBe('Read <strong>more</strong>')
+  expect(root.querySelector('.ui-sr-only')).toBeNull()
+})

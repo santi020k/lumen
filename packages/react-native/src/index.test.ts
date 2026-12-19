@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { describe, expect, test as it, vi } from 'vitest'
 
 import { lumenIconNames } from './icons.generated.js'
-import { createLumenTheme, type LumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { createLumenTheme, type LumenTheme, lumenDarkTheme, lumenLightTheme, resolveLumenThemeMotion } from './theme.js'
 import { lumenChartColorTokens, lumenColorTokens } from './tokens.generated.js'
 
 vi.mock('react-native-svg', () => ({
@@ -60,6 +60,17 @@ describe('Lumen React Native foundations', () => {
     expect(theme.spacing.lg).toBe(16)
     expect(theme.radii.md).toBe(10)
     expect(theme.durations.standard).toBe(160)
+    expect(theme.motion?.intensity).toBe('standard')
+  })
+
+  it('scales durations and picks springs for a motion intensity', () => {
+    const calm = createLumenTheme('light', { motionIntensity: 'calm' })
+    const expressive = createLumenTheme('light', { motionIntensity: 'expressive' })
+
+    expect(calm.durations).toEqual({ entrance: 525, fast: 90, scene: 750, slow: 225, standard: 120 })
+    expect(expressive.durations.scene).toBe(1200)
+    expect(resolveLumenThemeMotion(expressive)).toMatchObject({ intensity: 'expressive', moveSpring: 'bouncy' })
+    expect(resolveLumenThemeMotion({})).toMatchObject({ intensity: 'standard', moveSpring: 'standard' })
   })
 
   it('accepts application-defined semantic color palettes', () => {

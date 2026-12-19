@@ -810,7 +810,7 @@ export function CountrySelect() {
   SectionHeader:
     '<SectionHeader title="Members" count={12} actions={<Button size="sm" variant="secondary">Invite</Button>} />',
   SiteFooter:
-    '<SiteFooter brand={<a href="/">Acme</a>} legal={<p>© 2026 Acme</p>}><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div></SiteFooter>',
+    '<SiteFooter brand={<a href="/">Acme</a>} colophon="© 2026 Acme" legal={<a href="/privacy">Privacy</a>}><SiteFooterGroup title="Product" links={[{ label: "Docs", href: "/docs" }, { label: "Pricing", href: "/pricing" }]} /></SiteFooter>',
   SiteHeader:
     '<SiteHeader collapse="sheet" brand={<a href="/">Acme</a>} actions={<ThemeToggle />}><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a></SiteHeader>',
   SearchDialogTrigger:
@@ -1102,12 +1102,12 @@ const elementsExampleOverrides = {
   <div data-slot="site-header-actions"><lumen-theme-toggle></lumen-theme-toggle></div>
 </lumen-site-header>`,
   SiteFooter: `<lumen-site-footer>
-  <div data-slot="site-footer-brand"><a href="/">Acme</a></div>
-  <div data-slot="site-footer-group">
-    <h2>Product</h2>
+  <a data-slot="site-footer-brand" href="/">Acme</a>
+  <lumen-site-footer-group heading="Product">
     <ul><li><a href="/docs">Docs</a></li><li><a href="/pricing">Pricing</a></li></ul>
-  </div>
-  <p data-slot="site-footer-legal">© 2026 Acme</p>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme</p>
+  <div data-slot="site-footer-legal"><a href="/privacy">Privacy</a></div>
 </lumen-site-footer>`,
   AppHeader: `<lumen-app-header sticky>
   <div data-slot="app-header-leading"><lumen-button variant="ghost">Sidebar</lumen-button></div>

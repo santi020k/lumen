@@ -9,10 +9,11 @@ import {
   type LumenSkeletonShape,
   type LumenSkeletonSize,
   resolveLumenAstroProps,
-  resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -22,6 +23,11 @@ interface Props extends HTMLAttributes<'div'> {
   className?: string
   /** Pixels for numbers, or a CSS length such as `0.75rem` or `60%`. */
   height?: LumenSkeletonSize
+  /**
+   * Set when the Skeleton wraps the real content: `false` hides the content and sizes the
+   * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
+   */
+  loaded?: boolean
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
 }
@@ -34,6 +40,7 @@ const {
   class: classProp = '',
   className = '',
   height,
+  loaded,
   role,
   shape,
   style,
@@ -41,7 +48,8 @@ const {
   ...rest
 } = Astro.props
 
-const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
+const state = resolveLumenSkeletonState(loaded)
+const semantics = resolveLumenSkeletonSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role }, state)
 const resolvedShape = resolveLumenSkeletonShape(shape)
 const resolvedAnimation = resolveLumenSkeletonAnimation(animation)
 const sizeVariables: Record<string, string> = {}
@@ -81,6 +89,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby}
   class:list={classList}
+  data-state={state}
   role={role ?? semantics.role}
   style={skeletonStyle || undefined}
   {...passthrough}

@@ -23,6 +23,11 @@ interface Props extends HTMLAttributes<'header'> {
    * the brand; `sheet` opens them in an off-canvas native popover from the inline-end edge.
    */
   collapse?: LumenSiteHeaderCollapse
+  /**
+   * Slide a sticky header out of view while the page scrolls down and back on any scroll up. It
+   * stays in view while it holds focus or its menu is open. Needs the Lumen runtime.
+   */
+  hideOnScroll?: boolean
   /** Accessible name of the collapsed-menu toggle. */
   menuLabel?: string
   /** Accessible name of the primary navigation landmark. */
@@ -36,6 +41,7 @@ const {
   className = '',
   closeLabel = 'Close menu',
   collapse,
+  hideOnScroll = false,
   id,
   menuLabel = 'Menu',
   navLabel = 'Main',
@@ -62,6 +68,7 @@ const hasActions = Astro.slots.has('actions')
   data-slot="site-header"
   data-sticky={sticky ? 'true' : 'false'}
   data-collapse={sheet ? 'sheet' : undefined}
+  data-hide-on-scroll={hideOnScroll && sticky ? '' : undefined}
   data-ui-site-header
   class:list={classList}
   {...passthrough}

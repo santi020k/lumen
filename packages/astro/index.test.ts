@@ -111,7 +111,11 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('slot name="actions"')
     expect(component).toContain("referenceLabel = 'Reference'")
     expect(styles).toContain('.ui-error-state--offline')
+    expect(styles).toContain('.ui-error-state--not-found')
+    expect(styles).toContain('[data-slot="error-state-icon"]')
     expect(styles).toContain('.ui-error-state--page')
+    expect(component).toContain('resolveLumenErrorStateCopy')
+    expect(component).toContain('<ButtonLink href={copy.home.href}>{copy.home.label}</ButtonLink>')
     expect(styles).toContain('[data-slot="error-state-actions"]')
   })
 

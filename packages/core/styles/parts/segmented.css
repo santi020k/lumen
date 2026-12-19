@@ -38,8 +38,10 @@
     font-weight: 500;
     color: hsl(var(--ink-soft));
     transition:
-      background 0.15s ease,
-      color 0.15s ease;
+      background var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
 }
 
@@ -76,5 +78,13 @@
   .ui-segmented__input:disabled + .ui-segmented__label {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-segmented__input:enabled:active + .ui-segmented__label {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 }

@@ -4,6 +4,28 @@ import SwiftUI
 import Testing
 @testable import LumenUI
 
+// MARK: - Motion intensity
+
+@Test func motionIntensityMatchesTheWebModel() {
+    #expect(LumenMotionIntensity.allCases.map(\.rawValue) == ["calm", "standard", "expressive"])
+    #expect(LumenMotionIntensity.standard.seconds(.standard) == LumenMotion.standardDuration)
+    #expect(abs(LumenMotionIntensity.calm.seconds(.fast) - 0.09) < 0.000_001)
+    #expect(abs(LumenMotionIntensity.expressive.seconds(.scene) - 1.2) < 0.000_001)
+    #expect(LumenMotionIntensity.calm.moveSpring == LumenMotion.fastSpring)
+    #expect(LumenMotionIntensity.standard.moveSpring == LumenMotion.standardSpring)
+    #expect(LumenMotionIntensity.expressive.moveSpring == LumenMotion.bouncySpring)
+    #expect(LumenMotionIntensity.standard.pressSpring == LumenMotion.fastSpring)
+    #expect(LumenMotionIntensity.expressive.pressScale < LumenMotionIntensity.standard.pressScale)
+    #expect(LumenMotionIntensity.calm.hoverLift == 0)
+}
+
+@Test func motionIntensityDefaultsToStandardInTheEnvironment() {
+    var environment = EnvironmentValues()
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenMotionIntensity = .calm
+    #expect(environment.lumenMotionIntensity == .calm)
+}
+
 // MARK: - Animated number
 
 @Test func animatedNumberFormatClampsDecimalsAndRoundsHalfAwayFromZero() {

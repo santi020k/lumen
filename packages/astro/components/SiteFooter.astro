@@ -19,6 +19,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-site-footer
 
 const hasBrand = Astro.slots.has('brand')
 const hasNavigation = Astro.slots.has('default')
+const hasColophon = Astro.slots.has('colophon')
 const hasLegal = Astro.slots.has('legal')
 ---
 
@@ -42,8 +43,13 @@ const hasLegal = Astro.slots.has('legal')
         )}
       </div>
     )}
-    {hasLegal && (
+    {(hasColophon || hasLegal) && (
       <div class="ui-site-footer__legal" data-slot="site-footer-legal">
+        {hasColophon && (
+          <div class="ui-site-footer__colophon" data-slot="site-footer-colophon">
+            <slot name="colophon" />
+          </div>
+        )}
         <slot name="legal" />
       </div>
     )}

@@ -341,6 +341,7 @@ private fun LumenToastViewportItem(
     val accessibility = LocalAccessibilityManager.current
     val enterOffset = if (top) -12f else 12f
     val exitOffset = if (top) -8f else 8f
+    val motionIntensity = LocalLumenMotionIntensity.current
     val alpha = remember { Animatable(if (reduced) 1f else 0f) }
     val offset = remember { Animatable(if (reduced) 0f else enterOffset) }
     val scale = remember { Animatable(1f) }
@@ -376,17 +377,19 @@ private fun LumenToastViewportItem(
                 offset.snapTo(0f)
                 scale.snapTo(1f)
             } else {
-                launch { alpha.animateTo(1f, tween(LumenMotion.StandardDurationMillis, easing = LumenMotion.StandardEasing.toEasing())) }
-                launch { offset.animateTo(0f, LumenMotion.StandardSpring.spec()) }
-                launch { scale.animateTo(1f, LumenMotion.StandardSpring.spec()) }
+                val fade = motionIntensity.millis(LumenMotionDuration.Standard)
+                launch { alpha.animateTo(1f, tween(fade, easing = LumenMotion.StandardEasing.toEasing())) }
+                launch { offset.animateTo(0f, motionIntensity.moveSpring.spec()) }
+                launch { scale.animateTo(1f, motionIntensity.moveSpring.spec()) }
             }
         } else {
             if (!reduced) {
                 coroutineScope {
                     val easing = LumenMotion.StandardEasing.toEasing()
-                    launch { alpha.animateTo(0f, tween(LumenToastExitMillis, easing = easing)) }
-                    launch { offset.animateTo(exitOffset, tween(LumenToastExitMillis, easing = easing)) }
-                    launch { scale.animateTo(0.98f, tween(LumenToastExitMillis, easing = easing)) }
+                    val exit = motionIntensity.scaleMillis(LumenToastExitMillis)
+                    launch { alpha.animateTo(0f, tween(exit, easing = easing)) }
+                    launch { offset.animateTo(exitOffset, tween(exit, easing = easing)) }
+                    launch { scale.animateTo(0.98f, tween(exit, easing = easing)) }
                 }
             }
             state.remove(entry.id)

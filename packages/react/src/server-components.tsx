@@ -11,6 +11,7 @@ import {
   type LumenPageNavLink,
   type LumenSectionHeaderSize,
   type LumenSettingsRowIds,
+  type LumenSiteFooterLink,
   type LumenStepsLayout,
   type LumenTextRole,
   type LumenWorkspacePanelLayout,
@@ -29,6 +30,7 @@ import {
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink,
+  resolveLumenSiteFooterLinks,
   resolveLumenStepsCounterOffset,
   resolveLumenStepsLayout,
   resolveLumenStepsStart,
@@ -42,8 +44,10 @@ import {
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from '@santi020k/lumen-core/loading'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
@@ -223,6 +227,11 @@ export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
   animation?: LumenSkeletonAnimation
   /** Pixels for numbers, or a CSS length such as `0.75rem` or `60%`. */
   height?: LumenSkeletonSize
+  /**
+   * Set when the Skeleton wraps the real content: `false` hides the content and sizes the
+   * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
+   */
+  loaded?: boolean
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
 }
@@ -234,13 +243,15 @@ export const Skeleton = ({
   'aria-labelledby': ariaLabelledby,
   className,
   height,
+  loaded,
   role,
   shape,
   style,
   width,
   ...props
 }: SkeletonProps) => {
-  const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
+  const state = resolveLumenSkeletonState(loaded)
+  const semantics = resolveLumenSkeletonSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role }, state)
   const resolvedShape = resolveLumenSkeletonShape(shape)
   const resolvedAnimation = resolveLumenSkeletonAnimation(animation)
 
@@ -263,6 +274,7 @@ export const Skeleton = ({
         resolvedAnimation === 'none' && 'ui-skeleton--static',
         className
       )}
+      data-state={state}
       role={role ?? semantics.role}
       style={skeletonStyle}
       {...props}
@@ -276,19 +288,27 @@ const hasSlotContent = (node: ReactNode): boolean => node !== undefined && node 
 export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {
   /** Logo lockup and a short description shown before the navigation groups. */
   brand?: ReactNode
-  /** Bottom row for the copyright notice and attribution links. */
+  /** Copyright and credit line, such as "© 2026 Acme. Built with Lumen." It opens the bottom row. */
+  colophon?: ReactNode
+  /** Legal links and notices in the bottom row, after the colophon. */
   legal?: ReactNode
   /** Accessible name of the footer navigation landmark. */
   navLabel?: string
 }
 
-/**
- * Website footer. Pass navigation groups as children, each a
- * `<div data-slot="site-footer-group">` with a heading followed by a list of links.
- */
-export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Footer', ...props }: SiteFooterProps) => {
+/** Website footer. Pass navigation groups as children, usually one `SiteFooterGroup` each. */
+export const SiteFooter = ({
+  brand,
+  children,
+  className,
+  colophon,
+  legal,
+  navLabel = 'Footer',
+  ...props
+}: SiteFooterProps) => {
   const hasBrand = hasSlotContent(brand)
   const hasNavigation = hasSlotContent(children)
+  const hasColophon = hasSlotContent(colophon)
 
   return (
     <footer className={composeClassName('ui-site-footer', className)} data-slot="site-footer" {...props}>
@@ -311,8 +331,13 @@ export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Foot
             ) : null}
           </div>
         ) : null}
-        {hasSlotContent(legal) ? (
+        {hasColophon || hasSlotContent(legal) ? (
           <div className="ui-site-footer__legal" data-slot="site-footer-legal">
+            {hasColophon ? (
+              <div className="ui-site-footer__colophon" data-slot="site-footer-colophon">
+                {colophon}
+              </div>
+            ) : null}
             {legal}
           </div>
         ) : null}
@@ -320,6 +345,45 @@ export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Foot
     </footer>
   )
 }
+
+export interface SiteFooterGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
+  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Renders each link as a list item in place of `children`. Unsafe or unlabeled links are omitted. */
+  links?: readonly LumenSiteFooterLink[]
+  /** The group heading, such as "Product". */
+  title: ReactNode
+}
+
+/**
+ * A titled list of links in a `SiteFooter`. Pass `links`, or `<li>` items as children for links
+ * that need more than an href and a label.
+ */
+export const SiteFooterGroup = ({
+  children,
+  className,
+  headingLevel,
+  links,
+  title,
+  ...props
+}: SiteFooterGroupProps) => (
+  <div className={composeClassName('ui-site-footer__group', className)} data-slot="site-footer-group" {...props}>
+    {createElement(
+      `h${resolveLumenHeadingLevel(headingLevel, 2)}`,
+      { className: 'ui-site-footer__group-title', 'data-slot': 'site-footer-group-title' },
+      title
+    )}
+    <ul className="ui-site-footer__group-list" data-slot="site-footer-group-list">
+      {links
+        ? resolveLumenSiteFooterLinks(links).map(link => (
+            <li key={`${link.href} ${link.label}`}>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        : children}
+    </ul>
+  </div>
+)
 
 export interface AppHeaderProps extends ComponentPropsWithRef<'header'> {
   /** Trailing controls such as search, notifications, or the account menu. */

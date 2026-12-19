@@ -534,6 +534,15 @@
 }
 
 @layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-code__copy--copied .ui-code__check-icon {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-code--block :where(pre) {
     margin: 0;
     overflow-x: auto;

@@ -1,4 +1,10 @@
 import {
+  type LumenMotionIntensity,
+  type LumenMotionIntensityModel,
+  lumenMotionIntensityModels
+} from '@santi020k/lumen-core/motion-intensity'
+
+import {
   type LumenSurfaceMaterial,
   type LumenThemePreset,
   lumenThemePresetDefinitions
@@ -16,7 +22,13 @@ import {
   lumenSpacing
 } from './tokens.generated.js'
 
+export type { LumenMotionIntensity } from '@santi020k/lumen-core/motion-intensity'
 export type { LumenSurfaceMaterial, LumenThemePreset } from './theme-presets.generated.js'
+
+/** The resolved motion intensity: its name plus the scales and springs components read. */
+export interface LumenThemeMotion extends LumenMotionIntensityModel {
+  intensity: LumenMotionIntensity
+}
 
 type NumberTokens<T> = { [Name in keyof T]: number }
 
@@ -113,7 +125,10 @@ export interface LumenTheme {
   appearance?: LumenAppearance
   chartColors: LumenChartColorPalette
   colors: LumenColorPalette
-  durations: typeof lumenDurations
+  /** Duration tokens in milliseconds, already scaled by the motion intensity. */
+  durations: NumberTokens<typeof lumenDurations>
+  /** The motion intensity; a theme without one moves at standard intensity. */
+  motion?: LumenThemeMotion
   elevation: NumberTokens<typeof lumenElevation>
   fontFamilies: { [Name in keyof typeof lumenFontFamilies]: readonly string[] }
   fontSizes: NumberTokens<typeof lumenFontSizes>
@@ -153,6 +168,8 @@ export interface LumenThemeDefinition {
 
 export interface LumenThemeOptions {
   definition?: LumenThemeDefinition
+  /** How much components move: `calm`, `standard` (the default) or `expressive`. */
+  motionIntensity?: LumenMotionIntensity
   chartColors?: Partial<LumenChartColorPalette>
   preset?: LumenThemePreset
   colors?: Partial<LumenColorPalette>
@@ -247,8 +264,22 @@ const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance
   return { fontFamily: 'Inter' }
 }
 
+const scaleLumenDurations = (scale: number): LumenTheme['durations'] => ({
+  entrance: Math.round(lumenDurations.entrance * scale),
+  fast: Math.round(lumenDurations.fast * scale),
+  scene: Math.round(lumenDurations.scene * scale),
+  slow: Math.round(lumenDurations.slow * scale),
+  standard: Math.round(lumenDurations.standard * scale)
+})
+
+/** Reads a theme's motion; themes built before motion intensity move at standard intensity. */
+export const resolveLumenThemeMotion = (theme: Pick<LumenTheme, 'motion'>): LumenThemeMotion =>
+  theme.motion ?? { intensity: 'standard', ...lumenMotionIntensityModels.standard }
+
 export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOptions = {}): LumenTheme => {
   const preset = lumenThemePresetDefinitions[options.preset ?? 'default']
+  const intensity = options.motionIntensity ?? 'standard'
+  const motion: LumenThemeMotion = { intensity, ...lumenMotionIntensityModels[intensity] }
   const radius = preset.radiusScale
   const spacing = preset.spacingScale
   const elevation = preset.elevationScale
@@ -281,7 +312,8 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
     },
     chartColors: { ...lumenChartColorTokens[scheme], ...chartColors, ...options.chartColors },
     colors,
-    durations: lumenDurations,
+    durations: scaleLumenDurations(motion.durationScale),
+    motion,
     elevation: {
       resting: lumenElevation.resting * elevation,
       raised: lumenElevation.raised * elevation,

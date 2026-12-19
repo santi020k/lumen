@@ -133,6 +133,7 @@ export const reactServerComponents: readonly string[] = [
   'SettingsRow',
   'SidebarItem',
   'SiteFooter',
+  'SiteFooterGroup',
   'Skeleton',
   'Spinner',
   'Stack',

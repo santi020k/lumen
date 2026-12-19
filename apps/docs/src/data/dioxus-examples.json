@@ -768,7 +768,11 @@
     "group": "navigation"
   },
   "SiteFooter": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooter {\n            brand: rsx! { strong { \"Lumen\" } },\n            legal: rsx! { Link { href: \"https://santi020k.com\", \"santi020k\" } },\n            div { \"data-slot\": \"site-footer-group\",\n                h2 { \"Docs\" }\n                ul {\n                    li { a { href: \"/docs\", \"Getting started\" } }\n                }\n            }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooter {\n            brand: rsx! { strong { \"Lumen\" } },\n            colophon: rsx! { \"© 2026 Acme. Built with Lumen.\" },\n            legal: rsx! { Link { href: \"/privacy\", \"Privacy\" } },\n            SiteFooterGroup {\n                title: \"Docs\",\n                links: vec![\n                    SiteFooterLink::new(\"Getting started\", \"/docs\"),\n                    SiteFooterLink::new(\"Components\", \"/components\"),\n                ],\n            }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "SiteFooterGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooterGroup { title: \"Company\", heading_level: 3,\n            li { a { href: \"/about\", \"About\" } }\n            li { a { href: \"/careers\", \"Careers\" } }\n        }\n    }\n}",
     "group": "navigation"
   },
   "SiteHeader": {

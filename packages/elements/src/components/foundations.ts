@@ -1,4 +1,11 @@
-import { resolveLumenLoadingSemantics, resolveLumenSkeletonSize } from '@santi020k/lumen-core/loading'
+import {
+  type LumenLoadingSemantics,
+  type LumenLoadingSemanticsInput,
+  resolveLumenLoadingSemantics,
+  resolveLumenSkeletonSemantics,
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
+} from '@santi020k/lumen-core/loading'
 
 import {
   createLumenElementClass,
@@ -97,8 +104,13 @@ class LumenLoadingIndicatorElement extends LumenElement {
     }
   }
 
+  /** The generated loading semantics; a Skeleton that holds loaded content drops them. */
+  protected loadingSemantics(input: LumenLoadingSemanticsInput): LumenLoadingSemantics {
+    return resolveLumenLoadingSemantics(input)
+  }
+
   protected syncLoadingState(): void {
-    const semantics = resolveLumenLoadingSemantics({
+    const semantics = this.loadingSemantics({
       ariaHidden: this.#readExplicit('aria-hidden'),
       ariaLabel: this.getAttribute('aria-label'),
       ariaLabelledby: this.getAttribute('aria-labelledby'),
@@ -140,8 +152,18 @@ class LumenLoadingIndicatorElement extends LumenElement {
 class LumenSkeletonBehaviorElement extends LumenLoadingIndicatorElement {
   readonly #appliedSizes = new Map<string, string>()
 
+  protected override loadingSemantics(input: LumenLoadingSemanticsInput): LumenLoadingSemantics {
+    return resolveLumenSkeletonSemantics(input, resolveLumenSkeletonState(this.getAttribute('loaded')))
+  }
+
   protected override syncLoadingState(): void {
     super.syncLoadingState()
+
+    // `loaded="false"` hides wrapped content inside the placeholder; `loaded` crossfades it in.
+    const state = resolveLumenSkeletonState(this.getAttribute('loaded'))
+
+    if (state) this.dataset.state = state
+    else delete this.dataset.state
 
     for (const [attribute, property] of Object.entries(skeletonSizeProperties)) {
       const size = resolveLumenSkeletonSize(this.getAttribute(attribute))
@@ -284,7 +306,7 @@ export const lumenSkeletonElementConfig = {
     shape: { circle: 'ui-skeleton--circle', text: 'ui-skeleton--text' }
   },
   baseClassName: 'ui-skeleton',
-  observedAttributes: ['animation', 'height', 'shape', 'width', ...loadingSemanticAttributes],
+  observedAttributes: ['animation', 'height', 'loaded', 'shape', 'width', ...loadingSemanticAttributes],
   tagName: 'lumen-skeleton'
 } as const satisfies LumenElementConfig
 

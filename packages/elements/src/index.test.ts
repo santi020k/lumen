@@ -230,6 +230,11 @@ describe('@santi020k/lumen-elements', () => {
 
     expect(state.className).toContain('ui-error-state--offline')
     expect(state.className).toContain('ui-error-state--page')
+
+    state.setAttribute('kind', 'not-found')
+
+    expect(state.className).toContain('ui-error-state--not-found')
+    expect(state.className).not.toContain('ui-error-state--offline')
   })
 
   it('rejects an unknown component name in the granular registration path', () => {

@@ -11,6 +11,8 @@
 
 @layer lumen.components {
   .ui-tag-group {
+    /* Removed tags fade out in place, positioned against the group. */
+    position: relative;
     display: flex;
     flex-wrap: wrap;
   }

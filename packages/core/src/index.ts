@@ -311,11 +311,18 @@ export { getLumenDirectionalKey } from './direction.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,
+  type LumenErrorStateCopy,
+  type LumenErrorStateCopyOptions,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   lumenErrorStateAnnouncements,
+  lumenErrorStateHomeLabel,
   lumenErrorStateKinds,
-  lumenErrorStateLayouts
+  lumenErrorStateLayouts,
+  lumenErrorStateNotFoundDefaults,
+  lumenErrorStateNotFoundIcon,
+  resolveLumenErrorStateCopy,
+  resolveLumenErrorStateKind
 } from './error-state.js'
 export * from './extended-charts.js'
 export {
@@ -486,13 +493,16 @@ export {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
   type LumenSkeletonSize,
+  type LumenSkeletonState,
   lumenSkeletonAnimations,
   lumenSkeletonShapes,
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from './loading.js'
 export {
   type LumenLocale,
@@ -555,6 +565,7 @@ export {
   type LumenMotionResult,
   type LumenPresenceOptions
 } from './motion.js'
+export * from './motion-intensity.js'
 export * from './motion-workflows.js'
 export {
   isLumenDecimalInBounds,
@@ -776,6 +787,7 @@ export {
   resolveLumenShareUrl,
   restoreLumenShareFocus
 } from './share.js'
+export * from './shared-transition.js'
 export {
   createLumenSidebarController,
   type LumenSidebarCollapse,
@@ -793,13 +805,18 @@ export {
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink
 } from './sidebar-item.js'
+export { type LumenSiteFooterLink, resolveLumenSiteFooterLinks } from './site-footer.js'
 export {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
+  type LumenSiteHeaderScrollHideInput,
+  type LumenSiteHeaderScrollHideState,
+  lumenSiteHeaderScrollHideTolerance,
   lumenSiteHeaderScrollThreshold,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderScrollHide
 } from './site-header.js'
 export {
   bindLumenSplitTextLines,

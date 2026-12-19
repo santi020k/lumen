@@ -4644,12 +4644,14 @@ mod examples {
             rsx! {
                 SiteFooter {
                     brand: rsx! { strong { "Lumen" } },
-                    legal: rsx! { Link { href: "https://santi020k.com", "santi020k" } },
-                    div { "data-slot": "site-footer-group",
-                        h2 { "Docs" }
-                        ul {
-                            li { a { href: "/docs", "Getting started" } }
-                        }
+                    colophon: rsx! { "© 2026 Acme. Built with Lumen." },
+                    legal: rsx! { Link { href: "/privacy", "Privacy" } },
+                    SiteFooterGroup {
+                        title: "Docs",
+                        links: vec![
+                            SiteFooterLink::new("Getting started", "/docs"),
+                            SiteFooterLink::new("Components", "/components"),
+                        ],
                     }
                 }
             }
@@ -4660,6 +4662,28 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the SiteFooter example rendered nothing");
+        }
+    }
+
+    mod navigation_site_footer_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SiteFooterGroup { title: "Company", heading_level: 3,
+                    li { a { href: "/about", "About" } }
+                    li { a { href: "/careers", "Careers" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SiteFooterGroup example rendered nothing");
         }
     }
 

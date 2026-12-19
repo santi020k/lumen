@@ -232,6 +232,78 @@ pub(crate) fn watch_scroll_past(
     Watcher { eval }
 }
 
+/// Reports whether a hide-on-scroll `SiteHeader` is hidden, like lumen-core's
+/// `resolveLumenSiteHeaderScrollHide`: scrolling down past the header hides it, any scroll back up
+/// of at least six pixels shows it, and it stays shown while it holds focus or its menu is open.
+/// The header is found from its panel, `panel_id`.
+pub(crate) fn watch_scroll_hide(
+    panel_id: String,
+    mut on_change: impl FnMut(bool) + 'static,
+) -> Watcher {
+    let mut eval = document::eval(
+        "const panelId = await dioxus.recv();\n\
+         let anchor = window.scrollY;\n\
+         let hidden = false;\n\
+         const update = () => {\n\
+           const header = document.getElementById(panelId)?.closest('[data-ui-site-header]');\n\
+           const y = window.scrollY;\n\
+           let next = hidden;\n\
+           if (!header || !Number.isFinite(y)) next = false;\n\
+           else if (header.dataset.state === 'open' || header.matches(':focus-within') || y <= Math.max(header.offsetHeight || 0, 8)) { anchor = y; next = false; }\n\
+           else if (Math.abs(y - anchor) >= 6) { next = y > anchor; anchor = y; }\n\
+           if (next !== hidden) { hidden = next; dioxus.send(next); }\n\
+         };\n\
+         window.addEventListener('scroll', update, { passive: true });\n\
+         document.addEventListener('focusin', update);\n\
+         while ((await dioxus.recv()) !== 'stop') update();\n\
+         window.removeEventListener('scroll', update);\n\
+         document.removeEventListener('focusin', update);",
+    );
+    let _ = eval.send(panel_id);
+
+    spawn(async move {
+        while let Ok(value) = eval.recv::<bool>().await {
+            on_change(value);
+        }
+    });
+
+    Watcher { eval }
+}
+
+/// Whether a hide-on-scroll `SiteHeader` is hidden, tracked on web and desktop while `panel_id`
+/// is set. Always `false` during server rendering and on Dioxus Native.
+pub(crate) fn use_scroll_hidden(panel_id: Option<String>) -> Signal<bool> {
+    let mut hidden = use_signal(|| false);
+    let mut watcher = use_hook(|| CopyValue::new(None::<Watcher>));
+
+    use_effect(use_reactive((&panel_id,), move |(panel_id,)| {
+        if let Some(previous) = watcher.write().take() {
+            previous.stop();
+        }
+
+        if *hidden.peek() {
+            hidden.set(false);
+        }
+
+        if let Some(panel_id) = panel_id {
+            let next = watch_scroll_hide(panel_id, move |value| {
+                if *hidden.peek() != value {
+                    hidden.set(value);
+                }
+            });
+            watcher.set(Some(next));
+        }
+    }));
+
+    use_drop(move || {
+        if let Some(previous) = watcher.write().take() {
+            previous.stop();
+        }
+    });
+
+    hidden
+}
+
 /// Reports the index of the active section among `ids` while the page scrolls, like
 /// `getLumenActiveAnchorIndex`: the last heading whose top passed the landing line, or the last
 /// one at the end of the document.

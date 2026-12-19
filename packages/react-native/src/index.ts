@@ -490,17 +490,20 @@ export {
   type LumenChartColorPalette,
   type LumenColorPalette,
   type LumenControlShape,
+  type LumenMotionIntensity,
   type LumenSurfaceMaterial,
   type LumenTheme,
   type LumenThemeBrandGradient,
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,
+  type LumenThemeMotion,
   type LumenThemeOptions,
   type LumenThemePreset,
   type LumenThemeTypography,
   lumenDarkTheme,
-  lumenLightTheme
+  lumenLightTheme,
+  resolveLumenThemeMotion
 } from './theme.js'
 export { useLumenTheme } from './theme-context.js'
 export {

@@ -157,6 +157,14 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./motion-intensity": {
+      "types": "./dist/motion-intensity.d.ts",
+      "import": "./dist/motion-intensity.js"
+    },
+    "./shared-transition": {
+      "types": "./dist/shared-transition.d.ts",
+      "import": "./dist/shared-transition.js"
+    },
     "./character-count": {
       "types": "./dist/character-count.d.ts",
       "import": "./dist/character-count.js"
@@ -209,6 +217,7 @@
     "./styles/critical.css": "./styles/critical.css",
     "./styles/motion.css": "./styles/motion.css",
     "./styles/route-motion.css": "./styles/route-motion.css",
+    "./styles/page-transitions.css": "./styles/page-transitions.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./layers.css": "./styles/layers.css",
     "./tailwind.css": "./styles/tailwind.css",

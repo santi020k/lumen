@@ -83,6 +83,13 @@ export {
 } from './src/main/ets/components/Styles'
 export { LumenTheme } from './src/main/ets/theme/LumenTheme'
 export {
+  LumenMotionIntensity,
+  LumenMotionIntensityValues,
+  lumenMotionIntensityDuration,
+  lumenMotionIntensityValues,
+  normalizeLumenMotionIntensity
+} from './src/main/ets/theme/MotionIntensity'
+export {
   LumenColorSchemePreference,
   LumenThemeValues,
   lumenThemeValues,

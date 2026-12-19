@@ -478,6 +478,16 @@
     }
   }
 
+  /* An icon that answers a completed action, such as a check after copying, settles in. It plays
+     only where that state is never the initial one, so nothing moves on page load. */
+  @keyframes ui-icon-swap-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+      rotate: -25deg;
+    }
+  }
+
   @keyframes ui-status-dot-pulse {
     0% {
       opacity: 0.7;
@@ -851,7 +861,8 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard));
   }
 
   .card-interactive:focus-within,
@@ -871,7 +882,7 @@
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .card-interactive:hover,
     .ui-card--interactive:hover {
-      transform: translateY(-2px);
+      transform: translateY(var(--ui-hover-lift, -2px));
     }
   }
 
@@ -1091,7 +1102,13 @@
       transition:
         background-color var(--ui-duration-fast) var(--ui-ease),
         border-color var(--ui-duration-fast) var(--ui-ease),
-        box-shadow var(--ui-duration-fast) var(--ui-ease);
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-selection-card:has(> label > input:enabled) > label:active {
+      scale: calc((1 + var(--ui-press-scale, 0.975)) / 2);
     }
   }
 
@@ -1136,7 +1153,8 @@
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-spring-fast-duration) var(--ui-spring-fast);
+      transform var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
     user-select: none;
   }
 
@@ -1170,7 +1188,7 @@
       .ui-button--loading,
       .ui-button--link
     ):active {
-      transform: scale(0.975);
+      transform: scale(var(--ui-press-scale, 0.975));
     }
   }
 
@@ -2381,8 +2399,69 @@
     animation: none;
   }
 
+  .ui-skeleton[data-state] {
+    position: relative;
+    height: var(--ui-skeleton-height, auto);
+    background: none;
+    animation: none;
+  }
+
+  .ui-skeleton[data-state]::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--surface-muted)),
+      hsl(var(--surface-strong)),
+      hsl(var(--surface-muted))
+    );
+    background-size: 200% 100%;
+    animation: ui-shimmer 2.2s linear infinite;
+    content: "";
+    pointer-events: none;
+  }
+
+  .ui-skeleton--pulse[data-state]::before {
+    background: hsl(var(--surface-strong));
+    animation: ui-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ui-skeleton--static[data-state]::before {
+    animation: none;
+  }
+
+  .ui-skeleton[data-state="loading"] {
+    color: transparent;
+  }
+
+  .ui-skeleton[data-state="loading"] > * {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ui-skeleton[data-state="loaded"]::before {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton[data-state] {
+      transition: color var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-skeleton[data-state] > *,
+    .ui-skeleton[data-state]::before {
+      transition:
+        opacity var(--ui-duration-slow) var(--ui-ease),
+        visibility var(--ui-duration-slow);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .ui-skeleton {
+    .ui-skeleton,
+    .ui-skeleton[data-state]::before {
       animation: none;
     }
   }
@@ -2767,7 +2846,15 @@
     transition:
       background-color var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      box-shadow var(--ui-duration-fast) var(--ui-ease);
+      box-shadow var(--ui-duration-fast) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-tabs [role="tab"]:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 
   .ui-tabs [role="tab"]:focus-visible {
@@ -4375,9 +4462,10 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   lumen-dialog.ui-dialog[hidden],
@@ -4476,8 +4564,9 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   .ui-tvp .ui-toast[data-state="closed"] {
@@ -5029,6 +5118,15 @@
     display: none;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-password-field__control
+      > .ui-button[aria-pressed="true"]
+      .ui-password-field__icon[data-ui-password-icon="hide"] {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
   .ui-secret-value__actions .ui-button:hover {
     border-color: transparent;
     background: hsl(var(--surface-muted));
@@ -5348,6 +5446,69 @@
       --ui-spring-slow: var(--ui-ease-emphasized);
       --ui-spring-bouncy: var(--ui-ease-emphasized);
     }
+  }
+}
+
+@layer lumen.tokens {
+  :root {
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is(
+    [data-ui-motion="standard"],
+    [data-ui-motion="calm"],
+    [data-ui-motion="expressive"],
+    [data-lumen-preset]:not([data-ui-motion])
+  ) {
+    --ui-duration-fast: calc(120ms * var(--_ui-motion-scale, 1));
+    --ui-duration: calc(160ms * var(--_ui-motion-scale, 1));
+    --ui-duration-slow: calc(300ms * var(--_ui-motion-scale, 1));
+    --ui-duration-entrance: calc(700ms * var(--_ui-motion-scale, 1));
+    --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
+  }
+
+  :is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+    --_ui-motion-scale: 1;
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion])) {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is(
+    [data-ui-motion="expressive"],
+    [data-lumen-preset="aura"]:not([data-ui-motion]),
+    [data-lumen-preset="signal"]:not([data-ui-motion])
+  ) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
+
+  [data-ui-motion="reduce"] {
+    --ui-press-scale: 1;
+    --ui-hover-lift: 0px;
   }
 }
 

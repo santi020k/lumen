@@ -855,7 +855,8 @@ collapse the header menu, and show `BackToTop`; the sheet itself opens and close
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
   and **Browse documentation** opens it as a sheet.
 - `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
-  and feature cards, a `SiteFooter`, and `BackToTop`.
+  and feature cards, a `SiteFooter` with `SiteFooterGroup` link groups and a colophon, and
+  `BackToTop`.
 
 Each shell renders its navigation once. The collapsing sidebar and its trigger share Lumen's fixed
 48rem breakpoint, so the shell stylesheets switch their grid at the same width; keep them in step if

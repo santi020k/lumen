@@ -517,6 +517,16 @@
     }
   }
 
+  /* An icon that answers a completed action, such as a check after copying, settles in. It plays
+     only where that state is never the initial one, so nothing moves on page load. */
+  @keyframes ui-icon-swap-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+      rotate: -25deg;
+    }
+  }
+
   @keyframes ui-status-dot-pulse {
     0% {
       opacity: 0.7;
@@ -1190,7 +1200,8 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard));
   }
 
   /* Elevation signals available interaction; reading surfaces stay still. */
@@ -1211,7 +1222,7 @@
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .card-interactive:hover,
     .ui-card--interactive:hover {
-      transform: translateY(-2px);
+      transform: translateY(var(--ui-hover-lift, -2px));
     }
   }
 
@@ -1418,7 +1429,14 @@
       transition:
         background-color var(--ui-duration-fast) var(--ui-ease),
         border-color var(--ui-duration-fast) var(--ui-ease),
-        box-shadow var(--ui-duration-fast) var(--ui-ease);
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    /* A card is a large target, so it gives half the press travel of a compact control. */
+    .ui-selection-card:has(> label > input:enabled) > label:active {
+      scale: calc((1 + var(--ui-press-scale, 0.975)) / 2);
     }
   }
   @media (forced-colors: active) {
@@ -1461,7 +1479,8 @@
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-spring-fast-duration) var(--ui-spring-fast);
+      transform var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
     user-select: none;
   }
 
@@ -1499,7 +1518,7 @@
       .ui-button--loading,
       .ui-button--link
     ):active {
-      transform: scale(0.975);
+      transform: scale(var(--ui-press-scale, 0.975));
     }
   }
 
@@ -5642,9 +5661,75 @@
     animation: none;
   }
 
+  /* A Skeleton with `loaded` holds real content. While loading, the content stays hidden and the
+     placeholder takes its size; once loaded, the placeholder fades as the content fades in. The
+     sweep moves to an overlay so it can fade on its own. */
+  .ui-skeleton[data-state] {
+    position: relative;
+    height: var(--ui-skeleton-height, auto);
+    background: none;
+    animation: none;
+  }
+
+  .ui-skeleton[data-state]::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--surface-muted)),
+      hsl(var(--surface-strong)),
+      hsl(var(--surface-muted))
+    );
+    background-size: 200% 100%;
+    animation: ui-shimmer 2.2s linear infinite;
+    content: "";
+    pointer-events: none;
+  }
+
+  .ui-skeleton--pulse[data-state]::before {
+    background: hsl(var(--surface-strong));
+    animation: ui-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ui-skeleton--static[data-state]::before {
+    animation: none;
+  }
+
+  .ui-skeleton[data-state="loading"] {
+    color: transparent;
+  }
+
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
+  .ui-skeleton[data-state="loading"] > * {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
+
+  .ui-skeleton[data-state="loaded"]::before {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton[data-state] {
+      transition: color var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-skeleton[data-state] > *,
+    .ui-skeleton[data-state]::before {
+      transition:
+        opacity var(--ui-duration-slow) var(--ui-ease),
+        visibility var(--ui-duration-slow);
+    }
+  }
+
   /* Critical CSS omits the universal reduction below, so Skeleton stops its own loop. */
   @media (prefers-reduced-motion: reduce) {
-    .ui-skeleton {
+    .ui-skeleton,
+    .ui-skeleton[data-state]::before {
       animation: none;
     }
   }
@@ -6971,9 +7056,11 @@
     font-weight: 600;
     padding: 0.45rem 0.75rem;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
+      background-color var(--ui-duration) var(--ui-ease),
+      border-color var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
 
   .ui-toggle:hover,
@@ -6981,6 +7068,13 @@
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+
+  /* A press answers with the shared press scale; the pressed state never relies on it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-toggle:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 
   .ui-tabs {
@@ -7025,7 +7119,15 @@
     transition:
       background-color var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      box-shadow var(--ui-duration-fast) var(--ui-ease);
+      box-shadow var(--ui-duration-fast) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-tabs [role="tab"]:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 
   .ui-tabs [role="tab"]:focus-visible {
@@ -8962,6 +9064,11 @@
     box-shadow: var(--ui-shadow-sm);
   }
 
+  /* A sticky header with hideOnScroll slides away while the page scrolls down, and back on the way up. */
+  .ui-site-header--sticky[data-scroll-hidden] {
+    translate: 0 -100%;
+  }
+
   .ui-site-header__inner {
     display: flex;
     min-height: var(--ui-site-header-height);
@@ -9090,11 +9197,11 @@
   }
 
   .ui-site-header__toggle-icon::before {
-    transform: translateY(-0.375rem);
+    transform: translateY(-0.375rem) rotate(0deg);
   }
 
   .ui-site-header__toggle-icon::after {
-    transform: translateY(0.375rem);
+    transform: translateY(0.375rem) rotate(0deg);
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon {
@@ -9102,11 +9209,11 @@
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::before {
-    transform: rotate(45deg);
+    transform: translateY(0) rotate(45deg);
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::after {
-    transform: rotate(-45deg);
+    transform: translateY(0) rotate(-45deg);
   }
 
   /* The close button draws a cross from the same three bars. */
@@ -9305,19 +9412,23 @@
     .ui-site-header {
       transition:
         border-color 160ms ease,
-        box-shadow 160ms ease;
+        box-shadow 160ms ease,
+        translate var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
 
     .ui-site-header__inner {
       transition: min-height 160ms ease;
     }
 
+    /* The outer bars meet in the middle as they turn into the cross. */
     .ui-site-header__toggle-icon,
     .ui-site-header__toggle-icon::before,
     .ui-site-header__toggle-icon::after {
       transition:
         background-color 160ms ease,
-        transform 160ms ease;
+        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 
@@ -9397,20 +9508,23 @@
     gap: 1.5rem 2rem;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] {
+  .ui-site-footer [data-slot="site-footer-group"],
+  .ui-site-footer__group {
     display: grid;
     align-content: start;
     gap: 0.375rem;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] > :where(h2, h3, h4, p):first-child {
+  .ui-site-footer [data-slot="site-footer-group"] > :where(h2, h3, h4, p):first-child,
+  .ui-site-footer__group-title {
     margin: 0;
     color: hsl(var(--ink));
     font-size: var(--ui-text-label);
     font-weight: 600;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] :where(ul, ol) {
+  .ui-site-footer [data-slot="site-footer-group"] :where(ul, ol),
+  .ui-site-footer__group-list {
     display: grid;
     gap: 0;
     margin: 0;
@@ -9425,7 +9539,8 @@
     text-underline-offset: 0.2em;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] :where(li > a) {
+  .ui-site-footer [data-slot="site-footer-group"] :where(li > a),
+  .ui-site-footer__group-list :where(li > a) {
     display: inline-flex;
     min-height: max(2rem, var(--ui-density-target-min, 0rem));
     align-items: center;
@@ -9457,6 +9572,16 @@
 
   .ui-site-footer__legal :where(p) {
     margin: 0;
+  }
+
+  /* The copyright and credit line opens the bottom row and keeps the legal links together at its end. */
+  .ui-site-footer [data-slot="site-footer-colophon"],
+  .ui-site-footer__colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-inline-end: auto;
   }
 
   @container ui-site-footer (width >= 48rem) {
@@ -9600,6 +9725,10 @@
     --ui-error-state-tone: var(--ink-muted);
   }
 
+  .ui-error-state--not-found {
+    --ui-error-state-tone: var(--brand);
+  }
+
   .ui-error-state--compact {
     gap: 0.75rem;
     border-radius: var(--ui-radius);
@@ -9681,6 +9810,28 @@
 
   .ui-error-state--compact .ui-illustration {
     --ui-illustration-size: 5rem;
+  }
+
+  /* A not-found state draws a catalog icon on a wash the size of the illustration's. */
+  .ui-error-state__icon,
+  .ui-error-state [data-slot="error-state-icon"] {
+    display: grid;
+    width: var(--ui-error-state-icon-size, 6.4rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: hsl(var(--ui-error-state-tone) / 0.1);
+    font-size: calc(var(--ui-error-state-icon-size, 6.4rem) * 0.5);
+  }
+
+  .ui-error-state__icon svg,
+  .ui-error-state :where([data-slot="error-state-icon"]) svg {
+    stroke-width: 1.5;
+  }
+
+  .ui-error-state--compact .ui-error-state__icon,
+  .ui-error-state--compact [data-slot="error-state-icon"] {
+    --ui-error-state-icon-size: 4rem;
   }
 
   .ui-kanban {
@@ -10875,6 +11026,13 @@
 
   .ui-code__copy--copied .ui-code__check-icon {
     display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-code__copy--copied .ui-code__check-icon {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -14011,6 +14169,8 @@
   }
 
   .ui-tag-group {
+    /* Removed tags fade out in place, positioned against the group. */
+    position: relative;
     display: flex;
     flex-wrap: wrap;
   }
@@ -14984,9 +15144,10 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   lumen-dialog.ui-dialog[hidden],
@@ -15167,8 +15328,9 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   .ui-tvp .ui-toast[data-state="closed"] {
@@ -16745,8 +16907,10 @@
     font-weight: 500;
     color: hsl(var(--ink-soft));
     transition:
-      background 0.15s ease,
-      color 0.15s ease;
+      background var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
   .ui-segmented--sm .ui-segmented__label {
     padding: 0.25rem 0.625rem;
@@ -16768,6 +16932,11 @@
   .ui-segmented__input:disabled + .ui-segmented__label {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-segmented__input:enabled:active + .ui-segmented__label {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 }
 
@@ -17833,6 +18002,16 @@
     display: none;
   }
 
+  /* Revealing is the action; the field starts masked, so the eye never moves on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-password-field__control
+      > .ui-button[aria-pressed="true"]
+      .ui-password-field__icon[data-ui-password-icon="hide"] {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
   .ui-secret-value {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -17961,6 +18140,13 @@
     /* Lucide check */
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-secret-value__actions .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
 
   .ui-secret-value__actions .ui-copy-button[data-state="error"]::before {
@@ -18991,6 +19177,78 @@
   }
 }
 /* END:generated-springs */
+
+/* Motion intensity tunes a subtree the way data-ui-density tunes sizing. data-ui-motion="calm"
+   shortens durations and settles without overshoot for dense tools; "expressive" lengthens them,
+   lets spatial movement overshoot and deepens press and hover feedback; "standard" returns a nested
+   boundary to the defaults. Aura and Signal default to expressive and Studio to calm; data-ui-motion
+   on the same element wins, and a nested preset without a default returns to standard. Intensity
+   scales the base durations below, which match the motion tokens, so the scale never reads its own
+   inherited value. Components spring through the move and press roles, never a fixed curve, so an
+   intensity can swap the curve. data-ui-motion="reduce" removes press and hover travel; the system
+   reduced-motion preference keeps every intensity still. */
+@layer lumen.tokens {
+  :root {
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is(
+    [data-ui-motion="standard"],
+    [data-ui-motion="calm"],
+    [data-ui-motion="expressive"],
+    [data-lumen-preset]:not([data-ui-motion])
+  ) {
+    --ui-duration-fast: calc(120ms * var(--_ui-motion-scale, 1));
+    --ui-duration: calc(160ms * var(--_ui-motion-scale, 1));
+    --ui-duration-slow: calc(300ms * var(--_ui-motion-scale, 1));
+    --ui-duration-entrance: calc(700ms * var(--_ui-motion-scale, 1));
+    --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
+  }
+
+  :is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+    --_ui-motion-scale: 1;
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion])) {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is(
+    [data-ui-motion="expressive"],
+    [data-lumen-preset="aura"]:not([data-ui-motion]),
+    [data-lumen-preset="signal"]:not([data-ui-motion])
+  ) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
+
+  [data-ui-motion="reduce"] {
+    --ui-press-scale: 1;
+    --ui-hover-lift: 0px;
+  }
+}
 
 /* BEGIN:generated-color-aliases */
 @layer lumen.tokens {
@@ -20368,6 +20626,12 @@
     color: hsl(var(--success));
     --_ui-message-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-message-actions > .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
   .ui-message-actions > [data-ui-message-action="retry"] {
     --_ui-message-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
   }
@@ -21670,6 +21934,13 @@
     /* Lucide check */
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-share-links__item[data-slot="share-links-copy"] > .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
 
   .ui-share-links__item[data-slot="share-links-copy"] > .ui-copy-button[data-state="error"]::before {

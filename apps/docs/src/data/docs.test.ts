@@ -212,6 +212,7 @@ describe('component docs snippets', () => {
       'SidebarItem',
       'SidebarTrigger',
       'SiteFooter',
+      'SiteFooterGroup',
       'SiteHeader',
       'SplitText',
       'StatGroup',
@@ -223,7 +224,8 @@ describe('component docs snippets', () => {
       'TestimonialGroup',
       'TextRoll',
       'Timer',
-      'ViewProgress'
+      'ViewProgress',
+      'WorkspacePanel'
     ])
 
     for (const { figmaNodeId } of mappedComponents) {

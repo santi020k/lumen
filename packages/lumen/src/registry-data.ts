@@ -726,6 +726,7 @@ export const lumenRegistry = {
         'RevealGroup',
         'SectionHeader',
         'SiteFooter',
+        'SiteFooterGroup',
         'SiteHeader',
         'SkipLink'
       ],
@@ -1927,7 +1928,8 @@ export const lumenRegistry = {
     {
       name: 'ErrorState',
       type: 'component',
-      description: 'Explains why primary content is unavailable and provides an application-owned recovery path.',
+      description:
+        'Explains why primary content is unavailable, including a missing page, and provides an application-owned recovery path.',
       category: 'Feedback',
       files: [
         'packages/core/src/error-state.ts',
@@ -1936,7 +1938,7 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css',
         'docs/error-handling.md'
       ],
-      dependencies: ['Illustration', 'styles']
+      dependencies: ['ButtonLink', 'Illustration', 'styles']
     },
     {
       name: 'ErrorSummary',
@@ -2845,9 +2847,24 @@ export const lumenRegistry = {
     {
       name: 'SiteFooter',
       type: 'component',
-      description: 'Lays out a website footer with brand, navigation groups, and a legal row.',
+      description:
+        'Lays out a website footer with brand, navigation groups, and a bottom row for the colophon and legal links.',
       category: 'Navigation',
       files: ['packages/astro/components/SiteFooter.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['styles']
+    },
+    {
+      name: 'SiteFooterGroup',
+      type: 'component',
+      description: 'Titles one group of website footer links and lists them, from link data or list items.',
+      category: 'Navigation',
+      files: [
+        'packages/core/src/site-footer.ts',
+        'packages/astro/components/SiteFooterGroup.astro',
+        'packages/react/src/server-components.tsx',
+        'packages/elements/src/components/site-chrome.ts',
+        'packages/astro/styles/lumen.css'
+      ],
       dependencies: ['styles']
     },
     {

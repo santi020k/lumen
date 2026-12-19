@@ -566,6 +566,18 @@ fn cases() -> Vec<Case> {
                 SidebarTrigger { label: "  Open navigation  ", target: "app-nav" }
             }
         }),
+        ("site-footer-colophon", || {
+            rsx! {
+                SiteFooter {
+                    colophon: rsx! { "© 2026 Acme" },
+                    legal: rsx! { a { href: "/privacy", "Privacy" } },
+                }
+            }
+        }),
+        (
+            "site-footer-colophon-only",
+            || rsx! { SiteFooter { colophon: rsx! { "© 2026 Acme" } } },
+        ),
         (
             "site-footer-empty",
             || rsx! { SiteFooter { legal: rsx! { "Legal" } } },
@@ -576,6 +588,29 @@ fn cases() -> Vec<Case> {
                     div { "data-slot": "site-footer-group",
                         h2 { "Docs" }
                     }
+                }
+            }
+        }),
+        ("site-footer-group-children", || {
+            rsx! {
+                SiteFooterGroup { class: "extra", heading_level: 9, title: "Company",
+                    li {
+                        a { href: "/about", "About" }
+                    }
+                }
+            }
+        }),
+        ("site-footer-group-links", || {
+            rsx! {
+                SiteFooterGroup {
+                    heading_level: 3,
+                    links: vec![
+                        SiteFooterLink::new(" Docs ", "/docs"),
+                        SiteFooterLink::new("Example", "https://example.com"),
+                        SiteFooterLink::new("Unsafe", "javascript:alert(1)"),
+                        SiteFooterLink::new("  ", "/blank"),
+                    ],
+                    title: "Product",
                 }
             }
         }),

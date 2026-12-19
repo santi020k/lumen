@@ -24,6 +24,12 @@
 }
 
 @layer lumen.components {
+  .ui-error-state--not-found {
+    --ui-error-state-tone: var(--brand);
+  }
+}
+
+@layer lumen.components {
   .ui-error-state--compact {
     gap: 0.75rem;
     border-radius: var(--ui-radius);
@@ -204,5 +210,53 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state__icon {
+    display: grid;
+    width: var(--ui-error-state-icon-size, 6.4rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: hsl(var(--ui-error-state-tone) / 0.1);
+    font-size: calc(var(--ui-error-state-icon-size, 6.4rem) * 0.5);
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state [data-slot="error-state-icon"] {
+    display: grid;
+    width: var(--ui-error-state-icon-size, 6.4rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: hsl(var(--ui-error-state-tone) / 0.1);
+    font-size: calc(var(--ui-error-state-icon-size, 6.4rem) * 0.5);
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state__icon svg {
+    stroke-width: 1.5;
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state :where([data-slot="error-state-icon"]) svg {
+    stroke-width: 1.5;
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state--compact .ui-error-state__icon {
+    --ui-error-state-icon-size: 4rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-error-state--compact [data-slot="error-state-icon"] {
+    --ui-error-state-icon-size: 4rem;
   }
 }

@@ -15,11 +15,15 @@ interface Props extends Omit<HTMLAttributes<'span'>, 'children' | 'style'> {
   mode?: LumenTextRollMode
   stagger?: number
   style?: string
-  text: string
+  /**
+   * The label. Required for chars mode. Leave it unset to roll the default slot instead, as one
+   * line: text and styled inline text get the incoming copy, while icons move without one.
+   */
+  text?: string
 }
 
 const { class: className, mode, stagger, style, text, ...rest } = Astro.props
-const model = resolveLumenTextRoll({ mode, stagger, text })
+const model = resolveLumenTextRoll({ mode, stagger, text: text ?? '' })
 const staggerStyle = `--ui-text-roll-stagger: ${model.stagger}ms`
 const styleList = [staggerStyle, style ?? ''].filter(Boolean).join('; ')
 const rootClassList = ['ui-text-roll', className]
@@ -48,5 +52,5 @@ token.text :
 </span>
 ) :
 (
-<span {...rest} class:list={rootClassList} data-mode="line" style={styleList}><span class={lineClass}>{text}</span></span>
+<span {...rest} class:list={rootClassList} data-mode="line" style={styleList}><span class={lineClass}>{text === undefined ? <slot /> : text}</span></span>
 )}

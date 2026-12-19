@@ -12,6 +12,7 @@ import {
   RevealGroup,
   SectionHeader,
   SiteFooter,
+  SiteFooterGroup,
   SiteHeader,
   SkipLink
 } from '@santi020k/lumen-react'
@@ -213,20 +214,11 @@ export const MarketingShell = ({
         </>
       }
       className="lumen-marketing-shell__footer"
-      legal={<p>© {copyrightYear} Atlas, Inc. All rights reserved.</p>}
+      colophon={<p>© {copyrightYear} Atlas, Inc. All rights reserved.</p>}
       navLabel="Footer"
     >
       {footerGroups.map(group => (
-        <div data-slot="site-footer-group" key={group.title}>
-          <h2>{group.title}</h2>
-          <ul>
-            {group.links.map(link => (
-              <li key={link.href}>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SiteFooterGroup key={group.title} links={group.links} title={group.title} />
       ))}
     </SiteFooter>
 

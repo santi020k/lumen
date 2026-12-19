@@ -305,6 +305,16 @@
     }
   }
 
+  /* An icon that answers a completed action, such as a check after copying, settles in. It plays
+     only where that state is never the initial one, so nothing moves on page load. */
+  @keyframes ui-icon-swap-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+      rotate: -25deg;
+    }
+  }
+
   @keyframes ui-status-dot-pulse {
     0% {
       opacity: 0.7;
@@ -687,7 +697,8 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard));
   }
 }
 
@@ -710,7 +721,7 @@
 @layer lumen.components {
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .card-interactive:hover {
-      transform: translateY(-2px);
+      transform: translateY(var(--ui-hover-lift, -2px));
     }
   }
 }
@@ -910,6 +921,79 @@
       --ui-spring-slow: var(--ui-ease-emphasized);
       --ui-spring-bouncy: var(--ui-ease-emphasized);
     }
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :root {
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :is(
+    [data-ui-motion="standard"],
+    [data-ui-motion="calm"],
+    [data-ui-motion="expressive"],
+    [data-lumen-preset]:not([data-ui-motion])
+  ) {
+    --ui-duration-fast: calc(120ms * var(--_ui-motion-scale, 1));
+    --ui-duration: calc(160ms * var(--_ui-motion-scale, 1));
+    --ui-duration-slow: calc(300ms * var(--_ui-motion-scale, 1));
+    --ui-duration-entrance: calc(700ms * var(--_ui-motion-scale, 1));
+    --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+    --_ui-motion-scale: 1;
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion])) {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :is(
+    [data-ui-motion="expressive"],
+    [data-lumen-preset="aura"]:not([data-ui-motion]),
+    [data-lumen-preset="signal"]:not([data-ui-motion])
+  ) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  [data-ui-motion="reduce"] {
+    --ui-press-scale: 1;
+    --ui-hover-lift: 0px;
   }
 }
 

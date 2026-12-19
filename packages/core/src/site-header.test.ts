@@ -5,8 +5,10 @@ import {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderController,
+  lumenSiteHeaderScrollHideTolerance,
   lumenSiteHeaderScrollThreshold,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderScrollHide
 } from './site-header.js'
 
 const markup = `
@@ -66,6 +68,52 @@ describe('isLumenSiteHeaderScrolled', () => {
     expect(isLumenSiteHeaderScrolled(lumenSiteHeaderScrollThreshold + 1)).toBe(true)
     expect(isLumenSiteHeaderScrolled(Number.NaN)).toBe(false)
     expect(isLumenSiteHeaderScrolled(30, 40)).toBe(false)
+  })
+})
+
+describe('resolveLumenSiteHeaderScrollHide', () => {
+  const shown = { anchor: 0, hidden: false }
+
+  it('hides on the way down past the header and shows on the way up', () => {
+    const down = resolveLumenSiteHeaderScrollHide(shown, { headerHeight: 64, scrollY: 200 })
+
+    expect(down).toEqual({ anchor: 200, hidden: true })
+    expect(resolveLumenSiteHeaderScrollHide(down, { headerHeight: 64, scrollY: 150 })).toEqual({
+      anchor: 150,
+      hidden: false
+    })
+  })
+
+  it('stays shown above the header and while pinned', () => {
+    expect(resolveLumenSiteHeaderScrollHide(shown, { headerHeight: 64, scrollY: 60 }).hidden).toBe(false)
+    expect(resolveLumenSiteHeaderScrollHide(shown, { headerHeight: 64, pinned: true, scrollY: 400 })).toEqual({
+      anchor: 400,
+      hidden: false
+    })
+  })
+
+  it('ignores travel shorter than the tolerance, measured from the last decision', () => {
+    const hidden = { anchor: 300, hidden: true }
+    const nudge = resolveLumenSiteHeaderScrollHide(hidden, {
+      headerHeight: 64,
+      scrollY: 300 - lumenSiteHeaderScrollHideTolerance + 1
+    })
+
+    expect(nudge).toBe(hidden)
+    expect(
+      resolveLumenSiteHeaderScrollHide(nudge, { headerHeight: 64, scrollY: 300 - lumenSiteHeaderScrollHideTolerance })
+        .hidden
+    ).toBe(false)
+  })
+
+  it('shows the header for unreadable scroll positions and heights', () => {
+    expect(
+      resolveLumenSiteHeaderScrollHide({ anchor: 10, hidden: true }, { headerHeight: 64, scrollY: Number.NaN })
+    ).toEqual({
+      anchor: 10,
+      hidden: false
+    })
+    expect(resolveLumenSiteHeaderScrollHide(shown, { headerHeight: Number.NaN, scrollY: 200 }).hidden).toBe(true)
   })
 })
 
@@ -164,6 +212,44 @@ describe('createLumenSiteHeaderController', () => {
     window.dispatchEvent(new Event('scroll'))
 
     expect(root.hasAttribute('data-scrolled')).toBe(true)
+  })
+
+  it('hides a data-hide-on-scroll header on the way down unless it holds focus', () => {
+    const { root, toggle } = mount()
+
+    root.toggleAttribute('data-hide-on-scroll', true)
+    setScroll(400)
+    window.dispatchEvent(new Event('scroll'))
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(true)
+
+    setScroll(380)
+    window.dispatchEvent(new Event('scroll'))
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(false)
+
+    setScroll(600)
+    window.dispatchEvent(new Event('scroll'))
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(true)
+
+    toggle.hidden = false
+    toggle.focus()
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(false)
+
+    controllers.pop()?.destroy()
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(false)
+  })
+
+  it('never hides a header without data-hide-on-scroll', () => {
+    const { root } = mount()
+
+    setScroll(400)
+    window.dispatchEvent(new Event('scroll'))
+
+    expect(root.hasAttribute('data-scroll-hidden')).toBe(false)
   })
 
   it('restores the no-script state when destroyed', () => {

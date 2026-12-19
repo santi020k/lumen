@@ -66,24 +66,26 @@ Renderer notes: identical markup to lumen-react on every renderer. Glass needs a
 ## ErrorState
 
 A recoverable failure: an illustration, a titled explanation, an optional reference, and recovery
-actions.
+actions. `kind: ErrorStateKind::NotFound` is the missing-page state.
 
-| Prop                | Type                 | Default       | Description                                                        |
-| ------------------- | -------------------- | ------------- | ------------------------------------------------------------------ |
-| `title`             | `String`             | required      | Heading, and the section's accessible name                         |
-| `description`       | `Option<String>`     |               | Supporting sentence under the title                                |
-| `kind`              | `ErrorStateKind`     | `Error`       | `Error` or `Offline`; picks the default illustration               |
-| `layout`            | `ErrorStateLayout`   | `Default`     | `Compact`, `Default`, or `Page`                                    |
-| `announce`          | `ErrorStateAnnounce` | `Off`         | `Off`, `Polite` (`role="status"`), or `Assertive` (`role="alert"`) |
-| `heading_level`     | `u8`                 | `2`           | Title heading level, clamped to 1..=6                              |
-| `id`                | `Option<String>`     |               | Section id; the title gets `{id}-title` and labels the section     |
-| `reference`         | `Option<String>`     |               | A support reference, such as a request id                          |
-| `reference_label`   | `String`             | `"Reference"` | Label before the reference                                         |
-| `actions`           | `Option<Element>`    |               | Recovery actions, usually buttons                                  |
-| `graphic`           | `Option<Element>`    |               | Artwork in place of the default illustration                       |
-| `hide_graphic`      | `bool`               | `false`       | Hides the illustration                                             |
-| `aria_live`, `role` | `Option<String>`     |               | Override the values `announce` sets                                |
-| `children`          | `Element`            |               | Extra details under the description                                |
+| Prop                | Type                 | Default       | Description                                                         |
+| ------------------- | -------------------- | ------------- | ------------------------------------------------------------------- |
+| `title`             | `String`             | required      | Heading, and the section's accessible name; optional for `NotFound` |
+| `description`       | `Option<String>`     |               | Supporting sentence under the title                                 |
+| `kind`              | `ErrorStateKind`     | `Error`       | `Error`, `Offline`, or `NotFound`; picks the default artwork        |
+| `layout`            | `ErrorStateLayout`   | `Default`     | `Compact`, `Default`, or `Page`                                     |
+| `announce`          | `ErrorStateAnnounce` | `Off`         | `Off`, `Polite` (`role="status"`), or `Assertive` (`role="alert"`)  |
+| `heading_level`     | `u8`                 | `2`           | Title heading level, clamped to 1..=6                               |
+| `id`                | `Option<String>`     |               | Section id; the title gets `{id}-title` and labels the section      |
+| `reference`         | `Option<String>`     |               | A support reference, such as a request id                           |
+| `reference_label`   | `String`             | `"Reference"` | Label before the reference                                          |
+| `home_href`         | `Option<String>`     |               | Adds a primary link home before `actions`; unsafe URLs add nothing  |
+| `home_label`        | `Option<String>`     |               | Text of the home link; defaults to "Go to the home page"            |
+| `actions`           | `Option<Element>`    |               | Recovery actions, usually buttons                                   |
+| `graphic`           | `Option<Element>`    |               | Artwork in place of the default illustration                        |
+| `hide_graphic`      | `bool`               | `false`       | Hides the illustration                                              |
+| `aria_live`, `role` | `Option<String>`     |               | Override the values `announce` sets                                 |
+| `children`          | `Element`            |               | Extra details under the description                                 |
 
 ```rust
 rsx! {
@@ -96,6 +98,22 @@ rsx! {
             Button { "Try again" }
             Button { variant: ButtonVariant::Ghost, "Contact support" }
         },
+    }
+}
+```
+
+A not-found state defaults its title to "Page not found", its description to "This page does not
+exist or has moved." and its artwork to the `file-question-mark` icon. Pass `title`, `description`
+(`""` for none) and `home_label` to localize it:
+
+```rust
+rsx! {
+    ErrorState {
+        kind: ErrorStateKind::NotFound,
+        layout: ErrorStateLayout::Page,
+        heading_level: 1,
+        home_href: "/",
+        actions: rsx! { ButtonLink { href: "/search", variant: ButtonLinkVariant::Secondary, "Search the site" } },
     }
 }
 ```
@@ -140,6 +158,7 @@ A placeholder block shown while content loads. It is decorative unless named.
 | `aria_labelledby` | `Option<String>`    |             | Id of the element that names the skeleton                   |
 | `aria_hidden`     | `Option<bool>`      |             | Overrides the computed `aria-hidden`                        |
 | `role`            | `Option<String>`    |             | Overrides the computed role                                 |
+| `loaded`          | `Option<bool>`      |             | Wraps `children`: `false` hides them, `true` crossfades in  |
 
 ```rust
 rsx! {

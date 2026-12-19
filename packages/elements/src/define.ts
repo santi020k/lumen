@@ -14,6 +14,7 @@ import {
   createLumenDataTableSortingController,
   createLumenKanbanFeedbackController,
   createLumenKanbanMoveDetail,
+  createLumenMotionGroupController,
   createLumenPaginationModel,
   createThemeBuilderTokens,
   executeLumenRichTextCommand,
@@ -284,9 +285,11 @@ import {
 import {
   LumenAppHeaderElement as GranularLumenAppHeaderElement,
   LumenSiteFooterElement as GranularLumenSiteFooterElement,
+  LumenSiteFooterGroupElement as GranularLumenSiteFooterGroupElement,
   LumenSiteHeaderElement as GranularLumenSiteHeaderElement,
   lumenAppHeaderElementConfig,
   lumenSiteFooterElementConfig,
+  lumenSiteFooterGroupElementConfig,
   lumenSiteHeaderElementConfig
 } from './components/site-chrome.js'
 import {
@@ -827,6 +830,7 @@ const elementConfigs = {
     attributeClasses: {
       kind: {
         error: 'ui-error-state--error',
+        'not-found': 'ui-error-state--not-found',
         offline: 'ui-error-state--offline'
       },
       layout: {
@@ -1162,6 +1166,7 @@ const elementConfigs = {
   SidebarItem: lumenSidebarItemElementConfig,
   SidebarTrigger: lumenSidebarTriggerElementConfig,
   SiteFooter: lumenSiteFooterElementConfig,
+  SiteFooterGroup: lumenSiteFooterGroupElementConfig,
   SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
   SkipLink: lumenSkipLinkElementConfig,
@@ -4848,6 +4853,28 @@ const clearToastTimer = (toast: HTMLElement): void => {
   toastTimers.delete(toast)
 }
 
+// The stack glides into place when a toast arrives or leaves. Each toast's own CSS still runs its
+// entrance and exit, so the controller only moves the toasts that stay.
+const toastStackMotion = new WeakMap<HTMLElement, ReturnType<typeof createLumenMotionGroupController>>()
+
+const updateToastStack = (viewport: HTMLElement | null, change: () => void): void => {
+  if (!viewport?.hasAttribute('data-ui-toast-viewport')) {
+    change()
+
+    return
+  }
+
+  let motion = toastStackMotion.get(viewport)
+
+  if (!motion) {
+    motion = createLumenMotionGroupController(viewport, { enterExit: false })
+
+    toastStackMotion.set(viewport, motion)
+  }
+
+  motion.update(change)
+}
+
 const dismissToastElement = (toast: HTMLElement): void => {
   if (toast.dataset.state === 'closed' && toastTimers.has(toast)) return
 
@@ -4858,7 +4885,9 @@ const dismissToastElement = (toast: HTMLElement): void => {
   const timer = globalThis.setTimeout(() => {
     toastTimers.delete(toast)
 
-    toast.remove()
+    updateToastStack(toast.parentElement, () => {
+      toast.remove()
+    })
   }, toastCloseDelay)
 
   toastTimers.set(toast, { timer })
@@ -5067,9 +5096,13 @@ export const LumenToast: ToastApi = {
     if (existingToast instanceof HTMLElement && existingToast.hasAttribute('data-ui-toast')) {
       existingToast.dataset.state = 'open'
 
+      existingToast.dataset.uiMotionKey = id
+
       setToastContent(existingToast, detail)
 
-      viewport.append(existingToast)
+      updateToastStack(viewport, () => {
+        viewport.append(existingToast)
+      })
 
       scheduleToastDismiss(existingToast, duration)
 
@@ -5084,6 +5117,8 @@ export const LumenToast: ToastApi = {
 
     toast.dataset.state = 'open'
 
+    toast.dataset.uiMotionKey = id
+
     toast.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.isComposing) return
 
@@ -5096,7 +5131,9 @@ export const LumenToast: ToastApi = {
 
     setToastContent(toast, detail)
 
-    viewport.append(toast)
+    updateToastStack(viewport, () => {
+      viewport.append(toast)
+    })
 
     scheduleToastDismiss(toast, duration)
 
@@ -12597,6 +12634,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ApprovalCard: GranularLumenApprovalCardElement,
   AppHeader: GranularLumenAppHeaderElement,
   SiteFooter: GranularLumenSiteFooterElement,
+  SiteFooterGroup: GranularLumenSiteFooterGroupElement,
   SiteHeader: GranularLumenSiteHeaderElement,
   MessageActions: GranularLumenMessageActionsElement,
   PromptComposer: GranularLumenPromptComposerElement,
@@ -13011,6 +13049,7 @@ export {
   GranularLumenSidebarItemElement as LumenSidebarItemElement,
   GranularLumenSidebarTriggerElement as LumenSidebarTriggerElement,
   GranularLumenSiteFooterElement as LumenSiteFooterElement,
+  GranularLumenSiteFooterGroupElement as LumenSiteFooterGroupElement,
   GranularLumenSiteHeaderElement as LumenSiteHeaderElement,
   GranularLumenStatGroupElement as LumenStatGroupElement,
   GranularLumenStatusDotElement as LumenStatusDotElement,

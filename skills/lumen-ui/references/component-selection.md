@@ -37,6 +37,8 @@ icon, and accessibility conventions.
 - Dense workspace layout: `Resizable`, `ScrollArea`, `Toolbar`, `Separator`
 - Empty or first-run state: `Empty` with one clear next action
 - Unavailable page or region: `ErrorState` with user-safe context and an app-owned recovery action
+- Missing page (404): `ErrorState kind="not-found"` with `homeHref`; it supplies the title, text and
+  icon, so pass `title` only to change them
 
 ## Common Product Compositions
 
@@ -51,6 +53,9 @@ icon, and accessibility conventions.
   `padded` for a group of cards. `layout="rail"` moves the header beside the content once the panel
   itself is 56rem wide. Use `SectionHeader` when the content needs a heading but no frame. Don't
   write `ui-workspace-panel` classes by hand.
+- **Website chrome:** `SiteHeader` for the brand, links and actions, and `SiteFooter` for the brand
+  column, one `SiteFooterGroup` per link group (`title` and `links`), the `colophon` copyright line
+  and `legal` links. Don't hand-write footer columns.
 - **Data workspace:** `SearchField` or `Command` for discovery, `FilterBar` for filters, `DataTable`
   for rows, `Pagination` for server-backed collections, and `ChangeSummary` to review edits.
   `DataTable` renders its own `loading` skeleton rows and empty message; it doesn't filter or

@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/avatar.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { mergeLumenTransitionStyle, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'span'> {
   class?: string | null
@@ -17,9 +17,23 @@ interface Props extends HTMLAttributes<'span'> {
    */
   size?: 'sm' | 'md' | 'lg'
   src?: string
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page morphs from this one; names must be unique on a page. See styles/page-transitions.css.
+   */
+  transitionName?: string
 }
 
-const { class: classProp = '', className = '', alt = '', fallback, size = 'md', src, ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  alt = '',
+  fallback,
+  size = 'md',
+  src,
+  transitionName,
+  ...rest
+} = Astro.props
 
 const hasDefaultSlot = Astro.slots.has('default')
 const fallbackText = fallback ?? (!src && !hasDefaultSlot ? '?' : undefined)
@@ -30,6 +44,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
   classProp,
   className
 )
+
+// Shared-element view transitions read the name from the inline style.
+if (transitionName !== undefined) passthrough.style = mergeLumenTransitionStyle(passthrough.style, transitionName)
 ---
 
 <span

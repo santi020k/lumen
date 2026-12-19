@@ -34,6 +34,12 @@
 }
 
 @layer lumen.components {
+  .ui-site-header--sticky[data-scroll-hidden] {
+    translate: 0 -100%;
+  }
+}
+
+@layer lumen.components {
   .ui-site-header__inner {
     display: flex;
     min-height: var(--ui-site-header-height);
@@ -247,13 +253,13 @@
 
 @layer lumen.components {
   .ui-site-header__toggle-icon::before {
-    transform: translateY(-0.375rem);
+    transform: translateY(-0.375rem) rotate(0deg);
   }
 }
 
 @layer lumen.components {
   .ui-site-header__toggle-icon::after {
-    transform: translateY(0.375rem);
+    transform: translateY(0.375rem) rotate(0deg);
   }
 }
 
@@ -265,13 +271,13 @@
 
 @layer lumen.components {
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::before {
-    transform: rotate(45deg);
+    transform: translateY(0) rotate(45deg);
   }
 }
 
 @layer lumen.components {
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::after {
-    transform: rotate(-45deg);
+    transform: translateY(0) rotate(-45deg);
   }
 }
 
@@ -577,7 +583,9 @@
     .ui-site-header {
       transition:
         border-color 160ms ease,
-        box-shadow 160ms ease;
+        box-shadow 160ms ease,
+        translate var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 }
@@ -595,7 +603,8 @@
     .ui-site-header__toggle-icon {
       transition:
         background-color 160ms ease,
-        transform 160ms ease;
+        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 }
@@ -605,7 +614,8 @@
     .ui-site-header__toggle-icon::before {
       transition:
         background-color 160ms ease,
-        transform 160ms ease;
+        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 }
@@ -615,7 +625,8 @@
     .ui-site-header__toggle-icon::after {
       transition:
         background-color 160ms ease,
-        transform 160ms ease;
+        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 }

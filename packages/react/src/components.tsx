@@ -50,6 +50,7 @@ import {
   type LumenComboSeries,
   type LumenControlVisualSize,
   type LumenErrorStateAnnouncement,
+  type LumenErrorStateCopy,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   type LumenFormErrorInput,
@@ -82,6 +83,7 @@ import {
   resolveLumenChartLabels,
   resolveLumenChartSize,
   resolveLumenChartTone,
+  resolveLumenErrorStateCopy,
   scaleLumenChartValue,
   splitLumenOdometer,
   tokenizeLumenCode
@@ -95,6 +97,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  FileQuestionMark,
   Moon,
   MoveHorizontal,
   Star,
@@ -231,6 +234,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { withLumenTransitionName } from './shared-transition.js'
 import { stickyTableRegionProps } from './table-region.js'
 import { useRovingGroup } from './toggle-group-roving.js'
 import {
@@ -339,6 +343,8 @@ export {
   SidebarItem,
   type SidebarItemProps,
   SiteFooter,
+  SiteFooterGroup,
+  type SiteFooterGroupProps,
   type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
@@ -588,6 +594,11 @@ export interface AvatarProps extends ComponentPropsWithRef<'span'> {
    */
   size?: 'lg' | 'md' | 'sm'
   src?: string
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
 }
 
 const hasAvatarFallback = (fallback: ReactNode): boolean =>
@@ -597,7 +608,17 @@ const hasAvatarFallback = (fallback: ReactNode): boolean =>
  * Without a fallback, text children such as initials render as the avatar's only, centered content.
  * Without `src`, a non-empty `alt` names the avatar as an image, as it does in Astro.
  */
-export const Avatar = ({ alt = '', children, className, fallback, size = 'md', src, ...props }: AvatarProps) => {
+export const Avatar = ({
+  alt = '',
+  children,
+  className,
+  fallback,
+  size = 'md',
+  src,
+  style,
+  transitionName,
+  ...props
+}: AvatarProps) => {
   const classes = composeClassName(
     'ui-avatar',
     size === 'sm' && 'ui-avatar--sm',
@@ -605,17 +626,18 @@ export const Avatar = ({ alt = '', children, className, fallback, size = 'md', s
     className
   )
   const fallbackContent = hasAvatarFallback(fallback) && <span>{fallback}</span>
+  const resolvedStyle = withLumenTransitionName(style, transitionName)
 
   if (!src && alt)
     return (
-      <span aria-label={alt} className={classes} role="img" {...props}>
+      <span aria-label={alt} className={classes} role="img" style={resolvedStyle} {...props}>
         {fallbackContent}
         {children}
       </span>
     )
 
   return (
-    <span className={classes} {...props}>
+    <span className={classes} style={resolvedStyle} {...props}>
       {src ? <img alt={alt} src={src} /> : fallbackContent}
       {children}
     </span>
@@ -3701,14 +3723,21 @@ type ErrorStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 export interface ErrorStateProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   actions?: ReactNode
   announce?: LumenErrorStateAnnouncement
+  /** Supporting sentence. A not-found state defaults to "This page does not exist or has moved."; pass "" for none. */
   description?: string
   graphic?: false | ReactNode
   headingLevel?: ErrorStateHeadingLevel
+  /** Adds a link home before `actions`, for example on a not-found page. Unsafe URLs add nothing. */
+  homeHref?: string
+  /** Text of the home link. Defaults to "Go to the home page". */
+  homeLabel?: string
+  /** `not-found` supplies default copy and an icon for a missing page. */
   kind?: LumenErrorStateKind
   layout?: LumenErrorStateLayout
   reference?: string
   referenceLabel?: string
-  title: string
+  /** The heading and accessible name. Required unless `kind` is `not-found`, which defaults to "Page not found". */
+  title?: string
 }
 
 interface ErrorStateAnnouncementProps {
@@ -3744,9 +3773,19 @@ interface ErrorStateGraphicProps {
 const ErrorStateGraphic = ({ graphic, kind, layout }: ErrorStateGraphicProps) => {
   if (graphic === false) return null
 
+  // A not-found state draws a catalog icon; the other kinds have their own illustration.
+  const fallback =
+    kind === 'not-found' ? (
+      <span className="ui-error-state__icon" data-slot="error-state-icon">
+        {renderCatalogIconSvg(FileQuestionMark)}
+      </span>
+    ) : (
+      <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />
+    )
+
   return (
     <div aria-hidden="true" className="ui-error-state__graphic" data-slot="error-state-graphic">
-      {graphic ?? <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />}
+      {graphic ?? fallback}
     </div>
   )
 }
@@ -3798,9 +3837,15 @@ const ErrorStateContent = ({
   </div>
 )
 
-const ErrorStateActions = ({ actions }: Pick<ErrorStateProps, 'actions'>) =>
-  actions ? (
+interface ErrorStateActionsProps {
+  actions: ErrorStateProps['actions']
+  home: LumenErrorStateCopy['home']
+}
+
+const ErrorStateActions = ({ actions, home }: ErrorStateActionsProps) =>
+  home || actions ? (
     <div className="ui-error-state__actions" data-slot="error-state-actions">
+      {home ? <ButtonLink href={home.href}>{home.label}</ButtonLink> : null}
       {actions}
     </div>
   ) : null
@@ -3814,6 +3859,8 @@ export const ErrorState = ({
   description,
   graphic,
   headingLevel,
+  homeHref,
+  homeLabel,
   id,
   kind,
   layout,
@@ -3823,9 +3870,10 @@ export const ErrorState = ({
   title,
   ...props
 }: ErrorStateProps) => {
+  const copy = resolveLumenErrorStateCopy({ description, homeHref, homeLabel, kind, title })
   const resolvedAnnounce = announce ?? 'off'
   const resolvedHeadingLevel = headingLevel ?? 2
-  const resolvedKind = kind ?? 'error'
+  const resolvedKind = copy.kind
   const resolvedLayout = layout ?? 'default'
   const resolvedReferenceLabel = referenceLabel ?? 'Reference'
   const titleId = id ? `${id}-title` : undefined
@@ -3834,7 +3882,7 @@ export const ErrorState = ({
 
   return (
     <section
-      aria-label={titleId ? undefined : title}
+      aria-label={titleId ? undefined : copy.title}
       aria-labelledby={titleId}
       className={composeClassName(
         'ui-error-state',
@@ -3851,16 +3899,16 @@ export const ErrorState = ({
     >
       <ErrorStateGraphic graphic={graphic} kind={resolvedKind} layout={resolvedLayout} />
       <ErrorStateContent
-        description={description}
+        description={copy.description}
         headingLevel={resolvedHeadingLevel}
         reference={reference}
         referenceLabel={resolvedReferenceLabel}
-        title={title}
+        title={copy.title}
         titleId={titleId}
       >
         {children}
       </ErrorStateContent>
-      <ErrorStateActions actions={actions} />
+      <ErrorStateActions actions={actions} home={copy.home} />
     </section>
   )
 }
@@ -7186,7 +7234,13 @@ export type ImageProps<T extends ElementType = 'img'> = {
   invertOnDark?: boolean
   loading?: 'eager' | 'lazy'
   radius?: 'full' | 'lg' | 'md' | 'none' | 'sm'
-} & Omit<ComponentPropsWithoutRef<T>, 'as' | 'className' | 'fit' | 'loading' | 'radius'>
+  style?: CSSProperties
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
+} & Omit<ComponentPropsWithoutRef<T>, 'as' | 'className' | 'fit' | 'loading' | 'radius' | 'style' | 'transitionName'>
 
 export const Image = <T extends ElementType = 'img'>({
   as,
@@ -7195,10 +7249,13 @@ export const Image = <T extends ElementType = 'img'>({
   invertOnDark = false,
   loading,
   radius = 'lg',
+  style,
+  transitionName,
   ...props
 }: ImageProps<T>) => {
   const Component = as ?? 'img'
   const resolvedLoading = loading ?? (as ? undefined : 'lazy')
+  const resolvedStyle = withLumenTransitionName(style, transitionName)
 
   return createElement(Component, {
     ...props,
@@ -7209,7 +7266,8 @@ export const Image = <T extends ElementType = 'img'>({
       `ui-image--radius-${radius}`,
       className
     ),
-    ...(resolvedLoading ? { loading: resolvedLoading } : {})
+    ...(resolvedLoading ? { loading: resolvedLoading } : {}),
+    ...(resolvedStyle ? { style: resolvedStyle } : {})
   })
 }
 

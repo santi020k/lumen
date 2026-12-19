@@ -344,7 +344,7 @@
     },
     "ErrorState": {
       "parts": ["error-state"],
-      "dependencies": ["Illustration"]
+      "dependencies": ["ButtonLink", "Illustration"]
     },
     "ErrorSummary": {
       "parts": ["error-summary"],
@@ -780,6 +780,10 @@
       "dependencies": ["Button"]
     },
     "SiteFooter": {
+      "parts": ["site-footer"],
+      "dependencies": []
+    },
+    "SiteFooterGroup": {
       "parts": ["site-footer"],
       "dependencies": []
     },

@@ -504,7 +504,9 @@ Use this sequence:
 9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
    when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.
 10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
-    When the code joins an existing app, pass `projectPath` (local stdio server only) and review the
+    It names the Lumen form of names and props from shadcn/ui or Radix, such as `DialogContent`,
+    `TableRow` or `onCheckedChange`, so write the first draft from the batch contracts and let the
+    validator correct it instead of looking up each part. When the code joins an existing app, pass `projectPath` (local stdio server only) and review the
     `new-variant` infos. Rust and native targets use the installed compiler, platform checks, and
     rendered verification; a web validator cannot establish their correctness.
 11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
@@ -815,8 +817,9 @@ The shared catalog includes:
 - Follow [the error-handling guide](./error-handling.md) when a generated interface needs failure
   feedback. Use `FieldError` and `ErrorSummary` for validation, `Alert` for persistent inline
   problems, `Toast` for brief non-blocking failures, and `ErrorState` only when a page or region
-  cannot show its primary content. In React, wrap such a region in `ErrorBoundary` to render that
-  fallback for render errors with safe, localizable copy. Keep exception capture, logging, retry
+  cannot show its primary content. For a 404 page, render `ErrorState kind="not-found"` with
+  `homeHref` instead of building one from `Empty`. In React, wrap such a region in `ErrorBoundary`
+  to render that fallback for render errors with safe, localizable copy. Keep exception capture, logging, retry
   policy, and safe message mapping in application code. For React Native, SwiftUI, and Compose, follow the guide's native API
   mapping and announcement rules; do not invent a cross-platform error manager inside the component
   layer.

@@ -4,6 +4,9 @@ use dioxus::prelude::*;
 
 use super::shared::has_content;
 use crate::class::{Glass, compose};
+use crate::icons::{icon_svg, icon_svg_class, lucide};
+use crate::navigation::ButtonLink;
+use crate::navigation::util::resolve_safe_href;
 
 /// Props for [`Callout`].
 #[derive(Props, Clone, PartialEq)]
@@ -98,6 +101,8 @@ pub enum ErrorStateKind {
     Error,
     /// The app or a service is offline.
     Offline,
+    /// The requested page does not exist. Supplies a default title, description and icon.
+    NotFound,
 }
 
 impl ErrorStateKind {
@@ -106,9 +111,17 @@ impl ErrorStateKind {
         match self {
             Self::Error => "error",
             Self::Offline => "offline",
+            Self::NotFound => "not-found",
         }
     }
 }
+
+/// Title of a [`ErrorStateKind::NotFound`] state without its own, as in the web adapters.
+const ERROR_STATE_NOT_FOUND_TITLE: &str = "Page not found";
+/// Description of a [`ErrorStateKind::NotFound`] state without its own.
+const ERROR_STATE_NOT_FOUND_DESCRIPTION: &str = "This page does not exist or has moved.";
+/// Text of the home link when `home_href` is set without `home_label`.
+const ERROR_STATE_HOME_LABEL: &str = "Go to the home page";
 
 /// Layout of an [`ErrorState`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -150,15 +163,24 @@ pub enum ErrorStateAnnounce {
 /// Props for [`ErrorState`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ErrorStateProps {
-    /// The heading, and the accessible name of the section.
-    #[props(into)]
+    /// The heading, and the accessible name of the section. Required unless `kind` is
+    /// [`ErrorStateKind::NotFound`], which defaults a blank title to "Page not found".
+    #[props(default, into)]
     pub title: String,
-    /// Supporting sentence under the title.
+    /// Supporting sentence under the title. A not-found state defaults to "This page does not
+    /// exist or has moved."; pass `""` for none.
     #[props(into)]
     pub description: Option<String>,
-    /// Kind of failure. Picks the default illustration.
+    /// Kind of failure. Picks the default artwork; `NotFound` also supplies default copy.
     #[props(default)]
     pub kind: ErrorStateKind,
+    /// Adds a link home before `actions`, for example on a not-found page. Unsafe URLs add
+    /// nothing.
+    #[props(into)]
+    pub home_href: Option<String>,
+    /// Text of the home link. Defaults to "Go to the home page".
+    #[props(into)]
+    pub home_label: Option<String>,
     /// Layout and illustration size.
     #[props(default)]
     pub layout: ErrorStateLayout,
@@ -218,6 +240,15 @@ fn error_state_announcement(
     }
 }
 
+/// The not-found artwork: a catalog icon on a wash, as lumen-react draws it.
+fn error_icon() -> Element {
+    rsx! {
+        span { class: "ui-error-state__icon", "data-slot": "error-state-icon",
+            {icon_svg(&lucide::FILE_QUESTION_MARK, &icon_svg_class(&lucide::FILE_QUESTION_MARK))}
+        }
+    }
+}
+
 /// An illustration from Lumen's shared artwork, as `Illustration` renders it in lumen-react.
 fn error_illustration(kind: ErrorStateKind, small: bool) -> Element {
     let class = format!(
@@ -236,6 +267,7 @@ fn error_illustration(kind: ErrorStateKind, small: bool) -> Element {
             rect { height: "35", rx: "18", width: "72", x: "24", y: "45" }
             line { x1: "30", x2: "90", y1: "30", y2: "90" }
         },
+        ErrorStateKind::NotFound => return error_icon(),
     };
 
     rsx! {
@@ -288,7 +320,31 @@ pub fn ErrorState(props: ErrorStateProps) -> Element {
     let id = props.id.filter(|value| !value.is_empty());
     let title_id = id.as_ref().map(|value| format!("{value}-title"));
     let (aria_live, role) = error_state_announcement(props.announce, props.aria_live, props.role);
-    let description = props.description.filter(|value| !value.is_empty());
+    let not_found = props.kind == ErrorStateKind::NotFound;
+    let resolved_title = if not_found && props.title.trim().is_empty() {
+        ERROR_STATE_NOT_FOUND_TITLE.to_string()
+    } else {
+        props.title.clone()
+    };
+    let description = match props.description {
+        None if not_found => Some(ERROR_STATE_NOT_FOUND_DESCRIPTION.to_string()),
+        Some(value) if not_found => Some(value).filter(|value| !value.trim().is_empty()),
+        value => value.filter(|value| !value.is_empty()),
+    };
+    let home = props
+        .home_href
+        .as_deref()
+        .and_then(resolve_safe_href)
+        .map(|href| {
+            let label = props
+                .home_label
+                .clone()
+                .filter(|value| !value.trim().is_empty())
+                .unwrap_or_else(|| ERROR_STATE_HOME_LABEL.to_string());
+
+            (href, label)
+        });
+    let actions = props.actions.filter(has_content);
     let reference = props.reference.filter(|value| !value.is_empty());
     let graphic = if props.hide_graphic {
         None
@@ -298,8 +354,8 @@ pub fn ErrorState(props: ErrorStateProps) -> Element {
         }))
     };
     let show_details = has_content(&props.children);
-    let title = error_title(props.heading_level, title_id.clone(), props.title.clone());
-    let aria_label = title_id.is_none().then(|| props.title.clone());
+    let title = error_title(props.heading_level, title_id.clone(), resolved_title.clone());
+    let aria_label = title_id.is_none().then_some(resolved_title);
 
     rsx! {
         section {
@@ -337,8 +393,13 @@ pub fn ErrorState(props: ErrorStateProps) -> Element {
                     }
                 }
             }
-            if let Some(actions) = props.actions.filter(has_content) {
-                div { class: "ui-error-state__actions", "data-slot": "error-state-actions", {actions} }
+            if home.is_some() || actions.is_some() {
+                div { class: "ui-error-state__actions", "data-slot": "error-state-actions",
+                    if let Some((home_href, home_label)) = home {
+                        ButtonLink { href: home_href, {home_label} }
+                    }
+                    {actions}
+                }
             }
         }
     }
@@ -611,27 +672,39 @@ pub struct SkeletonProps {
     /// Overrides the computed role.
     #[props(into)]
     pub role: Option<String>,
+    /// Set when the skeleton wraps the real content: `Some(false)` hides the content and sizes the
+    /// placeholder from it, and `Some(true)` crossfades the content in. `None` is a plain placeholder.
+    #[props(default)]
+    pub loaded: Option<bool>,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
     /// Any other `<div>` or global attribute.
     #[props(extends = GlobalAttributes, extends = div)]
     pub attributes: Vec<Attribute>,
+    /// The content the skeleton stands in for, used with `loaded`.
+    pub children: Element,
 }
 
 fn has_name(value: Option<&String>) -> bool {
     value.is_some_and(|text| !text.trim().is_empty())
 }
 
-/// A placeholder block shown while content loads. Decorative unless named.
+/// A placeholder block shown while content loads. Decorative unless named. With `loaded`, it
+/// wraps the content and crossfades to it, like lumen-react's `loaded`; a loaded skeleton is plain
+/// content, neither hidden nor a status region.
 #[component]
 pub fn Skeleton(props: SkeletonProps) -> Element {
     let named = has_name(props.aria_label.as_ref()) || has_name(props.aria_labelledby.as_ref());
+    let state = props.loaded.map(|loaded| if loaded { "loaded" } else { "loading" });
+    let placeholder = props.loaded != Some(true);
     let aria_hidden = match props.aria_hidden {
         Some(hidden) => Some(hidden.to_string()),
-        None => (!named).then(|| "true".to_string()),
+        None => (placeholder && !named).then(|| "true".to_string()),
     };
-    let role = props.role.or_else(|| named.then(|| "status".to_string()));
+    let role = props
+        .role
+        .or_else(|| (placeholder && named).then(|| "status".to_string()));
     let class = compose([
         Some("ui-skeleton"),
         props.shape.class(),
@@ -659,9 +732,11 @@ pub fn Skeleton(props: SkeletonProps) -> Element {
             aria_label: props.aria_label,
             aria_labelledby: props.aria_labelledby,
             class,
+            "data-state": state,
             role,
             style,
             ..props.attributes,
+            {props.children}
         }
     }
 }

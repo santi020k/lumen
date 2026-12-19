@@ -5,6 +5,7 @@ import { composeClassName } from '@santi020k/lumen-core/tokens'
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { Button, type ButtonProps } from './components.js'
+import { withLumenTransitionName } from './shared-transition.js'
 
 export interface MediaThumbnailProps extends Omit<ButtonProps, 'asChild'> {
   label: string
@@ -13,6 +14,11 @@ export interface MediaThumbnailProps extends Omit<ButtonProps, 'asChild'> {
   selected?: boolean
   state?: 'ready' | 'loading' | 'error'
   stateLabel?: string
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
 }
 
 export const MediaThumbnail = ({
@@ -25,6 +31,8 @@ export const MediaThumbnail = ({
   selected = false,
   state = 'ready',
   stateLabel,
+  style,
+  transitionName,
   ...props
 }: MediaThumbnailProps) => {
   const position = resolveLumenMediaOrder(order)
@@ -33,6 +41,7 @@ export const MediaThumbnail = ({
   return (
     <Button
       {...props}
+      style={withLumenTransitionName(style, transitionName)}
       className={composeClassName('ui-media-thumbnail', className)}
       variant="outline"
       aria-busy={state === 'loading' || undefined}

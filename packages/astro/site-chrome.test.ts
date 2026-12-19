@@ -204,6 +204,7 @@ describe('SiteFooter and AppHeader', () => {
     ])
 
     expect(index).toContain("export { default as SiteFooter } from './components/SiteFooter.astro'")
+    expect(index).toContain("export { default as SiteFooterGroup } from './components/SiteFooterGroup.astro'")
     expect(index).toContain("export { default as SiteHeader } from './components/SiteHeader.astro'")
     expect(index).toContain("export { default as AppHeader } from './components/AppHeader.astro'")
     expect(footer).toContain("import '../styles/components/site-footer.css'")
@@ -222,7 +223,11 @@ describe('SiteFooter and AppHeader', () => {
     )
     expect(footer).toContain("navLabel = 'Footer'")
 
-    for (const slot of ['site-footer-brand', 'site-footer-legal']) expect(footer).toContain(`data-slot="${slot}"`)
+    for (const slot of ['site-footer-brand', 'site-footer-colophon', 'site-footer-legal']) {
+      expect(footer).toContain(`data-slot="${slot}"`)
+    }
+
+    expect(footer).toContain('<slot name="colophon" />')
 
     expect(appHeader).toContain('<header')
     expect(appHeader).toContain('sticky = false')

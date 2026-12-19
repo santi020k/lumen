@@ -123,8 +123,8 @@ pub(crate) fn resolve_text_roll(mode: TextRollMode, text: &str) -> Option<Vec<Te
 /// Props for [`TextRoll`].
 #[derive(Props, Clone, PartialEq)]
 pub struct TextRollProps {
-    /// The label.
-    #[props(into)]
+    /// The label. Leave it empty to roll `children` instead, as one line.
+    #[props(default, into)]
     pub text: String,
     /// Whole-line or per-character roll.
     #[props(default)]
@@ -141,6 +141,9 @@ pub struct TextRollProps {
     /// Any other `<span>` or global attribute.
     #[props(extends = GlobalAttributes, extends = span)]
     pub attributes: Vec<Attribute>,
+    /// Rich label content, used when `text` is empty. It always rolls as one line: text and
+    /// styled inline text get the incoming copy, while icons move with the line without one.
+    pub children: Element,
 }
 
 /// A short label inside a link or button that rolls upward when its nearest interactive ancestor
@@ -156,6 +159,14 @@ pub fn TextRoll(props: TextRollProps) -> Element {
     );
     let class = compose([Some("ui-text-roll"), props.class.as_deref()]);
     let text = props.text.clone();
+
+    if text.is_empty() {
+        return rsx! {
+            span { class, "data-mode": "line", style, ..props.attributes,
+                span { class: "ui-text-roll__line", {props.children} }
+            }
+        };
+    }
 
     let Some(tokens) = resolve_text_roll(props.mode, &props.text) else {
         return rsx! {

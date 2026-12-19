@@ -74,6 +74,7 @@ const componentIconNames = [
   'Copy',
   'Eye',
   'EyeOff',
+  'FileQuestionMark',
   'GripVertical',
   'Minus',
   'Moon',

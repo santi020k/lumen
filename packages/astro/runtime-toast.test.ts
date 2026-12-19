@@ -53,6 +53,7 @@ describe('toast runtime boundary', () => {
     )
     const toast = document.getElementById('notice')
 
+    expect(toast?.dataset.uiMotionKey).toBe('notice')
     expect(toast?.textContent).toContain('<img src=x onerror=alert(1)>')
     expect(toast?.querySelector('img')).toBeNull()
     document.dispatchEvent(new CustomEvent('ui:toast-dismiss', { detail: { id: 'notice' } }))

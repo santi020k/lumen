@@ -197,6 +197,13 @@ It should never compete with the content.
   `standard` for dialogs, toasts and lifting cards, and `slow` for sheets and drawers. Use
   `bouncy` only for a small indicator that should feel physical, such as the switch thumb. Color
   and opacity keep the cubic Bézier easings. Native adapters use the same physical springs.
+- Read the role variables, not a named spring: `--ui-spring-move` for movement and
+  `--ui-spring-press` with `--ui-press-scale` for press feedback. Motion intensity
+  (`data-ui-motion="calm|standard|expressive"`) retunes them together, so a product chooses its
+  character in one place. Use calm for dense tools and expressive for playful or marketing
+  surfaces; never mix intensities within one view.
+- Shared-element transitions (`transitionName`) carry one object between two views, such as a
+  card that opens into its page. Name the object, not its container, and keep one per navigation.
 - Prefer `ScrollReveal` for one content block and `RevealGroup` for a short staggered sequence.
 - Keep stagger intervals short and ordered. Do not stagger long reading surfaces.
 - Use `AnimatedNumber` only when the change in value is meaningful.

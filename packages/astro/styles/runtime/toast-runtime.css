@@ -49,7 +49,8 @@
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-spring-fast-duration) var(--ui-spring-fast);
+      transform var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
     user-select: none;
   }
 }
@@ -85,7 +86,7 @@
       .ui-button--loading,
       .ui-button--link
     ):active {
-      transform: scale(0.975);
+      transform: scale(var(--ui-press-scale, 0.975));
     }
   }
 }
@@ -1171,8 +1172,9 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 }
 

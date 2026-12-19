@@ -143,7 +143,8 @@ const exceptions = {
   CardFooter: 'ui-card__footer',
   CardHeader: 'ui-card__header',
   CardTitle: 'ui-card__title',
-  NativeSelect: 'ui-select'
+  NativeSelect: 'ui-select',
+  SiteFooterGroup: 'ui-site-footer__group'
 }
 
 const slug = name =>

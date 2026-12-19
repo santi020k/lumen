@@ -500,6 +500,9 @@ For the santi020k website’s editorial cards and ink-colored actions, import
 Add `--text-scale 200` to check root-relative enlarged text and clipped controls.
 Use `lumen audit-rendered <local-url> --cwd <project> --json` for explicit loopback layout,
 console, and asset-request inspection through the target project's existing Playwright tool.
+Each route is also checked in light and dark themes for words broken mid-word, text below WCAG
+contrast, and a summary of the colors, font sizes, radii and control heights it uses, including
+values that match no Lumen token. Pick themes with `--theme` and leave checks out with `--skip`.
 Supply exact asset expectations to classify known Lumen files. See the
 [rendered audit guide](../../docs/rendered-audit.md) for setup, redirect policy, and exit codes.
 
@@ -558,6 +561,13 @@ Import `@santi020k/lumen/styles/route-motion.css` as well to give page view tran
 presets. They act only while the document root carries `data-ui-route-motion`, which
 `runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
 sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
+
+Import `@santi020k/lumen/styles/page-transitions.css` to turn on cross-document view transitions
+for same-origin navigations. Elements with the same `transitionName` on both pages morph between
+them with the motion move spring; reduced motion turns the transitions off.
+
+Set `data-ui-motion="calm"`, `"standard"` or `"expressive"` on the root or a subtree to choose how
+much components move. Aura and Signal default to expressive and Studio to calm.
 
 ## Studio media workspace
 

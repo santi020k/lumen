@@ -2,9 +2,11 @@ package com.santi020k.lumen
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // Animated number --------------------------------------------------------------------------------
 
@@ -19,6 +21,42 @@ enum class LumenMotionDuration(val millis: Int) {
     Entrance(LumenMotion.EntranceDurationMillis),
     Scene(LumenMotion.SceneDurationMillis)
 }
+
+/**
+ * How much a composition moves, matching the web `data-ui-motion` intensity and
+ * `lumenMotionIntensityModels` in `@santi020k/lumen-core`. Reduced motion still keeps every
+ * intensity still. Provide it with [LocalLumenMotionIntensity].
+ */
+enum class LumenMotionIntensity(
+    /** Multiplies every motion duration. */
+    val durationScale: Float,
+    /** The scale a pressed control settles at. */
+    val pressScale: Float,
+    /** Dp an interactive card rises under a pointer; zero keeps it still. */
+    val hoverLiftDp: Float,
+    /** The spring behind spatial movement such as toasts and interactive cards. */
+    val moveSpring: LumenSpring,
+    /** The spring behind press feedback and its release. */
+    val pressSpring: LumenSpring
+) {
+    /** Shorter durations that settle without overshoot, for dense tools. */
+    Calm(0.75f, 0.985f, 0f, LumenMotion.FastSpring, LumenMotion.FastSpring),
+
+    /** The shared motion tokens as they are. */
+    Standard(1f, 0.975f, 2f, LumenMotion.StandardSpring, LumenMotion.FastSpring),
+
+    /** Longer durations, overshooting movement and deeper press feedback. */
+    Expressive(1.2f, 0.95f, 4f, LumenMotion.BouncySpring, LumenMotion.BouncySpring);
+
+    /** A duration token scaled for this intensity, in milliseconds. */
+    fun millis(duration: LumenMotionDuration): Int = scaleMillis(duration.millis)
+
+    /** Any duration in milliseconds scaled for this intensity. */
+    fun scaleMillis(millis: Int): Int = (millis * durationScale).roundToInt()
+}
+
+/** The motion intensity Lumen components use in this scope; [LumenMotionIntensity.Standard] by default. */
+val LocalLumenMotionIntensity = staticCompositionLocalOf { LumenMotionIntensity.Standard }
 
 /** The most fraction digits an animated number shows, as the web's clamp. */
 internal const val LumenAnimatedNumberMaxDecimals = 20

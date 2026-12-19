@@ -273,6 +273,74 @@
       ]
     },
     {
+      "id": "error-state-not-found",
+      "kind": "adoption",
+      "area": "Error states",
+      "currentContract": "Lumen 6 ErrorState has error and offline kinds, requires a title, and has no link home, so missing pages are hand-built from Empty, headings and links.",
+      "replacement": "Lumen 7 adds kind=\"not-found\" to ErrorState in @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, and the ui-error-state--not-found class to lumen-error-state in @santi020k/lumen-elements. Astro, React and Dioxus default the title to \"Page not found\" and add a description and the file-question-mark icon. homeHref and homeLabel add a primary link home before the other actions in any kind, and unsafe URLs add nothing. @santi020k/lumen-core exports resolveLumenErrorStateCopy and the not-found defaults. The other kinds keep their props and defaults.",
+      "migration": "Replace a hand-built 404 page with <ErrorState kind=\"not-found\" homeHref=\"/\" layout=\"page\" headingLevel={1} />. Pass title, description and homeLabel to localize the copy, or description=\"\" to show none. In Elements, set kind=\"not-found\" and author the copy and the link.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/error-state.ts",
+        "packages/core/src/error-state.test.ts",
+        "packages/astro/components/ErrorState.astro",
+        "packages/astro/index.test.ts",
+        "packages/react/src/components.tsx",
+        "packages/react/src/components.test.ts",
+        "packages/elements/src/define.ts",
+        "packages/elements/src/index.test.ts",
+        "packages/dioxus/src/overlays/states.rs",
+        "packages/dioxus/tests/parity_overlays.rs"
+      ],
+      "docs": [
+        "docs/error-handling.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "site-footer-group-colophon",
+      "kind": "adoption",
+      "area": "Site footer",
+      "currentContract": "Lumen 6 SiteFooter documents footer groups as hand-written data-slot=\"site-footer-group\" elements with their own heading and list, and puts the copyright line in the legal row next to legal links.",
+      "replacement": "Lumen 7 adds SiteFooterGroup to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, and lumen-site-footer-group to @santi020k/lumen-elements. It renders a titled heading, h2 by default or headingLevel, and a list from links or li children, leaving out blank labels and unsafe URLs. SiteFooter adds a colophon slot or prop, and a site-footer-colophon part in Elements, that opens the bottom row before the legal links. @santi020k/lumen-core exports resolveLumenSiteFooterLinks. Footers without a colophon render the same markup as before.",
+      "migration": "Replace each data-slot=\"site-footer-group\" element with SiteFooterGroup, moving the heading text to title and the links to links or li children, and move the copyright line from legal to colophon. Hand-written groups keep their styles, so the change can land one footer at a time.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/site-footer.ts",
+        "packages/core/src/site-footer.test.ts",
+        "packages/astro/components/SiteFooter.astro",
+        "packages/astro/components/SiteFooterGroup.astro",
+        "packages/astro/site-chrome.test.ts",
+        "packages/react/src/server-components.tsx",
+        "packages/react/src/site-chrome.test.tsx",
+        "packages/elements/src/components/site-chrome.ts",
+        "packages/elements/src/components/site-chrome.test.ts",
+        "packages/dioxus/src/navigation/chrome.rs",
+        "packages/dioxus/tests/parity_navigation.rs"
+      ],
+      "docs": [
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
       "id": "type-roles-page-rhythm",
       "kind": "adoption",
       "area": "Typography and spacing",
@@ -352,6 +420,22 @@
         "packages/mcp/src/migration.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "mcp-text-results",
+      "kind": "breaking",
+      "area": "mcp results",
+      "currentContract": "Lumen 6 MCP tools declare an output schema and return validated structuredContent beside the text. Clients such as Claude Code give the model the structured JSON instead of the text.",
+      "replacement": "Lumen 7 MCP tools return only the text, written for the model, unless the server runs with --structured, LUMEN_MCP_STRUCTURED=1, or an HTTP URL with structured=1. With that option each tool declares its output schema and returns the same structuredContent as Lumen 6.",
+      "migration": "A client that parses structuredContent adds --structured to the server arguments, sets LUMEN_MCP_STRUCTURED=1, or adds structured=1 to the hosted or HTTP URL. Clients that read the text need no change.",
+      "packages": ["@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/mcp/src/server.ts",
+        "packages/mcp/src/scope.ts",
+        "packages/mcp/src/server.test.ts",
+        "packages/mcp/src/scope.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/mcp/README.md"]
     }
   ],
   "removedExports": [

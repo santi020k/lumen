@@ -31,6 +31,83 @@ public enum LumenMotionDuration: Sendable {
     }
 }
 
+/// How much a view hierarchy moves, matching the web `data-ui-motion` intensity and
+/// `lumenMotionIntensityModels` in `@santi020k/lumen-core`. Reduce Motion still keeps every
+/// intensity still.
+public enum LumenMotionIntensity: String, CaseIterable, Equatable, Sendable {
+    /// Shorter durations that settle without overshoot, for dense tools.
+    case calm
+    /// The shared motion tokens as they are.
+    case standard
+    /// Longer durations, overshooting movement and deeper press feedback.
+    case expressive
+
+    /// Multiplies every motion duration.
+    public var durationScale: Double {
+        switch self {
+        case .calm: 0.75
+        case .standard: 1
+        case .expressive: 1.2
+        }
+    }
+
+    /// The scale a pressed control settles at.
+    public var pressScale: CGFloat {
+        switch self {
+        case .calm: 0.985
+        case .standard: 0.975
+        case .expressive: 0.95
+        }
+    }
+
+    /// Points an interactive card rises under a pointer; zero keeps it still.
+    public var hoverLift: CGFloat {
+        switch self {
+        case .calm: 0
+        case .standard: 2
+        case .expressive: 4
+        }
+    }
+
+    /// The spring behind spatial movement such as toasts and interactive cards.
+    public var moveSpring: LumenSpring {
+        switch self {
+        case .calm: LumenMotion.fastSpring
+        case .standard: LumenMotion.standardSpring
+        case .expressive: LumenMotion.bouncySpring
+        }
+    }
+
+    /// The spring behind press feedback and its release.
+    public var pressSpring: LumenSpring {
+        self == .expressive ? LumenMotion.bouncySpring : LumenMotion.fastSpring
+    }
+
+    /// A duration token scaled for this intensity, in seconds.
+    public func seconds(_ duration: LumenMotionDuration) -> Double {
+        duration.seconds * durationScale
+    }
+}
+
+private struct LumenMotionIntensityKey: EnvironmentKey {
+    static let defaultValue = LumenMotionIntensity.standard
+}
+
+public extension EnvironmentValues {
+    /// The motion intensity Lumen components use in this hierarchy.
+    var lumenMotionIntensity: LumenMotionIntensity {
+        get { self[LumenMotionIntensityKey.self] }
+        set { self[LumenMotionIntensityKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Sets how much Lumen components in this hierarchy move: calm, standard or expressive.
+    func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View {
+        environment(\.lumenMotionIntensity, intensity)
+    }
+}
+
 extension LumenCubicBezier {
     /// The curve as a SwiftUI timing curve over `duration` seconds.
     func animation(duration: Double) -> Animation {

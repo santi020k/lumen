@@ -19,6 +19,15 @@ describe('Skeleton', () => {
     )
   })
 
+  it('wraps content with loaded and drops the placeholder semantics once it has loaded', () => {
+    expect(render(createElement(Skeleton, { loaded: false }, 'Ada Lovelace'))).toBe(
+      '<div aria-hidden="true" class="ui-skeleton" data-state="loading">Ada Lovelace</div>'
+    )
+    expect(render(createElement(Skeleton, { 'aria-label': 'Loading profile', loaded: true }, 'Ada Lovelace'))).toBe(
+      '<div aria-label="Loading profile" class="ui-skeleton" data-state="loaded">Ada Lovelace</div>'
+    )
+  })
+
   it('preserves explicit ARIA and role overrides', () => {
     expect(render(createElement(Skeleton, { 'aria-hidden': false }))).toBe(
       '<div aria-hidden="false" class="ui-skeleton"></div>'

@@ -426,8 +426,8 @@
   },
   "ErrorState": {
     "stylesheet": "styles/components/error-state.css",
-    "parts": ["illustration", "error-state"],
-    "dependencies": ["Illustration"]
+    "parts": ["button", "illustration", "icon", "error-state"],
+    "dependencies": ["ButtonLink", "Illustration"]
   },
   "ErrorSummary": {
     "stylesheet": "styles/components/error-summary.css",
@@ -982,6 +982,11 @@
   },
   "SiteFooter": {
     "stylesheet": "styles/components/site-footer.css",
+    "parts": ["site-footer"],
+    "dependencies": []
+  },
+  "SiteFooterGroup": {
+    "stylesheet": "styles/components/site-footer-group.css",
     "parts": ["site-footer"],
     "dependencies": []
   },

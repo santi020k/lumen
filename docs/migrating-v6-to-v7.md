@@ -27,6 +27,7 @@ the replacement.
 | Dioxus fonts              | `LUMEN_CSS` drops the theme fonts, and text falls back to the system font                    | Enable the `fonts` feature; see [Dioxus fonts](#dioxus-fonts)                                  |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
+| MCP results               | Tools return text only; `structuredContent` and output schemas need `--structured`           | Add `--structured` for a client that parses JSON; see [MCP results](#mcp-text-results)         |
 
 ## 1. Update packages together
 
@@ -225,6 +226,20 @@ Also removed:
   publication graph. They point to `npx @santi020k/lumen@6`.
 - The MCP `lumen_get_migration` `5.0.0` target. It serves `6.0.0` and `7.0.0`, and defaults to
   `7.0.0`.
+
+### MCP text results
+
+`@santi020k/lumen-mcp` tools return only their text, which is written for the model. Lumen 6 also
+returned `structuredContent` and declared each tool's output schema, and clients such as Claude Code
+gave the model that JSON instead of the text. A client that parses the JSON turns it back on:
+
+```json
+{ "command": "npx", "args": ["-y", "@santi020k/lumen-mcp", "--structured"] }
+```
+
+`LUMEN_MCP_STRUCTURED=1` does the same, and so does `structured=1` in a hosted or HTTP URL, such as
+`https://mcp.lumen.santi020k.com/mcp?target=react&structured=1`. Clients that read the text need no
+change.
 
 ## 4. Review changed behavior
 

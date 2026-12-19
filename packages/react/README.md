@@ -477,6 +477,17 @@ diagnostics, or decide whether retrying is safe.
 />
 ```
 
+For a missing page, set `kind="not-found"`. It shows the file-question-mark icon with the default
+title "Page not found" and a short description. `homeHref` adds a primary `ButtonLink` home before
+any other actions, named by `homeLabel` (default "Go to the home page"). Pass `title`,
+`description` and `homeLabel` to localize the copy, or `description=""` to show none.
+
+```tsx
+export default function NotFound() {
+  return <ErrorState headingLevel={1} homeHref="/" kind="not-found" layout="page" />
+}
+```
+
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
 example, error-boundary ownership, announcement behavior, and verification guidance.
 
@@ -815,6 +826,32 @@ export function MarketingHeader() {
 ```
 
 Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
+
+## Site footer
+
+`SiteFooter` lays out a brand column, link groups inside a footer navigation landmark, and a bottom
+row. Add one `SiteFooterGroup` per group: `title` renders its heading (an `h2` unless you set
+`headingLevel`) and `links` renders the list, or pass `li` children instead. `colophon` holds the
+copyright and credit line, and `legal` holds legal links. Both components render on the server.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/site-footer-group.css'
+
+import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/pricing', label: 'Pricing' }
+]
+
+export function MarketingFooter() {
+  return (
+    <SiteFooter brand={<a href="/">Acme</a>} colophon={<p>© 2026 Acme</p>} legal={<a href="/privacy">Privacy</a>}>
+      <SiteFooterGroup links={productLinks} title="Product" />
+    </SiteFooter>
+  )
+}
+```
 
 ## Site search dialog
 

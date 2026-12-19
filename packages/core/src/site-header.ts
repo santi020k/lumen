@@ -17,6 +17,46 @@ export const isLumenSiteHeaderScrolled = (
   threshold: number = lumenSiteHeaderScrollThreshold
 ): boolean => Number.isFinite(scrollY) && scrollY > threshold
 
+/** Pixels the page must travel in one direction before a hide-on-scroll header changes state. */
+export const lumenSiteHeaderScrollHideTolerance = 6
+
+/** Where a hide-on-scroll header stands: hidden or shown, and the scroll position it last decided at. */
+export interface LumenSiteHeaderScrollHideState {
+  anchor: number
+  hidden: boolean
+}
+
+export interface LumenSiteHeaderScrollHideInput {
+  /** The header's height in pixels. It stays shown until the page scrolls past it. */
+  headerHeight: number
+  /** Keeps the header shown, as while it holds focus or its menu is open. */
+  pinned?: boolean
+  scrollY: number
+}
+
+/**
+ * Decides whether a sticky header that hides on scroll is hidden. Scrolling down past the header
+ * hides it, and any scroll back up shows it again. Travel shorter than the tolerance, measured from
+ * the last decision rather than the last event, keeps the current state, so small trackpad
+ * corrections don't make the header flicker.
+ */
+export const resolveLumenSiteHeaderScrollHide = (
+  state: LumenSiteHeaderScrollHideState,
+  { headerHeight, pinned = false, scrollY }: LumenSiteHeaderScrollHideInput
+): LumenSiteHeaderScrollHideState => {
+  if (!Number.isFinite(scrollY)) return { anchor: state.anchor, hidden: false }
+
+  const floor = Math.max(Number.isFinite(headerHeight) ? headerHeight : 0, lumenSiteHeaderScrollThreshold)
+
+  if (pinned || scrollY <= floor) return { anchor: scrollY, hidden: false }
+
+  const travel = scrollY - state.anchor
+
+  if (Math.abs(travel) < lumenSiteHeaderScrollHideTolerance) return state
+
+  return { anchor: scrollY, hidden: travel > 0 }
+}
+
 export interface LumenSiteHeaderController {
   /** Closes the collapsed menu. `restoreFocus` returns focus to the menu toggle. */
   close: (options?: { restoreFocus?: boolean }) => void
@@ -350,11 +390,30 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
     resolveLumenSiteHeaderCollapse(root.dataset.collapse) === 'sheet' ? bindSheet(parts) : bindPanel(parts)
 
   if (view) {
+    // A header with data-hide-on-scroll slides away while the page scrolls down; it stays shown
+    // while it holds focus or its menu is open.
+    let scrollHide: LumenSiteHeaderScrollHideState = { anchor: view.scrollY, hidden: false }
+
     const updateScrolled = (): void => {
       root.toggleAttribute('data-scrolled', isLumenSiteHeaderScrolled(view.scrollY))
+
+      if (!root.hasAttribute('data-hide-on-scroll')) {
+        root.removeAttribute('data-scroll-hidden')
+
+        return
+      }
+
+      scrollHide = resolveLumenSiteHeaderScrollHide(scrollHide, {
+        headerHeight: root.offsetHeight,
+        pinned: behavior.isOpen || root.matches(':focus-within'),
+        scrollY: view.scrollY
+      })
+
+      root.toggleAttribute('data-scroll-hidden', scrollHide.hidden)
     }
 
     view.addEventListener('scroll', updateScrolled, { passive: true, signal: abort.signal })
+    root.addEventListener('focusin', updateScrolled, { signal: abort.signal })
 
     updateScrolled()
   }
@@ -369,6 +428,7 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
       delete root.dataset.state
 
       root.removeAttribute('data-scrolled')
+      root.removeAttribute('data-scroll-hidden')
 
       behavior.restore()
     },

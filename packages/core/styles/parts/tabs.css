@@ -49,7 +49,17 @@
     transition:
       background-color var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      box-shadow var(--ui-duration-fast) var(--ui-ease);
+      box-shadow var(--ui-duration-fast) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-tabs [role="tab"]:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 }
 

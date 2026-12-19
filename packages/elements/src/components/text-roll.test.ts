@@ -57,3 +57,38 @@ test('untrusted text never becomes markup', () => {
 
   expect(root.querySelector('img')).toBeNull()
 })
+
+test('without text, authored children roll as one line and return after a text label', () => {
+  const root = document.createElement(lumenTextRollElementConfig.tagName)
+
+  root.innerHTML = 'Read <strong>more</strong>'
+  root.setAttribute('mode', 'chars')
+  document.body.append(root)
+
+  const line = root.querySelector('.ui-text-roll__line')
+
+  expect(root.dataset.mode).toBe('line')
+  expect(root.children).toHaveLength(1)
+  expect(line?.innerHTML).toBe('Read <strong>more</strong>')
+
+  root.setAttribute('text', 'Contact')
+
+  expect(root.querySelector('.ui-text-roll__glyphs')).not.toBeNull()
+
+  root.removeAttribute('text')
+
+  expect(root.dataset.mode).toBe('line')
+  expect(root.childNodes).toHaveLength(1)
+  expect(root.querySelector('.ui-text-roll__line')?.innerHTML).toBe('Read <strong>more</strong>')
+})
+
+test('children added after the host connects join the rolling line', async () => {
+  const root = mount({})
+
+  root.append('Late ', document.createElement('em'))
+
+  await Promise.resolve()
+
+  expect(root.childNodes).toHaveLength(1)
+  expect(root.querySelector('.ui-text-roll__line')?.innerHTML).toBe('Late <em></em>')
+})

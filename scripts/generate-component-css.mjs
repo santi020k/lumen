@@ -94,6 +94,7 @@ for (const [source, target] of [
   ['packages/lumen/styles/critical.css', 'critical.css'],
   ['packages/lumen/styles/motion.css', 'motion.css'],
   ['packages/lumen/styles/route-motion.css', 'route-motion.css'],
+  ['packages/lumen/styles/page-transitions.css', 'page-transitions.css'],
   ['packages/lumen/layers.css', 'layers.css'],
   ['packages/lumen/tailwind.css', 'tailwind.css']
 ])

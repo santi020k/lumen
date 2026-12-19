@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/site-footer-group.css'
+
+import {
+  type LumenHeadingLevel,
+  type LumenSiteFooterLink,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel,
+  resolveLumenSiteFooterLinks
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  class?: string | null
+  className?: string
+  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Renders each link as a list item and replaces the default slot. Unsafe or unlabeled links are omitted. */
+  links?: readonly LumenSiteFooterLink[]
+  /** The group heading, such as "Product". */
+  title: string
+}
+
+const { class: classProp = '', className = '', headingLevel, links, title, ...rest } = Astro.props
+
+const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
+const resolvedLinks = links ? resolveLumenSiteFooterLinks(links) : undefined
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-site-footer__group'], classProp, className)
+---
+
+<div class:list={classList} data-slot="site-footer-group" {...passthrough}>
+  <Heading class="ui-site-footer__group-title" data-slot="site-footer-group-title">{title}</Heading>
+  <ul class="ui-site-footer__group-list" data-slot="site-footer-group-list">
+    {resolvedLinks ? resolvedLinks.map(link => <li><a href={link.href}>{link.label}</a></li>) : <slot />}
+  </ul>
+</div>

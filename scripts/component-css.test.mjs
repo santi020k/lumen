@@ -260,6 +260,7 @@ test('every independent CSS chunk establishes the complete public order before T
     'packages/lumen/styles/world-map.css',
     'packages/lumen/styles/motion.css',
     'packages/lumen/styles/route-motion.css',
+    'packages/lumen/styles/page-transitions.css',
     ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)
   ]) {
     assert.equal(readCssNodes(await read(path))[0]?.header, canonical, path)
@@ -952,6 +953,7 @@ const themeFontParts = {
   KanbanColumn: 'KanbanBoard',
   PopoverPanel: 'Popover',
   PopoverTrigger: 'Popover',
+  SiteFooterGroup: 'SiteFooter',
   StatDescription: 'Stat',
   StatIcon: 'Stat',
   StatLabel: 'Stat',

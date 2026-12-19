@@ -498,6 +498,15 @@ announcement.
 </ErrorState>
 ```
 
+For a missing page, set `kind="not-found"`. It shows the file-question-mark icon with the default
+title "Page not found" and a short description. `homeHref` adds a primary link home before any other
+actions, named by `homeLabel` (default "Go to the home page"). Pass `title`, `description` and
+`homeLabel` to localize the copy, or `description=""` to show none.
+
+```astro
+<ErrorState headingLevel={1} homeHref="/" kind="not-found" layout="page" />
+```
+
 See the repository [Astro error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#astro) for the complete
 example, retry ownership, announcement behavior, and verification guidance.
 
@@ -1408,6 +1417,29 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Site footer
+
+`SiteFooter` lays out a brand column, link groups inside a footer navigation landmark, and a bottom
+row. Add one `SiteFooterGroup` per group: `title` renders its heading (an `h2` unless you set
+`headingLevel`) and `links` renders the list, or pass `li` children instead. Put the copyright and
+credit line in the `colophon` slot and legal links in the `legal` slot.
+
+```astro
+---
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/pricing', label: 'Pricing' }
+]
+---
+
+<SiteFooter>
+  <a slot="brand" href="/">Acme</a>
+  <SiteFooterGroup links={productLinks} title="Product" />
+  <p slot="colophon">© 2026 Acme</p>
+  <a slot="legal" href="/privacy">Privacy</a>
+</SiteFooter>
+```
 
 ## Site search dialog
 

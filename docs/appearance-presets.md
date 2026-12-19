@@ -207,6 +207,14 @@ Aura changes the glow color along with the rest of the brand. The 1px hairline s
 the 2px focus outline. In SwiftUI and Compose it's `LumenThemeElevation.glow` and
 `LumenThemeElevation.Glow`, in React Native `elevation: 'glow'`, and in GPUI `LumenElevation::Glow`.
 
+### Motion character
+
+Aura and Signal default to the expressive [motion intensity](visual-interactions.md#motion-intensity):
+longer durations, a deeper press and a bouncy move spring. Studio defaults to calm: shorter
+durations, a shallow press and no hover lift. Other presets move at standard intensity. A
+`data-ui-motion` value on the root or a subtree overrides the preset default, and reduced motion
+overrides both.
+
 ### Coordinated web density
 
 Set `data-ui-density="compact|comfortable|spacious"` on an application root or a section to

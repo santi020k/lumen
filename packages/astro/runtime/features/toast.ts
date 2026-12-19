@@ -1,3 +1,5 @@
+import { createLumenMotionGroupController, type LumenMotionGroupController } from '@santi020k/lumen-core'
+
 import toastStyles from '../../styles/runtime/toast-runtime.css?url'
 import { queryScope } from '../scope.js'
 import { loadRuntimeStylesheet } from '../styles.js'
@@ -53,6 +55,28 @@ const toastTimers = new WeakMap<
     timer: number
   }
 >()
+
+// The stack glides into place when a toast arrives or leaves. Each toast's own CSS still runs its
+// entrance and exit, so the controller only moves the toasts that stay.
+const toastStackMotion = new WeakMap<HTMLElement, LumenMotionGroupController>()
+
+const updateToastStack = (viewport: HTMLElement | null, change: () => void): void => {
+  if (!viewport?.hasAttribute('data-ui-toast-viewport')) {
+    change()
+
+    return
+  }
+
+  let motion = toastStackMotion.get(viewport)
+
+  if (!motion) {
+    motion = createLumenMotionGroupController(viewport, { enterExit: false })
+
+    toastStackMotion.set(viewport, motion)
+  }
+
+  motion.update(change)
+}
 
 const isToastPlacement = (placement: string | undefined): placement is ToastPlacement =>
   placement === 'top-left' ||
@@ -179,7 +203,9 @@ const dismissToast = (toast: HTMLElement): void => {
   const timer = window.setTimeout(() => {
     toastTimers.delete(toast)
 
-    toast.remove()
+    updateToastStack(toast.parentElement, () => {
+      toast.remove()
+    })
   }, 240)
 
   toastTimers.set(toast, { cleanup: noop, timer })
@@ -373,9 +399,13 @@ const bindToastDocumentApi = (): void => {
     if (existingToast instanceof HTMLElement && existingToast.hasAttribute('data-ui-toast')) {
       existingToast.dataset.state = 'open'
 
+      existingToast.dataset.uiMotionKey = id
+
       setToastContent(existingToast, detail)
 
-      viewport.append(existingToast)
+      updateToastStack(viewport, () => {
+        viewport.append(existingToast)
+      })
 
       scheduleToastDismiss(existingToast, duration)
 
@@ -392,6 +422,8 @@ const bindToastDocumentApi = (): void => {
 
     toast.dataset.state = 'open'
 
+    toast.dataset.uiMotionKey = id
+
     toast.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.isComposing) return
 
@@ -404,7 +436,9 @@ const bindToastDocumentApi = (): void => {
 
     setToastContent(toast, detail)
 
-    viewport.append(toast)
+    updateToastStack(viewport, () => {
+      viewport.append(toast)
+    })
 
     scheduleToastDismiss(toast, duration)
 

@@ -236,7 +236,7 @@ hovered or focused. Assistive technology reads the label once.
 
 | Prop      | Type             | Default | Description                                                |
 | --------- | ---------------- | ------- | ---------------------------------------------------------- |
-| `text`    | `String`         |         | The label                                                  |
+| `text`    | `String`         |         | The label; leave it empty to roll `children` as one line   |
 | `mode`    | `TextRollMode`   | `Line`  | `Line` or `Chars` (per-character stagger)                  |
 | `stagger` | `Option<f64>`    | `18`    | Milliseconds between glyphs, rounded and clamped to 0..=60 |
 | `style`   | `Option<String>` |         | Inline style; the stagger is appended                      |
