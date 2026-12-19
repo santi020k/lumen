@@ -62,7 +62,7 @@ it is yanked once 6.0.0 ships.
 - crates.io shows the version, its README, and the
   `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0 AND Unicode-3.0` license expression from `Cargo.toml`,
   with `FONT_NOTICES.md`, `THIRD_PARTY_NOTICES.md`, and `LOCALE_NOTICES.md` in the package.
-- docs.rs built the documentation with the `brand-icons` feature.
+- docs.rs built the documentation with the `brand-icons` and `fonts` features.
 - The smoke-test step of `publish-dioxus.yml` passed.
 
 ## Recovery

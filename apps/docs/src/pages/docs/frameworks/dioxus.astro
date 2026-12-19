@@ -125,7 +125,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <h2 id="quick-start-title" class="text-xl font-bold text-ink">Quick start</h2>
         <p class="text-sm/6 text-ink-soft">
           Import the prelude, render <code>LumenStyles</code> once near the root, and compose
-          components. <code>LumenStyles</code> embeds the complete Lumen stylesheet in a{' '}
+          components. <code>LumenStyles</code> embeds the Lumen stylesheet in a{' '}
           <code>&lt;style&gt;</code> element; if you load styles another way,{' '}
           <code>lumen_dioxus::LUMEN_CSS</code> holds the same CSS as a string.
         </p>
@@ -222,7 +222,8 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <code>LumenPreset::Default</code> uses the v6 cool neutrals, graphite actions, violet
         emphasis and Inter. Choose <code>LumenPreset::Classic</code> for the earlier warm palette
         and Montserrat, or <code>LumenPreset::Studio</code> for dense, quiet surfaces in editors,
-        consoles and admin tools. <code>LumenStyles</code> embeds the default font bytes with its CSS.
+        consoles and admin tools. Text falls back to the system font until you turn on the{' '}
+        <code>fonts</code> feature, which embeds the preset fonts; Dioxus Native needs it to draw them.
         Compare the presets in the <Link href="/docs/theme-playground">theme playground</Link>.
       </p>
     </section>
