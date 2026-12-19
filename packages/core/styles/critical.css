@@ -197,43 +197,43 @@
 
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
-  /* Generated from @santi020k/theme/site.css v4.1.0. */
+  /* Generated from @santi020k/theme/site.css v5.0.1. */
   [data-theme="santi020k-light"] {
-    --canvas: 0 0% 100%;
-    --surface: 0 0% 96%;
-    --surface-muted: 0 0% 95%;
-    --surface-strong: 0 0% 93%;
-    --line: 0 0% 89%;
-    --ink: 0 0% 9%;
-    --ink-soft: 0 0% 15%;
-    --ink-muted: 0 0% 15%;
-    --brand: 267 77% 42%;
-    --brand-solid: 267 80% 38%;
-    --brand-soft: 0 0% 95%;
-    --accent: 270 57% 44%;
-    --success: 134 61% 41%;
-    --warning: 36 85% 41%;
-    --danger: 6 63% 46%;
-    --ui-website-brand: 267 77% 42%;
+    --canvas: 0 0% 98%;
+    --surface: 0 0% 95%;
+    --surface-muted: 0 0% 92%;
+    --surface-strong: 0 0% 91%;
+    --line: 0 0% 87%;
+    --ink: 0 0% 22%;
+    --ink-soft: 0 0% 32%;
+    --ink-muted: 0 0% 32%;
+    --brand: 265 39% 45%;
+    --brand-solid: 265 43% 39%;
+    --brand-soft: 0 0% 92%;
+    --accent: 265 40% 43%;
+    --success: 146 37% 30%;
+    --warning: 34 64% 31%;
+    --danger: 1 43% 44%;
+    --ui-website-brand: 265 39% 45%;
   }
 
   [data-theme="santi020k-dark"] {
-    --canvas: 0 0% 4%;
-    --surface: 0 0% 8%;
-    --surface-muted: 0 0% 10%;
-    --surface-strong: 0 0% 14%;
-    --line: 0 0% 20%;
-    --ink: 0 0% 85%;
-    --ink-soft: 0 0% 67%;
-    --ink-muted: 0 0% 67%;
-    --brand: 262 87% 76%;
-    --brand-solid: 262 87% 46%;
-    --brand-soft: 0 0% 11%;
-    --accent: 262 87% 76%;
-    --success: 167 23% 59%;
-    --warning: 40 77% 60%;
-    --danger: 3 76% 65%;
-    --ui-website-brand: 262 87% 66%;
+    --canvas: 0 0% 8%;
+    --surface: 0 0% 12%;
+    --surface-muted: 0 0% 14%;
+    --surface-strong: 0 0% 17%;
+    --line: 0 0% 22%;
+    --ink: 0 0% 78%;
+    --ink-soft: 0 0% 69%;
+    --ink-muted: 0 0% 69%;
+    --brand: 260 77% 79%;
+    --brand-solid: 263 38% 45%;
+    --brand-soft: 0 0% 14%;
+    --accent: 260 77% 79%;
+    --success: 147 24% 62%;
+    --warning: 36 52% 64%;
+    --danger: 3 57% 70%;
+    --ui-website-brand: 260 60% 75%;
   }
   /* END:generated-santi020k-site-colors */
 
@@ -297,9 +297,9 @@
     --warning: 33 88% 30%;
     --danger: 3 70% 44%;
     --on-danger: 0 0% 100%;
-    --ui-website-brand: 267 77% 42%;
-    --chart-sequential-mid: 267 52% 66%;
-    --chart-sequential-low: 267 60% 94%;
+    --ui-website-brand: 265 39% 45%;
+    --chart-sequential-mid: 265 26% 66%;
+    --chart-sequential-low: 265 30% 94%;
     --ui-shadow-sm: 0 1px 2px hsl(0 0% 4% / 0.05);
     --ui-shadow-md: 0 4px 12px -3px hsl(0 0% 4% / 0.12);
     --ui-shadow-lg: 0 16px 40px -10px hsl(0 0% 4% / 0.18);
@@ -324,9 +324,9 @@
     --success: 142 69% 45%;
     --warning: 38 92% 55%;
     --danger: 0 84% 65%;
-    --ui-website-brand: 262 87% 66%;
-    --chart-sequential-mid: 262 52% 44%;
-    --chart-sequential-low: 262 45% 18%;
+    --ui-website-brand: 260 60% 75%;
+    --chart-sequential-mid: 260 36% 44%;
+    --chart-sequential-low: 260 31% 18%;
     --chart-series-3: 52 94% 58%;
     --chart-series-4: 188 86% 54%;
     --chart-series-5: 342 88% 68%;
@@ -6011,12 +6011,6 @@
 }
 
 @layer lumen.components {
-  @scope ([data-theme="santi020k-light"]) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-button--tone-success {
-      --ui-button-success-foreground: 0 0% 0%;
-    }
-  }
-
   @scope (
     :root:is(
       [data-theme="santi020k-light"],
