@@ -617,6 +617,14 @@ describe('native component tools', () => {
     )
   })
 
+  it('routes SwiftUI phone components to the LumenPhone product', () => {
+    expect(resolveNativeComponent('phone-input')?.implementations.swiftui).toMatchObject({
+      importStatement: 'import LumenPhone',
+      packageName: 'LumenPhone',
+      sourceFile: 'packages/swift/Sources/LumenPhone/PhoneComponents.swift'
+    })
+  })
+
   it('resolves native source declarations instead of same-name icon references', () => {
     for (const componentName of ['Gauge', 'Picker', 'Slider']) {
       expect(resolveNativeComponent(componentName)?.implementations['react-native']?.sourceFile).toBe(
