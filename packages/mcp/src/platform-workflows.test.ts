@@ -237,7 +237,7 @@ describe('platform contracts and metadata', () => {
 
     expect(parsed.matches[0]?.usage.harmonyos).toContain('LumenIcon({ name: LumenIconName.Trash })')
     expect(parsed.matches[0]?.usage.widgetkit).toBeNull()
-    expect(parsed.matches[0]?.usage.wearos).toContain('LumenIconName.Trash')
+    expect(parsed.matches[0]?.usage.wearos).toContain('LumenIcons.Trash')
     expect(icons.text).toContain('SF Symbols')
     expect(icons.text).toContain('the pilot includes the shared Lucide and brand catalog')
 
