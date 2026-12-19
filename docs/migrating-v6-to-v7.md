@@ -6,8 +6,10 @@
 Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
 engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
 on every page that shows one, browser phone inputs load the phone engine when they render, and Elements loads chart and phone
-elements only when a page registers one. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
-and fix the imports it reports.
+elements only when a page registers one. The React Native root entry drops the icon catalog and
+the phone field, and its themes render the system font unless the app opts in to bundled fonts. Web
+component APIs don't change. Start by updating packages together, then run `lumen doctor` and fix
+the imports it reports.
 
 The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
 `lumen migrate v7` source rewrite. `lumen doctor` reports every moved import it recognizes, with
@@ -26,6 +28,10 @@ the replacement.
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
+| React Native icons        | The catalog leaves the root entry; root icon props take a graphic instead of a name          | Pass per-icon graphics; see [React Native icons](#react-native-icons)                          |
+| React Native phone        | The phone field, flags and country helpers leave the root entry and load on demand           | Import from `/phone`; see [React Native phone field](#react-native-phone-field)                |
+| React Native fonts        | Themes render the system font unless the app opts in to bundled fonts                        | Pass `fonts="bundled"`; see [React Native fonts](#react-native-fonts)                          |
+| React Native Kanban       | `onMove` reports the core move detail that web Kanban uses                                   | Read the card by `itemId`; see [Kanban moves](#react-native-kanban-moves)                      |
 
 ## 1. Update packages together
 
@@ -50,12 +56,13 @@ The audit adds the doctor findings to its review of package versions, patches an
 overrides. For a consumer still below Lumen 6, it also includes the
 [v6 behavior reviews](migrating-v5-to-v6.md#2-run-the-doctor).
 
-| Doctor id                   | Severity | Finds                                                                             | Fix                                                             |
-| --------------------------- | -------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `moved-phone-export`        | Error    | A phone helper or type imported from `@santi020k/lumen-core`                      | [Core phone helpers](#core-phone-helpers)                       |
-| `moved-phone-flag-source`   | Error    | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       | [Phone flags](#phone-flags)                                     |
-| `moved-icon-catalog-export` | Error    | An icon catalog helper imported from `@santi020k/lumen-core`                      | [Icon catalog](#icon-catalog)                                   |
-| `moved-elements-export`     | Error    | A chart or phone element constructor imported from the Elements root or `/define` | [Elements constructors](#elements-chart-and-phone-constructors) |
+| Doctor id                   | Severity | Finds                                                                             | Fix                                                                                    |
+| --------------------------- | -------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `moved-phone-export`        | Error    | A phone helper or type imported from `@santi020k/lumen-core`                      | [Core phone helpers](#core-phone-helpers)                                              |
+| `moved-phone-flag-source`   | Error    | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       | [Phone flags](#phone-flags)                                                            |
+| `moved-icon-catalog-export` | Error    | An icon catalog helper imported from `@santi020k/lumen-core`                      | [Icon catalog](#icon-catalog)                                                          |
+| `moved-elements-export`     | Error    | A chart or phone element constructor imported from the Elements root or `/define` | [Elements constructors](#elements-chart-and-phone-constructors)                        |
+| `moved-react-native-export` | Error    | An icon catalog or phone name imported from the React Native root entry           | [React Native icons](#react-native-icons) and [phone field](#react-native-phone-field) |
 
 The doctor checks named and default imports and re-exports. It doesn't follow a namespace import
 such as `import * as core from '@santi020k/lumen-core'`, an `export * from '@santi020k/lumen-core'`,
@@ -174,6 +181,79 @@ import { defineLumenChartElements, LumenFunnelChartElement } from '@santi020k/lu
 defineLumenChartElements(['FunnelChart'])
 ```
 
+### React Native icons
+
+`@santi020k/lumen-react-native` stopped exporting `lumenIcons`, `lumenIconNames`,
+`getLumenIconGraphic` and `LumenIconName` from its root entry. Metro doesn't tree-shake, so any app
+that imported the root bundled all 2,723 icons. The root `LumenIcon` and `LumenIconButton` now take
+`icon` only, like `/graphics`, and every root component icon prop takes a graphic:
+
+- `LumenIcon` and `LumenIconButton` take `icon={Graphic}` instead of `name="search"`.
+- `LumenNavigationBar` items take `icon` and `selectedIcon`; `iconName` and `selectedIconName` are
+  gone.
+- `LumenStatusBar` takes `icon` instead of `iconName`.
+- `LumenToggleButton`, `LumenToggleGroup` items, `LumenCheckboxCard`, `LumenRadioCardGroup`
+  options, `LumenSpeedDial` actions and `LumenAttachment` take a graphic as `icon` instead of a name.
+
+Import the graphic for each icon the app draws:
+
+```tsx
+// Before
+import { LumenIconButton } from '@santi020k/lumen-react-native'
+
+const search = <LumenIconButton label="Search" name="search" />
+
+// After
+import { LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+
+const search = <LumenIconButton icon={LumenSearchIconGraphic} label="Search" />
+```
+
+Code that picks icons by name at runtime, such as a settings screen that stores icon names, imports
+`LumenIcon`, `LumenIconButton`, `lumenIcons` or `getLumenIconGraphic` from
+`@santi020k/lumen-react-native/icons`. That entry still bundles the whole catalog, so keep it to the
+screens that need it. TypeScript reports each `name` or string `icon` left at the root.
+
+### React Native phone field
+
+`@santi020k/lumen-react-native` stopped exporting `LumenPhoneInput`, `LumenPhoneInputProps`,
+`LumenCountryFlag`, `LumenPhoneNumberView`, `createEmptyLumenPhoneNumber`,
+`getLumenPhoneCountries`, `getLumenPhoneCountry`, `resolveLumenPhoneNumber` and the
+`LumenPhoneCountry`, `LumenPhoneCountryOptions` and `LumenPhoneNumber` types. Import them from
+`@santi020k/lumen-react-native/phone`, which also exports `loadLumenPhoneEngine`:
+
+```ts
+// Before
+import { getLumenPhoneCountry, LumenPhoneInput } from '@santi020k/lumen-react-native'
+
+// After
+import { getLumenPhoneCountry, LumenPhoneInput } from '@santi020k/lumen-react-native/phone'
+```
+
+`/phone` loads the phone engine on demand, so it doesn't export the synchronous
+`resolveLumenPhoneNumber`. Native-only code imports it from `@santi020k/lumen-core/phone`. Code
+that also runs on the web awaits `loadLumenPhoneEngine()` and calls the engine's
+`resolveLumenPhoneNumber`.
+
+### React Native Kanban moves
+
+`LumenKanbanBoard` and `LumenKanbanColumn` call `onMove` with the core `LumenKanbanMoveDetail`, the
+shape web Kanban reports, instead of their own:
+
+```ts
+// Before
+{ card, fromColumnId, toColumnId, fromIndex, toIndex }
+
+// After
+{ itemId, fromColumn, toColumn, beforeId?, input }
+```
+
+`beforeId` names the card the moved card lands before and is left out when it lands last. `input`
+is `pointer` for a drag and `keyboard` for the move buttons. Read the card from your controlled
+columns by `itemId`. `LumenKanbanModel.movingWithDetail` takes the input as a fourth argument, and
+the root entry exports the `LumenKanbanMoveInput` type.
+
 ### TypeScript peer dependency
 
 `@santi020k/lumen` no longer installs TypeScript. `lumen doctor`, `add`, `audit-consumer` and
@@ -225,8 +305,9 @@ The flag artwork and its size don't change. When it appears does:
   the runtime loads the next flag on demand.
 - In all three, the slot is empty while a new country's flag loads, and stays empty if it can't
   load, rather than showing the previous country's flag.
-- **React Native** is unchanged: its country sheet shows every flag at once, so it keeps the eager
-  map.
+- **React Native** `LumenCountryFlag` and the `LumenPhoneInput` country sheet load each flag the same
+  way. React Native web is browser code, and Expo web splits each flag into its own chunk. Metro
+  still bundles every flag in a native app, but loads none until it is shown.
 
 A test that reads the flag `src` right after rendering now needs to wait for it, for example with
 `await vi.waitFor(...)`, or by awaiting `loadLumenPhoneFlagSource` for the same region inside
@@ -268,6 +349,8 @@ about 53 KB gzip, now loads when a browser phone field first renders instead of 
   loads. `lumen-phone-number` shows the number as written until then.
 - **Astro** formats phone numbers on the server as before, and its browser phone controller already
   loads only on pages with a phone input.
+- **React Native** `LumenPhoneInput` behaves like React `PhoneInput`: it keeps the number as typed,
+  reports no validation error until the engine loads, then formats the number and reports it again.
 
 A test that reads validity, `e164` or the formatted number right after rendering or typing now
 needs to await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` first. Browser code
@@ -287,3 +370,37 @@ A script that checks `instanceof` or a test that reads a chart right after regis
 tag defined first: register it with `defineLumenChartElements` or `defineLumenPhoneElements`, which
 define their elements at once, or await `customElements.whenDefined('lumen-bar-chart')`. A module
 that fails to load is reported through `reportError` and requested again by the next registration.
+
+### React Native fonts
+
+React Native themes now render the platform font unless the app opts in. Lumen 6 rendered bundled
+Inter for the default and Glass presets and `santi020kTheme`, and each named theme's family, so an
+app that never registered the font showed system text on iOS and could see an Expo warning.
+
+`createLumenTheme` takes `fonts: 'system' | 'bundled'`, and `LumenProvider` a `fonts` prop. Both
+default to `system`. With `system`, typography that names a bundled font is ignored with its heading
+weight and tracking. Typography without a bundled `font`, your own family, still applies.
+`LumenThemeScope` follows its provider. Apps that register the fonts opt back in:
+
+```tsx
+import { useFonts } from 'expo-font'
+import { LumenProvider } from '@santi020k/lumen-react-native'
+import { lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
+import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+
+const fonts = lumenThemeFontSources(luminousTheme)
+
+export function App() {
+  const [loaded, error] = useFonts(fonts)
+
+  if (!loaded && !error) return null
+
+  return (
+    <LumenProvider definition={luminousTheme} fonts="bundled">
+      <Root />
+    </LumenProvider>
+  )
+}
+```
+
+An app that set `typography: null` or never registered the fonts needs no change.
