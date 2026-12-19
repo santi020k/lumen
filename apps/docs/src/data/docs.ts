@@ -473,6 +473,7 @@ const figmaNodeIdByComponent = {
   SidebarItem: undefined,
   SidebarTrigger: undefined,
   SiteFooter: undefined,
+  SiteFooterGroup: undefined,
   SiteHeader: undefined,
   Skeleton: '69:36',
   SkipLink: '276:13',
@@ -691,6 +692,7 @@ export const componentCollections: ComponentCollection[] = [
     names: [
       'SiteHeader',
       'SiteFooter',
+      'SiteFooterGroup',
       'AppHeader',
       'Sidebar',
       'SidebarItem',
@@ -932,6 +934,14 @@ const glassApiRow = apiRow(
   'boolean | "subtle" | "strong"',
   'false',
   'Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; "subtle" and "strong" adjust the fill intensity.'
+)
+
+const transitionNameApiRow = apiRow(
+  'transitionName',
+  'string',
+  '-',
+  'Names the element for shared-element view transitions: the element with the same name on the next page or view morphs from this one with the motion move spring. Names must be unique on a page; characters outside letters, digits, - and _ become -. Cross-document navigation needs styles/page-transitions.css. In Elements, set view-transition-name and view-transition-class: ui-shared in the style attribute.',
+  ['astro', 'react']
 )
 
 const disclosureTriggerApiRow = apiRow(
@@ -1805,6 +1815,7 @@ const apiReferenceByComponent = {
     apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')
   ],
   Avatar: [
+    transitionNameApiRow,
     apiRow('src', 'string', '-', 'Shows an image when present.'),
     apiRow('alt', 'string', '""', 'Accessible text for the image.'),
     apiRow('fallback', 'string', '-', 'Fallback text shown when no image source is provided.'),
@@ -2033,6 +2044,7 @@ const apiReferenceByComponent = {
     apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro'])
   ],
   Card: [
+    transitionNameApiRow,
     apiRow(
       'density',
       '"compact" | "comfortable" | "spacious"',
@@ -2089,6 +2101,7 @@ const apiReferenceByComponent = {
     )
   ],
   CardTitle: [
+    transitionNameApiRow,
     apiRow(
       'as',
       '"div" | "h2" | "h3" | "h4"',
@@ -2446,13 +2459,13 @@ const apiReferenceByComponent = {
       'clearLabel',
       'string',
       '-',
-      'React. Names an in-field clear button, shown while an editable field has a value. It empties the value through onChange and returns focus to the input.'
+      'Names an in-field clear button, shown while an editable field has a value. It empties the text, or the choice in select mode, and returns focus to the input. React reports it through onChange; Astro shows the button once the client runtime runs.'
     ),
     apiRow(
       'emptyMessage',
-      'ReactNode',
+      'string (ReactNode in React)',
       '-',
-      'React. Replaces the empty list with a polite status message while a typed query matches no option.'
+      'Replaces the list with a polite status while a typed query matches no option.'
     ),
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.')
   ],
@@ -2862,13 +2875,30 @@ const apiReferenceByComponent = {
     )
   ],
   ErrorState: [
-    apiRow('title', 'string', 'required', 'Names the content failure in user-safe language.'),
-    apiRow('description', 'string', '-', 'Explains the problem and the safest next step.'),
+    apiRow(
+      'title',
+      'string',
+      'required ("Page not found" for not-found)',
+      'Names the content failure in user-safe language. A not-found state supplies a default; pass your own to localize it.'
+    ),
+    apiRow(
+      'description',
+      'string',
+      '- ("This page does not exist or has moved." for not-found)',
+      'Explains the problem and the safest next step. Pass an empty string to show none in a not-found state.'
+    ),
     apiRow(
       'kind',
-      '"error" | "offline"',
+      '"error" | "offline" | "not-found"',
       '"error"',
-      'Selects the known failure context and matching semantic illustration.'
+      'Selects the known failure context and matching semantic artwork. not-found is the missing-page state: default copy and the file-question-mark icon. Elements styles the kind; author its content.'
+    ),
+    apiRow(
+      'homeHref, homeLabel',
+      'string',
+      '- / "Go to the home page"',
+      'Adds a primary link home before the other actions, in any kind. Unsafe URLs add nothing. In Elements, author the link in the actions instead.',
+      ['astro', 'react']
     ),
     apiRow(
       'layout',
@@ -3270,6 +3300,7 @@ const apiReferenceByComponent = {
     )
   ],
   MediaThumbnail: [
+    transitionNameApiRow,
     apiRow(
       'label / children',
       'string / media content',
@@ -3408,6 +3439,7 @@ const apiReferenceByComponent = {
     )
   ],
   Image: [
+    transitionNameApiRow,
     apiRow(
       'src',
       'ImageMetadata | string',
@@ -4982,13 +5014,19 @@ const apiReferenceByComponent = {
       'children / default slot',
       'navigation groups',
       '-',
-      'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'
+      'One SiteFooterGroup per group, or an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'
+    ),
+    apiRow(
+      'colophon',
+      'Astro slot | ReactNode | data-slot="site-footer-colophon"',
+      '-',
+      'The copyright and credit line, such as "© 2026 Acme. Built with Lumen." It opens the bottom row, before the legal links.'
     ),
     apiRow(
       'legal',
       'Astro slot | ReactNode | data-slot="site-footer-legal"',
       '-',
-      'Bottom row for the copyright notice and attribution links.'
+      'Legal links and notices at the end of the bottom row.'
     ),
     apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.'),
     apiRow(
@@ -4996,6 +5034,27 @@ const apiReferenceByComponent = {
       '"contentinfo" | none',
       'contentinfo outside sectioning content',
       'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'
+    )
+  ],
+  SiteFooterGroup: [
+    apiRow('title', 'string | ReactNode', 'required', 'The group heading, such as Product. Elements use the heading attribute.'),
+    apiRow(
+      'links',
+      'readonly { href: string; label: string }[]',
+      '-',
+      'Renders each link as a list item in place of the children. Blank labels and unsafe URLs are left out.'
+    ),
+    apiRow(
+      'children / default slot',
+      'li elements',
+      '-',
+      'List items for links that need more than an href and a label. Elements also wraps bare links in list items.'
+    ),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Chooses the heading element. Values outside 1 to 6 are clamped. Elements use heading-level.'
     )
   ],
   SiteHeader: [
@@ -5038,6 +5097,12 @@ const apiReferenceByComponent = {
       'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'
     ),
     apiRow(
+      'hideOnScroll',
+      'boolean',
+      'false',
+      'Slides a sticky header out of view while the page scrolls down past it and back on any scroll up, with the motion move spring. It stays in view while it holds focus or its menu is open. Elements use hide-on-scroll.'
+    ),
+    apiRow(
       'role (Elements)',
       '"banner" | none',
       'banner outside sectioning content',
@@ -5075,6 +5140,12 @@ const apiReferenceByComponent = {
       '"shimmer" | "pulse" | "none"',
       '"shimmer"',
       'Pulse fades instead of sweeping; none is static. Reduced motion stops either animation.'
+    ),
+    apiRow(
+      'loaded',
+      'boolean',
+      '-',
+      'Set when the Skeleton wraps the real content. false hides the content and sizes the placeholder from it; true fades the placeholder out as the content fades in, and drops the placeholder semantics. Leave it unset for a plain placeholder. Elements use the loaded attribute, with loaded="false" while loading.'
     ),
     apiRow(
       'aria-label, aria-labelledby',
@@ -6792,8 +6863,14 @@ const apiReferenceByComponent = {
     apiRow(
       'text',
       'string',
-      'required',
-      'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'
+      '-',
+      'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs. Chars mode needs it.'
+    ),
+    apiRow(
+      'children / default slot',
+      'text or inline content',
+      '-',
+      'Rich label content, used when text is unset. It always rolls as one line: text and styled inline text get the incoming copy, while icons move with the line without one.'
     ),
     apiRow(
       'mode',
@@ -7280,7 +7357,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task. For app navigation that is a Sidebar on wide screens, use Sidebar collapse="sheet" instead.'
   },
   ErrorState: {
-    when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
+    when: 'Use when a page or region cannot show its primary content and needs a visible recovery path. Set kind="not-found" with homeHref for a 404 page.',
     distinction:
       'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data. In React, use ErrorBoundary instead of a hand-written class boundary to show it for render errors.'
   },
@@ -7453,7 +7530,13 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   SiteFooter: {
     when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
-    distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
+    distinction:
+      'Pure layout with no script. Put the copyright and credit line in colophon and legal links in legal. Use Separator and plain text for a short page footer inside an app.'
+  },
+  SiteFooterGroup: {
+    when: 'Use for each titled column of links in a SiteFooter, such as Product, Company, or Resources.',
+    distinction:
+      'Pass links for plain destinations and li children for anything richer. Use SidebarItem or NavigationMenu for application navigation.'
   },
   SiteHeader: {
     when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle. Set collapse="sheet" to open the narrow-screen menu as an off-canvas sheet instead of below the brand.',
@@ -7762,6 +7845,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'For select mode, add <input type="hidden" data-ui-combobox-value name="…" value="…"> inside lumen-combobox and leave the visible input without a name. The element shows the chosen label and writes choices to the hidden input.'
+    },
+    {
+      framework: 'Elements',
+      text: 'For a clear button, add a hidden lumen-button with data-ui-combobox-clear, class="ui-combobox__clear" and an aria-label after the input; the element shows it while the field has text. For a no-match message, add <div class="ui-combobox__empty" data-message="…" data-ui-combobox-empty role="status"></div> after the list.'
     }
   ],
   CoverImage: [
@@ -8293,7 +8380,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'ErrorState',
       'Feedback',
-      'Explains why primary content is unavailable and provides an application-owned recovery path.',
+      'Explains why primary content is unavailable, including a missing page, and provides an application-owned recovery path.',
       '<ErrorState id="projects-error" title="Could not load projects" description="Check your connection and try again." reference="REQ-4F82"><Button slot="actions">Try again</Button></ErrorState>'
     ],
     [
@@ -8744,8 +8831,14 @@ export const componentDocs: ComponentDoc[] = (
     [
       'SiteFooter',
       'Navigation',
-      'Lays out a website footer with brand, navigation groups, and a legal row.',
-      '<SiteFooter><a slot="brand" href="/">Acme</a><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div><p slot="legal">© 2026 Acme</p></SiteFooter>'
+      'Lays out a website footer with brand, navigation groups, and a bottom row for the colophon and legal links.',
+      '<SiteFooter><a slot="brand" href="/">Acme</a><SiteFooterGroup title="Product" links={[{ href: "/docs", label: "Docs" }]} /><p slot="colophon">© 2026 Acme</p><a slot="legal" href="/privacy">Privacy</a></SiteFooter>'
+    ],
+    [
+      'SiteFooterGroup',
+      'Navigation',
+      'Titles one group of website footer links and lists them, from link data or list items.',
+      '<SiteFooterGroup title="Company" links={[{ href: "/about", label: "About" }, { href: "/careers", label: "Careers" }]} />'
     ],
     [
       'SiteHeader',

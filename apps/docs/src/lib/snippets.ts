@@ -1510,7 +1510,16 @@ const countries = [
 export const Example = () => (
   <Stack gap="related">
     <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
-    <Combobox defaultValue="co" label="Country" list="country-options" mode="select" name="country" options={countries} />
+    <Combobox
+      clearLabel="Clear country"
+      defaultValue="co"
+      emptyMessage="No countries match"
+      label="Country"
+      list="country-options"
+      mode="select"
+      name="country"
+      options={countries}
+    />
   </Stack>
 )
 `,
@@ -1662,21 +1671,76 @@ export const Example = () => (
   <Code code={themeExample} copy label="theme.ts" language="ts" variant="block" />
 )
 `,
-  ErrorState: `import { Button, ButtonLink, ErrorState } from '@santi020k/lumen-react'
+  ErrorState: `import { Button, ButtonLink, ErrorState, Stack } from '@santi020k/lumen-react'
 
 export const Example = () => (
-  <ErrorState
-    actions={(
+  <Stack gap="section">
+    <ErrorState
+      actions={(
+        <>
+          <Button size="sm">Try again</Button>
+          <ButtonLink href="/docs" variant="secondary">Open help</ButtonLink>
+        </>
+      )}
+      description="Check your connection and try again. Your existing projects are unchanged."
+      id="projects-error"
+      reference="REQ-4F82"
+      title="Could not load projects"
+    />
+    <ErrorState homeHref="/docs" homeLabel="Go to the docs" kind="not-found" />
+  </Stack>
+)
+`,
+  SiteFooter: `import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/docs', label: 'Changelog' }
+]
+
+const companyLinks = [
+  { href: '/docs', label: 'About' },
+  { href: '/docs', label: 'Contact' }
+]
+
+export const Example = () => (
+  <SiteFooter
+    brand={(
       <>
-        <Button size="sm">Try again</Button>
-        <ButtonLink href="/docs" variant="secondary">Open help</ButtonLink>
+        <a href="/docs">Acme</a>
+        <p>Tools for small teams that ship every day.</p>
       </>
     )}
-    description="Check your connection and try again. Your existing projects are unchanged."
-    id="projects-error"
-    reference="REQ-4F82"
-    title="Could not load projects"
-  />
+    colophon={<p>© 2026 Acme. Built with <a href="https://lumen.santi020k.com">Lumen</a>.</p>}
+    legal={(
+      <>
+        <a href="/docs">Privacy</a>
+        <a href="/docs">Terms</a>
+      </>
+    )}
+    navLabel="Example footer"
+  >
+    <SiteFooterGroup links={productLinks} title="Product" />
+    <SiteFooterGroup links={companyLinks} title="Company" />
+  </SiteFooter>
+)
+`,
+  SiteFooterGroup: `import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const resourceLinks = [
+  { href: '/docs', label: 'Guides' },
+  { href: '/docs', label: 'Components' },
+  { href: '/docs', label: 'Changelog' }
+]
+
+export const Example = () => (
+  <SiteFooter navLabel="Footer group example">
+    <SiteFooterGroup links={resourceLinks} title="Resources" />
+    <SiteFooterGroup title="Community">
+      <li><a href="https://github.com/santi020k/lumen">GitHub</a></li>
+      <li><a href="/docs">Contributing</a></li>
+    </SiteFooterGroup>
+  </SiteFooter>
 )
 `,
   Image: `import { Image } from '@santi020k/lumen-react'
@@ -1717,6 +1781,49 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  SiteFooter: `${elementsHeader}
+
+<lumen-site-footer nav-label="Example footer">
+  <div data-slot="site-footer-brand">
+    <a href="/docs">Acme</a>
+    <p>Tools for small teams that ship every day.</p>
+  </div>
+  <lumen-site-footer-group heading="Product">
+    <ul>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs">Changelog</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <lumen-site-footer-group heading="Company">
+    <ul>
+      <li><a href="/docs">About</a></li>
+      <li><a href="/docs">Contact</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme. Built with <a href="https://lumen.santi020k.com">Lumen</a>.</p>
+  <div data-slot="site-footer-legal">
+    <a href="/docs">Privacy</a>
+    <a href="/docs">Terms</a>
+  </div>
+</lumen-site-footer>
+`,
+  // lumen-site-footer-group generates the heading from its heading attribute and adopts the list.
+  SiteFooterGroup: `${elementsHeader}
+
+<lumen-site-footer nav-label="Footer group example">
+  <lumen-site-footer-group heading="Resources">
+    <ul>
+      <li><a href="/docs">Guides</a></li>
+      <li><a href="/docs">Components</a></li>
+      <li><a href="/docs">Changelog</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <lumen-site-footer-group heading="Community">
+    <a href="https://github.com/santi020k/lumen">GitHub</a>
+    <a href="/docs">Contributing</a>
+  </lumen-site-footer-group>
+</lumen-site-footer>
+`,
   // Elements authors the header parts, so the actions slot and the body need their data-slot wrappers.
   WorkspacePanel: `${elementsHeader}
 
@@ -2470,6 +2577,20 @@ const accent = "hsl(var(--accent))";</code></pre>
     <a class="ui-button ui-button--secondary ui-button--sm" href="/docs">Open help</a>
   </div>
 </lumen-error-state>
+
+<!-- Elements styles the not-found kind; author its copy and the link home. -->
+<lumen-error-state kind="not-found" aria-labelledby="missing-page-title">
+  <div aria-hidden="true" data-slot="error-state-graphic">
+    <span data-slot="error-state-icon"><lumen-icon name="file-question-mark"></lumen-icon></span>
+  </div>
+  <div data-slot="error-state-content">
+    <h2 data-slot="error-state-title" id="missing-page-title">Page not found</h2>
+    <p data-slot="error-state-description">This page does not exist or has moved.</p>
+  </div>
+  <div data-slot="error-state-actions">
+    <lumen-button-link><a href="/docs">Go to the docs</a></lumen-button-link>
+  </div>
+</lumen-error-state>
 `,
   Image: `<img
   alt="Lumen UI logo"
@@ -2515,12 +2636,23 @@ const accent = "hsl(var(--accent))";</code></pre>
     type="text"
     value="Colombia"
   />
+  <lumen-button
+    aria-label="Clear country"
+    class="ui-combobox__clear"
+    data-ui-combobox-clear
+    hidden
+    size="icon"
+    variant="ghost"
+  >
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
   <input data-ui-combobox-value name="country" type="hidden" value="co" />
   <div class="ui-combobox__list" hidden id="ex-countries" role="listbox">
     <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
     <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
     <button data-ui-combobox-option data-value="pe" role="option" type="button">Peru</button>
   </div>
+  <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
   Form: `${elementsHeader}

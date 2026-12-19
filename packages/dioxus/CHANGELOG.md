@@ -8,6 +8,12 @@ published Lumen package.
 
 ### Added
 
+- `SiteHeader` takes `hide_on_scroll`: a sticky header slides away while the page scrolls down and
+  returns on any scroll up, an open menu or focus inside it. `Skeleton` takes `loaded` with
+  `children` to wrap the real content and crossfade to it, and `TextRoll` rolls `children` as one
+  line when `text` is empty. The stylesheet adds motion intensity
+  (`data-ui-motion="calm|standard|expressive"`), press feedback on selection controls and settled
+  icon swaps. Markup matches `@santi020k/lumen-react`.
 - `WorkspacePanel` frames one area of an app view: a title that names the section, an optional
   description and actions, and the content. `WorkspacePanelLayout::Rail` places the header beside
   the content once the panel is 56rem wide, and `padded` spaces a group of cards. Its markup matches
@@ -23,6 +29,18 @@ published Lumen package.
   option's label, a hidden input submits its value under the new `name` prop, typed text reverts
   when the list closes, and emptying the text clears the choice. `value`, `default_value` and
   `on_value_change` then hold the option value. Its markup matches `@santi020k/lumen-react`.
+- `Combobox` takes `clear_label` for an in-field clear button, shown while an editable field has a
+  value, and `empty_message` for a polite status that replaces the list while a typed query matches
+  no option. Their markup matches `@santi020k/lumen-react`.
+- `ErrorState` takes `kind: ErrorStateKind::NotFound` for a missing page. It defaults the title to
+  "Page not found", the description to "This page does not exist or has moved." and the artwork to
+  the `file-question-mark` icon; `title`, `description` and `home_label` localize them. The new
+  `home_href` and `home_label` props add a primary link home before `actions` for any kind, and
+  unsafe URLs add nothing. `title` now has a default, so a not-found state needs none.
+- `SiteFooterGroup` renders a titled list of footer links from `links: Vec<SiteFooterLink>` or `li`
+  children, with `heading_level` for the title. `SiteFooter` takes a `colophon` for the copyright
+  and credit line, which opens the bottom row before `legal`. Their markup matches
+  `@santi020k/lumen-react`.
 
 ### Changed
 

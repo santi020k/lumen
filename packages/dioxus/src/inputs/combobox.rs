@@ -11,7 +11,9 @@ use dioxus::prelude::*;
 use super::SelectOption;
 use crate::class::compose;
 use crate::hooks::{Controllable, use_controllable};
+use crate::icons::{icon_svg, lucide};
 use crate::overlay::{DismissLayer, focus_element, wrap_index};
+use crate::{Button, ButtonSize, ButtonVariant};
 
 /// What a [`Combobox`] field holds, like lumen-react's `mode`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -68,6 +70,15 @@ pub struct ComboboxProps {
     /// that submits the chosen value.
     #[props(into)]
     pub name: Option<String>,
+    /// Accessible name of an in-field clear button, shown while an editable field has a value. It
+    /// empties the text, or the choice in select mode, and returns focus to the input. Leave unset,
+    /// or blank, for no button.
+    #[props(into)]
+    pub clear_label: Option<String>,
+    /// Shown in place of the list, and announced politely, while a typed query matches no option.
+    /// Leave unset to keep the empty list.
+    #[props(into)]
+    pub empty_message: Option<String>,
     /// Id of the input. Defaults to `{list}-input`.
     #[props(into)]
     pub id: Option<String>,
@@ -257,6 +268,24 @@ impl ComboboxState {
         focus_element(self.input.peek().clone());
         self.close();
     }
+
+    /// Empties the text in text mode, or the choice in select mode, like lumen-react's clear
+    /// button.
+    fn clear(self) {
+        if self.locked {
+            return;
+        }
+
+        self.value.set(String::new());
+
+        if self.selecting && self.draft.peek().is_some() {
+            let mut draft = self.draft;
+            draft.set(None);
+        }
+
+        focus_element(self.input.peek().clone());
+        self.close();
+    }
 }
 
 /// An editable combobox: a text input with a list of suggestions that filters as you type.
@@ -269,6 +298,8 @@ impl ComboboxState {
 ///
 /// The input submits its text with a form when you pass `name`. The open list renders in place,
 /// without the `popover` attribute, after a [`DismissLayer`] that closes it on an outside click.
+/// `clear_label` adds an in-field clear button while an editable field has a value, and
+/// `empty_message` replaces the list with a polite status while a typed query matches nothing.
 #[component]
 pub fn Combobox(props: ComboboxProps) -> Element {
     let value = use_controllable(
@@ -315,6 +346,20 @@ pub fn Combobox(props: ComboboxProps) -> Element {
     };
     let visible = combobox_visible(&props.options, &query_text);
     let expanded = *open.read() && !locked;
+    let empty_message = props
+        .empty_message
+        .clone()
+        .filter(|message| !message.is_empty());
+    // With a message, a typed query that matches nothing swaps the list for a status popup.
+    let show_empty = empty_message.is_some()
+        && expanded
+        && !combobox_query(&query_text).is_empty()
+        && visible.is_empty();
+    let list_open = expanded && !show_empty;
+    let clear_label = props
+        .clear_label
+        .clone()
+        .filter(|label| !js_trim(label).is_empty() && !shown.is_empty() && !locked);
     let active_index = combobox_active_index(&visible, active.read().as_deref());
     // The active option only counts while the list is open, like lumen-react's `activeId`.
     let selected = active_index.filter(|_| expanded);
@@ -368,7 +413,7 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 aria_activedescendant: active_id,
                 aria_autocomplete: "list",
                 aria_controls: list.clone(),
-                aria_expanded: if expanded { "true" } else { "false" },
+                aria_expanded: if list_open { "true" } else { "false" },
                 aria_label: props.aria_label.clone(),
                 aria_labelledby: props.aria_labelledby.clone(),
                 autocomplete: selecting.then_some("off"),
@@ -484,6 +529,21 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 },
                 ..props.attributes,
             }
+            if let Some(clear_label) = clear_label {
+                Button {
+                    aria_label: clear_label,
+                    class: "ui-combobox__clear",
+                    "data-ui-combobox-clear": "true",
+                    size: ButtonSize::Icon,
+                    variant: ButtonVariant::Ghost,
+                    onclick: move |event: MouseEvent| {
+                        // Keeps focus in the input on Dioxus Native, like the options.
+                        event.prevent_default();
+                        state.clear();
+                    },
+                    {icon_svg(&lucide::X, "ui-combobox__clear-icon")}
+                }
+            }
             if selecting {
                 input {
                     "data-ui-combobox-value": "true",
@@ -497,7 +557,7 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 aria_label: props.aria_label.clone(),
                 aria_labelledby: list_labelledby,
                 class: "ui-combobox__list",
-                hidden: !expanded,
+                hidden: !list_open,
                 id: list.clone(),
                 role: "listbox",
                 for (index, option) in visible.into_iter().enumerate() {
@@ -526,6 +586,16 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                             option_nodes.write().insert(index, event.data());
                         },
                         "{option.label}"
+                    }
+                }
+            }
+            if let Some(message) = empty_message {
+                div {
+                    class: "ui-combobox__empty",
+                    "data-state": if show_empty { "open" } else { "closed" },
+                    role: "status",
+                    if show_empty {
+                        "{message}"
                     }
                 }
             }

@@ -533,6 +533,28 @@ returns focus to the menu button. Browsers without popover support keep the link
 </lumen-site-header>
 ```
 
+## Site footer
+
+`lumen-site-footer` lays out a brand column, link groups inside a footer navigation landmark, and a
+bottom row. Each `lumen-site-footer-group` generates its heading from `heading` (an `h2` unless you
+set `heading-level`) and adopts an authored `ul` or `ol`; bare links are wrapped in list items. A
+`data-slot="site-footer-colophon"` child holds the copyright line at the start of the bottom row, so
+author the legal part as a container, such as a `div`, when you add both.
+
+```html
+<lumen-site-footer>
+  <a data-slot="site-footer-brand" href="/">Acme</a>
+  <lumen-site-footer-group heading="Product">
+    <ul>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme</p>
+  <div data-slot="site-footer-legal"><a href="/privacy">Privacy</a></div>
+</lumen-site-footer>
+```
+
 ## Site search dialog
 
 `lumen-search-dialog` is a modal site search. Author it empty with an `id`; it renders its own
@@ -876,6 +898,10 @@ failure; application code owns exception capture, logging, and retry policy. See
 [Web Components error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#web-components) for the complete
 light-DOM structure, ARIA ownership, retry boundary, and verification guidance.
 
+`kind="not-found"` styles a missing-page state. The element does not generate copy: author the
+heading, description and link home, and put `<lumen-icon name="file-question-mark">` inside a
+`data-slot="error-state-icon"` wrapper in the graphic part.
+
 `lumen-anchor` uses the greater of `activation-offset` and the root `scroll-padding-top` plus
 heading `scroll-margin-top`, with one CSS pixel of rounding tolerance. It reads live styles for
 text resizing and responsive headers, and does not treat a non-scrolling page as the document end.
@@ -1158,6 +1184,26 @@ reverts when the list closes, and emptying the text clears the choice.
     <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
     <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
   </div>
+</lumen-combobox>
+```
+
+Two optional parts work in either mode. A hidden `[data-ui-combobox-clear]` button with the
+`ui-combobox__clear` class appears while an editable field has text; it empties the text, or the
+choice in select mode, and returns focus to the input. A `[data-ui-combobox-empty]` status after
+the list shows its `data-message` in place of the list while a typed query matches no option.
+
+```html
+<lumen-combobox>
+  <label class="ui-label" for="city-input">City</label>
+  <input aria-controls="city-options" class="ui-input" id="city-input" name="city" role="combobox" />
+  <lumen-button aria-label="Clear city" class="ui-combobox__clear" data-ui-combobox-clear hidden size="icon" variant="ghost">
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
+  <div class="ui-combobox__list" hidden id="city-options" role="listbox">
+    <button data-ui-combobox-option data-value="Bogotá" role="option" type="button">Bogotá</button>
+    <button data-ui-combobox-option data-value="Lima" role="option" type="button">Lima</button>
+  </div>
+  <div class="ui-combobox__empty" data-message="No cities match" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 ```
 

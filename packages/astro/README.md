@@ -498,6 +498,15 @@ announcement.
 </ErrorState>
 ```
 
+For a missing page, set `kind="not-found"`. It shows the file-question-mark icon with the default
+title "Page not found" and a short description. `homeHref` adds a primary link home before any other
+actions, named by `homeLabel` (default "Go to the home page"). Pass `title`, `description` and
+`homeLabel` to localize the copy, or `description=""` to show none.
+
+```astro
+<ErrorState headingLevel={1} homeHref="/" kind="not-found" layout="page" />
+```
+
 See the repository [Astro error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#astro) for the complete
 example, retry ownership, announcement behavior, and verification guidance.
 
@@ -1129,8 +1138,16 @@ holds the option value. Opening the list shows every option and typing filters t
 list without a choice puts the label back, and emptying the text clears the choice. Select mode
 needs the client runtime: without it, the form submits the initial value.
 
+Pass `clearLabel` to add an in-field clear button, named by the label, while an editable field has
+text. It empties the text, or the choice in select mode, and returns focus to the input. Pass
+`emptyMessage` to replace the list with a polite status while a typed query matches no option. The
+button renders hidden and the client runtime shows it, so pages without the runtime don't get a
+button that does nothing.
+
 ```astro
 <Combobox
+  clearLabel="Clear country"
+  emptyMessage="No countries match"
   label="Country"
   list="country-options"
   mode="select"
@@ -1400,6 +1417,29 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Site footer
+
+`SiteFooter` lays out a brand column, link groups inside a footer navigation landmark, and a bottom
+row. Add one `SiteFooterGroup` per group: `title` renders its heading (an `h2` unless you set
+`headingLevel`) and `links` renders the list, or pass `li` children instead. Put the copyright and
+credit line in the `colophon` slot and legal links in the `legal` slot.
+
+```astro
+---
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/pricing', label: 'Pricing' }
+]
+---
+
+<SiteFooter>
+  <a slot="brand" href="/">Acme</a>
+  <SiteFooterGroup links={productLinks} title="Product" />
+  <p slot="colophon">© 2026 Acme</p>
+  <a slot="legal" href="/privacy">Privacy</a>
+</SiteFooter>
+```
 
 ## Site search dialog
 
