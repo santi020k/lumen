@@ -101,7 +101,7 @@
     align-items: center;
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     padding-inline: 0.75rem;
     text-decoration: none;

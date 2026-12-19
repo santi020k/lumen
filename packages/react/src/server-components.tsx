@@ -12,8 +12,10 @@ import {
   type LumenSectionHeaderSize,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
+  type LumenTextRole,
   type LumenWorkspacePanelLayout,
   lumenFormattedNumberFallback,
+  normalizeLumenTextRole,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
@@ -112,7 +114,21 @@ export const Direction = ({ className, dir = 'ltr', ...props }: DirectionProps) 
 export interface GridProps extends ComponentPropsWithRef<'div'> {
   as?: ElementType
   columns?: 1 | 2 | 3 | 4 | 6 | 12 | 'auto'
-  gap?: '2xl' | '3xl' | 'group' | 'lg' | 'md' | 'none' | 'related' | 'section' | 'sm' | 'xl' | 'xs'
+  gap?:
+    | '2xl'
+    | '3xl'
+    | '4xl'
+    | '5xl'
+    | 'group'
+    | 'lg'
+    | 'md'
+    | 'none'
+    | 'page'
+    | 'related'
+    | 'section'
+    | 'sm'
+    | 'xl'
+    | 'xs'
   minItemWidth?: string
 }
 
@@ -1129,7 +1145,21 @@ export interface StackProps extends ComponentPropsWithRef<'div'> {
   align?: 'center' | 'end' | 'start' | 'stretch'
   as?: ElementType
   direction?: Orientation
-  gap?: '2xl' | '3xl' | 'group' | 'lg' | 'md' | 'none' | 'related' | 'section' | 'sm' | 'xl' | 'xs'
+  gap?:
+    | '2xl'
+    | '3xl'
+    | '4xl'
+    | '5xl'
+    | 'group'
+    | 'lg'
+    | 'md'
+    | 'none'
+    | 'page'
+    | 'related'
+    | 'section'
+    | 'sm'
+    | 'xl'
+    | 'xs'
   justify?: 'between' | 'center' | 'end' | 'start'
   wrap?: boolean
 }
@@ -1165,11 +1195,16 @@ export const Textarea = ({ className, ref, rows = 4, ...props }: TextareaProps) 
   <textarea className={composeClassName('ui-textarea', className)} ref={ref} rows={rows} {...props} />
 )
 
-export type TypographyProps = ComponentPropsWithoutRef<'div'>
+export interface TypographyProps extends ComponentPropsWithoutRef<'div'> {
+  /** Applies one type role to this text. Omit it for article content with headings and lists. */
+  variant?: LumenTextRole
+}
 
-export const Typography = ({ className, ...props }: TypographyProps) => (
-  <div className={composeClassName('ui-typography', className)} {...props} />
-)
+export const Typography = ({ className, variant, ...props }: TypographyProps) => {
+  const role = normalizeLumenTextRole(variant)
+
+  return <div className={composeClassName('ui-typography', role && `ui-typography--${role}`, className)} {...props} />
+}
 
 export interface VisuallyHiddenProps extends ComponentPropsWithRef<'span'> {
   focusable?: boolean

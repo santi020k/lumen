@@ -287,3 +287,17 @@ A script that checks `instanceof` or a test that reads a chart right after regis
 tag defined first: register it with `defineLumenChartElements` or `defineLumenPhoneElements`, which
 define their elements at once, or await `customElements.whenDefined('lumen-bar-chart')`. A module
 that fails to load is reported through `reportError` and requested again by the next registration.
+
+### Type roles and page rhythm
+
+Component text sizes now come from `--ui-text-<role>` variables and render as before. Three
+places look different:
+
+- In Paper, WorkspacePanel, ErrorState and Empty titles join the other headings in its serif, since
+  every heading slot now reads `--ui-font-heading`.
+- Hero's block padding on a phone grows from 40px to 48px, the `page` spacing role. A page that
+  sets `--ui-hero-padding-block` keeps its value.
+- A page that set a literal font size on a component part to match the old scale can set the role
+  variable instead, for example `--ui-text-body-sm`, so the change reaches every component.
+
+Screenshot tests of Paper pages and phone-width heroes need new baselines.

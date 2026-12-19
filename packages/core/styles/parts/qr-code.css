@@ -34,7 +34,7 @@
 
 @layer lumen.components {
   .ui-qr-code__value {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     color: hsl(var(--ink-muted));
     font-variant-numeric: tabular-nums;
   }

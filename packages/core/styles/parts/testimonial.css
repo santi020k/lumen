@@ -101,7 +101,7 @@
   .ui-testimonial__author {
     display: block;
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -111,7 +111,7 @@
   .ui-testimonial__role {
     display: block;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }
@@ -122,7 +122,7 @@
     max-width: 12rem;
     justify-self: end;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.5;
     text-align: end;
   }

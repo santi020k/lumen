@@ -23,8 +23,8 @@
   .ui-search-dialog__status {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 
@@ -87,7 +87,7 @@
 @layer lumen.components {
   .ui-search-dialog__result-description {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 

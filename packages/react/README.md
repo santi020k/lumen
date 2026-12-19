@@ -1398,6 +1398,9 @@ and `role="list"`: Lumen removes the bullets and indent, and the role keeps the 
 ### Reading and complete compositions
 
 Prose and Typography trim outer child margins and separate headings from preceding text.
+Give one-off text a type role with `variant`, from `display` to `micro`:
+`<Typography variant="headline"><h1>Plan</h1></Typography>` sizes the heading the outline needs. Use `gap="page"` between page bands such as a hero and
+the section after it; it grows from 48px on phones to 96px.
 Container gutters grow from 16px to 32px with viewport width; override `--ui-container-gutter`
 when a product needs fixed gutters. Card allows interactive overflow; use AspectRatio to clip media.
 Install `content-flow-header`, `content-flow-settings`, `content-flow-list` or `content-flow-actions`

@@ -41,7 +41,7 @@
     margin: 0;
     padding: 0.75rem 0.875rem 0.625rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.25;
   }
@@ -57,7 +57,7 @@
     content: counter(ui-transfer-total);
     /* biome-ignore lint/suspicious/noDuplicateProperties: the first content value is the fallback for engines without alternative text */
     content: counter(ui-transfer-total) / "";
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     line-height: 1.25;
@@ -94,7 +94,7 @@
     margin: 0;
     padding: 1rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.25;
     text-align: center;
   }
@@ -125,7 +125,7 @@
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25;
     transition: background-color 120ms ease;
   }

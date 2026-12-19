@@ -9,8 +9,8 @@
     align-items: flex-start;
     gap: 0.5rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 

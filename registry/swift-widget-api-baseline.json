@@ -400,6 +400,18 @@
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size4xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size5xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "@MainActor struct LumenWidgetProgress",
           "kind": "swift.struct",
           "path": ["LumenWidgetProgress"],
@@ -855,6 +867,18 @@
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size4xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size5xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "@MainActor struct LumenWidgetProgress",
           "kind": "swift.struct",
           "path": ["LumenWidgetProgress"],
@@ -1308,6 +1332,18 @@
           "kind": "swift.type.property",
           "path": ["LumenWidgetSpacing", "size3xl"],
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size4xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": ["LumenWidgetSpacing", "size5xl"],
+          "precise": "s:13LumenWidgetUI0aB7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenWidgetProgress",

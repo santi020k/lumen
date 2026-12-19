@@ -13,7 +13,7 @@
     box-shadow: 0 1px 0 hsl(var(--line));
     color: hsl(var(--ink-soft));
     font-family: var(--ui-font);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1;
     padding: 0 0.3125rem;

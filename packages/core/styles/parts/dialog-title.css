@@ -4,7 +4,7 @@
   .ui-dialog-title {
     display: block;
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;

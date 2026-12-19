@@ -1711,6 +1711,24 @@
           "precise": "s:7LumenUI0A10TypographyO11size2xlSize14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let bodyTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12bodyTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12leadTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let mediumWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -1718,6 +1736,24 @@
             "mediumWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO12mediumWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let labelTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13labelTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13microTextSize14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let regularWeight: Font.Weight",
@@ -1729,6 +1765,51 @@
           "precise": "s:7LumenUI0A10TypographyO13regularWeight05SwiftB04FontV0E0VvpZ"
         },
         {
+          "declaration": "static let titleTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13titleTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyMdTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodySmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14leadLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let semiboldWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -1736,6 +1817,123 @@
             "semiboldWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO14semiboldWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let captionTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15captionTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15displayTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let labelLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15labelLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15microLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleSmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodyMdLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodySmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16headlineTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let captionLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17captionLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17displayLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17titleSmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO18headlineLineHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let lgSize: CGFloat",
@@ -14352,6 +14550,24 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size4xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size5xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenSpinner",
@@ -43233,6 +43449,24 @@
           "precise": "s:7LumenUI0A10TypographyO11size2xlSize14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let bodyTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12bodyTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12leadTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let mediumWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -43240,6 +43474,24 @@
             "mediumWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO12mediumWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let labelTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13labelTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13microTextSize14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let regularWeight: Font.Weight",
@@ -43251,6 +43503,51 @@
           "precise": "s:7LumenUI0A10TypographyO13regularWeight05SwiftB04FontV0E0VvpZ"
         },
         {
+          "declaration": "static let titleTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13titleTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyMdTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodySmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14leadLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let semiboldWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -43258,6 +43555,123 @@
             "semiboldWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO14semiboldWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let captionTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15captionTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15displayTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let labelLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15labelLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15microLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleSmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodyMdLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodySmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16headlineTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let captionLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17captionLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17displayLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17titleSmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO18headlineLineHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let lgSize: CGFloat",
@@ -55866,6 +56280,24 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size4xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size5xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenSpinner",
@@ -84333,6 +84765,24 @@
           "precise": "s:7LumenUI0A10TypographyO11size2xlSize14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let bodyTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12bodyTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12leadTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let mediumWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -84340,6 +84790,24 @@
             "mediumWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO12mediumWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let labelTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13labelTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13microTextSize14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let regularWeight: Font.Weight",
@@ -84351,6 +84819,51 @@
           "precise": "s:7LumenUI0A10TypographyO13regularWeight05SwiftB04FontV0E0VvpZ"
         },
         {
+          "declaration": "static let titleTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13titleTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyMdTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodySmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14leadLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let semiboldWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -84358,6 +84871,123 @@
             "semiboldWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO14semiboldWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let captionTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15captionTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15displayTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let labelLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15labelLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15microLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleSmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodyMdLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodySmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16headlineTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let captionLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17captionLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17displayLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17titleSmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO18headlineLineHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let lgSize: CGFloat",
@@ -93332,6 +93962,24 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size4xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size5xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenSpinner",
@@ -121190,6 +121838,24 @@
           "precise": "s:7LumenUI0A10TypographyO11size2xlSize14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let bodyTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12bodyTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12leadTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let mediumWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -121197,6 +121863,24 @@
             "mediumWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO12mediumWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let labelTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13labelTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13microTextSize14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let regularWeight: Font.Weight",
@@ -121208,6 +121892,51 @@
           "precise": "s:7LumenUI0A10TypographyO13regularWeight05SwiftB04FontV0E0VvpZ"
         },
         {
+          "declaration": "static let titleTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13titleTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyMdTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodySmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14leadLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let semiboldWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -121215,6 +121944,123 @@
             "semiboldWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO14semiboldWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let captionTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15captionTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15displayTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let labelLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15labelLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15microLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleSmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodyMdLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodySmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16headlineTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let captionLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17captionLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17displayLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17titleSmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO18headlineLineHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let lgSize: CGFloat",
@@ -133823,6 +134669,24 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size4xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size5xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenSpinner",
@@ -162290,6 +163154,24 @@
           "precise": "s:7LumenUI0A10TypographyO11size2xlSize14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "static let bodyTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12bodyTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO12leadTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let mediumWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -162297,6 +163179,24 @@
             "mediumWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO12mediumWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let labelTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13labelTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13microTextSize14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let regularWeight: Font.Weight",
@@ -162308,6 +163208,51 @@
           "precise": "s:7LumenUI0A10TypographyO13regularWeight05SwiftB04FontV0E0VvpZ"
         },
         {
+          "declaration": "static let titleTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO13titleTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodyMdTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14bodySmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let leadLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "leadLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO14leadLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
           "declaration": "static let semiboldWeight: Font.Weight",
           "kind": "swift.type.property",
           "path": [
@@ -162315,6 +163260,123 @@
             "semiboldWeight"
           ],
           "precise": "s:7LumenUI0A10TypographyO14semiboldWeight05SwiftB04FontV0E0VvpZ"
+        },
+        {
+          "declaration": "static let captionTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15captionTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15displayTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let labelLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "labelLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15labelLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let microLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "microLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15microLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO15titleSmTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodyMdLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodyMdLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodyMdLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let bodySmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "bodySmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16bodySmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineTextSize: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineTextSize"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO16headlineTextSize14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let captionLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "captionLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17captionLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let displayLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "displayLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17displayLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let titleSmLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "titleSmLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO17titleSmLineHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let headlineLineHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTypography",
+            "headlineLineHeight"
+          ],
+          "precise": "s:7LumenUI0A10TypographyO18headlineLineHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "static let lgSize: CGFloat",
@@ -171584,6 +172646,24 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size4xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size4xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size4xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let size5xl: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenSpacing",
+            "size5xl"
+          ],
+          "precise": "s:7LumenUI0A7SpacingO7size5xl14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenSpinner",

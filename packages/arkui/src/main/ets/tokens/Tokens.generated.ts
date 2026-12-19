@@ -170,6 +170,8 @@ export interface LumenSpacingTokens {
   readonly xl: number
   readonly size2xl: number
   readonly size3xl: number
+  readonly size4xl: number
+  readonly size5xl: number
 }
 
 export const LumenSpacing: LumenSpacingTokens = {
@@ -180,7 +182,9 @@ export const LumenSpacing: LumenSpacingTokens = {
   lg: 16,
   xl: 24,
   size2xl: 32,
-  size3xl: 48
+  size3xl: 48,
+  size4xl: 64,
+  size5xl: 96
 }
 
 export interface LumenRadiusTokens {
@@ -214,6 +218,28 @@ export interface LumenTypographyTokens {
   readonly mediumWeight: number
   readonly semiboldWeight: number
   readonly boldWeight: number
+  readonly displayTextSize: number
+  readonly displayLineHeight: number
+  readonly headlineTextSize: number
+  readonly headlineLineHeight: number
+  readonly titleTextSize: number
+  readonly titleLineHeight: number
+  readonly titleSmTextSize: number
+  readonly titleSmLineHeight: number
+  readonly leadTextSize: number
+  readonly leadLineHeight: number
+  readonly bodyTextSize: number
+  readonly bodyLineHeight: number
+  readonly bodyMdTextSize: number
+  readonly bodyMdLineHeight: number
+  readonly bodySmTextSize: number
+  readonly bodySmLineHeight: number
+  readonly labelTextSize: number
+  readonly labelLineHeight: number
+  readonly captionTextSize: number
+  readonly captionLineHeight: number
+  readonly microTextSize: number
+  readonly microLineHeight: number
 }
 
 export const LumenTypography: LumenTypographyTokens = {
@@ -226,7 +252,29 @@ export const LumenTypography: LumenTypographyTokens = {
   regularWeight: 400,
   mediumWeight: 500,
   semiboldWeight: 600,
-  boldWeight: 700
+  boldWeight: 700,
+  displayTextSize: 36,
+  displayLineHeight: 1.05,
+  headlineTextSize: 24,
+  headlineLineHeight: 1.15,
+  titleTextSize: 18,
+  titleLineHeight: 1.25,
+  titleSmTextSize: 18,
+  titleSmLineHeight: 1.3,
+  leadTextSize: 17,
+  leadLineHeight: 1.6,
+  bodyTextSize: 16,
+  bodyLineHeight: 1.6,
+  bodyMdTextSize: 15,
+  bodyMdLineHeight: 1.55,
+  bodySmTextSize: 14,
+  bodySmLineHeight: 1.5,
+  labelTextSize: 13,
+  labelLineHeight: 1.45,
+  captionTextSize: 12,
+  captionLineHeight: 1.4,
+  microTextSize: 11,
+  microLineHeight: 1.35
 }
 
 export interface LumenCubicBezier {

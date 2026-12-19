@@ -243,7 +243,7 @@
   .ui-prose.ui-prose--editorial :where(blockquote footer) {
     margin-block-start: 0.875rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.6;
   }
 }
@@ -352,7 +352,7 @@
     border-block-start: 1px solid var(--_ui-surface-line);
     padding: 0.875rem 1.25rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.65;
     overflow-wrap: anywhere;
   }

@@ -18,7 +18,7 @@
   .ui-field > p {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }
@@ -27,7 +27,7 @@
   .ui-field > small {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }
@@ -43,7 +43,7 @@
   .ui-field > [data-ui-field-error] {
     margin: 0;
     color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }
@@ -52,7 +52,7 @@
   .ui-field__error {
     margin: 0;
     color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }

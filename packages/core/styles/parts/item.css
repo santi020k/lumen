@@ -28,7 +28,7 @@
 @layer lumen.components {
   .ui-item :where(small) {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 

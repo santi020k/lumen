@@ -350,6 +350,7 @@ fn cases() -> Vec<(&'static str, Element)> {
             rsx! { SectionHeader { count: "  ", heading_level: 3, title: rsx! { "Members" } } },
         ),
         ("stack-default", rsx! { Stack { div { "One" } } }),
+        ("stack-page-gap", rsx! { Stack { gap: GridGap::Page, section { "Band" } } }),
         (
             "stack-horizontal",
             rsx! {

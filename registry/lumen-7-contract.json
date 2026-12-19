@@ -247,6 +247,34 @@
       ]
     },
     {
+      "id": "type-roles-page-rhythm",
+      "kind": "adoption",
+      "area": "Typography and spacing",
+      "currentContract": "Lumen 6 has no type roles: component CSS sets about 250 literal font sizes, Typography has no variants, headings change face only through Paper's own rules, and spacing stops at 3xl with no role for the space between page bands.",
+      "replacement": "Lumen 7 adds typography.text-style to the canonical tokens, with eleven roles that the web exposes as --ui-text-<role> and --ui-text-<role>-leading and that every component reads. Typography takes a variant in Astro, React, Elements and Dioxus. Heading slots use --ui-font-heading, which Paper sets to its serif. Spacing gains 4xl, 5xl and a fluid page role, Stack and Grid take those gaps, and Hero's block padding uses page. Core exports lumenTextRoles, lumenTextStyles and normalizeLumenTextRole, and the native adapters gain text size, line height and spacing constants.",
+      "migration": "No code change is required. Replace literal font sizes in application CSS with the role variables or Typography variant, and update screenshot baselines for Paper pages and phone-width heroes.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens"
+      ],
+      "evidence": [
+        "tokens/lumen.tokens.json",
+        "scripts/lib/type-scale.mjs",
+        "scripts/type-scale.test.mjs",
+        "scripts/spacing-tokens.test.mjs",
+        "packages/core/src/tokens.ts",
+        "packages/react/src/server.test.ts",
+        "packages/elements/src/content-flow.test.ts",
+        "packages/dioxus/src/content/text.rs"
+      ],
+      "docs": ["docs/styling-contract.md", "docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
+    },
+    {
       "id": "cli-typescript-peer",
       "kind": "breaking",
       "area": "cli dependencies",

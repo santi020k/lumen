@@ -55,7 +55,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
     padding: var(--ui-space-lg);
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     text-align: center;
   }
 }
@@ -84,7 +84,7 @@
     grid-column: 1;
     padding: var(--ui-space-xs) var(--ui-space-sm);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     line-height: 1.4;
   }

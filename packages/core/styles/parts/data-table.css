@@ -27,7 +27,7 @@
   .ui-data-table table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
 }
@@ -38,7 +38,7 @@
     padding: var(--ui-table-cell-padding);
     border-top: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.72);
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     text-align: start;
   }
 }
@@ -63,7 +63,7 @@
   .ui-data-table :where(thead) th {
     background: var(--_ui-table-head-fill);
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
@@ -272,7 +272,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }

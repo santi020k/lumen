@@ -50,7 +50,7 @@
 
 @layer lumen.components {
   .ui-chart__heading h3 {
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 650;
     letter-spacing: -0.025em;
   }
@@ -59,7 +59,7 @@
 @layer lumen.components {
   .ui-chart__heading p {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.6;
   }
 }
@@ -85,7 +85,7 @@
 @layer lumen.components {
   .ui-chart > header :where(h2, h3) {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 650;
     letter-spacing: -0.025em;
   }
@@ -95,7 +95,7 @@
   .ui-chart > header :where(h2, h3) + :where(p) {
     margin-block-start: 0.25rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.6;
   }
 }
@@ -174,7 +174,7 @@
 @layer lumen.components {
   .ui-chart figcaption {
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 }
@@ -187,7 +187,7 @@
     margin: 0;
     padding: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     list-style: none;
   }
 }
@@ -211,21 +211,21 @@
 @layer lumen.components {
   .ui-chart__grid text {
     fill: hsl(var(--chart-axis));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 }
 
 @layer lumen.components {
   .ui-chart__axis-labels text {
     fill: hsl(var(--chart-axis));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 }
 
 @layer lumen.components {
   .ui-chart__annotation text {
     fill: hsl(var(--chart-axis));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 }
 
@@ -362,7 +362,7 @@
     margin-block-start: auto;
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     padding-block-start: 0.5rem;
   }
 }
@@ -515,7 +515,7 @@
     border-radius: 999px;
     background: hsl(var(--surface));
     padding: 0.25rem 0.625rem;
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 }
 
@@ -548,7 +548,7 @@
     background: hsl(var(--surface));
     box-shadow: 0 8px 24px hsl(var(--ink) / 0.12);
     padding: 0.875rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     pointer-events: none;
   }
 }
@@ -563,7 +563,7 @@
 @layer lumen.components {
   .ui-chart__inspection strong {
     color: hsl(var(--ink-soft));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 500;
   }
 }
@@ -608,7 +608,7 @@
 @layer lumen.components {
   .ui-chart__axis-title {
     color: hsl(var(--ink-soft));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 }
 
@@ -637,7 +637,7 @@
 @layer lumen.components {
   @container (width < 480px) {
     .ui-chart__grid text {
-      font-size: 0.875rem;
+      font-size: var(--ui-text-body-sm);
     }
   }
 }
@@ -645,7 +645,7 @@
 @layer lumen.components {
   @container (width < 480px) {
     .ui-chart__axis-labels text {
-      font-size: 0.875rem;
+      font-size: var(--ui-text-body-sm);
     }
   }
 }
@@ -653,7 +653,7 @@
 @layer lumen.components {
   @container (width < 480px) {
     .ui-chart__annotation text {
-      font-size: 0.875rem;
+      font-size: var(--ui-text-body-sm);
     }
   }
 }

@@ -31,7 +31,7 @@
 @layer lumen.components {
   .ui-calendar__label {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     letter-spacing: -0.005em;
     text-align: center;
@@ -114,7 +114,7 @@
   .ui-calendar th {
     height: 2rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     padding: 0;
   }
@@ -127,7 +127,7 @@
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     padding: 0;
     transition:
@@ -247,7 +247,7 @@
 
 @layer lumen.components {
   .ui-range-calendar .ui-calendar__header strong {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 650;
   }
 }
@@ -273,7 +273,7 @@
 @layer lumen.components {
   .ui-range-calendar .ui-calendar__grid th {
     height: 2rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 }
@@ -285,7 +285,7 @@
     text-align: center;
     border: 0;
     border-radius: 0;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 400;
   }
 }

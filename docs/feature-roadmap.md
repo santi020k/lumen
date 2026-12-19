@@ -512,6 +512,25 @@ Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; 
 - **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
   needs a mono font in the catalog and its own plan.
 
+### Type roles and rhythm
+
+Lumen 7 adds `typography.text-style` roles, `--ui-font-heading` and the `4xl`, `5xl` and `page`
+spacing steps; the [styling contract](styling-contract.md#type-and-rhythm) documents them. The first
+pass moved literal sizes to roles only where the rendered size stayed the same.
+
+- **P2: Tune the remaining sizes.** About 20 component sizes still sit between roles or use local
+  `clamp()` values: ErrorState and editorial prose titles, WorkspacePanel, OTP, Rating, calendar
+  navigation, heading anchors and em-relative glyphs. Move each to the nearest role or justify it,
+  and decide whether themes may set their own type ratio.
+- **P2: Heading and body pairing on native.** Signal pairs Bricolage Grotesque headings with an
+  interface face on the web only if it sets `--ui-font-heading`. SwiftUI, Compose and React Native
+  need a heading family in their theme typography before themes can split the two.
+- **P3: Scale the new spacing steps.** ThemeBuilder's `spacingScale`, theme packs, Figma variables
+  and the Dioxus theme builder scale `zero` to `3xl` only. Add `4xl` and `5xl` to the core
+  structure tokens when a theme needs to change them.
+- **P3: Figma text styles.** Export the type roles as Figma text styles beside the color and
+  spacing variables, so design files and code share role names.
+
 ## Component appearance improvements
 
 The shared web adapters now include scoped density and consistent control state styling,

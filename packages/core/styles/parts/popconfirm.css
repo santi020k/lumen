@@ -37,9 +37,9 @@
   .ui-popconfirm__message {
     margin: 0 0 1rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
-    line-height: 1.5;
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 

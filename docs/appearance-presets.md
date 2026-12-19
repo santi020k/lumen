@@ -81,6 +81,8 @@ A preset nested inside one of these themes starts again from the foundation font
 shadows, density and solid brand fill.
 
 Use `--ui-font` for interface text and `--ui-font-mono` for code and terminal output.
+Set `--ui-font-heading` to give component titles and article headings their own face; unset,
+they keep the face they inherit. Paper sets it to a serif and a nested preset resets it.
 The monospace token defaults to the system stack and inherits across nested presets,
 so a product can choose one code face without overriding each component. See the
 [fonts and typography guide](https://lumen.santi020k.com/docs/fonts) for font-only imports,

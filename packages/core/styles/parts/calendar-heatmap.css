@@ -3,7 +3,7 @@
 @layer lumen.components {
   .ui-calendar-heatmap__range {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     margin: 0;
   }
 }
@@ -71,7 +71,7 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     color: hsl(var(--ink-soft));
     font-variant-numeric: tabular-nums;
   }
@@ -125,7 +125,7 @@
     align-items: baseline;
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 }
@@ -137,7 +137,7 @@
     align-items: baseline;
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 }

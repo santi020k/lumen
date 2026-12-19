@@ -1206,6 +1206,9 @@ for label/control/feedback. See [content flow](https://github.com/santi020k/lume
 ### Reading and complete compositions
 
 Prose and Typography trim outer child margins and separate headings from preceding text.
+Give one-off text a type role with `variant`, from `display` to `micro`:
+`<lumen-typography variant="headline"><h1>Plan</h1></lumen-typography>` sizes the heading the outline needs. Use `gap="page"` between page bands such as a hero and
+the section after it; it grows from 48px on phones to 96px.
 Container gutters grow from 16px to 32px with viewport width; override `--ui-container-gutter`
 when a product needs fixed gutters. Card allows interactive overflow; use AspectRatio to clip media.
 Install `content-flow-header`, `content-flow-settings`, `content-flow-list` or `content-flow-actions`

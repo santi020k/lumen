@@ -22,8 +22,8 @@
     color: hsl(var(--ink-soft));
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     padding: 1rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 

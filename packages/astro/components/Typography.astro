@@ -4,16 +4,24 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/typography.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenTextRole, normalizeLumenTextRole, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
+  /** Applies one type role to this text. Omit it for article content with headings and lists. */
+  variant?: LumenTextRole
 }
 
-const { class: classProp = '', className = '', ...rest } = Astro.props
+const { class: classProp = '', className = '', variant, ...rest } = Astro.props
+const role = normalizeLumenTextRole(variant)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-typography'], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-typography', role && `ui-typography--${role}`],
+  classProp,
+  className
+)
 ---
 
 <div

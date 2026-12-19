@@ -196,7 +196,7 @@
     "group": "content"
   },
   "Typography": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Typography {\n            h2 { \"Getting started\" }\n            p { \"Render LumenStyles once, then use the components.\" }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Typography {\n            h2 { \"Getting started\" }\n            p { \"Render LumenStyles once, then use the components.\" }\n        }\n        Typography { variant: TextRole::Display, h1 { \"Ship calm interfaces\" } }\n        Typography { variant: TextRole::Lead, p { \"One stylesheet, every renderer.\" } }\n    }\n}",
     "group": "content"
   },
   "Stat": {

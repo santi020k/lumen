@@ -235,6 +235,10 @@ pub enum GridGap {
     Xl2,
     /// Three times extra large.
     Xl3,
+    /// Four times extra large.
+    Xl4,
+    /// Five times extra large.
+    Xl5,
     /// Space between closely related items.
     Related,
     /// Space between groups. The default.
@@ -242,6 +246,8 @@ pub enum GridGap {
     Group,
     /// Space between sections.
     Section,
+    /// Space between page bands; grows with the viewport.
+    Page,
 }
 
 impl GridGap {
@@ -256,9 +262,12 @@ impl GridGap {
             Self::Xl => "xl",
             Self::Xl2 => "2xl",
             Self::Xl3 => "3xl",
+            Self::Xl4 => "4xl",
+            Self::Xl5 => "5xl",
             Self::Related => "related",
             Self::Group => "group",
             Self::Section => "section",
+            Self::Page => "page",
         }
     }
 }

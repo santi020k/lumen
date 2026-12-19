@@ -74,7 +74,7 @@
 @layer lumen.components {
   .ui-selection-bar__count {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     white-space: nowrap;

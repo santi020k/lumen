@@ -32,7 +32,7 @@
     border-left: 2px solid transparent;
     color: hsl(var(--ink-soft));
     text-decoration: none;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
@@ -46,14 +46,14 @@
 @layer lumen.components {
   .ui-anchor__index {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 }
 
 @layer lumen.components {
   .ui-anchor__description {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 }
 
@@ -67,28 +67,28 @@
 @layer lumen.components {
   .ui-anchor a[data-depth="3"] {
     padding-inline-start: 1.5rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 
 @layer lumen.components {
   .ui-anchor a[data-depth="4"] {
     padding-inline-start: 2.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 
 @layer lumen.components {
   .ui-anchor a[data-depth="5"] {
     padding-inline-start: 2.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 
 @layer lumen.components {
   .ui-anchor a[data-depth="6"] {
     padding-inline-start: 2.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 

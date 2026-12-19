@@ -12,7 +12,7 @@
     padding: 0.3rem 0.75rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     line-height: 1.25;
     white-space: normal;
@@ -42,7 +42,7 @@
     margin-left: 0.5rem;
     padding-left: 0.5rem;
     border-left: var(--ui-border-width, 1px) solid hsl(var(--line));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1;
     color: inherit;
     font-variant-numeric: tabular-nums;

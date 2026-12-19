@@ -896,14 +896,23 @@
     "lg": { "$value": { "unit": "px", "value": 16 } },
     "xl": { "$value": { "unit": "px", "value": 24 } },
     "2xl": { "$value": { "unit": "px", "value": 32 } },
-    "3xl": { "$value": { "unit": "px", "value": 48 } }
+    "3xl": { "$value": { "unit": "px", "value": 48 } },
+    "4xl": { "$value": { "unit": "px", "value": 64 } },
+    "5xl": { "$value": { "unit": "px", "value": 96 } }
   },
   "layout": {
     "$type": "dimension",
     "related": { "$value": "{space.sm}", "$description": "Closely related controls or supporting content." },
     "group": { "$value": "{space.lg}", "$description": "Separate groups inside one task or surface." },
     "section": { "$value": "{space.2xl}", "$description": "Major sections in a page or workflow." },
-    "inset": { "$value": "{space.xl}", "$description": "Comfortable content inset inside a surface." }
+    "inset": { "$value": "{space.xl}", "$description": "Comfortable content inset inside a surface." },
+    "page": {
+      "$value": "{space.3xl}",
+      "$description": "Page bands such as a hero and the section after it. On the web it grows with the viewport up to the fluid maximum.",
+      "$extensions": {
+        "com.santi020k.lumen": { "fluid": { "max": "{space.5xl}", "preferred": "6vw" } }
+      }
+    }
   },
   "radius": {
     "$type": "dimension",
@@ -918,7 +927,11 @@
   "typography": {
     "font-family": {
       "$type": "fontFamily",
-      "sans": { "$value": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"] }
+      "sans": { "$value": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+      "heading": {
+        "$value": ["Lumen Inter", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        "$description": "Headings and display text. A theme may pair a display face with the sans body text."
+      }
     },
     "font-size": {
       "$type": "dimension",
@@ -935,6 +948,142 @@
       "medium": { "$value": 500 },
       "semibold": { "$value": 600 },
       "bold": { "$value": 700 }
+    },
+    "text-style": {
+      "$type": "typography",
+      "$description": "Type roles from largest to smallest. fontSize is the phone and native size; on the web a role with a fluid extension grows with its container up to the fluid maximum. Heading roles take the theme's heading weight and tracking.",
+      "display": {
+        "$description": "Hero and cover titles.",
+        "$value": {
+          "fontFamily": "{typography.font-family.heading}",
+          "fontSize": { "unit": "px", "value": 36 },
+          "fontWeight": 800,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.05
+        },
+        "$extensions": {
+          "com.santi020k.lumen": {
+            "heading": true,
+            "fluid": { "max": { "unit": "px", "value": 64 }, "preferred": "1.5rem + 4cqi" }
+          }
+        }
+      },
+      "headline": {
+        "$description": "Page titles.",
+        "$value": {
+          "fontFamily": "{typography.font-family.heading}",
+          "fontSize": { "unit": "px", "value": 24 },
+          "fontWeight": 700,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.15
+        },
+        "$extensions": {
+          "com.santi020k.lumen": {
+            "heading": true,
+            "fluid": { "max": { "unit": "px", "value": 36 }, "preferred": "1.25rem + 1.5cqi" }
+          }
+        }
+      },
+      "title": {
+        "$description": "Section titles.",
+        "$value": {
+          "fontFamily": "{typography.font-family.heading}",
+          "fontSize": { "unit": "px", "value": 18 },
+          "fontWeight": 700,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.25
+        },
+        "$extensions": {
+          "com.santi020k.lumen": {
+            "heading": true,
+            "fluid": { "max": { "unit": "px", "value": 22 }, "preferred": "1rem + 0.75cqi" }
+          }
+        }
+      },
+      "title-sm": {
+        "$description": "Card, dialog and panel titles.",
+        "$value": {
+          "fontFamily": "{typography.font-family.heading}",
+          "fontSize": { "unit": "px", "value": 18 },
+          "fontWeight": 700,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.3
+        },
+        "$extensions": { "com.santi020k.lumen": { "heading": true } }
+      },
+      "lead": {
+        "$description": "An introduction under a display or headline title.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 17 },
+          "fontWeight": 400,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.6
+        },
+        "$extensions": {
+          "com.santi020k.lumen": { "fluid": { "max": { "unit": "px", "value": 20 }, "preferred": "1rem + 0.5cqi" } }
+        }
+      },
+      "body": {
+        "$description": "Reading text and page descriptions.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 16 },
+          "fontWeight": 400,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.6
+        }
+      },
+      "body-md": {
+        "$description": "Supporting paragraphs, callouts, navigation links and compact headings.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 15 },
+          "fontWeight": 400,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.55
+        }
+      },
+      "body-sm": {
+        "$description": "Interface text: control labels and short descriptions.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 14 },
+          "fontWeight": 400,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.5
+        }
+      },
+      "label": {
+        "$description": "Compact controls, field hints and metadata.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 13 },
+          "fontWeight": 500,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.45
+        }
+      },
+      "caption": {
+        "$description": "Badges, tooltips, eyebrows and counts.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 12 },
+          "fontWeight": 400,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.4
+        }
+      },
+      "micro": {
+        "$description": "Chart ticks, code language tags and other dense annotations.",
+        "$value": {
+          "fontFamily": "{typography.font-family.sans}",
+          "fontSize": { "unit": "px", "value": 11 },
+          "fontWeight": 500,
+          "letterSpacing": { "unit": "px", "value": 0 },
+          "lineHeight": 1.35
+        }
+      }
     }
   },
   "graphics": {

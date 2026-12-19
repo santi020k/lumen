@@ -255,7 +255,7 @@
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--surface) / 0.96);
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 650;
     white-space: nowrap;
     cursor: pointer;

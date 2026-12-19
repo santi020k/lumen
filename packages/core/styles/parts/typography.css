@@ -81,3 +81,121 @@
     text-underline-offset: 0.25rem;
   }
 }
+
+@layer lumen.components {
+  .ui-typography--display {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-display);
+    font-weight: var(--ui-heading-weight, 800);
+    letter-spacing: var(--ui-heading-tracking, -0.03em);
+    line-height: var(--ui-text-display-leading);
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--headline {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-headline);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.02em);
+    line-height: var(--ui-text-headline-leading);
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--title {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.01em);
+    line-height: var(--ui-text-title-leading);
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--title-sm {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title-sm);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.015em);
+    line-height: var(--ui-text-title-sm-leading);
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--lead {
+    font-size: var(--ui-text-lead);
+    line-height: var(--ui-text-lead-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--body {
+    font-size: var(--ui-text-body);
+    line-height: var(--ui-text-body-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--body-md {
+    font-size: var(--ui-text-body-md);
+    line-height: var(--ui-text-body-md-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--body-sm {
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--label {
+    font-size: var(--ui-text-label);
+    font-weight: 500;
+    line-height: var(--ui-text-label-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--caption {
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-text-caption-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography--micro {
+    font-size: var(--ui-text-micro);
+    font-weight: 500;
+    line-height: var(--ui-text-micro-leading);
+  }
+}
+
+@layer lumen.components {
+  .ui-typography:is(
+      .ui-typography--display,
+      .ui-typography--headline,
+      .ui-typography--title,
+      .ui-typography--title-sm,
+      .ui-typography--lead,
+      .ui-typography--body,
+      .ui-typography--body-md,
+      .ui-typography--body-sm,
+      .ui-typography--label,
+      .ui-typography--caption,
+      .ui-typography--micro
+    )
+    > :where(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-wrap: inherit;
+  }
+}

@@ -53,10 +53,13 @@ import {
   lumenSpacing,
   lumenStructureTokenNames,
   lumenStylingContracts,
+  lumenTextRoles,
+  lumenTextStyles,
   lumenThemeAttribute,
   lumenTokenNames,
   moveScheduleEvent,
   normalizeLumenCode,
+  normalizeLumenTextRole,
   normalizeThemeBuilderHex,
   paginateDataRecords,
   parseDataViewState,
@@ -874,6 +877,23 @@ test('derives a full palette from a single hue', () => {
   expect(scoreThemeContrast(light).wcagAA).toBe(true)
 })
 
+describe('lumen type roles', () => {
+  it('lists every generated text style, largest first', () => {
+    const camel = (role: string) => role.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())
+
+    expect(lumenTextRoles.map(camel)).toEqual(Object.keys(lumenTextStyles))
+    expect(lumenTextStyles.display).toMatchObject({ fontSize: 36, heading: true, maxFontSize: 64 })
+    expect(lumenTextStyles.bodySm).toEqual({ fontSize: 14, fontWeight: 400, heading: false, lineHeight: 1.5 })
+  })
+
+  it('accepts only known roles', () => {
+    expect(normalizeLumenTextRole('title-sm')).toBe('title-sm')
+    expect(normalizeLumenTextRole('h1')).toBeUndefined()
+    expect(normalizeLumenTextRole(undefined)).toBeUndefined()
+    expect(normalizeLumenTextRole({ toString: () => 'body' })).toBeUndefined()
+  })
+})
+
 describe('lumen theme tokens', () => {
   it('keeps the public theme constants explicit', () => {
     expect(lumenThemeAttribute).toBe('data-theme')
@@ -889,6 +909,7 @@ describe('lumen theme tokens', () => {
     expect(lumenColorTokens.light.brand).toBe('#4A2CDD')
     expect(lumenColorTokens.dark.brand).toBe('#AA99FF')
     expect(lumenSpacing.lg).toBe(16)
+    expect(lumenSpacing['5xl']).toBe(96)
     expect(lumenGlass.blur).toBe('22px')
     expect(lumenGlass.bg).toContain('/')
     expect(lumenColorTokenNames).toContain('glass-bg')

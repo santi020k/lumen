@@ -15,6 +15,7 @@ import {
   generatePresetTypeScript,
   readThemePresets
 } from './lib/theme-presets.mjs'
+import { generateTypeScaleCss, parseTypeScale } from './lib/type-scale.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourcePath = join(repoRoot, 'tokens/lumen.tokens.json')
@@ -293,6 +294,7 @@ const readSource = async () => {
       )
     })),
     graphicFrameSizes: nestedDimensionEntries(source, 'graphics', 'frame-size'),
+    textStyles: parseTypeScale(source),
     graphicIllustrationSizes: nestedDimensionEntries(source, 'graphics', 'illustration-size'),
     graphicOpacities: nestedEntries(source, 'graphics', 'opacity').map(([name, token]) => ({
       name,
@@ -464,6 +466,15 @@ export const lumenFontWeights = {
 ${tsObject(tokens.fontWeights, token => String(token.value))}
 } as const
 
+/** Type roles. fontSize is the phone size; maxFontSize is where the web clamp() stops growing. */
+export const lumenTextStyles = {
+${tsObject(
+  tokens.textStyles,
+  token =>
+    `{ fontSize: ${token.fontSize}, fontWeight: ${token.fontWeight}, heading: ${token.heading}, lineHeight: ${token.lineHeight}${token.fluid ? `, maxFontSize: ${token.fluid.max}` : ''} }`
+)}
+} as const
+
 export const lumenDurations = {
 ${tsObject(tokens.durations, token => String(token.value))}
 } as const
@@ -628,6 +639,7 @@ ${tokens.radii.map(token => `    public static let ${toNativeCamelCase(token.nam
 public enum LumenTypography {
 ${tokens.fontSizes.map(token => `    public static let ${toNativeCamelCase(token.name)}Size: CGFloat = ${token.value}`).join('\n')}
 ${tokens.fontWeights.map(token => `    public static let ${toCamelCase(token.name)}Weight: Font.Weight = .${token.name === 'semibold' ? 'semibold' : token.name}`).join('\n')}
+${tokens.textStyles.map(token => `    public static let ${toCamelCase(token.name)}TextSize: CGFloat = ${token.fontSize}\n    public static let ${toCamelCase(token.name)}LineHeight: CGFloat = ${token.lineHeight}`).join('\n')}
 }
 
 public struct LumenCubicBezier: Equatable, Sendable {
@@ -868,6 +880,7 @@ ${tokens.radii.map(token => `    val ${toNativePascalCase(token.name)} = ${kotli
 object LumenTypography {
 ${tokens.fontSizes.map(token => `    val ${toNativePascalCase(token.name)}Size = ${kotlinFloat(token.value)}.sp`).join('\n')}
 ${tokens.fontWeights.map(token => `    const val ${toPascalCase(token.name)}Weight = ${token.value}`).join('\n')}
+${tokens.textStyles.map(token => `    val ${toPascalCase(token.name)}TextSize = ${kotlinFloat(token.fontSize)}.sp\n    const val ${toPascalCase(token.name)}LineHeight = ${kotlinFloat(token.lineHeight)}`).join('\n')}
 }
 
 @Immutable
@@ -998,7 +1011,11 @@ const generateArkTs = tokens => {
 
   const typography = [
     ...tokens.fontSizes.map(token => ({ name: `${toNativeCamelCase(token.name)}Size`, value: token.value })),
-    ...tokens.fontWeights.map(token => ({ name: `${toCamelCase(token.name)}Weight`, value: token.value }))
+    ...tokens.fontWeights.map(token => ({ name: `${toCamelCase(token.name)}Weight`, value: token.value })),
+    ...tokens.textStyles.flatMap(token => [
+      { name: `${toCamelCase(token.name)}TextSize`, value: token.fontSize },
+      { name: `${toCamelCase(token.name)}LineHeight`, value: token.lineHeight }
+    ])
   ]
 
   const graphics = [
@@ -1232,15 +1249,21 @@ const main = async () => {
     '/* END:generated-color-aliases */',
     generateColorAliasCss(tokens)
   )
-  const presetStart = spacedStyles.indexOf('/* BEGIN:generated-theme-presets */')
+  const typedStyles = replaceMarkedBlock(
+    spacedStyles,
+    '/* BEGIN:generated-type-scale */',
+    '/* END:generated-type-scale */',
+    generateTypeScaleCss(tokens.textStyles)
+  )
+  const presetStart = typedStyles.indexOf('/* BEGIN:generated-theme-presets */')
   const presetEndMarker = '/* END:generated-theme-presets */'
-  const presetEnd = spacedStyles.indexOf(presetEndMarker, presetStart)
+  const presetEnd = typedStyles.indexOf(presetEndMarker, presetStart)
   const presetCss = generatePresetCss(presetSource, presets)
 
   const presetStyles =
     presetStart < 0
-      ? `${spacedStyles.trimEnd()}\n\n${presetCss}\n`
-      : spacedStyles.slice(0, presetStart) + presetCss + spacedStyles.slice(presetEnd + presetEndMarker.length)
+      ? `${typedStyles.trimEnd()}\n\n${presetCss}\n`
+      : typedStyles.slice(0, presetStart) + presetCss + typedStyles.slice(presetEnd + presetEndMarker.length)
 
   const outputs = [
     ...(await namedThemeOutputs(presetSource, repoRoot)),

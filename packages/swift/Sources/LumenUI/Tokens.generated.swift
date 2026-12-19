@@ -235,6 +235,8 @@ public enum LumenSpacing {
     public static let xl: CGFloat = 24
     public static let size2xl: CGFloat = 32
     public static let size3xl: CGFloat = 48
+    public static let size4xl: CGFloat = 64
+    public static let size5xl: CGFloat = 96
 }
 
 public enum LumenRadius {
@@ -258,6 +260,28 @@ public enum LumenTypography {
     public static let mediumWeight: Font.Weight = .medium
     public static let semiboldWeight: Font.Weight = .semibold
     public static let boldWeight: Font.Weight = .bold
+    public static let displayTextSize: CGFloat = 36
+    public static let displayLineHeight: CGFloat = 1.05
+    public static let headlineTextSize: CGFloat = 24
+    public static let headlineLineHeight: CGFloat = 1.15
+    public static let titleTextSize: CGFloat = 18
+    public static let titleLineHeight: CGFloat = 1.25
+    public static let titleSmTextSize: CGFloat = 18
+    public static let titleSmLineHeight: CGFloat = 1.3
+    public static let leadTextSize: CGFloat = 17
+    public static let leadLineHeight: CGFloat = 1.6
+    public static let bodyTextSize: CGFloat = 16
+    public static let bodyLineHeight: CGFloat = 1.6
+    public static let bodyMdTextSize: CGFloat = 15
+    public static let bodyMdLineHeight: CGFloat = 1.55
+    public static let bodySmTextSize: CGFloat = 14
+    public static let bodySmLineHeight: CGFloat = 1.5
+    public static let labelTextSize: CGFloat = 13
+    public static let labelLineHeight: CGFloat = 1.45
+    public static let captionTextSize: CGFloat = 12
+    public static let captionLineHeight: CGFloat = 1.4
+    public static let microTextSize: CGFloat = 11
+    public static let microLineHeight: CGFloat = 1.35
 }
 
 public struct LumenCubicBezier: Equatable, Sendable {

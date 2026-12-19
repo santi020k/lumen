@@ -11,7 +11,7 @@
     background: transparent;
     color: hsl(var(--ink-soft));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     padding: 0.45rem 0.75rem;
     transition:
@@ -44,7 +44,7 @@
     min-height: var(--_ui-toolbar-control-size, 2rem);
     padding-block: 0;
     padding-inline: calc(0.5rem - var(--ui-border-width, 1px));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
   }
 }

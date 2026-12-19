@@ -1093,6 +1093,7 @@ export {
   type LumenColorScheme,
   type LumenSemanticColor,
   type LumenSpringName,
+  type LumenTextRole,
   lumenChartCssColorTokens,
   lumenChartOklchColorTokens,
   lumenColorTokens,
@@ -1118,7 +1119,10 @@ export {
   lumenShadow,
   lumenSpacing,
   lumenSprings,
-  lumenThemeAttribute
+  lumenTextRoles,
+  lumenTextStyles,
+  lumenThemeAttribute,
+  normalizeLumenTextRole
 } from './tokens.js'
 export {
   createLumenVirtualCollectionController,

@@ -114,9 +114,14 @@ individually. Keep foreground/background contrast valid in both light and dark m
   its `theme` unless you are applying one.
 - Stack and Grid own sibling gaps; surfaces own padding; Field owns label/control/feedback spacing.
   Do not add child margins on top of a gap. Use related for closely related controls, group for
-  separate groups and section for major sections. The default is group (16px).
-- Size gaps follow the canonical scale: xs=4, sm=8, md=12, lg=16, xl=24, 2xl=32, 3xl=48.
-  Web variables use rem. The inset role is a padding token, not a gap prop.
+  separate groups, section for major sections and page between page bands such as a hero and the
+  section after it. The default is group (16px); page grows from 48px to 96px on the web.
+- Size gaps follow the canonical scale: xs=4, sm=8, md=12, lg=16, xl=24, 2xl=32, 3xl=48, 4xl=64,
+  5xl=96. Web variables use rem. The inset role is a padding token, not a gap prop.
+- Size text with type roles, never literal font sizes: display, headline, title, title-sm, lead,
+  body, body-md, body-sm, label, caption and micro. Use `Typography variant="<role>"` around the
+  heading or paragraph the outline needs, or `var(--ui-text-<role>)` in CSS. Use one display or
+  headline per page; `--ui-font-heading` sets the heading face.
 - Use Card parts and nested Stack for body groups. Card owns part spacing, omits empty/hidden
   parts from layout and wraps footer actions. Choose compact, comfortable or spacious density.
 - Root `data-ui-density` is separate: unset is the default, and its "comfortable" is a step larger

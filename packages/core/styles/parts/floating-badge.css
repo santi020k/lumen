@@ -11,7 +11,7 @@
     border-radius: 999px;
     background: hsl(var(--danger));
     color: hsl(var(--ui-on-danger));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 800;
     line-height: 1;
     box-shadow: var(--ui-shadow-sm);

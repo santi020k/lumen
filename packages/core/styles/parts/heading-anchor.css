@@ -62,7 +62,7 @@
 
 @layer lumen.components {
   :where(h6.ui-heading-anchor__heading) {
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 

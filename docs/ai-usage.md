@@ -1086,8 +1086,9 @@ attributes, and accessible markup.
 
 - Read the [content flow contract](content-flow.md). Stack and Grid own sibling gaps; surfaces own
   padding; Field owns label/control/feedback spacing. Do not add another child margin for the same
-  relationship. Use `gap="related"` for closely related controls, `gap="group"` for separate groups
-  and `gap="section"` for major sections. Retrieve spacing tokens through MCP.
+  relationship. Use `gap="related"` for closely related controls, `gap="group"` for separate groups,
+  `gap="section"` for major sections and `gap="page"` between page bands such as a hero and the
+  section after it. Retrieve spacing tokens through MCP.
 - Use Card parts for header/body/actions and a nested Stack inside complex CardContent. Card
   handles missing or hidden parts and wraps footer actions. Choose `density="compact"`,
   `"comfortable"` (default) or `"spacious"` instead of scattering padding overrides.
@@ -1097,6 +1098,10 @@ attributes, and accessible markup.
   app's "Comfortable" or "Default" setting to unset unless it should enlarge controls.
 - Keep text rhythm inside Prose or Typography. Verify long and translated text, enlarged text,
   validation states, optional sections and mobile wrapping before calling a composition finished.
+- Size one-off text with a type role, never a literal `font-size`: `<Typography variant="headline">`
+  wrapping the heading element the outline needs, or `var(--ui-text-<role>)` in application CSS.
+  The roles, largest first, are `display`, `headline`, `title`, `title-sm`, `lead`, `body`,
+  `body-md`, `body-sm`, `label`, `caption` and `micro`. Use one `display` or `headline` per page.
 - For content-led Astro pages, install `editorial` with `lumen add editorial --target astro`.
   Reuse its cover spread, introduction, content card, replacement notice, contact panel,
   testimonial spotlight, linked timeline, site footer, or video dialog.
@@ -1271,6 +1276,8 @@ family. Keep font fallbacks and relative sizes. Use `Typography` for composed he
 rhythm, `Prose` for reading content, and `Code` for code rather than rebuilding their styles.
 Code surfaces read `--ui-font-mono`, which defaults to system monospace fonts. Override that token
 after loading an application-owned code font when needed, independently of the interface family.
+Set `--ui-font-heading` to give component titles and article headings a display face; unset, they
+keep the face they inherit.
 
 The bundled web fonts use upright variable faces, latin and latin-ext subsets, and
 `font-display: swap`. Only preload a face used above the fold when needed. For adapter foundations,

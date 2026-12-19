@@ -23,9 +23,9 @@
     min-width: 0;
     flex-wrap: wrap;
     align-items: center;
-    padding-block: var(--ui-hero-padding-block, clamp(2.5rem, 6vw, 6rem));
+    padding-block: var(--ui-hero-padding-block, var(--ui-space-page));
     color: hsl(var(--ink-soft));
-    gap: var(--ui-hero-gap, clamp(2rem, 4vw, 4rem));
+    gap: var(--ui-hero-gap, clamp(var(--ui-space-2xl), 4vw, var(--ui-space-4xl)));
   }
 }
 
@@ -113,10 +113,10 @@
   .ui-hero__title {
     max-width: var(--ui-hero-title-measure, 20ch);
     color: hsl(var(--ink));
-    font-size: var(--ui-hero-title-size, clamp(2.25rem, 1.5rem + 4cqi, 4rem));
+    font-size: var(--ui-hero-title-size, var(--ui-text-display));
     font-weight: var(--ui-heading-weight, 800);
     letter-spacing: var(--ui-heading-tracking, -0.03em);
-    line-height: 1.05;
+    line-height: var(--ui-text-display-leading);
     text-wrap: balance;
   }
 }
@@ -125,10 +125,10 @@
   .ui-hero [data-slot="hero-title"] {
     max-width: var(--ui-hero-title-measure, 20ch);
     color: hsl(var(--ink));
-    font-size: var(--ui-hero-title-size, clamp(2.25rem, 1.5rem + 4cqi, 4rem));
+    font-size: var(--ui-hero-title-size, var(--ui-text-display));
     font-weight: var(--ui-heading-weight, 800);
     letter-spacing: var(--ui-heading-tracking, -0.03em);
-    line-height: 1.05;
+    line-height: var(--ui-text-display-leading);
     text-wrap: balance;
   }
 }
@@ -136,8 +136,8 @@
 @layer lumen.components {
   .ui-hero__description {
     max-width: 60ch;
-    font-size: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
-    line-height: 1.6;
+    font-size: var(--ui-text-lead);
+    line-height: var(--ui-text-lead-leading);
     text-wrap: pretty;
   }
 }
@@ -145,8 +145,8 @@
 @layer lumen.components {
   .ui-hero [data-slot="hero-description"] {
     max-width: 60ch;
-    font-size: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
-    line-height: 1.6;
+    font-size: var(--ui-text-lead);
+    line-height: var(--ui-text-lead-leading);
     text-wrap: pretty;
   }
 }
@@ -178,16 +178,16 @@
 @layer lumen.components {
   .ui-hero__footnote {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 
 @layer lumen.components {
   .ui-hero [data-slot="hero-footnote"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 

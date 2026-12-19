@@ -285,7 +285,9 @@ export const lumenSpacing = {
   lg: 16,
   xl: 24,
   "2xl": 32,
-  "3xl": 48
+  "3xl": 48,
+  "4xl": 64,
+  "5xl": 96
 } as const
 
 export const lumenRadii = {
@@ -299,7 +301,8 @@ export const lumenRadii = {
 } as const
 
 export const lumenFontFamilies = {
-  sans: ["Lumen Inter","Inter","ui-sans-serif","system-ui","sans-serif"]
+  sans: ["Lumen Inter","Inter","ui-sans-serif","system-ui","sans-serif"],
+  heading: ["Lumen Inter","Inter","ui-sans-serif","system-ui","sans-serif"]
 } as const
 
 export const lumenFontSizes = {
@@ -316,6 +319,21 @@ export const lumenFontWeights = {
   medium: 500,
   semibold: 600,
   bold: 700
+} as const
+
+/** Type roles. fontSize is the phone size; maxFontSize is where the web clamp() stops growing. */
+export const lumenTextStyles = {
+  display: { fontSize: 36, fontWeight: 800, heading: true, lineHeight: 1.05, maxFontSize: 64 },
+  headline: { fontSize: 24, fontWeight: 700, heading: true, lineHeight: 1.15, maxFontSize: 36 },
+  title: { fontSize: 18, fontWeight: 700, heading: true, lineHeight: 1.25, maxFontSize: 22 },
+  titleSm: { fontSize: 18, fontWeight: 700, heading: true, lineHeight: 1.3 },
+  lead: { fontSize: 17, fontWeight: 400, heading: false, lineHeight: 1.6, maxFontSize: 20 },
+  body: { fontSize: 16, fontWeight: 400, heading: false, lineHeight: 1.6 },
+  bodyMd: { fontSize: 15, fontWeight: 400, heading: false, lineHeight: 1.55 },
+  bodySm: { fontSize: 14, fontWeight: 400, heading: false, lineHeight: 1.5 },
+  label: { fontSize: 13, fontWeight: 500, heading: false, lineHeight: 1.45 },
+  caption: { fontSize: 12, fontWeight: 400, heading: false, lineHeight: 1.4 },
+  micro: { fontSize: 11, fontWeight: 500, heading: false, lineHeight: 1.35 }
 } as const
 
 export const lumenDurations = {

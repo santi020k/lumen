@@ -56,7 +56,7 @@
     border-radius: 9999px;
     border: 2px solid hsl(var(--line));
     background: hsl(var(--surface));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 700;
     line-height: 1;
     transition:
@@ -80,7 +80,7 @@
 @layer lumen.components {
   .ui-stepper__title {
     color: hsl(var(--ink-muted));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.5rem;
   }
@@ -88,7 +88,7 @@
 
 @layer lumen.components {
   .ui-stepper__description {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.25rem;
     color: hsl(var(--ink-muted));
   }

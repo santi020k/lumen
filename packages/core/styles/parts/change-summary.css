@@ -23,7 +23,7 @@
 @layer lumen.components {
   .ui-change-summary__heading {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -32,7 +32,7 @@
 @layer lumen.components {
   .ui-change-summary__summary {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
@@ -60,7 +60,7 @@
     gap: 0.25rem 1rem;
     padding: 0.75rem 1rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
 }
@@ -115,7 +115,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1.125rem;
   }
@@ -134,7 +134,7 @@
     inline-size: 100%;
     margin-block-end: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 400;
   }
 }

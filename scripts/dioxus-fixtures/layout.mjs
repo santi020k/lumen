@@ -142,6 +142,7 @@ export default ({ h, L }) => ({
   }),
   'section-header-title': h(L.SectionHeader, { count: '  ', headingLevel: 3, title: 'Members' }),
   'stack-default': h(L.Stack, null, h('div', null, 'One')),
+  'stack-page-gap': h(L.Stack, { gap: 'page' }, h('section', null, 'Band')),
   'stack-horizontal': h(
     L.Stack,
     {

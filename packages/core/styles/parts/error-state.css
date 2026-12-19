@@ -146,28 +146,28 @@
 @layer lumen.components {
   .ui-error-state__details {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
 @layer lumen.components {
   .ui-error-state [data-slot="error-state-details"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
 @layer lumen.components {
   .ui-error-state__reference {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 }
 
 @layer lumen.components {
   .ui-error-state [data-slot="error-state-reference"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 }
 

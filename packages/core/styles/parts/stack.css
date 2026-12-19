@@ -99,6 +99,20 @@
 }
 
 @layer lumen.components {
+  .ui-stack--gap-4xl {
+    --ui-stack-gap: var(--ui-space-4xl);
+    --ui-grid-gap: var(--ui-space-4xl);
+  }
+}
+
+@layer lumen.components {
+  .ui-stack--gap-5xl {
+    --ui-stack-gap: var(--ui-space-5xl);
+    --ui-grid-gap: var(--ui-space-5xl);
+  }
+}
+
+@layer lumen.components {
   .ui-stack--gap-related {
     --ui-stack-gap: var(--ui-space-related);
     --ui-grid-gap: var(--ui-space-related);
@@ -116,6 +130,13 @@
   .ui-stack--gap-section {
     --ui-stack-gap: var(--ui-space-section);
     --ui-grid-gap: var(--ui-space-section);
+  }
+}
+
+@layer lumen.components {
+  .ui-stack--gap-page {
+    --ui-stack-gap: var(--ui-space-page);
+    --ui-grid-gap: var(--ui-space-page);
   }
 }
 

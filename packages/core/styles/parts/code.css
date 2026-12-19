@@ -212,7 +212,7 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--ui-code-muted);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 }
@@ -224,7 +224,7 @@
     overflow-wrap: anywhere;
     flex: 0 1 auto;
     color: var(--ui-code-muted);
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -235,7 +235,7 @@
   .ui-code__label {
     min-width: 0;
     color: var(--ui-code-fg);
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     overflow-wrap: anywhere;
     white-space: normal;
   }
@@ -271,7 +271,7 @@
     gap: var(--ui-space-sm);
     margin: var(--ui-space-md);
     color: var(--ui-code-muted, hsl(var(--ink-soft)));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 }
@@ -366,7 +366,7 @@
 @layer lumen.components {
   .ui-code--editorial .ui-code__label {
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.5;
   }
@@ -558,7 +558,7 @@
     background: transparent;
     color: var(--shiki-light, var(--ui-code-fg));
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-ligatures: none;
     line-height: 1.65;
     white-space: pre;

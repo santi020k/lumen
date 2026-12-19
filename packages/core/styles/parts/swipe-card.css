@@ -74,7 +74,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 700;
     letter-spacing: 0.04em;
     pointer-events: none;
@@ -200,7 +200,7 @@
   .ui-swipe-card__content > :where(p) {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
 }

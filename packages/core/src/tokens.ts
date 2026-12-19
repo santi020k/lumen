@@ -29,8 +29,33 @@ export {
   lumenRadii,
   lumenShadows,
   lumenSpacing,
-  lumenSprings
+  lumenSprings,
+  lumenTextStyles
 } from './foundations.generated.js'
+
+/**
+ * Type roles from largest to smallest. Each role is a `--ui-text-<role>` size and a
+ * `--ui-text-<role>-leading` line height in CSS, and a `Typography` variant in every web adapter.
+ */
+export const lumenTextRoles = [
+  'display',
+  'headline',
+  'title',
+  'title-sm',
+  'lead',
+  'body',
+  'body-md',
+  'body-sm',
+  'label',
+  'caption',
+  'micro'
+] as const
+
+export type LumenTextRole = (typeof lumenTextRoles)[number]
+
+/** Returns a known type role, or undefined for anything else. */
+export const normalizeLumenTextRole = (value: unknown): LumenTextRole | undefined =>
+  lumenTextRoles.find(role => role === value)
 
 export const lumenThemeAttribute = 'data-theme'
 export const lumenDarkTheme = 'dark'

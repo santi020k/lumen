@@ -769,7 +769,8 @@ Item quotes are plain text in a paragraph; use children for rich quotes.
 
 ## Typography
 
-Applies Lumen's type scale to plain HTML content.
+Applies Lumen's type scale to plain HTML content. Without a variant it styles article content:
+headings, paragraphs, and lists. With a `variant`, it applies one type role to its text.
 
 ```rust
 rsx! {
@@ -777,7 +778,16 @@ rsx! {
         h2 { "Getting started" }
         p { "Render LumenStyles once, then use the components." }
     }
+    Typography { variant: TextRole::Display, h1 { "Ship calm interfaces" } }
+    Typography { variant: TextRole::Lead, p { "One stylesheet, every renderer." } }
 }
 ```
 
-Takes `class`, global attributes, and children. Renders identically on every renderer.
+| Prop      | Type               | Default | Description                                                                                                   |
+| --------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `variant` | `Option<TextRole>` | `None`  | `Display`, `Headline`, `Title`, `TitleSm`, `Lead`, `Body`, `BodyMd`, `BodySm`, `Label`, `Caption`, or `Micro` |
+
+Heading roles (`Display` to `TitleSm`) use the theme's heading face, weight, and tracking. A single
+heading or paragraph inside a variant takes its size and drops its margin, so pick the element for
+the document outline and the variant for the look. Also takes `class`, global attributes, and
+children. Renders identically on every renderer.

@@ -22,8 +22,8 @@
     color: hsl(var(--ink-soft));
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     padding: 1rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 }
 
@@ -46,7 +46,7 @@
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     padding: 0.25rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
@@ -150,7 +150,7 @@
 @layer lumen.components {
   .ui-menu__item-status {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 }

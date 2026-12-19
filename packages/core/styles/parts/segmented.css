@@ -34,7 +34,7 @@
   .ui-segmented__label {
     padding: 0.375rem 0.875rem;
     border-radius: 0.375rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     color: hsl(var(--ink-soft));
     transition:
@@ -46,7 +46,7 @@
 @layer lumen.components {
   .ui-segmented--sm .ui-segmented__label {
     padding: 0.25rem 0.625rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 

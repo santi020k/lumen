@@ -312,6 +312,8 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       xl: lumenSpacing.xl * spacing,
       '2xl': lumenSpacing['2xl'] * spacing,
       '3xl': lumenSpacing['3xl'] * spacing,
+      '4xl': lumenSpacing['4xl'] * spacing,
+      '5xl': lumenSpacing['5xl'] * spacing,
       ...options.spacing
     }
   }

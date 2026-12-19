@@ -265,14 +265,14 @@ Renderer notes: identical on every renderer.
 
 A one-dimensional flex layout on Lumen's spacing scale.
 
-| Prop        | Type           | Default    | Description                                                                          |
-| ----------- | -------------- | ---------- | ------------------------------------------------------------------------------------ |
-| `direction` | `Orientation`  | `Vertical` | Main axis                                                                            |
-| `gap`       | `StackGap`     | `Group`    | `None`, `Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xl2`, `Xl3`, `Related`, `Group`, or `Section` |
-| `align`     | `StackAlign`   | `Stretch`  | `Start`, `Center`, `End`, or `Stretch`                                               |
-| `justify`   | `StackJustify` | `Start`    | `Start`, `Center`, `End`, or `Between`                                               |
-| `wrap`      | `bool`         | `false`    | Wraps children                                                                       |
-| `r#as`      | `StackElement` | `Div`      | The rendered element                                                                 |
+| Prop        | Type           | Default    | Description                                                                                          |
+| ----------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| `direction` | `Orientation`  | `Vertical` | Main axis                                                                                            |
+| `gap`       | `StackGap`     | `Group`    | `None`, `Xs` to `Xl5`, or a role: `Related`, `Group`, `Section`, or `Page` (grows with the viewport) |
+| `align`     | `StackAlign`   | `Stretch`  | `Start`, `Center`, `End`, or `Stretch`                                                               |
+| `justify`   | `StackJustify` | `Start`    | `Start`, `Center`, `End`, or `Between`                                                               |
+| `wrap`      | `bool`         | `false`    | Wraps children                                                                                       |
+| `r#as`      | `StackElement` | `Div`      | The rendered element                                                                                 |
 
 ```rust
 rsx! {

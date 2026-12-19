@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { readCssNodes, splitCssSelectors } from './css-source.mjs'
+import { parseTypeScale } from './type-scale.mjs'
 
 const shape = '.ui-chart svg :where(path, polyline, line)'
 const parts = new Map([
@@ -68,6 +69,10 @@ const literalColor = value =>
 export const readDioxusChartPaints = async root => {
   const tokens = JSON.parse(await readFile(join(root, 'tokens/lumen.tokens.json'), 'utf8'))
   const names = ['default', ...Object.keys(tokens.$extensions['com.santi020k.lumen'].readingThemes)]
+  // Chart labels use fixed type roles; a fluid role has no single SVG length and stays unresolved.
+  const typeScale = parseTypeScale(tokens)
+    .filter(role => role.fluid === undefined)
+    .map(role => [`--ui-text-${role.name}`, `${role.fontSize / 16}rem`])
   const sources = await Promise.all(
     ['chart', 'bar-chart', 'pie-chart', 'sparkline'].map(name =>
       readFile(join(root, `packages/core/styles/parts/${name}.css`), 'utf8')
@@ -83,7 +88,7 @@ export const readDioxusChartPaints = async root => {
     const themeRules =
       name === 'default' ? [] : rules(await readFile(join(root, `packages/lumen/styles/themes/${name}.css`), 'utf8'))
     for (const scheme of ['light', 'dark']) {
-      const variables = new Map()
+      const variables = new Map(typeScale)
       for (const [prefix, group] of [
         ['', tokens.color[scheme]],
         ['chart-', tokens.visualization.color[scheme]]

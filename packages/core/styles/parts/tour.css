@@ -33,8 +33,8 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
     transition:
       opacity var(--ui-duration) var(--ui-ease),
       translate var(--ui-duration) var(--ui-ease-emphasized);
@@ -60,7 +60,7 @@
 
 @layer lumen.components {
   .ui-tour__title {
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
     margin: 0 0 0.25rem;

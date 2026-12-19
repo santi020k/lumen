@@ -82,7 +82,7 @@
     background: hsl(var(--surface) / 0.76);
     color: hsl(var(--ink));
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;

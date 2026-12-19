@@ -50,6 +50,50 @@ focus treatment does not replace public Link or ButtonLink geometry.
 for visible state presentation. `Code` also exposes its documented color variables, including `--ui-code-bg`, `--ui-code-border`,
 `--ui-code-copy-bg`, `--ui-code-fg`, `--ui-code-header-bg`, and `--ui-code-muted`.
 
+## Type and rhythm
+
+Component text reads its size from a shared type scale, so one override changes a role wherever
+it appears. Each role also has a `--ui-text-<role>-leading` line height. Fluid roles grow with
+their container's inline size between the two values.
+
+| Size variable        | Default               | Used by                                               |
+| -------------------- | --------------------- | ----------------------------------------------------- |
+| `--ui-text-display`  | 36px, growing to 64px | Hero titles                                           |
+| `--ui-text-headline` | 24px, growing to 36px | PageHeader titles                                     |
+| `--ui-text-title`    | 18px, growing to 22px | SectionHeader titles                                  |
+| `--ui-text-title-sm` | 18px                  | Card and Dialog titles                                |
+| `--ui-text-lead`     | 17px, growing to 20px | Hero descriptions                                     |
+| `--ui-text-body`     | 16px                  | Reading text and PageHeader descriptions              |
+| `--ui-text-body-md`  | 15px                  | Callouts, navigation links, and supporting paragraphs |
+| `--ui-text-body-sm`  | 14px                  | Control text, descriptions, and table cells           |
+| `--ui-text-label`    | 13px                  | Compact controls, hints, and metadata                 |
+| `--ui-text-caption`  | 12px                  | Badges, tooltips, eyebrows, and counts                |
+| `--ui-text-micro`    | 11px                  | Chart ticks and dense annotations                     |
+
+Override a role at a theme boundary, as with any token:
+
+```css
+.editorial {
+  --ui-text-display: clamp(2.5rem, 1.5rem + 5cqi, 5rem);
+  --ui-text-body-sm: 0.9375rem;
+}
+```
+
+Headings in Hero, PageHeader, SectionHeader, Card, Dialog, ErrorState, Prose and Typography use
+`--ui-font-heading`. Unset, they keep the face they inherit: `--ui-font` inside components and the
+page's font inside Typography. Lumen leaves it unset except in Paper, which sets a serif. Set it to
+pair a display face with the interface font:
+
+```css
+:root {
+  --ui-font-heading: Georgia, "Times New Roman", serif;
+}
+```
+
+Page bands use `--ui-space-page`: `3xl` (48px) on phones, growing with the viewport to `5xl`
+(96px). Hero's block padding and the `page` gap on Stack and Grid read it. The fixed `4xl` (64px)
+and `5xl` steps are available for custom layouts.
+
 ## Stable parts
 
 The foundational roots use `data-slot="button"`, `button-link`, `card`, `code`, `code-tabs`, `copy-button`, `link`,
@@ -88,8 +132,8 @@ import Lumen's layer prelude first, Tailwind second, and Lumen styles third. The
 
 ### Headers and hero composition
 
-`Hero`, `PageHeader` and `SectionHeader` follow the active preset's heading weight and tracking.
-Paper uses its serif headings. Set `headingLevel` in Astro and React, or the `heading-level`
+`Hero`, `PageHeader` and `SectionHeader` follow the active preset's heading face, weight and
+tracking. Paper sets a serif `--ui-font-heading`. Set `headingLevel` in Astro and React, or the `heading-level`
 attribute on Web Components, for document order. On Web Components, `heading-level` applies to the
 title generated from the `heading` attribute; an authored title such as `data-slot="hero-title"`
 keeps its own tag, so write the heading level you need in that markup. To change the visual

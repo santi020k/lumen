@@ -58,7 +58,7 @@
   .ui-media-thumbnail__label {
     overflow: hidden;
     padding-inline: 0.125rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.25rem;
     text-overflow: ellipsis;
@@ -70,7 +70,7 @@
   .ui-media-thumbnail__state {
     padding-inline: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 400;
     line-height: 1rem;
     overflow-wrap: anywhere;
@@ -91,7 +91,7 @@
     background: hsl(var(--surface) / 0.92);
     box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     line-height: 1;

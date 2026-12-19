@@ -1,10 +1,10 @@
 ---
 import { Badge, Button, Card, Stack, Typography } from '@santi020k/lumen-astro'
+import { lumenTextRoles } from '@santi020k/lumen-core'
 
 import tokens from '../../../../tokens/lumen.tokens.json'
 
-const fontSizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
-const spacing = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const
+const spacing = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'] as const
 const radii = ['sm', 'default', 'lg'] as const
 const elevations = ['sm', 'md', 'lg'] as const
 const durations = tokens.motion.duration
@@ -26,23 +26,19 @@ const timings = [
   <div class="foundation-scale-grid">
     <Card>
       <h3>Spacing scale</h3>
-      <p>Bars magnify each spacing token four times so the differences are easy to compare.</p>
+      <p>Bars magnify each spacing token three times so the differences are easy to compare.</p>
       <figure aria-label="Spacing token comparison">
-        {spacing.map(size => <div class="spacing-row"><code>{size}</code><span style={`width: calc(var(--ui-space-${size}) * 4);`} aria-hidden="true"></span></div>)}
-        <figcaption>related = sm · group = lg · section = 2xl</figcaption>
+        {spacing.map(size => <div class="spacing-row"><code>{size}</code><span style={`width: calc(var(--ui-space-${size}) * 3);`} aria-hidden="true"></span></div>)}
+        <figcaption>related = sm · group = lg · section = 2xl · page = 3xl, growing to 5xl on wide screens</figcaption>
       </figure>
     </Card>
     <Card>
-      <h3>Reading hierarchy</h3>
-      <div class="type-samples" aria-label="Canonical type scale">
-        {fontSizes.map(size => <figure><span style={`font-size: ${tokens.typography['font-size'][size].$value.value / 16}rem;`} aria-hidden="true">Aa</span><figcaption>{size}</figcaption></figure>)}
+      <h3>Type roles</h3>
+      <p>Each role is a size and line height. Component titles, labels, and captions use the same roles.</p>
+      <div class="type-roles" aria-label="Type roles, largest first">
+        {lumenTextRoles.map(role => <figure><Typography variant={role} aria-hidden="true">Workspace</Typography><figcaption><code>{role}</code></figcaption></figure>)}
       </div>
-      <Typography>
-        <h4 style={`font-size: ${tokens.typography['font-size'].xl.$value.value / 16}rem; font-weight: ${tokens.typography['font-weight'].bold.$value};`}>Workspace overview</h4>
-        <p>A clear heading introduces the idea. Body text gives it enough context to act.</p>
-        <p><small>Supporting text adds a detail without competing with the heading.</small></p>
-      </Typography>
-      <Badge class="foundation-type-note" variant="outline">Typography owns the reading rhythm</Badge>
+      <Badge class="foundation-type-note" variant="outline">Use Typography variant for one-off text</Badge>
     </Card>
     <Card>
       <h3>Corner radius</h3>
@@ -118,14 +114,16 @@ const timings = [
 </script>
 <style>
   h3 { font-weight: 700; }
-  .type-samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-group); }
+  .type-roles { container-type: inline-size; display: grid; gap: var(--ui-space-related); }
+  .type-roles figure { grid-template-columns: minmax(0, 1fr) 5rem; align-items: baseline; }
+  .type-roles :global(.ui-typography) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .foundation-scale-grid { display: grid; gap: var(--ui-space-group); }
   figure { margin: 0; display: grid; gap: var(--ui-space-related); min-width: 0; }
-  figcaption { font-size: 0.875rem; color: hsl(var(--ink-soft)); }
+  figcaption { font-size: var(--ui-text-body-sm); color: hsl(var(--ink-soft)); }
   .spacing-row, .motion-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: var(--ui-space-related); }
   .motion-row { grid-template-columns: 6.5rem minmax(0, 1fr); }
   .motion-label { display: grid; justify-items: start; gap: 0.125rem; }
-  .motion-label small { color: hsl(var(--ink-muted)); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .motion-label small { color: hsl(var(--ink-muted)); font-size: var(--ui-text-caption); font-variant-numeric: tabular-nums; }
   :global(.foundation-type-note) { width: fit-content; }
   .spacing-row span { height: var(--ui-space-related); border-radius: var(--ui-radius-sm); background: hsl(var(--brand-solid)); max-width: 100%; }
   .surface-samples { display: flex; flex-wrap: wrap; gap: var(--ui-space-xl); padding-block: var(--ui-space-related); }

@@ -47,7 +47,7 @@
     max-width: 40rem;
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 }

@@ -115,6 +115,8 @@ Lumen's web foundation self-hosts variable Inter, so the default needs no font s
 setup. Theme fonts include Manrope, Bricolage Grotesque, Montserrat, and Geist; each ships with its open
 license and loads when used. Choose a family independently with a `fonts/<family>.css` import from
 `@santi020k/lumen` or `@santi020k/lumen-core`, then set `--ui-font` in your application CSS.
+Set `--ui-font-heading` to give titles their own face. Eleven type roles, from `display` to
+`micro`, size every component; use `Typography variant` or `--ui-text-<role>` for your own text.
 
 [Compare live specimens and follow web or native setup](https://lumen.santi020k.com/docs/fonts).
 

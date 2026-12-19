@@ -3,7 +3,7 @@
 @layer lumen.components {
   .ui-label {
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     line-height: 1.4;
   }

@@ -5576,6 +5576,12 @@ const apiReferenceByComponent = {
       'semantic HTML',
       'required',
       'Styles descendant headings, paragraphs, lists, blockquotes, and links without changing their HTML semantics.'
+    ),
+    apiRow(
+      'variant',
+      '"display" | "headline" | "title" | "title-sm" | "lead" | "body" | "body-md" | "body-sm" | "label" | "caption" | "micro"',
+      'none',
+      'Applies one type role. Heading roles use the theme heading face, weight, and tracking; a single heading or paragraph inside takes the role and drops its margin.'
     )
   ],
   VirtualList: [
@@ -6254,7 +6260,7 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'gap',
-      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "related" | "group" | "section" | "page"',
       '"group"',
       'Controls spacing between items.'
     ),
@@ -6392,7 +6398,7 @@ const apiReferenceByComponent = {
     apiRow('direction', '"horizontal" | "vertical"', '"vertical"', 'Controls the primary layout axis.'),
     apiRow(
       'gap',
-      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "related" | "group" | "section" | "page"',
       '"group"',
       'Controls spacing between children.'
     ),
@@ -8246,7 +8252,7 @@ export const componentDocs: ComponentDoc[] = (
       'DialogFooter',
       'Overlays',
       'Keeps dialog actions outside the scrolling body.',
-      '<DialogFooter><DialogClose>Cancel</DialogClose><Button type="submit" form="record-form">Save</Button></DialogFooter>'
+      '<DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit" form="record-form">Save</Button></DialogFooter>'
     ],
     [
       'DialogClose',

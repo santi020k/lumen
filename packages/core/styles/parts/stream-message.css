@@ -17,8 +17,8 @@
     align-items: center;
     gap: 0.375rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
-    line-height: 1.4;
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-text-caption-leading);
   }
 }
 

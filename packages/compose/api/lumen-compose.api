@@ -5460,6 +5460,8 @@ public final class com/santi020k/lumen/LumenSpacing {
 	public final fun getMd-D9Ej5fM ()F
 	public final fun getSize2xl-D9Ej5fM ()F
 	public final fun getSize3xl-D9Ej5fM ()F
+	public final fun getSize4xl-D9Ej5fM ()F
+	public final fun getSize5xl-D9Ej5fM ()F
 	public final fun getSm-D9Ej5fM ()F
 	public final fun getXl-D9Ej5fM ()F
 	public final fun getXs-D9Ej5fM ()F
@@ -6420,15 +6422,37 @@ public final class com/santi020k/lumen/LumenTreeSelectModel {
 
 public final class com/santi020k/lumen/LumenTypography {
 	public static final field $stable I
+	public static final field BodyLineHeight F
+	public static final field BodyMdLineHeight F
+	public static final field BodySmLineHeight F
 	public static final field BoldWeight I
+	public static final field CaptionLineHeight F
+	public static final field DisplayLineHeight F
+	public static final field HeadlineLineHeight F
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenTypography;
+	public static final field LabelLineHeight F
+	public static final field LeadLineHeight F
 	public static final field MediumWeight I
+	public static final field MicroLineHeight F
 	public static final field RegularWeight I
 	public static final field SemiboldWeight I
+	public static final field TitleLineHeight F
+	public static final field TitleSmLineHeight F
+	public final fun getBodyMdTextSize-XSAIIZE ()J
+	public final fun getBodySmTextSize-XSAIIZE ()J
+	public final fun getBodyTextSize-XSAIIZE ()J
+	public final fun getCaptionTextSize-XSAIIZE ()J
+	public final fun getDisplayTextSize-XSAIIZE ()J
+	public final fun getHeadlineTextSize-XSAIIZE ()J
+	public final fun getLabelTextSize-XSAIIZE ()J
+	public final fun getLeadTextSize-XSAIIZE ()J
 	public final fun getLgSize-XSAIIZE ()J
 	public final fun getMdSize-XSAIIZE ()J
+	public final fun getMicroTextSize-XSAIIZE ()J
 	public final fun getSize2xlSize-XSAIIZE ()J
 	public final fun getSmSize-XSAIIZE ()J
+	public final fun getTitleSmTextSize-XSAIIZE ()J
+	public final fun getTitleTextSize-XSAIIZE ()J
 	public final fun getXlSize-XSAIIZE ()J
 	public final fun getXsSize-XSAIIZE ()J
 }

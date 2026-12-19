@@ -53,6 +53,17 @@ describe('@santi020k/lumen-react/server', () => {
     expect(renderToStaticMarkup(createElement(Stack))).toContain('ui-stack--gap-group')
     expect(renderToStaticMarkup(createElement(Grid))).toContain('ui-grid--gap-group')
   })
+  it('renders page rhythm gaps and type roles', () => {
+    expect(renderToStaticMarkup(createElement(Stack, { gap: 'page' }))).toContain('ui-stack--gap-page')
+    expect(renderToStaticMarkup(createElement(Grid, { gap: '5xl' }))).toContain('ui-grid--gap-5xl')
+
+    const title = renderToStaticMarkup(
+      createElement(Typography, { className: 'extra', variant: 'title-sm' }, createElement('h3', null, 'Plan'))
+    )
+
+    expect(title).toBe('<div class="ui-typography ui-typography--title-sm extra"><h3>Plan</h3></div>')
+    expect(renderToStaticMarkup(createElement(Typography, null, 'Body'))).toBe('<div class="ui-typography">Body</div>')
+  })
   it('shares implementations with the full client catalog', () => {
     expect(Badge).toBe(ClientBadge)
     expect(Card).toBe(ClientCard)

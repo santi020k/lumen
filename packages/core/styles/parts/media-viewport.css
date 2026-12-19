@@ -87,7 +87,7 @@
     box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink-soft));
     font-family: var(--ui-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     padding: 0.0625rem 0.5rem;

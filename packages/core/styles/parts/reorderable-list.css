@@ -71,7 +71,7 @@
     display: block;
     margin-block-start: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 

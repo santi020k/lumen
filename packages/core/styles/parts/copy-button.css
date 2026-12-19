@@ -67,7 +67,7 @@
     gap: var(--ui-space-sm);
     margin: var(--ui-space-md);
     color: var(--ui-code-muted, hsl(var(--ink-soft)));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 }

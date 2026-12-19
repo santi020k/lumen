@@ -72,11 +72,17 @@
     --brand: var(--brand-solid);
     --ui-on-danger: var(--on-danger);
     --ui-font: system-ui, sans-serif;
+    --ui-font-heading: Georgia, "Times New Roman", serif;
     /* BEGIN:generated-radii */
     --ui-radius-sm: 0.2rem;
     --ui-radius: 0.22rem;
     --ui-radius-lg: 0.22rem;
     /* END:generated-radii */
+  }
+
+  /* A nested preset starts again from its own heading face. */
+  :where([data-lumen-preset="paper"] [data-lumen-preset]:not([data-lumen-preset="paper"])) {
+    --ui-font-heading: initial;
   }
 }
 
@@ -92,8 +98,8 @@
     .ui-section-header [data-slot="section-header-title"],
     .ui-card__title,
     .ui-dialog-title {
-      font-family: Georgia, "Times New Roman", serif;
-      /* Paper's serif weight and tracking, unless a page sets the shared heading properties. */
+      /* The serif face comes from --ui-font-heading. Paper's weight and tracking apply unless a page
+         sets the shared heading properties. */
       font-weight: var(--ui-heading-weight, 500);
       letter-spacing: var(--ui-heading-tracking, -0.025em);
       text-wrap: balance;

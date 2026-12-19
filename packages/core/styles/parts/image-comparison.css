@@ -122,7 +122,7 @@
     justify-content: space-between;
     gap: 1rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 }
 
@@ -145,7 +145,7 @@
 @layer lumen.components {
   .ui-image-comparison__control {
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
 }

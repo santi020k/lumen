@@ -89,10 +89,10 @@
 @layer lumen.components {
   .ui-card__title {
     color: hsl(var(--ink));
-    font-size: 1.125rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: var(--ui-heading-weight, 700);
     letter-spacing: var(--ui-heading-tracking, -0.015em);
-    line-height: 1.3;
+    line-height: var(--ui-text-title-sm-leading);
     text-wrap: balance;
   }
 }
@@ -100,7 +100,7 @@
 @layer lumen.components {
   .ui-card__description {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
 }
@@ -194,7 +194,7 @@
     --ui-card-padding: 0.75rem 0.875rem;
 
     box-shadow: var(--ui-shadow-sm);
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
 }

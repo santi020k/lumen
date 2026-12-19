@@ -10,7 +10,7 @@
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
   }
 }
 
@@ -55,7 +55,7 @@
     max-width: 36ch;
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
@@ -79,7 +79,7 @@
   .ui-site-footer [data-slot="site-footer-group"] > :where(h2, h3, h4, p):first-child {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
   }
 }
@@ -109,7 +109,7 @@
     min-height: max(2rem, var(--ui-density-target-min, 0rem));
     align-items: center;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 }
 
@@ -136,7 +136,7 @@
     gap: 0.5rem 1.5rem;
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     padding-block-start: 1.5rem;
   }
 }

@@ -1200,6 +1200,8 @@ mod examples {
                     h2 { "Getting started" }
                     p { "Render LumenStyles once, then use the components." }
                 }
+                Typography { variant: TextRole::Display, h1 { "Ship calm interfaces" } }
+                Typography { variant: TextRole::Lead, p { "One stylesheet, every renderer." } }
             }
         }
 

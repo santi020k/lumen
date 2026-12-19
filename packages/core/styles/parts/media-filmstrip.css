@@ -16,7 +16,7 @@
     justify-content: space-between;
     gap: var(--ui-space-sm);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
 }
@@ -24,7 +24,7 @@
 @layer lumen.components {
   .ui-media-filmstrip__heading > [data-ui-media-filmstrip-selection] {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
     font-weight: 400;
   }

@@ -242,7 +242,10 @@ export const lumenGridElementConfig = {
     gap: {
       '2xl': 'ui-grid--gap-2xl',
       '3xl': 'ui-grid--gap-3xl',
+      '4xl': 'ui-grid--gap-4xl',
+      '5xl': 'ui-grid--gap-5xl',
       group: 'ui-grid--gap-group',
+      page: 'ui-grid--gap-page',
       related: 'ui-grid--gap-related',
       section: 'ui-grid--gap-section',
       xs: 'ui-grid--gap-xs',
@@ -313,7 +316,10 @@ export const lumenStackElementConfig = {
     gap: {
       '2xl': 'ui-stack--gap-2xl',
       '3xl': 'ui-stack--gap-3xl',
+      '4xl': 'ui-stack--gap-4xl',
+      '5xl': 'ui-stack--gap-5xl',
       group: 'ui-stack--gap-group',
+      page: 'ui-stack--gap-page',
       related: 'ui-stack--gap-related',
       section: 'ui-stack--gap-section',
       xs: 'ui-stack--gap-xs',
@@ -330,6 +336,21 @@ export const lumenStackElementConfig = {
 } as const satisfies LumenElementConfig
 
 export const lumenTypographyElementConfig = {
+  attributeClasses: {
+    variant: {
+      display: 'ui-typography--display',
+      headline: 'ui-typography--headline',
+      title: 'ui-typography--title',
+      'title-sm': 'ui-typography--title-sm',
+      lead: 'ui-typography--lead',
+      body: 'ui-typography--body',
+      'body-md': 'ui-typography--body-md',
+      'body-sm': 'ui-typography--body-sm',
+      label: 'ui-typography--label',
+      caption: 'ui-typography--caption',
+      micro: 'ui-typography--micro'
+    }
+  },
   baseClassName: 'ui-typography',
   tagName: 'lumen-typography'
 } as const satisfies LumenElementConfig

@@ -93,7 +93,7 @@
 @layer lumen.components {
   .ui-settings-row__label {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -102,7 +102,7 @@
 @layer lumen.components {
   .ui-settings-row [data-slot="settings-row-label"] {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -123,16 +123,16 @@
 @layer lumen.components {
   .ui-settings-row__description {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    font-size: var(--ui-text-label);
+    line-height: var(--ui-text-label-leading);
   }
 }
 
 @layer lumen.components {
   .ui-settings-row [data-slot="settings-row-description"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    font-size: var(--ui-text-label);
+    line-height: var(--ui-text-label-leading);
   }
 }
 
