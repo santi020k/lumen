@@ -3,6 +3,7 @@ package com.santi020k.lumen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -248,7 +249,7 @@ fun LumenIcon(
 
 @Composable
 fun LumenIcon(
-    name: LumenIconName,
+    name: LumenIconResource,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     size: LumenIconSize = LumenIconSize.Md,
@@ -263,15 +264,15 @@ fun LumenIcon(
 }
 
 /**
- * The painter for a Lumen catalog icon, for slots that take a [Painter], such as [LumenImage] or a
+ * The painter for a Lumen icon, for slots that take a [Painter], such as [LumenImage] or a
  * Material `Icon`. The artwork is drawn in black; tint it where it is shown.
  */
 @Composable
-fun lumenIconPainter(name: LumenIconName): Painter = painterResource(name.resourceId)
+fun lumenIconPainter(name: LumenIconResource): Painter = painterResource(name.id)
 
-/** A catalog icon as an [ImageVector], for models that hold vectors, such as navigation items. */
+/** An icon as an [ImageVector], for models that hold vectors, such as navigation items. */
 @Composable
-internal fun lumenIconVector(name: LumenIconName): ImageVector = ImageVector.vectorResource(name.resourceId)
+internal fun lumenIconVector(name: LumenIconResource): ImageVector = ImageVector.vectorResource(name.id)
 
 @Immutable
 data class LumenIconButtonMetrics(
@@ -355,7 +356,7 @@ fun LumenIconButton(
 
 @Composable
 fun LumenIconButton(
-    name: LumenIconName,
+    name: LumenIconResource,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -877,11 +878,6 @@ fun LumenBadge(
     }
 }
 
-enum class LumenDividerOrientation {
-    Horizontal,
-    Vertical
-}
-
 /** The web separator's shortest vertical rule, 1.5rem. */
 internal val LumenDividerVerticalMinHeight: Dp = 24.dp
 
@@ -898,7 +894,7 @@ internal fun lumenDividerThickness(theme: LumenNamedTheme?): Dp = lumenStructura
 @Composable
 fun LumenDivider(
     modifier: Modifier = Modifier,
-    orientation: LumenDividerOrientation = LumenDividerOrientation.Horizontal
+    orientation: Orientation = Orientation.Horizontal
 ) {
     // Inside a toolbar a divider separates groups across the toolbar's direction.
     val toolbar = LocalLumenToolbar.current
@@ -909,8 +905,8 @@ fun LumenDivider(
     val colors = LocalLumenTheme.current.colors
     val thickness = lumenDividerThickness(LocalLumenNamedTheme.current)
     val size = when (orientation) {
-        LumenDividerOrientation.Horizontal -> Modifier.fillMaxWidth().height(thickness)
-        LumenDividerOrientation.Vertical -> Modifier
+        Orientation.Horizontal -> Modifier.fillMaxWidth().height(thickness)
+        Orientation.Vertical -> Modifier
             .heightIn(min = LumenDividerVerticalMinHeight)
             .fillMaxHeight()
             .width(thickness)

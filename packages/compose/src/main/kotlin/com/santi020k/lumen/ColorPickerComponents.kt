@@ -35,9 +35,10 @@ private fun LumenRGBA.composeColor() = Color(red / 255f, green / 255f, blue / 25
 @Composable
 fun LumenColorPicker(
     label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier,
-    allowAlpha: Boolean = false, disabled: Boolean = false, readOnly: Boolean = false,
+    allowAlpha: Boolean = false, enabled: Boolean = true, readOnly: Boolean = false,
     palette: List<LumenColorSwatch> = emptyList(), labels: LumenColorPickerLabels = LumenColorPickerLabels()
 ) {
+    val disabled = !enabled
     val theme = LocalLumenTheme.current
     val parsed = parseLumenColor(value)
     val source = parsed?.let { formatLumenColor(it, allowAlpha) }

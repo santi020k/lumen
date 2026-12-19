@@ -36,7 +36,7 @@ import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenGauge
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenSearchField
 import com.santi020k.lumen.LumenSegmentedControl
@@ -145,7 +145,7 @@ private fun PlaygroundWearablePreviews(darkTheme: Boolean, onToggleTheme: () -> 
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                 if (focused != null) {
                     LumenButton(onClick = { focusedPreview = null }, intent = LumenButtonIntent.Quiet) {
-                        LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                        LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                         LumenText("Back to wearables")
                     }
                 }
@@ -194,7 +194,7 @@ private fun PlaygroundWearablePreviews(darkTheme: Boolean, onToggleTheme: () -> 
                                 PlaygroundLinkRow(
                                     title = preview.label,
                                     description = preview.description,
-                                    icon = LumenIconName.Watch,
+                                    icon = LumenIcons.Watch,
                                     onClick = {
                                         focusManager.clearFocus()
                                         keyboardController?.hide()
@@ -246,7 +246,7 @@ private fun PlaygroundWearablePreviews(darkTheme: Boolean, onToggleTheme: () -> 
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     WearablePreview.ListRow -> LumenListRow(
-                                        leading = { LumenIcon(LumenIconName.Footprints, contentDescription = null) }
+                                        leading = { LumenIcon(LumenIcons.Footprints, contentDescription = null) }
                                     ) {
                                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                                             LumenText("Morning walk", variant = LumenTextVariant.Label)
@@ -259,7 +259,7 @@ private fun PlaygroundWearablePreviews(darkTheme: Boolean, onToggleTheme: () -> 
                                             intent = LumenButtonIntent.Secondary,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            LumenIcon(LumenIconName.Play, contentDescription = null)
+                                            LumenIcon(LumenIcons.Play, contentDescription = null)
                                             LumenText(if (sessionResumed) "Pause session" else "Resume session")
                                         }
                                         LumenText(

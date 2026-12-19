@@ -231,7 +231,7 @@ internal fun LumenListOption(
                 )
             }
         }
-        if (style.showsCheck) LumenGlyph(LumenIconName.Check, LumenListCheckSize, colors.brand)
+        if (style.showsCheck) LumenGlyph(LumenChromeIcons.Check, LumenListCheckSize, colors.brand)
     }
 }
 

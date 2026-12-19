@@ -323,7 +323,7 @@ private fun PromptAction(
     fill: Color,
     content: Color,
     onClick: () -> Unit,
-    icon: LumenIconName?,
+    icon: LumenIconResource?,
     raised: Boolean = false
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -373,7 +373,7 @@ private fun PromptAction(
 
 /**
  * A prompt field with send and stop actions inside its frame. The host owns [value] and clears it
- * after [onSubmit], which receives the trimmed text. Send is off while [disabled] or [pending], or
+ * after [onSubmit], which receives the trimmed text. Send is off unless [enabled], while [pending], or
  * when the trimmed text is empty or longer than [maxLength]; the field never takes more than
  * [maxLength] characters. Stop appears only while [pending] and calls [onStop]. With
  * [submitOnEnter], a hardware Enter without modifiers sends and Shift+Enter adds a line; the
@@ -389,12 +389,13 @@ fun LumenPromptComposer(
     sendLabel: String = "Send",
     stopLabel: String = "Stop",
     maxLength: Int = LumenPromptDefaultLimit,
-    disabled: Boolean = false,
+    enabled: Boolean = true,
     pending: Boolean = false,
     submitOnEnter: Boolean = false,
     onStop: () -> Unit = {},
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
+    val disabled = !enabled
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val limit = normalizeLumenPromptLimit(maxLength)
@@ -473,7 +474,7 @@ fun LumenPromptComposer(
                 // Send, then stop, as the web and the other native adapters order them.
                 PromptAction(
                     sendLabel, controls.sendEnabled, colors.brandSolid, colors.onBrand, submit,
-                    icon = LumenIconName.ArrowUp, raised = true
+                    icon = LumenChromeIcons.ArrowUp, raised = true
                 )
                 if (controls.stopVisible) {
                     PromptAction(stopLabel, controls.stopEnabled, colors.surfaceMuted, colors.ink, onStop, icon = null)
@@ -597,7 +598,7 @@ fun LumenReasoning(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LumenGlyph(LumenIconName.Sparkle, 16.dp, tint)
+                LumenGlyph(LumenChromeIcons.Sparkle, 16.dp, tint)
                 Text(
                     text = label,
                     color = tint,
@@ -631,7 +632,7 @@ fun LumenReasoning(
                     )
                 )
                 LumenGlyph(
-                    LumenIconName.ChevronDown, 16.dp, tint,
+                    LumenChromeIcons.ChevronDown, 16.dp, tint,
                     modifier = Modifier.padding(start = 2.dp),
                     rotation = rotation
                 )
@@ -662,7 +663,7 @@ private enum class MessageActionTone { Rest, Selected, Copied, Failed }
  */
 @Composable
 private fun MessageActionButton(
-    icon: LumenIconName,
+    icon: LumenIconResource,
     enabled: Boolean,
     tone: MessageActionTone,
     interaction: MutableInteractionSource,
@@ -706,7 +707,7 @@ private enum class CopyFeedback { Idle, Copied, Failed }
  * Compact actions under an assistant reply, in this order: copy (when [copyValue] is set), retry
  * (with [retry]), a good and bad rating pair (with [showFeedback]), then [content]. Copy writes
  * [copyValue] to the system clipboard, shows [copiedLabel] or [copyErrorLabel] for two seconds
- * (announced once; the reset is silent), and tells [onCopy]. [disabled] or an empty [messageId]
+ * (announced once; the reset is silent), and tells [onCopy]. Clearing [enabled] or an empty [messageId]
  * turns off retry and rating; copy stays on. The rating is controlled: the buttons show [feedback]
  * only, and a press reports the next rating to [onFeedback] (null when the press clears the current
  * one) for the host to store.
@@ -729,9 +730,10 @@ fun LumenMessageActions(
     negativeLabel: String = "Bad response",
     feedback: LumenMessageFeedback? = null,
     onFeedback: (messageId: String, feedback: LumenMessageFeedback?) -> Unit = { _, _ -> },
-    disabled: Boolean = false,
+    enabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
+    val disabled = !enabled
     val inactive = isLumenMessageActionsInactive(disabled, messageId)
     var copyFeedback by remember { mutableStateOf(CopyFeedback.Idle) }
     var copyAttempt by remember { mutableIntStateOf(0) }
@@ -756,7 +758,7 @@ fun LumenMessageActions(
                 CopyFeedback.Failed -> copyErrorLabel
             }
             MessageActionButton(
-                icon = if (copyFeedback == CopyFeedback.Copied) LumenIconName.Check else LumenIconName.Copy,
+                icon = if (copyFeedback == CopyFeedback.Copied) LumenChromeIcons.Check else LumenChromeIcons.Copy,
                 enabled = true,
                 tone = when (copyFeedback) {
                     CopyFeedback.Idle -> MessageActionTone.Rest
@@ -790,7 +792,7 @@ fun LumenMessageActions(
         if (retry) {
             val interaction = remember { MutableInteractionSource() }
             MessageActionButton(
-                icon = LumenIconName.RotateCcw,
+                icon = LumenChromeIcons.RotateCcw,
                 enabled = !inactive,
                 tone = MessageActionTone.Rest,
                 interaction = interaction,
@@ -803,8 +805,8 @@ fun LumenMessageActions(
         }
         if (showFeedback) {
             listOf(
-                Triple(LumenMessageFeedback.Positive, positiveLabel, LumenIconName.ThumbsUp),
-                Triple(LumenMessageFeedback.Negative, negativeLabel, LumenIconName.ThumbsDown)
+                Triple(LumenMessageFeedback.Positive, positiveLabel, LumenChromeIcons.ThumbsUp),
+                Triple(LumenMessageFeedback.Negative, negativeLabel, LumenChromeIcons.ThumbsDown)
             ).forEach { (value, name, icon) ->
                 val interaction = remember(value) { MutableInteractionSource() }
                 val selected = feedback == value
@@ -842,9 +844,10 @@ fun LumenPromptSuggestions(
     onSuggestionSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Suggested prompts",
-    disabled: Boolean = false,
+    enabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
+    val disabled = !enabled
     val resolved = remember(suggestions) { normalizeLumenPromptSuggestions(suggestions) }
     if (resolved.isEmpty() && content == null) return
 
@@ -968,7 +971,7 @@ fun LumenToolActivity(
                     contentAlignment = Alignment.Center
                 ) {
                     LumenGlyph(
-                        LumenIconName.ChevronDown, 16.dp,
+                        LumenChromeIcons.ChevronDown, 16.dp,
                         if (state.expanded || pressed) colors.ink else colors.inkMuted,
                         rotation = rotation
                     )
@@ -1001,7 +1004,7 @@ fun LumenToolActivity(
 /**
  * A request for the person's decision on a card: [label] as its title, [content], [statusLabel]
  * (announced politely when it changes), then approve and reject buttons. Both buttons are off
- * while [disabled], when [status] is no longer pending, or when [requestId] is empty. The card
+ * unless [enabled], when [status] is no longer pending, or when [requestId] is empty. The card
  * never changes [status] itself: [onResponse] asks the host to act, and the host must still
  * authorize the operation before it updates [status] and [statusLabel].
  */
@@ -1015,9 +1018,10 @@ fun LumenApprovalCard(
     status: LumenApprovalStatus = LumenApprovalStatus.Pending,
     approveLabel: String = "Approve",
     rejectLabel: String = "Reject",
-    disabled: Boolean = false,
+    enabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
+    val disabled = !enabled
     val colors = LocalLumenTheme.current.colors
     val actionable = isLumenApprovalActionable(disabled, status, requestId)
     fun respond(response: LumenApprovalResponse) {
@@ -1119,7 +1123,7 @@ private fun CitationPill(label: String, pressed: Boolean, focused: Boolean, hidd
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LumenGlyph(LumenIconName.Globe, 13.dp, tint, modifier = Modifier.alpha(LumenCitationIconOpacity))
+        LumenGlyph(LumenChromeIcons.Globe, 13.dp, tint, modifier = Modifier.alpha(LumenCitationIconOpacity))
         Text(text = label, color = tint, style = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 20.sp))
     }
 }

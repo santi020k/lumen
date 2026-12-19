@@ -27,6 +27,7 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
 
     implementation("com.santi020k:lumen-compose-wear:${lumenComposeVersion.get()}")
+    implementation("com.santi020k:lumen-compose-icons:${lumenComposeVersion.get()}")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.foundation:foundation")
@@ -42,7 +43,7 @@ dependencies {
 
 tasks.register("verifyLumenArtifactVersions") {
     group = "verification"
-    description = "Verifies the exact foundation and Wear artifact versions."
+    description = "Verifies the exact foundation, icon and Wear artifact versions."
 
     doLast {
         val lumenVersions = configurations
@@ -57,6 +58,7 @@ tasks.register("verifyLumenArtifactVersions") {
         val expectedVersions = if (providers.gradleProperty("lumenComposeRepository").isPresent) {
             mapOf(
                 "lumen-compose" to expectedVersion,
+                "lumen-compose-icons" to expectedVersion,
                 "lumen-compose-wear" to expectedVersion
             )
         } else {

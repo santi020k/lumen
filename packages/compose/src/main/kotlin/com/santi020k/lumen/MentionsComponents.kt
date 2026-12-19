@@ -39,9 +39,10 @@ data class LumenMentionsLabels(
 fun LumenMentions(
     label: String, value: LumenMentionsValue, onValueChange: (LumenMentionsValue) -> Unit,
     options: List<LumenMentionOption>, modifier: Modifier = Modifier, trigger: String = "@",
-    disabled: Boolean = false, readOnly: Boolean = false, status: LumenMentionsStatus = LumenMentionsStatus.Ready,
+    enabled: Boolean = true, readOnly: Boolean = false, status: LumenMentionsStatus = LumenMentionsStatus.Ready,
     labels: LumenMentionsLabels = LumenMentionsLabels()
 ) {
+    val disabled = !enabled
     val valid = isLumenMentionsSelectionValid(value)
     var nativeValue by remember { mutableStateOf(TextFieldValue(value.text, if (valid)
         TextRange(value.selection.start, value.selection.end) else TextRange.Zero)) }

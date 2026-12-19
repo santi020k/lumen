@@ -62,7 +62,7 @@ fun LumenTreeSelect(
         else {
             LumenFieldTrigger(
                 text = selection,
-                trailingIcon = LumenIconName.ChevronDown,
+                trailingIcon = LumenChromeIcons.ChevronDown,
                 placeholder = value == null,
                 expanded = open,
                 enabled = enabled,
@@ -117,7 +117,7 @@ fun LumenTreeSelect(
                                 // Every branch is open in the panel, so its chevron points down.
                                 if (row.hasChildren) {
                                     LumenGlyph(
-                                        name = LumenIconName.ChevronRight,
+                                        name = LumenChromeIcons.ChevronRight,
                                         size = LumenTreeMetrics.ChevronSize,
                                         tint = if (selected) colors.brand else colors.inkMuted,
                                         rotation = lumenTreeChevronRotation(expanded = true, rtl = false)

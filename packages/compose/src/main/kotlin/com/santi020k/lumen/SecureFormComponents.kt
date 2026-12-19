@@ -83,7 +83,7 @@ fun LumenPasswordField(
         keyboardActions = KeyboardActions(onDone = { if (editable) onSubmit?.invoke() }),
         trailingIcon = {
             LumenIconButton(
-                name = if (revealed && editable) LumenIconName.EyeOff else LumenIconName.Eye,
+                name = if (revealed && editable) LumenChromeIcons.EyeOff else LumenChromeIcons.Eye,
                 size = LumenControlSize.Lg,
                 contentDescription = if (revealed && editable) hideLabel else showLabel,
                 enabled = editable,

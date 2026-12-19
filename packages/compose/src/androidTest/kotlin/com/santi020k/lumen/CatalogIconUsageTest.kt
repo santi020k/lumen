@@ -29,15 +29,15 @@ class CatalogIconUsageTest {
             LumenTheme {
                 LumenNavigationBar(
                     items = listOf(
-                        lumenNavigationItem("home", "Home", LumenIconName.House),
+                        lumenNavigationItem("home", "Home", LumenChromeIcons.Globe),
                         lumenNavigationItem(
                             "updates",
                             "Updates",
-                            LumenIconName.Bell,
-                            selectedIconName = LumenIconName.BellRing,
+                            LumenChromeIcons.Circle,
+                            selectedIconName = LumenChromeIcons.CircleCheck,
                             badge = LumenNavigationBadge.count(3)
                         ),
-                        lumenNavigationItem("settings", "Settings", LumenIconName.Settings, enabled = false)
+                        lumenNavigationItem("settings", "Settings", LumenChromeIcons.Sun, enabled = false)
                     ),
                     selectedValue = selected.value,
                     onValueChange = { selected.value = it },
@@ -62,8 +62,8 @@ class CatalogIconUsageTest {
 
         rule.setContent {
             LumenTheme {
-                item = lumenNavigationItem("home", "Home", LumenIconName.House)
-                distinct = lumenNavigationItem("home", "Home", LumenIconName.House, selectedIconName = LumenIconName.Check)
+                item = lumenNavigationItem("home", "Home", LumenChromeIcons.Globe)
+                distinct = lumenNavigationItem("home", "Home", LumenChromeIcons.Globe, selectedIconName = LumenChromeIcons.Check)
             }
         }
 
@@ -84,7 +84,7 @@ class CatalogIconUsageTest {
         rule.setContent {
             LumenTheme {
                 LumenFloatingActionButton(
-                    name = LumenIconName.Plus,
+                    name = LumenChromeIcons.Plus,
                     contentDescription = "Create component",
                     onClick = { clicks += 1 },
                     size = LumenFloatingActionButtonSize.Small
@@ -106,8 +106,8 @@ class CatalogIconUsageTest {
                     expanded = true,
                     onDismissRequest = {},
                     items = listOf(
-                        LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy) { action = "duplicate" },
-                        LumenMenuItem("Delete", destructive = true, leadingIconName = LumenIconName.Trash) {
+                        LumenMenuItem("Duplicate", leadingIconName = LumenChromeIcons.Copy) { action = "duplicate" },
+                        LumenMenuItem("Delete", destructive = true, leadingIconName = LumenChromeIcons.X) {
                             action = "delete"
                         }
                     )
@@ -126,7 +126,7 @@ class CatalogIconUsageTest {
 
         rule.setContent {
             expected = with(LocalDensity.current) { LumenIconSize.Lg.dimension.toPx() }
-            size = lumenIconPainter(LumenIconName.Image).intrinsicSize
+            size = lumenIconPainter(LumenChromeIcons.Search).intrinsicSize
         }
 
         rule.runOnIdle {
@@ -148,7 +148,7 @@ class CatalogIconUsageTest {
                     LumenTimelineItem(isLast = true, dot = {
                         inherits = LocalLumenControlInheritsContentColor.current
                         contentColor = LocalContentColor.current
-                        LumenIcon(LumenIconName.Check, size = LumenIconSize.Sm)
+                        LumenIcon(LumenChromeIcons.Check, size = LumenIconSize.Sm)
                     }) {
                         LumenText("Released")
                     }
@@ -174,7 +174,7 @@ class CatalogIconUsageTest {
                 LumenSettingsRow(title = "Reduce decorative motion", graphic = {
                     inherits = LocalLumenControlInheritsContentColor.current
                     contentColor = LocalContentColor.current
-                    LumenIcon(LumenIconName.ZapOff)
+                    LumenIcon(LumenChromeIcons.EyeOff)
                 }) {}
             }
         }

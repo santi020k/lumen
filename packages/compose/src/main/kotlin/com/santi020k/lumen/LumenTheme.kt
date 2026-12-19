@@ -1,7 +1,5 @@
 package com.santi020k.lumen
 
-import android.os.Build
-import androidx.annotation.FontRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,9 +27,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -75,24 +71,24 @@ data class LumenThemeRadii(val sm: Float, val md: Float, val lg: Float) {
 }
 
 /**
- * A bundled theme typeface and its heading treatment.
+ * A theme typeface and its heading treatment.
  *
- * [fontResource] is a variable font resource with a weight axis. When [LumenThemeScope] inherits
- * its typography, every Material style uses this font. A typography passed to the scope keeps its
- * own font families. Display, headline and large title styles always use [headingWeight] and
- * [headingTracking], measured in em. Weight variations need Android 8.0 (API 26); earlier releases
- * keep the inherited font family instead of a variable font's default instance.
+ * [family] names the typeface the theme was designed with. [fontFamily] is the font it draws with;
+ * null keeps the inherited family, which is the system font by default. The `lumen-compose-fonts`
+ * artifact sets it to the bundled face with `withBundledFont()`. When [LumenThemeScope] inherits its
+ * typography, every Material style uses [fontFamily]. A typography passed to the scope keeps its own
+ * font families. Display, headline and large title styles always use [headingWeight] and
+ * [headingTracking], measured in em.
  */
 @Immutable
 data class LumenThemeTypography(
     val family: String,
-    @param:FontRes val fontResource: Int,
     val headingWeight: Int,
-    val headingTracking: Float
+    val headingTracking: Float,
+    val fontFamily: FontFamily? = null
 ) {
     init {
         require(family.isNotBlank())
-        require(fontResource != 0)
         require(headingWeight in 1..1000)
         require(headingTracking.isFinite())
     }
@@ -196,29 +192,6 @@ internal fun LumenSurfaceRadius.inTheme(radii: LumenThemeRadii?, scale: Float): 
 @Composable
 internal fun LumenSurfaceRadius.scoped(scale: Float = 1f): Dp =
     inTheme(LocalLumenNamedTheme.current?.radii, scale)
-
-internal val LumenThemeTypography.fontWeights: List<Int>
-    get() = (listOf(400, 500, 600, 700) + headingWeight).distinct().sorted()
-
-/** Builds one family entry per used weight from the variable font's weight axis. */
-internal const val LumenVariableFontMinSdk = Build.VERSION_CODES.O
-
-/**
- * Returns the theme family, or null to keep the inherited family. Before API 26 Android ignores
- * weight variations and would render every weight as the font's default instance.
- */
-internal fun LumenThemeTypography.fontFamilyOrNull(sdkInt: Int): FontFamily? =
-    if (sdkInt >= LumenVariableFontMinSdk) fontFamily() else null
-
-internal fun LumenThemeTypography.fontFamily(): FontFamily = FontFamily(
-    fontWeights.map { weight ->
-        Font(
-            resId = fontResource,
-            weight = FontWeight(weight),
-            variationSettings = FontVariation.Settings(FontVariation.weight(weight))
-        )
-    }
-)
 
 /** Applies the heading treatment, and [family] when it is not null, to every Material style. */
 internal fun Typography.withLumenTypography(theme: LumenThemeTypography, family: FontFamily?): Typography {
@@ -425,11 +398,9 @@ internal fun lumenInheritsShapes(shapes: Shapes, scoped: Shapes?): Boolean =
 /** The typography of the enclosing scope without a named theme font, and the themed value it provided. */
 private class LumenScopedTypography(val base: Typography, val resolved: Typography)
 
-internal fun lumenScopedFontFamily(
-    typography: LumenThemeTypography,
-    inheritsTypography: Boolean,
-    sdkInt: Int
-): FontFamily? = if (inheritsTypography) typography.fontFamilyOrNull(sdkInt) else null
+/** The theme font when the scope inherits its typography; a supplied typography keeps its families. */
+internal fun lumenScopedFontFamily(typography: LumenThemeTypography, inheritsTypography: Boolean): FontFamily? =
+    if (inheritsTypography) typography.fontFamily else null
 
 private val LocalLumenScopedTypography = staticCompositionLocalOf<LumenScopedTypography?> { null }
 
@@ -544,12 +515,15 @@ fun LumenTheme(
     )
 }
 
-/** Bundled Inter with the foundation heading style: weight 700 and no tracking. */
-internal val LumenFoundationTypography = LumenThemeTypography("Inter", R.font.lumen_inter, 700, 0f)
+/**
+ * The foundation heading style, weight 700 and no tracking, in the inherited font. The web draws
+ * Inter; `lumen-compose-fonts` bundles it for apps that opt in.
+ */
+internal val LumenFoundationTypography = LumenThemeTypography("Inter", 700, 0f)
 
 /**
- * Every foundation preset, Glass included, uses Inter as on the web. A named theme brings its own
- * typography; a theme without one, such as Paper, keeps the inherited font.
+ * Every foundation preset, Glass included, takes the foundation heading style. A named theme brings
+ * its own typography; a theme without one, such as Paper, keeps the inherited style.
  */
 internal fun lumenScopeTypography(theme: LumenNamedTheme?): LumenThemeTypography? =
     if (theme == null) LumenFoundationTypography else theme.typography
@@ -584,7 +558,7 @@ fun LumenThemeScope(
     val themeTypography = lumenScopeTypography(theme)
     val resolvedTypography = remember(baseTypography, themeTypography, inheritsTypography) {
         themeTypography?.let {
-            baseTypography.withLumenTypography(it, lumenScopedFontFamily(it, inheritsTypography, Build.VERSION.SDK_INT))
+            baseTypography.withLumenTypography(it, lumenScopedFontFamily(it, inheritsTypography))
         } ?: baseTypography
     }
     val scopedTypography = remember(baseTypography, resolvedTypography) {

@@ -126,7 +126,7 @@ private fun LumenTagRemoveButton(label: String, enabled: Boolean, onClick: () ->
         .background(colors.ink.copy(alpha = if (active) 0.16f else 0.1f), CircleShape)
         .lumenFocusRing(focused && enabled, colors.brand, CircleShape),
         contentAlignment = Alignment.Center) {
-        LumenGlyph(LumenIconName.X, 12.dp, if (active) colors.ink else colors.inkSoft)
+        LumenGlyph(LumenChromeIcons.X, 12.dp, if (active) colors.ink else colors.inkSoft)
     }
 }
 

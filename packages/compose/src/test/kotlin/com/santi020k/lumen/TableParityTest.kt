@@ -48,12 +48,12 @@ class TableParityTest {
         assertFalse(lumenTableUsesTabularFigures(LumenTableColumnAlign.Start))
     }
     @Test fun sortIndicatorFollowsTheSortedColumnAndDirection() {
-        val unsorted = LumenTableSortIndicator(LumenIconName.ChevronsUpDown, sorted = false)
+        val unsorted = LumenTableSortIndicator(LumenChromeIcons.ChevronsUpDown, sorted = false)
         assertEquals(unsorted, lumenTableSortIndicator(null, "amount"))
         assertEquals(unsorted, lumenTableSortIndicator(LumenTableSort("name", LumenTableSortDirection.Ascending), "amount"))
-        assertEquals(LumenTableSortIndicator(LumenIconName.ChevronUp, sorted = true),
+        assertEquals(LumenTableSortIndicator(LumenChromeIcons.ChevronUp, sorted = true),
             lumenTableSortIndicator(LumenTableSort("amount", LumenTableSortDirection.Ascending), "amount"))
-        assertEquals(LumenTableSortIndicator(LumenIconName.ChevronDown, sorted = true),
+        assertEquals(LumenTableSortIndicator(LumenChromeIcons.ChevronDown, sorted = true),
             lumenTableSortIndicator(LumenTableSort("amount", LumenTableSortDirection.Descending), "amount"))
     }
     @Test fun headerColorsAreInkAndBrandOnlyWhenSortedAndEditable() {

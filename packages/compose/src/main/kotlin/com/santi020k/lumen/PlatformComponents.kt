@@ -75,15 +75,15 @@ data class LumenNavigationItem<Value>(
 )
 
 /**
- * A [LumenNavigationItem] drawn with Lumen catalog icons. [selectedIconName] defaults to
- * [iconName]. Catalog icons load from resources, so build these items during composition.
+ * A [LumenNavigationItem] drawn with Lumen icons. [selectedIconName] defaults to
+ * [iconName]. Icons load from resources, so build these items during composition.
  */
 @Composable
 fun <Value> lumenNavigationItem(
     value: Value,
     label: String,
-    iconName: LumenIconName,
-    selectedIconName: LumenIconName = iconName,
+    iconName: LumenIconResource,
+    selectedIconName: LumenIconResource = iconName,
     badge: LumenNavigationBadge? = null,
     enabled: Boolean = true
 ): LumenNavigationItem<Value> {
@@ -548,12 +548,12 @@ fun LumenFloatingActionButton(
 }
 
 /**
- * A floating action button that shows the Lumen catalog icon [name]. The content description is
+ * A floating action button that shows the Lumen icon [name]. The content description is
  * required because floating actions are icon-only.
  */
 @Composable
 fun LumenFloatingActionButton(
-    name: LumenIconName,
+    name: LumenIconResource,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

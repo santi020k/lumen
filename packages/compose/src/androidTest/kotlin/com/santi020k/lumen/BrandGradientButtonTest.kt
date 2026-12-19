@@ -72,7 +72,7 @@ class BrandGradientButtonTest {
                 Column {
                     LumenButton(onClick = {}) { Text("Generate") }
                     LumenIconButton(
-                        name = LumenIconName.Check,
+                        name = LumenChromeIcons.Check,
                         contentDescription = "Confirm",
                         onClick = {},
                         intent = LumenButtonIntent.Primary

@@ -2,6 +2,7 @@
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,33 +119,33 @@ private fun ToolbarExample() {
     var last by remember { mutableStateOf("None") }
 
     LumenToolbar(label = "Text formatting") {
-        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
-        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIconName.Underline, iconOnly = true)
-        LumenToggleButton("Strikethrough", strike, { strike = it }, icon = LumenIconName.Strikethrough, iconOnly = true)
+        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIcons.Italic, iconOnly = true)
+        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIcons.Underline, iconOnly = true)
+        LumenToggleButton("Strikethrough", strike, { strike = it }, icon = LumenIcons.Strikethrough, iconOnly = true)
         LumenDivider()
         LumenToggleGroup(
             label = "Lists",
             items = listOf(
-                LumenToggleOption("bullets", "Bullets", LumenIconName.List),
-                LumenToggleOption("numbers", "Numbers", LumenIconName.ListOrdered)
+                LumenToggleOption("bullets", "Bullets", LumenIcons.List),
+                LumenToggleOption("numbers", "Numbers", LumenIcons.ListOrdered)
             ),
             pressed = lists,
             onPressedChange = { lists = it }
         )
     }
     LumenToolbar(label = "Draft") {
-        LumenIconButton(LumenIconName.Undo2, "Undo", onClick = { last = "Undo" })
-        LumenIconButton(LumenIconName.Redo2, "Redo", onClick = { last = "Redo" })
+        LumenIconButton(LumenIcons.Undo2, "Undo", onClick = { last = "Undo" })
+        LumenIconButton(LumenIcons.Redo2, "Redo", onClick = { last = "Redo" })
         LumenDivider()
         LumenButton(onClick = { last = "Save draft" }, intent = LumenButtonIntent.Quiet) { LumenText("Save draft") }
         LumenButton(onClick = { last = "Publish" }) { LumenText("Publish") }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg), verticalAlignment = Alignment.Top) {
-        LumenToolbar(label = "Review", orientation = LumenToolbarOrientation.Vertical) {
-            LumenIconButton(LumenIconName.MessageSquare, "Comment", onClick = { last = "Comment" })
-            LumenIconButton(LumenIconName.Link, "Copy link", onClick = { last = "Copy link" })
+        LumenToolbar(label = "Review", orientation = Orientation.Vertical) {
+            LumenIconButton(LumenIcons.MessageSquare, "Comment", onClick = { last = "Comment" })
+            LumenIconButton(LumenIcons.Link, "Copy link", onClick = { last = "Copy link" })
             LumenDivider()
-            LumenIconButton(LumenIconName.Share2, "Share", onClick = { last = "Share" })
+            LumenIconButton(LumenIcons.Share2, "Share", onClick = { last = "Share" })
         }
         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
             LumenText("Vertical toolbars stack controls and separate groups with a horizontal rule.", tone = LumenTextTone.Soft)
@@ -166,7 +167,7 @@ private fun ThemeToggleExample() {
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
-        LumenThemeToggle(darkTheme = dark, onDarkThemeChange = {}, disabled = true)
+        LumenThemeToggle(darkTheme = dark, onDarkThemeChange = {}, enabled = false)
         LumenText("Disabled", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
     }
 }
@@ -189,7 +190,7 @@ private fun LanguageToggleExample() {
         LumenLanguageToggle(regional, { regional = it }, locales = playgroundLocales)
         LumenText("Three languages cycle in order and wrap.", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
     }
-    LumenLanguageToggle("en", {}, disabled = true)
+    LumenLanguageToggle("en", {}, enabled = false)
 }
 
 @Composable

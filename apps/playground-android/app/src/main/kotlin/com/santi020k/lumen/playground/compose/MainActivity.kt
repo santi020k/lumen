@@ -6,6 +6,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.Orientation
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -88,7 +89,6 @@ import com.santi020k.lumen.LumenDateField
 import com.santi020k.lumen.LumenDateRangeField
 import com.santi020k.lumen.LumenDateRangeSelection
 import com.santi020k.lumen.LumenDivider
-import com.santi020k.lumen.LumenDividerOrientation
 import com.santi020k.lumen.LumenDisclosure
 import com.santi020k.lumen.LumenDisclosureVariant
 import com.santi020k.lumen.LumenEmptyState
@@ -105,7 +105,7 @@ import com.santi020k.lumen.LumenGraphicTone
 import com.santi020k.lumen.LumenGraphicVariant
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconButton
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenImage
 import com.santi020k.lumen.LumenIllustration
@@ -355,7 +355,7 @@ private fun PlaygroundContentBody(
                     if (focusedComponent != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                             LumenButton(onClick = { focusedComponent = null }, intent = LumenButtonIntent.Quiet) {
-                                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                                LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                                 Text("Back to components")
                             }
                             PlaygroundPageHeader(
@@ -581,7 +581,7 @@ private fun PlaygroundContentBody(
                             title = "No matching component",
                             description = "Try another component name or reset the catalog.",
                             modifier = Modifier.padding(top = 12.dp),
-                            graphic = { LumenIcon(LumenIconName.SearchX, contentDescription = null, size = LumenIconSize.Lg) },
+                            graphic = { LumenIcon(LumenIcons.SearchX, contentDescription = null, size = LumenIconSize.Lg) },
                             actions = {
                                 LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Secondary) {
                                     Text("Reset filters")
@@ -644,7 +644,7 @@ private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) 
 @Composable
 internal fun SchemeToggle(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     LumenIconButton(
-        name = if (darkTheme) LumenIconName.Sun else LumenIconName.Moon,
+        name = if (darkTheme) LumenIcons.Sun else LumenIcons.Moon,
         contentDescription = if (darkTheme) "Use light appearance" else "Use dark appearance",
         onClick = onToggleTheme,
         intent = LumenButtonIntent.Secondary
@@ -665,7 +665,7 @@ private fun AboutPlayground() {
             PlaygroundLinkRow(
                 title = "Documentation",
                 description = "Version ${BuildConfig.VERSION_NAME} · Android guides",
-                icon = LumenIconName.BookOpen,
+                icon = LumenIcons.BookOpen,
                 onClick = { uriHandler.openUri("https://lumen.santi020k.com/docs/android") },
                 external = true
             )
@@ -673,7 +673,7 @@ private fun AboutPlayground() {
             PlaygroundLinkRow(
                 title = "Feedback & support",
                 description = "Questions, ideas and bug reports",
-                icon = LumenIconName.LifeBuoy,
+                icon = LumenIcons.LifeBuoy,
                 onClick = { uriHandler.openUri("https://lumen.santi020k.com/support") },
                 external = true
             )
@@ -681,7 +681,7 @@ private fun AboutPlayground() {
             PlaygroundLinkRow(
                 title = "Privacy",
                 description = "No data leaves this device",
-                icon = LumenIconName.ShieldCheck,
+                icon = LumenIcons.ShieldCheck,
                 onClick = { uriHandler.openUri("https://lumen.santi020k.com/privacy") },
                 external = true
             )
@@ -735,15 +735,15 @@ private fun FoundationsExample(visibleName: String? = null) {
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (visibleName == null || visibleName == "Icon") {
-                        LumenIcon(LumenIconName.Search, contentDescription = "Search")
-                        LumenIcon(LumenIconName.BrandGithub, contentDescription = "GitHub")
+                        LumenIcon(LumenIcons.Search, contentDescription = "Search")
+                        LumenIcon(LumenIcons.BrandGithub, contentDescription = "GitHub")
                     }
                     if (visibleName == null || visibleName in setOf("Theme", "Text", "Surface")) {
                         LumenText("Shared native foundations", variant = LumenTextVariant.Label)
                     }
                 }
                 if (visibleName == null || visibleName == "Icon button") LumenIconButton(
-                    name = LumenIconName.Check,
+                    name = LumenIcons.Check,
                     contentDescription = "Mark complete",
                     onClick = {}
                 )
@@ -780,12 +780,12 @@ private fun ActionsExample(visibleName: String? = null) {
         if (visibleName == null || visibleName == "Floating action button") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 LumenFloatingActionButton(
-                    name = LumenIconName.Plus,
+                    name = LumenIcons.Plus,
                     contentDescription = "Create component",
                     onClick = {}
                 )
                 LumenFloatingActionButton(
-                    name = LumenIconName.Plus,
+                    name = LumenIcons.Plus,
                     contentDescription = "Create urgent component",
                     onClick = {},
                     intent = LumenFloatingActionButtonIntent.Danger,
@@ -816,7 +816,7 @@ private fun ButtonMatrixExample() {
             LumenButton(onClick = {}) { LumenText("Medium") }
             LumenButton(onClick = {}, size = LumenControlSize.Lg) { LumenText("Large") }
             LumenIconButton(
-                name = LumenIconName.Settings,
+                name = LumenIcons.Settings,
                 contentDescription = "Settings",
                 onClick = {},
                 intent = LumenButtonIntent.Outline
@@ -848,7 +848,7 @@ private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsC
             LumenSettingsRow(
                 title = "Demo automatic updates",
                 description = "Example state only. The playground does not download updates.",
-                graphic = { LumenIcon(LumenIconName.RefreshCw, contentDescription = null) }
+                graphic = { LumenIcon(LumenIcons.RefreshCw, contentDescription = null) }
             ) {
                 LumenToggle(
                     label = "Demo automatic updates",
@@ -864,7 +864,7 @@ private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsC
             LumenSettingsRow(
                 title = "Connection",
                 description = "Local demo workspace",
-                graphic = { LumenIcon(LumenIconName.WifiOff, contentDescription = null) }
+                graphic = { LumenIcon(LumenIcons.WifiOff, contentDescription = null) }
             ) { LumenText("Offline") }
         }
     ))
@@ -1187,7 +1187,7 @@ private fun FeedbackStatesExample(visibleName: String? = null) {
             },
             actions = {
                 LumenButton(onClick = {}, size = LumenControlSize.Sm) {
-                    LumenIcon(LumenIconName.Plus, contentDescription = null, size = LumenIconSize.Sm)
+                    LumenIcon(LumenIcons.Plus, contentDescription = null, size = LumenIconSize.Sm)
                     Spacer(Modifier.width(LumenSpacing.Xs))
                     LumenText("New project")
                 }
@@ -1219,9 +1219,9 @@ private fun VerticalDividerExample() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         LumenText("Docs", tone = LumenTextTone.Soft)
-        LumenDivider(orientation = LumenDividerOrientation.Vertical)
+        LumenDivider(orientation = Orientation.Vertical)
         LumenText("Support", tone = LumenTextTone.Soft)
-        LumenDivider(orientation = LumenDividerOrientation.Vertical)
+        LumenDivider(orientation = Orientation.Vertical)
         LumenText("Privacy", tone = LumenTextTone.Soft)
     }
 }
@@ -1260,7 +1260,7 @@ private fun VisualContentExample(visibleName: String? = null) {
             label = "Orbit graphic surrounding the Lumen mark",
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            LumenIcon(LumenIconName.Sparkles, contentDescription = null)
+            LumenIcon(LumenIcons.Sparkles, contentDescription = null)
         }
         if (visibleName == null || visibleName == "Backdrop") LumenBackdrop(
             modifier = Modifier
@@ -1308,7 +1308,7 @@ private fun VisualContentExample(visibleName: String? = null) {
             )
         }
         val colors = LocalLumenTheme.current.colors
-        val imageIcon = lumenIconPainter(LumenIconName.Image)
+        val imageIcon = lumenIconPainter(LumenIcons.Image)
         if (visibleName == null || visibleName == "Image") LumenImage(
             painter = remember(imageIcon, colors.surfaceMuted, colors.inkMuted) {
                 ImagePlaceholderPainter(imageIcon, colors.surfaceMuted, colors.inkMuted, iconSize = 40.dp)
@@ -1328,7 +1328,7 @@ private fun SystemActionsExample(visibleName: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (visibleName == null || visibleName == "Menu") Box {
             LumenIconButton(
-                name = LumenIconName.EllipsisVertical,
+                name = LumenIcons.EllipsisVertical,
                 contentDescription = "Workspace actions",
                 onClick = { showMenu = true }
             )
@@ -1336,11 +1336,11 @@ private fun SystemActionsExample(visibleName: String? = null) {
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
                 items = listOf(
-                    LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy) {
+                    LumenMenuItem("Duplicate", leadingIconName = LumenIcons.Copy) {
                         lastAction = "Workspace duplicated"
                     },
-                    LumenMenuItem("Archive", enabled = false, leadingIconName = LumenIconName.Archive) {},
-                    LumenMenuItem("Delete", destructive = true, leadingIconName = LumenIconName.Trash) {
+                    LumenMenuItem("Archive", enabled = false, leadingIconName = LumenIcons.Archive) {},
+                    LumenMenuItem("Delete", destructive = true, leadingIconName = LumenIcons.Trash) {
                         lastAction = "Workspace deleted"
                     }
                 )
@@ -1419,17 +1419,17 @@ private fun NavigationExample(initialComponent: String) {
     val scrollState = rememberLumenNavigationBarScrollState()
     // Catalog icons load from resources, so the items are built during composition.
     val items = listOf(
-        lumenNavigationItem(value = "home", label = "Home", iconName = LumenIconName.House),
+        lumenNavigationItem(value = "home", label = "Home", iconName = LumenIcons.House),
         lumenNavigationItem(
             value = "search",
             label = "Search",
-            iconName = LumenIconName.Search,
+            iconName = LumenIcons.Search,
             badge = LumenNavigationBadge.count(7)
         ),
         lumenNavigationItem(
             value = "settings",
             label = "Settings",
-            iconName = LumenIconName.Settings,
+            iconName = LumenIcons.Settings,
             badge = LumenNavigationBadge.dot("Settings require attention")
         )
     )
@@ -1674,7 +1674,7 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
             // Tapping a row selects it, as a list beside its open detail.
             var selectedRow by rememberSaveable { mutableStateOf("docs") }
             LumenListRow(
-                leading = { LumenIcon(LumenIconName.FileText, contentDescription = null, tint = LocalLumenTheme.current.colors.inkSoft) },
+                leading = { LumenIcon(LumenIcons.FileText, contentDescription = null, tint = LocalLumenTheme.current.colors.inkSoft) },
                 trailing = { LumenBadge("Live", tone = LumenBadgeTone.Success) },
                 selected = selectedRow == "docs",
                 onClick = { selectedRow = "docs" }
@@ -1805,7 +1805,7 @@ private fun ButtonToneAudit(state: String) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             LumenButton(onClick = { activationCount += 1 }, intent = hierarchy, tone = tone,
                                 loading = state == "loading", enabled = state != "disabled") { LumenText(label) }
-                            LumenIconButton(name = if (danger) LumenIconName.Trash else LumenIconName.Plus,
+                            LumenIconButton(name = if (danger) LumenIcons.Trash else LumenIcons.Plus,
                                 contentDescription = label, onClick = { activationCount += 1 }, intent = hierarchy,
                                 tone = tone, enabled = state != "disabled" && state != "loading")
                         }

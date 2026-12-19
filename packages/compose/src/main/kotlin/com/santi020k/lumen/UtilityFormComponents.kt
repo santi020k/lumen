@@ -424,7 +424,7 @@ private fun LumenSecretValueBody(
             ) {
                 val toggleName = lumenSecretValueToggleLabel(words, label, expanded)
                 LumenSecretValueAction(
-                    icon = if (expanded) LumenIconName.EyeOff else LumenIconName.Eye,
+                    icon = if (expanded) LumenChromeIcons.EyeOff else LumenChromeIcons.Eye,
                     busy = state == LumenSecretValueState.Loading,
                     tint = null,
                     modifier = Modifier
@@ -443,9 +443,9 @@ private fun LumenSecretValueBody(
                     val copyName = getLumenSecretValueCopyLabel(words, label)
                     LumenSecretValueAction(
                         icon = when (copyFeedback) {
-                            LumenSecretCopyFeedback.Copied -> LumenIconName.Check
-                            LumenSecretCopyFeedback.Failed -> LumenIconName.X
-                            LumenSecretCopyFeedback.Idle -> LumenIconName.Copy
+                            LumenSecretCopyFeedback.Copied -> LumenChromeIcons.Check
+                            LumenSecretCopyFeedback.Failed -> LumenChromeIcons.X
+                            LumenSecretCopyFeedback.Idle -> LumenChromeIcons.Copy
                         },
                         busy = false,
                         tint = when (copyFeedback) {
@@ -538,7 +538,7 @@ internal const val LumenClipSensitiveExtra = "android.content.extra.IS_SENSITIVE
  */
 @Composable
 private fun LumenSecretValueAction(
-    icon: LumenIconName,
+    icon: LumenIconResource,
     busy: Boolean,
     tint: Color?,
     modifier: Modifier,
@@ -592,7 +592,7 @@ private class LumenListBoxTypeahead {
  *
  * The list is framed like the web list box and scrolls inside [maxHeight]. With [showLabel] the
  * label is drawn above it. [loading] replaces the options with [loadingMessage], announced
- * politely; an empty list shows [emptyMessage]. [disabled] and loading turn every option off.
+ * politely; an empty list shows [emptyMessage]. Clearing [enabled], or loading, turns every option off.
  * [required] adds [requiredLabel] to the spoken name only.
  *
  * Single options are radio buttons and multiple options are checkboxes. Each section is its own
@@ -608,7 +608,7 @@ fun LumenListBox(
     onValueChange: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
     multiple: Boolean = false,
-    disabled: Boolean = false,
+    enabled: Boolean = true,
     loading: Boolean = false,
     required: Boolean = false,
     requiredLabel: String = "Required",
@@ -617,6 +617,7 @@ fun LumenListBox(
     loadingMessage: String = "Loading options",
     maxHeight: Dp = LumenListBoxMaxHeight
 ) {
+    val disabled = !enabled
     val colors = LocalLumenTheme.current.colors
     val normalized = remember(options) { normalizeLumenListBoxOptions(options) }
     val groups = remember(normalized) { groupLumenListBoxOptions(normalized) }

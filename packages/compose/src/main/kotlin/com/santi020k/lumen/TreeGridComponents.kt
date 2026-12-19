@@ -67,8 +67,8 @@ internal fun lumenTreeGridLayout(availableWidth: Dp?, columnCount: Int, deepestV
 }
 
 /** The expander glyph: a chevron pointing down while expanded and toward the end while collapsed. */
-internal fun lumenTreeGridExpanderIcon(expanded: Boolean): LumenIconName =
-    if (expanded) LumenIconName.ChevronDown else LumenIconName.ChevronRight
+internal fun lumenTreeGridExpanderIcon(expanded: Boolean): LumenIconResource =
+    if (expanded) LumenChromeIcons.ChevronDown else LumenChromeIcons.ChevronRight
 
 /** Draws a full-width hairline along the bottom edge. */
 private fun Modifier.lumenTreeGridRule(color: Color, width: Dp): Modifier = drawBehind {

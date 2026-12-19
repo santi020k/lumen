@@ -72,11 +72,11 @@ internal val LumenKanbanMoveIconSize: Dp = 16.dp
  * The glyph of a move control: a chevron toward the start or end for another column (mirrored in
  * right-to-left layouts), and an arrow up or down within the same column.
  */
-internal fun lumenKanbanMoveIcon(fromColumn: Int, toColumn: Int, fromIndex: Int, toIndex: Int): LumenIconName = when {
-    toColumn < fromColumn -> LumenIconName.ChevronLeft
-    toColumn > fromColumn -> LumenIconName.ChevronRight
-    toIndex < fromIndex -> LumenIconName.ArrowUp
-    else -> LumenIconName.ArrowDown
+internal fun lumenKanbanMoveIcon(fromColumn: Int, toColumn: Int, fromIndex: Int, toIndex: Int): LumenIconResource = when {
+    toColumn < fromColumn -> LumenChromeIcons.ChevronLeft
+    toColumn > fromColumn -> LumenChromeIcons.ChevronRight
+    toIndex < fromIndex -> LumenChromeIcons.ArrowUp
+    else -> LumenChromeIcons.ArrowDown
 }
 
 /** A kanban column's resolved shape, fill, and inset. */
@@ -155,7 +155,7 @@ internal fun LumenKanbanCardSurface(
         CompositionLocalProvider(LocalContentColor provides theme.colors.ink) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                 Box(Modifier.weight(1f)) { content() }
-                if (draggable) LumenGlyph(LumenIconName.GripVertical, LumenKanbanGripSize, theme.colors.inkMuted,
+                if (draggable) LumenGlyph(LumenChromeIcons.GripVertical, LumenKanbanGripSize, theme.colors.inkMuted,
                     modifier = Modifier.padding(top = 2.dp).clearAndSetSemantics {})
             }
             if (footer != null) footer()

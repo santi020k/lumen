@@ -48,8 +48,8 @@ class V4AdditionsAccessibilityTest {
         var saves = 0
         rule.setContent { LumenTheme {
             LumenTopAppBar("Proyectos", navigationIcon = {
-                LumenIconButton(LumenIconName.ArrowLeft, "Volver", { backs++ })
-            }, actions = { LumenIconButton(LumenIconName.Bookmark, "Guardar", { saves++ }) })
+                LumenIconButton(LumenChromeIcons.ChevronLeft, "Volver", { backs++ })
+            }, actions = { LumenIconButton(LumenChromeIcons.Sparkle, "Guardar", { saves++ }) })
         } }
         rule.onNodeWithText("Proyectos").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         rule.onNodeWithContentDescription("Volver").performClick()

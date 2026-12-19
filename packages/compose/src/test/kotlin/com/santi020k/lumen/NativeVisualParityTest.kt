@@ -125,10 +125,10 @@ class NativeVisualParityTest {
 
     @Test
     fun alertsLeadWithAToneIconAndToneAlertsDropTheirBorder() {
-        assertEquals(LumenIconName.Info, lumenAlertIconName(LumenAlertVariant.Default))
-        assertEquals(LumenIconName.CircleExclamationPoint, lumenAlertIconName(LumenAlertVariant.Destructive))
-        assertEquals(LumenIconName.CircleCheck, lumenAlertIconName(LumenAlertVariant.Success))
-        assertEquals(LumenIconName.TriangleExclamationPoint, lumenAlertIconName(LumenAlertVariant.Warning))
+        assertEquals(LumenChromeIcons.Info, lumenAlertIconName(LumenAlertVariant.Default))
+        assertEquals(LumenChromeIcons.CircleExclamationPoint, lumenAlertIconName(LumenAlertVariant.Destructive))
+        assertEquals(LumenChromeIcons.CircleCheck, lumenAlertIconName(LumenAlertVariant.Success))
+        assertEquals(LumenChromeIcons.TriangleExclamationPoint, lumenAlertIconName(LumenAlertVariant.Warning))
         assertEquals(light.brand, lumenAlertIconColor(light, LumenAlertVariant.Default))
         assertEquals(dark.warning, lumenAlertIconColor(dark, LumenAlertVariant.Warning))
         assertEquals(light.line, lumenAlertPalette(light, LumenAlertVariant.Default).border)

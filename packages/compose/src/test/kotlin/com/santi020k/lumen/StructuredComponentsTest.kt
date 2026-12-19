@@ -21,12 +21,12 @@ class StructuredComponentsTest {
 
     @Test
     fun statusBarTonesMapToVisibleSemanticIcons() {
-        assertEquals(LumenIconName.Info, lumenStatusBarIconName(LumenMetricTone.Accent))
-        assertEquals(LumenIconName.Info, lumenStatusBarIconName(LumenMetricTone.Brand))
-        assertEquals(LumenIconName.OctagonX, lumenStatusBarIconName(LumenMetricTone.Danger))
-        assertEquals(LumenIconName.Circle, lumenStatusBarIconName(LumenMetricTone.Neutral))
-        assertEquals(LumenIconName.CircleCheck, lumenStatusBarIconName(LumenMetricTone.Success))
-        assertEquals(LumenIconName.TriangleExclamationPoint, lumenStatusBarIconName(LumenMetricTone.Warning))
+        assertEquals(LumenChromeIcons.Info, lumenStatusBarIconName(LumenMetricTone.Accent))
+        assertEquals(LumenChromeIcons.Info, lumenStatusBarIconName(LumenMetricTone.Brand))
+        assertEquals(LumenChromeIcons.OctagonX, lumenStatusBarIconName(LumenMetricTone.Danger))
+        assertEquals(LumenChromeIcons.Circle, lumenStatusBarIconName(LumenMetricTone.Neutral))
+        assertEquals(LumenChromeIcons.CircleCheck, lumenStatusBarIconName(LumenMetricTone.Success))
+        assertEquals(LumenChromeIcons.TriangleExclamationPoint, lumenStatusBarIconName(LumenMetricTone.Warning))
     }
 
     @Test

@@ -298,7 +298,7 @@ private fun LumenTreeItemRow(
                 contentAlignment = Alignment.CenterStart
             ) {
                 LumenGlyph(
-                    name = LumenIconName.ChevronRight,
+                    name = LumenChromeIcons.ChevronRight,
                     size = LumenTreeMetrics.ChevronSize,
                     tint = if (selected) colors.brand else colors.inkMuted,
                     modifier = Modifier.padding(start = LumenTreeMetrics.RowHorizontalPadding),
@@ -322,7 +322,7 @@ private fun LumenTreeItemRow(
             if (!splitDisclosure) {
                 if (row.hasChildren) {
                     LumenGlyph(
-                        name = LumenIconName.ChevronRight,
+                        name = LumenChromeIcons.ChevronRight,
                         size = LumenTreeMetrics.ChevronSize,
                         tint = if (selected) colors.brand else colors.inkMuted,
                         rotation = rotation

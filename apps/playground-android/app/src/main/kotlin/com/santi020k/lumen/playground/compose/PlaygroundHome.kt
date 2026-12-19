@@ -30,7 +30,8 @@ import com.santi020k.lumen.LumenCardVariant
 import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenProgress
 import com.santi020k.lumen.LumenSpacing
@@ -44,26 +45,26 @@ import com.santi020k.lumen.LumenTextVariant
 private data class HomeExampleLink(
     val pattern: ExamplePattern,
     val description: String,
-    val icon: LumenIconName
+    val icon: LumenIconResource
 )
 
 private val homeExampleLinks = listOf(
-    HomeExampleLink(ExamplePattern.Release, "Checklist, validation and review states", LumenIconName.BadgeCheck),
-    HomeExampleLink(ExamplePattern.Health, "Catalog distribution and outcome states", LumenIconName.ChartLine),
-    HomeExampleLink(ExamplePattern.Profile, "Fields, preferences and saved feedback", LumenIconName.CircleUser),
-    HomeExampleLink(ExamplePattern.Workspace, "200 records with list, detail and editing", LumenIconName.LayoutDashboard),
-    HomeExampleLink(ExamplePattern.Motion, "Expansion, save feedback and sheets", LumenIconName.Sparkles)
+    HomeExampleLink(ExamplePattern.Release, "Checklist, validation and review states", LumenIcons.BadgeCheck),
+    HomeExampleLink(ExamplePattern.Health, "Catalog distribution and outcome states", LumenIcons.ChartLine),
+    HomeExampleLink(ExamplePattern.Profile, "Fields, preferences and saved feedback", LumenIcons.CircleUser),
+    HomeExampleLink(ExamplePattern.Workspace, "200 records with list, detail and editing", LumenIcons.LayoutDashboard),
+    HomeExampleLink(ExamplePattern.Motion, "Expansion, save feedback and sheets", LumenIcons.Sparkles)
 )
 
-internal fun catalogCategoryIcon(category: String): LumenIconName = when (category) {
-    "Foundations" -> LumenIconName.Palette
-    "Actions" -> LumenIconName.MousePointerClick
-    "Forms" -> LumenIconName.TextCursorInput
-    "Feedback" -> LumenIconName.Bell
-    "Data" -> LumenIconName.ChartColumn
-    "AI" -> LumenIconName.Sparkles
-    "Navigation" -> LumenIconName.Compass
-    else -> LumenIconName.Blocks
+internal fun catalogCategoryIcon(category: String): LumenIconResource = when (category) {
+    "Foundations" -> LumenIcons.Palette
+    "Actions" -> LumenIcons.MousePointerClick
+    "Forms" -> LumenIcons.TextCursorInput
+    "Feedback" -> LumenIcons.Bell
+    "Data" -> LumenIcons.ChartColumn
+    "AI" -> LumenIcons.Sparkles
+    "Navigation" -> LumenIcons.Compass
+    else -> LumenIcons.Blocks
 }
 
 @Composable
@@ -218,7 +219,7 @@ internal fun HomeComponentPreview(
                 LumenText("$completeSteps of 2 steps complete", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
                 LumenButton(onClick = onOpenExample, intent = LumenButtonIntent.Quiet) {
                     Text("Open example")
-                    LumenIcon(LumenIconName.ArrowUpRight, contentDescription = null)
+                    LumenIcon(LumenIcons.ArrowUpRight, contentDescription = null)
                 }
             }
         }

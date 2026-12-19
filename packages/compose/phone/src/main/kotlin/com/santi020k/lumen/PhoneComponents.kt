@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -321,7 +322,12 @@ fun LumenPhoneInput(
             ) {
                 LumenCountryFlag(displayValue.country.regionCode, contentDescription = null)
                 Text(displayValue.country.callingCode)
-                LumenGlyph(LumenIconName.ChevronDown, 12.dp, colors.inkMuted)
+                Icon(
+                    painter = lumenIconPainter(LumenPhoneIcons.ChevronDown),
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = colors.inkMuted
+                )
             }
             Box(Modifier.width(1.dp).heightIn(min = 56.dp).background(colors.line))
             OutlinedTextField(
@@ -413,7 +419,7 @@ fun LumenPhoneInput(
                         }
                         if (isSelected) {
                             LumenIcon(
-                                name = LumenIconName.Check,
+                                name = LumenPhoneIcons.Check,
                                 contentDescription = null,
                                 tint = colors.brand
                             )

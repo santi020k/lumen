@@ -8,7 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenWearActionRow
 import com.santi020k.lumen.LumenWearStatus
@@ -25,7 +25,7 @@ internal fun WearActionRowExample() {
         detail = "Ten minutes of quiet time",
         onClick = { running = !running },
         leading = {
-            LumenIcon(if (running) LumenIconName.Pause else LumenIconName.Play,
+            LumenIcon(if (running) LumenIcons.Pause else LumenIcons.Play,
                 contentDescription = null, size = LumenIconSize.Sm, tint = colors.ink)
         }
     )

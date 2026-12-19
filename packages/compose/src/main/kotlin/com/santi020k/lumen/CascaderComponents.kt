@@ -67,7 +67,7 @@ fun LumenCascader(
             val expanded = lumenCascaderPanelVisible(open, enabled)
             LumenFieldTrigger(
                 text = selectionLabel,
-                trailingIcon = LumenIconName.ChevronDown,
+                trailingIcon = LumenChromeIcons.ChevronDown,
                 placeholder = selectedPath.isEmpty(),
                 expanded = expanded,
                 enabled = enabled,
@@ -119,7 +119,7 @@ private fun LumenCascaderPanel(
                 enabled = enabled,
                 contentPadding = LumenCascaderOptionPadding
             ) {
-                LumenGlyph(LumenIconName.ChevronLeft, LumenTreeMetrics.ChevronSize, colors.inkMuted, mirrored = rtl)
+                LumenGlyph(LumenChromeIcons.ChevronLeft, LumenTreeMetrics.ChevronSize, colors.inkMuted, mirrored = rtl)
                 Text(backLabel, color = colors.inkSoft, style = lumenTextStyle(14.sp, LumenTypography.MediumWeight))
             }
             Text(
@@ -167,7 +167,7 @@ private fun LumenCascaderPanel(
                     modifier = Modifier.weight(1f)
                 )
                 if (branch) {
-                    LumenGlyph(LumenIconName.ChevronRight, LumenTreeMetrics.ChevronSize, colors.inkMuted, mirrored = rtl)
+                    LumenGlyph(LumenChromeIcons.ChevronRight, LumenTreeMetrics.ChevronSize, colors.inkMuted, mirrored = rtl)
                 }
             }
         } }

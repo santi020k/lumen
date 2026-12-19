@@ -58,17 +58,17 @@ private fun InputGroupExample() {
     }
     LumenFieldGroup("Amount") {
         LumenInputGroup(amount, { amount = it }, label = "Amount", modifier = Modifier.fillMaxWidth(), placeholder = "0.00",
-            leading = { LumenIcon(LumenIconName.DollarSign, size = LumenIconSize.Sm) }, trailingText = "USD",
+            leading = { LumenIcon(LumenIcons.DollarSign, size = LumenIconSize.Sm) }, trailingText = "USD",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
     }
     LumenFieldGroup("Invite link") {
         LumenInputGroup("lumen.santi020k.com/join/atlas", {}, label = "Invite link", modifier = Modifier.fillMaxWidth(), readOnly = true,
-            leading = { LumenIcon(LumenIconName.Link, size = LumenIconSize.Sm) },
-            trailing = { LumenIconButton(LumenIconName.Copy, "Copy invite link", onClick = {}, size = LumenControlSize.Sm) })
+            leading = { LumenIcon(LumenIcons.Link, size = LumenIconSize.Sm) },
+            trailing = { LumenIconButton(LumenIcons.Copy, "Copy invite link", onClick = {}, size = LumenControlSize.Sm) })
     }
     LumenFieldGroup("Username", errorMessage = if (' ' in username) "Use letters, numbers, and dashes only." else null) {
         LumenInputGroup(username, { username = it }, label = "Username", modifier = Modifier.fillMaxWidth(), leading = {
-            LumenIcon(LumenIconName.AtSign, size = LumenIconSize.Sm)
+            LumenIcon(LumenIcons.AtSign, size = LumenIconSize.Sm)
         }, invalid = ' ' in username, invalidLabel = "Use letters, numbers, and dashes only.")
     }
 }
@@ -148,10 +148,10 @@ private fun SelectionBarExample() {
 @Composable
 private fun AttachmentExample() {
     var opened by remember { mutableStateOf("None") }
-    LumenAttachment("Quarterly report.pdf", meta = "2.4 MB · PDF", icon = LumenIconName.FileText, onClick = { opened = "Quarterly report.pdf" },
-        trailing = { LumenIconButton(LumenIconName.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm) })
-    LumenAttachment("Product screenshot.png", meta = "Uploading · 68%", icon = LumenIconName.FileImage, busy = true,
-        trailing = { LumenIconButton(LumenIconName.X, "Cancel upload", onClick = {}, size = LumenControlSize.Sm) })
+    LumenAttachment("Quarterly report.pdf", meta = "2.4 MB · PDF", icon = LumenIcons.FileText, onClick = { opened = "Quarterly report.pdf" },
+        trailing = { LumenIconButton(LumenIcons.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm) })
+    LumenAttachment("Product screenshot.png", meta = "Uploading · 68%", icon = LumenIcons.FileImage, busy = true,
+        trailing = { LumenIconButton(LumenIcons.X, "Cancel upload", onClick = {}, size = LumenControlSize.Sm) })
     LumenAttachment("Meeting notes.txt", meta = "4 KB · Text")
     LumenText("Opened: $opened", tone = LumenTextTone.Soft)
 }
@@ -165,9 +165,9 @@ private fun AttachmentListExample() {
                 LumenAttachment(
                     file,
                     meta = when (id) { "guidelines" -> "8.1 MB · PDF"; "logo" -> "Uploading · 40%"; else -> "12 KB · Markdown" },
-                    icon = when (id) { "guidelines" -> LumenIconName.FileText; "logo" -> LumenIconName.FileArchive; else -> LumenIconName.File },
+                    icon = when (id) { "guidelines" -> LumenIcons.FileText; "logo" -> LumenIcons.FileArchive; else -> LumenIcons.File },
                     busy = id == "logo",
-                    trailing = { LumenIconButton(LumenIconName.X, "Remove $file", onClick = { files = files.filter { it.first != id } }, size = LumenControlSize.Sm) }
+                    trailing = { LumenIconButton(LumenIcons.X, "Remove $file", onClick = { files = files.filter { it.first != id } }, size = LumenControlSize.Sm) }
                 )
             }
         }
@@ -183,10 +183,10 @@ private fun FloatingBadgeExample() {
     Row(Modifier.padding(top = LumenSpacing.Sm, end = LumenSpacing.Sm), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xl),
         verticalAlignment = Alignment.CenterVertically) {
         LumenFloatingBadge(unread) {
-            LumenIconButton(LumenIconName.Bell, "Notifications, $unread unread", onClick = { unread = 0 }, intent = LumenButtonIntent.Outline)
+            LumenIconButton(LumenIcons.Bell, "Notifications, $unread unread", onClick = { unread = 0 }, intent = LumenButtonIntent.Outline)
         }
         LumenFloatingBadge(128) {
-            LumenIconButton(LumenIconName.Mail, "Inbox, more than 99 unread", onClick = {}, intent = LumenButtonIntent.Outline)
+            LumenIconButton(LumenIcons.Mail, "Inbox, more than 99 unread", onClick = {}, intent = LumenButtonIntent.Outline)
         }
         LumenFloatingBadge(0, showZero = true) { LumenAvatar(fallback = "AL", label = "Ana Lee, no new messages") }
     }
@@ -229,9 +229,9 @@ private fun SpeedDialExample() {
     Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.BottomEnd) {
         LumenSpeedDial(
             actions = listOf(
-                LumenSpeedDialAction("New note", LumenIconName.Pencil, "note"),
-                LumenSpeedDialAction("Upload file", LumenIconName.Upload, "upload"),
-                LumenSpeedDialAction("Invite people", LumenIconName.UserPlus, "invite")
+                LumenSpeedDialAction("New note", LumenIcons.Pencil, "note"),
+                LumenSpeedDialAction("Upload file", LumenIcons.Upload, "upload"),
+                LumenSpeedDialAction("Invite people", LumenIcons.UserPlus, "invite")
             ),
             onAction = { last = it },
             label = "Create",
