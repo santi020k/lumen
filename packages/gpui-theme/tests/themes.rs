@@ -176,6 +176,7 @@ fn custom_palette_builder_enforces_wcag_aa_and_aaa_and_exports_json() {
                 .with_contrast(LumenPaletteContrast::Aaa),
             7.0,
         ),
+        ("Field", starters::field(), 4.5),
         ("Clay", starters::clay(), 4.5),
         ("KinJar", starters::kinjar(), 4.5),
         ("Studio Ink", starters::studio(), 4.5),

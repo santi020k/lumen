@@ -109,7 +109,8 @@ let custom = create_palette(seeds);
 let theme_set_json = custom.to_gpui_component_theme_set_json("Acme Studio", LumenPreset::Studio);
 ```
 
-Built-in starter seeds live in `lumen_gpui_theme::palette::starters` (`clay()`, `kinjar()`, `studio()`).
+Built-in starter seeds live in `lumen_gpui_theme::palette::starters` (`field()`, `clay()`, `kinjar()`,
+`studio()`) and match the `lumenPaletteStarters` in `@santi020k/lumen-core`.
 
 ## Usage with raw `gpui`
 

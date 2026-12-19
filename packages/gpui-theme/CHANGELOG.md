@@ -4,6 +4,19 @@ All notable changes to `lumen-gpui-theme` are documented in this file.
 
 `lumen-gpui-theme` shares the Lumen major version and follows semantic versioning within it.
 
+## Unreleased
+
+### Changed
+
+- `palette::starters` now matches the `lumenPaletteStarters` in `@santi020k/lumen-core`. `clay()`,
+  `kinjar()` and `studio()` take core's brand, accent and neutral seeds, so a starter gives a desktop
+  app the same palette as its web and native apps. `studio()` is now pure grey with ink actions
+  instead of blue.
+
+### Added
+
+- `palette::starters::field()`, the botanical green and copper starter core already offered.
+
 ## 6.0.0
 
 - First stable release of `lumen-gpui-theme` for GPUI and `gpui-component` (`gpui-kit`) desktop

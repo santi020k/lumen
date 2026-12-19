@@ -364,28 +364,35 @@ impl LumenCustomPalette {
     }
 }
 
-/// Curated palette starter seeds matching Lumen's documented starters.
+/// Curated palette starter seeds matching core's `lumenPaletteStarters`.
 pub mod starters {
     use super::{LumenOwnedColor, LumenPaletteActions, LumenPaletteSeeds};
 
-    /// Warm terracotta editorial starter (`clay`).
+    /// Botanical green and copper on sage neutrals (`field`).
+    pub const fn field() -> LumenPaletteSeeds {
+        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x2B, 0x5F, 0x43))
+            .with_accent(LumenOwnedColor::rgb(0x91, 0x55, 0x27))
+            .with_neutral(104.0, 0.5)
+    }
+
+    /// Terracotta and ochre on warm stone neutrals (`clay`).
     pub const fn clay() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0xB8, 0x56, 0x33))
-            .with_accent(LumenOwnedColor::rgb(0x3B, 0x7A, 0x67))
-            .with_neutral(28.0, 0.35)
+        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0xA9, 0x47, 0x19))
+            .with_accent(LumenOwnedColor::rgb(0x8E, 0x60, 0x10))
+            .with_neutral(40.0, 0.45)
     }
 
-    /// Calm teal-and-violet starter (`kinjar`).
+    /// Deep teal and amber on warm paper neutrals (`kinjar`).
     pub const fn kinjar() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x0D, 0x8A, 0x7E))
-            .with_accent(LumenOwnedColor::rgb(0x6D, 0x4C, 0xC4))
-            .with_neutral(215.0, 0.25)
+        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x0B, 0x74, 0x5C))
+            .with_accent(LumenOwnedColor::rgb(0x98, 0x59, 0x06))
+            .with_neutral(40.0, 0.6)
     }
 
-    /// Crisp ink-action neutral starter (`studio`).
+    /// Pure greys with monochrome ink actions (`studio`).
     pub const fn studio() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x25, 0x63, 0xEB))
-            .with_neutral(220.0, 0.05)
+        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x17, 0x17, 0x17))
+            .with_neutral(0.0, 0.0)
             .with_actions(LumenPaletteActions::Ink)
     }
 }
