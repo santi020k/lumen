@@ -50,7 +50,9 @@ The repository-root `Package.swift` makes the whole monorepo the Swift package.
 - **Current tree:** 680 MB tracked at `HEAD`, of which 467 MB is `tests/` and 7.2 MB is Swift
   source. The visual suite keeps 526 darwin-only PNGs (466 MB).
 - **Consumers:** each SwiftPM consumer stores a 6.6 to 7.0 GB bare clone plus a 744 MB checkout.
-- **CI:** no workflow runs `test:visual`, so the baselines serve local runs only.
+- **CI:** the Apple native workflow runs the `visual` and `framework-visual` suites on macOS
+  against these darwin baselines, so CI still needs them. An earlier draft of this record said no
+  workflow used them, which was wrong.
 - **Options:**
   - Keep new baselines out of Git, through Git LFS, a separate repository or local-only storage.
     This stops the growth but keeps the history.

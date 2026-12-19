@@ -208,8 +208,6 @@ Re-check each one against the current CLI before starting work.
   with the release manifest and suggest the smallest package-manager-specific update.
 - **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and
   accept `styles/critical.css`, reporting only components that fall outside its coverage.
-- **P2: Cheaper fresh SwiftPM adoption.** Measure cold and warm resolution for a small consumer and
-  compare ways to ship only the required sources without changing the public package URL or tags.
 
 ### Native components
 
@@ -436,9 +434,12 @@ Dependabot for Cargo and the GPUI palette starters are already fixed on `release
 Decide for 7.0.0. Each breaking item needs a contract entry and a migration section:
 
 - **P1: Repository weight for SwiftPM.** Every SwiftPM consumer clones the 7.0 GiB monorepo, and
-  6.6 GB of it is the history of the `tests/visual` baselines that CI never runs. Keep new baselines
-  out of Git, and choose between a slim Swift mirror repository with a new package URL and a
-  history rewrite that breaks the pinned tags. This settles "Cheaper fresh SwiftPM adoption".
+  6.6 GB of it is the history of the `tests/visual` baselines. Decided: from 7.0.0 each release is
+  copied to the slim `santi020k/lumen-swift` mirror, and consumers change the package URL once (see
+  the [Swift package mirror](native-release-runbook.md#swift-package-mirror)). Still open: create
+  the mirror repository and its deploy key, and decide whether new baselines move to Git LFS or a
+  separate repository. The Apple native workflow compares the `visual` and `framework-visual`
+  suites against them on macOS, so CI must still be able to fetch them.
 - **P1: React Native root entry.** Move the named icon catalog to an `/icons` subpath and the phone
   components to `/phone` with the lazy flag loader, let components import only their own static
   icons, and add a codemod from `name=` to `icon=`. The root costs kinjar about 2.4 MB, 53% of its
