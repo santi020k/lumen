@@ -2284,6 +2284,7 @@
     .ui-visually-hidden,
     .ui-waterfall-chart,
     .ui-watermark,
+    .ui-workspace-panel,
     .ui-world-map
   ) {
     box-sizing: border-box;
