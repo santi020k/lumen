@@ -102,6 +102,9 @@ describe('lumen_get_tokens themes', () => {
     expect(studio?.native.find(entry => entry.platform === 'react-native')?.importStatement).toBe(
       "import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'"
     )
+    expect(studio?.native.find(entry => entry.platform === 'swiftui')?.notes.join(' ')).toContain(
+      'LumenFonts.register()'
+    )
   })
 
   it('matches the theme stylesheets that exist, so a new or removed file fails', async () => {
