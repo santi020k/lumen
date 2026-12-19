@@ -324,7 +324,7 @@ describe('section header', () => {
   })
 
   it('keeps the theme family, the bold default weight and -0.01em tracking elsewhere', () => {
-    expect(title(theme)).toMatchObject({
+    expect(title(createLumenTheme('light', { fonts: 'bundled' }))).toMatchObject({
       fontFamily: 'Inter',
       fontSize: 18,
       fontWeight: String(theme.fontWeights.bold),

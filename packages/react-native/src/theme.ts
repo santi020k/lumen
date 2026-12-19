@@ -36,9 +36,18 @@ export type LumenThemeDensity = 'comfortable' | 'compact'
 export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'manrope' | 'montserrat'
 
 /**
+ * Where themed text gets its font. `system`, the default, renders the platform font, so text shows on
+ * the first frame and the app registers no font. `bundled` renders the font a theme names, Inter for
+ * the default theme, which the app registers first with `lumenThemeFontSources` from
+ * `@santi020k/lumen-react-native/fonts`.
+ */
+export type LumenThemeFonts = 'bundled' | 'system'
+
+/**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
- * `useFonts(lumenThemeFontSources(definition))`. Unregistered families fall back to the system font,
- * and to the token sans stack on the web renderer.
+ * `useFonts(lumenThemeFontSources(definition))`. Typography that names a bundled `font` applies only
+ * with `fonts: 'bundled'`; typography without one is the app's own font and always applies.
+ * Unregistered families fall back to the system font, and to the token sans stack on the web renderer.
  */
 export interface LumenThemeTypography {
   family: string
@@ -116,6 +125,8 @@ export interface LumenTheme {
   durations: typeof lumenDurations
   elevation: NumberTokens<typeof lumenElevation>
   fontFamilies: { [Name in keyof typeof lumenFontFamilies]: readonly string[] }
+  /** The font choice the theme was created with. `LumenThemeScope` passes it on. */
+  fonts?: LumenThemeFonts
   fontSizes: NumberTokens<typeof lumenFontSizes>
   fontWeights: NumberTokens<typeof lumenFontWeights>
   radii: NumberTokens<typeof lumenRadii>
@@ -153,6 +164,8 @@ export interface LumenThemeDefinition {
 
 export interface LumenThemeOptions {
   definition?: LumenThemeDefinition
+  /** Renders the bundled font a theme names instead of the system font. Defaults to `system`. */
+  fonts?: LumenThemeFonts
   chartColors?: Partial<LumenChartColorPalette>
   preset?: LumenThemePreset
   colors?: Partial<LumenColorPalette>
@@ -189,9 +202,11 @@ const definitionStructureAppearance = (definition: LumenThemeDefinition): Partia
 }
 
 const definitionTypographyAppearance = (
-  typography: LumenThemeTypography | null | undefined
+  typography: LumenThemeTypography | null | undefined,
+  fonts: LumenThemeFonts
 ): Partial<LumenAppearance> => {
-  if (!typography) return {}
+  // A bundled font needs the app to register it, so it applies only when the app opts in.
+  if (!typography || (typography.font !== undefined && fonts !== 'bundled')) return {}
 
   const { androidFamily, family, headingTracking, headingWeight } = typography
 
@@ -216,7 +231,7 @@ const definitionGradientAppearance = (
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined,
   scheme: LumenColorScheme,
-  { recolored }: { recolored: boolean }
+  { fonts, recolored }: { fonts: LumenThemeFonts; recolored: boolean }
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
@@ -225,7 +240,7 @@ const definitionAppearance = (
     serifHeadings: definition.serifHeadings ?? false,
     ...definitionStatusAppearance(definition, scheme),
     ...definitionStructureAppearance(definition),
-    ...definitionTypographyAppearance(definition.typography),
+    ...definitionTypographyAppearance(definition.typography, fonts),
     ...(recolored ? {} : definitionGradientAppearance(definition.brandGradient, scheme))
   }
 }
@@ -240,9 +255,10 @@ const recolorsBrandFill = (base: LumenColorPalette, overrides: Partial<LumenColo
   (overrides?.brandSolid !== undefined && !sameColor(overrides.brandSolid, base.brandSolid)) ||
   (overrides?.onBrand !== undefined && !sameColor(overrides.onBrand, base.onBrand))
 
-// Every foundation preset (default and Glass) uses Inter, as on the web; a definition brings its own typography.
+// With bundled fonts, every foundation preset (default and Glass) uses Inter, as on the web; a
+// definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
-  if (options.definition) return {}
+  if (options.definition || options.fonts !== 'bundled') return {}
 
   return { fontFamily: 'Inter' }
 }
@@ -257,6 +273,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
   const colors = { ...baseColors, ...options.colors }
   const recolored = recolorsBrandFill(baseColors, options.colors)
   const chartBrand = definition?.chartBrand?.[scheme]
+  const fonts = options.fonts ?? 'system'
 
   const chartColors = chartBrand
     ? {
@@ -275,7 +292,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       borderWidth: preset.borderWidth,
       material: preset.material,
       ...defaultFontAppearance(options),
-      ...definitionAppearance(definition, scheme, { recolored }),
+      ...definitionAppearance(definition, scheme, { fonts, recolored }),
       // An explicit `appearance.brandGradient` survives a recolor.
       ...options.appearance
     },
@@ -289,6 +306,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       ...options.elevation
     },
     fontFamilies: { ...lumenFontFamilies, ...options.fontFamilies },
+    fonts,
     fontSizes: { ...lumenFontSizes, ...options.fontSizes },
     fontWeights: { ...lumenFontWeights, ...options.fontWeights },
     radii: {

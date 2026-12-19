@@ -99,11 +99,13 @@ describe('list row fills', () => {
 
 describe('section title typography', () => {
   it('uses an 18pt bold title with -0.01em tracking in the theme family by default', () => {
-    expect(resolveLumenSectionTitleStyle(lumenLightTheme, 'ios')).toEqual({
-      color: lumenLightTheme.colors.ink,
+    const bundled = createLumenTheme('light', { fonts: 'bundled' })
+
+    expect(resolveLumenSectionTitleStyle(bundled, 'ios')).toEqual({
+      color: bundled.colors.ink,
       fontFamily: 'Inter',
       fontSize: 18,
-      fontWeight: String(lumenLightTheme.fontWeights.bold),
+      fontWeight: String(bundled.fontWeights.bold),
       letterSpacing: -0.18,
       lineHeight: 22.5
     })
@@ -118,7 +120,7 @@ describe('section title typography', () => {
   })
 
   it("applies a theme's heading weight, tracking and family", () => {
-    const signal = createLumenTheme('light', { definition: signalTheme })
+    const signal = createLumenTheme('light', { definition: signalTheme, fonts: 'bundled' })
     const style = resolveLumenSectionTitleStyle(signal, 'ios')
 
     expect(style.fontWeight).toBe('800')
