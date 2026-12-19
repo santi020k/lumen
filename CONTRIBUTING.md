@@ -57,36 +57,39 @@ the pending release plan. The release-scope tests also check that the pending ch
 
 ## Recipe or component
 
-A composition of existing public components starts as a recipe: a documented example, a
-[consumer UI recipe](docs/consumer-ui-recipes.md), or a `lumen add` starter. Consumers own the copy
-and can bend it to their product. Promote a composition to a component only when all four hold:
+Lumen aims to be the most complete library its consumers could want, so when a composition saves
+them real work, ship it as a component. Prefer a component when any of these holds:
 
-1. **Repeated need.** At least three consumer projects build their own version. Record the count
-   and its source, such as a consumer survey, in the
-   [open backlog](docs/feature-roadmap.md#open-backlog) item.
-2. **Behavior across parts.** It coordinates something between its parts that every consumer would
-   otherwise wire by hand: shared state, focus handoff, a keyboard model, ARIA relationships, or a
-   change of form at a breakpoint. A composition that only arranges and styles its parts stays a
-   recipe.
-3. **A small API.** A few props plus slots or children describe it. If it needs configuration
-   objects, several render callbacks, or options that differ in every project, keep it a recipe.
-4. **One contract for every web adapter.** Astro, React and Elements can deliver it from a contract
-   in `packages/core`, and Dioxus can port it (`pnpm run check:dioxus-coverage` requires a port for
-   each registry component). Native adapters map it to their platform conventions, or the backlog
-   records the gap.
+1. **Two consumers or a clear need.** Two projects build their own version, or the surface is one
+   most products need (an About screen, a feedback form, a settings row). Record the consumers in
+   the [open backlog](docs/feature-roadmap.md#open-backlog) item when there is one.
+2. **Wiring consumers would repeat.** It coordinates state, focus, validation, confirmation,
+   accessibility relationships, or a change of form across its parts.
+3. **Polish consumers would skip.** It bakes in details that copies drift on: input limits,
+   loading and error states, Dynamic Type, reduced motion, localization hooks, test identifiers.
 
-When a composition qualifies:
+Keep it a recipe (a documented example, a [consumer UI recipe](docs/consumer-ui-recipes.md), or a
+`lumen add` starter) only when it carries product rules no other project shares, such as domain
+validation, review workbenches or imports, or when every project would configure it differently.
 
-- Add a mode to the component that already owns the surface, plus small companion parts, instead of
+A component can start on the platform that needs it. A native-only component is fine: name the
+platform in its README entry and record the missing adapters in the backlog, so parity is a plan
+rather than a blocker. When a web adapter ships it, Astro, React and Elements share a contract in
+`packages/core`, and Dioxus ports it (`pnpm run check:dioxus-coverage` requires a port for each
+registry component).
+
+Shape every component the same way:
+
+- Take labels, links and actions as parameters, so every product localizes and routes it in its
+  own way. Use Lumen's own types and tokens rather than any consumer's store or helpers.
+- Add a mode to the component that already owns the surface, plus small companion parts, before
   wrapping several components in a new one. Keep every part public and usable on its own.
-- Put shared behavior in a core controller and let each adapter own its lifecycle.
+- Put shared behavior in a core controller or a tested model, and let each adapter own its
+  lifecycle.
 - Prefer platform features such as popover, dialog and details, so the component keeps its basic
   behavior without JavaScript.
-- Migrate the recipes and starters that motivated it in the same release, so they don't drift from
-  the component, and remove the backlog item.
-
-Page layouts, flows that carry product rules (domain validation, review workbenches, imports), and
-compositions whose only shared logic is layout remain recipes.
+- Migrate the recipes, starters and consumer copies that motivated it in the same release, so they
+  don't drift from the component, and remove the backlog item.
 
 **Worked example: the responsive Sidebar.** The 2026-11-30 consumer survey found six projects
 building their own sidebar items and settings rows, and a sidebar that collapses on narrow screens

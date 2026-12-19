@@ -355,6 +355,10 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
 | `LumenLink`                       | React Native | iOS, Android         | Theme-colored text link that opens only safe http or https URLs        |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
+| `LumenAboutHeader`                | SwiftUI      | iOS, macOS, visionOS | App mark, story, and version at the top of an About screen             |
+| `LumenExternalLinkRow`            | SwiftUI      | iOS, macOS, visionOS | Settings row that opens a website, terms, or privacy page              |
+| `LumenDiagnosticsControls`        | SwiftUI      | iOS, macOS, visionOS | Share a diagnostic report and clear it after confirmation              |
+| `LumenFeedbackForm`               | SwiftUI      | iOS, macOS, visionOS | Bug or idea form with limits, validation, and send states              |
 | `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS                  | Native iPhone tab minimization with an iOS 16-compatible fallback      |
 | `LumenTabAccessory`               | SwiftUI      | iOS                  | Expanded and compact content for native tab-bar accessory placement    |
 | `LumenShortcutRecorder`           | SwiftUI      | macOS                | Keyboard capture with cancel, clear, and application validation states |
@@ -635,6 +639,38 @@ uses `LumenRefreshControl` when `onRefresh` is supplied, and `scroll={false}` re
 `LumenEntrance` fades and rises its content once on mount with React Native `Animated`. `delay`
 offsets the start and `index` adds a `stagger` step (40 milliseconds by default) for lists. When
 the platform reduce-motion setting is on, the final state renders without animation.
+
+### App support screens
+
+`LumenAboutHeader`, `LumenExternalLinkRow`, `LumenDiagnosticsControls` and `LumenFeedbackForm` cover
+the About, diagnostics and feedback screens most apps ship. They take every label as a string, so
+the app keeps its own localization, and every action as a closure, so it keeps its own store and
+backend.
+
+```swift
+LumenAboutHeader(
+    story: .verbatim(String(localized: "about.story")),
+    version: LumenAppVersion().map { .verbatim($0.formatted(String(localized: "Version %@ (%@)"))) }
+) {
+    AppWordmark()
+}
+LumenSettingsGroup {
+    LumenExternalLinkRow(String(localized: "Terms"), destination: termsURL, icon: .fileText)
+}
+LumenDiagnosticsControls(report: diagnostics.reportText, canClear: !diagnostics.events.isEmpty) {
+    diagnostics.clear()
+}
+LumenFeedbackForm(send: { try await feedbackService.submit($0) }) {
+    LumenText(.verbatim(diagnostics.summary), variant: .caption, tone: .muted)
+}
+```
+
+`LumenExternalLinkRow` takes an SF Symbol as `systemName:`. Its `icon:` initializer, used above,
+comes from the `LumenIcons` product.
+
+`LumenFeedbackForm` limits the subject to 5–120 characters, the details to 20–2,000 and the email
+to 254, accepts an empty or well-formed email, and keeps the send button disabled until
+`LumenFeedbackDraft.canSubmit`. The attachment slot shows only for bug reports.
 
 ### Platform-native actions and input
 

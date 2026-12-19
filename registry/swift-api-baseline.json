@@ -222,6 +222,59 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "struct LumenAppVersion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAppVersion"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV"
+        },
+        {
+          "declaration": "let build: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "build"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV5buildSSvp"
+        },
+        {
+          "declaration": "init?(bundle: Bundle = .main)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(bundle:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV6bundleACSgSo8NSBundleC_tcfc"
+        },
+        {
+          "declaration": "init(version: String, build: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(version:build:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7version5buildACSS_SStcfc"
+        },
+        {
+          "declaration": "let version: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "version"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7versionSSvp"
+        },
+        {
+          "declaration": "func formatted(_ format: String = \"Version %@ (%@)\") -> String",
+          "kind": "swift.method",
+          "path": [
+            "LumenAppVersion",
+            "formatted(_:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV9formattedyS2SF"
+        },
+        {
           "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -1560,6 +1613,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10TreeSelectV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenAboutHeader<Brand> where Brand : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAboutHeader"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAboutHeader",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(story: LumenTextContent? = nil, version: LumenTextContent? = nil, @ViewBuilder brand: () -> Brand)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAboutHeader",
+            "init(story:version:brand:)"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV5story7version5brandACyxGAA0A11TextContentOSg_AJxyXEtcfc"
         },
         {
           "declaration": "struct LumenAgendaEvent",
@@ -4234,6 +4313,254 @@
           "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenFeedbackForm<Attachment> where Attachment : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void, @ViewBuilder attachment: () -> Attachment)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:attachment:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV11initialKind6labels14failureMessage4send10attachmentACyxGAA0acF0O_AC6LabelsVyx_GSSs5Error_pcyAA0aC10SubmissionVYaKcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV"
+        },
+        {
+          "declaration": "var emailFooter: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "emailFooter"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11emailFooterSSvp"
+        },
+        {
+          "declaration": "var failedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "failedTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11failedTitleSSvp"
+        },
+        {
+          "declaration": "var bugPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV14bugPlaceholderSSvp"
+        },
+        {
+          "declaration": "var ideaPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV15ideaPlaceholderSSvp"
+        },
+        {
+          "declaration": "var bug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV3bugSSvp"
+        },
+        {
+          "declaration": "var done: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "done"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4doneSSvp"
+        },
+        {
+          "declaration": "var idea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4ideaSSvp"
+        },
+        {
+          "declaration": "init(kind: String = \"Type\", bug: String = \"Problem\", idea: String = \"Idea\", subject: String = \"Subject\", bugPlaceholder: String = \"What happened, and what did you expect?\", ideaPlaceholder: String = \"What would you like to see?\", email: String = \"Email (optional)\", emailFooter: String = \"Add an email only if you want a reply.\", sendBug: String = \"Send Report\", sendIdea: String = \"Send Idea\", sentTitle: String = \"Thank You\", bugSent: String = \"Your report was sent.\", ideaSent: String = \"Your idea was sent.\", failedTitle: String = \"Could Not Send\", done: String = \"Done\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "init(kind:bug:idea:subject:bugPlaceholder:ideaPlaceholder:email:emailFooter:sendBug:sendIdea:sentTitle:bugSent:ideaSent:failedTitle:done:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kind3bug4idea7subject0G11Placeholder0hJ05email0K6Footer7sendBug0M4Idea9sentTitle0G4Sent0hR006failedQ04doneAEyx_GSS_S14Stcfc"
+        },
+        {
+          "declaration": "var kind: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kindSSvp"
+        },
+        {
+          "declaration": "var email: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV5emailSSvp"
+        },
+        {
+          "declaration": "var bugSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7bugSentSSvp"
+        },
+        {
+          "declaration": "var sendBug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendBug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7sendBugSSvp"
+        },
+        {
+          "declaration": "var subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7subjectSSvp"
+        },
+        {
+          "declaration": "var ideaSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8ideaSentSSvp"
+        },
+        {
+          "declaration": "var sendIdea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendIdea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8sendIdeaSSvp"
+        },
+        {
+          "declaration": "var sentTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sentTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV9sentTitleSSvp"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormVAA05SwiftB09EmptyViewVRszrlE11initialKind6labels14failureMessage4sendACyAFGAA0acI0O_AC6LabelsVyAF_GSSs5Error_pcyAA0aC10SubmissionVYaKctcfc"
+        },
+        {
+          "declaration": "enum LumenFeedbackKind",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFeedbackKind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO"
+        },
+        {
+          "declaration": "var id: LumenFeedbackKind { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackKind",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO2idACvp"
+        },
+        {
+          "declaration": "case bug",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO3bugyA2CmF"
+        },
+        {
+          "declaration": "case idea",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO4ideayA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackKind",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenFontRegistry",
           "kind": "swift.enum",
           "path": [
@@ -5823,6 +6150,113 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "struct LumenFeedbackDraft",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackDraft"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV"
+        },
+        {
+          "declaration": "var submission: LumenFeedbackSubmission? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "submission"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV10submissionAA0aC10SubmissionVSgvp"
+        },
+        {
+          "declaration": "static let detailsLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "detailsLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13detailsLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let subjectLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subjectLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13subjectLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let emailMaximumLength: Int",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "emailMaximumLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV18emailMaximumLengthSivpZ"
+        },
+        {
+          "declaration": "init(kind: LumenFeedbackKind = .bug, subject: String = \"\", details: String = \"\", email: String = \"\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackDraft",
+            "init(kind:subject:details:email:)"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kind7subject7details5emailAcA0aC4KindO_S3Stcfc"
+        },
+        {
+          "declaration": "var kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "var email: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5emailSSvp"
+        },
+        {
+          "declaration": "mutating func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFeedbackDraft",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5resetyyF"
+        },
+        {
+          "declaration": "var details: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7detailsSSvp"
+        },
+        {
+          "declaration": "var subject: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7subjectSSvp"
+        },
+        {
+          "declaration": "var canSubmit: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "canSubmit"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV9canSubmitSbvp"
         },
         {
           "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
@@ -8451,6 +8885,32 @@
           "precise": "s:7LumenUI0A15DescriptionItemV5valueSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenExternalLinkRow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenExternalLinkRow"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, destination: URL, systemName: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenExternalLinkRow",
+            "init(_:destination:systemName:)"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV_11destination10systemNameACSS_10Foundation3URLVSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenExternalLinkRow",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButtonStyle",
           "kind": "swift.struct",
           "path": [
@@ -10212,6 +10672,50 @@
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
         },
         {
+          "declaration": "struct LumenFeedbackSubmission",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackSubmission"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV"
+        },
+        {
+          "declaration": "let kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "let email: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV5emailSSSgvp"
+        },
+        {
+          "declaration": "let details: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7detailsSSvp"
+        },
+        {
+          "declaration": "let subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7subjectSSvp"
+        },
+        {
           "declaration": "enum LumenHistogramFrequency",
           "kind": "swift.enum",
           "path": [
@@ -10694,6 +11198,131 @@
             "time"
           ],
           "precise": "s:7LumenUI0A19DateFieldComponentsO4timeyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDiagnosticsControls",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV"
+        },
+        {
+          "declaration": "var clearTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV10clearTitleSSvp"
+        },
+        {
+          "declaration": "var clearMessage: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV12clearMessageSSvp"
+        },
+        {
+          "declaration": "var clearFailedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV16clearFailedTitleSSvp"
+        },
+        {
+          "declaration": "var clearFailedMessage: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV18clearFailedMessageSSSgvp"
+        },
+        {
+          "declaration": "var clear: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clear"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV5clearSSvp"
+        },
+        {
+          "declaration": "var cancel: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "cancel"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6cancelSSvp"
+        },
+        {
+          "declaration": "init(export: String = \"Export Diagnostic Report\", clear: String = \"Clear Diagnostic History\", clearTitle: String = \"Clear Diagnostic History?\", clearMessage: String = \"This permanently removes the diagnostic events stored on this device.\", cancel: String = \"Cancel\", clearFailedTitle: String = \"Could Not Clear Diagnostics\", clearFailedMessage: String? = nil, dismiss: String = \"OK\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "init(export:clear:clearTitle:clearMessage:cancel:clearFailedTitle:clearFailedMessage:dismiss:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6export5clear0G5Title0G7Message6cancel0g6FailedH00gkI07dismissAESS_S6SSgSStcfc"
+        },
+        {
+          "declaration": "var export: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "export"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6exportSSvp"
+        },
+        {
+          "declaration": "var dismiss: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "dismiss"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV7dismissSSvp"
+        },
+        {
+          "declaration": "@MainActor init(report: String, canClear: Bool, labels: LumenDiagnosticsControls.Labels = Labels(), clear: @escaping () -> Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "init(report:canClear:labels:clear:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6report8canClear6labels5clearACSS_SbAC6LabelsVSbyctcfc"
         },
         {
           "declaration": "enum LumenIllustrationVariant",
@@ -15454,6 +16083,59 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "struct LumenAppVersion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAppVersion"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV"
+        },
+        {
+          "declaration": "let build: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "build"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV5buildSSvp"
+        },
+        {
+          "declaration": "init?(bundle: Bundle = .main)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(bundle:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV6bundleACSgSo8NSBundleC_tcfc"
+        },
+        {
+          "declaration": "init(version: String, build: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(version:build:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7version5buildACSS_SStcfc"
+        },
+        {
+          "declaration": "let version: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "version"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7versionSSvp"
+        },
+        {
+          "declaration": "func formatted(_ format: String = \"Version %@ (%@)\") -> String",
+          "kind": "swift.method",
+          "path": [
+            "LumenAppVersion",
+            "formatted(_:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV9formattedyS2SF"
+        },
+        {
           "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -16792,6 +17474,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10TreeSelectV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenAboutHeader<Brand> where Brand : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAboutHeader"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAboutHeader",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(story: LumenTextContent? = nil, version: LumenTextContent? = nil, @ViewBuilder brand: () -> Brand)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAboutHeader",
+            "init(story:version:brand:)"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV5story7version5brandACyxGAA0A11TextContentOSg_AJxyXEtcfc"
         },
         {
           "declaration": "struct LumenAgendaEvent",
@@ -19466,6 +20174,254 @@
           "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenFeedbackForm<Attachment> where Attachment : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void, @ViewBuilder attachment: () -> Attachment)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:attachment:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV11initialKind6labels14failureMessage4send10attachmentACyxGAA0acF0O_AC6LabelsVyx_GSSs5Error_pcyAA0aC10SubmissionVYaKcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV"
+        },
+        {
+          "declaration": "var emailFooter: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "emailFooter"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11emailFooterSSvp"
+        },
+        {
+          "declaration": "var failedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "failedTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11failedTitleSSvp"
+        },
+        {
+          "declaration": "var bugPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV14bugPlaceholderSSvp"
+        },
+        {
+          "declaration": "var ideaPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV15ideaPlaceholderSSvp"
+        },
+        {
+          "declaration": "var bug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV3bugSSvp"
+        },
+        {
+          "declaration": "var done: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "done"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4doneSSvp"
+        },
+        {
+          "declaration": "var idea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4ideaSSvp"
+        },
+        {
+          "declaration": "init(kind: String = \"Type\", bug: String = \"Problem\", idea: String = \"Idea\", subject: String = \"Subject\", bugPlaceholder: String = \"What happened, and what did you expect?\", ideaPlaceholder: String = \"What would you like to see?\", email: String = \"Email (optional)\", emailFooter: String = \"Add an email only if you want a reply.\", sendBug: String = \"Send Report\", sendIdea: String = \"Send Idea\", sentTitle: String = \"Thank You\", bugSent: String = \"Your report was sent.\", ideaSent: String = \"Your idea was sent.\", failedTitle: String = \"Could Not Send\", done: String = \"Done\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "init(kind:bug:idea:subject:bugPlaceholder:ideaPlaceholder:email:emailFooter:sendBug:sendIdea:sentTitle:bugSent:ideaSent:failedTitle:done:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kind3bug4idea7subject0G11Placeholder0hJ05email0K6Footer7sendBug0M4Idea9sentTitle0G4Sent0hR006failedQ04doneAEyx_GSS_S14Stcfc"
+        },
+        {
+          "declaration": "var kind: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kindSSvp"
+        },
+        {
+          "declaration": "var email: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV5emailSSvp"
+        },
+        {
+          "declaration": "var bugSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7bugSentSSvp"
+        },
+        {
+          "declaration": "var sendBug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendBug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7sendBugSSvp"
+        },
+        {
+          "declaration": "var subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7subjectSSvp"
+        },
+        {
+          "declaration": "var ideaSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8ideaSentSSvp"
+        },
+        {
+          "declaration": "var sendIdea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendIdea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8sendIdeaSSvp"
+        },
+        {
+          "declaration": "var sentTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sentTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV9sentTitleSSvp"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormVAA05SwiftB09EmptyViewVRszrlE11initialKind6labels14failureMessage4sendACyAFGAA0acI0O_AC6LabelsVyAF_GSSs5Error_pcyAA0aC10SubmissionVYaKctcfc"
+        },
+        {
+          "declaration": "enum LumenFeedbackKind",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFeedbackKind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO"
+        },
+        {
+          "declaration": "var id: LumenFeedbackKind { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackKind",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO2idACvp"
+        },
+        {
+          "declaration": "case bug",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO3bugyA2CmF"
+        },
+        {
+          "declaration": "case idea",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO4ideayA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackKind",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenFontRegistry",
           "kind": "swift.enum",
           "path": [
@@ -20967,6 +21923,113 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "struct LumenFeedbackDraft",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackDraft"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV"
+        },
+        {
+          "declaration": "var submission: LumenFeedbackSubmission? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "submission"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV10submissionAA0aC10SubmissionVSgvp"
+        },
+        {
+          "declaration": "static let detailsLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "detailsLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13detailsLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let subjectLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subjectLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13subjectLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let emailMaximumLength: Int",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "emailMaximumLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV18emailMaximumLengthSivpZ"
+        },
+        {
+          "declaration": "init(kind: LumenFeedbackKind = .bug, subject: String = \"\", details: String = \"\", email: String = \"\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackDraft",
+            "init(kind:subject:details:email:)"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kind7subject7details5emailAcA0aC4KindO_S3Stcfc"
+        },
+        {
+          "declaration": "var kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "var email: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5emailSSvp"
+        },
+        {
+          "declaration": "mutating func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFeedbackDraft",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5resetyyF"
+        },
+        {
+          "declaration": "var details: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7detailsSSvp"
+        },
+        {
+          "declaration": "var subject: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7subjectSSvp"
+        },
+        {
+          "declaration": "var canSubmit: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "canSubmit"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV9canSubmitSbvp"
         },
         {
           "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
@@ -23727,6 +24790,32 @@
           "precise": "s:7LumenUI0A15DescriptionItemV5valueSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenExternalLinkRow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenExternalLinkRow"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, destination: URL, systemName: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenExternalLinkRow",
+            "init(_:destination:systemName:)"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV_11destination10systemNameACSS_10Foundation3URLVSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenExternalLinkRow",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButtonStyle",
           "kind": "swift.struct",
           "path": [
@@ -25462,6 +26551,50 @@
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
         },
         {
+          "declaration": "struct LumenFeedbackSubmission",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackSubmission"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV"
+        },
+        {
+          "declaration": "let kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "let email: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV5emailSSSgvp"
+        },
+        {
+          "declaration": "let details: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7detailsSSvp"
+        },
+        {
+          "declaration": "let subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7subjectSSvp"
+        },
+        {
           "declaration": "enum LumenHistogramFrequency",
           "kind": "swift.enum",
           "path": [
@@ -25918,6 +27051,131 @@
             "time"
           ],
           "precise": "s:7LumenUI0A19DateFieldComponentsO4timeyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDiagnosticsControls",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV"
+        },
+        {
+          "declaration": "var clearTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV10clearTitleSSvp"
+        },
+        {
+          "declaration": "var clearMessage: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV12clearMessageSSvp"
+        },
+        {
+          "declaration": "var clearFailedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV16clearFailedTitleSSvp"
+        },
+        {
+          "declaration": "var clearFailedMessage: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV18clearFailedMessageSSSgvp"
+        },
+        {
+          "declaration": "var clear: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clear"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV5clearSSvp"
+        },
+        {
+          "declaration": "var cancel: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "cancel"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6cancelSSvp"
+        },
+        {
+          "declaration": "init(export: String = \"Export Diagnostic Report\", clear: String = \"Clear Diagnostic History\", clearTitle: String = \"Clear Diagnostic History?\", clearMessage: String = \"This permanently removes the diagnostic events stored on this device.\", cancel: String = \"Cancel\", clearFailedTitle: String = \"Could Not Clear Diagnostics\", clearFailedMessage: String? = nil, dismiss: String = \"OK\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "init(export:clear:clearTitle:clearMessage:cancel:clearFailedTitle:clearFailedMessage:dismiss:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6export5clear0G5Title0G7Message6cancel0g6FailedH00gkI07dismissAESS_S6SSgSStcfc"
+        },
+        {
+          "declaration": "var export: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "export"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6exportSSvp"
+        },
+        {
+          "declaration": "var dismiss: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "dismiss"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV7dismissSSvp"
+        },
+        {
+          "declaration": "@MainActor init(report: String, canClear: Bool, labels: LumenDiagnosticsControls.Labels = Labels(), clear: @escaping () -> Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "init(report:canClear:labels:clear:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6report8canClear6labels5clearACSS_SbAC6LabelsVSbyctcfc"
         },
         {
           "declaration": "enum LumenIllustrationVariant",
@@ -30642,6 +31900,59 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "struct LumenAppVersion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAppVersion"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV"
+        },
+        {
+          "declaration": "let build: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "build"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV5buildSSvp"
+        },
+        {
+          "declaration": "init?(bundle: Bundle = .main)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(bundle:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV6bundleACSgSo8NSBundleC_tcfc"
+        },
+        {
+          "declaration": "init(version: String, build: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(version:build:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7version5buildACSS_SStcfc"
+        },
+        {
+          "declaration": "let version: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "version"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7versionSSvp"
+        },
+        {
+          "declaration": "func formatted(_ format: String = \"Version %@ (%@)\") -> String",
+          "kind": "swift.method",
+          "path": [
+            "LumenAppVersion",
+            "formatted(_:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV9formattedyS2SF"
+        },
+        {
           "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -33596,6 +34907,50 @@
           "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenFeedbackKind",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFeedbackKind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO"
+        },
+        {
+          "declaration": "var id: LumenFeedbackKind { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackKind",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO2idACvp"
+        },
+        {
+          "declaration": "case bug",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO3bugyA2CmF"
+        },
+        {
+          "declaration": "case idea",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO4ideayA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackKind",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenFontRegistry",
           "kind": "swift.enum",
           "path": [
@@ -34695,6 +36050,113 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "struct LumenFeedbackDraft",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackDraft"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV"
+        },
+        {
+          "declaration": "var submission: LumenFeedbackSubmission? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "submission"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV10submissionAA0aC10SubmissionVSgvp"
+        },
+        {
+          "declaration": "static let detailsLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "detailsLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13detailsLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let subjectLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subjectLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13subjectLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let emailMaximumLength: Int",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "emailMaximumLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV18emailMaximumLengthSivpZ"
+        },
+        {
+          "declaration": "init(kind: LumenFeedbackKind = .bug, subject: String = \"\", details: String = \"\", email: String = \"\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackDraft",
+            "init(kind:subject:details:email:)"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kind7subject7details5emailAcA0aC4KindO_S3Stcfc"
+        },
+        {
+          "declaration": "var kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "var email: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5emailSSvp"
+        },
+        {
+          "declaration": "mutating func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFeedbackDraft",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5resetyyF"
+        },
+        {
+          "declaration": "var details: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7detailsSSvp"
+        },
+        {
+          "declaration": "var subject: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7subjectSSvp"
+        },
+        {
+          "declaration": "var canSubmit: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "canSubmit"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV9canSubmitSbvp"
         },
         {
           "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
@@ -37774,6 +39236,50 @@
             "assertive"
           ],
           "precise": "s:7LumenUI0A17ToastAnnouncementO9assertiveyA2CmF"
+        },
+        {
+          "declaration": "struct LumenFeedbackSubmission",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackSubmission"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV"
+        },
+        {
+          "declaration": "let kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "let email: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV5emailSSSgvp"
+        },
+        {
+          "declaration": "let details: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7detailsSSvp"
+        },
+        {
+          "declaration": "let subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7subjectSSvp"
         },
         {
           "declaration": "enum LumenHistogramFrequency",
@@ -41191,6 +42697,59 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "struct LumenAppVersion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAppVersion"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV"
+        },
+        {
+          "declaration": "let build: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "build"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV5buildSSvp"
+        },
+        {
+          "declaration": "init?(bundle: Bundle = .main)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(bundle:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV6bundleACSgSo8NSBundleC_tcfc"
+        },
+        {
+          "declaration": "init(version: String, build: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(version:build:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7version5buildACSS_SStcfc"
+        },
+        {
+          "declaration": "let version: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "version"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7versionSSvp"
+        },
+        {
+          "declaration": "func formatted(_ format: String = \"Version %@ (%@)\") -> String",
+          "kind": "swift.method",
+          "path": [
+            "LumenAppVersion",
+            "formatted(_:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV9formattedyS2SF"
+        },
+        {
           "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -42529,6 +44088,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10TreeSelectV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenAboutHeader<Brand> where Brand : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAboutHeader"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAboutHeader",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(story: LumenTextContent? = nil, version: LumenTextContent? = nil, @ViewBuilder brand: () -> Brand)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAboutHeader",
+            "init(story:version:brand:)"
+          ],
+          "precise": "s:7LumenUI0A11AboutHeaderV5story7version5brandACyxGAA0A11TextContentOSg_AJxyXEtcfc"
         },
         {
           "declaration": "struct LumenAgendaEvent",
@@ -45203,6 +46788,254 @@
           "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenFeedbackForm<Attachment> where Attachment : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void, @ViewBuilder attachment: () -> Attachment)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:attachment:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV11initialKind6labels14failureMessage4send10attachmentACyxGAA0acF0O_AC6LabelsVyx_GSSs5Error_pcyAA0aC10SubmissionVYaKcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV"
+        },
+        {
+          "declaration": "var emailFooter: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "emailFooter"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11emailFooterSSvp"
+        },
+        {
+          "declaration": "var failedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "failedTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV11failedTitleSSvp"
+        },
+        {
+          "declaration": "var bugPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV14bugPlaceholderSSvp"
+        },
+        {
+          "declaration": "var ideaPlaceholder: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaPlaceholder"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV15ideaPlaceholderSSvp"
+        },
+        {
+          "declaration": "var bug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV3bugSSvp"
+        },
+        {
+          "declaration": "var done: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "done"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4doneSSvp"
+        },
+        {
+          "declaration": "var idea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4ideaSSvp"
+        },
+        {
+          "declaration": "init(kind: String = \"Type\", bug: String = \"Problem\", idea: String = \"Idea\", subject: String = \"Subject\", bugPlaceholder: String = \"What happened, and what did you expect?\", ideaPlaceholder: String = \"What would you like to see?\", email: String = \"Email (optional)\", emailFooter: String = \"Add an email only if you want a reply.\", sendBug: String = \"Send Report\", sendIdea: String = \"Send Idea\", sentTitle: String = \"Thank You\", bugSent: String = \"Your report was sent.\", ideaSent: String = \"Your idea was sent.\", failedTitle: String = \"Could Not Send\", done: String = \"Done\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "init(kind:bug:idea:subject:bugPlaceholder:ideaPlaceholder:email:emailFooter:sendBug:sendIdea:sentTitle:bugSent:ideaSent:failedTitle:done:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kind3bug4idea7subject0G11Placeholder0hJ05email0K6Footer7sendBug0M4Idea9sentTitle0G4Sent0hR006failedQ04doneAEyx_GSS_S14Stcfc"
+        },
+        {
+          "declaration": "var kind: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV4kindSSvp"
+        },
+        {
+          "declaration": "var email: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV5emailSSvp"
+        },
+        {
+          "declaration": "var bugSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "bugSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7bugSentSSvp"
+        },
+        {
+          "declaration": "var sendBug: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendBug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7sendBugSSvp"
+        },
+        {
+          "declaration": "var subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV7subjectSSvp"
+        },
+        {
+          "declaration": "var ideaSent: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "ideaSent"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8ideaSentSSvp"
+        },
+        {
+          "declaration": "var sendIdea: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sendIdea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV8sendIdeaSSvp"
+        },
+        {
+          "declaration": "var sentTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackForm",
+            "Labels",
+            "sentTitle"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormV6LabelsV9sentTitleSSvp"
+        },
+        {
+          "declaration": "@MainActor init(initialKind: LumenFeedbackKind = .bug, labels: LumenFeedbackForm<Attachment>.Labels = Labels(), failureMessage: @escaping (any Error) -> String = { _ in \"Try again in a moment.\" }, send: @escaping @Sendable (LumenFeedbackSubmission) async throws -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackForm",
+            "init(initialKind:labels:failureMessage:send:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackFormVAA05SwiftB09EmptyViewVRszrlE11initialKind6labels14failureMessage4sendACyAFGAA0acI0O_AC6LabelsVyAF_GSSs5Error_pcyAA0aC10SubmissionVYaKctcfc"
+        },
+        {
+          "declaration": "enum LumenFeedbackKind",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFeedbackKind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO"
+        },
+        {
+          "declaration": "var id: LumenFeedbackKind { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackKind",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO2idACvp"
+        },
+        {
+          "declaration": "case bug",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO3bugyA2CmF"
+        },
+        {
+          "declaration": "case idea",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO4ideayA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackKind",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenFontRegistry",
           "kind": "swift.enum",
           "path": [
@@ -46704,6 +48537,113 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "struct LumenFeedbackDraft",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackDraft"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV"
+        },
+        {
+          "declaration": "var submission: LumenFeedbackSubmission? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "submission"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV10submissionAA0aC10SubmissionVSgvp"
+        },
+        {
+          "declaration": "static let detailsLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "detailsLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13detailsLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let subjectLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subjectLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13subjectLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let emailMaximumLength: Int",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "emailMaximumLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV18emailMaximumLengthSivpZ"
+        },
+        {
+          "declaration": "init(kind: LumenFeedbackKind = .bug, subject: String = \"\", details: String = \"\", email: String = \"\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackDraft",
+            "init(kind:subject:details:email:)"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kind7subject7details5emailAcA0aC4KindO_S3Stcfc"
+        },
+        {
+          "declaration": "var kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "var email: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5emailSSvp"
+        },
+        {
+          "declaration": "mutating func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFeedbackDraft",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5resetyyF"
+        },
+        {
+          "declaration": "var details: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7detailsSSvp"
+        },
+        {
+          "declaration": "var subject: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7subjectSSvp"
+        },
+        {
+          "declaration": "var canSubmit: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "canSubmit"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV9canSubmitSbvp"
         },
         {
           "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
@@ -49464,6 +51404,32 @@
           "precise": "s:7LumenUI0A15DescriptionItemV5valueSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenExternalLinkRow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenExternalLinkRow"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, destination: URL, systemName: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenExternalLinkRow",
+            "init(_:destination:systemName:)"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV_11destination10systemNameACSS_10Foundation3URLVSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenExternalLinkRow",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15ExternalLinkRowV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButtonStyle",
           "kind": "swift.struct",
           "path": [
@@ -51199,6 +53165,50 @@
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
         },
         {
+          "declaration": "struct LumenFeedbackSubmission",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackSubmission"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV"
+        },
+        {
+          "declaration": "let kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "let email: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV5emailSSSgvp"
+        },
+        {
+          "declaration": "let details: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7detailsSSvp"
+        },
+        {
+          "declaration": "let subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7subjectSSvp"
+        },
+        {
           "declaration": "enum LumenHistogramFrequency",
           "kind": "swift.enum",
           "path": [
@@ -51655,6 +53665,131 @@
             "time"
           ],
           "precise": "s:7LumenUI0A19DateFieldComponentsO4timeyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDiagnosticsControls",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV4bodyQrvp"
+        },
+        {
+          "declaration": "struct Labels",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV"
+        },
+        {
+          "declaration": "var clearTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV10clearTitleSSvp"
+        },
+        {
+          "declaration": "var clearMessage: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV12clearMessageSSvp"
+        },
+        {
+          "declaration": "var clearFailedTitle: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedTitle"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV16clearFailedTitleSSvp"
+        },
+        {
+          "declaration": "var clearFailedMessage: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clearFailedMessage"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV18clearFailedMessageSSSgvp"
+        },
+        {
+          "declaration": "var clear: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "clear"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV5clearSSvp"
+        },
+        {
+          "declaration": "var cancel: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "cancel"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6cancelSSvp"
+        },
+        {
+          "declaration": "init(export: String = \"Export Diagnostic Report\", clear: String = \"Clear Diagnostic History\", clearTitle: String = \"Clear Diagnostic History?\", clearMessage: String = \"This permanently removes the diagnostic events stored on this device.\", cancel: String = \"Cancel\", clearFailedTitle: String = \"Could Not Clear Diagnostics\", clearFailedMessage: String? = nil, dismiss: String = \"OK\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "init(export:clear:clearTitle:clearMessage:cancel:clearFailedTitle:clearFailedMessage:dismiss:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6export5clear0G5Title0G7Message6cancel0g6FailedH00gkI07dismissAESS_S6SSgSStcfc"
+        },
+        {
+          "declaration": "var export: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "export"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV6exportSSvp"
+        },
+        {
+          "declaration": "var dismiss: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDiagnosticsControls",
+            "Labels",
+            "dismiss"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6LabelsV7dismissSSvp"
+        },
+        {
+          "declaration": "@MainActor init(report: String, canClear: Bool, labels: LumenDiagnosticsControls.Labels = Labels(), clear: @escaping () -> Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDiagnosticsControls",
+            "init(report:canClear:labels:clear:)"
+          ],
+          "precise": "s:7LumenUI0A19DiagnosticsControlsV6report8canClear6labels5clearACSS_SbAC6LabelsVSbyctcfc"
         },
         {
           "declaration": "enum LumenIllustrationVariant",
@@ -56379,6 +58514,59 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "struct LumenAppVersion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAppVersion"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV"
+        },
+        {
+          "declaration": "let build: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "build"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV5buildSSvp"
+        },
+        {
+          "declaration": "init?(bundle: Bundle = .main)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(bundle:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV6bundleACSgSo8NSBundleC_tcfc"
+        },
+        {
+          "declaration": "init(version: String, build: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAppVersion",
+            "init(version:build:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7version5buildACSS_SStcfc"
+        },
+        {
+          "declaration": "let version: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenAppVersion",
+            "version"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV7versionSSvp"
+        },
+        {
+          "declaration": "func formatted(_ format: String = \"Version %@ (%@)\") -> String",
+          "kind": "swift.method",
+          "path": [
+            "LumenAppVersion",
+            "formatted(_:)"
+          ],
+          "precise": "s:7LumenUI0A10AppVersionV9formattedyS2SF"
+        },
+        {
           "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -59488,6 +61676,50 @@
           "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenFeedbackKind",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFeedbackKind"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO"
+        },
+        {
+          "declaration": "var id: LumenFeedbackKind { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackKind",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO2idACvp"
+        },
+        {
+          "declaration": "case bug",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "bug"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO3bugyA2CmF"
+        },
+        {
+          "declaration": "case idea",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFeedbackKind",
+            "idea"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO4ideayA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackKind",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12FeedbackKindO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenFontRegistry",
           "kind": "swift.enum",
           "path": [
@@ -60622,6 +62854,113 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "struct LumenFeedbackDraft",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackDraft"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV"
+        },
+        {
+          "declaration": "var submission: LumenFeedbackSubmission? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "submission"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV10submissionAA0aC10SubmissionVSgvp"
+        },
+        {
+          "declaration": "static let detailsLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "detailsLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13detailsLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let subjectLength: ClosedRange<Int>",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subjectLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV13subjectLengthSNySiGvpZ"
+        },
+        {
+          "declaration": "static let emailMaximumLength: Int",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "emailMaximumLength"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV18emailMaximumLengthSivpZ"
+        },
+        {
+          "declaration": "init(kind: LumenFeedbackKind = .bug, subject: String = \"\", details: String = \"\", email: String = \"\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenFeedbackDraft",
+            "init(kind:subject:details:email:)"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kind7subject7details5emailAcA0aC4KindO_S3Stcfc"
+        },
+        {
+          "declaration": "var kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "var email: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5emailSSvp"
+        },
+        {
+          "declaration": "mutating func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFeedbackDraft",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV5resetyyF"
+        },
+        {
+          "declaration": "var details: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7detailsSSvp"
+        },
+        {
+          "declaration": "var subject: String { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV7subjectSSvp"
+        },
+        {
+          "declaration": "var canSubmit: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackDraft",
+            "canSubmit"
+          ],
+          "precise": "s:7LumenUI0A13FeedbackDraftV9canSubmitSbvp"
         },
         {
           "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
@@ -63850,6 +66189,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A17WatchValueStepperV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFeedbackSubmission",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFeedbackSubmission"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV"
+        },
+        {
+          "declaration": "let kind: LumenFeedbackKind",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "kind"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV4kindAA0aC4KindOvp"
+        },
+        {
+          "declaration": "let email: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "email"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV5emailSSSgvp"
+        },
+        {
+          "declaration": "let details: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "details"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7detailsSSvp"
+        },
+        {
+          "declaration": "let subject: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFeedbackSubmission",
+            "subject"
+          ],
+          "precise": "s:7LumenUI0A18FeedbackSubmissionV7subjectSSvp"
         },
         {
           "declaration": "enum LumenHistogramFrequency",

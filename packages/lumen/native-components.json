@@ -1807,6 +1807,38 @@
       "symbol": "LumenLink"
     },
     {
+      "id": "about-header",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "App mark, short story, and version line at the top of an About screen",
+      "accessibility": "Centers readable text that wraps at every Dynamic Type size and lets the version be selected",
+      "symbol": "LumenAboutHeader"
+    },
+    {
+      "id": "external-link-row",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Settings row that opens a website, terms, or privacy page with an external indicator",
+      "accessibility": "Reads as one link with the row title as its label; the indicator is decorative",
+      "symbol": "LumenExternalLinkRow"
+    },
+    {
+      "id": "diagnostics-controls",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Diagnostic report export through the share sheet and destructive clearing behind a confirmation, with a failure alert",
+      "accessibility": "Labels both actions, disables clearing when nothing is stored, and confirms the destructive action",
+      "symbol": "LumenDiagnosticsControls"
+    },
+    {
+      "id": "feedback-form",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Bug or idea form with subject, details and optional email limits, validation, loading submit, and success and failure alerts",
+      "accessibility": "Labels every field, keeps submit disabled until the draft is valid, and announces loading and the result",
+      "symbol": "LumenFeedbackForm"
+    },
+    {
       "id": "tab-bar-minimization",
       "adapter": "swiftUI",
       "platforms": ["iOS"],

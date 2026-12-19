@@ -105,8 +105,8 @@ and visual guidance.
 - Treat Astro as the reference surface unless the task explicitly targets another framework.
 - Keep public APIs small and stable. Add exports intentionally and update the package README when
   the usage story changes.
-- Start a composition of existing components as a recipe. Promote it to a component only when it
-  passes the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
+- Ship a composition as a component when it saves consumers real work, native-only included. Keep
+  product-specific flows as recipes. See the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
 - Preserve user work. Check `git status --short` before editing and do not overwrite unrelated
   local changes.
 - Add a change file with `pnpm changeset` (`quality release add`) for user-visible package changes.

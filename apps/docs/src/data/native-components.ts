@@ -7094,6 +7094,114 @@ Scaffold(
   },
   {
     accessibility:
+      'Centers readable text that wraps at every Dynamic Type size, and lets people select the version line to copy it.',
+    category: 'Layout',
+    examples: {
+      apple: `LumenAboutHeader(
+    story: .verbatim(String(localized: "about.story")),
+    version: LumenAppVersion().map { .verbatim($0.formatted()) }
+) {
+    AppWordmark()
+}`
+    },
+    exports: { apple: 'LumenAboutHeader / LumenAppVersion' },
+    guidance: 'Use at the top of an About screen. The app supplies its own mark, localized story and version format.',
+    name: 'About header',
+    properties: [
+      property('story', 'LumenTextContent?', 'nil', 'A short description of the app under its mark.'),
+      property('version', 'LumenTextContent?', 'nil', 'The version line, often from LumenAppVersion().formatted().'),
+      property('brand', '@ViewBuilder () -> View', 'Required', 'The app mark or wordmark.')
+    ],
+    slug: 'about-header',
+    summary: 'App mark, short story and version line at the top of an About screen.'
+  },
+  {
+    accessibility: 'Reads as one link named by the row title; the external indicator is decorative.',
+    category: 'Navigation',
+    examples: {
+      apple: `LumenSettingsGroup {
+    LumenExternalLinkRow(String(localized: "Terms"), destination: termsURL, systemName: "doc.text")
+}`
+    },
+    exports: { apple: 'LumenExternalLinkRow' },
+    guidance:
+      'Use for the website, terms, privacy policy or support pages in settings. Link LumenIcons to pass a catalog icon with icon:.',
+    name: 'External link row',
+    properties: [
+      property('title', 'String', 'Required', 'The row label and the link name.'),
+      property('destination', 'URL', 'Required', 'The page the row opens.'),
+      property(
+        'systemName',
+        'String?',
+        'nil',
+        'An SF Symbol before the title. LumenIcons adds icon: for catalog icons.'
+      )
+    ],
+    slug: 'external-link-row',
+    summary: 'A settings row that opens a web page and shows an external link indicator.'
+  },
+  {
+    accessibility:
+      'Both actions are labeled buttons; clearing asks for confirmation and reports a failure in an alert.',
+    category: 'Actions',
+    examples: {
+      apple: `LumenDiagnosticsControls(report: diagnostics.reportText, canClear: !diagnostics.events.isEmpty) {
+    diagnostics.clear()
+}`
+    },
+    exports: { apple: 'LumenDiagnosticsControls' },
+    guidance:
+      'Use on a diagnostics or support screen. The app builds the report text and owns the stored events; the clear closure returns whether it succeeded.',
+    name: 'Diagnostics controls',
+    properties: [
+      property('report', 'String', 'Required', 'The text the export action shares.'),
+      property('canClear', 'Bool', 'Required', 'Enables clearing when there is history to remove.'),
+      property(
+        'labels',
+        'LumenDiagnosticsControls.Labels',
+        'English defaults',
+        'Every button, alert and message label.'
+      ),
+      property('clear', '() -> Bool', 'Required', 'Removes the stored history and returns whether it succeeded.')
+    ],
+    slug: 'diagnostics-controls',
+    summary: 'Export a diagnostic report and clear stored diagnostic history after confirmation.'
+  },
+  {
+    accessibility:
+      'Every field has a visible label, the send button stays disabled until the draft is valid, and the result is announced in an alert.',
+    category: 'Forms',
+    examples: {
+      apple: `LumenFeedbackForm(send: { try await feedbackService.submit($0) }) {
+    LumenText(.verbatim(diagnostics.summary), variant: .caption, tone: .muted)
+}`
+    },
+    exports: { apple: 'LumenFeedbackForm / LumenFeedbackDraft / LumenFeedbackSubmission / LumenFeedbackKind' },
+    guidance:
+      'Use for bug reports and ideas. The app owns delivery in send; the attachment slot shows only for bug reports.',
+    name: 'Feedback form',
+    properties: [
+      property('initialKind', 'LumenFeedbackKind', '.bug', 'Starts the form as a bug report or an idea.'),
+      property('labels', 'LumenFeedbackForm.Labels', 'English defaults', 'Every field, button and alert label.'),
+      property(
+        'failureMessage',
+        '(Error) -> String',
+        'Try again in a moment.',
+        'Turns a send error into the alert message.'
+      ),
+      property(
+        'send',
+        '@Sendable (LumenFeedbackSubmission) async throws -> Void',
+        'Required',
+        'Delivers a valid submission.'
+      ),
+      property('attachment', '@ViewBuilder () -> View', 'Required', 'Extra context shown with bug reports.')
+    ],
+    slug: 'feedback-form',
+    summary: 'A bug report or idea form with length limits, an optional email and a send state.'
+  },
+  {
+    accessibility:
       'Recording, current shortcut, validation error, cancel, change, and clear states all have visible native labels.',
     category: 'macOS utilities',
     examples: {

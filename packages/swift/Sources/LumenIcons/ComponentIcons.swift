@@ -212,6 +212,15 @@ public extension LumenSettingsRow {
 #endif
 
 #if os(iOS) || os(macOS) || os(visionOS)
+public extension LumenExternalLinkRow {
+    /// A link row led by an icon from the shared Lumen catalog.
+    init(_ title: String, destination: URL, icon: LumenIconName) {
+        self.init(title, destination: destination, source: icon.source)
+    }
+}
+#endif
+
+#if os(iOS) || os(macOS) || os(visionOS)
 public extension LumenSettingsRow where Control == EmptyView {
     /// A navigation row led by a decorative icon from the shared Lumen catalog.
     init(
