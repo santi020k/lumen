@@ -168,6 +168,38 @@ test('combobox switches to select mode when a hidden value input joins it', asyn
   root.remove()
 })
 
+test('combobox shows a clear button that joins late and fills its no-match status', async () => {
+  const root = document.createElement('lumen-combobox')
+
+  document.body.append(root)
+  root.innerHTML =
+    '<input role="combobox" value="Colombia"><div role="listbox"><button type="button" role="option">Colombia</button></div><div data-message="No countries match" data-ui-combobox-empty role="status"></div>'
+  await Promise.resolve()
+  root
+    .querySelector('input')
+    ?.insertAdjacentHTML(
+      'afterend',
+      '<button aria-label="Clear country" data-ui-combobox-clear hidden type="button"></button>'
+    )
+  await Promise.resolve()
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const clear = root.querySelector<HTMLButtonElement>('[data-ui-combobox-clear]')
+  const status = root.querySelector<HTMLElement>('[data-ui-combobox-empty]')
+
+  if (!input || !clear || !status) throw new Error('Expected combobox clear and status parts')
+
+  expect(clear.hidden).toBe(false)
+  input.focus()
+  input.value = 'zzz'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(status.textContent).toBe('No countries match')
+  clear.click()
+  expect(input.value).toBe('')
+  expect(clear.hidden).toBe(true)
+  expect(status.textContent).toBe('')
+  root.remove()
+})
+
 test('visually-hidden applies focusable modifier class from attribute', () => {
   const hidden = document.createElement('lumen-visually-hidden')
 

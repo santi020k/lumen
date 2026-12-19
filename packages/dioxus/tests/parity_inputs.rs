@@ -409,6 +409,32 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "combobox-clear-blank",
+            rsx! {
+                Combobox {
+                    clear_label: "  ",
+                    default_value: "Astro",
+                    empty_message: "",
+                    label: "Framework",
+                    list: "framework-clear-blank",
+                    options: frameworks(),
+                }
+            },
+        ),
+        (
+            "combobox-clear-empty",
+            rsx! {
+                Combobox {
+                    clear_label: "Clear framework",
+                    default_value: "Astro",
+                    empty_message: "No frameworks match",
+                    label: "Framework",
+                    list: "framework-clear",
+                    options: frameworks(),
+                }
+            },
+        ),
+        (
             "combobox-default",
             rsx! { Combobox { label: "Framework", list: "framework-options", options: frameworks() } },
         ),
@@ -464,6 +490,35 @@ fn cases() -> Vec<(&'static str, Element)> {
                     default_value: "react",
                     label: "Framework",
                     list: "framework-select",
+                    mode: ComboboxMode::Select,
+                    name: "framework",
+                    options: vec![SelectOption::new("astro", "Astro"), SelectOption::new("react", "React")],
+                }
+            },
+        ),
+        (
+            "combobox-select-clear",
+            rsx! {
+                Combobox {
+                    clear_label: "Clear framework",
+                    default_value: "react",
+                    label: "Framework",
+                    list: "framework-select-clear",
+                    mode: ComboboxMode::Select,
+                    name: "framework",
+                    options: vec![SelectOption::new("astro", "Astro"), SelectOption::new("react", "React")],
+                }
+            },
+        ),
+        (
+            "combobox-select-clear-disabled",
+            rsx! {
+                Combobox {
+                    clear_label: "Clear framework",
+                    default_value: "react",
+                    disabled: true,
+                    label: "Framework",
+                    list: "framework-select-clear-disabled",
                     mode: ComboboxMode::Select,
                     name: "framework",
                     options: vec![SelectOption::new("astro", "Astro"), SelectOption::new("react", "React")],

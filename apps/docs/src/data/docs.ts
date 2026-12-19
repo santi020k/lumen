@@ -2446,13 +2446,13 @@ const apiReferenceByComponent = {
       'clearLabel',
       'string',
       '-',
-      'React. Names an in-field clear button, shown while an editable field has a value. It empties the value through onChange and returns focus to the input.'
+      'Names an in-field clear button, shown while an editable field has a value. It empties the text, or the choice in select mode, and returns focus to the input. React reports it through onChange; Astro shows the button once the client runtime runs.'
     ),
     apiRow(
       'emptyMessage',
-      'ReactNode',
+      'string (ReactNode in React)',
       '-',
-      'React. Replaces the empty list with a polite status message while a typed query matches no option.'
+      'Replaces the list with a polite status while a typed query matches no option.'
     ),
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.')
   ],
@@ -7762,6 +7762,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'For select mode, add <input type="hidden" data-ui-combobox-value name="…" value="…"> inside lumen-combobox and leave the visible input without a name. The element shows the chosen label and writes choices to the hidden input.'
+    },
+    {
+      framework: 'Elements',
+      text: 'For a clear button, add a hidden lumen-button with data-ui-combobox-clear, class="ui-combobox__clear" and an aria-label after the input; the element shows it while the field has text. For a no-match message, add <div class="ui-combobox__empty" data-message="…" data-ui-combobox-empty role="status"></div> after the list.'
     }
   ],
   CoverImage: [

@@ -212,6 +212,32 @@
       ]
     },
     {
+      "id": "combobox-clear-and-empty-message",
+      "kind": "adoption",
+      "area": "Combobox clear button and no-match message",
+      "currentContract": "Lumen 6 Combobox offers no clear action or no-match message, so Astro, Elements and Dioxus applications build them by hand.",
+      "replacement": "Lumen 7 Astro Combobox takes clearLabel and emptyMessage, and lumen-dioxus takes clear_label and empty_message, as React does. The core controller behind Astro and Elements reads an authored [data-ui-combobox-clear] button and a [data-ui-combobox-empty] status that carries data-message. The button shows while an editable field has text and empties the text, or the choice in select mode; the status replaces the list while a typed query matches no option.",
+      "migration": "No change is needed. Replace a hand-built clear button or no-match message with clearLabel and emptyMessage, or in Elements with the documented markup.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-elements"],
+      "evidence": [
+        "packages/core/src/combobox.ts",
+        "packages/core/src/combobox.test.ts",
+        "packages/astro/components/Combobox.astro",
+        "packages/astro/combobox.test.ts",
+        "packages/elements/src/components/combobox.ts",
+        "packages/elements/src/granular.test.ts",
+        "packages/dioxus/src/inputs/combobox.rs",
+        "packages/dioxus/tests/inputs_combobox_behavior.rs"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/dioxus/docs/components/inputs.md",
+        "packages/elements/README.md"
+      ]
+    },
+    {
       "id": "workspace-panel-component",
       "kind": "adoption",
       "area": "Workspace panels",

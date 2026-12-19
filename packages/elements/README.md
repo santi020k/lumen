@@ -1161,6 +1161,26 @@ reverts when the list closes, and emptying the text clears the choice.
 </lumen-combobox>
 ```
 
+Two optional parts work in either mode. A hidden `[data-ui-combobox-clear]` button with the
+`ui-combobox__clear` class appears while an editable field has text; it empties the text, or the
+choice in select mode, and returns focus to the input. A `[data-ui-combobox-empty]` status after
+the list shows its `data-message` in place of the list while a typed query matches no option.
+
+```html
+<lumen-combobox>
+  <label class="ui-label" for="city-input">City</label>
+  <input aria-controls="city-options" class="ui-input" id="city-input" name="city" role="combobox" />
+  <lumen-button aria-label="Clear city" class="ui-combobox__clear" data-ui-combobox-clear hidden size="icon" variant="ghost">
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
+  <div class="ui-combobox__list" hidden id="city-options" role="listbox">
+    <button data-ui-combobox-option data-value="Bogotá" role="option" type="button">Bogotá</button>
+    <button data-ui-combobox-option data-value="Lima" role="option" type="button">Lima</button>
+  </div>
+  <div class="ui-combobox__empty" data-message="No cities match" data-ui-combobox-empty role="status"></div>
+</lumen-combobox>
+```
+
 ## Editorial and sharing
 
 `lumen-marquee`, `lumen-text-roll`, `lumen-testimonial`, `lumen-testimonial-group`, and

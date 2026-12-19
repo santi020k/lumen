@@ -1129,8 +1129,16 @@ holds the option value. Opening the list shows every option and typing filters t
 list without a choice puts the label back, and emptying the text clears the choice. Select mode
 needs the client runtime: without it, the form submits the initial value.
 
+Pass `clearLabel` to add an in-field clear button, named by the label, while an editable field has
+text. It empties the text, or the choice in select mode, and returns focus to the input. Pass
+`emptyMessage` to replace the list with a polite status while a typed query matches no option. The
+button renders hidden and the client runtime shows it, so pages without the runtime don't get a
+button that does nothing.
+
 ```astro
 <Combobox
+  clearLabel="Clear country"
+  emptyMessage="No countries match"
   label="Country"
   list="country-options"
   mode="select"

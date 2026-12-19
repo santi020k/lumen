@@ -4,14 +4,28 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/combobox.css'
 
-import { type LumenComboboxMode, resolveLumenAstroProps, resolveLumenComboboxMode } from '@santi020k/lumen-core'
+import {
+  type LumenComboboxMode,
+  renderLumenIconDataSvg,
+  resolveLumenAstroProps,
+  resolveLumenComboboxMode
+} from '@santi020k/lumen-core'
+import { X } from '@santi020k/lumen-core/component-icons'
 
+import Button from './Button.astro'
 import Input from './Input.astro'
 import Label from './Label.astro'
 
 interface Props extends HTMLAttributes<'input'> {
   class?: string | null
   className?: string
+  /**
+   * Names an in-field clear button. The client runtime shows it while an editable field has text;
+   * it empties the field, or the choice in select mode, and returns focus to the input.
+   */
+  clearLabel?: string
+  /** Shown in place of the list, and announced politely, while a typed query matches no option. */
+  emptyMessage?: string
   label?: string
   list: string
   /**
@@ -33,7 +47,9 @@ type ComboboxOption = Option | string
 const {
   class: classProp = '',
   className = '',
+  clearLabel,
   disabled,
+  emptyMessage,
   form,
   id,
   label,
@@ -57,6 +73,9 @@ const selectText = selectValue
   ? (normalizedOptions.find(option => option.value === selectValue)?.label ?? selectValue)
   : ''
 
+const clearName = clearLabel?.trim() ? clearLabel : undefined
+const message = emptyMessage?.trim() ? emptyMessage : undefined
+
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'], classProp, className)
 ---
 
@@ -64,29 +83,19 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'],
   {label && <Label for={inputId}>{label}</Label>}
   {
     mode === 'select' ? (
-      <>
-        <Input
-          aria-autocomplete="list"
-          aria-controls={list}
-          aria-expanded="false"
-          autocomplete="off"
-          disabled={disabled}
-          form={form}
-          id={inputId}
-          role="combobox"
-          type={type}
-          value={selectText}
-          {...passthrough}
-        />
-        <input
-          data-ui-combobox-value
-          disabled={disabled}
-          form={form}
-          name={name}
-          type="hidden"
-          value={selectValue}
-        />
-      </>
+      <Input
+        aria-autocomplete="list"
+        aria-controls={list}
+        aria-expanded="false"
+        autocomplete="off"
+        disabled={disabled}
+        form={form}
+        id={inputId}
+        role="combobox"
+        type={type}
+        value={selectText}
+        {...passthrough}
+      />
     ) : (
       <Input
         aria-autocomplete="list"
@@ -100,6 +109,32 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'],
         type={type}
         value={value}
         {...passthrough}
+      />
+    )
+  }
+  {
+    clearName && (
+      <Button
+        aria-label={clearName}
+        class="ui-combobox__clear"
+        data-ui-combobox-clear
+        hidden
+        size="icon"
+        variant="ghost"
+      >
+        <Fragment set:html={renderLumenIconDataSvg(X, { className: 'ui-combobox__clear-icon' })} />
+      </Button>
+    )
+  }
+  {
+    mode === 'select' && (
+      <input
+        data-ui-combobox-value
+        disabled={disabled}
+        form={form}
+        name={name}
+        type="hidden"
+        value={selectValue}
       />
     )
   }
@@ -117,4 +152,15 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'],
       </button>
     ))}
   </div>
+  {
+    message && (
+      <div
+        class="ui-combobox__empty"
+        data-message={message}
+        data-state="closed"
+        data-ui-combobox-empty
+        role="status"
+      />
+    )
+  }
 </div>

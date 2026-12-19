@@ -367,13 +367,7 @@ On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselv
 [survey record](archive/lumen-7-consumer-survey.md) holds the evidence, paths and counts. Apply the
 [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a component.
 
-For 7.0.0, these items turn private class contracts into public API:
-
-- **P1: `Combobox` clear action and no-match message beyond React.** Bring `clearLabel` and
-  `emptyMessage`, which React added in 7.0.0, to Astro, Elements and Dioxus. Select mode, the form
-  value fenix and nomad-counter rebuild by hand, shipped in every web adapter in 7.0.0.
-
-After 7.0.0:
+The items planned for 7.0.0 shipped. After 7.0.0:
 
 - **P1: SiteHeader and SiteFooter features, then adoption.** 24 projects hand-build the header and
   25 the footer.

@@ -23,6 +23,9 @@ published Lumen package.
   option's label, a hidden input submits its value under the new `name` prop, typed text reverts
   when the list closes, and emptying the text clears the choice. `value`, `default_value` and
   `on_value_change` then hold the option value. Its markup matches `@santi020k/lumen-react`.
+- `Combobox` takes `clear_label` for an in-field clear button, shown while an editable field has a
+  value, and `empty_message` for a polite status that replaces the list while a typed query matches
+  no option. Their markup matches `@santi020k/lumen-react`.
 
 ### Changed
 

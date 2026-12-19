@@ -1241,8 +1241,10 @@ selections through `onChange`, including controlled inputs. Disabled and read-on
 Applications should keep focus on the input and observe `aria-activedescendant` instead of calling
 focus on option buttons. Astro, React and Elements match both option labels and values. Astro and
 React take strings or `{ value, label, disabled }` options, and Elements reads authored options with
-`data-value`; choosing one writes its value into the input. React adds `clearLabel` for an in-field
-clear button and `emptyMessage` for a polite no-match status.
+`data-value`; choosing one writes its value into the input. Astro, React and Dioxus take
+`clearLabel` (`clear_label`) for an in-field clear button and `emptyMessage` (`empty_message`) for a
+polite no-match status. Elements reads an authored `[data-ui-combobox-clear]` button and a
+`[data-ui-combobox-empty]` status with the message in `data-message`.
 
 ## Fonts and typography
 

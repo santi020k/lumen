@@ -168,3 +168,49 @@ test('the runtime enhances select mode: a choice writes the hidden value and sho
   expect(new FormData(form).get('country')).toBe('jp')
   expect(input.value).toBe('Japan')
 })
+
+test('clearLabel renders a hidden clear button and emptyMessage an empty status', async () => {
+  const source = await readFile(new URL('./components/Combobox.astro', import.meta.url), 'utf8')
+
+  expect(source).toContain('const clearName = clearLabel?.trim() ? clearLabel : undefined')
+  expect(source).toContain('data-ui-combobox-clear')
+  expect(source).toContain("renderLumenIconDataSvg(X, { className: 'ui-combobox__clear-icon' })")
+  expect(source).toContain('data-message={message}')
+  expect(source).toContain('data-ui-combobox-empty')
+  expect(source).not.toContain('@santi020k/lumen-core/icon-data')
+})
+
+test('the runtime shows the clear button and the no-match status', () => {
+  document.body.innerHTML = `<div data-ui-combobox>
+    <input role="combobox" value="Colombia">
+    <button aria-label="Clear country" data-ui-combobox-clear hidden type="button"></button>
+    <div role="listbox" hidden>
+      <button type="button" role="option" data-value="Colombia">Colombia</button>
+    </div>
+    <div data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
+  </div>`
+
+  const input = document.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const clear = document.querySelector<HTMLButtonElement>('[data-ui-combobox-clear]')
+  const status = document.querySelector<HTMLElement>('[data-ui-combobox-empty]')
+
+  if (!input || !clear || !status) throw new Error('Missing combobox parts fixture')
+
+  initComboboxes(document)
+
+  expect(clear.hidden).toBe(false)
+
+  input.focus()
+
+  input.value = 'zzz'
+
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+
+  expect(status.textContent).toBe('No countries match')
+
+  clear.click()
+
+  expect(input.value).toBe('')
+  expect(clear.hidden).toBe(true)
+  expect(status.textContent).toBe('')
+})

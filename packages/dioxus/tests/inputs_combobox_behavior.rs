@@ -654,6 +654,98 @@ fn combobox_select_mode_shows_labels_reverts_and_clears() {
     assert_eq!(take_log(), [""]);
 }
 
+fn combobox_clear_app() -> Element {
+    rsx! {
+        Combobox {
+            clear_label: "Clear framework",
+            default_value: "Astro",
+            empty_message: "No frameworks match",
+            label: "Framework",
+            list: "fw",
+            on_value_change: move |value: String| log(value),
+            options: frameworks(),
+        }
+    }
+}
+
+fn status_state(harness: &Harness) -> Option<String> {
+    let html = harness.html();
+
+    opening_tags(&html, "div")
+        .into_iter()
+        .find(|attributes| attribute(attributes, "role").as_deref() == Some("status"))
+        .and_then(|attributes| attribute(&attributes, "data-state"))
+}
+
+#[test]
+fn combobox_clear_button_and_no_match_status() {
+    let mut harness = Harness::new(combobox_clear_app);
+    let input = harness.find("oninput", Some(("id", "fw-input")));
+
+    assert!(harness.html().contains("data-ui-combobox-clear"));
+    assert_eq!(status_state(&harness).as_deref(), Some("closed"));
+    assert!(!harness.html().contains("No frameworks match"));
+
+    // A typed query that matches nothing swaps the list for the status.
+    harness.focus(input);
+    harness.input(input, "zzz");
+    let view = combobox_view(&harness);
+    assert_eq!(view.expanded, "false");
+    assert!(view.list_hidden);
+    assert_eq!(status_state(&harness).as_deref(), Some("open"));
+    assert!(harness.html().contains("No frameworks match"));
+    assert_eq!(take_log(), ["zzz"]);
+
+    // Escape closes the status like the list.
+    assert!(harness.key(input, press(Key::Escape)));
+    assert_eq!(status_state(&harness).as_deref(), Some("closed"));
+    assert!(!harness.html().contains("No frameworks match"));
+
+    // The clear button empties the value and goes away with it.
+    let clear = harness.find(
+        "onclick",
+        Some((
+            "class",
+            "ui-button ui-button--ghost ui-button--icon ui-combobox__clear",
+        )),
+    );
+    harness.click(clear);
+    assert_eq!(combobox_view(&harness).value.unwrap_or_default(), "");
+    assert!(!harness.html().contains("data-ui-combobox-clear"));
+    assert_eq!(take_log(), [""]);
+}
+
+#[test]
+fn combobox_clear_button_clears_the_choice_in_select_mode() {
+    fn app() -> Element {
+        rsx! {
+            Combobox {
+                clear_label: "Clear framework",
+                default_value: "react",
+                list: "fw",
+                mode: ComboboxMode::Select,
+                name: "framework",
+                on_value_change: move |value: String| log(value),
+                options: vec![SelectOption::new("astro", "Astro"), SelectOption::new("react", "React")],
+            }
+        }
+    }
+
+    let mut harness = Harness::new(app);
+    let clear = harness.find(
+        "onclick",
+        Some((
+            "class",
+            "ui-button ui-button--ghost ui-button--icon ui-combobox__clear",
+        )),
+    );
+
+    harness.click(clear);
+    assert_eq!(combobox_view(&harness).value.unwrap_or_default(), "");
+    assert_eq!(hidden_value(&harness).unwrap_or_default(), "");
+    assert_eq!(take_log(), [""]);
+}
+
 #[test]
 fn combobox_arrow_up_opens_on_the_last_option() {
     let mut harness = Harness::new(combobox_app);

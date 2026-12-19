@@ -1510,7 +1510,16 @@ const countries = [
 export const Example = () => (
   <Stack gap="related">
     <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
-    <Combobox defaultValue="co" label="Country" list="country-options" mode="select" name="country" options={countries} />
+    <Combobox
+      clearLabel="Clear country"
+      defaultValue="co"
+      emptyMessage="No countries match"
+      label="Country"
+      list="country-options"
+      mode="select"
+      name="country"
+      options={countries}
+    />
   </Stack>
 )
 `,
@@ -2515,12 +2524,23 @@ const accent = "hsl(var(--accent))";</code></pre>
     type="text"
     value="Colombia"
   />
+  <lumen-button
+    aria-label="Clear country"
+    class="ui-combobox__clear"
+    data-ui-combobox-clear
+    hidden
+    size="icon"
+    variant="ghost"
+  >
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
   <input data-ui-combobox-value name="country" type="hidden" value="co" />
   <div class="ui-combobox__list" hidden id="ex-countries" role="listbox">
     <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
     <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
     <button data-ui-combobox-option data-value="pe" role="option" type="button">Peru</button>
   </div>
+  <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
   Form: `${elementsHeader}

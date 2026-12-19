@@ -18,6 +18,10 @@ export const resolveLumenComboboxMode = (value: unknown): LumenComboboxMode => (
 /** The hidden input that carries the chosen value in select mode. */
 export const lumenComboboxValueSelector = 'input[type="hidden"][data-ui-combobox-value]'
 
+// Optional parts, looked up when used so they can arrive after the controller starts.
+const clearSelector = '[data-ui-combobox-clear]'
+const emptySelector = '[data-ui-combobox-empty]'
+
 let nextId = 0
 
 const ignoresKeyboard = (event: KeyboardEvent, composing: boolean): boolean =>
@@ -45,6 +49,10 @@ const filterOption = (
  * the field shows the chosen option's label, the hidden input holds and submits its value, typed
  * text reverts when the list closes, and emptying the text clears the value. Select mode dispatches
  * `input` and `change` from the hidden input; text mode dispatches them from the field.
+ *
+ * Two optional parts: a `[data-ui-combobox-clear]` button, shown while an editable field has text,
+ * empties the field or the choice and returns focus to the input. A `[data-ui-combobox-empty]`
+ * status shows its `data-message` in place of the list while a typed query matches no option.
  */
 export const createLumenComboboxController = (root: HTMLElement): LumenComboboxController => {
   const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
@@ -61,6 +69,8 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
   let composing = false
   let filtering = false
   let destroyed = false
+  // Open from focus or typing until closed. The list itself stays hidden while the no-match status shows.
+  let expanded = false
   // Select mode: whether the text changed since the list last closed, and the value a reset restores.
   // A hidden input has no separate default value, so the controller keeps the first one.
   let edited = false
@@ -162,25 +172,60 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     for (const option of [...filterHidden]) writeHidden(option, false)
   }
 
+  // With a message, a typed query that matches no option swaps the list for the status. The status
+  // stays empty while closed, so screen readers announce the message when it appears.
+  const renderPopup = (): void => {
+    const status = root.querySelector<HTMLElement>(emptySelector)
+    const message = status?.dataset.message?.trim() ?? ''
+
+    const noMatch =
+      expanded && message !== '' && filtering && input.value.trim() !== '' && !items().some(item => !item.hidden)
+
+    const listOpen = expanded && !noMatch
+
+    input.setAttribute('aria-expanded', String(listOpen))
+
+    if (list.hidden === listOpen) list.hidden = !listOpen
+
+    list.dataset.state = listOpen ? 'open' : 'closed'
+
+    if (!status) return
+
+    const state = noMatch ? 'open' : 'closed'
+    const text = noMatch ? message : ''
+
+    if (status.dataset.state !== state) status.dataset.state = state
+
+    if (status.textContent !== text) status.textContent = text
+  }
+
+  // Server markup renders the clear button hidden, so it appears only where this controller runs.
+  const syncClear = (): void => {
+    const button = root.querySelector<HTMLElement>(clearSelector)
+    const hidden = destroyed || !editable() || input.value === ''
+
+    if (button && button.hidden !== hidden) button.hidden = hidden
+  }
+
   const close = (): void => {
-    input.setAttribute('aria-expanded', 'false')
+    expanded = false
 
-    if (!list.hidden) list.hidden = true
-
-    list.dataset.state = 'closed'
+    renderPopup()
 
     activate()
 
-    if (!valueInput) return
+    if (valueInput) {
+      // Select mode: emptied text clears the choice; any other typed text reverts to the chosen label.
+      if (edited && !input.value.trim()) commitValue('')
 
-    // Select mode: emptied text clears the choice; any other typed text reverts to the chosen label.
-    if (edited && !input.value.trim()) commitValue('')
+      edited = false
 
-    edited = false
+      clearFilter()
 
-    clearFilter()
+      syncText()
+    }
 
-    syncText()
+    syncClear()
   }
 
   const refresh = (): void => {
@@ -198,20 +243,25 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
     if (active && (!list.contains(active) || !available(active))) activate()
 
-    if (!editable()) close()
-    else if (valueInput && list.hidden && !edited) syncText()
+    if (!editable()) {
+      close()
+
+      return
+    }
+
+    if (valueInput && !expanded && !edited) syncText()
+
+    renderPopup()
+
+    syncClear()
   }
 
   const open = (): void => {
     if (!editable()) return
 
+    expanded = true
+
     refresh()
-
-    input.setAttribute('aria-expanded', 'true')
-
-    list.hidden = false
-
-    list.dataset.state = 'open'
   }
 
   const select = (item: HTMLElement): void => {
@@ -234,6 +284,26 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     input.dispatchEvent(new view.Event('input', { bubbles: true }))
 
     input.dispatchEvent(new view.Event('change', { bubbles: true }))
+
+    input.focus({ preventScroll: true })
+
+    close()
+  }
+
+  const clear = (): void => {
+    if (!editable()) return
+
+    if (valueInput) {
+      commitValue('')
+
+      edited = false
+    } else if (input.value !== '') {
+      input.value = ''
+
+      input.dispatchEvent(new view.Event('input', { bubbles: true }))
+
+      input.dispatchEvent(new view.Event('change', { bubbles: true }))
+    }
 
     input.focus({ preventScroll: true })
 
@@ -269,7 +339,7 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
     switch (event.key) {
       case 'Escape':
-        if (list.hidden) return
+        if (!expanded) return
 
         event.preventDefault()
 
@@ -278,7 +348,7 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
         break
 
       case 'Enter':
-        if (list.hidden) return
+        if (!expanded) return
 
         if (!active) {
           // Select mode reverts typed text first, so a form submitted by this Enter sends the shown choice.
@@ -393,6 +463,29 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
         select(option)
       }
+    },
+    { signal }
+  )
+
+  const fromClearButton = (event: Event): boolean => {
+    const button = root.querySelector(clearSelector)
+
+    return button !== null && event.composedPath().includes(button)
+  }
+
+  // Keeps focus in the input, as the options do.
+  root.addEventListener(
+    'mousedown',
+    event => {
+      if (fromClearButton(event)) event.preventDefault()
+    },
+    { signal }
+  )
+
+  root.addEventListener(
+    'click',
+    event => {
+      if (!event.defaultPrevented && fromClearButton(event)) clear()
     },
     { signal }
   )

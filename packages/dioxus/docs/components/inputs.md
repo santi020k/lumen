@@ -277,6 +277,8 @@ choices.
 | `default_value`     | `String`                      | `""`           | Initial value when uncontrolled                               |
 | `on_value_change`   | `EventHandler<String>`        |                | New text after an edit or a choice; the new choice in select  |
 | `name`              | `Option<String>`              |                | Form name: on the input, or on the hidden input in select     |
+| `clear_label`       | `Option<String>`              |                | Names an in-field clear button, shown while there is a value  |
+| `empty_message`     | `Option<String>`              |                | Status shown in place of the list when no option matches      |
 | `id`                | `Option<String>`              | `{list}-input` | Id of the input                                               |
 | `r#type`            | `String`                      | `"text"`       | The native input type                                         |
 | `disabled`          | `bool`                        | `false`        | Disables the input and keeps the list closed                  |
@@ -335,6 +337,26 @@ rsx! {
         ],
         value: country(),
         on_value_change: move |value: String| country.set(value),
+    }
+}
+```
+
+### Clear button and no-match message
+
+`clear_label` adds an in-field clear button, named by the label, while an editable field has a
+value. It empties the text, or the choice in select mode, and returns focus to the input.
+`empty_message` replaces the list with a polite status while a typed query matches no option.
+
+```rust
+rsx! {
+    Combobox {
+        clear_label: "Clear country",
+        empty_message: "No countries match",
+        label: "Country",
+        list: "countries",
+        mode: ComboboxMode::Select,
+        name: "country",
+        options: vec![SelectOption::new("co", "Colombia"), SelectOption::new("jp", "Japan")],
     }
 }
 ```
