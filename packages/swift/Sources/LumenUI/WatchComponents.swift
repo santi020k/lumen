@@ -177,7 +177,7 @@ public struct LumenWatchActionButton<Label: View>: View {
                 .overlay {
                     if state.showsLoading {
                         if reduceMotion || isLuminanceReduced {
-                            LumenIcon(name: .hourglass, size: .lg)
+                            LumenIcon(.hourglass, size: .lg)
                         } else {
                             LumenSpinner(loadingAccessibilityValue, tint: palette.foreground)
                                 .environment(\.isEnabled, true)
@@ -265,14 +265,9 @@ public struct LumenWatchStatus: View {
         self.tone = tone
     }
 
-    /// A status led by a decorative icon from the shared Lumen catalog.
-    public init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        tone: LumenWatchTone = .neutral
-    ) {
+    package init(_ title: LocalizedStringKey, source: LumenIconSource?, tone: LumenWatchTone) {
         self.title = title
-        self.icon = .catalog(icon)
+        icon = source
         self.tone = tone
     }
 
@@ -283,12 +278,12 @@ public struct LumenWatchStatus: View {
             switch icon {
             case let .system(systemName)?:
                 Label(title, systemImage: systemName)
-            case let .catalog(name)?:
+            case let icon?:
                 // Catalog icons follow the caption text size, as the SF Symbol label does.
                 Label {
                     Text(title)
                 } icon: {
-                    LumenGlyph(name, size: LumenWatchStatusMetrics.iconSize, relativeTo: .caption2)
+                    LumenGlyph(icon, size: LumenWatchStatusMetrics.iconSize, relativeTo: .caption2)
                 }
             case nil:
                 Text(title)

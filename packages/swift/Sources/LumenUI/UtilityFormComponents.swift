@@ -175,7 +175,7 @@ public struct LumenSecretValue: View {
     #if os(iOS) || os(macOS) || os(visionOS)
     private func copyButton(_ secret: String) -> some View {
         let name = LumenSecretValueRules.copyLabel(labels, label: label)
-        let glyph: LumenIconName
+        let glyph: LumenIconSource
         let tint: Color?
         let status: String
         switch model.copyFeedback.state {

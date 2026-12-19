@@ -7,12 +7,12 @@ import { formatGenerated } from './format-generated.mjs'
 
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-const outputPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenPhoneMetadata.json')
+const outputPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenPhone/Resources/LumenPhoneMetadata.json')
 
 const arkDirectory = resolve(repositoryRoot, 'packages/arkui/src/main/ets/phone')
 const arkOutputPath = resolve(arkDirectory, 'PhoneMetadata.generated.ts')
 const arkNoticesPath = resolve(repositoryRoot, 'packages/arkui/PHONE_NOTICES.md')
-const swiftNoticesPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/PHONE_NOTICES.md')
+const swiftNoticesPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenPhone/Resources/PHONE_NOTICES.md')
 const coreCountriesPath = resolve(repositoryRoot, 'packages/core/src/phone-countries.generated.ts')
 
 const check = process.argv.includes('--check')

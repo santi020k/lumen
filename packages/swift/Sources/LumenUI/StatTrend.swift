@@ -4,7 +4,7 @@ public enum LumenStatTrendDirection: Sendable {
     case up
     case down
 
-    var icon: LumenIconName { self == .up ? .arrowUp : .arrowDown }
+    var icon: LumenIconSource { self == .up ? .arrowUp : .arrowDown }
 }
 
 public enum LumenStatTrendTone: Sendable {

@@ -382,31 +382,22 @@ public struct LumenIcon: View {
 
     private let color: Color?
     private let label: LocalizedStringKey?
-    private let name: LumenIconName?
     private let size: LumenIconSize
-    private let systemName: String?
+    private let source: LumenIconSource
 
-    public init(
-        name: LumenIconName,
-        size: LumenIconSize = .md,
-        color: Color? = nil,
-        label: LocalizedStringKey? = nil
-    ) {
-        self.name = name
-        self.systemName = nil
-        self.size = size
-        self.color = color
-        self.label = label
-    }
-
+    /// An SF Symbol. Link `LumenIcons` for `init(name:size:color:label:)` with the shared catalog.
     public init(
         systemName: String,
         size: LumenIconSize = .md,
         color: Color? = nil,
         label: LocalizedStringKey? = nil
     ) {
-        self.name = nil
-        self.systemName = systemName
+        self.init(.system(systemName), size: size, color: color, label: label)
+    }
+
+    package init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil,
+                 label: LocalizedStringKey? = nil) {
+        self.source = source
         self.size = size
         self.color = color
         self.label = label
@@ -421,39 +412,32 @@ public struct LumenIcon: View {
     }
 
     @ViewBuilder private var iconImage: some View {
-        if let name {
-            Image(lumenIcon: name)
+        switch source {
+        case let .asset(name, bundle):
+            Image(name, bundle: bundle)
                 .resizable()
                 .scaledToFit()
-        } else if let systemName {
+        case let .system(systemName):
             Image(systemName: systemName)
                 .font(.system(size: size.dimension, weight: .medium))
         }
     }
 }
 
-/// Where a component's icon comes from: the shared Lumen catalog or an SF Symbol name. Components
-/// that offer both `icon:` and `systemName:` initializers store one source and keep one body.
-enum LumenIconSource: Equatable, Sendable {
-    case catalog(LumenIconName)
+/// Where an icon comes from: an SF Symbol, or a template image in a package asset catalog.
+///
+/// LumenUI draws its own chrome with SF Symbols, so it ships no images. `LumenIcons` turns a
+/// `LumenIconName` into an `.asset` source from its own bundle.
+package enum LumenIconSource: Equatable, Sendable {
     case system(String)
-}
+    case asset(String, bundle: Bundle)
 
-extension LumenIcon {
-    init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, label: LocalizedStringKey? = nil) {
-        switch source {
-        case let .catalog(name): self.init(name: name, size: size, color: color, label: label)
-        case let .system(systemName): self.init(systemName: systemName, size: size, color: color, label: label)
+    /// The icon as an `Image`, for native containers such as `Label` and `Menu`.
+    package var image: Image {
+        switch self {
+        case let .system(name): Image(systemName: name)
+        case let .asset(name, bundle): Image(name, bundle: bundle)
         }
-    }
-}
-
-public extension Image {
-    /// A shared catalog icon for native containers such as `tabItem`, `Menu`, `Label` and toolbars
-    /// that take an `Image`. The asset catalog marks every icon as a template, so it follows the
-    /// surrounding tint or foreground style.
-    init(lumenIcon name: LumenIconName) {
-        self.init(name.assetName, bundle: .module)
     }
 }
 
@@ -621,53 +605,11 @@ public struct LumenIconButton: View {
     private let label: LumenTextContent
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
-    private let name: LumenIconName?
     private let role: ButtonRole?
     private let size: LumenControlSize
-    private let systemName: String?
+    private let source: LumenIconSource
 
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole? = nil,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(name: name, label: .localized(label), intent: intent, tone: tone, size: size,
-                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
-                  disabled: disabled, action: action)
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LumenTextContent,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole? = nil,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.name = name
-        self.systemName = nil
-        self.label = label
-        self.intent = intent
-        self.tone = tone
-        self.size = size
-        self.role = role
-        self.loading = loading
-        self.loadingAccessibilityValue = loadingAccessibilityValue
-        self.disabled = disabled
-        self.action = action
-    }
-
+    /// An SF Symbol button. Link `LumenIcons` for the `name:` initializers with the shared catalog.
     public init(
         systemName: String,
         label: LocalizedStringKey,
@@ -680,7 +622,7 @@ public struct LumenIconButton: View {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.init(systemName: systemName, label: .localized(label), intent: intent, tone: tone, size: size,
+        self.init(.system(systemName), label: .localized(label), intent: intent, tone: tone, size: size,
                   role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
                   disabled: disabled, action: action)
     }
@@ -697,8 +639,24 @@ public struct LumenIconButton: View {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.name = nil
-        self.systemName = systemName
+        self.init(.system(systemName), label: label, intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    package init(
+        _ source: LumenIconSource,
+        label: LumenTextContent,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.source = source
         self.label = label
         self.intent = intent
         self.tone = tone
@@ -745,12 +703,8 @@ public struct LumenIconButton: View {
         }
     }
 
-    @ViewBuilder private func icon(size: LumenIconSize) -> some View {
-        if let name {
-            LumenIcon(name: name, size: size)
-        } else if let systemName {
-            LumenIcon(systemName: systemName, size: size)
-        }
+    private func icon(size: LumenIconSize) -> some View {
+        LumenIcon(source, size: size)
     }
 
     private var foregroundColor: Color {

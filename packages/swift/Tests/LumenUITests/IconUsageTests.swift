@@ -21,19 +21,9 @@ import Testing
         == [.info, .info, .octagonX, .circleCheck, .triangleExclamationPoint])
 }
 
-@Test func navigationItemsResolveCatalogAndSystemIconsBySelection() {
-    let catalog = LumenNavigationItem("Home", value: 1, icon: .house, selectedIcon: .houseHeart)
-    #expect(catalog.icon == .house)
-    #expect(catalog.systemName == nil)
-    #expect(catalog.iconSource(selected: false) == .catalog(.house))
-    #expect(catalog.iconSource(selected: true) == .catalog(.houseHeart))
-
-    let unselectedOnly = LumenNavigationItem("Inbox", value: 2, icon: .inbox)
-    #expect(unselectedOnly.selectedIcon == nil)
-    #expect(unselectedOnly.iconSource(selected: true) == .catalog(.inbox))
-
+@Test func navigationItemsResolveSystemIconsBySelection() {
     let system = LumenNavigationItem("Home", value: 1, systemName: "house", selectedSystemName: "house.fill")
-    #expect(system.icon == nil)
+    #expect(system.icon == .system("house"))
     #expect(system.iconSource(selected: false) == .system("house"))
     #expect(system.iconSource(selected: true) == .system("house.fill"))
 
@@ -44,27 +34,31 @@ import Testing
     #expect(LumenNavigationItem("Plain", value: 3).iconSource(selected: true) == nil)
 }
 
-@MainActor @Test func catalogIconInitializersSitBesideSymbolInitializers() {
-    _ = LumenEmptyState("No results", icon: .searchX).body
-    _ = LumenEmptyState("No results", icon: .searchX, description: "Try another term", layout: .compact) {
-        LumenButton("Clear filters") {}
-    }.body
+@Test func chromeIconsAreSystemSymbols() {
+    // LumenUI ships no images: every glyph it draws for its own chrome is an SF Symbol.
+    let chrome: [LumenIconSource] = [.check, .chevronDown, .chevronsUpDown, .circleCheck, .info, .octagonX,
+                                     .triangleExclamationPoint, .x, .zoomIn]
+    for icon in chrome {
+        guard case .system = icon else {
+            Issue.record("\(icon) is not an SF Symbol")
+            continue
+        }
+    }
+}
+
+@MainActor @Test func symbolInitializersCoverEveryIconComponent() {
     _ = LumenEmptyState("Nothing here", systemName: "tray").body
-    _ = LumenBanner("Saved", icon: .circleCheck, variant: .success).body
+    _ = LumenBanner("Saved", systemName: "checkmark.circle", variant: .success).body
     _ = LumenBanner("Heads up", variant: .warning, onDismiss: {}).body
-    _ = LumenStat("Revenue", value: "$12k", icon: .chartLine, tone: .success).body
-    _ = LumenStat("Revenue", value: "$12k", detail: "This month", density: .compact, icon: .chartLine).body
-    _ = LumenGauge("Storage", value: 40, valueLabel: "40%", icon: .hardDrive).body
-    _ = LumenStatusBar("Ready", tone: .success, icon: .badgeCheck).body
-    _ = LumenStatusBar("Syncing", icon: .refreshCw) { Text("2 of 3") }.body
-    _ = LumenMenuItem("Archive", icon: .archive, disabled: true, action: {})
-    _ = LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
-    _ = Image(lumenIcon: .house)
+    _ = LumenStat("Revenue", value: "$12k", systemName: "chart.bar", tone: .success).body
+    _ = LumenStatusBar("Ready", tone: .success, systemName: "checkmark.seal").body
+    _ = LumenMenuItem("Delete", systemName: "trash", role: .destructive, action: {})
+    _ = LumenAttachment("notes.txt").body
+    _ = LumenAttachment("photo.heic", systemName: "photo").body
 }
 
 #if os(iOS) || os(macOS) || os(visionOS)
-@MainActor @Test func settingsRowsAcceptCatalogIcons() {
-    _ = LumenSettingsRow("Privacy", description: "No data collected", icon: .shieldCheck) { EmptyView() }.body
+@MainActor @Test func settingsRowsAcceptSystemIcons() {
     _ = LumenSettingsRow("Privacy", systemName: "hand.raised") { EmptyView() }.body
 }
 

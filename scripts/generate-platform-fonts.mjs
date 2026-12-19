@@ -16,7 +16,7 @@ const androidFontResource = id => `lumen_${id.replaceAll('-', '_')}`
 const webDirectories = ['packages/lumen/fonts', 'packages/core/fonts']
 
 const nativeDirectories = {
-  swift: { directory: 'packages/swift/Sources/LumenUI/Resources/Fonts', name: (_id, font) => font.variable },
+  swift: { directory: 'packages/swift/Sources/LumenFonts/Resources/Fonts', name: (_id, font) => font.variable },
   compose: { directory: 'packages/compose/fonts/src/main/res/font', name: id => `${androidFontResource(id)}.ttf` },
   reactNative: { directory: 'packages/react-native/fonts', name: (_id, font) => font.variable },
   arkUI: { directory: 'packages/arkui/src/main/resources/rawfile/lumen-fonts', name: (_id, font) => font.variable },
@@ -26,8 +26,8 @@ const nativeDirectories = {
 const noticeTargets = [
   'packages/lumen/FONT_NOTICES.md',
   'packages/core/FONT_NOTICES.md',
-  // SwiftPM processes Resources, so the notice ships inside the LumenUI resource bundle.
-  'packages/swift/Sources/LumenUI/Resources/FONT_NOTICES.md',
+  // SwiftPM processes Resources, so the notice ships inside the LumenFonts resource bundle.
+  'packages/swift/Sources/LumenFonts/Resources/FONT_NOTICES.md',
   'packages/compose/fonts/FONT_NOTICES.md',
   // Ships inside the lumen-compose-fonts AAR under its own path, so no other Lumen AAR clashes with it.
   'packages/compose/fonts/src/main/resources/META-INF/lumen-compose-fonts/FONT_NOTICES.md',

@@ -11,9 +11,9 @@ const reactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.ge
 const nativeIconDictionaryPath = join(repositoryRoot, 'icons/native-icon-words.generated.txt')
 const reactNativeGraphicsPath = join(repositoryRoot, 'packages/react-native/src/static-icons')
 const reactNativeGraphicExportsPath = join(repositoryRoot, 'packages/react-native/src/static-icon-exports.generated.ts')
-const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Icons.generated.swift')
+const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenIcons/Icons.generated.swift')
 
-const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
+const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenIcons/Resources/LumenIcons.xcassets')
 
 const composeRoot = join(repositoryRoot, 'packages/compose')
 const composeKotlin = 'src/main/kotlin/com/santi020k/lumen'

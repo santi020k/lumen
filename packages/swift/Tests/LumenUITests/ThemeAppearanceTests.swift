@@ -235,5 +235,19 @@ struct ThemeAppearanceTests {
             }
         }
     }
+
+    @MainActor @Test
+    func themesFollowTheHostAppearanceByDefault() async throws {
+        for hostScheme in [ColorScheme.light, .dark] {
+            let observation = AppearanceObservation()
+            let theme: LumenTheme = hostScheme == .light ? .dark : .light
+            try await observeAppearance(
+                AppearanceProbe(observation: observation).lumenTheme(theme),
+                observation: observation, expected: hostScheme, hostScheme: hostScheme,
+                fixture: "host-\(hostScheme)-default"
+            )
+            #expect(observation.themeScheme == theme.scheme)
+        }
+    }
 }
 #endif

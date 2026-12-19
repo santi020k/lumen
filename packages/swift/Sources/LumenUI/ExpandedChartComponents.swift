@@ -33,7 +33,7 @@ public struct LumenBoxPlotDatum: Sendable {
     var statistics: [Double?] { [min, q1, median, q3, max] }
 }
 
-public struct LumenBoxPlotLabels: Sendable {
+public struct LumenBoxPlotStatisticLabels: Sendable {
     public let minimum: String
     public let firstQuartile: String
     public let median: String
@@ -244,9 +244,9 @@ public struct LumenBoxPlot: View {
     private let heading: String?
     private let description: String?
     private let suppliedLabels: LumenChartLabels
-    private let statisticLabels: LumenBoxPlotLabels
+    private let statisticLabels: LumenBoxPlotStatisticLabels
     private let showData: Bool
-    public init(data: [LumenBoxPlotDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, statisticLabels: LumenBoxPlotLabels = .init(), showData: Bool = true) {
+    public init(data: [LumenBoxPlotDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, statisticLabels: LumenBoxPlotStatisticLabels = .init(), showData: Bool = true) {
         self.data = data; self.label = label; self.domain = domain; self.heading = heading; self.description = description; self.suppliedLabels = labels; self.statisticLabels = statisticLabels; self.showData = showData
     }
     private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }

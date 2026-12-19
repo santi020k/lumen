@@ -5,27 +5,31 @@ import SwiftUI
 import Testing
 @testable import LumenUI
 
+/// Font availability for theme resolution, injected so these tests never depend on whether a test
+/// in the same process registered fonts. `LumenFontsTests` covers the real registry.
+private let allFonts: (String) -> Bool = { _ in true }
+private let noFonts: (String) -> Bool = { _ in false }
+
 private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
-    (.luminous, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.03)),
-    (.voltage, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025)),
-    (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
-                                   headingWeight: 800, headingTracking: -0.035)),
-    (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0)),
-    (.studio, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02)),
-    (.aura, LumenThemeTypography(family: "Geist", resource: "Geist", headingWeight: 600, headingTracking: -0.03))
+    (.luminous, LumenThemeTypography(family: "Manrope", headingWeight: 700, headingTracking: -0.03)),
+    (.voltage, LumenThemeTypography(family: "Inter", headingWeight: 600, headingTracking: -0.025)),
+    (.signal, LumenThemeTypography(family: "Bricolage Grotesque", headingWeight: 800, headingTracking: -0.035)),
+    (.classic, LumenThemeTypography(family: "Montserrat", headingWeight: 700, headingTracking: 0)),
+    (.studio, LumenThemeTypography(family: "Inter", headingWeight: 600, headingTracking: -0.02)),
+    (.aura, LumenThemeTypography(family: "Geist", headingWeight: 600, headingTracking: -0.03))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
     // Paper keeps the system body font; santi020k names Inter like the site and keeps the foundation headings.
     #expect(LumenNamedTheme.paper.typography == nil)
-    #expect(LumenNamedTheme.santi020k.typography == LumenThemeTypography(family: "Inter", resource: "Inter"))
+    #expect(LumenNamedTheme.santi020k.typography == LumenThemeTypography(family: "Inter"))
     for (definition, fontFamily) in [(LumenNamedTheme.santi020k, Optional("Inter")), (.paper, nil)] {
         #expect(definition.controlShape == .rounded)
         #expect(definition.elevation == nil)
         #expect(definition.borderWidth == nil)
         #expect(definition.density == .comfortable)
         for scheme in [LumenColorScheme.light, .dark] {
-            let theme = LumenTheme(definition, scheme: scheme)
+            let theme = LumenTheme(definition, scheme: scheme, fontEnabled: allFonts)
             #expect(theme.buttonRadius == theme.controlRadius)
             #expect(theme.controlBorderWidth == 1)
             #expect(theme.appearance.borderWidth == 1)
@@ -36,7 +40,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     }
     #expect(LumenTheme.light.elevation == nil)
     #expect(LumenTheme.light.buttonRadius == LumenRadius.sm)
-    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == "Inter")
+    #expect(LumenTheme(preset: .glass, scheme: .light, fontEnabled: allFonts).fontFamily == "Inter")
 }
 
 @Test func newNamedThemesCarryTheirTokenTreatments() {
@@ -120,7 +124,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 
 @Test func headingWeightsMapToNativeFontWeights() {
     func weight(_ value: Int) -> Font.Weight {
-        LumenThemeTypography(family: "Example", resource: "Example", headingWeight: value).headingFontWeight
+        LumenThemeTypography(family: "Example", headingWeight: value).headingFontWeight
     }
     #expect(weight(100) == .thin)
     #expect(weight(400) == .regular)
@@ -131,35 +135,30 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(weight(1000) == .black)
 }
 
-@Test func bundledFontsRegisterOnceAndResolveTheirFamilies() async {
-    for (_, typography) in bundledThemes {
-        #expect(LumenFontRegistry.register(typography))
-        #expect(LumenFontRegistry.register(typography))
-        #expect(LumenFontRegistry.isAvailable(family: typography.family))
-    }
-    // Concurrent first use is serialized and every caller sees the same result.
-    let results = await withTaskGroup(of: Bool.self) { group in
-        for _ in 0..<16 {
-            group.addTask { LumenFontRegistry.register(bundledThemes[0].1) }
-        }
-        return await group.reduce(into: [Bool]()) { $0.append($1) }
-    }
-    #expect(results.allSatisfy { $0 })
-
+@Test func themeFamiliesWaitUntilTheyAreEnabled() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let theme = LumenTheme(.signal, scheme: scheme)
-        #expect(theme.fontFamily == "Bricolage Grotesque")
-        #expect(theme.textStyles.title != LumenTheme(.santi020k, scheme: scheme).textStyles.title)
-        #expect(theme.textStyles.body != LumenTheme(.santi020k, scheme: scheme).textStyles.body)
+        let system = LumenTheme(.signal, scheme: scheme, fontEnabled: noFonts)
+        #expect(system.fontFamily == nil)
+        #expect(system.textStyles.body == LumenTextStyles().body)
+        #expect(system.textStyles.title == .title2.weight(.heavy))
+        #expect(system.font(.callout, weight: .bold) == Font.system(.callout).weight(.bold))
+
+        let enabled = LumenTheme(.signal, scheme: scheme, fontEnabled: { $0 == "Bricolage Grotesque" })
+        #expect(enabled.fontFamily == "Bricolage Grotesque")
+        #expect(enabled.textStyles.title != system.textStyles.title)
+        #expect(enabled.textStyles.body != system.textStyles.body)
+        // Another theme's family stays off.
+        #expect(LumenTheme(.aura, scheme: scheme, fontEnabled: { $0 == "Bricolage Grotesque" }).fontFamily == nil)
     }
 }
 
-@Test func missingFontResourcesFallBackToSystemFonts() {
-    let missing = LumenThemeTypography(family: "Lumen Missing Family", resource: "LumenMissingFont",
-                                       headingWeight: 800, headingTracking: -0.02)
-    #expect(!LumenFontRegistry.register(missing))
-    #expect(!LumenFontRegistry.register(missing))
+@Test func theRegistryOnlyEnablesInstalledFamilies() {
+    #expect(!LumenFontRegistry.enable(family: "Lumen Missing Family"))
+    #expect(!LumenFontRegistry.isEnabled(family: "Lumen Missing Family"))
+}
 
+@Test func unregisteredFamiliesFallBackToSystemFonts() {
+    let missing = LumenThemeTypography(family: "Lumen Missing Family", headingWeight: 800, headingTracking: -0.02)
     let definition = LumenNamedTheme(light: LumenColors.light, dark: LumenColors.dark, typography: missing)
     let theme = LumenTheme(definition, scheme: .light)
     #expect(theme.fontFamily == nil)
@@ -213,7 +212,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 
 @Test func bundledTextStylesCarryExplicitWeights() {
     for (definition, typography) in bundledThemes {
-        let theme = LumenTheme(definition, scheme: .light)
+        let theme = LumenTheme(definition, scheme: .light, fontEnabled: allFonts)
         let family = typography.family
         #expect(theme.textStyles.body == lumenCustomFont(family, .body, weight: .regular))
         #expect(theme.textStyles.caption == lumenCustomFont(family, .caption, weight: .regular))
@@ -226,88 +225,25 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     }
 }
 
-#if os(macOS)
-@MainActor private func selectionPixels<Content: View>(_ content: Content, theme: LumenTheme) throws -> Data {
-    let renderer = ImageRenderer(content: content
-        .frame(width: 320)
-        .padding(8)
-        .lumenTheme(theme))
-    let image = try #require(renderer.cgImage)
-    let bitmap = NSBitmapImageRep(cgImage: image)
-    return try #require(bitmap.representation(using: .png, properties: [:]))
-}
-
-@MainActor @Test func checkboxAndRadioLabelsRenderTheSelectedFontFamily() throws {
-    let font = LumenThemeTypography(family: "Montserrat", resource: "Montserrat")
-    let themed = LumenTheme(LumenNamedTheme(
-        light: LumenColors.light, dark: LumenColors.dark, typography: font
-    ), scheme: .light)
-    let system = LumenTheme(colors: LumenColors.light, scheme: .light)
-    let checkbox = LumenCheckbox("Project notifications", isChecked: .constant(true),
-                                 description: "Receive an update when a project changes.")
-    let radio = LumenRadioGroup("Delivery", selection: .constant("daily"), options: [
-        LumenSelectionOption("Daily summary", value: "daily", description: "One update each morning.")
-    ])
-    #expect(try selectionPixels(checkbox, theme: themed) != selectionPixels(checkbox, theme: system))
-    #expect(try selectionPixels(radio, theme: themed) != selectionPixels(radio, theme: system))
-}
-
-/// Fraction of ink coverage for a line of text rendered black on white.
-@MainActor private func inkCoverage(_ font: Font) throws -> Double {
-    let content = Text("The quick brown fox jumps 0123")
-        .font(font)
-        .foregroundStyle(.black)
-        .fixedSize()
-        .padding(4)
-        .background(.white)
-    let renderer = ImageRenderer(content: content)
-    renderer.scale = 2
-    let image = try #require(renderer.cgImage)
-    let bitmap = NSBitmapImageRep(cgImage: image)
-    var ink = 0.0
-    for x in 0..<bitmap.pixelsWide {
-        for y in 0..<bitmap.pixelsHigh {
-            let pixel = try #require(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
-            ink += 1 - (pixel.redComponent + pixel.greenComponent + pixel.blueComponent) / 3
-        }
-    }
-    return ink / Double(bitmap.pixelsWide * bitmap.pixelsHigh)
-}
-
-@MainActor @Test func bundledBodyTextRendersNearSystemRegularStrokeWeight() throws {
-    let system = try inkCoverage(.body)
-    for (definition, typography) in bundledThemes {
-        let theme = LumenTheme(definition, scheme: .light)
-        let body = try inkCoverage(theme.textStyles.body)
-        let bare = try inkCoverage(.custom(typography.family, size: lumenBasePointSize(.body), relativeTo: .body))
-        let heavy = try inkCoverage(lumenCustomFont(typography.family, .body, weight: .heavy))
-        let light = try inkCoverage(lumenCustomFont(typography.family, .body, weight: .light))
-        #expect(body > system * 0.7 && body < system * 1.4)
-        #expect(bare <= body * 1.05, "The family name resolves its regular instance, not the variable default")
-        // Explicit weights reach the variable font's weight axis.
-        #expect(heavy > body * 1.15)
-        #expect(light < body * 0.95)
-    }
-}
-#endif
-
-@Test func defaultFoundationRegistersInterWithoutReplacingNamedTypography() {
-    #expect(LumenTheme.light.fontFamily == "Inter")
-    #expect(LumenTheme.dark.fontFamily == "Inter")
-    #expect(LumenTheme(preset: .default, scheme: .dark).fontFamily == "Inter")
+@Test func defaultFoundationUsesInterOnlyOnceEnabled() {
+    let system = LumenTheme(preset: .default, scheme: .light, fontEnabled: noFonts)
+    #expect(system.fontFamily == nil)
+    #expect(system.textStyles.body == LumenTextStyles().body)
+    #expect(LumenTheme(preset: .default, scheme: .dark, fontEnabled: allFonts).fontFamily == "Inter")
     // Glass shares the foundation font, as on the web.
-    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == "Inter")
-    let glass = LumenTheme(preset: .glass, scheme: .dark).textStyles
-    let foundation = LumenTheme(preset: .default, scheme: .dark).textStyles
+    #expect(LumenTheme(preset: .glass, scheme: .light, fontEnabled: allFonts).fontFamily == "Inter")
+    let glass = LumenTheme(preset: .glass, scheme: .dark, fontEnabled: allFonts).textStyles
+    let foundation = LumenTheme(preset: .default, scheme: .dark, fontEnabled: allFonts).textStyles
     #expect(glass.title == foundation.title)
     #expect(glass.body == foundation.body)
     let custom = LumenTextStyles(body: .system(.body, design: .monospaced))
-    #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom).textStyles.body == custom.body)
+    #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom, fontEnabled: allFonts).textStyles.body
+        == custom.body)
 }
 
 @Test func classicKeepsItsHistoricalFoundation() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let theme = LumenTheme(.classic, scheme: scheme)
+        let theme = LumenTheme(.classic, scheme: scheme, fontEnabled: allFonts)
         #expect(theme.fontFamily == "Montserrat")
         #expect(theme.controlRadius == 6)
         #expect(theme.actionFill == theme.colors.brandSolid)
@@ -317,7 +253,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 
 @Test func studioPairsInkActionsWithOneBlueOnFlatCompactSurfaces() throws {
     for scheme in [LumenColorScheme.light, .dark] {
-        let theme = LumenTheme(.studio, scheme: scheme)
+        let theme = LumenTheme(.studio, scheme: scheme, fontEnabled: allFonts)
         #expect(theme.fontFamily == "Inter")
         #expect(theme.controlRadius == 4)
         #expect([theme.surfaceRadius(.sm), theme.surfaceRadius(.md), theme.surfaceRadius(.lg)] == [4, 6, 8])
@@ -377,7 +313,7 @@ private func auraContrast(_ first: Color, _ second: Color) throws -> Double {
 
 @Test func auraPairsGeistAndGlowWithAReadableBrandGradient() throws {
     for scheme in [LumenColorScheme.light, .dark] {
-        let theme = LumenTheme(.aura, scheme: scheme)
+        let theme = LumenTheme(.aura, scheme: scheme, fontEnabled: allFonts)
         let colors = theme.colors
         #expect(theme.fontFamily == "Geist")
         #expect(theme.controlRadius == 8)

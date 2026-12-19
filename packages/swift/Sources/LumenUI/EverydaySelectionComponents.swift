@@ -1,7 +1,6 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
-public enum LumenSelectionOrientation: Sendable { case vertical, horizontal }
 public enum LumenSelectionCardVariant: Sendable { case outline, soft }
 
 /// Shared data for a toggle group or selection card, with application-localized copy.
@@ -9,13 +8,19 @@ public struct LumenSelectionCardOption: Identifiable, Equatable, Sendable {
     public let id: String
     public let label: String
     public let description: String?
-    public let icon: LumenIconName?
+    /// The decorative icon: an SF Symbol here, or a catalog icon through `LumenIcons`.
+    package let icon: LumenIconSource?
     public let isDisabled: Bool
 
-    public init(id: String, label: String, description: String? = nil, icon: LumenIconName? = nil,
+    public init(id: String, label: String, description: String? = nil, systemName: String? = nil,
                 isDisabled: Bool = false) {
+        self.init(id: id, label: label, description: description, source: systemName.map(LumenIconSource.system),
+                  isDisabled: isDisabled)
+    }
+
+    package init(id: String, label: String, description: String?, source: LumenIconSource?, isDisabled: Bool) {
         self.id = id; self.label = label; self.description = description
-        self.icon = icon; self.isDisabled = isDisabled
+        icon = source; self.isDisabled = isDisabled
     }
 }
 
@@ -36,20 +41,26 @@ public struct LumenToggleButton: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenToolbarScope) private var toolbar
     private let label: String
-    private let icon: LumenIconName?
+    private let icon: LumenIconSource?
     private let iconOnly: Bool
     private let disabled: Bool
 
-    public init(_ label: String, isPressed: Binding<Bool>, icon: LumenIconName? = nil,
+    public init(_ label: String, isPressed: Binding<Bool>, systemName: String? = nil,
                 iconOnly: Bool = false, disabled: Bool = false) {
-        self.label = label; _isPressed = isPressed; self.icon = icon
+        self.init(label, isPressed: isPressed, source: systemName.map(LumenIconSource.system), iconOnly: iconOnly,
+                  disabled: disabled)
+    }
+
+    package init(_ label: String, isPressed: Binding<Bool>, source: LumenIconSource?,
+                 iconOnly: Bool = false, disabled: Bool = false) {
+        self.label = label; _isPressed = isPressed; icon = source
         self.iconOnly = iconOnly; self.disabled = disabled
     }
 
     public var body: some View {
         Button { if isEnabled && !disabled { isPressed.toggle() } } label: {
             HStack(spacing: toolbar == nil ? LumenSpacing.xs : LumenToolbarMetrics.contentGap) {
-                if let icon { LumenIcon(name: icon, size: .sm) }
+                if let icon { LumenIcon(icon, size: .sm) }
                 if !iconOnly || icon == nil { Text(verbatim: label) }
             }
         }
@@ -138,7 +149,7 @@ public struct LumenToggleGroup: View {
                 get: { selection.contains(item.id) },
                 set: { selection = lumenEverydaySelection(selection, id: item.id, selected: $0,
                                                           enabled: isEnabled && !item.isDisabled) }
-            ), icon: item.icon, disabled: item.isDisabled)
+            ), source: item.icon, disabled: item.isDisabled)
         }
     }
 }
@@ -151,14 +162,14 @@ public struct LumenCheckboxGroup: View {
     private let options: [LumenSelectionOption<String>]
     private let description: String?
     private let errorMessage: String?
-    private let orientation: LumenSelectionOrientation
+    private let orientation: Axis
     private let disabled: Bool
     private let required: Bool
     private let requiredLabel: String
 
     public init(_ label: String, selection: Binding<Set<String>>, options: [LumenSelectionOption<String>],
                 description: String? = nil, errorMessage: String? = nil,
-                orientation: LumenSelectionOrientation = .vertical, disabled: Bool = false,
+                orientation: Axis = .vertical, disabled: Bool = false,
                 required: Bool = false, requiredLabel: String = "Required") {
         self.label = label; _selection = selection; self.options = options; self.description = description
         self.errorMessage = errorMessage; self.orientation = orientation; self.disabled = disabled
@@ -197,7 +208,7 @@ public struct LumenCheckboxGroup: View {
 }
 
 struct LumenEverydayOptionLayout<Content: View>: View {
-    let orientation: LumenSelectionOrientation
+    let orientation: Axis
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -215,16 +226,22 @@ public struct LumenCheckboxCard<Addon: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     private let label: String
     private let description: String?
-    private let icon: LumenIconName?
+    private let icon: LumenIconSource?
     private let variant: LumenSelectionCardVariant
     private let invalid: Bool
     private let disabled: Bool
     private let addon: Addon
 
-    public init(_ label: String, isOn: Binding<Bool>, description: String? = nil, icon: LumenIconName? = nil,
+    public init(_ label: String, isOn: Binding<Bool>, description: String? = nil, systemName: String? = nil,
                 variant: LumenSelectionCardVariant = .outline, invalid: Bool = false, disabled: Bool = false,
                 @ViewBuilder addon: () -> Addon) {
-        self.label = label; _isOn = isOn; self.description = description; self.icon = icon
+        self.init(label, isOn: isOn, description: description, source: systemName.map(LumenIconSource.system),
+                  variant: variant, invalid: invalid, disabled: disabled, addon: addon)
+    }
+
+    package init(_ label: String, isOn: Binding<Bool>, description: String?, source: LumenIconSource?,
+                 variant: LumenSelectionCardVariant, invalid: Bool, disabled: Bool, addon: () -> Addon) {
+        self.label = label; _isOn = isOn; self.description = description; icon = source
         self.variant = variant; self.invalid = invalid; self.disabled = disabled; self.addon = addon()
     }
 
@@ -242,9 +259,9 @@ public struct LumenCheckboxCard<Addon: View>: View {
 }
 
 public extension LumenCheckboxCard where Addon == EmptyView {
-    init(_ label: String, isOn: Binding<Bool>, description: String? = nil, icon: LumenIconName? = nil,
+    init(_ label: String, isOn: Binding<Bool>, description: String? = nil, systemName: String? = nil,
          variant: LumenSelectionCardVariant = .outline, invalid: Bool = false, disabled: Bool = false) {
-        self.init(label, isOn: isOn, description: description, icon: icon, variant: variant,
+        self.init(label, isOn: isOn, description: description, systemName: systemName, variant: variant,
                   invalid: invalid, disabled: disabled) { EmptyView() }
     }
 }
@@ -256,12 +273,12 @@ public struct LumenRadioCardGroup: View {
     private let label: String
     private let options: [LumenSelectionCardOption]
     private let variant: LumenSelectionCardVariant
-    private let orientation: LumenSelectionOrientation
+    private let orientation: Axis
     private let errorMessage: String?
     private let disabled: Bool
 
     public init(_ label: String, selection: Binding<String>, options: [LumenSelectionCardOption],
-                variant: LumenSelectionCardVariant = .outline, orientation: LumenSelectionOrientation = .vertical,
+                variant: LumenSelectionCardVariant = .outline, orientation: Axis = .vertical,
                 errorMessage: String? = nil, disabled: Bool = false) {
         self.label = label; _selection = selection; self.options = options; self.variant = variant
         self.orientation = orientation; self.errorMessage = errorMessage; self.disabled = disabled
@@ -298,7 +315,7 @@ private struct LumenEverydaySelectionCard<Addon: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     let label: String
     let description: String?
-    let icon: LumenIconName?
+    let icon: LumenIconSource?
     let selected: Bool
     let radio: Bool
     let variant: LumenSelectionCardVariant
@@ -316,7 +333,7 @@ private struct LumenEverydaySelectionCard<Addon: View>: View {
             } else {
                 LumenCheckIndicator(checked: selected, tint: theme.colors.brand)
             }
-            if let icon { LumenIcon(name: icon, size: .sm, color: theme.colors.inkSoft) }
+            if let icon { LumenIcon(icon, size: .sm, color: theme.colors.inkSoft) }
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(verbatim: label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
                 if let description { Text(verbatim: description).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft) }

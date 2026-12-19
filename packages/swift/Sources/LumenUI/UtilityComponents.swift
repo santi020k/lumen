@@ -28,7 +28,7 @@ extension View {
     /// Presented content (popovers, sheets, dialogs, menus and tooltips) inherits the environment of
     /// the control that opened it. Applied to that content, this leaves the toolbar, so its buttons
     /// and dividers keep their usual size.
-    func lumenOutsideToolbar() -> some View {
+    package func lumenOutsideToolbar() -> some View {
         environment(\.lumenToolbarScope, nil)
     }
 }

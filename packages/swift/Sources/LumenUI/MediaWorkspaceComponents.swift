@@ -230,7 +230,7 @@ enum LumenMediaViewportMetrics {
 
 /// The catalog glyph for each viewport action, and the hairlines that group zoom, fit and pan.
 enum LumenMediaViewportIcon {
-    static func resolve(_ action: LumenMediaViewportAction) -> LumenIconName {
+    static func resolve(_ action: LumenMediaViewportAction) -> LumenIconSource {
         switch action {
         case .zoomIn: .zoomIn
         case .zoomOut: .zoomOut
@@ -339,7 +339,7 @@ public struct LumenMediaThumbnail<Content: View>: View {
     private func checkBadge(_ chrome: LumenMediaThumbnailChrome) -> some View {
         ZStack {
             Circle().fill(chrome.badgeFill)
-            Image(lumenIcon: .check)
+            LumenIconSource.check.image
                 .resizable()
                 .scaledToFit()
                 .frame(width: LumenMediaThumbnailChrome.checkGlyphSize, height: LumenMediaThumbnailChrome.checkGlyphSize)

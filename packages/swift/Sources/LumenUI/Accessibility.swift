@@ -14,7 +14,7 @@ enum LumenValidationState {
 
 extension View {
     @ViewBuilder
-    func lumenAccessibilityHint(_ hint: LumenTextContent?) -> some View {
+    package func lumenAccessibilityHint(_ hint: LumenTextContent?) -> some View {
         if let hint {
             accessibilityHint(hint.text)
         } else {
@@ -23,7 +23,7 @@ extension View {
     }
 
     @ViewBuilder
-    func lumenAccessibilityHint(_ hint: LocalizedStringKey?) -> some View {
+    package func lumenAccessibilityHint(_ hint: LocalizedStringKey?) -> some View {
         if let hint {
             accessibilityHint(hint)
         } else {
@@ -32,7 +32,7 @@ extension View {
     }
 
     @ViewBuilder
-    func lumenAccessibilityHint(_ hint: String?) -> some View {
+    package func lumenAccessibilityHint(_ hint: String?) -> some View {
         if let hint {
             accessibilityHint(Text(verbatim: hint))
         } else {

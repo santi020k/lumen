@@ -557,10 +557,7 @@ const swiftStyle = theme => {
       ? ''
       : `, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking}`
 
-  if (typography)
-    args.push(
-      `typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}${heading})`
-    )
+  if (typography) args.push(`typography: .init(family: ${JSON.stringify(typography.family)}${heading})`)
 
   if (theme.controlShape) args.push(`controlShape: .${theme.controlShape}`)
 

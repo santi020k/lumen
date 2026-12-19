@@ -258,18 +258,7 @@ public struct LumenSettingsRow<Control: View>: View {
                   control: control)
     }
 
-    /// A settings row led by a decorative icon from the shared Lumen catalog.
-    public init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        action: (() -> Void)? = nil,
-        @ViewBuilder control: () -> Control
-    ) {
-        self.init(title, description: description, source: .catalog(icon), action: action, control: control)
-    }
-
-    private init(
+    package init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey?,
         source: LumenIconSource?,
@@ -344,16 +333,6 @@ public extension LumenSettingsRow where Control == EmptyView {
     ) {
         self.init(title, description: description, systemName: systemName, action: action) { EmptyView() }
     }
-
-    /// A navigation row led by a decorative icon from the shared Lumen catalog.
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        action: @escaping () -> Void
-    ) {
-        self.init(title, description: description, icon: icon, action: action) { EmptyView() }
-    }
 }
 
 /// Settings row geometry and the navigation indicator shared with Compose and React Native.
@@ -361,7 +340,7 @@ enum LumenSettingsRowMetrics {
     /// `3.5rem`.
     static let minHeight: CGFloat = 56
     /// The trailing indicator of a row that navigates; it mirrors in right-to-left layouts.
-    static let navigationIcon = LumenIconName.chevronRight
+    static let navigationIcon = LumenIconSource.chevronRight
     static let navigationIconSize: CGFloat = 16
 }
 

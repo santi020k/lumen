@@ -723,8 +723,10 @@ exclude = [
     "packages/core/src/component-icons.generated.ts",
     "packages/core/src/icon-modules.generated.ts",
     "packages/react-native/src/icons.generated.tsx",
-    "packages/swift/Sources/LumenUI/Icons.generated.swift",
-    "packages/swift/Sources/LumenUI/Resources/**",
+    "packages/swift/Sources/LumenIcons/Icons.generated.swift",
+    "packages/swift/Sources/LumenIcons/Resources/**",
+    "packages/swift/Sources/LumenPhone/Resources/**",
+    "packages/swift/Sources/LumenFonts/Resources/**",
     "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIconCatalog.generated.kt",
     "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIcons.generated.kt",
     "packages/dioxus/src/icons/brand.rs",
@@ -832,6 +834,17 @@ words = [
     "Strs",
     "usvg",
     "wxyz",
+]
+
+[[overrides]]
+files = [
+    "packages/swift/Sources/**/*.swift",
+    "packages/swift/Tests/**/*.swift",
+]
+words = [
+    "thumbsdown",
+    "thumbsup",
+    "xmark",
 ]
 
 [[overrides]]

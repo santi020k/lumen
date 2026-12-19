@@ -1,7 +1,7 @@
 // cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -157,7 +157,10 @@ let package = Package(
         .executableTarget(
             name: "SwiftTaggedConsumer",
             dependencies: [
-                .product(name: "LumenUI", package: "lumen")
+                .product(name: "LumenUI", package: "lumen"),
+                .product(name: "LumenIcons", package: "lumen"),
+                .product(name: "LumenPhone", package: "lumen"),
+                .product(name: "LumenFonts", package: "lumen")
             ]
         ),
         .executableTarget(
@@ -194,15 +197,27 @@ struct SwiftWidgetTaggedConsumer: App {
 
   await writeFile(
     join(consumerDirectory, 'Sources', 'SwiftTaggedConsumer', 'SwiftTaggedConsumer.swift'),
-    `import LumenUI
+    `import LumenFonts
+import LumenIcons
+import LumenPhone
+import LumenUI
 import SwiftUI
 
 @main
 struct SwiftTaggedConsumer: App {
+    init() {
+        LumenFonts.register()
+    }
+
     var body: some Scene {
         WindowGroup {
             LumenSurface {
                 LumenText("Tagged Lumen consumer", variant: .title)
+                LumenIcon(name: .house, label: "Home")
+                LumenIcon(systemName: "house", label: "Home")
+                #if os(iOS) || os(macOS) || os(visionOS)
+                LumenCountryFlag(regionCode: "CO")
+                #endif
             }
             .lumenTheme(.light)
         }
@@ -238,23 +253,46 @@ struct SwiftTaggedConsumer: App {
     access(join(checkoutDirectory, 'packages', 'swift', 'THIRD_PARTY_NOTICES.md')),
     access(join(checkoutDirectory, 'packages', 'swift-widget', 'README.md')),
     access(join(checkoutDirectory, 'packages', 'swift-widget', 'Sources', 'LumenWidgetUI', 'WidgetComponents.swift')),
+    access(join(checkoutDirectory, 'packages', 'swift', 'Sources', 'LumenTokens', 'Tokens.generated.swift')),
     access(
       join(
         checkoutDirectory,
         'packages',
         'swift',
         'Sources',
-        'LumenUI',
+        'LumenIcons',
         'Resources',
         'LumenIcons.xcassets',
         'Contents.json'
       )
-    )
+    ),
+    access(
+      join(
+        checkoutDirectory,
+        'packages',
+        'swift',
+        'Sources',
+        'LumenPhone',
+        'Resources',
+        'LumenFlags.xcassets',
+        'Contents.json'
+      )
+    ),
+    access(join(checkoutDirectory, 'packages', 'swift', 'Sources', 'LumenFonts', 'Resources', 'FONT_NOTICES.md'))
   ])
 
   run('swift', ['build'], consumerDirectory)
 
   const macProducts = run('swift', ['build', '--show-bin-path'], consumerDirectory).trim()
+
+  // Only the resource products bundle files; LumenUI, LumenTokens and LumenWidgetUI stay resource-free.
+  for (const target of ['LumenIcons', 'LumenPhone', 'LumenFonts']) {
+    assert.ok((await stat(join(macProducts, `lumen_${target}.bundle`))).isDirectory(), `Expected the ${target} bundle`)
+  }
+
+  for (const target of ['LumenUI', 'LumenTokens', 'LumenWidgetUI']) {
+    await assert.rejects(stat(join(macProducts, `lumen_${target}.bundle`)), `${target} must not bundle resources`)
+  }
 
   const apiProducts = {
     LumenUI: { macOS: macProducts },

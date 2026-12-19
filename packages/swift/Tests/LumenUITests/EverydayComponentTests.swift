@@ -82,7 +82,7 @@ import Testing
     let items = [LumenAccordionItem(id: "one", title: "One")]
     _ = LumenAccordion(items: items, expanded: .constant(["one"]), mode: .single) { Text(verbatim: $0.title) }.body
     _ = LumenAccordion(items: items, defaultExpanded: [], variant: .hairline, icon: .none) { _ in EmptyView() }.body
-    _ = LumenToggleButton("Italic", isPressed: .constant(true), icon: .italic, iconOnly: true).body
+    _ = LumenToggleButton("Italic", isPressed: .constant(true), systemName: "italic", iconOnly: true).body
     _ = LumenToggleGroup("Formatting", selection: .constant([]), items: [.init(id: "bold", label: "Bold")]).body
     _ = LumenCheckboxGroup("Channels", selection: .constant([]), options: [.init("Email", value: "email")],
                            orientation: .horizontal, required: true).body

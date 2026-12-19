@@ -394,18 +394,7 @@ public struct LumenMenuItem {
         self.init(title, source: systemName.map(LumenIconSource.system), role: role, disabled: disabled, action: action)
     }
 
-    /// A menu action with an icon from the shared Lumen catalog.
-    public init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        role: ButtonRole? = nil,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(title, source: .catalog(icon), role: role, disabled: disabled, action: action)
-    }
-
-    private init(
+    package init(
         _ title: LocalizedStringKey,
         source: LumenIconSource?,
         role: ButtonRole?,
@@ -440,10 +429,10 @@ public struct LumenMenu<MenuLabel: View>: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Button(role: item.role, action: item.action) {
                     switch item.icon {
-                    case let .catalog(name)?:
-                        SwiftUI.Label { Text(item.title) } icon: { Image(lumenIcon: name) }
                     case let .system(systemName)?:
                         SwiftUI.Label(item.title, systemImage: systemName)
+                    case let icon?:
+                        SwiftUI.Label { Text(item.title) } icon: { icon.image }
                     case nil:
                         Text(item.title)
                     }

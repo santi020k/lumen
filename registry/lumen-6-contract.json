@@ -277,7 +277,7 @@
       "replacement": "The Lumen 6 icon catalog adds 143 LumenIconName cases alongside the renamed cases listed under removed-icon-aliases.",
       "migration": "Handle the new cases in exhaustive LumenIconName switches or add a default branch, and rebuild against the new Swift package.",
       "packages": ["LumenUI"],
-      "evidence": ["icons/lumen.icons.json", "packages/swift/Sources/LumenUI/Icons.generated.swift"],
+      "evidence": ["icons/lumen.icons.json", "packages/swift/Sources/LumenIcons/Icons.generated.swift"],
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"],
       "swiftApiBreakages": [
         "enumelement LumenIconName.appWindowMacMinus has been added as a new enum case",
