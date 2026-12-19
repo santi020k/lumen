@@ -8,6 +8,7 @@ import {
   type LumenKanbanColumnData,
   LumenKanbanModel,
   type LumenKanbanMoveDetail,
+  type LumenKanbanMoveInput,
   resolveLumenKanbanCardChrome,
   resolveLumenKanbanColumnChrome
 } from './kanban-recipes.js'
@@ -68,10 +69,15 @@ const blockedColumn = (props: LumenKanbanColumnProps): boolean => {
   return disabled || status
 }
 
-const updateColumn = (props: LumenKanbanColumnProps, cardId: string, position: number): void => {
+const updateColumn = (
+  props: LumenKanbanColumnProps,
+  cardId: string,
+  position: number,
+  input: LumenKanbanMoveInput
+): void => {
   if (blockedColumn(props)) return
 
-  const result = new LumenKanbanModel([props.column]).movingWithDetail(cardId, props.column.id, position)
+  const result = new LumenKanbanModel([props.column]).movingWithDetail(cardId, props.column.id, position, input)
   const next = result?.columns[0]
 
   if (result && next) {
@@ -141,7 +147,7 @@ const ColumnCard = ({
 
       const position = dragIndex(props, layout, card.id, gesture.moveX, gesture.moveY)
 
-      if (!disabled && position >= 0) updateColumn(props, card.id, position)
+      if (!disabled && position >= 0) updateColumn(props, card.id, position, 'pointer')
     },
     onPanResponderTerminate: () => {
       setDragActive(false)
@@ -195,7 +201,7 @@ const ColumnCard = ({
                 disabled={disabled || model.moving(card.id, props.column.id, position) === null}
                 icon={position < index ? LumenArrowUpIconGraphic : LumenArrowDownIconGraphic}
                 onPress={() => {
-                  if (!disabled) updateColumn(props, card.id, position)
+                  if (!disabled) updateColumn(props, card.id, position, 'keyboard')
                 }}
               />
             ))}

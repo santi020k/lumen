@@ -33,9 +33,13 @@ export const KanbanBoardParityExample = (): ReactElement => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const [lastMove, setLastMove] = useState('No move requested')
+  const cardLabel = (id: string): string =>
+    columns.flatMap(column => column.cards).find(card => card.id === id)?.label ?? id
+
   const describeMove = (move: LumenKanbanMoveDetail): void => {
-    const { card, fromColumnId, toColumnId, toIndex } = move
-    setLastMove(`${card.label}: ${fromColumnId} → ${toColumnId}, position ${toIndex + 1}`)
+    const { beforeId, fromColumn, itemId, toColumn } = move
+    const position = beforeId === undefined ? 'last' : `before ${cardLabel(beforeId)}`
+    setLastMove(`${cardLabel(itemId)}: ${fromColumn} → ${toColumn}, ${position}`)
   }
 
   return (
