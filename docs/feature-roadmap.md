@@ -432,6 +432,66 @@ After 7.0.0:
   - Widget templates.
   - A store download recipe.
 
+### Lumen 7 native and Rust survey
+
+On 2026-12-18 audits of the native apps, the Rust projects and Lumen's own native and Rust packages
+looked for size, speed and API friction. The [survey record](archive/lumen-7-native-rust-survey.md)
+holds the evidence. The declaration maps, the duplicate Dioxus font faces, the Rust CI caches,
+Dependabot for Cargo and the GPUI palette starters are already fixed on `release/v7.0.0`.
+
+Decide for 7.0.0. Each breaking item needs a contract entry and a migration section:
+
+- **P1: Repository weight for SwiftPM.** Every SwiftPM consumer clones the 7.0 GiB monorepo, and
+  6.6 GB of it is the history of the `tests/visual` baselines that CI never runs. Keep new baselines
+  out of Git, and choose between a slim Swift mirror repository with a new package URL and a
+  history rewrite that breaks the pinned tags. This settles "Cheaper fresh SwiftPM adoption".
+- **P1: React Native root entry.** Move the named icon catalog to an `/icons` subpath and the phone
+  components to `/phone` with the lazy flag loader, let components import only their own static
+  icons, and add a codemod from `name=` to `icon=`. The root costs kinjar about 2.4 MB, 53% of its
+  web JavaScript, for 34 icons and no phone field.
+- **P1: SwiftPM resource products.** Split `LumenUI`'s 26 MB of resources into opt-in icons, phone
+  and fonts products, and move the tokens into one resource-free target that `LumenWidgetUI`
+  re-exports instead of its `LumenWidget*` copies. coolstead ships a 9.3 MB Lumen bundle it never
+  uses, and doppel and coolstead copy the bundle by hand.
+- **P2: Compose modules.** A foundation artifact plus icons, phone, QR, fonts and charts artifacts,
+  with direct drawable references that R8 can shrink, and a Wear module that depends on the
+  foundation only. The 5.98 MB AAR keeps all 2,723 drawables in every app.
+- **P2: Fonts opt-in.** Default to the system font on SwiftUI, Compose and React Native, and move
+  `lumen-dioxus`'s ten embedded faces (0.68 MB of `LUMEN_CSS`) behind a `fonts` feature or a
+  separate constant that Dioxus Native can still load. Only post-lens uses a bundled font.
+- **P2: `@lucide/icons` in core.** It is a runtime dependency for the `/icons` and `/icon-loader`
+  subpaths only, and installs 44 MB for React Native apps that never import it. Make it an optional
+  peer or generate the data those subpaths need.
+- **P2: Naming pass.** Compose `enabled` everywhere, one orientation type per platform, matching box
+  plot label and table alignment names, and one `LumenKanbanMoveDetail` shape across core and the
+  native adapters.
+- **P2: SwiftUI theme default.** Flip `enforceColorScheme`, which all 11 consumer calls turn off,
+  together with the system value for `LumenColorScheme` in the native settings kit.
+- **P3: `lumen-gpui-theme` types.** Merge `LumenColor` with `LumenOwnedColor` and `LumenPalette`
+  with `LumenOwnedPalette`, and align `lumen-gpui-ce`'s asset fallback and `icons` feature with
+  `lumen-gpui`.
+
+After 7.0.0:
+
+- **P2: Native string catalogs.** A SwiftUI string catalog for the about 275 English defaults, then
+  shared default labels generated for every adapter. `LumenProgress` takes `LumenTextContent` and
+  a percent formatter instead of building `"\(n) percent"`.
+- **P2: SwiftUI fixes from post-lens.** A 44-pt tap area for `.sm` buttons on touch platforms, a
+  public `LumenTextContent.text` and a zero-inset button option.
+- **P2: Slider tone** on SwiftUI and Compose, still a P0 request in betweencontractions.
+- **P2: watchOS form controls.** 13 types, including `LumenToggle`, `LumenPicker`, `LumenSlider` and
+  `LumenSettingsRow`, compile only for iOS, macOS and visionOS.
+- **P2: Compose text and fields.** `maxLines`, `overflow`, `textAlign` and `autoSize` on
+  `LumenText`; `TextFieldState`, input transformations and line limits on fields; keyboard options
+  and a placeholder on `LumenTextarea`; and a shared large-text signal with an adaptive segmented
+  control.
+- **P2: `lumen-dioxus` features.** Measure, then gate the 1.78 MB unit-locale data and the ICU4X
+  stack behind a feature, and decide whether `icon-names` stays on by default.
+- **P3: `lumen-gpui-theme` package.** Move the 2.36 MB of fonts into an optional crate, lower the
+  MSRV to 1.85 once its tests pass there, and add cargo-audit or cargo-deny to the Rust workflows.
+- **P3: React Native `LumenEntrance` on the web.** Render the final state in statically exported
+  pages, which roadscore needs visible before hydration.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while
