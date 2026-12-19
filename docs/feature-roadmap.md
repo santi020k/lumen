@@ -487,10 +487,11 @@ regenerated. Before release, still run Compose `apiDump` with a diff and its uni
 
 Still open for 7.0.0:
 
-- **P1: Swift mirror setup.** The empty public `santi020k/lumen-swift` repository exists. Before
-  the 7.0.0 release, add its deploy key, the Infisical secret and the two repository variables, as
-  the [runbook](native-release-runbook.md#swift-package-mirror) lists. After the first sync, list
-  the mirror on the Swift Package Index.
+- **P1: Swift mirror setup.** The empty public `santi020k/lumen-swift` repository exists and has
+  a write-enabled deploy key. Before the 7.0.0 release, store the key's private half in Infisical
+  and set the two repository variables, as the
+  [runbook](native-release-runbook.md#swift-package-mirror) lists. After the first sync, list the
+  mirror on the Swift Package Index.
 - **P1: Visual baselines repository.** The Playwright screenshots moved to
   `santi020k/lumen-visual-baselines`, and `tests/visual/baselines.json` pins its seed commit
   `cf528bf7d`, which so far exists only in the local `.visual-baselines/` checkout. Create the empty

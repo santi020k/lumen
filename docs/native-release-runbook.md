@@ -40,6 +40,7 @@ For one-time setup:
 1. Create the empty public `santi020k/lumen-swift` repository with `main` as its default branch.
    Done on 2026-12-19, with issues and the wiki turned off.
 2. Add a write-enabled deploy key restricted to that repository.
+   Done on 2026-12-19 as `sync-swift-package workflow (santi020k/lumen)`.
 3. Store its private key in a dedicated **Lumen Swift Package** Infisical project at
    `prod:/swift-package` as `SWIFT_PACKAGE_DEPLOY_KEY`.
 4. Set the `INFISICAL_SWIFT_PACKAGE_IDENTITY_ID` and `INFISICAL_SWIFT_PACKAGE_PROJECT_SLUG`
