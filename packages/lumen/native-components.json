@@ -4,12 +4,18 @@
     "reactNative": {
       "package": "@santi020k/lumen-react-native",
       "sourceDirectory": "packages/react-native/src",
-      "publicEntrypoints": ["index.ts", "datetime.ts"]
+      "publicEntrypoints": ["index.ts", "datetime.ts", "phone.ts"]
     },
     "swiftUI": {
       "package": "LumenUI",
       "sourceDirectory": "packages/swift/Sources/LumenUI",
-      "additionalSourceDirectories": ["packages/swift-widget/Sources/LumenWidgetUI"]
+      "additionalSourceDirectories": [
+        "packages/swift/Sources/LumenTokens",
+        "packages/swift/Sources/LumenIcons",
+        "packages/swift/Sources/LumenPhone",
+        "packages/swift/Sources/LumenFonts",
+        "packages/swift-widget/Sources/LumenWidgetUI"
+      ]
     },
     "compose": {
       "package": "com.santi020k:lumen-compose",

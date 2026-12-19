@@ -2,7 +2,14 @@
   "schemaVersion": 1,
   "release": {
     "compose": {
-      "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
+      "artifacts": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
       "version": "6.1.0"
     },
     "dioxus": {
@@ -86,7 +93,7 @@
       }
     },
     "swift": {
-      "package": "https://github.com/santi020k/lumen.git",
+      "package": "https://github.com/santi020k/lumen-swift.git",
       "revision": null,
       "tag": "v6.2.0"
     },
