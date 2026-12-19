@@ -1326,3 +1326,76 @@ describe('Lumen 7 moved Elements imports', () => {
     expect(rules).not.toContain('moved-elements-export')
   })
 })
+
+describe('Lumen 7 moved React Native imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-react-native-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"app"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points catalog, phone and resolver imports at the modules that serve them', async () => {
+    const source = [
+      'import {',
+      '  LumenButton,',
+      '  lumenIcons as icons,',
+      '  type LumenIconName,',
+      '  LumenPhoneInput,',
+      '  type LumenPhoneNumber,',
+      '  resolveLumenPhoneNumber',
+      "} from '@santi020k/lumen-react-native'",
+      "export { getLumenPhoneCountry } from '@santi020k/lumen-react-native'",
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('App.tsx', source)).filter(item => item.rule === 'moved-react-native-export')
+
+    expect(findings.map(item => item.message.split(' ')[0]).sort()).toEqual([
+      'LumenIconName',
+      'LumenPhoneInput',
+      'LumenPhoneNumber',
+      'getLumenPhoneCountry',
+      'lumenIcons',
+      'resolveLumenPhoneNumber'
+    ])
+    expect(findings[0]).toMatchObject({ file: 'App.tsx', severity: 'error' })
+
+    const remediation = findings.map(item => item.remediation)
+
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { lumenIcons as icons } from '@santi020k/lumen-react-native/icons'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { type LumenIconName } from '@santi020k/lumen-react-native/icons'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { LumenPhoneInput } from '@santi020k/lumen-react-native/phone'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { type LumenPhoneNumber } from '@santi020k/lumen-react-native/phone'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'")
+    )
+  })
+
+  it('does not flag the subpaths or names that stayed in the root entry', async () => {
+    const source = [
+      "import { LumenIcon, LumenProvider, LumenToggleButton } from '@santi020k/lumen-react-native'",
+      "import { LumenIcon as NamedIcon, lumenIcons } from '@santi020k/lumen-react-native/icons'",
+      "import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'",
+      "import { LumenPhoneInput, type LumenPhoneNumber } from '@santi020k/lumen-react-native/phone'",
+      "import { lumenIcons as webIcons } from '@santi020k/lumen-core/icons'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('App.tsx', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-react-native-export')
+  })
+})

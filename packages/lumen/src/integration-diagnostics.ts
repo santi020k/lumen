@@ -20,7 +20,7 @@ import { hasComponentCss } from './style-coverage.js'
 import { ts } from './typescript-runtime.js'
 import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
 import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
-import { findLumen7Removals, type Lumen7Removal } from './v7-removals.js'
+import { findLumen7Removals, type Lumen7ReactNativeMove, type Lumen7Removal } from './v7-removals.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -441,6 +441,49 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
   )
 }
 
+// Types among the React Native moves, so the remediation keeps a type-only import.
+const reactNativeMovedTypes: ReadonlySet<string> = new Set([
+  'LumenIconName',
+  'LumenPhoneCountry',
+  'LumenPhoneCountryOptions',
+  'LumenPhoneInputProps',
+  'LumenPhoneNumber'
+])
+
+const reactNativeExportFinding = (
+  file: string,
+  removal: Lumen7ReactNativeMove,
+  name: string
+): LumenDiagnosticFinding => {
+  const binding = reactNativeMovedTypes.has(removal.moved) ? `type ${name}` : name
+  const message = `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0`
+
+  if (removal.target === '@santi020k/lumen-core/phone') {
+    return finding(
+      file,
+      'moved-react-native-export',
+      `${message}; the root entry no longer loads libphonenumber-js.`,
+      `Native code can import it from core: import { ${binding} } from '@santi020k/lumen-core/phone'. Code that also runs on the web can await loadLumenPhoneEngine from '@santi020k/lumen-react-native/phone' and call its resolveLumenPhoneNumber.`
+    )
+  }
+
+  if (removal.target === '@santi020k/lumen-react-native/icons') {
+    return finding(
+      file,
+      'moved-react-native-export',
+      `${message}; the icon catalog moved to a subpath because Metro bundles all of it wherever it is imported.`,
+      `Import a known icon's graphic, such as import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search', and pass it as icon. To choose icons by name at runtime, import it from the catalog subpath: import { ${binding} } from '@santi020k/lumen-react-native/icons'.`
+    )
+  }
+
+  return finding(
+    file,
+    'moved-react-native-export',
+    `${message}; the phone field moved to a subpath so apps without one don't bundle phone code.`,
+    `Import it from the phone subpath instead: import { ${binding} } from '@santi020k/lumen-react-native/phone'.`
+  )
+}
+
 const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagnosticFinding => {
   if (removal.kind === 'phone-flag-source') {
     return finding(
@@ -453,6 +496,8 @@ const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagno
   }
 
   const name = removal.local === removal.moved ? removal.moved : `${removal.moved} as ${removal.local}`
+
+  if (removal.kind === 'react-native-export') return reactNativeExportFinding(file, removal, name)
 
   if (removal.kind === 'elements-family-export') {
     const charts = removal.target.endsWith('/charts')

@@ -58,6 +58,34 @@ const lumen7ElementsModules: ReadonlySet<string> = new Set([
   '@santi020k/lumen-elements/define'
 ])
 
+const reactNativeModule = '@santi020k/lumen-react-native'
+
+type ReactNativeTarget =
+  | '@santi020k/lumen-core/phone'
+  | '@santi020k/lumen-react-native/icons'
+  | '@santi020k/lumen-react-native/phone'
+
+/** Names the React Native root entry stopped exporting in Lumen 7, by the module that serves them. */
+const lumen7ReactNativeExports: ReadonlyMap<string, ReactNativeTarget> = new Map([
+  ...['getLumenIconGraphic', 'LumenIconName', 'lumenIconNames', 'lumenIcons'].map(
+    name => [name, '@santi020k/lumen-react-native/icons'] as const
+  ),
+  ...[
+    'createEmptyLumenPhoneNumber',
+    'getLumenPhoneCountries',
+    'getLumenPhoneCountry',
+    'LumenCountryFlag',
+    'LumenPhoneCountry',
+    'LumenPhoneCountryOptions',
+    'LumenPhoneInput',
+    'LumenPhoneInputProps',
+    'LumenPhoneNumber',
+    'LumenPhoneNumberView'
+  ].map(name => [name, '@santi020k/lumen-react-native/phone'] as const),
+  // `/phone` loads the phone engine on demand, so the synchronous resolver stays in core.
+  ['resolveLumenPhoneNumber', '@santi020k/lumen-core/phone']
+])
+
 /** Modules that exported `getLumenPhoneFlagSource` before Lumen 7 split the flag artwork out. */
 const lumen7FlagSourceModules: ReadonlySet<string> = new Set(['@santi020k/lumen-core', phoneModule])
 
@@ -89,18 +117,50 @@ export interface Lumen7ElementsFamilyMove {
   target: string
 }
 
-export type Lumen7Removal = Lumen7ElementsFamilyMove | Lumen7FlagSourceMove | Lumen7IconCatalogMove | Lumen7PhoneMove
+export interface Lumen7ReactNativeMove {
+  kind: 'react-native-export'
+  local: string
+  module: string
+  moved: string
+  target: ReactNativeTarget
+}
 
-/** Finds Lumen 7 moved core and Elements imports used by one consumer source file. */
+export type Lumen7Removal =
+  | Lumen7ElementsFamilyMove
+  | Lumen7FlagSourceMove
+  | Lumen7IconCatalogMove
+  | Lumen7PhoneMove
+  | Lumen7ReactNativeMove
+
+/** Finds Lumen 7 moved core, Elements and React Native imports used by one consumer source file. */
 export const findLumen7Removals = (source: string, file: string): Lumen7Removal[] => {
   if (
     file.endsWith('.css') ||
-    !(source.includes('@santi020k/lumen-core') || source.includes('@santi020k/lumen-elements'))
+    !(
+      source.includes('@santi020k/lumen-core') ||
+      source.includes('@santi020k/lumen-elements') ||
+      source.includes(reactNativeModule)
+    )
   ) {
     return []
   }
 
   return readModuleBindings(source, file).flatMap((binding): Lumen7Removal[] => {
+    const reactNativeTarget =
+      binding.module === reactNativeModule ? lumen7ReactNativeExports.get(binding.imported) : undefined
+
+    if (reactNativeTarget) {
+      return [
+        {
+          kind: 'react-native-export',
+          local: binding.local,
+          module: binding.module,
+          moved: binding.imported,
+          target: reactNativeTarget
+        }
+      ]
+    }
+
     const familyModule = lumen7ElementsModules.has(binding.module)
       ? lumen7ElementsFamilyExports.get(binding.imported)
       : undefined
