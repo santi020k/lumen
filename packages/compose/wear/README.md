@@ -46,7 +46,14 @@ dependencies {
 
 `lumen-compose-wear` depends on Lumen's Compose foundations and provides wearable-specific
 composition without forcing an application to migrate between Wear Compose Material 2.5 and Wear
-Material 3.
+Material 3. Since Lumen 7 it depends on the foundation only. Add `lumen-compose-icons` for catalog
+icons and `lumen-compose-fonts` for the bundled theme fonts:
+
+```kotlin
+dependencies {
+    implementation("com.santi020k:lumen-compose-icons:6.1.0")
+}
+```
 
 See the [watch and wearables guide](https://lumen.santi020k.com/docs/wearables) for complete screens,
 component references, platform requirements, and the boundary between Lumen presentation and watch
@@ -54,8 +61,7 @@ lifecycle behavior.
 
 ## What changes in Lumen 6
 
-Wear now uses the shared theme scope, including bundled Inter, named-theme typography, and
-component shapes. Metrics use opaque tonal surfaces and tabular values; rows retain a minimum
+Wear now uses the shared theme scope, including named-theme typography and component shapes. Metrics use opaque tonal surfaces and tabular values; rows retain a minimum
 48 dp target. Status labels keep text readable without depending on color alone. The default
 remains dark, while `darkTheme = false` and `theme = LumenNamedThemes.Studio` opt into other looks.
 Explicit `values` still take precedence over a named theme's palette.
@@ -79,7 +85,7 @@ content lambda positionally should use `content = ...` or a trailing lambda.
 
 ```kotlin
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearProgressRing
 import com.santi020k.lumen.LumenWearTheme
@@ -93,7 +99,7 @@ LumenWearTheme {
             loadingLabel = "Saving session",
             onClick = ::startSession
         ) {
-            LumenIcon(LumenIconName.Play, contentDescription = null)
+            LumenIcon(LumenIcons.Play, contentDescription = null)
         }
     }
 }
@@ -109,8 +115,9 @@ or `values = LumenThemeValues(...)` for explicit semantic values. Explicit `valu
 over the palette selected by `theme` and `darkTheme`.
 
 The provider delegates to `LumenThemeScope`, which installs `LocalLumenTheme` and maps colors,
-typography, and shapes into `androidx.compose.material3.MaterialTheme`. This includes bundled Inter
-for the default foundation and named-theme typography where defined. The application's separate Wear
+typography, and shapes into `androidx.compose.material3.MaterialTheme`, including named-theme
+typography where defined. Themes draw the system font; pass `theme.withBundledFont()` from
+`lumen-compose-fonts` to draw a theme's bundled family. The application's separate Wear
 Material provider, navigation, and system chrome remain application-owned.
 
 The supported tier includes:

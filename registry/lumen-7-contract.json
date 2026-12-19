@@ -277,6 +277,143 @@
         "packages/mcp/src/migration.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "compose-artifact-split",
+      "kind": "breaking",
+      "area": "compose artifacts",
+      "currentContract": "com.santi020k:lumen-compose ships the theme and components together with every catalog icon drawable, the phone field with libphonenumber and 259 flag images, the QR code view with zxing, and five bundled variable fonts. com.santi020k:lumen-compose-wear depends on all of it.",
+      "replacement": "Lumen 7 publishes six Maven artifacts at one version. com.santi020k:lumen-compose keeps the theme, tokens and components. com.santi020k:lumen-compose-icons holds the icon catalog, com.santi020k:lumen-compose-phone holds LumenPhoneInput, LumenCountryFlag and the phone helpers, com.santi020k:lumen-compose-qr holds LumenQRCode and encodeLumenQRCode, and com.santi020k:lumen-compose-fonts holds the bundled fonts. Each add-on exposes the foundation. lumen-compose-wear depends on the foundation only. The Kotlin package stays com.santi020k.lumen, so imports do not change.",
+      "migration": "Add com.santi020k:lumen-compose-phone, lumen-compose-qr, lumen-compose-icons or lumen-compose-fonts at the same version for each surface the app uses. An app that uses none of them keeps the single lumen-compose dependency.",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/settings.gradle.kts",
+        "packages/compose/build.gradle.kts",
+        "packages/compose/icons/build.gradle.kts",
+        "packages/compose/phone/build.gradle.kts",
+        "packages/compose/qr/build.gradle.kts",
+        "packages/compose/fonts/build.gradle.kts",
+        "packages/compose/wear/build.gradle.kts",
+        "apps/playground-android/app/build.gradle.kts",
+        "scripts/check-maven-release-artifacts.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "packages/compose/wear/README.md"
+      ]
+    },
+    {
+      "id": "compose-icon-resources",
+      "kind": "breaking",
+      "area": "compose icons",
+      "currentContract": "Compose components take LumenIconName, a value class over the icon name. LumenIconName.entries lists all 2,723 names, and drawing one looks its drawable up by name, so R8 keeps every catalog drawable in an app that draws any icon.",
+      "replacement": "Compose components take LumenIconResource, a value class over a drawable resource id. lumen-compose-icons exposes each catalog icon as a direct reference, such as LumenIcons.Search, so R8 keeps only the icons an app references. LumenIconResource(R.drawable.x) wraps an app drawable. The name lookup moves to LumenIconCatalog in lumen-compose-icons and needs an explicit @OptIn(LumenIconCatalogApi::class), because it keeps every icon. Components draw their own chrome from a small internal set. Icon parameter names do not change.",
+      "migration": "Add com.santi020k:lumen-compose-icons, replace LumenIconName.X with LumenIcons.X and the LumenIconName type with LumenIconResource. Replace LumenIconName.entries and name lookups with LumenIconCatalog.names and LumenIconCatalog.resource(name) under @OptIn(LumenIconCatalogApi::class).",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenIconResource.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenChromeIcons.generated.kt",
+        "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIcons.generated.kt",
+        "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIconCatalog.generated.kt",
+        "packages/compose/icons/src/test/kotlin/com/santi020k/lumen/LumenIconsTest.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/ChromeIconSetTest.kt",
+        "scripts/generate-platform-icons.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-system-font",
+      "kind": "breaking",
+      "area": "compose typography",
+      "currentContract": "lumen-compose bundles Inter, Manrope, Bricolage Grotesque, Montserrat and Geist. LumenThemeTypography carries a fontResource, and every named theme draws its bundled family on Android 8.0 and later.",
+      "replacement": "Themes draw the system font by default. LumenThemeTypography replaces fontResource with an optional fontFamily. lumen-compose-fonts bundles the five families and adds LumenFonts.fontFamily, LumenThemeTypography.withBundledFont(), LumenNamedTheme.withBundledFont() and lumenBundledTypography().",
+      "migration": "Keep the system font, or add com.santi020k:lumen-compose-fonts and pass theme.withBundledFont() to LumenTheme. Replace LumenThemeTypography(family, weight, tracking, fontResource) with LumenThemeTypography(family, weight, tracking, fontFamily).",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenTheme.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt",
+        "packages/compose/fonts/src/main/kotlin/com/santi020k/lumen/LumenFonts.kt",
+        "packages/compose/fonts/src/test/kotlin/com/santi020k/lumen/LumenFontsTest.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/NamedThemeTest.kt",
+        "scripts/generate-platform-fonts.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "packages/compose/wear/README.md"
+      ]
+    },
+    {
+      "id": "compose-enabled-parameters",
+      "kind": "breaking",
+      "area": "compose parameters",
+      "currentContract": "Most Compose composables take enabled: Boolean = true, while LumenPromptComposer, LumenMessageActions, LumenPromptSuggestions, LumenApprovalCard, LumenCarousel, LumenColorPicker, LumenToggleButton, LumenToggleGroup, LumenCheckboxGroup, LumenCheckboxCard, LumenRadioCardGroup, LumenMentions, LumenThemeToggle, LumenLanguageToggle and LumenListBox take disabled: Boolean = false.",
+      "replacement": "Those 15 composables take enabled: Boolean = true, like Material 3 and the rest of Lumen. Option models such as LumenToggleOption keep their disabled property.",
+      "migration": "Replace disabled = value with enabled = !value on those composables.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/AIComponents.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityFormComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AIComponentsAccessibilityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-orientation",
+      "kind": "breaking",
+      "area": "compose layout",
+      "currentContract": "LumenButtonGroup, LumenCheckboxGroup, LumenRadioCardGroup, LumenDivider and LumenToolbar take one of four Lumen enums: LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation.",
+      "replacement": "They take androidx.compose.foundation.gestures.Orientation, and the four enums are removed. The default orientation of each composable does not change.",
+      "migration": "Replace LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation with Orientation and import androidx.compose.foundation.gestures.Orientation.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/LayoutPrimitivesParityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-kanban-move-detail",
+      "kind": "breaking",
+      "area": "compose kanban",
+      "currentContract": "LumenKanbanBoard reports LumenKanbanMoveDetail(card, fromColumnId, toColumnId, fromIndex, toIndex), a shape no other Lumen platform uses.",
+      "replacement": "LumenKanbanMoveDetail matches the core shape: itemId, fromColumn, toColumn, beforeId and input. beforeId names the card the moved card now precedes, or is null at the end of the column. The new LumenKanbanMoveInput reports Keyboard for move buttons and Pointer for drags.",
+      "migration": "Read itemId, fromColumn and toColumn instead of card.id, fromColumnId and toColumnId. Use beforeId, or the columns passed to onColumnsChange, instead of fromIndex and toIndex.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanModels.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanBoardComponents.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/KanbanTest.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/KanbanBoardInteractionTest.kt",
+        "packages/core/src/kanban.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "docs/native-components.md"
+      ]
     }
   ],
   "removedExports": [

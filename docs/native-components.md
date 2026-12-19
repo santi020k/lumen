@@ -170,18 +170,22 @@ LumenIcon(name: .brandGithub, label: "GitHub")
 ```
 
 ```kotlin
-LumenIcon(name = LumenIconName.Search, contentDescription = "Search")
-LumenIcon(name = LumenIconName.BrandGithub, contentDescription = "GitHub")
+LumenIcon(name = LumenIcons.Search, contentDescription = "Search")
+LumenIcon(name = LumenIcons.BrandGithub, contentDescription = "GitHub")
 LumenIconButton(
-    name = LumenIconName.Settings,
+    name = LumenIcons.Settings,
     contentDescription = "Settings",
     onClick = ::openSettings
 )
 ```
 
+Compose icons come from the `com.santi020k:lumen-compose-icons` artifact. Each `LumenIcons`
+property is a direct drawable reference, so R8 keeps only the icons an app uses.
+
 React Native exports `lumenIconNames`; Swift exposes `LumenIconName.allCases`; Compose exposes
-`LumenIconName.entries`. Brand names use `brand:github` in React Native, `.brandGithub` in Swift,
-and `LumenIconName.BrandGithub` in Compose. Continue using the existing custom graphic,
+`LumenIconCatalog.names` behind an explicit `@OptIn(LumenIconCatalogApi::class)`, because a name
+lookup keeps every icon. Brand names use `brand:github` in React Native, `.brandGithub` in Swift,
+and `LumenIcons.BrandGithub` in Compose. Continue using the existing custom graphic,
 `systemName`, or `ImageVector` forms for product artwork outside the catalog and for operating-system
 concepts whose native symbol is part of the platform convention. Standalone decorative icons omit
 their label or content description; icon-only controls always require one.
@@ -1680,9 +1684,10 @@ the continuous ring, partial segments retain the precise value, and segmentation
 stops or change the formatted accessible value.
 
 Native Kanban boards and columns retain their controlled column/state APIs and add optional
-`onMove`. `LumenKanbanMoveDetail` includes `card`, `fromColumnId`, `toColumnId`, `fromIndex`, and
-`toIndex`; indices are zero-based and the destination index is measured after removing the source
-card. The callback follows an accepted local state update, including accessible reorder actions.
+`onMove`. In React Native and SwiftUI, `LumenKanbanMoveDetail` includes `card`, `fromColumnId`,
+`toColumnId`, `fromIndex`, and `toIndex`; indices are zero-based and the destination index is
+measured after removing the source card. Compose reports the core shape: `itemId`, `fromColumn`,
+`toColumn`, `beforeId`, the card the moved card now precedes, and `input`, `Keyboard` or `Pointer`. The callback follows an accepted local state update, including accessible reorder actions.
 Invalid, disabled, capacity-rejected, and unchanged moves produce no callback. It is a move request,
 not proof that persistence succeeded: applications own saving, authorization, failure recovery, and
 user-facing confirmation.

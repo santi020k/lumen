@@ -113,7 +113,7 @@ describe('platform documentation', () => {
 
   it('documents shared icon names and native escape hatches per platform', () => {
     const expectedExamples: Record<NativePlatformId, string[]> = {
-      android: ['LumenIconName.Search', 'LumenIconName.BrandGithub'],
+      android: ['LumenIcons.Search', 'LumenIcons.BrandGithub'],
       apple: ['name: .search', 'name: .brandGithub'],
       'react-native': ['name="search"', 'name="brand:github"']
     }

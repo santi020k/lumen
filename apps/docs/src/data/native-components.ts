@@ -987,13 +987,13 @@ const sharedDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     examples: {
       android: `LumenIcon(
-    name = LumenIconName.Search,
+    name = LumenIcons.Search,
     contentDescription = "Search",
     size = LumenIconSize.Md
 )
 
 LumenIcon(
-    name = LumenIconName.BrandGithub,
+    name = LumenIcons.BrandGithub,
     contentDescription = "GitHub"
 )`,
       apple: `LumenIcon(
@@ -1034,7 +1034,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
           'react-native': 'name or icon'
         },
         {
-          android: 'LumenIconName or ImageVector',
+          android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
           'react-native': 'LumenIconName or LumenIconGraphic'
         },
@@ -1093,7 +1093,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     category: 'Actions',
     examples: {
       android: `LumenIconButton(
-    name = LumenIconName.Settings,
+    name = LumenIcons.Settings,
     contentDescription = "Settings",
     onClick = ::openSettings
 )`,
@@ -1138,7 +1138,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
           'react-native': 'name or icon'
         },
         {
-          android: 'LumenIconName or ImageVector',
+          android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
           'react-native': 'LumenIconName or LumenIconGraphic'
         },
@@ -1264,7 +1264,7 @@ fun NewProjectButtonExample() {
     var projects by remember { mutableStateOf(0) }
 
     LumenButton(onClick = { projects += 1 }, intent = LumenButtonIntent.Secondary) {
-        LumenIcon(LumenIconName.Plus, contentDescription = null, size = LumenIconSize.Sm)
+        LumenIcon(LumenIcons.Plus, contentDescription = null, size = LumenIconSize.Sm)
         LumenText("New project")
     }
 }`,
@@ -1849,7 +1849,7 @@ export function WorkspaceIdField() {
       property('color', 'Semantic line role', 'line', 'Uses the generated divider color.'),
       property(
         { android: 'orientation', 'react-native': 'orientation' },
-        { android: 'LumenDividerOrientation', 'react-native': "'horizontal' | 'vertical'" },
+        { android: 'Orientation', 'react-native': "'horizontal' | 'vertical'" },
         { android: 'Horizontal', 'react-native': "'horizontal'" },
         'Draws a vertical separator between items in a row.'
       )
@@ -4018,7 +4018,7 @@ fun CatalogSearchExample() {
         prompt = "Search components",
         clearLabel = "Clear component search"
     ) {
-        LumenIcon(LumenIconName.Search, contentDescription = null)
+        LumenIcon(LumenIcons.Search, contentDescription = null)
     }
 }`,
           description: 'Add a decorative graphic and a specific label for the clear button.',
@@ -4160,7 +4160,8 @@ export function CatalogSearch() {
       'The country selector announces the localized country name and calling code. Flags supplement visible text and are never the only country identifier.',
     category: 'Forms',
     examples: {
-      android: `@Composable
+      android: `// Requires com.santi020k:lumen-compose-phone.
+@Composable
 fun CareTeamPhoneField() {
     val defaultCountry = remember {
         requireNotNull(LumenPhoneCountries.forRegion("CO"))
@@ -5337,7 +5338,7 @@ fun NoProjectsExample() {
     LumenEmptyState(
         title = "No projects yet",
         description = "Projects you create or join appear here.",
-        graphic = { LumenIcon(LumenIconName.Folder, contentDescription = null, size = LumenIconSize.Lg) }
+        graphic = { LumenIcon(LumenIcons.Folder, contentDescription = null, size = LumenIconSize.Lg) }
     )
 }`,
           id: 'basic',
@@ -5357,7 +5358,7 @@ fun EmptyDraftsExample() {
         LumenEmptyState(
             title = "No drafts",
             description = "Drafts you start on any device sync here.",
-            graphic = { LumenIcon(LumenIconName.Inbox, contentDescription = null, size = LumenIconSize.Lg) },
+            graphic = { LumenIcon(LumenIcons.Inbox, contentDescription = null, size = LumenIconSize.Lg) },
             actions = { LumenButton(onClick = { drafts += 1 }) { LumenText("Create a draft") } }
         )
     }
@@ -5376,7 +5377,7 @@ fun NoResultsExample() {
         title = "No matching files",
         description = "Try a shorter search.",
         layout = LumenEmptyStateLayout.Compact,
-        graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) }
+        graphic = { LumenIcon(LumenIcons.Search, contentDescription = null) }
     )
 }`,
           description: 'The compact layout fits inside lists, panels, and search results.',
@@ -5638,7 +5639,7 @@ import com.santi020k.lumen.*
 
 @Composable
 fun FolderRowExample() {
-    LumenListRow(leading = { LumenIcon(LumenIconName.Folder, contentDescription = null) }) {
+    LumenListRow(leading = { LumenIcon(LumenIcons.Folder, contentDescription = null) }) {
         Column {
             LumenText("Design assets", variant = LumenTextVariant.Label)
             LumenText("128 files · updated today", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
@@ -5658,7 +5659,7 @@ fun MemberRowExample() {
     var invited by remember { mutableStateOf(false) }
 
     LumenListRow(
-        leading = { LumenIcon(LumenIconName.User, contentDescription = null) },
+        leading = { LumenIcon(LumenIcons.User, contentDescription = null) },
         trailing = {
             LumenButton(onClick = { invited = true }, intent = LumenButtonIntent.Secondary, enabled = !invited) {
                 LumenText(if (invited) "Invited" else "Invite")
@@ -5860,7 +5861,7 @@ fun TrialBannerExample() {
         title = "Keep your projects running",
         description = "Your trial ends in 3 days.",
         variant = LumenBannerVariant.Warning,
-        graphic = { LumenIcon(LumenIconName.Sparkles, contentDescription = null) },
+        graphic = { LumenIcon(LumenIcons.Sparkles, contentDescription = null) },
         actions = {
             LumenButton(onClick = { requested = true }, size = LumenControlSize.Sm, enabled = !requested) {
                 LumenText(if (requested) "Upgrade requested" else "Upgrade")
@@ -6778,7 +6779,7 @@ Scaffold(
     category: 'Actions',
     examples: {
       android: `LumenFloatingActionButton(
-    name = LumenIconName.Plus,
+    name = LumenIcons.Plus,
     contentDescription = "Create project",
     onClick = ::createProject,
     scrollState = navigationScrollState,
@@ -7782,7 +7783,7 @@ fun ProjectMenuExample() {
     var lastAction by remember { mutableStateOf("None") }
 
     Box {
-        LumenIconButton(LumenIconName.EllipsisVertical, "Project actions", onClick = { expanded = true })
+        LumenIconButton(LumenIcons.EllipsisVertical, "Project actions", onClick = { expanded = true })
         LumenMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -7809,7 +7810,7 @@ fun FileMenuExample() {
     var deleted by remember { mutableStateOf(false) }
 
     Box {
-        LumenIconButton(LumenIconName.EllipsisVertical, "File actions", onClick = { expanded = true })
+        LumenIconButton(LumenIcons.EllipsisVertical, "File actions", onClick = { expanded = true })
         LumenMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -9207,7 +9208,7 @@ fun SaveHelpExample() {
     var saved by remember { mutableStateOf(false) }
 
     LumenTooltip("Save this project to your bookmarks") {
-        LumenIconButton(LumenIconName.Bookmark, if (saved) "Saved" else "Save project", onClick = { saved = !saved })
+        LumenIconButton(LumenIcons.Bookmark, if (saved) "Saved" else "Save project", onClick = { saved = !saved })
     }
 }`,
           description: 'Long-press or hover shows the help. The anchor keeps its own accessible name.',
@@ -9600,7 +9601,7 @@ const composeProductDefinitions: ComponentDefinition[] = [
       android: `val behavior = rememberLumenTopAppBarScrollBehavior(LumenTopAppBarScrollMode.EnterAlways)
 // Attach Modifier.nestedScroll(behavior.nestedScrollConnection) to the screen container.
 LumenTopAppBar("Projects", scrollBehavior = behavior,
-    navigationIcon = { LumenIconButton(LumenIconName.ArrowLeft, "Back", onClick = ::goBack) })`
+    navigationIcon = { LumenIconButton(LumenIcons.ArrowLeft, "Back", onClick = ::goBack) })`
     },
     exports: { android: 'LumenTopAppBar' },
     guidance:
@@ -10715,7 +10716,8 @@ export function ProjectColumnExample() {
     category: 'Data display',
     examples: {
       apple: 'LumenQRCode("Project link", value: "https://lumen.santi020k.com")',
-      android: 'LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")',
+      android: `// Requires com.santi020k:lumen-compose-qr.
+LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")`,
       'react-native': '<LumenQRCode label="Project link" value="https://lumen.santi020k.com" />'
     },
     exports: { android: 'LumenQRCode', apple: 'LumenQRCode', 'react-native': 'LumenQRCode' },
@@ -10927,7 +10929,7 @@ fun StreamedAnswerExample(answer: String, streaming: Boolean) {
                 copyValue = answer,
                 feedback = feedback,
                 onFeedback = { _, next -> feedback = next },
-                disabled = streaming
+                enabled = !streaming
             )
         },
         sources = { LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs") }
@@ -11037,7 +11039,7 @@ fun AskExample(send: (String) -> Unit, cancel: () -> Unit) {
         onStop = { cancel(); pending = false },
         actions = {
             LumenIconButton(
-                name = LumenIconName.Paperclip,
+                name = LumenIcons.Paperclip,
                 contentDescription = "Attach a file",
                 onClick = {},
                 size = LumenControlSize.Sm
@@ -11807,7 +11809,7 @@ fun FavoriteToggle() {
         label = "Favorite",
         pressed = favorite,
         onPressedChange = { favorite = it },
-        icon = LumenIconName.Star
+        icon = LumenIcons.Star
     )
 }`,
           description: 'A pressed-state Favorite button with a star icon that reports its new pressed value.',
@@ -11901,9 +11903,9 @@ fun FormattingToolbar() {
     LumenToggleGroup(
         label = "Text formatting",
         items = listOf(
-            LumenToggleOption("italic", "Italic", LumenIconName.Italic),
-            LumenToggleOption("underline", "Underline", LumenIconName.Underline),
-            LumenToggleOption("strikethrough", "Strikethrough", LumenIconName.Strikethrough)
+            LumenToggleOption("italic", "Italic", LumenIcons.Italic),
+            LumenToggleOption("underline", "Underline", LumenIcons.Underline),
+            LumenToggleOption("strikethrough", "Strikethrough", LumenIcons.Strikethrough)
         ),
         pressed = pressed,
         onPressedChange = { pressed = it }
@@ -12105,7 +12107,7 @@ fun ActivitySummariesCard() {
         onCheckedChange = { checked = it },
         modifier = Modifier.fillMaxWidth(),
         description = "Receive a digest of your team's updates.",
-        icon = LumenIconName.Bell
+        icon = LumenIcons.Bell
     )
 }`,
           description: 'A full-width checkbox card with an icon and description for an optional notification digest.',
@@ -13043,11 +13045,11 @@ fun ReportAttachment() {
     LumenAttachment(
         name = "Quarterly report.pdf",
         meta = if (uploading) "Uploading · 68%" else "2.4 MB · PDF",
-        icon = LumenIconName.FileText,
+        icon = LumenIcons.FileText,
         busy = uploading,
         onClick = { uploading = false },
         trailing = {
-            LumenIconButton(LumenIconName.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm)
+            LumenIconButton(LumenIcons.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm)
         }
     )
 }`,
@@ -13132,7 +13134,7 @@ fun ProjectFiles() {
                 LumenAttachment(
                     name = file,
                     meta = "Added today",
-                    trailing = { LumenIconButton(LumenIconName.X, "Remove $file", onClick = { files = files - file }, size = LumenControlSize.Sm) }
+                    trailing = { LumenIconButton(LumenIcons.X, "Remove $file", onClick = { files = files - file }, size = LumenControlSize.Sm) }
                 )
             }
         }
@@ -13211,7 +13213,7 @@ fun NotificationsButton() {
     var unread by remember { mutableIntStateOf(3) }
     LumenFloatingBadge(count = unread) {
         LumenIconButton(
-            name = LumenIconName.Bell,
+            name = LumenIcons.Bell,
             contentDescription = "Notifications, $unread unread",
             onClick = { unread = 0 },
             intent = LumenButtonIntent.Outline
@@ -13454,9 +13456,9 @@ fun CreateSpeedDial() {
     var last by remember { mutableStateOf<String?>(null) }
     LumenSpeedDial(
         actions = listOf(
-            LumenSpeedDialAction("New note", LumenIconName.Pencil, "note"),
-            LumenSpeedDialAction("Upload file", LumenIconName.Upload, "upload"),
-            LumenSpeedDialAction("Invite people", LumenIconName.UserPlus, "invite")
+            LumenSpeedDialAction("New note", LumenIcons.Pencil, "note"),
+            LumenSpeedDialAction("Upload file", LumenIcons.Upload, "upload"),
+            LumenSpeedDialAction("Invite people", LumenIcons.UserPlus, "invite")
         ),
         onAction = { value -> last = value },
         label = "Create"
@@ -13717,22 +13719,22 @@ fun EditorToolbars(onUndo: () -> Unit, onRedo: () -> Unit, onPublish: () -> Unit
     var lists by remember { mutableStateOf(setOf("bullets")) }
 
     LumenToolbar(label = "Text formatting") {
-        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
-        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIconName.Underline, iconOnly = true)
+        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIcons.Italic, iconOnly = true)
+        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIcons.Underline, iconOnly = true)
         LumenDivider()
         LumenToggleGroup(
             label = "Lists",
             items = listOf(
-                LumenToggleOption("bullets", "Bullets", LumenIconName.List),
-                LumenToggleOption("numbers", "Numbers", LumenIconName.ListOrdered)
+                LumenToggleOption("bullets", "Bullets", LumenIcons.List),
+                LumenToggleOption("numbers", "Numbers", LumenIcons.ListOrdered)
             ),
             pressed = lists,
             onPressedChange = { lists = it }
         )
     }
     LumenToolbar(label = "Draft") {
-        LumenIconButton(LumenIconName.Undo2, "Undo", onClick = onUndo)
-        LumenIconButton(LumenIconName.Redo2, "Redo", onClick = onRedo)
+        LumenIconButton(LumenIcons.Undo2, "Undo", onClick = onUndo)
+        LumenIconButton(LumenIcons.Redo2, "Redo", onClick = onRedo)
         LumenDivider()
         LumenButton(onClick = onPublish) { LumenText("Publish") }
     }

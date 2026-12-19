@@ -787,7 +787,7 @@ LumenTheme(darkTheme = useDarkTheme) {
           value: 'preference'
         }
       ],
-      note: 'The v6 default uses cool neutrals, graphite actions, violet emphasis and bundled Inter on Android 8.0 or later when inheriting typography. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme and LumenWearTheme apply LocalLumenTheme and androidx.compose.material3.MaterialTheme through the shared scope. Wear defaults to dark; explicit values take precedence over its named palette.',
+      note: 'The v6 default uses cool neutrals, graphite actions and violet emphasis. Since Lumen 7, themes draw the system font; add lumen-compose-fonts and call withBundledFont() to draw Inter or the family a named theme sets, on Android 8.0 or later. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme and LumenWearTheme apply LocalLumenTheme and androidx.compose.material3.MaterialTheme through the shared scope. Wear defaults to dark; explicit values take precedence over its named palette.',
       verification: [
         'Change the emulator or device appearance while the app is running.',
         'Check system bars, dialogs, fields, and disabled or error states in both schemes.',

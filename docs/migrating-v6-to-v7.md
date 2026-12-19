@@ -6,8 +6,9 @@
 Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
 engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
 on every page that shows one, browser phone inputs load the phone engine when they render, and Elements loads chart and phone
-elements only when a page registers one. Component APIs don't change. Start by updating packages together, then run `lumen doctor`
-and fix the imports it reports.
+elements only when a page registers one. Web component APIs don't change. Jetpack Compose splits into
+separate artifacts and renames a few parameters; see [Jetpack Compose](#jetpack-compose). Start by
+updating packages together, then run `lumen doctor` and fix the imports it reports.
 
 The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
 `lumen migrate v7` source rewrite. `lumen doctor` reports every moved import it recognizes, with
@@ -26,6 +27,7 @@ the replacement.
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
+| Jetpack Compose           | Phone, QR, icons and fonts move to add-on artifacts; icons become resource references        | Add the artifacts you use; see [Jetpack Compose](#jetpack-compose)                             |
 
 ## 1. Update packages together
 
@@ -209,6 +211,79 @@ Also removed:
   publication graph. They point to `npx @santi020k/lumen@6`.
 - The MCP `lumen_get_migration` `5.0.0` target. It serves `6.0.0` and `7.0.0`, and defaults to
   `7.0.0`.
+
+### Jetpack Compose
+
+`com.santi020k:lumen-compose` keeps the theme, tokens and components. Four add-on artifacts share
+its version and expose it, so an app adds only what it uses:
+
+| Artifact                            | Holds                                                           |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `com.santi020k:lumen-compose-icons` | The icon catalog, as `LumenIcons.Search` and other references   |
+| `com.santi020k:lumen-compose-phone` | `LumenPhoneInput`, `LumenCountryFlag`, the phone helpers, flags |
+| `com.santi020k:lumen-compose-qr`    | `LumenQRCode` and `encodeLumenQRCode`                           |
+| `com.santi020k:lumen-compose-fonts` | The bundled theme fonts and `withBundledFont()`                 |
+
+```kotlin
+dependencies {
+    implementation("com.santi020k:lumen-compose:7.0.0")
+    implementation("com.santi020k:lumen-compose-icons:7.0.0")
+    implementation("com.santi020k:lumen-compose-phone:7.0.0")
+}
+```
+
+The Kotlin package stays `com.santi020k.lumen`, so imports don't change. `lumen-compose-wear`
+depends on the foundation only.
+
+#### Icons
+
+Components take `LumenIconResource`, a drawable reference, instead of `LumenIconName`. Each catalog
+icon is a property of `LumenIcons`, so R8 keeps only the icons the app references. Wrap an app
+drawable with `LumenIconResource(R.drawable.logo)`. Parameter names don't change.
+
+```kotlin
+// Before
+LumenIconButton(LumenIconName.Settings, "Settings", onClick = ::openSettings)
+
+// After
+LumenIconButton(LumenIcons.Settings, "Settings", onClick = ::openSettings)
+```
+
+`LumenIconName.entries` and lookups by name keep every icon in the app. They move to
+`LumenIconCatalog`, which needs an explicit opt-in:
+
+```kotlin
+@OptIn(LumenIconCatalogApi::class)
+val icon = LumenIconCatalog.resource("search")
+```
+
+#### Fonts
+
+Themes draw the system font. To draw a theme's bundled family, add `lumen-compose-fonts` and call
+`withBundledFont()`:
+
+```kotlin
+LumenThemeScope(LumenNamedThemes.Classic.withBundledFont()) { App() }
+```
+
+`LumenThemeTypography` takes an optional `fontFamily` instead of `fontResource`.
+`lumenBundledTypography()` builds a Material 3 `Typography` in a bundled family.
+
+#### Parameters
+
+- `disabled: Boolean = false` becomes `enabled: Boolean = true` on `LumenPromptComposer`,
+  `LumenMessageActions`, `LumenPromptSuggestions`, `LumenApprovalCard`, `LumenCarousel`,
+  `LumenColorPicker`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
+  `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenMentions`, `LumenThemeToggle`,
+  `LumenLanguageToggle` and `LumenListBox`. Replace `disabled = value` with `enabled = !value`.
+  Option models such as `LumenToggleOption` keep `disabled`.
+- `LumenButtonGroup`, `LumenCheckboxGroup`, `LumenRadioCardGroup`, `LumenDivider` and
+  `LumenToolbar` take `androidx.compose.foundation.gestures.Orientation`. The
+  `LumenButtonGroupOrientation`, `LumenChoiceOrientation`, `LumenDividerOrientation` and
+  `LumenToolbarOrientation` enums are removed.
+- `LumenKanbanMoveDetail` matches the other platforms: `itemId`, `fromColumn`, `toColumn`,
+  `beforeId` and `input`, a `LumenKanbanMoveInput` of `Keyboard` or `Pointer`. `fromIndex` and
+  `toIndex` are removed; read the new order from `onColumnsChange`.
 
 ## 4. Review changed behavior
 

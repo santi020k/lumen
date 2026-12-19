@@ -42,7 +42,8 @@ pnpm run check:platform-icons
 ```
 
 The generator creates the React Native name-to-component map, the Swift `LumenIconName` enum and SVG
-asset catalog, and the Compose `LumenIconName` value catalog and VectorDrawable resources. It also
+asset catalog, and the Compose `LumenIcons` references, opt-in `LumenIconCatalog` and VectorDrawable
+resources. It also
 copies `icons/THIRD_PARTY_NOTICES.md` into every native distribution. Generated sources, resources,
 and notices are committed; validation rejects missing, changed, or stale outputs. Native adapters
 retain their custom component, SF Symbol, and `ImageVector` forms as platform escape hatches.
