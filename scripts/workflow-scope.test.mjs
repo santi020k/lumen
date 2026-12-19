@@ -1410,7 +1410,7 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
   assert.deepEqual(lanes, {
     'pnpm run test:interactions --shard="$SHARD"': "startsWith(matrix.lane, 'interactions-')",
     'pnpm run test:framework-conformance && pnpm run test:figma-plugin': "matrix.lane == 'frameworks'",
-    'pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test':
+    'pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test && pnpm --filter @santi020k/lumen-motion test:browser':
       "matrix.lane == 'motion'",
     'pnpm run test:motion && pnpm run check:route-delivery': "matrix.lane == 'motion'",
     'pnpm run measure:subscribe-form': "matrix.lane == 'motion'",

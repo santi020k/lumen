@@ -330,9 +330,9 @@ packages follow the runner image. Pull requests whose Playwright version, lockfi
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
 manually from `main` to reseed after GitHub evicts unused entries.
-The build matrix installs Chromium before affected package tests; Turbo passes the cached browser
-location to those tests without using the machine-specific path as a cache key. Motion browser
-tests depend on their own preview build as well as dependency package builds.
+Workspace package tests run without a browser. The motion app's browser suite is its `test:browser`
+script, which the motion lane of the browser contracts runs after building the preview, and the build
+matrix installs Chromium only for the accessibility suites on the 22.x line.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in

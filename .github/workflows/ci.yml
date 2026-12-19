@@ -322,7 +322,7 @@ jobs:
       - name: Check local motion previews
         if: matrix.lane == 'motion'
         # This lane starts cold; build the preview with its workspace dependencies first.
-        run: pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test
+        run: pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test && pnpm --filter @santi020k/lumen-motion test:browser
 
       - name: Verify primitive motion and reduced-motion behavior
         if: matrix.lane == 'motion'
@@ -510,13 +510,6 @@ jobs:
         if: ${{ matrix.node-version == '22.x' }}
         run: quality stack check
 
-      - name: Install Chromium for affected package tests
-        # Affected workspace tests include the motion app's browser suite.
-        # Browser binaries must exist before Turbo starts those package tests.
-        uses: ./.github/actions/setup-playwright
-        with:
-          browsers: chromium
-
       - name: Run CI checks
         # Each Vitest suite already uses two workers; avoid oversubscribing the runner.
         env:
@@ -562,6 +555,18 @@ jobs:
             matrix.node-version == '22.x'
           }}
         run: pnpm run check:mcp-evaluation
+
+      - name: Install Chromium for the accessibility checks
+        # Workspace package tests need no browser: the motion app's browser suite runs in the motion lane.
+        if: >-
+          ${{
+            needs.classify.outputs.release-pr != 'true' &&
+            needs.classify.outputs.playwright == 'true' &&
+            matrix.node-version == '22.x'
+          }}
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
 
       - name: Run accessibility checks
         if: >-

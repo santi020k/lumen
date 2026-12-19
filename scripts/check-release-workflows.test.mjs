@@ -461,10 +461,27 @@ test('release pull requests run source checks and social-image regressions', asy
 
   assert.ok(buildJob, 'CI must retain its build job')
 
-  assertOrderedCommands(buildJob, 'browser setup before affected package tests', [
+  // Workspace package tests run without a browser; Chromium is installed only for the accessibility suites.
+  assertOrderedCommands(buildJob, 'browser setup only before the accessibility suites', [
+    `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`,
     'uses: ./.github/actions/setup-playwright',
-    `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`
+    'pnpm run test:a11y'
   ])
+
+  const browserSetup = buildJob.split('- name: Install Chromium for the accessibility checks\n')[1]?.split('\n\n')[0]
+  const accessibility = buildJob.split('- name: Run accessibility checks\n')[1]?.split('        run: |')[0]
+
+  assert.ok(browserSetup && accessibility, 'CI must keep the accessibility browser setup and checks')
+  assert.ok(
+    browserSetup.includes(accessibility.trim()),
+    'Chromium must be installed exactly when the accessibility checks run'
+  )
+  assert.equal(buildJob.split('uses: ./.github/actions/setup-playwright').length - 1, 1)
+
+  const motion = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/motion/package.json'), 'utf8'))
+
+  assert.doesNotMatch(motion.scripts.test, /playwright/u, 'Turbo package tests must not need a browser')
+  assert.match(motion.scripts['test:browser'], /^playwright test$/u)
 
   // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests
   // and with the full Playwright suites.
