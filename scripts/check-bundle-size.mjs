@@ -71,8 +71,11 @@ const measurements = [
     raw: 4_200
   },
 
-  { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
-  { file: 'packages/core/dist/combobox.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 9_000 },
+  // Option objects, the clear button and no-match message (805514802, df01d5993) and select mode
+  // (3e0214748) took React to 12,757 raw and 3,602 gzip bytes and core to 15,289 raw and 3,866 gzip
+  // bytes; the budgets keep about 5% headroom.
+  { file: 'packages/react/dist/combobox.js', gzip: 3_800, packageName: '@santi020k/lumen-react', raw: 13_400 },
+  { file: 'packages/core/dist/combobox.js', gzip: 4_100, packageName: '@santi020k/lumen-core', raw: 16_100 },
   { file: 'packages/core/dist/virtual-list.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/react/dist/virtual-list.js', gzip: 1_000, packageName: '@santi020k/lumen-react', raw: 3_000 },
   { file: 'packages/react/dist/rich-text-editor.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
