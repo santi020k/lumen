@@ -19,8 +19,13 @@ then one `lumen_get_native_components` call with every component you need (up to
   `@react-native-community/datetimepicker`.
 - Mount one `LumenProvider` near the root, for example `<LumenProvider scheme="system">`. No
   stylesheet, safe-area package or web runtime is needed.
-- The default theme uses bundled Inter on iOS. Register it with the app's font loader before
-  rendering, using `lumenThemeFonts` from `@santi020k/lumen-react-native/fonts`.
+- Themes render the system font by default. To use the bundled fonts, register them with the
+  app's font loader using `lumenThemeFontSources` or `lumenThemeFonts` from
+  `@santi020k/lumen-react-native/fonts`, then pass `fonts="bundled"` to `LumenProvider`.
+- Icons: root `LumenIcon`, `LumenIconButton` and component icon props take a graphic, such as
+  `LumenSearchIconGraphic` from `@santi020k/lumen-react-native/icons/search`. Drawing by `name`
+  needs `@santi020k/lumen-react-native/icons`, which bundles the whole catalog.
+- The phone field, flags and country helpers come from `@santi020k/lumen-react-native/phone`.
 - Themes: pass a definition such as `paperTheme` from `@santi020k/lumen-react-native/themes/paper`
   to `LumenProvider` as `definition`. For brand colors, start from `createLumenTheme(scheme)` and
   replace semantic roles such as `brand`.
