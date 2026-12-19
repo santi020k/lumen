@@ -37,6 +37,9 @@
 //! }
 //! ```
 //!
+//! Without the `fonts` feature, text falls back to the system font. The feature embeds the theme
+//! fonts, such as Inter and Geist, so every renderer, Dioxus Native included, draws them.
+//!
 //! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
 //! check controls render as ARIA buttons, glass needs a renderer with `backdrop-filter` support,
 //! placeholders do not show yet, and web platform APIs such as the clipboard fall back to a
@@ -101,16 +104,35 @@ pub use navigation::*;
 pub use overlays::*;
 pub use pickers::*;
 
-/// Lumen's complete stylesheet, generated from `@santi020k/lumen-core`.
+/// Lumen's stylesheet, generated from `@santi020k/lumen-core`, without font faces.
 ///
-/// Use it when you load styles yourself; otherwise render [`LumenStyles`].
+/// Theme font stacks fall back to the system font when a face is missing. Use it when you load
+/// styles yourself; otherwise render [`LumenStyles`].
 pub const LUMEN_CSS: &str = include_str!("../assets/lumen.css");
 
-/// Embeds [`LUMEN_CSS`] in a `<style>` element. Render it once, near the root of the app.
+/// The `@font-face` rules of Lumen's theme fonts: Inter, Manrope, Bricolage Grotesque,
+/// Montserrat and Geist, each embedded as a WOFF2 data URL. Needs the `fonts` feature.
+///
+/// [`LumenStyles`] adds it when the feature is on. Dioxus Native has no font loader, so this is
+/// the only way it draws these faces. Load it with [`LUMEN_CSS`] if you load styles yourself.
+#[cfg(feature = "fonts")]
+pub const LUMEN_FONTS_CSS: &str = include_str!("../assets/lumen-fonts.css");
+
+#[cfg(feature = "fonts")]
+const EMBEDDED_FONTS_CSS: Option<&str> = Some(LUMEN_FONTS_CSS);
+
+#[cfg(not(feature = "fonts"))]
+const EMBEDDED_FONTS_CSS: Option<&str> = None;
+
+/// Embeds [`LUMEN_CSS`] in a `<style>` element, and with the `fonts` feature a second `<style>`
+/// with `LUMEN_FONTS_CSS`. Render it once, near the root of the app.
 #[component]
 pub fn LumenStyles() -> Element {
     rsx! {
         style { {LUMEN_CSS} }
+        if let Some(fonts) = EMBEDDED_FONTS_CSS {
+            style { {fonts} }
+        }
     }
 }
 
