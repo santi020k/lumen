@@ -20,6 +20,11 @@ import {
   useLumenTheme,
   useToast
 } from '@santi020k/lumen-react-native'
+import { LumenCodeIconGraphic } from '@santi020k/lumen-react-native/icons/code'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenLetterBIconGraphic } from '@santi020k/lumen-react-native/icons/letter-b'
+import { LumenLinkIconGraphic } from '@santi020k/lumen-react-native/icons/link'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { type ReactElement, useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -109,10 +114,10 @@ export const ChangeSummaryParityExample = (): ReactElement => {
 }
 
 const formatting = [
-  { icon: 'letter-b', label: 'Bold', value: 'bold' },
-  { icon: 'italic', label: 'Italic', value: 'italic' },
-  { icon: 'underline', label: 'Underline', value: 'underline' },
-  { icon: 'code', label: 'Inline code', value: 'code' }
+  { icon: LumenLetterBIconGraphic, label: 'Bold', value: 'bold' },
+  { icon: LumenItalicIconGraphic, label: 'Italic', value: 'italic' },
+  { icon: LumenUnderlineIconGraphic, label: 'Underline', value: 'underline' },
+  { icon: LumenCodeIconGraphic, label: 'Inline code', value: 'code' }
 ] as const
 
 export const ToolbarParityExample = (): ReactElement => {
@@ -139,8 +144,8 @@ export const ToolbarParityExample = (): ReactElement => {
         ))}
         <LumenDivider />
         <LumenIconButton
+          icon={LumenLinkIconGraphic}
           label="Insert link"
-          name="link"
           onPress={() => {
             setAction('Insert link')
           }}

@@ -1011,13 +1011,16 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     LumenIcon({ name: LumenIconName.BrandGithub, label: 'GitHub' })
   }
 }`,
-      'react-native': `<LumenIcon
-  name="search"
+      'react-native': `import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+
+<LumenIcon
+  icon={LumenSearchIconGraphic}
   label="Search"
   size="md"
 />
 
-<LumenIcon name="brand:github" label="GitHub" />`
+<LumenIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />`
     },
     exports: {
       android: 'LumenIcon',
@@ -1026,19 +1029,19 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'react-native': 'LumenIcon'
     },
     guidance:
-      'Prefer a generated Lumen name when an interface or brand icon should remain consistent across platforms. Use an SF Symbol, ImageVector, or React Native graphic component when the operating system or product owns the artwork.',
+      'Prefer a generated Lumen icon when an interface or brand icon should remain consistent across platforms. React Native imports each one as a graphic from /icons/<name>, and LumenIcon from /icons draws names chosen at runtime. Use an SF Symbol, ImageVector, or your own React Native graphic component when the operating system or product owns the artwork.',
     name: 'Icon',
     properties: [
       property(
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'name or icon'
+          'react-native': 'icon'
         },
         {
           android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconName or LumenIconGraphic'
+          'react-native': 'LumenIconGraphic'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'
@@ -1113,8 +1116,10 @@ LumenIconButton(
     onPress: () => this.openSettings()
   })
 }`,
-      'react-native': `<LumenIconButton
-  name="settings"
+      'react-native': `import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+
+<LumenIconButton
+  icon={LumenSettingsIconGraphic}
   label="Settings"
   onPress={openSettings}
 />`
@@ -1139,12 +1144,12 @@ LumenIconButton(
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'name or icon'
+          'react-native': 'icon'
         },
         {
           android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconName or LumenIconGraphic'
+          'react-native': 'LumenIconGraphic'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'
@@ -1401,6 +1406,7 @@ export function SaveActions() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+import { LumenPlusIconGraphic } from '@santi020k/lumen-react-native/icons/plus'
 
 export function NewProjectButton() {
   const [projects, setProjects] = useState(0)
@@ -1408,7 +1414,7 @@ export function NewProjectButton() {
   return (
     <>
       <LumenButton intent="secondary" onPress={() => setProjects(count => count + 1)}>
-        <LumenIcon decorative name="plus" size="sm" /> New project
+        <LumenIcon decorative icon={LumenPlusIconGraphic} size="sm" /> New project
       </LumenButton>
       <LumenText tone="muted">{projects} projects created</LumenText>
     </>
@@ -4098,6 +4104,7 @@ export function ProjectSearch() {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenSearchField } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
 export function CatalogSearch() {
   const [query, setQuery] = useState('')
@@ -4105,7 +4112,7 @@ export function CatalogSearch() {
   return (
     <LumenSearchField
       clearLabel="Clear component search"
-      graphic={<LumenIcon decorative name="search" size="sm" />}
+      graphic={<LumenIcon decorative icon={LumenSearchIconGraphic} size="sm" />}
       onChangeText={setQuery}
       prompt="Search components"
       returnKeyType="search"
@@ -4193,7 +4200,13 @@ LumenPhoneInput(
     "Hospital or OB phone number",
     value: $phone
 )`,
-      'react-native': `const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
+      'react-native': `import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput
+} from '@santi020k/lumen-react-native/phone'
+
+const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
 const [phone, setPhone] = useState(() =>
@@ -5453,12 +5466,13 @@ struct NoResultsExample: View {
       'react-native': [
         {
           code: `import { LumenEmptyState, LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
 
 export function NoProjects() {
   return (
     <LumenEmptyState
       description="Projects you create or join appear here."
-      graphic={<LumenIcon decorative name="folder" size="lg" />}
+      graphic={<LumenIcon decorative icon={LumenFolderIconGraphic} size="lg" />}
       title="No projects yet"
     />
   )
@@ -5469,6 +5483,7 @@ export function NoProjects() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenEmptyState, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+import { LumenInboxIconGraphic } from '@santi020k/lumen-react-native/icons/inbox'
 
 export function EmptyDrafts() {
   const [drafts, setDrafts] = useState(0)
@@ -5479,7 +5494,7 @@ export function EmptyDrafts() {
     <LumenEmptyState
       actions={<LumenButton onPress={() => setDrafts(1)}>Create a draft</LumenButton>}
       description="Drafts you start on any device sync here."
-      graphic={<LumenIcon decorative name="inbox" size="lg" />}
+      graphic={<LumenIcon decorative icon={LumenInboxIconGraphic} size="lg" />}
       title="No drafts"
     />
   )
@@ -5735,10 +5750,11 @@ struct MemberRowExample: View {
       'react-native': [
         {
           code: `import { LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
 
 export function FolderRow() {
   return (
-    <LumenListRow leading={<LumenIcon decorative name="folder" />}>
+    <LumenListRow leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />}>
       <LumenText variant="label">Design assets</LumenText>
       <LumenText tone="muted" variant="caption">
         128 files · updated today
@@ -5752,13 +5768,14 @@ export function FolderRow() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+import { LumenUserIconGraphic } from '@santi020k/lumen-react-native/icons/user'
 
 export function MemberRow() {
   const [invited, setInvited] = useState(false)
 
   return (
     <LumenListRow
-      leading={<LumenIcon decorative name="user" />}
+      leading={<LumenIcon decorative icon={LumenUserIconGraphic} />}
       trailing={
         <LumenButton disabled={invited} intent="secondary" onPress={() => setInvited(true)} size="sm">
           {invited ? 'Invited' : 'Invite'}
@@ -5954,6 +5971,7 @@ export function MaintenanceBanner() {
         {
           code: `import { useState } from 'react'
 import { LumenBanner, LumenButton, LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sparkles'
 
 export function TrialBanner() {
   const [requested, setRequested] = useState(false)
@@ -5966,7 +5984,7 @@ export function TrialBanner() {
         </LumenButton>
       }
       description="Your trial ends in 3 days."
-      graphic={<LumenIcon decorative name="sparkles" />}
+      graphic={<LumenIcon decorative icon={LumenSparklesIconGraphic} />}
       title="Keep your projects running"
       variant="warning"
     />
@@ -7887,6 +7905,7 @@ struct FileMenuExample: View {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenMenu, LumenText } from '@santi020k/lumen-react-native'
+import { LumenEllipsisVerticalIconGraphic } from '@santi020k/lumen-react-native/icons/ellipsis-vertical'
 
 export function ProjectMenu() {
   const [lastAction, setLastAction] = useState('None')
@@ -7899,7 +7918,7 @@ export function ProjectMenu() {
           { label: 'Rename', onPress: () => setLastAction('Rename') },
           { label: 'Duplicate', onPress: () => setLastAction('Duplicate') }
         ]}
-        trigger={<LumenIcon decorative name="ellipsis-vertical" />}
+        trigger={<LumenIcon decorative icon={LumenEllipsisVerticalIconGraphic} />}
       />
       <LumenText tone="muted">Last action: {lastAction}</LumenText>
     </>
@@ -9338,6 +9357,7 @@ export function PrivacyHelp() {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenTooltip } from '@santi020k/lumen-react-native'
+import { LumenInfoIconGraphic } from '@santi020k/lumen-react-native/icons/info'
 
 export function StorageHelp() {
   const [visible, setVisible] = useState(false)
@@ -9350,7 +9370,7 @@ export function StorageHelp() {
       text="Files in the trash still count toward your storage."
       visible={visible}
     >
-      <LumenIcon decorative name="info" size="sm" />
+      <LumenIcon decorative icon={LumenInfoIconGraphic} size="sm" />
     </LumenTooltip>
   )
 }`,
@@ -11858,6 +11878,8 @@ struct ToggleButtonExample: View {
       'react-native': [
         {
           code: `import { LumenToggleButton } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -11867,10 +11889,10 @@ export function FormattingToolbar() {
 
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
-      <LumenToggleButton label="Italic" icon="italic" pressed={italic} onPressedChange={setItalic} />
+      <LumenToggleButton label="Italic" icon={LumenItalicIconGraphic} pressed={italic} onPressedChange={setItalic} />
       <LumenToggleButton
         label="Underline"
-        icon="underline"
+        icon={LumenUnderlineIconGraphic}
         iconOnly
         pressed={underline}
         onPressedChange={setUnderline}
@@ -11957,6 +11979,9 @@ struct ToggleGroupExample: View {
       'react-native': [
         {
           code: `import { LumenToggleGroup } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenStrikethroughIconGraphic } from '@santi020k/lumen-react-native/icons/strikethrough'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { useState } from 'react'
 
 export function TextFormatting() {
@@ -11968,9 +11993,9 @@ export function TextFormatting() {
       value={formats}
       onValueChange={setFormats}
       items={[
-        { value: 'italic', label: 'Italic', icon: 'italic' },
-        { value: 'underline', label: 'Underline', icon: 'underline' },
-        { value: 'strikethrough', label: 'Strikethrough', icon: 'strikethrough' }
+        { value: 'italic', label: 'Italic', icon: LumenItalicIconGraphic },
+        { value: 'underline', label: 'Underline', icon: LumenUnderlineIconGraphic },
+        { value: 'strikethrough', label: 'Strikethrough', icon: LumenStrikethroughIconGraphic }
       ]}
     />
   )
@@ -12160,6 +12185,7 @@ struct CheckboxCardExample: View {
       'react-native': [
         {
           code: `import { LumenCheckboxCard, LumenText } from '@santi020k/lumen-react-native'
+import { LumenHeadphonesIconGraphic } from '@santi020k/lumen-react-native/icons/headphones'
 import { useState } from 'react'
 
 export function PrioritySupportOption() {
@@ -12169,7 +12195,7 @@ export function PrioritySupportOption() {
     <LumenCheckboxCard
       label="Priority support"
       description="Get help from our team within one business day."
-      icon="headphones"
+      icon={LumenHeadphonesIconGraphic}
       checked={checked}
       onCheckedChange={setChecked}
       addon={<LumenText tone="muted">$9/mo</LumenText>}
@@ -12254,6 +12280,8 @@ struct RadioCardExample: View {
       'react-native': [
         {
           code: `import { LumenRadioCardGroup } from '@santi020k/lumen-react-native'
+import { LumenPackageIconGraphic } from '@santi020k/lumen-react-native/icons/package'
+import { LumenTruckIconGraphic } from '@santi020k/lumen-react-native/icons/truck'
 import { useState } from 'react'
 
 export function ShippingMethod() {
@@ -12265,8 +12293,8 @@ export function ShippingMethod() {
       value={method}
       onValueChange={setMethod}
       options={[
-        { value: 'standard', label: 'Standard', description: '3–5 business days · Free', icon: 'package' },
-        { value: 'express', label: 'Express', description: '1–2 business days · $12', icon: 'truck' },
+        { value: 'standard', label: 'Standard', description: '3–5 business days · Free', icon: LumenPackageIconGraphic },
+        { value: 'express', label: 'Express', description: '1–2 business days · $12', icon: LumenTruckIconGraphic },
         { value: 'same-day', label: 'Same day', description: 'Not available in your area', disabled: true }
       ]}
     />
@@ -13103,6 +13131,7 @@ struct AttachmentExample: View {
       'react-native': [
         {
           code: `import { LumenAttachment, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenDownloadIconGraphic } from '@santi020k/lumen-react-native/icons/download'
 
 export function ReportAttachment({ onOpen, onDownload }: { onOpen: () => void; onDownload: () => void }) {
   return (
@@ -13111,7 +13140,7 @@ export function ReportAttachment({ onOpen, onDownload }: { onOpen: () => void; o
       meta="PDF · 2.4 MB"
       onPress={onOpen}
       trailing={
-        <LumenIconButton label="Download Quarterly-report-2026.pdf" name="download" size="sm" onPress={onDownload} />
+        <LumenIconButton label="Download Quarterly-report-2026.pdf" icon={LumenDownloadIconGraphic} size="sm" onPress={onDownload} />
       }
     />
   )
@@ -13190,13 +13219,15 @@ struct AttachmentListExample: View {
       'react-native': [
         {
           code: `import { LumenAttachment, LumenAttachmentList } from '@santi020k/lumen-react-native'
+import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
+import { LumenImageIconGraphic } from '@santi020k/lumen-react-native/icons/image'
 
 export function ProjectFiles() {
   return (
     <LumenAttachmentList label="Project files">
       <LumenAttachment name="Design-system.fig" meta="Figma · 8.1 MB" />
-      <LumenAttachment busy icon="image" name="Onboarding-flow.png" meta="Uploading · 32%" />
-      <LumenAttachment icon="file-text" name="Release-notes.md" meta="Text · 4 KB" />
+      <LumenAttachment busy icon={LumenImageIconGraphic} name="Onboarding-flow.png" meta="Uploading · 32%" />
+      <LumenAttachment icon={LumenFileTextIconGraphic} name="Release-notes.md" meta="Text · 4 KB" />
     </LumenAttachmentList>
   )
 }`,
@@ -13272,6 +13303,7 @@ struct FloatingBadgeExample: View {
       'react-native': [
         {
           code: `import { LumenFloatingBadge, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
 
 export function NotificationsButton({ unread, onPress }: { unread: number; onPress: () => void }) {
   return (
@@ -13279,7 +13311,7 @@ export function NotificationsButton({ unread, onPress }: { unread: number; onPre
       <LumenIconButton
         intent="outline"
         label={\`Notifications, \${unread} unread\`}
-        name="bell"
+        icon={LumenBellIconGraphic}
         onPress={onPress}
       />
     </LumenFloatingBadge>
@@ -13520,15 +13552,18 @@ struct SpeedDialExample: View {
       'react-native': [
         {
           code: `import { LumenSpeedDial } from '@santi020k/lumen-react-native'
+import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
+import { LumenUploadIconGraphic } from '@santi020k/lumen-react-native/icons/upload'
 
 export function CreateMenu({ onCreate }: { onCreate: (kind: string) => void }) {
   return (
     <LumenSpeedDial
       label="Create"
       actions={[
-        { icon: 'file-text', label: 'New document', value: 'document' },
-        { icon: 'folder', label: 'New folder', value: 'folder' },
-        { icon: 'upload', label: 'Upload file', value: 'upload' }
+        { icon: LumenFileTextIconGraphic, label: 'New document', value: 'document' },
+        { icon: LumenFolderIconGraphic, label: 'New folder', value: 'folder' },
+        { icon: LumenUploadIconGraphic, label: 'Upload file', value: 'upload' }
       ]}
       onAction={onCreate}
     />
@@ -13814,6 +13849,9 @@ import {
   LumenToggleButton,
   LumenToolbar
 } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenLetterBIconGraphic } from '@santi020k/lumen-react-native/icons/letter-b'
+import { LumenLinkIconGraphic } from '@santi020k/lumen-react-native/icons/link'
 
 export const FormattingToolbar = ({ onComment, onLink }: { onComment: () => void; onLink: () => void }) => {
   const [bold, setBold] = useState(false)
@@ -13821,10 +13859,10 @@ export const FormattingToolbar = ({ onComment, onLink }: { onComment: () => void
 
   return (
     <LumenToolbar label="Text formatting">
-      <LumenToggleButton icon="letter-b" iconOnly label="Bold" onPressedChange={setBold} pressed={bold} />
-      <LumenToggleButton icon="italic" iconOnly label="Italic" onPressedChange={setItalic} pressed={italic} />
+      <LumenToggleButton icon={LumenLetterBIconGraphic} iconOnly label="Bold" onPressedChange={setBold} pressed={bold} />
+      <LumenToggleButton icon={LumenItalicIconGraphic} iconOnly label="Italic" onPressedChange={setItalic} pressed={italic} />
       <LumenDivider />
-      <LumenIconButton label="Insert link" name="link" onPress={onLink} />
+      <LumenIconButton label="Insert link" icon={LumenLinkIconGraphic} onPress={onLink} />
       <LumenDivider />
       <LumenButton intent="quiet" onPress={onComment}>
         Comment

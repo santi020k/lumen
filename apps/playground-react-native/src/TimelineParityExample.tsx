@@ -1,7 +1,8 @@
 // cspell:words Cronología ejemplo Eventos detalles Aprobación diseño Revisión compilación Preparación lanzamiento Sin eventos Marcador personalizado Invertir Deshabilitar acciones Restaurar
 // cspell:words Acción elegida sintética extenso controles tiene conector
 
-import { LumenButton, LumenIcon, LumenText, LumenTimeline, LumenTimelineItem } from '@santi020k/lumen-react-native'
+import { LumenButton, LumenText, LumenTimeline, LumenTimelineItem } from '@santi020k/lumen-react-native'
+import { LumenIcon } from '@santi020k/lumen-react-native/icons'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 

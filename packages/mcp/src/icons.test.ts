@@ -210,7 +210,8 @@ describe('searchIcons', () => {
         elements: '<lumen-icon name="trash"></lumen-icon>',
         harmonyos:
           "import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.Trash })",
-        reactNative: '<LumenIcon name="trash" />',
+        reactNative:
+          "import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'\n\n<LumenIcon icon={LumenTrashIconGraphic} />",
         reactNativeGraphic: "import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'",
         swiftui: 'LumenIcon(name: .trash)',
         web: '<Icon name="trash" />',

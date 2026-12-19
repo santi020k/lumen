@@ -51,10 +51,11 @@ registerLumenBrandIcons()
 
 const nativeUsage = [
   {
-    code: `import { LumenIcon, lumenIconNames } from '@santi020k/lumen-react-native'
+    code: `import { LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
 
-<LumenIcon name="brand:github" label="GitHub" />
-// Filter lumenIconNames for names beginning with "brand:".`,
+<LumenIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />
+// lumenIconNames from /icons lists every name; brands begin with "brand:".`,
     label: 'React Native',
     language: 'tsx' as const,
     value: 'react-native'

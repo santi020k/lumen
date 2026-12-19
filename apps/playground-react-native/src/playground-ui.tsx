@@ -1,14 +1,13 @@
 import {
   LumenCard,
   LumenDivider,
-  LumenIcon,
-  type LumenIconName,
   LumenImage,
   LumenListRow,
   LumenStat,
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
+import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
 import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react'
 import { type AccessibilityRole, StyleSheet, View } from 'react-native'
 

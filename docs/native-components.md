@@ -155,12 +155,19 @@ mapped Lumen values when the application needs them independently.
 
 The native adapters include all 2,151 interface icon names and all 572 namespaced Font
 Awesome Free brand entries used by Lumen on the web. Use a semantic Lumen name when the artwork
-should remain consistent across the product:
+should remain consistent across the product. React Native imports each icon as a graphic from
+`/icons/<name>`, so Metro bundles only the icons the app draws; `/icons` draws names chosen at
+runtime:
 
 ```tsx
-<LumenIcon name="search" label="Search" />
-<LumenIconButton name="settings" label="Settings" onPress={openSettings} />
-<LumenIcon name="brand:github" label="GitHub" />
+import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+
+<LumenIcon icon={LumenSearchIconGraphic} label="Search" />
+<LumenIconButton icon={LumenSettingsIconGraphic} label="Settings" onPress={openSettings} />
+<LumenIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />
 ```
 
 ```swift
@@ -184,10 +191,11 @@ LumenIconButton(
 Compose icons come from the `com.santi020k:lumen-compose-icons` artifact. Each `LumenIcons`
 property is a direct drawable reference, so R8 keeps only the icons an app uses.
 
-React Native exports `lumenIconNames`; Swift exposes `LumenIconName.allCases`; Compose exposes
-`LumenIconCatalog.names` behind an explicit `@OptIn(LumenIconCatalogApi::class)`, because a name
-lookup keeps every icon. Brand names use `brand:github` in React Native, `.brandGithub` in Swift,
-and `LumenIcons.BrandGithub` in Compose. Continue using the existing custom graphic,
+React Native exports `lumenIconNames` from `@santi020k/lumen-react-native/icons`; Swift exposes
+`LumenIconName.allCases`; Compose exposes `LumenIconCatalog.names` behind an explicit
+`@OptIn(LumenIconCatalogApi::class)`, because a name lookup keeps every icon. Brand names use
+`brand:github` in React Native (`icons/brand-github` for its graphic), `.brandGithub` in Swift, and
+`LumenIcons.BrandGithub` in Compose. Continue using the existing custom graphic,
 `systemName`, or `ImageVector` forms for product artwork outside the catalog and for operating-system
 concepts whose native symbol is part of the platform convention. Standalone decorative icons omit
 their label or content description; icon-only controls always require one.
@@ -720,6 +728,12 @@ name and calling code; they are never the only country identifier.
 React Native:
 
 ```tsx
+import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput
+} from '@santi020k/lumen-react-native/phone'
+
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 

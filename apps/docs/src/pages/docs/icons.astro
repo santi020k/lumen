@@ -39,10 +39,12 @@ const elementsUsage = `<lumen-icon name="search" label="Search"></lumen-icon>
 
 const nativeUsage = [
   {
-    code: `import { LumenIcon, lumenIconNames } from '@santi020k/lumen-react-native'
+    code: `import { LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
-<LumenIcon name="search" label="Search" />
-// lumenIconNames contains every supported name.`,
+<LumenIcon icon={LumenSearchIconGraphic} label="Search" />
+// For names chosen at runtime, LumenIcon from /icons takes name,
+// and lumenIconNames there contains every supported name.`,
     label: 'React Native',
     language: 'tsx' as const,
     value: 'react-native'

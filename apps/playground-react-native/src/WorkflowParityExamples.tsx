@@ -9,8 +9,6 @@ import {
   LumenFilterBar,
   type LumenFilterBarFilter,
   LumenFloatingBadge,
-  LumenIcon,
-  LumenIconButton,
   LumenInputGroup,
   LumenSearchField,
   LumenSegmentedControl,
@@ -23,6 +21,11 @@ import {
   LumenTextarea,
   LumenTextField
 } from '@santi020k/lumen-react-native'
+import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native/icons'
+import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
+import { LumenImageIconGraphic } from '@santi020k/lumen-react-native/icons/image'
+import { LumenUploadIconGraphic } from '@santi020k/lumen-react-native/icons/upload'
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform, type TextInput, View } from 'react-native'
 
@@ -288,9 +291,9 @@ export const AttachmentParityExample = (): ReactElement => {
           />
         }
       />
-      <LumenAttachment busy icon="image" meta="Uploading · 64%" name="Launch-hero.png" />
+      <LumenAttachment busy icon={LumenImageIconGraphic} meta="Uploading · 64%" name="Launch-hero.png" />
       <LumenAttachment
-        icon="file-text"
+        icon={LumenFileTextIconGraphic}
         meta="Text · 18 KB"
         name="Meeting notes with a very long file name that truncates.txt"
         trailing={<LumenIconButton label="Remove meeting notes" name="trash" onPress={() => undefined} size="sm" />}
@@ -311,9 +314,9 @@ export const AttachmentListParityExample = (): ReactElement => (
         onPress={() => undefined}
         trailing={<LumenIconButton label="Download Design-system.fig" name="download" size="sm" />}
       />
-      <LumenAttachment busy icon="image" meta="Uploading · 32%" name="Onboarding-flow.png" />
+      <LumenAttachment busy icon={LumenImageIconGraphic} meta="Uploading · 32%" name="Onboarding-flow.png" />
       <LumenAttachment
-        icon="file-text"
+        icon={LumenFileTextIconGraphic}
         meta="Text · 4 KB"
         name="Release-notes.md"
         trailing={<LumenIconButton label="Remove Release-notes.md" name="trash" size="sm" />}
@@ -424,9 +427,9 @@ export const SpeedDialParityExample = (): ReactElement => {
       <View style={{ alignItems: 'flex-end', justifyContent: 'flex-end', minHeight: 260, paddingEnd: 16 }}>
         <LumenSpeedDial
           actions={[
-            { icon: 'file-text', label: 'New document', value: 'document' },
-            { icon: 'folder', label: 'New folder', value: 'folder' },
-            { icon: 'upload', label: 'Upload file', value: 'upload' }
+            { icon: LumenFileTextIconGraphic, label: 'New document', value: 'document' },
+            { icon: LumenFolderIconGraphic, label: 'New folder', value: 'folder' },
+            { icon: LumenUploadIconGraphic, label: 'Upload file', value: 'upload' }
           ]}
           label="Create"
           onAction={value => {

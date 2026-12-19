@@ -12,6 +12,8 @@ import {
   LumenToggleButton,
   LumenToggleGroup
 } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { createContext, type ReactElement, use, useRef, useState } from 'react'
 import { type HostInstance, View } from 'react-native'
 
@@ -54,8 +56,8 @@ export const AccordionParityExample = (): ReactElement => (
 export const ToggleButtonParityExample = (): ReactElement => (
   <View testID="toggle-button-parity-example" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
     <LumenToggleButton label="Bold" defaultPressed />
-    <LumenToggleButton label="Italic" icon="italic" />
-    <LumenToggleButton label="Underline" icon="underline" iconOnly />
+    <LumenToggleButton label="Italic" icon={LumenItalicIconGraphic} />
+    <LumenToggleButton label="Underline" icon={LumenUnderlineIconGraphic} iconOnly />
     <LumenToggleButton label="Unavailable" disabled />
   </View>
 )
@@ -66,8 +68,8 @@ export const ToggleGroupParityExample = (): ReactElement => (
     defaultValue={['bold']}
     items={[
       { value: 'bold', label: 'Bold' },
-      { value: 'italic', label: 'Italic', icon: 'italic' },
-      { value: 'underline', label: 'Underline', icon: 'underline' },
+      { value: 'italic', label: 'Italic', icon: LumenItalicIconGraphic },
+      { value: 'underline', label: 'Underline', icon: LumenUnderlineIconGraphic },
       { value: 'locked', label: 'Locked', disabled: true }
     ]}
   />

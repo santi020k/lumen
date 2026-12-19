@@ -106,7 +106,7 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
         </Card>
         <Card>
           <h3>React Native</h3>
-          <p>Register bundled assets from <code>@santi020k/lumen-react-native/fonts</code> with your app's font loader before rendering themed text on iOS. Handle both the loaded and error states. Android keeps system fonts unless you register suitable static weights and configure the documented family override.</p>
+          <p>Themes render the system font until you opt in. Register bundled assets from <code>@santi020k/lumen-react-native/fonts</code> with your app's font loader, then pass <code>fonts="bundled"</code> to <code>LumenProvider</code>. Handle both the loaded and error states. Android keeps system fonts unless you register suitable static weights and configure the documented family override.</p>
           <p><Link href="/docs/react-native/theming">React Native font registration</Link></p>
         </Card>
       </div>
