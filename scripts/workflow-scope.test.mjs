@@ -757,26 +757,31 @@ test('browser caches follow the Playwright version and cache hits retain operati
 
   assert.match(step('Restore Playwright browser binaries'), /key: [^\n]+-\$\{\{ steps\.keys\.outputs\.version \}\}$/mu)
 
-  // System packages depend on what the runner image ships, so their key also covers its installed packages.
+  // System packages follow the runner image. Any older entry still restores the files apt can reuse.
+  const restore = step('Restore browser system packages')
+
   assert.match(
-    step('Restore browser system packages'),
-    /key: [^\n]+-\$\{\{ steps\.keys\.outputs\.version \}\}-\$\{\{ steps\.keys\.outputs\.system \}\}$/mu
+    restore,
+    /key: [^\n]+-\$\{\{ steps\.keys\.outputs\.version \}\}-\$\{\{ steps\.keys\.outputs\.image \}\}$/mu
   )
 
-  assert.match(step('Resolve the browser and system package cache keys'), /dpkg-query -W/u)
+  assert.match(restore, /restore-keys: \|\n\s+playwright-apt-\$\{\{ runner\.arch \}\}-\$\{\{ inputs\.browsers \}\}-$/mu)
+
+  assert.match(step('Resolve the browser and system package cache keys'), /\$\{ImageVersion:-unknown\}/u)
 
   assert.match(step('Install missing browsers'), /if: steps\.browsers\.outputs\.cache-hit != 'true'/u)
 
   assert.match(step('Install missing browsers'), /pnpm exec playwright install "\$\{browsers\[@\]\}"/u)
 
-  // Every Linux job installs the system packages, from the cache when it holds them.
+  // Every Linux job installs the system packages, handing apt the restored package files.
   const system = step('Install browser system packages')
 
   assert.match(system, /if: runner\.os == 'Linux'\n/u)
 
-  assert.match(system, /CACHE_HIT: \$\{\{ steps\.system\.outputs\.cache-hit \}\}/u)
-
-  assert.match(system, /install-system-packages\.sh/u)
+  assert.match(
+    system,
+    /install-system-packages\.sh" "\$GITHUB_WORKSPACE\/\.cache\/playwright-apt" "\$\{browsers\[@\]\}"/u
+  )
 
   assert.doesNotMatch(action, /--with-deps/u)
 
@@ -937,38 +942,47 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
   }
 })
 
-test('browser system packages install from the cache and record a miss for the next run', async () => {
+test('browser system packages reuse cached package files and keep what apt fetched', async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-system-packages-test-'))
   const bin = join(root, 'bin')
   const cache = join(root, 'cache')
   const archives = join(root, 'archives')
   const config = join(root, 'apt.conf')
   const log = join(root, 'calls.log')
+  const seen = join(root, 'seen.txt')
   const script = resolve(repositoryRoot, '.github/actions/setup-playwright/install-system-packages.sh')
 
   try {
     await mkdir(bin)
 
-    // Cached packages go to apt-get through `sudo env`; every other privileged call runs as the test user.
+    // Privileged calls run as the test user.
     await writeFile(
       join(bin, 'sudo'),
       `#!/bin/bash
 printf 'sudo %s\\n' "$*" >> "$MOCK_LOG"
-if [[ "$1" == env ]]; then [[ "$MOCK_APT_FAILURE" != true ]]; exit; fi
 exec "$@"
 `,
       { mode: 0o755 }
     )
 
+    // autoclean removes the files the refreshed package index no longer lists.
+    await writeFile(
+      join(bin, 'apt-get'),
+      `#!/bin/bash
+for name in $MOCK_STALE; do rm -f "$LUMEN_APT_ARCHIVES/$name"; done
+`,
+      { mode: 0o755 }
+    )
+
+    // Playwright's apt run finds the restored files in the configured directory and adds what it fetched.
     await writeFile(
       join(bin, 'pnpm'),
       `#!/bin/bash
 printf 'pnpm %s\\n' "$*" >> "$MOCK_LOG"
 if [[ "$MOCK_INSTALL_FAILURE" == true ]]; then exit 1; fi
-if [[ "$3" == install-deps && -f "$LUMEN_APT_CONFIG" ]]; then
-  grep -qF "Dir::Cache::Archives \\"$LUMEN_APT_ARCHIVES/\\";" "$LUMEN_APT_CONFIG" || exit 3
-  for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
-fi
+grep -qF "Dir::Cache::Archives \\"$LUMEN_APT_ARCHIVES/\\";" "$LUMEN_APT_CONFIG" || exit 3
+ls "$LUMEN_APT_ARCHIVES" > "$MOCK_SEEN"
+for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
 `,
       { mode: 0o755 }
     )
@@ -978,12 +992,15 @@ fi
       PATH: `${bin}:${process.env.PATH}`,
       LUMEN_APT_ARCHIVES: archives,
       LUMEN_APT_CONFIG: config,
-      MOCK_LOG: log
+      MOCK_LOG: log,
+      MOCK_SEEN: seen
     }
-    const run = async (hit, extra = {}) => {
+    const run = async (extra = {}) => {
       await rm(log, { force: true })
 
-      const result = spawnSync('bash', [script, cache, hit, 'chromium', 'webkit'], {
+      await rm(seen, { force: true })
+
+      const result = spawnSync('bash', [script, cache, 'chromium', 'webkit'], {
         encoding: 'utf8',
         env: { ...env, ...extra }
       })
@@ -991,66 +1008,40 @@ fi
 
       return { ...result, calls }
     }
+    const listed = async directory => (await readdir(directory)).sort().join(' ')
 
-    assert.equal(spawnSync('bash', [script, cache, 'false'], { encoding: 'utf8', env }).status, 2)
+    assert.equal(spawnSync('bash', [script, cache], { encoding: 'utf8', env }).status, 2)
 
-    // A miss installs through Playwright and records exactly the packages apt fetched.
-    const miss = await run('false', { MOCK_FETCHED: 'beta_2_amd64.deb alpha_1_amd64.deb' })
+    // A first run installs through Playwright and keeps every file apt fetched.
+    const first = await run({ MOCK_FETCHED: 'beta_2_amd64.deb alpha_1_amd64.deb' })
 
-    assert.equal(miss.status, 0, miss.stderr)
+    assert.equal(first.status, 0, first.stderr)
 
-    assert.match(miss.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
+    assert.match(first.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
 
-    assert.equal(await readFile(join(cache, 'packages.txt'), 'utf8'), 'alpha_1_amd64.deb\nbeta_2_amd64.deb\n')
+    assert.match(first.stdout, /^Restored 0 cached package files\.$/mu)
 
-    assert.equal(await readFile(join(cache, 'alpha_1_amd64.deb'), 'utf8'), 'deb')
+    assert.equal(await listed(cache), 'alpha_1_amd64.deb beta_2_amd64.deb')
 
     await assert.rejects(readFile(config), { code: 'ENOENT' })
 
-    // A hit installs the recorded files without the package mirrors or Playwright.
-    const hit = await run('true')
+    // A later run hands apt only the restored files, then keeps what it fetched minus what autoclean dropped.
+    await writeFile(join(archives, 'leftover_0_amd64.deb'), 'deb')
 
-    assert.equal(hit.status, 0, hit.stderr)
+    const later = await run({ MOCK_FETCHED: 'gamma_3_amd64.deb', MOCK_STALE: 'alpha_1_amd64.deb' })
 
-    assert.equal(
-      hit.calls,
-      `sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${join(cache, 'alpha_1_amd64.deb')} ${join(cache, 'beta_2_amd64.deb')}\n`
-    )
+    assert.equal(later.status, 0, later.stderr)
 
-    // A failed cached install falls back to the package mirrors.
-    const broken = await run('true', { MOCK_APT_FAILURE: 'true' })
+    assert.equal(await readFile(seen, 'utf8'), 'alpha_1_amd64.deb\nbeta_2_amd64.deb\n')
 
-    assert.equal(broken.status, 0, broken.stderr)
+    assert.ok(later.calls.indexOf('pnpm exec playwright install-deps') < later.calls.indexOf('sudo apt-get autoclean'))
 
-    assert.match(broken.stdout, /::warning::The cached browser system packages did not install/u)
+    assert.equal(await listed(cache), 'beta_2_amd64.deb gamma_3_amd64.deb')
 
-    assert.match(broken.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
-
-    await rm(join(cache, 'alpha_1_amd64.deb'))
-
-    const incomplete = await run('true')
-
-    assert.equal(incomplete.status, 0, incomplete.stderr)
-
-    assert.doesNotMatch(incomplete.calls, /apt-get/u)
-
-    assert.match(incomplete.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
-
-    // An image that already has every package records an empty list, and its hits install nothing.
-    const complete = await run('false', { MOCK_FETCHED: '' })
-
-    assert.equal(complete.status, 0, complete.stderr)
-
-    assert.equal(await readFile(join(cache, 'packages.txt'), 'utf8'), '')
-
-    const nothing = await run('true')
-
-    assert.equal(nothing.status, 0, nothing.stderr)
-
-    assert.equal(nothing.calls, '')
+    await assert.rejects(readFile(config), { code: 'ENOENT' })
 
     // A failed install fails the job and leaves apt's configuration as it was.
-    const failed = await run('false', { MOCK_INSTALL_FAILURE: 'true' })
+    const failed = await run({ MOCK_INSTALL_FAILURE: 'true' })
 
     assert.notEqual(failed.status, 0)
 

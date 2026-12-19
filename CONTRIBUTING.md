@@ -318,8 +318,8 @@ traces, screenshots, and reports for seven days.
 Linux browser setup uses the runner's existing canonical HTTPS Ubuntu fallback when Azure or EC2
 HTTP mirrors are present. It preserves other mirrors, package signatures, TLS verification, and
 bounded network retries. Browser-cache hits still install the operating-system packages the browsers
-need, from a cache of the `.deb` files apt fetched on a runner with the same installed packages and
-Playwright version; only a miss of that cache reaches the package mirrors.
+need. apt reuses the package files earlier runs fetched, cached per runner image with older entries
+as a fallback, and downloads only the files that are missing or out of date.
 Quality's pinned pnpm setup action restores Turbo task outputs, while Java setup caches Gradle
 dependencies. Cache hits accelerate work but never replace the required checks or release approval.
 GitHub shares a cache saved from `main` with every pull request, but keeps a cache saved by a pull
