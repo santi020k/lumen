@@ -618,12 +618,17 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
 
   const swiftNamed = swift.named.find(symbol => lowerSymbol(symbol) === id)
   const swiftPreset = isPreset ? swift.presets.find(symbol => lowerSymbol(symbol) === id) : undefined
+  const swiftFontNotes = selfHostedFont
+    ? [
+        'Link the LumenFonts product and call LumenFonts.register() once at launch to draw its font; until then text uses the system font.'
+      ]
+    : []
 
   if (swiftNamed) {
     entries.push({
       api: `LumenNamedTheme.${swiftNamed}`,
       importStatement: 'import LumenUI',
-      notes: [],
+      notes: swiftFontNotes,
       platform: 'swiftui',
       usage: `.lumenThemeScope(.${swiftNamed})`
     })
@@ -631,7 +636,7 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
     entries.push({
       api: `LumenThemePreset.${swiftPreset}`,
       importStatement: 'import LumenUI',
-      notes: [],
+      notes: swiftFontNotes,
       platform: 'swiftui',
       usage: `.lumenTheme(LumenTheme(preset: .${swiftPreset}, scheme: .light))`
     })

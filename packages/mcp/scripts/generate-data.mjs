@@ -1632,6 +1632,15 @@ const nativeImplementationOverrides = [
     sourcePrefix: 'packages/compose/wear/'
   },
   {
+    importStatement: 'import LumenPhone',
+    install: () =>
+      'Add https://github.com/santi020k/lumen with Swift Package Manager and link the LumenUI and LumenPhone products to the application target. LumenPhone carries the flag images and phone metadata.',
+    packageName: 'LumenPhone',
+    platform: 'swiftui',
+    setup: 'Apply .lumenTheme(...) near the SwiftUI application root. Import LumenPhone where the phone field is used.',
+    sourcePrefix: 'packages/swift/Sources/LumenPhone/'
+  },
+  {
     importStatement: 'import LumenWidgetUI',
     install: () =>
       'Add https://github.com/santi020k/lumen with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
@@ -2512,6 +2521,7 @@ const main = async () => {
 
   packageVersions.LumenUI = releaseManifest.release.swift.tag.slice(1)
   packageVersions.LumenWidgetUI = packageVersions.LumenUI
+  packageVersions.LumenPhone = packageVersions.LumenUI
 
   packageVersions['com.santi020k:lumen-compose'] = releaseManifest.release.compose.version
 
