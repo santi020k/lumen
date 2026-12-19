@@ -1,5 +1,7 @@
 name: Set up cached Playwright browsers
-description: Restore browser binaries and always install runner system dependencies.
+description: >-
+  Restore the browser binaries and, on Linux, the system packages they need. A cache miss installs
+  only what the cache did not provide.
 inputs:
   browsers:
     description: Space-separated Playwright browser names.
@@ -7,28 +9,55 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Select the workspace browser cache
+    - name: Resolve the browser and system package cache keys
+      id: keys
       shell: bash
-      run: echo "PLAYWRIGHT_BROWSERS_PATH=$GITHUB_WORKSPACE/.cache/ms-playwright" >> "$GITHUB_ENV"
+      run: |
+        echo "PLAYWRIGHT_BROWSERS_PATH=$GITHUB_WORKSPACE/.cache/ms-playwright" >> "$GITHUB_ENV"
+        # Browser revisions change with the Playwright version, not with unrelated lockfile updates.
+        version="$(pnpm exec playwright --version | awk '{ print $2 }')"
+        if [[ -z "$version" ]]; then
+          echo "::error::Could not resolve the installed Playwright version." >&2
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [[ "$RUNNER_OS" == Linux ]]; then
+          # The packages apt adds depend on the packages the runner image already has.
+          state="$(dpkg-query -W -f='${Package}=${Version}\n' | sort | sha256sum | cut -c1-16)"
+          echo "system=$state" >> "$GITHUB_OUTPUT"
+        fi
     - name: Restore Playwright browser binaries
       id: browsers
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ github.workspace }}/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ inputs.browsers }}-${{ hashFiles('pnpm-lock.yaml') }}
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ inputs.browsers }}-${{ steps.keys.outputs.version }}
+    - name: Restore browser system packages
+      id: system
+      if: runner.os == 'Linux'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.cache/playwright-apt
+        key: playwright-apt-${{ runner.arch }}-${{ inputs.browsers }}-${{ steps.keys.outputs.version }}-${{ steps.keys.outputs.system }}
     - name: Bound Linux package mirror network waits
       if: runner.os == 'Linux'
       shell: bash
       run: bash "$GITHUB_ACTION_PATH/configure-apt.sh"
-    - name: Install browsers or refresh system dependencies
+    - name: Install missing browsers
+      if: steps.browsers.outputs.cache-hit != 'true'
       shell: bash
       env:
         BROWSERS: ${{ inputs.browsers }}
-        CACHE_HIT: ${{ steps.browsers.outputs.cache-hit }}
       run: |
         read -r -a browsers <<< "$BROWSERS"
-        if [[ "$CACHE_HIT" == "true" ]]; then
-          pnpm exec playwright install-deps "${browsers[@]}"
-        else
-          pnpm exec playwright install --with-deps "${browsers[@]}"
-        fi
+        pnpm exec playwright install "${browsers[@]}"
+    - name: Install browser system packages
+      if: runner.os == 'Linux'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+        CACHE_HIT: ${{ steps.system.outputs.cache-hit }}
+      run: |
+        read -r -a browsers <<< "$BROWSERS"
+        bash "$GITHUB_ACTION_PATH/install-system-packages.sh" \
+          "$GITHUB_WORKSPACE/.cache/playwright-apt" "$CACHE_HIT" "${browsers[@]}"

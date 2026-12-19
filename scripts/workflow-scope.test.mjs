@@ -748,14 +748,37 @@ test('browser sharding covers the entire suite and native consumers run independ
   assert.match(canary.split('  react-native-android:\n')[1], /check:react-native-native-package:android/u)
 })
 
-test('browser cache hits retain operating-system prerequisites', async () => {
+test('browser caches follow the Playwright version and cache hits retain operating-system prerequisites', async () => {
   const action = await readRepositoryFile('.github/actions/setup-playwright/action.yml')
+  const step = name => action.split(`- name: ${name}\n`)[1]?.split('\n    - name: ')[0]
 
-  assert.match(action, /hashFiles\('pnpm-lock\.yaml'\)/u)
+  // A lockfile update that keeps the Playwright version keeps the browser and package caches.
+  assert.doesNotMatch(action, /hashFiles\('pnpm-lock\.yaml'\)/u)
 
-  assert.match(action, /pnpm exec playwright install-deps "\$\{browsers\[@\]\}"/u)
+  assert.match(step('Restore Playwright browser binaries'), /key: [^\n]+-\$\{\{ steps\.keys\.outputs\.version \}\}$/mu)
 
-  assert.match(action, /pnpm exec playwright install --with-deps "\$\{browsers\[@\]\}"/u)
+  // System packages depend on what the runner image ships, so their key also covers its installed packages.
+  assert.match(
+    step('Restore browser system packages'),
+    /key: [^\n]+-\$\{\{ steps\.keys\.outputs\.version \}\}-\$\{\{ steps\.keys\.outputs\.system \}\}$/mu
+  )
+
+  assert.match(step('Resolve the browser and system package cache keys'), /dpkg-query -W/u)
+
+  assert.match(step('Install missing browsers'), /if: steps\.browsers\.outputs\.cache-hit != 'true'/u)
+
+  assert.match(step('Install missing browsers'), /pnpm exec playwright install "\$\{browsers\[@\]\}"/u)
+
+  // Every Linux job installs the system packages, from the cache when it holds them.
+  const system = step('Install browser system packages')
+
+  assert.match(system, /if: runner\.os == 'Linux'\n/u)
+
+  assert.match(system, /CACHE_HIT: \$\{\{ steps\.system\.outputs\.cache-hit \}\}/u)
+
+  assert.match(system, /install-system-packages\.sh/u)
+
+  assert.doesNotMatch(action, /--with-deps/u)
 
   for (const source of [ci, canary]) {
     assert.match(source, /task-cache-path: \.turbo\/cache/u)
@@ -908,7 +931,130 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
 
     assert.match(action, /if: runner.os == 'Linux'/u)
 
-    assert.ok(action.indexOf('configure-apt.sh') < action.indexOf('pnpm exec playwright install-deps'))
+    assert.ok(action.indexOf('configure-apt.sh') < action.indexOf('install-system-packages.sh'))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('browser system packages install from the cache and record a miss for the next run', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-system-packages-test-'))
+  const bin = join(root, 'bin')
+  const cache = join(root, 'cache')
+  const archives = join(root, 'archives')
+  const config = join(root, 'apt.conf')
+  const log = join(root, 'calls.log')
+  const script = resolve(repositoryRoot, '.github/actions/setup-playwright/install-system-packages.sh')
+
+  try {
+    await mkdir(bin)
+
+    // Cached packages go to apt-get through `sudo env`; every other privileged call runs as the test user.
+    await writeFile(
+      join(bin, 'sudo'),
+      `#!/bin/bash
+printf 'sudo %s\\n' "$*" >> "$MOCK_LOG"
+if [[ "$1" == env ]]; then [[ "$MOCK_APT_FAILURE" != true ]]; exit; fi
+exec "$@"
+`,
+      { mode: 0o755 }
+    )
+
+    await writeFile(
+      join(bin, 'pnpm'),
+      `#!/bin/bash
+printf 'pnpm %s\\n' "$*" >> "$MOCK_LOG"
+if [[ "$MOCK_INSTALL_FAILURE" == true ]]; then exit 1; fi
+if [[ "$3" == install-deps && -f "$LUMEN_APT_CONFIG" ]]; then
+  grep -qF "Dir::Cache::Archives \\"$LUMEN_APT_ARCHIVES/\\";" "$LUMEN_APT_CONFIG" || exit 3
+  for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
+fi
+`,
+      { mode: 0o755 }
+    )
+
+    const env = {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      LUMEN_APT_ARCHIVES: archives,
+      LUMEN_APT_CONFIG: config,
+      MOCK_LOG: log
+    }
+    const run = async (hit, extra = {}) => {
+      await rm(log, { force: true })
+
+      const result = spawnSync('bash', [script, cache, hit, 'chromium', 'webkit'], {
+        encoding: 'utf8',
+        env: { ...env, ...extra }
+      })
+      const calls = await readFile(log, 'utf8').catch(() => '')
+
+      return { ...result, calls }
+    }
+
+    assert.equal(spawnSync('bash', [script, cache, 'false'], { encoding: 'utf8', env }).status, 2)
+
+    // A miss installs through Playwright and records exactly the packages apt fetched.
+    const miss = await run('false', { MOCK_FETCHED: 'beta_2_amd64.deb alpha_1_amd64.deb' })
+
+    assert.equal(miss.status, 0, miss.stderr)
+
+    assert.match(miss.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
+
+    assert.equal(await readFile(join(cache, 'packages.txt'), 'utf8'), 'alpha_1_amd64.deb\nbeta_2_amd64.deb\n')
+
+    assert.equal(await readFile(join(cache, 'alpha_1_amd64.deb'), 'utf8'), 'deb')
+
+    await assert.rejects(readFile(config), { code: 'ENOENT' })
+
+    // A hit installs the recorded files without the package mirrors or Playwright.
+    const hit = await run('true')
+
+    assert.equal(hit.status, 0, hit.stderr)
+
+    assert.equal(
+      hit.calls,
+      `sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${join(cache, 'alpha_1_amd64.deb')} ${join(cache, 'beta_2_amd64.deb')}\n`
+    )
+
+    // A failed cached install falls back to the package mirrors.
+    const broken = await run('true', { MOCK_APT_FAILURE: 'true' })
+
+    assert.equal(broken.status, 0, broken.stderr)
+
+    assert.match(broken.stdout, /::warning::The cached browser system packages did not install/u)
+
+    assert.match(broken.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
+
+    await rm(join(cache, 'alpha_1_amd64.deb'))
+
+    const incomplete = await run('true')
+
+    assert.equal(incomplete.status, 0, incomplete.stderr)
+
+    assert.doesNotMatch(incomplete.calls, /apt-get/u)
+
+    assert.match(incomplete.calls, /^pnpm exec playwright install-deps chromium webkit$/mu)
+
+    // An image that already has every package records an empty list, and its hits install nothing.
+    const complete = await run('false', { MOCK_FETCHED: '' })
+
+    assert.equal(complete.status, 0, complete.stderr)
+
+    assert.equal(await readFile(join(cache, 'packages.txt'), 'utf8'), '')
+
+    const nothing = await run('true')
+
+    assert.equal(nothing.status, 0, nothing.stderr)
+
+    assert.equal(nothing.calls, '')
+
+    // A failed install fails the job and leaves apt's configuration as it was.
+    const failed = await run('false', { MOCK_INSTALL_FAILURE: 'true' })
+
+    assert.notEqual(failed.status, 0)
+
+    await assert.rejects(readFile(config), { code: 'ENOENT' })
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -1449,4 +1595,13 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
   }
 
   assert.match(seed.split('  apple:\n')[1], /setup-playwright\n\s+with:\n\s+browsers: chromium\n/u)
+
+  // A daily run reseeds the browser system packages after runner image updates; nothing else reruns.
+  assert.match(seed, /\n {2}schedule:\n {4}- cron: "[^"]+"\n/u)
+
+  assert.doesNotMatch(seed.split('  node:\n')[1].split('    steps:')[0], /schedule/u)
+
+  for (const job of ['gradle', 'apple']) {
+    assert.match(seed.split(`  ${job}:\n`)[1].split('    steps:')[0], /github\.event_name != 'schedule'/u)
+  }
 })

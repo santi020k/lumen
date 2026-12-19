@@ -317,13 +317,16 @@ the interaction suite instead of compiling routes during browser actions. Failed
 traces, screenshots, and reports for seven days.
 Linux browser setup uses the runner's existing canonical HTTPS Ubuntu fallback when Azure or EC2
 HTTP mirrors are present. It preserves other mirrors, package signatures, TLS verification, and
-bounded network retries. Browser-cache hits still install required operating-system dependencies.
+bounded network retries. Browser-cache hits still install the operating-system packages the browsers
+need, from a cache of the `.deb` files apt fetched on a runner with the same installed packages and
+Playwright version; only a miss of that cache reaches the package mirrors.
 Quality's pinned pnpm setup action restores Turbo task outputs, while Java setup caches Gradle
 dependencies. Cache hits accelerate work but never replace the required checks or release approval.
 GitHub shares a cache saved from `main` with every pull request, but keeps a cache saved by a pull
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
-change, using the keys the pull request jobs compute. Pull requests whose lockfile and Gradle files
+change, using the keys the pull request jobs compute. It also runs daily, because the browser system
+packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
 manually from `main` to reseed after GitHub evicts unused entries.

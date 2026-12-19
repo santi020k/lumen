@@ -3,7 +3,9 @@ name: Seed CI caches
 # Caches saved by a pull request are visible to that pull request only, so every pull
 # request used to store its own multi-gigabyte copies. Caches saved from main are visible
 # to all of them. This workflow saves the shared ones from main with the exact keys the
-# pull request jobs compute, which turns those jobs into cache readers.
+# pull request jobs compute, which turns those jobs into cache readers. The browser system
+# package cache follows the packages the runner image ships, which GitHub updates about once
+# a week, so a daily run reseeds it soon after each image rollout.
 
 on:
   push:
@@ -17,6 +19,8 @@ on:
       - "packages/compose/**/*.gradle*"
       - "packages/compose/gradle/wrapper/gradle-wrapper.properties"
       - "pnpm-lock.yaml"
+  schedule:
+    - cron: "41 5 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -47,7 +51,8 @@ jobs:
 
   gradle:
     name: Compose Gradle dependencies
-    if: github.ref == 'refs/heads/main'
+    # The daily run only follows runner image updates, which change no Gradle cache key.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -76,7 +81,7 @@ jobs:
 
   apple:
     name: Apple dependencies and Swift builds
-    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && github.event.repository.private == false
     runs-on: xcode-27
     timeout-minutes: 30
     env:
