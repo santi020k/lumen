@@ -175,7 +175,7 @@ const BoardCard = ({
         return bounds !== undefined && gesture.moveY < bounds.y + bounds.height / 2
       })
 
-      const next = model.movingWithDetail(card.id, target.id, before < 0 ? remaining.length : before)
+      const next = model.movingWithDetail(card.id, target.id, before < 0 ? remaining.length : before, 'pointer')
 
       if (next !== null) {
         props.onColumnsChange(next.columns)
@@ -237,7 +237,7 @@ const BoardCard = ({
         {actions.length > 0 ? (
           <View style={chrome.controls}>
             {actions.map(({ target, position }) => {
-              const next = model.movingWithDetail(card.id, target.id, position)
+              const next = model.movingWithDetail(card.id, target.id, position, 'keyboard')
               const actionLabel = formatMove(card.label, target.label, position + 1)
 
               return (

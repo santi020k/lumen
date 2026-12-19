@@ -261,7 +261,8 @@ export {
   type LumenKanbanCard,
   type LumenKanbanColumnData,
   LumenKanbanModel,
-  type LumenKanbanMoveDetail
+  type LumenKanbanMoveDetail,
+  type LumenKanbanMoveInput
 } from './kanban-recipes.js'
 export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {

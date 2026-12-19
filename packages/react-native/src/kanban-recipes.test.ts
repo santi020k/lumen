@@ -102,24 +102,29 @@ test('rejects decoded columns and cards before constructing or moving', () => {
   }
 })
 
-test('move detail describes source and final insertion position without changing host data', () => {
+test('move detail matches the core Kanban shape and names the card the move lands before', () => {
   const model = new LumenKanbanModel(columns)
-  expect(model.movingWithDetail('b', 'done', 0)?.detail).toEqual({
-    card: { id: 'b', label: 'B' },
-    fromColumnId: 'todo',
-    toColumnId: 'done',
-    fromIndex: 1,
-    toIndex: 0
+  expect(model.movingWithDetail('b', 'done', 0, 'pointer')?.detail).toEqual({
+    fromColumn: 'todo',
+    input: 'pointer',
+    itemId: 'b',
+    toColumn: 'done'
   })
-  expect(model.movingWithDetail('a', 'todo', 1)?.detail).toEqual({
-    card: { id: 'a', label: 'A' },
-    fromColumnId: 'todo',
-    toColumnId: 'todo',
-    fromIndex: 0,
-    toIndex: 1
+  expect(model.movingWithDetail('a', 'todo', 1, 'keyboard')?.detail).toEqual({
+    fromColumn: 'todo',
+    input: 'keyboard',
+    itemId: 'a',
+    toColumn: 'todo'
   })
-  expect(model.movingWithDetail('a', 'todo', 0)).toBeNull()
-  expect(model.movingWithDetail('a', 'done', 2)).toBeNull()
+  expect(model.movingWithDetail('b', 'todo', 0, 'keyboard')?.detail).toEqual({
+    beforeId: 'a',
+    fromColumn: 'todo',
+    input: 'keyboard',
+    itemId: 'b',
+    toColumn: 'todo'
+  })
+  expect(model.movingWithDetail('a', 'todo', 0, 'keyboard')).toBeNull()
+  expect(model.movingWithDetail('a', 'done', 2, 'pointer')).toBeNull()
 })
 
 test('card tags are optional strings that survive moves, and malformed tags invalidate the data', () => {

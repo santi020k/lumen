@@ -253,13 +253,7 @@ test('board callbacks report one detailed request after the controlled next stat
   if (!action) throw new Error('Missing cross-column move')
   press(action)
   expect(change).toHaveBeenCalledTimes(1)
-  expect(move).toHaveBeenCalledExactlyOnceWith({
-    card: { id: 'b', label: 'B' },
-    fromColumnId: 'todo',
-    toColumnId: 'done',
-    fromIndex: 1,
-    toIndex: 0
-  })
+  expect(move).toHaveBeenCalledExactlyOnceWith({ fromColumn: 'todo', input: 'keyboard', itemId: 'b', toColumn: 'done' })
   expect(change.mock.invocationCallOrder[0]).toBeLessThan(move.mock.invocationCallOrder[0] ?? 0)
   const blocked = render({ onMove: move, readOnly: true })
   const disabled = controls(blocked.root).find(

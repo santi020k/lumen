@@ -293,18 +293,12 @@ test('shows optional card metadata and retains it through moves', () => {
   expect(change).toHaveBeenCalledWith(expect.objectContaining({ cards: [{ id: 'b', label: 'Test' }, card] }))
 })
 
-test('column reorder reports final zero-based positions and suppresses blocked moves', () => {
+test('column reorder reports the core move detail and suppresses blocked moves', () => {
   const move = vi.fn()
   const { root, change } = render({ onMove: move })
   press(button(root, 'Move A to position 2'))
   expect(change).toHaveBeenCalledTimes(1)
-  expect(move).toHaveBeenCalledExactlyOnceWith({
-    card: { id: 'a', label: 'A' },
-    fromColumnId: 'todo',
-    toColumnId: 'todo',
-    fromIndex: 0,
-    toIndex: 1
-  })
+  expect(move).toHaveBeenCalledExactlyOnceWith({ fromColumn: 'todo', input: 'keyboard', itemId: 'a', toColumn: 'todo' })
   const blocked = render({ onMove: move, readOnly: true })
   press(button(blocked.root, 'Move A to position 2'))
   expect(move).toHaveBeenCalledTimes(1)

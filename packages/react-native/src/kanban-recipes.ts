@@ -1,6 +1,10 @@
+// Type-only: the move detail matches web Kanban without loading the core root entry.
+import type { LumenKanbanMoveDetail, LumenKanbanMoveInput } from '@santi020k/lumen-core'
 import type { TextStyle, ViewStyle } from 'react-native'
 
 import type { LumenTheme } from './theme.js'
+
+export type { LumenKanbanMoveDetail, LumenKanbanMoveInput } from '@santi020k/lumen-core'
 
 export interface LumenKanbanCard {
   id: string
@@ -18,15 +22,6 @@ export interface LumenKanbanColumnData {
   cards: readonly LumenKanbanCard[]
   capacity?: number | undefined
   disabled?: boolean | undefined
-}
-
-/** A validated move request. Indices are zero-based; the destination is measured after removal. */
-export interface LumenKanbanMoveDetail {
-  card: LumenKanbanCard
-  fromColumnId: string
-  toColumnId: string
-  fromIndex: number
-  toIndex: number
 }
 
 interface LumenKanbanMoveResult {
@@ -133,10 +128,20 @@ export class LumenKanbanModel {
   }
 
   moving(cardId: string, toColumnId: string, toIndex: number): readonly LumenKanbanColumnData[] | null {
-    return this.movingWithDetail(cardId, toColumnId, toIndex)?.columns ?? null
+    return this.movingWithDetail(cardId, toColumnId, toIndex, 'keyboard')?.columns ?? null
   }
 
-  movingWithDetail(cardId: string, toColumnId: string, toIndex: number): LumenKanbanMoveResult | null {
+  /**
+   * Moves a card and describes the move as web Kanban does: `beforeId` names the card it lands
+   * before, and is left out when it lands last. `input` is `pointer` for a drag and `keyboard` for
+   * the move buttons, the accessible path.
+   */
+  movingWithDetail(
+    cardId: string,
+    toColumnId: string,
+    toIndex: number,
+    input: LumenKanbanMoveInput
+  ): LumenKanbanMoveResult | null {
     if (!this.valid || !Number.isSafeInteger(toIndex)) return null
 
     const destination = this.destination(cardId, toColumnId)
@@ -150,6 +155,8 @@ export class LumenKanbanModel {
     if (toIndex < 0 || toIndex > targetCards.length || full) return null
 
     if (source.id === target.id && source.cards.findIndex(candidate => candidate.id === cardId) === toIndex) return null
+
+    const beforeId = targetCards[toIndex]?.id
 
     targetCards.splice(toIndex, 0, card)
 
@@ -166,11 +173,11 @@ export class LumenKanbanModel {
     return {
       columns,
       detail: {
-        card,
-        fromColumnId: source.id,
-        toColumnId: target.id,
-        fromIndex: source.cards.findIndex(candidate => candidate.id === cardId),
-        toIndex
+        ...(beforeId === undefined ? {} : { beforeId }),
+        fromColumn: source.id,
+        input,
+        itemId: card.id,
+        toColumn: target.id
       }
     }
   }
