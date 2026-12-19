@@ -18,6 +18,7 @@ import {
   type LumenRecipeSnapshot,
   type LumenThemeNativeSnapshot,
   type LumenThemeSnapshot,
+  type LumenTypeRoleSnapshot,
   loadLumenData,
   lumenComponentFrameworks,
   lumenNativePlatforms
@@ -521,6 +522,9 @@ const spacingValue = (tokens: LumenData['tokens'], token: string): number => {
   return value
 }
 
+const typeRoleSize = (style: LumenTypeRoleSnapshot): string =>
+  `${style.fontSize}px${style.maxFontSize === undefined ? '' : ` growing to ${style.maxFontSize}px`}, line height ${style.lineHeight}${style.heading ? ', heading face' : ''}`
+
 const collectReferenceSearchResults = (terms: string[], data: LumenData): SearchResult[] => {
   const results: SearchResult[] = []
 
@@ -559,6 +563,17 @@ const collectReferenceSearchResults = (terms: string[], data: LumenData): Search
       { description, kind: 'token', name: role },
       terms,
       `${description} layout gap padding rhythm`
+    )
+  }
+
+  for (const [role, style] of Object.entries(data.tokens.typeScale)) {
+    const description = `Type role ${role}: ${typeRoleSize(style)}; CSS --ui-text-${role}, Typography variant="${role}". ${style.use}`
+
+    appendSearchResult(
+      results,
+      { description, kind: 'token', name: role },
+      terms,
+      `${description} typography font size text style heading`
     )
   }
 
@@ -3265,7 +3280,18 @@ export const getTokens = (
       .map(([role, token]) => `- ${role}: ${token} (${spacingValue(data.tokens, token)}px); --ui-space-${role}`)
       .join('\n'),
     'Stack and Grid own sibling gaps; surfaces own padding; Field owns control feedback spacing.',
-    'Use related, group or section for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
+    'Use related, group, section or page for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
+    'On the web, page grows with the viewport up to 5xl; native platforms use its fixed value.',
+    '',
+    '## Type roles (px at the default 16px root; CSS uses rem)',
+    Object.entries(tokens.typeScale)
+      .map(
+        ([role, style]) =>
+          `- ${role}: ${typeRoleSize(style)}; --ui-text-${role}, --ui-text-${role}-leading. ${style.use}`
+      )
+      .join('\n'),
+    'Size text with a role: Typography variant="<role>" around the element the outline needs, or var(--ui-text-<role>) in CSS. Never set a literal font-size.',
+    'Heading roles and component titles use --ui-font-heading when a theme or page sets it.',
     '',
     '## Semantic token names (use as `text-ink`, `bg-surface`, `border-line`, etc.)',
     tokens.semantic.map(token => `- ${token}`).join('\n'),

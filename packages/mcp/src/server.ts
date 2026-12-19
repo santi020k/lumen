@@ -207,7 +207,18 @@ const compactTokensSchema = z.strictObject({
   spacing: z.record(recordKeySchema, z.number().nonnegative()),
   spacingRoles: z.record(recordKeySchema, z.string().trim()),
   themeAttribute: z.string().trim(),
-  themes: z.array(themeSummarySchema)
+  themes: z.array(themeSummarySchema),
+  typeScale: z.record(
+    recordKeySchema,
+    z.strictObject({
+      fontSize: z.number().positive(),
+      fontWeight: z.number().int().positive(),
+      heading: z.boolean(),
+      lineHeight: z.number().positive(),
+      maxFontSize: z.number().positive().optional(),
+      use: z.string().trim()
+    })
+  )
 })
 
 // Without a theme: tokens with compact theme summaries. With a theme: that theme in full, or an error.
@@ -1094,7 +1105,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const validationRules =
     'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
     'aria-labels that drop the visible text, raw colors, wrong-framework imports, missing runtime setup, ' +
-    'Lumen 6 removed APIs and unknown icon names. Run it on generated code before handing it off. '
+    'Lumen 6 removed APIs and unknown icon names. It also warns about composition: nested cards, competing ' +
+    'primary actions, glass on dense forms, literal font sizes and spacing, skipped heading levels and excess ' +
+    'motion. Run it on generated code before handing it off. '
   const validationCode = z
     .string()
     .trim()

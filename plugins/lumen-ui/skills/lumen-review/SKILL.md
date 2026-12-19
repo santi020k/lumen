@@ -32,6 +32,8 @@ Look for duplicate primitive implementations, incorrect compound children, raw p
 application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
 the catalog matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
 files as a first pass, then confirm each reported issue in context before listing it as a finding.
+Its composition warnings (nested cards, competing primary actions, glass on dense forms, literal
+font sizes and spacing, skipped heading levels, excess motion) are design findings, not defects.
 It does not validate Dioxus Rust or native source. Inspect their compiler results and actual target
 rendering when available; never treat a web validation result as native evidence.
 

@@ -1224,3 +1224,399 @@ describe('new-variant', () => {
     ).toMatchObject([{ component: 'Button', line: 4 }])
   })
 })
+
+describe('design composition rules', () => {
+  const react = (names: string) => `import { ${names} } from '@santi020k/lumen-react'\n`
+  const astro = (names: string) => `---\nimport { ${names} } from '@santi020k/lumen-astro'\n---\n`
+
+  const issuesFor = (rule: ValidationRuleId, code: string, framework: LumenFramework = 'react') =>
+    validate(code, framework).issues.filter(issue => issue.ruleId === rule)
+
+  const fields = (count: number) =>
+    Array.from(
+      { length: count },
+      (_, index) => `<Field><Label htmlFor="f${index}">F</Label><Input id="f${index}" /></Field>`
+    ).join('')
+
+  describe('nested-card', () => {
+    it('reports a contained Card inside another Card', () => {
+      const code = [
+        `${react('Card, CardHeader, CardTitle')}<Card>`,
+        '  <CardHeader><CardTitle>Plan</CardTitle></CardHeader>',
+        '  <Card>Usage</Card>',
+        '</Card>'
+      ].join('\n')
+
+      expect(issuesFor('nested-card', code)).toMatchObject([
+        { component: 'Card', line: 4, ruleId: 'nested-card', severity: 'warning' }
+      ])
+      expect(issuesFor('nested-card', code)[0]?.suggestion).toContain('Card variant="muted"')
+      expect(
+        issuesFor('nested-card', `${astro('Card')}<Card>\n  <Card variant="interactive">Usage</Card>\n</Card>`, 'astro')
+      ).toMatchObject([{ component: 'Card', line: 5 }])
+      expect(
+        issuesFor('nested-card', '<lumen-card>\n  <lumen-card>Usage</lumen-card>\n</lumen-card>', 'elements')
+      ).toMatchObject([{ component: 'Card', line: 2 }])
+      expect(
+        issuesFor('nested-card', '<div className="ui-card">\n  <div className="ui-card p-4">Usage</div>\n</div>')
+      ).toMatchObject([{ line: 2 }])
+    })
+
+    it('leaves muted, unstyled, dynamic, sibling, overlaid and unclosed cards alone', () => {
+      const card = react('Card, CardContent, CardFooter, Dialog')
+      const none = (code: string, framework: LumenFramework = 'react') => {
+        expect(issuesFor('nested-card', code, framework)).toEqual([])
+      }
+
+      none(`${card}<Card><Card variant="muted">Usage</Card></Card>`)
+      none(`${card}<Card><Card variant="unstyled">Usage</Card></Card>`)
+      none(`${card}<Card><Card variant={variant}>Usage</Card></Card>`)
+      none(`${card}<Card><Card {...props}>Usage</Card></Card>`)
+      none(`${card}<Card>Plan</Card>\n<Card>Usage</Card>`)
+      none(`${card}<Card><CardContent>Plan</CardContent><CardFooter>Save</CardFooter></Card>`)
+      none(`${card}<Card><Dialog aria-label="Plan"><Card>Details</Card></Dialog></Card>`)
+      none(`${astro('Card')}<Card><Card variant="muted">Usage</Card></Card>`, 'astro')
+      none('<div class="ui-card"><div class="ui-card ui-card--muted">Usage</div></div>', 'elements')
+      none('<lumen-card><lumen-card>Usage', 'elements')
+    })
+  })
+
+  describe('multiple-primary-actions', () => {
+    it('reports a second primary action in one group', () => {
+      const code = [
+        `${react('Button, ButtonGroup')}<ButtonGroup>`,
+        '  <Button>Save</Button>',
+        '  <Button variant="default">Publish</Button>',
+        '  <Button>Share</Button>',
+        '</ButtonGroup>'
+      ].join('\n')
+      const dialog = [
+        `${astro('Button, DialogClose, DialogFooter')}<DialogFooter>`,
+        '  <DialogClose>Cancel</DialogClose>',
+        '  <Button type="submit">Save</Button>',
+        '</DialogFooter>'
+      ].join('\n')
+      const links = [
+        `${react('ButtonLink')}<div>`,
+        '  <ButtonLink href="/start">Start</ButtonLink>',
+        '  <ButtonLink href="/plans" variant="primary">Plans</ButtonLink>',
+        '</div>'
+      ].join('\n')
+
+      expect(issuesFor('multiple-primary-actions', code)).toMatchObject([
+        { component: 'Button', line: 4, ruleId: 'multiple-primary-actions', severity: 'warning' }
+      ])
+      expect(issuesFor('multiple-primary-actions', dialog, 'astro')).toMatchObject([{ component: 'Button', line: 6 }])
+      expect(issuesFor('multiple-primary-actions', links)).toMatchObject([{ component: 'ButtonLink', line: 4 }])
+      expect(
+        issuesFor(
+          'multiple-primary-actions',
+          `${react('AppHeader, Button')}<AppHeader actions={<><Button>Invite</Button><Button>Upgrade</Button></>} />`
+        )
+      ).toMatchObject([{ component: 'Button' }])
+      expect(
+        issuesFor(
+          'multiple-primary-actions',
+          '<div>\n  <lumen-button>Save</lumen-button>\n  <lumen-button variant="default">Go</lumen-button>\n</div>',
+          'elements'
+        )
+      ).toMatchObject([{ component: 'Button', line: 3 }])
+    })
+
+    it('leaves supporting variants, tones, branches and separate groups alone', () => {
+      const button = react('Button, ButtonGroup, CardFooter, DialogFooter')
+      const none = (code: string, framework: LumenFramework = 'react') => {
+        expect(issuesFor('multiple-primary-actions', code, framework)).toEqual([])
+      }
+
+      none(`${button}<ButtonGroup><Button>Save</Button><Button variant="outline">Cancel</Button></ButtonGroup>`)
+      none(`${button}<DialogFooter><Button tone="danger">Delete</Button><Button>Keep</Button></DialogFooter>`)
+      none(`${button}<div>{editing ? <Button>Save</Button> : <Button>Edit</Button>}</div>`)
+      none(`${button}<div>{canSave && <Button>Save</Button>}{canPublish && <Button>Publish</Button>}</div>`)
+      none(`${button}<div><Button variant={variant}>Save</Button><Button>Publish</Button></div>`)
+      none(`${button}<div><Button {...primary}>Save</Button><Button>Publish</Button></div>`)
+      none(`${button}<CardFooter><Button>Save</Button></CardFooter><CardFooter><Button>Save</Button></CardFooter>`)
+      none(`${button}<Button>Save</Button><Button>Publish</Button>`)
+      none(`${button}<div><Button>Save</Button><p>${'Details. '.repeat(60)}</p><Button>Publish</Button></div>`)
+      none(
+        `${astro('Button')}<form><Button type="submit">Save</Button><Button variant="ghost">Reset</Button></form>`,
+        'astro'
+      )
+    })
+  })
+
+  describe('glass-dense-form', () => {
+    const form = react('Card, Dialog, Field, Form, Input, Label, SearchField, Toolbar')
+
+    it('reports glass behind a dense form', () => {
+      const nativeForm = [
+        `${form}<form>`,
+        '  <Field glass><Label htmlFor="a">A</Label><Input id="a" /></Field>',
+        '  <input name="b" />',
+        '  <textarea name="c"></textarea>',
+        '</form>'
+      ].join('\n')
+      const sheet = [
+        `${astro('Input, Select, Sheet, Textarea')}<Sheet glass="strong">`,
+        '  <form><Input /><Select /><Textarea /></form>',
+        '</Sheet>'
+      ].join('\n')
+      const elements = [
+        '<lumen-card glass>',
+        '  <lumen-input></lumen-input><lumen-input></lumen-input><lumen-input></lumen-input>',
+        '</lumen-card>'
+      ].join('\n')
+
+      expect(issuesFor('glass-dense-form', `${form}<Card glass>\n  ${fields(3)}\n</Card>`)).toMatchObject([
+        { component: 'Card', line: 2, ruleId: 'glass-dense-form', severity: 'warning' }
+      ])
+      expect(issuesFor('glass-dense-form', `${form}<Card glass="subtle">${fields(4)}</Card>`)[0]?.message).toBe(
+        'Card glass holds 4 form fields on a translucent surface.'
+      )
+      expect(issuesFor('glass-dense-form', `${form}<Form glass><Input aria-label="Email" /></Form>`)).toMatchObject([
+        { component: 'Form' }
+      ])
+      expect(issuesFor('glass-dense-form', nativeForm)).toMatchObject([{ component: 'Field', line: 3 }])
+      expect(issuesFor('glass-dense-form', sheet, 'astro')).toMatchObject([{ component: 'Sheet', line: 4 }])
+      expect(issuesFor('glass-dense-form', elements, 'elements')).toMatchObject([{ component: 'Card', line: 1 }])
+    })
+
+    it('leaves short forms, opaque surfaces, dynamic glass and floating controls alone', () => {
+      const none = (code: string, framework: LumenFramework = 'react') => {
+        expect(issuesFor('glass-dense-form', code, framework)).toEqual([])
+      }
+
+      none(`${form}<Card glass>${fields(2)}</Card>`)
+      none(`${form}<Card>${fields(5)}</Card>`)
+      none(`${form}<Card glass={false}>${fields(3)}</Card>`)
+      none(`${form}<Card glass={translucent}>${fields(3)}</Card>`)
+      none(`${form}<Dialog glass><input type="hidden" /><input type="submit" /><Input aria-label="Name" /></Dialog>`)
+      none(`${form}<Toolbar><Field glass><SearchField aria-label="Search" /></Field></Toolbar>`)
+      none(`${form}<Card glass>${fields(3)}`)
+      none(`${astro('Card, Input')}<Card glass><Input /><Input /></Card>`, 'astro')
+    })
+  })
+
+  describe('raw-font-size', () => {
+    it('reports literal font sizes in styles, style blocks and arbitrary utilities', () => {
+      const issues = issuesFor(
+        'raw-font-size',
+        [
+          '<p style={{ fontSize: 14, lineHeight: 1.4 }}>A</p>',
+          "<p style={{ fontSize: '0.875rem' }}>B</p>",
+          '<p className="md:text-[15px] text-ink">C</p>',
+          '<style>{`.intro { font-size: 1.125em; }`}</style>'
+        ].join('\n')
+      )
+      const astroIssues = issuesFor(
+        'raw-font-size',
+        '---\n---\n<p style="font-size: 18px">A</p>\n<style>\n  .note { font-size: 12pt }\n</style>',
+        'astro'
+      )
+
+      expect(issues.map(issue => issue.line)).toEqual([1, 2, 3, 4])
+      expect(issues[0]).toMatchObject({ message: 'fontSize: 14 in an inline style bypasses the Lumen type scale.' })
+      expect(issues[2]?.message).toBe('md:text-[15px] bypasses the Lumen type scale.')
+      expect(issues[0]?.suggestion).toContain('--ui-text-body-leading')
+      expect(issues[0]?.suggestion).toContain('Typography variant')
+      expect(astroIssues.map(issue => issue.line)).toEqual([3, 5])
+      expect(issuesFor('raw-font-size', '<p style="font-size:13px">A</p>', 'elements')).toHaveLength(1)
+    })
+
+    it('accepts scale variables, keywords, zero and percentages', () => {
+      const code = [
+        "<p style={{ fontSize: 'var(--ui-text-body)', lineHeight: 'var(--ui-text-body-leading)' }}>A</p>",
+        "<p style={{ fontSize: 'inherit' }}>B</p>",
+        '<p style={{ fontSize: 0 }}>C</p>',
+        "<p style={{ fontSize: '100%' }}>D</p>",
+        '<p style={{ fontSize: size }}>E</p>',
+        `<p style={{ fontSize: \`\${size}px\` }}>F</p>`,
+        '<p className="text-lg text-[color:var(--ui-brand)] text-[#fff] text-[var(--ui-text-lead)]">G</p>',
+        '<p style={{ "--hero-font-size": "18px" }}>H</p>'
+      ].join('\n')
+
+      expect(issuesFor('raw-font-size', code)).toEqual([])
+      expect(issuesFor('raw-font-size', '---\n---\n<p style="font-size: var(--ui-text-lead)">A</p>', 'astro')).toEqual(
+        []
+      )
+    })
+  })
+
+  describe('raw-spacing', () => {
+    it('reports literal margins, paddings, gaps and insets', () => {
+      const issues = issuesFor(
+        'raw-spacing',
+        [
+          "<div style={{ padding: 16, marginTop: '0.5rem', columnGap: '12px' }}>A</div>",
+          '<div className="p-[13px] md:gap-[10px] -mt-[2px]">B</div>',
+          '<style>{`.panel { padding-inline: 20px; }`}</style>'
+        ].join('\n')
+      )
+      const astroIssues = issuesFor(
+        'raw-spacing',
+        '---\n---\n<div style="gap: 8px">A</div>\n<style>\n  .card { padding: 12px 16px; margin: 0 auto; }\n</style>',
+        'astro'
+      )
+
+      expect(issues.map(issue => issue.line)).toEqual([1, 1, 1, 2, 2, 2, 3])
+      expect(issues[0]?.message).toBe('padding: 16 in an inline style bypasses the Lumen spacing scale.')
+      expect(issues[0]?.suggestion).toContain('--ui-space-related')
+      expect(astroIssues.map(issue => issue.line)).toEqual([3, 5])
+      expect(issuesFor('raw-spacing', '<div style="inset: 4px">A</div>', 'elements')).toHaveLength(1)
+    })
+
+    it('accepts zero, hairlines, tokens, expressions and other properties', () => {
+      const code = [
+        "<div style={{ margin: 0, padding: '1px', gap: 'var(--ui-space-md)', width: 320, top: 8 }}>A</div>",
+        `<div style={{ paddingTop: \`\${offset}px\`, marginLeft: indent * 2 }}>B</div>`,
+        '<div className="p-[1px] p-[0] mt-[calc(var(--ui-space-md)+2px)] w-[13px] p-4 gap-x-[var(--gap)]">C</div>',
+        '<div style={{ "--card-padding": "8px" }}>D</div>',
+        '<style>{`.padding-box { transition: padding 200ms; }`}</style>',
+        '<style>{`@media (min-width: 640px) { .a { margin: 0 } }`}</style>'
+      ].join('\n')
+
+      expect(issuesFor('raw-spacing', code)).toEqual([])
+      expect(
+        issuesFor('raw-spacing', '---\n---\n<div style="padding: var(--ui-space-inset)">A</div>', 'astro')
+      ).toEqual([])
+    })
+  })
+
+  describe('heading-level-skip', () => {
+    it('reports a heading that skips a level on the way down', () => {
+      const page = [
+        '<main>',
+        '  <h1>Pricing</h1>',
+        '  <section>',
+        '    <h3>Pro</h3>',
+        '  </section>',
+        '  <h2>FAQ</h2>',
+        '  <h5>Billing</h5>',
+        '</main>'
+      ].join('\n')
+      const components = [
+        `${react('CardTitle, PageHeader')}<div>`,
+        '  <PageHeader title="Account" />',
+        '  <CardTitle as="h3">Plan</CardTitle>',
+        '</div>'
+      ].join('\n')
+      const fragment = [
+        'export const Page = () => (',
+        '  <>',
+        '    <h1>Pricing</h1>',
+        '    <section><h3>Pro</h3></section>',
+        '  </>',
+        ')'
+      ].join('\n')
+
+      expect(issuesFor('heading-level-skip', page)).toMatchObject([
+        { line: 4, message: '<h3> follows an h1, skipping h2.', ruleId: 'heading-level-skip', severity: 'warning' },
+        { line: 7, message: '<h5> follows an h2, skipping h3 to h4.' }
+      ])
+      expect(issuesFor('heading-level-skip', components)).toMatchObject([
+        { component: 'CardTitle', line: 4, message: 'CardTitle (h3) follows an h1, skipping h2.' }
+      ])
+      const hero = `${react('Hero, SectionHeader')}<div><Hero title="Lumen" /><SectionHeader headingLevel={4} /></div>`
+      const astroPage = '---\n---\n<h2>Plans</h2>\n<div><h4>Pro</h4></div>'
+      const elements = '<lumen-page-header heading="Account"></lumen-page-header>\n<H3>Plan</H3>'
+
+      expect(issuesFor('heading-level-skip', hero)).toMatchObject([{ component: 'SectionHeader' }])
+      expect(issuesFor('heading-level-skip', fragment)).toMatchObject([{ line: 4 }])
+      expect(issuesFor('heading-level-skip', astroPage, 'astro')).toMatchObject([{ line: 4 }])
+      expect(issuesFor('heading-level-skip', elements, 'elements')).toMatchObject([{ line: 2 }])
+    })
+
+    it('leaves steps, moves back up, unknown levels, templates and other components alone', () => {
+      const header = react('CardTitle, SectionHeader, SplitText')
+      const none = (code: string, framework: LumenFramework = 'react') => {
+        expect(issuesFor('heading-level-skip', code, framework)).toEqual([])
+      }
+
+      none('<main><h1>A</h1><h2>B</h2><h3>C</h3><h4>D</h4><h2>E</h2><h3>F</h3></main>')
+      none('<main><h4>A</h4><h1>B</h1><h2>C</h2></main>')
+      none(`${header}<main><h1>A</h1><SectionHeader title="B" headingLevel={level} /><h4>C</h4></main>`)
+      none(`${header}<main><h1>A</h1><SectionHeader {...section} /><h4>C</h4></main>`)
+      none(`${header}<main><h1>A</h1><CardTitle>B</CardTitle><SplitText text="C" /><h2>D</h2></main>`)
+      none(`${header}<main><h1>A</h1><CardTitle as="div">B</CardTitle><h2>C</h2></main>`)
+      none('<main><h1>A</h1><template><h4>B</h4></template><h2>C</h2></main>', 'elements')
+      none('<lumen-section-header heading-level="4"></lumen-section-header><h1>A</h1><h2>B</h2>', 'elements')
+      none(
+        [
+          'export const Page = () => (',
+          '  <main><h1>Pricing</h1></main>',
+          ')',
+          '',
+          'const Plan = () => (',
+          '  <article><h3>Pro</h3></article>',
+          ')'
+        ].join('\n')
+      )
+    })
+  })
+
+  describe('excess-motion', () => {
+    it('reports the fourth motion component once', () => {
+      const reveals = `${react('ScrollReveal')}<main>\n${'  <ScrollReveal>Card</ScrollReveal>\n'.repeat(5)}</main>`
+      const mixed = [
+        `${astro('Marquee, Parallax, ScrollReveal, SplitText')}<ScrollReveal>A</ScrollReveal>`,
+        '<Parallax>B</Parallax>',
+        '<Marquee>C</Marquee>',
+        '<SplitText text="D" />'
+      ].join('\n')
+
+      expect(issuesFor('excess-motion', reveals)).toMatchObject([
+        { component: 'ScrollReveal', line: 6, ruleId: 'excess-motion', severity: 'warning' }
+      ])
+      expect(issuesFor('excess-motion', mixed, 'astro')).toMatchObject([{ component: 'SplitText', line: 7 }])
+      expect(
+        issuesFor('excess-motion', '<lumen-scroll-reveal></lumen-scroll-reveal>'.repeat(4), 'elements')
+      ).toHaveLength(1)
+    })
+
+    it('allows up to three motion moments and ignores components from other libraries', () => {
+      const motion = react('Marquee, Parallax, ScrollReveal')
+
+      expect(
+        issuesFor(
+          'excess-motion',
+          `${motion}<main><Parallax>A</Parallax><ScrollReveal>B</ScrollReveal><Marquee>C</Marquee></main>`
+        )
+      ).toEqual([])
+      expect(issuesFor('excess-motion', `<main>${'<ScrollReveal>A</ScrollReveal>'.repeat(5)}</main>`)).toEqual([])
+    })
+  })
+
+  it('keeps the composition and length checks linear on adversarial input', () => {
+    const imports = react('Button, Card, Field, Input, ScrollReveal, SectionHeader')
+    const fieldGlass = `<form>${'<Field glass>'.repeat(8_000)}${'</Field>'.repeat(8_000)}</form>`
+    const skippedHeadings = '<SectionHeader title="A" headingLevel={4} /><h1>A</h1>'.repeat(4_000)
+    const inputs: { code: string; framework: LumenFramework }[] = [
+      { code: `${imports}${'<Card>'.repeat(8_000)}${'</Card>'.repeat(8_000)}`, framework: 'react' },
+      { code: `${imports}<div>${'<Button>Go</Button>'.repeat(8_000)}</div>`, framework: 'react' },
+      { code: `${imports}<div>${'<Button>Go</Button>{'.repeat(8_000)}</div>`, framework: 'react' },
+      { code: `${imports}<Card glass>${'<Input aria-label="A" />'.repeat(8_000)}</Card>`, framework: 'react' },
+      { code: `${imports}${fieldGlass}`, framework: 'react' },
+      { code: `${imports}${'<ScrollReveal>A</ScrollReveal>'.repeat(8_000)}`, framework: 'react' },
+      { code: `${imports}${skippedHeadings}`, framework: 'react' },
+      { code: `<main>${'<h1>A</h1><h3>B</h3>'.repeat(8_000)}</main>`, framework: 'react' },
+      { code: '<p>A</p> => '.repeat(20_000), framework: 'react' },
+      { code: `${'<div>'.repeat(20_000)}${'</div>'.repeat(20_000)}`, framework: 'elements' },
+      { code: `<div style="${'padding:'.repeat(50_000)}">A</div>`, framework: 'elements' },
+      { code: `<div style={{ ${"fontSize: '".repeat(30_000)} }}>A</div>`, framework: 'react' },
+      { code: `<div style={{ fontSize: '${'1.'.repeat(80_000)}px' }}>A</div>`, framework: 'react' },
+      { code: `<div style={{ ${'margin: 2,'.repeat(30_000)} }}>A</div>`, framework: 'react' },
+      { code: `<div style="${'a-'.repeat(80_000)}: 4px">A</div>`, framework: 'elements' },
+      { code: `<style>${'.a{gap:'.repeat(40_000)}</style>`, framework: 'elements' },
+      { code: `<div class="${'md:'.repeat(50_000)}p-[13px]">A</div>`, framework: 'elements' },
+      { code: `<div class="text-[${'['.repeat(80_000)}">A</div>`, framework: 'elements' },
+      { code: `<div class="p-[${'1px_'.repeat(50_000)}]">A</div>`, framework: 'elements' }
+    ]
+
+    for (const { code, framework } of inputs) {
+      const started = performance.now()
+
+      validate(code, framework)
+      expect(performance.now() - started).toBeLessThan(1_500)
+    }
+  })
+})

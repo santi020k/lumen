@@ -27,6 +27,7 @@ import {
   unwrapCodeSpan
 } from '../../../scripts/lib/dioxus-catalog.mjs'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
+import { parseTypeScale } from '../../../scripts/lib/type-scale.mjs'
 import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
@@ -2249,6 +2250,20 @@ const main = async () => {
   const colors = parsePlatformColors(platformTokensSource)
   const glass = parseTokenBlock(tokensSource, 'lumenGlass')
   const { spacing, spacingRoles } = parseSpacingTokens(platformTokensSource)
+  // Sizes in px at the default 16px root. Fluid roles grow to maxFontSize with their container.
+  const typeScale = Object.fromEntries(
+    parseTypeScale(JSON.parse(platformTokensSource)).map(role => [
+      role.name,
+      {
+        fontSize: role.fontSize,
+        fontWeight: role.fontWeight,
+        heading: role.heading,
+        lineHeight: role.lineHeight,
+        ...(role.fluid ? { maxFontSize: role.fluid.max } : {}),
+        use: role.description
+      }
+    ])
+  )
 
   const semanticTokens = [
     'canvas',
@@ -2473,7 +2488,8 @@ const main = async () => {
     spacing,
     spacingRoles,
     themeAttribute: 'data-theme',
-    themes
+    themes,
+    typeScale
   }
 
   const packagePaths = {

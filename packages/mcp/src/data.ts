@@ -119,7 +119,18 @@ export interface LumenData {
     spacingRoles: Record<string, string>
     themeAttribute: string
     themes: LumenThemeSnapshot[]
+    typeScale: Record<string, LumenTypeRoleSnapshot>
   }
+}
+
+/** One type role: size and line height in px at the default 16px root, as --ui-text-<role> sets them. */
+export interface LumenTypeRoleSnapshot {
+  fontSize: number
+  fontWeight: number
+  heading: boolean
+  lineHeight: number
+  maxFontSize?: number
+  use: string
 }
 
 interface LumenReleaseManifest {

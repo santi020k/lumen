@@ -28,7 +28,14 @@ import {
   type TagAttribute,
   variantValue
 } from './validation-scan.js'
-import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
+import {
+  arbitraryLength,
+  classTokens,
+  isPaletteUtility,
+  type LengthKind,
+  rawColors,
+  rawLengths
+} from './validation-style.js'
 
 type ValidationSeverity = 'error' | 'info' | 'warning'
 
@@ -36,17 +43,24 @@ type ValidationSeverity = 'error' | 'info' | 'warning'
 export const validationRuleIds = [
   'astro-runtime',
   'elements-registration',
+  'excess-motion',
   'framework-package-mismatch',
+  'glass-dense-form',
   'hand-rolled-component',
+  'heading-level-skip',
   'invalid-prop-value',
   'label-content-mismatch',
   'missing-accessible-name',
   'missing-alt',
   'missing-required-prop',
+  'multiple-primary-actions',
   'native-element',
+  'nested-card',
   'new-variant',
   'palette-class',
   'raw-color',
+  'raw-font-size',
+  'raw-spacing',
   'removed-api',
   'unknown-component',
   'unknown-icon'
@@ -1396,6 +1410,49 @@ const reportRawColors = (
   }
 }
 
+const typeScaleSuggestion =
+  'Use a Lumen type-scale role: font-size: var(--ui-text-body) with line-height: var(--ui-text-body-leading), or ' +
+  '--ui-text-display, --ui-text-headline, --ui-text-title, --ui-text-title-sm, --ui-text-lead, --ui-text-body-md, ' +
+  '--ui-text-body-sm, --ui-text-label, --ui-text-caption or --ui-text-micro, each with its -leading companion. ' +
+  'The Typography variant prop takes the same role names.'
+
+const spacingScaleSuggestion =
+  'Use the spacing scale, var(--ui-space-xs) through var(--ui-space-5xl) (xs 4, sm 8, md 12, lg 16, xl 24, 2xl 32, ' +
+  '3xl 48, 4xl 64 and 5xl 96px), or a role: --ui-space-related, --ui-space-group, --ui-space-section, ' +
+  '--ui-space-inset or --ui-space-page.'
+
+/** A literal font size or spacing value, described by what sets it, that skips the Lumen scale. */
+const rawLengthIssue = (kind: LengthKind, what: string): IssueInput =>
+  kind === 'font-size'
+    ? {
+        message: `${what} bypasses the Lumen type scale.`,
+        ruleId: 'raw-font-size',
+        severity: 'warning',
+        suggestion: typeScaleSuggestion
+      }
+    : {
+        message: `${what} bypasses the Lumen spacing scale.`,
+        ruleId: 'raw-spacing',
+        severity: 'warning',
+        suggestion: spacingScaleSuggestion
+      }
+
+/** Literal font sizes and spacing in CSS text or a style object, wherever raw-color looks for colors. */
+const reportRawLengths = (
+  context: ValidationContext,
+  text: string,
+  objectSyntax: boolean,
+  offset: (lengthOffset: number) => number,
+  where: string
+): void => {
+  for (const length of rawLengths(text, objectSyntax)) {
+    context.report(
+      offset(length.offset),
+      rawLengthIssue(length.kind, `${length.property}: ${quoted(length.value)} in ${where}`)
+    )
+  }
+}
+
 const checkClassAttribute = (context: ValidationContext, entry: TagAttribute): void => {
   for (const token of classTokens(entry.raw)) {
     if (isPaletteUtility(token)) {
@@ -1408,6 +1465,10 @@ const checkClassAttribute = (context: ValidationContext, entry: TagAttribute): v
     }
 
     reportRawColors(context, token, () => entry.start, token)
+
+    const length = arbitraryLength(token)
+
+    if (length) context.report(entry.start, rawLengthIssue(length, quoted(token)))
   }
 }
 
@@ -1415,7 +1476,11 @@ const checkStyling = (context: ValidationContext, tag: ScannedTag): void => {
   for (const entry of tag.attributes) {
     if (classAttributes.has(entry.name)) checkClassAttribute(context, entry)
 
-    if (entry.name === 'style') reportRawColors(context, entry.raw, () => entry.start, 'an inline style')
+    if (entry.name === 'style') {
+      reportRawColors(context, entry.raw, () => entry.start, 'an inline style')
+
+      reportRawLengths(context, entry.raw, entry.expression, () => entry.start, 'an inline style')
+    }
   }
 }
 
@@ -1555,6 +1620,618 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
   checkStyling(context, tag)
 }
 
+// --- Design composition ---------------------------------------------------------------------------
+// Warnings from the Interface Principles, Materials by purpose and Motion sections of
+// docs/brand-guidelines.md. Each reports only what the markup states: a value set by an expression
+// or a spread, or an element whose closing tag can't be paired, keeps the check silent.
+
+/** Decorative and scroll-linked motion components; more than a few in one source compete with the content. */
+const motionComponents = new Set([
+  'AnimatedNumber',
+  'ChartMotion',
+  'Marquee',
+  'MotionGroup',
+  'Parallax',
+  'Particles',
+  'RevealGroup',
+  'ScrollReveal',
+  'SplitText',
+  'TextRoll',
+  'ViewProgress',
+  'VisualEffect'
+])
+const maxMotionComponents = 3
+
+/** Controls that each count as one form field. */
+const formFieldComponents = new Set([
+  'AmountField',
+  'Autocomplete',
+  'Cascader',
+  'Checkbox',
+  'CheckboxGroup',
+  'ColorPicker',
+  'Combobox',
+  'DatePicker',
+  'DateRangePicker',
+  'FileUpload',
+  'Input',
+  'InputOTP',
+  'Mentions',
+  'NativeSelect',
+  'NumberField',
+  'PasswordField',
+  'PhoneInput',
+  'RadioGroup',
+  'RichTextEditor',
+  'SearchField',
+  'Select',
+  'Slider',
+  'Switch',
+  'Textarea',
+  'TimeField',
+  'TreeSelect'
+])
+const nonFieldInputTypes = new Set(['button', 'hidden', 'image', 'reset', 'submit'])
+const denseFormFields = 3
+/** Forms that glass always puts on a translucent surface. */
+const glassFormComponents = new Set(['DialogForm', 'Form'])
+/** Surfaces that may take glass, unless they hold a dense form. */
+const glassSurfaceComponents = new Set(['Card', 'Dialog', 'Drawer', 'Sheet'])
+/** Containers that group fields, so a glass Field is judged by the form around it. */
+const formScopeComponents = new Set([...glassFormComponents, ...glassSurfaceComponents])
+const glassOnValues = new Set(['', 'strong', 'subtle', 'true'])
+
+const containedCardVariants = new Set(['default', 'interactive'])
+/** Overlays render apart from the page, so a Card inside one doesn't nest in the Card that opens it. */
+const overlaySurfaces = new Set(['AlertDialog', 'Dialog', 'Drawer', 'HoverCard', 'Popover', 'Sheet'])
+
+/** The variant, set or left as the default, that renders each action as the filled primary one. */
+const primaryActionVariants = new Map([
+  ['Button', 'default'],
+  ['ButtonLink', 'primary'],
+  ['DialogClose', 'default']
+])
+/** Text between two actions that means an expression may render only one of them. */
+const expressionCharacters = new Set([':', '?', '{', '}'])
+/** Sibling actions sit close together; a longer gap between two is read as separate groups. */
+const maxActionGap = 400
+
+const headingPattern = /^h[1-6]$/u
+const headingProps = ['as', 'headingLevel', 'level']
+/** Code that starts another React component or render branch, so its headings render somewhere else. */
+const renderBoundaryMarkers = ['=>', 'function', 'return']
+
+interface OpenElement {
+  /** Where its closing tag starts, where its opening tag ends when it holds nothing, or Infinity when unpaired. */
+  end: number
+  tag: ScannedTag
+}
+
+interface CardScope extends OpenElement {
+  /** An overlay inside a card, which starts a separate surface. */
+  overlay: boolean
+}
+
+interface FormScope extends OpenElement {
+  /** The scope's own glass, when it is a surface that may take glass. */
+  glass: TagAttribute | null
+  /** The glass of the first Field directly in this scope. */
+  glassField: TagAttribute | null
+  name: string
+}
+
+/** The prop that sets a component's heading level, and the level it renders without that prop. */
+interface HeadingSpec {
+  defaultLevel: number | null
+  prop: string
+}
+
+/** A heading's level; unknown when an expression sets it, null when the tag renders no heading. */
+type HeadingLevel = number | 'unknown' | null
+
+interface CompositionState {
+  /** Contained cards and the overlays inside them whose closing tag is known, innermost last. */
+  cards: CardScope[]
+  /** Form field starts in document order. */
+  fields: readonly number[]
+  /** The previous statically known heading level; null before the first and after an unknown one. */
+  heading: number | null
+  headingSpecs: Map<string, HeadingSpec | null>
+  motion: number
+  /** Elements around the current tag, innermost last. */
+  open: OpenElement[]
+  /** Per action group, the end of its last primary action and how many ran together. */
+  primaryRuns: Map<string, { count: number; end: number }>
+  /** Forms and surfaces whose closing tag is known, innermost last. */
+  scopes: FormScope[]
+  /** Where the last top-level element's content ends. */
+  treeEnd: number
+}
+
+/** The Lumen component a tag renders, as named in the catalog or as its imported part name. */
+const lumenTagName = (context: ValidationContext, tag: ScannedTag): string | null => {
+  const elements = context.framework === 'elements'
+  const key = elements ? tag.name.toLowerCase() : lumenComponentKey(context.imports, tag.name)
+
+  if (key === null) return null
+
+  if (key.startsWith('lumen-')) return context.index.byTagName.get(key)?.name ?? null
+
+  return elements ? null : key
+}
+
+/** A tag name as the page reads it: HTML ignores case. */
+const nativeName = (context: ValidationContext, tag: ScannedTag): string =>
+  context.framework === 'elements' ? tag.name.toLowerCase() : tag.name
+
+/** Where an element's content ends: its closing tag, its opening tag when it holds nothing, or Infinity. */
+const contentEnd = (context: ValidationContext, tag: ScannedTag): number =>
+  context.emptyElements.has(tag.start)
+    ? tag.openEnd
+    : (context.elementCloses.get(tag.start) ?? Number.POSITIVE_INFINITY)
+
+/** A prop's literal value: undefined when absent, null when an expression, a bare attribute or a spread hides it. */
+const literalProp = (tag: ScannedTag, name: string): string | null | undefined =>
+  tag.spread ? null : tag.attributes.find(attribute => attribute.name === name)?.value
+
+const isNativeField = (context: ValidationContext, tag: ScannedTag): boolean => {
+  const name = nativeName(context, tag)
+
+  if (name === 'select' || name === 'textarea') return true
+
+  const type = tag.attributes.find(entry => entry.name === 'type')?.value ?? 'text'
+
+  return name === 'input' && !nonFieldInputTypes.has(type.trim().toLowerCase())
+}
+
+/**
+ * Where each form field starts. A native control inside a Lumen field, such as the date input a
+ * DatePicker enhances, is part of that field rather than another one.
+ */
+const formFieldPositions = (
+  context: ValidationContext,
+  tags: readonly ScannedTag[],
+  names: readonly (string | null)[]
+): number[] => {
+  const positions: number[] = []
+  let fieldEnd = -1
+
+  for (const [index, tag] of tags.entries()) {
+    const name = names[index] ?? null
+
+    if (name !== null && formFieldComponents.has(name)) {
+      positions.push(tag.start)
+
+      fieldEnd = Math.max(fieldEnd, contentEnd(context, tag))
+    } else if (tag.start >= fieldEnd && isNativeField(context, tag)) positions.push(tag.start)
+  }
+
+  return positions
+}
+
+const fieldsWithin = (fields: readonly number[], start: number, end: number): number =>
+  lowerBound(fields, end) - lowerBound(fields, start)
+
+const glassSuggestion =
+  'Keep dense forms on an opaque surface: remove glass, or use Card variant="muted" for a quiet group. Glass is ' +
+  'for selected floating navigation and transient controls.'
+
+/** Report a closed form or surface that holds a dense form on glass, by its own glass or a glass Field. */
+const closeFormScope = (context: ValidationContext, state: CompositionState, scope: FormScope): void => {
+  const count = fieldsWithin(state.fields, scope.tag.openEnd, scope.end)
+
+  if (count < denseFormFields) return
+
+  if (scope.glass) {
+    context.report(scope.glass.start, {
+      component: scope.name,
+      message: `${scope.name} glass holds ${count} form fields on a translucent surface.`,
+      ruleId: 'glass-dense-form',
+      severity: 'warning',
+      suggestion: glassSuggestion
+    })
+  } else if (scope.glassField) {
+    context.report(scope.glassField.start, {
+      component: 'Field',
+      message: `Field glass sits in a form of ${count} fields, so the form reads over a translucent surface.`,
+      ruleId: 'glass-dense-form',
+      severity: 'warning',
+      suggestion: glassSuggestion
+    })
+  }
+}
+
+/** Pop the elements, cards and form scopes that end before a position; scopes report as they close. */
+const closeEndedElements = (context: ValidationContext, state: CompositionState, position: number): void => {
+  for (let top = state.open.at(-1); top && top.end <= position; top = state.open.at(-1)) state.open.pop()
+
+  for (let top = state.cards.at(-1); top && top.end <= position; top = state.cards.at(-1)) state.cards.pop()
+
+  for (let top = state.scopes.at(-1); top && top.end <= position; top = state.scopes.at(-1)) {
+    state.scopes.pop()
+
+    closeFormScope(context, state, top)
+  }
+}
+
+/** A default or interactive Card, or a native element with the ui-card class: a bordered, contained surface. */
+const isContainedCard = (tag: ScannedTag, name: string | null): boolean => {
+  if (name === 'Card') {
+    const variant = literalProp(tag, 'variant')
+
+    return variant === undefined || (variant !== null && containedCardVariants.has(variant))
+  }
+
+  if (name !== null || !isNativeTag(tag)) return false
+
+  const tokens = tag.attributes
+    .filter(entry => classAttributes.has(entry.name) && entry.raw.includes('ui-card'))
+    .flatMap(entry => classTokens(entry.raw))
+
+  return tokens.includes('ui-card') && !tokens.includes('ui-card--muted') && !tokens.includes('ui-card--unstyled')
+}
+
+const checkNestedCard = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): void => {
+  const end = contentEnd(context, tag)
+  const outer = state.cards.at(-1)
+
+  if (name !== null && overlaySurfaces.has(name)) {
+    if (outer && Number.isFinite(end) && end > tag.openEnd) state.cards.push({ end, overlay: true, tag })
+
+    return
+  }
+
+  if (!isContainedCard(tag, name)) return
+
+  if (outer && !outer.overlay && tag.start >= outer.tag.openEnd) {
+    let label = `<${tag.name}> with the ui-card class`
+
+    if (name === 'Card') label = context.framework === 'elements' ? `<${tag.name}>` : 'Card'
+
+    context.report(tag.start, {
+      component: 'Card',
+      message: `${label} sits inside another Card, so a bordered surface repeats inside a contained one.`,
+      ruleId: 'nested-card',
+      severity: 'warning',
+      suggestion:
+        'Use Card variant="muted" for a supporting group, an open layout with spacing for a section, or grouped ' +
+        'rows such as Item or a list inside the one Card. Keep the default Card for independent objects.'
+    })
+  }
+
+  if (Number.isFinite(end) && end > tag.openEnd) state.cards.push({ end, overlay: false, tag })
+}
+
+const isPrimaryAction = (context: ValidationContext, tag: ScannedTag, name: string): boolean => {
+  const primary = primaryActionVariants.get(name)
+
+  // DialogClose renders a Button in React and Astro; lumen-dialog-close carries no button variant classes.
+  if (primary === undefined || (name === 'DialogClose' && context.framework === 'elements')) return false
+
+  const variant = literalProp(tag, 'variant')
+
+  // A tone marks a destructive or success action, which may stay filled beside the primary one; only
+  // an explicit primary variant counts it.
+  return variant === undefined ? !hasAttribute(tag, ['tone']) : variant === primary
+}
+
+/** The index of the attribute that holds a position inside an opening tag. */
+const attributeIndexAt = (tag: ScannedTag, position: number): number => {
+  let low = 0
+  let high = tag.attributes.length
+
+  while (low < high) {
+    const middle = (low + high) >>> 1
+
+    if ((tag.attributes[middle]?.start ?? position) <= position) low = middle + 1
+    else high = middle
+  }
+
+  return low - 1
+}
+
+/**
+ * The actions a tag competes with: its siblings in one parent element, such as a ButtonGroup,
+ * DialogFooter, CardFooter, Toolbar or form, or in one attribute that passes markup. Null at the top
+ * level, and inside an element whose closing tag can't be paired.
+ */
+const actionGroup = (state: CompositionState, tag: ScannedTag): string | null => {
+  const parent = state.open.at(-1)
+
+  if (!parent) return null
+
+  if (tag.start < parent.tag.openEnd) return `${parent.tag.start}:${attributeIndexAt(parent.tag, tag.start)}`
+
+  return Number.isFinite(parent.end) ? String(parent.tag.start) : null
+}
+
+/** Whether only markup and text separate two nearby actions, so both render; a bounded scan. */
+const plainGap = (code: string, from: number, to: number): boolean => {
+  if (to - from > maxActionGap) return false
+
+  for (let index = from; index < to; index++) if (expressionCharacters.has(code.charAt(index))) return false
+
+  return true
+}
+
+const checkPrimaryAction = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): void => {
+  if (name === null || !isPrimaryAction(context, tag, name)) return
+
+  const group = actionGroup(state, tag)
+
+  if (group === null) return
+
+  const previous = state.primaryRuns.get(group)
+  const count =
+    previous !== undefined && previous.end <= tag.start && plainGap(context.code, previous.end, tag.start)
+      ? previous.count + 1
+      : 1
+
+  state.primaryRuns.set(group, { count, end: contentEnd(context, tag) })
+
+  if (count !== 2) return
+
+  context.report(tag.start, {
+    component: name,
+    message: `${name} is a second primary action in the same group, so neither reads as the dominant one.`,
+    ruleId: 'multiple-primary-actions',
+    severity: 'warning',
+    suggestion:
+      'Keep one filled primary action per task group and set variant="secondary", "outline" or "ghost" on the ' +
+      'supporting ones. Tone keeps a destructive action red at any prominence; let its label explain the consequence.'
+  })
+}
+
+/** The glass attribute when it turns the material on: bare, true, "subtle" or "strong". */
+const activeGlass = (tag: ScannedTag): TagAttribute | null => {
+  const entry = tag.attributes.find(attribute => attribute.name === 'glass')
+
+  if (!entry) return null
+
+  const value = entry.value ?? (entry.expression ? entry.raw : null)
+
+  return value === null || glassOnValues.has(value.trim().toLowerCase()) ? entry : null
+}
+
+const isFormScope = (context: ValidationContext, tag: ScannedTag, name: string | null): boolean =>
+  name === null ? nativeName(context, tag) === 'form' : formScopeComponents.has(name)
+
+const checkGlass = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): void => {
+  const glass = name === null ? null : activeGlass(tag)
+
+  if (glass && name !== null && glassFormComponents.has(name)) {
+    context.report(glass.start, {
+      component: name,
+      message: `${name} glass puts a form on a translucent surface.`,
+      ruleId: 'glass-dense-form',
+      severity: 'warning',
+      suggestion: glassSuggestion
+    })
+  }
+
+  const scope = state.scopes.at(-1)
+
+  if (glass && name === 'Field' && scope && tag.start >= scope.tag.openEnd) scope.glassField ??= glass
+
+  const end = contentEnd(context, tag)
+
+  if (!isFormScope(context, tag, name) || !Number.isFinite(end) || end <= tag.openEnd) return
+
+  state.scopes.push({
+    end,
+    glass: glass && name !== null && glassSurfaceComponents.has(name) ? glass : null,
+    glassField: null,
+    name: name ?? 'form',
+    tag
+  })
+}
+
+/** A heading level such as `2`, `"h2"` or `3` from `{3}`; null when the text names none. */
+const parseHeadingLevel = (text: string): number | null => {
+  const trimmed = text.trim()
+  const quote = trimmed.charAt(0)
+  const unquoted = (quote === '"' || quote === "'") && trimmed.endsWith(quote) ? trimmed.slice(1, -1) : trimmed
+  const digit = unquoted.startsWith('h') ? unquoted.slice(1) : unquoted
+
+  return digit.length === 1 && digit >= '1' && digit <= '6' ? Number(digit) : null
+}
+
+/**
+ * How a component or part sets its heading level, from its catalog rows: `headingLevel`, `level`, or
+ * an `as` prop that accepts heading elements. Parts such as FeatureGridItem are listed under their
+ * component as `FeatureGridItem headingLevel`.
+ */
+const headingSpecFor = (context: ValidationContext, name: string): HeadingSpec | null => {
+  const component = context.index.byName.get(name)
+  const owner = component ?? context.index.reactParts.get(name)
+
+  for (const row of owner?.apiReference ?? []) {
+    if (row.frameworks && !row.frameworks.includes(context.framework)) continue
+
+    const names = component ? apiAttributeNames(row.attribute) : [row.attribute.trim()]
+    const prop = headingProps.find(candidate => names.includes(component ? candidate : `${name} ${candidate}`))
+
+    if (prop !== undefined && row.values.split('|').some(member => parseHeadingLevel(member) !== null))
+      return { defaultLevel: parseHeadingLevel(row.defaultValue), prop }
+  }
+
+  return null
+}
+
+const cachedHeadingSpec = (context: ValidationContext, state: CompositionState, name: string): HeadingSpec | null => {
+  const cached = state.headingSpecs.get(name)
+
+  if (cached !== undefined) return cached
+
+  const spec = headingSpecFor(context, name)
+
+  state.headingSpecs.set(name, spec)
+
+  return spec
+}
+
+const headingLevelOf = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): HeadingLevel => {
+  if (name === null) {
+    const native = nativeName(context, tag)
+
+    return headingPattern.test(native) ? Number(native.slice(1)) : null
+  }
+
+  const spec = cachedHeadingSpec(context, state, name)
+
+  if (spec === null) return null
+
+  if (context.framework === 'elements') {
+    // A lumen-* header renders a heading only from its heading attribute; otherwise a native child is the title.
+    if (spec.prop !== 'headingLevel' || !hasAttribute(tag, ['heading'])) return null
+
+    const level = tag.attributes.find(entry => entry.name === 'heading-level')
+
+    return level ? (parseHeadingLevel(level.value ?? '') ?? 'unknown') : (spec.defaultLevel ?? 'unknown')
+  }
+
+  const entry = tag.attributes.find(attribute => attribute.name === spec.prop)
+
+  if (!entry) return tag.spread ? 'unknown' : spec.defaultLevel
+
+  const level = parseHeadingLevel(entry.value ?? entry.raw)
+
+  if (level !== null) return level
+
+  // A literal `as` such as "div" renders no heading; an expression may render any level.
+  return spec.prop === 'as' && entry.value !== null ? null : 'unknown'
+}
+
+const checkHeading = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): void => {
+  if (context.templates.has(tag.start)) return
+
+  const level = headingLevelOf(context, state, tag, name)
+
+  if (level === null) return
+
+  const previous = state.heading
+
+  state.heading = level === 'unknown' ? null : level
+
+  if (level === 'unknown' || previous === null || level <= previous + 1) return
+
+  const label = name === null ? `<${tag.name}>` : `${name} (h${level})`
+  const missing = level - previous === 2 ? `h${previous + 1}` : `h${previous + 1} to h${level - 1}`
+
+  context.report(tag.start, {
+    ...(name === null ? {} : { component: name }),
+    message: `${label} follows an h${previous}, skipping ${missing}.`,
+    ruleId: 'heading-level-skip',
+    severity: 'warning',
+    suggestion:
+      `Step down one level at a time: use h${previous + 1} here or add the missing section heading. ` +
+      'Set the visual size with Typography variant or the --ui-text-* scale, not the heading level.'
+  })
+}
+
+/**
+ * Start a top-level element. In React, one after an arrow, a function or a return belongs to another
+ * component or render branch, so its headings don't follow the ones before it. The gaps between
+ * top-level elements never overlap, so the scan stays linear.
+ */
+const startRenderTree = (context: ValidationContext, state: CompositionState, tag: ScannedTag): void => {
+  const gap = context.framework === 'react' ? context.code.slice(state.treeEnd, tag.start) : ''
+
+  if (renderBoundaryMarkers.some(marker => gap.includes(marker))) state.heading = null
+
+  state.treeEnd = contentEnd(context, tag)
+}
+
+const checkMotion = (
+  context: ValidationContext,
+  state: CompositionState,
+  tag: ScannedTag,
+  name: string | null
+): void => {
+  if (name === null || !motionComponents.has(name)) return
+
+  state.motion++
+
+  if (state.motion !== maxMotionComponents + 1) return
+
+  context.report(tag.start, {
+    component: name,
+    message: `${name} is motion component ${state.motion} in this source; keep motion to a few editorial moments.`,
+    ruleId: 'excess-motion',
+    severity: 'warning',
+    suggestion:
+      'Keep motion to one to three focal moments: a ScrollReveal or RevealGroup for a featured section, Parallax or ' +
+      'ViewProgress only at a cover or section edge, and no marquees or decorative motion on repeated items.'
+  })
+}
+
+/**
+ * Design-composition warnings in one pass over the tags in document order. Each tag pushes and pops
+ * the element, card and form-scope stacks at most once, and fields are counted by binary search, so
+ * the pass stays linear.
+ */
+const checkComposition = (context: ValidationContext, tags: readonly ScannedTag[]): void => {
+  const names = tags.map(tag => lumenTagName(context, tag))
+  const state: CompositionState = {
+    cards: [],
+    fields: formFieldPositions(context, tags, names),
+    heading: null,
+    headingSpecs: new Map(),
+    motion: 0,
+    open: [],
+    primaryRuns: new Map(),
+    scopes: [],
+    treeEnd: 0
+  }
+
+  for (const [index, tag] of tags.entries()) {
+    const name = names[index] ?? null
+
+    closeEndedElements(context, state, tag.start)
+
+    if (state.open.length === 0) startRenderTree(context, state, tag)
+
+    checkNestedCard(context, state, tag, name)
+
+    checkPrimaryAction(context, state, tag, name)
+
+    checkGlass(context, state, tag, name)
+
+    checkHeading(context, state, tag, name)
+
+    checkMotion(context, state, tag, name)
+
+    state.open.push({ end: contentEnd(context, tag), tag })
+  }
+
+  closeEndedElements(context, state, Number.POSITIVE_INFINITY)
+}
+
 const checkSetup = (context: ValidationContext): void => {
   if (context.usesRuntimeComponent && !context.code.includes('UIPrimitives')) {
     context.report(0, {
@@ -1685,8 +2362,13 @@ export const validateCode = (
 
   checkWrapperNamedChildren(context)
 
-  for (const block of markup.styleBlocks)
+  checkComposition(context, markup.tags)
+
+  for (const block of markup.styleBlocks) {
     reportRawColors(context, block.text, offset => block.start + offset, 'a style block')
+
+    reportRawLengths(context, block.text, false, offset => block.start + offset, 'a style block')
+  }
 
   checkSetup(context)
 

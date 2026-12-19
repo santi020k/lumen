@@ -1610,9 +1610,36 @@ describe('getTokens and getRules', () => {
     expect(tokens.chart.series1).toBeDefined()
     expect(result.text).toContain('Data visualization tokens')
     expect(tokens.spacing.md).toBe(12)
-    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', page: '3xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacing['5xl']).toBe(96)
     expect(result.text).toContain('--ui-space-section')
     expect(result.text).toContain('surfaces own padding')
+  })
+
+  it('returns type roles with their CSS variables', () => {
+    const result = getTokens()
+
+    if (!('tokens' in result.data)) throw new Error('Expected the default token output.')
+
+    const { typeScale } = result.data.tokens
+
+    expect(Object.keys(typeScale)).toEqual([
+      'display',
+      'headline',
+      'title',
+      'title-sm',
+      'lead',
+      'body',
+      'body-md',
+      'body-sm',
+      'label',
+      'caption',
+      'micro'
+    ])
+    expect(typeScale.display).toMatchObject({ fontSize: 36, heading: true, maxFontSize: 64 })
+    expect(typeScale['body-sm']).toMatchObject({ fontSize: 14, heading: false, lineHeight: 1.5 })
+    expect(result.text).toContain('- display: 36px growing to 64px, line height 1.05, heading face; --ui-text-display')
+    expect(result.text).toContain('Never set a literal font-size.')
   })
 
   it('labels every native theme API in theme detail, including GPUI', () => {
