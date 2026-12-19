@@ -1581,6 +1581,15 @@ const loadNativeRegistry = async p => JSON.parse(await readFile(p('registry/nati
 const mavenCentralInstall = (artifact, version) =>
   `Add mavenCentral() to the application repositories, then add implementation("${artifact}:${version}") to the app module's build.gradle.kts.`
 
+// React Native components that the root entry leaves out, by the subpath that exports them.
+const reactNativeSubpaths = new Map([
+  ['LumenCountryFlag', '/phone'],
+  ['LumenDateField', '/datetime'],
+  ['LumenDateRangeField', '/datetime'],
+  ['LumenPhoneInput', '/phone'],
+  ['LumenPhoneNumberView', '/phone']
+])
+
 const nativePlatformConfigs = {
   compose: {
     adapter: 'compose',
@@ -1601,7 +1610,8 @@ const nativePlatformConfigs = {
   'react-native': {
     adapter: 'reactNative',
     docsPlatform: 'react-native',
-    importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-react-native'`,
+    importStatement: symbol =>
+      `import { ${symbol} } from '@santi020k/lumen-react-native${reactNativeSubpaths.get(symbol) ?? ''}'`,
     install: () => 'pnpm add @santi020k/lumen-react-native',
     setup: 'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
   },

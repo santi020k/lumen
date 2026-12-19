@@ -4,8 +4,6 @@ import {
   LumenCard,
   LumenCheckbox,
   LumenFieldGroup,
-  LumenIcon,
-  type LumenIconName,
   LumenLink,
   LumenProgress,
   LumenSectionHeader,
@@ -16,6 +14,7 @@ import {
   LumenTextField,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
+import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 

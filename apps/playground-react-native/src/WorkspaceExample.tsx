@@ -6,7 +6,6 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
-  LumenIcon,
   LumenSearchField,
   LumenSegmentedControl,
   LumenSheet,
@@ -17,6 +16,7 @@ import {
   LumenTextField,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
+import { LumenIcon } from '@santi020k/lumen-react-native/icons'
 import { type ComponentRef, type ReactElement, useEffect, useRef, useState } from 'react'
 import { BackHandler, FlatList, Platform, ScrollView, type TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

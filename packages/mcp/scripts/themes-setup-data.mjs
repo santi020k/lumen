@@ -594,7 +594,7 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
       importStatement: `import { ${rnExport} } from '@santi020k/lumen-react-native/themes/${id}'`,
       notes: selfHostedFont
         ? [
-            `Register its bundled font before rendering themed text: pass lumenThemeFontSources(${rnExport}) from @santi020k/lumen-react-native/fonts to your font loader, such as expo-font useFonts, or set typography: null to keep system fonts.`
+            `Text renders the system font unless you opt in. To render its bundled font, pass lumenThemeFontSources(${rnExport}) from @santi020k/lumen-react-native/fonts to your font loader, such as expo-font useFonts, then add fonts="bundled" to LumenProvider.`
           ]
         : [],
       platform: 'react-native',
@@ -604,11 +604,11 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
     entries.push({
       api: `preset="${id}"`,
       importStatement: "import { LumenProvider } from '@santi020k/lumen-react-native'",
-      // Only the default preset renders Inter on iOS, once the app registers the bundled file.
+      // Only the default preset renders Inter on iOS, once the app registers the bundled file and opts in.
       notes:
         id === 'default' && selfHostedFont
           ? [
-              'On iOS, register lumenThemeFonts.inter.source from @santi020k/lumen-react-native/fonts under the family Inter before rendering; Android keeps the system font unless the app registers static weights.'
+              'Text renders the system font unless you opt in. To render Inter on iOS, register lumenThemeFonts.inter.source from @santi020k/lumen-react-native/fonts under the family Inter, then add fonts="bundled" to LumenProvider; Android keeps the system font unless the app registers static weights.'
             ]
           : [],
       platform: 'react-native',

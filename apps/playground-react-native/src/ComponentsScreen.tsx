@@ -1,8 +1,6 @@
 // cspell:words Capacidad
 
 import {
-  createEmptyLumenPhoneNumber,
-  getLumenPhoneCountry,
   LumenAlert,
   LumenAlertDescription,
   LumenAlertDialog,
@@ -33,8 +31,6 @@ import {
   LumenGraphic,
   LumenHeatmap,
   LumenHistogram,
-  LumenIcon,
-  LumenIconButton,
   LumenIllustration,
   LumenImage,
   LumenLineChart,
@@ -44,8 +40,6 @@ import {
   LumenMenu,
   LumenNavigationAccessory,
   LumenNavigationBar,
-  LumenPhoneInput,
-  type LumenPhoneNumber,
   LumenPicker,
   LumenPieChart,
   LumenProgress,
@@ -78,6 +72,16 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { LumenDateField, LumenDateRangeField, type LumenDateRangeValue } from '@santi020k/lumen-react-native/datetime'
+import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native/icons'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
+import { LumenBlocksIconGraphic } from '@santi020k/lumen-react-native/icons/blocks'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput,
+  type LumenPhoneNumber
+} from '@santi020k/lumen-react-native/phone'
 import {
   type ComponentRef,
   type ReactElement,
@@ -125,9 +129,9 @@ const defaultPhoneCountry = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!defaultPhoneCountry) throw new Error('Expected Colombia phone metadata')
 
 const demoNavigationItems = [
-  { badge: 3, iconName: 'blocks', label: 'Components', value: 'components' },
-  { badge: true, iconName: 'bell', label: 'Updates', value: 'updates' },
-  { disabled: true, iconName: 'settings', label: 'Settings', value: 'settings' }
+  { badge: 3, icon: LumenBlocksIconGraphic, label: 'Components', value: 'components' },
+  { badge: true, icon: LumenBellIconGraphic, label: 'Updates', value: 'updates' },
+  { disabled: true, icon: LumenSettingsIconGraphic, label: 'Settings', value: 'settings' }
 ] as const
 
 const formFieldNames = [

@@ -4,7 +4,7 @@
     "reactNative": {
       "package": "@santi020k/lumen-react-native",
       "sourceDirectory": "packages/react-native/src",
-      "publicEntrypoints": ["index.ts", "datetime.ts"]
+      "publicEntrypoints": ["index.ts", "datetime.ts", "phone.ts"]
     },
     "swiftUI": {
       "package": "LumenUI",

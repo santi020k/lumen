@@ -354,8 +354,9 @@ React, or Web Component `Icon` API. Lumen 6 removed the `brand:x` alias; use `br
 Brand marks keep their recognizable filled geometry instead of being redrawn as Lucide outlines.
 They still inherit the same Lumen size, alignment, `currentColor`, and accessible-label behavior as
 the default icon catalog. React Native, SwiftUI, and Compose already include the corresponding
-complete brand catalog and accept `brand:github`, `.brandGithub`, and
-`LumenIconName.BrandGithub`, respectively, without a separate package.
+complete brand catalog: React Native imports `LumenBrandGithubIconGraphic` from
+`@santi020k/lumen-react-native/icons/brand-github`, and SwiftUI and Compose accept `.brandGithub`
+and `LumenIconName.BrandGithub`, without a separate package.
 
 ## Consumer composition in v4
 
@@ -1282,6 +1283,8 @@ assets when required. Font licensing is recorded in the packages' `FONT_NOTICES.
 
 Native setup follows each adapter: SwiftUI registers its bundled faces, Compose preserves explicit
 typography and platform fallbacks, and React Native leaves font registration to the application.
+React Native themes render the system font until the app registers the fonts and passes
+`fonts="bundled"` to `LumenProvider`.
 Handle React Native font-loader errors as well as loading; never leave the application waiting
 indefinitely. Android React Native retains its documented system fallback unless static weights
 are registered and an explicit family override is configured. See the font guide's native links.

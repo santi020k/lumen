@@ -1,4 +1,5 @@
-import { LumenButton, LumenIconButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenIconButton } from '@santi020k/lumen-react-native/icons'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

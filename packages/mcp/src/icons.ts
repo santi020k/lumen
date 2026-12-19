@@ -343,6 +343,7 @@ const dioxusConstant = (key: string): string => {
 
 const iconUsage = (entry: IconEntry): IconUsage => {
   const graphic = `Lumen${pascalIdentifier(entry.name)}IconGraphic`
+  const reactNativeGraphic = `import { ${graphic} } from '@santi020k/lumen-react-native/icons/${entry.name.replaceAll(':', '-')}'`
 
   return {
     compose: `LumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
@@ -350,8 +351,8 @@ const iconUsage = (entry: IconEntry): IconUsage => {
     dioxusName: `Icon { name: "${entry.name}" }`,
     elements: `<lumen-icon name="${entry.name}"></lumen-icon>`,
     harmonyos: `import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.${pascalIdentifier(entry.name)} })`,
-    reactNative: `<LumenIcon name="${entry.name}" />`,
-    reactNativeGraphic: `import { ${graphic} } from '@santi020k/lumen-react-native/icons/${entry.name.replaceAll(':', '-')}'`,
+    reactNative: `${reactNativeGraphic}\n\n<LumenIcon icon={${graphic}} />`,
+    reactNativeGraphic,
     swiftui: `LumenIcon(name: .${swiftCaseName(entry.name)})`,
     web: `<Icon name="${entry.name}" />`,
     wearos: `import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
@@ -747,7 +748,7 @@ const targetNotes: Record<LumenIconFramework, { brand: string | null; usage: str
   'react-native': {
     brand: bundledBrandNote,
     usage:
-      'React Native: LumenIcon from @santi020k/lumen-react-native takes the name, or import Lumen<Name>IconGraphic from @santi020k/lumen-react-native/icons/<name> and pass it to LumenIcon icon={...} from @santi020k/lumen-react-native/graphics.'
+      'React Native: import Lumen<Name>IconGraphic from @santi020k/lumen-react-native/icons/<name> and pass it as icon to LumenIcon, LumenIconButton or any component icon prop from @santi020k/lumen-react-native. Only names chosen at runtime need LumenIcon name from @santi020k/lumen-react-native/icons, which bundles the whole catalog.'
   },
   swiftui: {
     brand: bundledBrandNote,
@@ -774,7 +775,7 @@ const searchNotes = (
     : [
         catalogNote(index),
         'Web: Astro imports Icon from @santi020k/lumen-astro; React imports Icon and the PascalCase icon from @santi020k/lumen-react/icons; Web Components render <lumen-icon> after defineLumenElements(). Pass framework for one snippet per match.',
-        'Native: LumenIcon from @santi020k/lumen-react-native takes the same name, or pair a per-icon graphic with LumenIcon icon={...} from @santi020k/lumen-react-native/graphics. ' +
+        'Native: React Native passes a per-icon graphic from @santi020k/lumen-react-native/icons/<name> to LumenIcon icon={...}; LumenIcon name from @santi020k/lumen-react-native/icons takes the same names. ' +
           'SwiftUI and Compose use LumenIconName; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
         'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.',
         harmonyOsNote,

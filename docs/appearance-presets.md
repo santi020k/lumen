@@ -371,8 +371,9 @@ in SwiftUI and `LumenNamedThemes.Luminous` in Compose. Studio also keeps its com
 bordered cards on native, with `LumenNamedTheme.studio` and `LumenNamedThemes.Studio`. Aura bundles
 Geist and keeps its gradient and glow on native: import `auraTheme` from
 `@santi020k/lumen-react-native/themes/aura`, or use `LumenNamedTheme.aura` in SwiftUI and
-`LumenNamedThemes.Aura` in Compose. For generated colors on native, see
-[custom palettes](#custom-palettes).
+`LumenNamedThemes.Aura` in Compose. React Native renders these fonts once the app registers them
+and passes `fonts="bundled"` to `LumenProvider`; until then it keeps the system font. For generated
+colors on native, see [custom palettes](#custom-palettes).
 Classic keeps the Lumen 5 default look with bundled Montserrat: import `classicTheme` from
 `@santi020k/lumen-react-native/themes/classic`, or use `LumenNamedTheme.classic` in SwiftUI and
 `LumenNamedThemes.Classic` in Compose. Its success buttons keep a white label in light mode and a

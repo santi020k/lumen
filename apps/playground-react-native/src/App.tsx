@@ -9,8 +9,6 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
-  LumenIcon,
-  type LumenIconName,
   LumenLink,
   LumenListRow,
   LumenNavigationBar,
@@ -32,6 +30,11 @@ import {
   LumenToggle,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
+import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+import { LumenBlocksIconGraphic } from '@santi020k/lumen-react-native/icons/blocks'
+import { LumenHouseIconGraphic } from '@santi020k/lumen-react-native/icons/house'
+import { LumenLayersIconGraphic } from '@santi020k/lumen-react-native/icons/layers'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { setBackgroundColorAsync } from 'expo-system-ui'
 import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
@@ -99,10 +102,10 @@ const resolvePlaygroundScheme = (
 }
 
 const appNavigationItems = [
-  { iconName: 'house', label: 'Home', value: 'home' },
-  { iconName: 'layers', label: 'Examples', value: 'examples' },
-  { iconName: 'blocks', label: 'Components', value: 'components' },
-  { iconName: 'settings', label: 'Settings', value: 'settings' }
+  { icon: LumenHouseIconGraphic, label: 'Home', value: 'home' },
+  { icon: LumenLayersIconGraphic, label: 'Examples', value: 'examples' },
+  { icon: LumenBlocksIconGraphic, label: 'Components', value: 'components' },
+  { icon: LumenSettingsIconGraphic, label: 'Settings', value: 'settings' }
 ] as const
 
 // Product patterns in the shared playground order; Home lists the same patterns.
