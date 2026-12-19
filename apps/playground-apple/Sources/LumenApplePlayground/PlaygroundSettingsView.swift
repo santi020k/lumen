@@ -1,3 +1,4 @@
+import LumenIcons
 import LumenUI
 import SwiftUI
 

@@ -15,20 +15,20 @@ struct LumenWidgetCaptures {
         for scheme in [ColorScheme.light, .dark] {
             let suffix = scheme == .dark ? "-dark" : ""
             try capture("widget-text\(suffix)", output: output, scheme: scheme) {
-                VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenWidgetText(.verbatim("Current session"), style: .title)
                     LumenWidgetText(.verbatim("Ready when you are"), style: .body)
                     LumenWidgetText(.verbatim("Updated just now"), style: .caption, tone: .secondary)
                 }
             }
             try capture("widget-icon\(suffix)", output: output, scheme: scheme) {
-                HStack(spacing: LumenWidgetSpacing.xl) {
+                HStack(spacing: LumenSpacing.xl) {
                     LumenWidgetIcon(systemName: "timer", label: .verbatim("Active timer"), tone: .accent, size: 32)
                     LumenWidgetIcon(systemName: "checkmark.circle", label: .verbatim("Completed"), tone: .success, size: 32)
                 }
             }
             try capture("widget-badge\(suffix)", output: output, scheme: scheme) {
-                VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenWidgetBadge(.verbatim("Ready"), iconSystemName: "checkmark.circle.fill", tone: .success)
                     LumenWidgetBadge(.verbatim("In progress"), iconSystemName: "timer", tone: .accent)
                 }
@@ -66,7 +66,7 @@ struct LumenWidgetCaptures {
             progressExamples
         }
         try capture("widget-large-text", output: output, height: 420) {
-            VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
                 LumenWidgetBadge(.verbatim("Ready for your next session"), iconSystemName: "checkmark", tone: .success)
                 LumenWidgetCompactStat(
                     label: .verbatim("Minutes remaining"),
@@ -81,7 +81,7 @@ struct LumenWidgetCaptures {
 
     @MainActor
     private static var progressExamples: some View {
-        VStack(alignment: .leading, spacing: LumenWidgetSpacing.lg) {
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
             LumenWidgetProgress(.verbatim("Session"), value: 18, maximum: 25)
             LumenWidgetProgress(
                 .verbatim("Daily goal"),
@@ -103,9 +103,9 @@ struct LumenWidgetCaptures {
         @ViewBuilder content: () -> Content
     ) throws {
         let renderer = ImageRenderer(content: content()
-            .padding(LumenWidgetSpacing.xl)
+            .padding(LumenSpacing.xl)
             .frame(width: 360, height: height, alignment: .leading)
-            .background(scheme == .dark ? LumenWidgetColors.dark.canvas : LumenWidgetColors.light.canvas)
+            .background(scheme == .dark ? LumenColors.dark.canvas : LumenColors.light.canvas)
             .environment(\.colorScheme, scheme)
             .environment(\.widgetRenderingMode, renderingMode))
         renderer.scale = 2

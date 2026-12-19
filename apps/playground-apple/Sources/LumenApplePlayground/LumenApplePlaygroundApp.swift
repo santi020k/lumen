@@ -1,5 +1,8 @@
 // cspell:words Capacidad
 import Foundation
+import LumenFonts
+import LumenIcons
+import LumenPhone
 import LumenUI
 import SwiftUI
 
@@ -8,6 +11,11 @@ struct LumenApplePlaygroundApp: App {
     #if os(macOS)
     @State private var showsRecipeMenuBarExtra = false
     #endif
+
+    init() {
+        // Themes resolve their fonts when they are built, so register the faces first.
+        LumenFonts.register()
+    }
 
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
