@@ -29,6 +29,7 @@
       "!**/SKILL.md",
       "!plugins/*/agents",
       "!packages/dioxus/assets/lumen.css",
+      "!packages/dioxus/assets/lumen-fonts.css",
       "!apps/motion/public/assets",
       "!apps/figma-plugin/.verification",
       "!apps/playground-harmony/.harmony-check",

@@ -729,6 +729,7 @@ exclude = [
     "packages/dioxus/src/content/unit_locales_data.rs",
     "packages/dioxus/src/content/localized_number_fixtures.rs",
     "packages/dioxus/assets/lumen.css",
+    "packages/dioxus/assets/lumen-fonts.css",
     "packages/dioxus/target/**",
     "packages/dioxus/tests/fixtures/**",
     "apps/docs/src/data/dioxus-examples.json",
