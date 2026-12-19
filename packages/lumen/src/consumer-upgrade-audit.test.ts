@@ -1,13 +1,36 @@
+import type * as FileSystem from 'node:fs/promises'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { major } from 'semver'
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import { bundledReleaseTarget } from './consumer-release-versions.js'
 import { runConsumerRollout } from './consumer-rollout.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
+
+// Stands in for the bundled release manifest, so a test can target a release this checkout hasn't
+// published yet.
+const bundledManifest = vi.hoisted(() => ({ source: undefined as string | undefined }))
+
+vi.mock('node:fs/promises', async original => {
+  const actual = await original<typeof FileSystem>()
+
+  return {
+    ...actual,
+    readFile: (...args: Parameters<typeof FileSystem.readFile>) => {
+      if (
+        args[0] instanceof URL &&
+        args[0].pathname.endsWith('/lumen/release-manifest.json') &&
+        bundledManifest.source !== undefined
+      )
+        return Promise.resolve(bundledManifest.source)
+
+      return actual.readFile(...args)
+    }
+  }
+})
 
 describe('consumer upgrade review signals', () => {
   it('includes v6 behavior guidance and removal diagnostics without changing files or historical reviews', async () => {
@@ -126,26 +149,23 @@ describe('consumer upgrade review signals', () => {
 
   it('reports moved Lumen 7 phone imports and reviews Lumen 6 behavior only for consumers below 6', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-v7-upgrade-audit-'))
+    const packages = {
+      '@santi020k/lumen': { version: '7.0.0' },
+      '@santi020k/lumen-core': { version: '7.0.0' },
+      '@santi020k/lumen-react': { version: '7.0.0' }
+    }
+
+    // External manifests serve only targets before v5, so 7.0.0 comes from the bundled manifest.
+    bundledManifest.source = JSON.stringify({
+      release: {
+        compose: { version: '7.0.0' },
+        npm: { packages },
+        swift: { tag: 'v7.0.0' },
+        version: '7.0.0'
+      }
+    })
 
     try {
-      const manifestPath = join(root, 'release-manifest.json')
-      const packages = {
-        '@santi020k/lumen': { version: '7.0.0' },
-        '@santi020k/lumen-core': { version: '7.0.0' },
-        '@santi020k/lumen-react': { version: '7.0.0' }
-      }
-
-      await writeFile(
-        manifestPath,
-        JSON.stringify({
-          release: {
-            compose: { version: '7.0.0' },
-            npm: { packages },
-            swift: { tag: 'v7.0.0' },
-            version: '7.0.0'
-          }
-        })
-      )
       await writeFile(
         join(root, 'package.json'),
         JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.2.0' }, packageManager: 'pnpm@12.8.1' })
@@ -160,7 +180,7 @@ describe('consumer upgrade review signals', () => {
         ].join('\n')
       )
 
-      const report = await inspectLumenConsumerUpgrade(root, '7.0.0', manifestPath)
+      const report = await inspectLumenConsumerUpgrade(root, '7.0.0')
 
       expect(report.findings.find(finding => finding.rule === 'moved-phone-export')).toMatchObject({
         classification: 'compatibility-failure',
@@ -173,7 +193,7 @@ describe('consumer upgrade review signals', () => {
 
       await writeFile(join(root, 'pnpm-lock.yaml'), "packages:\n  '@santi020k/lumen-react@5.4.0': {}\n")
 
-      const fromV5 = await inspectLumenConsumerUpgrade(root, '7.0.0', manifestPath)
+      const fromV5 = await inspectLumenConsumerUpgrade(root, '7.0.0')
 
       expect(fromV5.findings.map(finding => finding.rule)).toContain('v6-select-submission-review')
       expect(
@@ -183,6 +203,8 @@ describe('consumer upgrade review signals', () => {
         'https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md'
       ])
     } finally {
+      bundledManifest.source = undefined
+
       await rm(root, { recursive: true, force: true })
     }
   })

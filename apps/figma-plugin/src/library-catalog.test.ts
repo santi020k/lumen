@@ -255,9 +255,11 @@ describe('library catalog data', () => {
 
   it('names only registry component families', () => {
     const families = new Set(registry.components.map(component => component.name))
+    // Families still waiting for a Lumen UI Library asset; docs/feature-roadmap.md tracks them.
+    const awaitingLibraryAsset = ['SiteFooterGroup', 'WorkspacePanel']
 
-    expect(Object.keys(libraryCatalog)).toHaveLength(families.size)
     expect(Object.keys(libraryCatalog).filter(name => !families.has(name))).toEqual([])
+    expect([...families].filter(name => !Object.hasOwn(libraryCatalog, name)).sort()).toEqual(awaitingLibraryAsset)
   })
 
   it.each(['SectionHeader', 'Sheet'] as const)(

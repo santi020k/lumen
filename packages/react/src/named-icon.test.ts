@@ -69,18 +69,21 @@ const settle = async (name: string, icon: LumenIconData | null) => {
   })
 }
 
-const render = (props: Parameters<typeof Icon>[0]) => {
+// Awaiting act lets React retry a suspended icon when its request settles.
+const render = async (props: Parameters<typeof Icon>[0]) => {
   const container = document.createElement('div')
 
   document.body.append(container)
   root = createRoot(container)
-  act(() => root?.render(createElement(Icon, props)))
+  await act(async () => {
+    root?.render(createElement(Icon, props))
+  })
 
   return container
 }
 
 test('shows the children while a named icon loads, then its artwork', async () => {
-  const container = render({ children: '*', name: 'pending-icon' })
+  const container = await render({ children: '*', name: 'pending-icon' })
 
   expect(container.querySelector('.ui-icon')?.textContent).toBe('*')
   expect(container.querySelector('svg')).toBeNull()
@@ -91,17 +94,17 @@ test('shows the children while a named icon loads, then its artwork', async () =
   expect(container.querySelector('.ui-icon')?.textContent).toBe('')
 })
 
-test('draws an icon that has already loaded without waiting', () => {
+test('draws an icon that has already loaded without waiting', async () => {
   icons.loaded.set('ready-icon', artwork('ready-icon'))
 
-  const container = render({ name: 'ready-icon' })
+  const container = await render({ name: 'ready-icon' })
 
   expect(container.querySelector('svg')?.getAttribute('class')).toBe('ui-icon__svg lucide-ready-icon')
   expect(icons.calls).toEqual([])
 })
 
 test('keeps the children for an unknown name', async () => {
-  const container = render({ children: '?', name: 'unknown' })
+  const container = await render({ children: '?', name: 'unknown' })
 
   await settle('unknown', null)
 
@@ -110,18 +113,20 @@ test('keeps the children for an unknown name', async () => {
 })
 
 test('keeps the children when the icon fails to load and asks again after a remount', async () => {
-  const container = render({ children: '!', name: 'flaky-icon' })
+  const container = await render({ children: '!', name: 'flaky-icon' })
 
   await settle('flaky-icon', null)
 
   expect(container.querySelector('.ui-icon')?.textContent).toBe('!')
 
-  act(() => root?.render(createElement(Icon, { className: 'again', name: 'flaky-icon' }, '!')))
+  await act(async () => {
+    root?.render(createElement(Icon, { className: 'again', name: 'flaky-icon' }, '!'))
+  })
 
   expect(icons.calls).toEqual(['flaky-icon'])
 
   act(() => root?.unmount())
-  render({ children: '!', name: 'flaky-icon' })
+  await render({ children: '!', name: 'flaky-icon' })
 
   expect(icons.calls).toEqual(['flaky-icon', 'flaky-icon'])
 
@@ -130,8 +135,8 @@ test('keeps the children when the icon fails to load and asks again after a remo
   expect(document.querySelector('svg')).not.toBeNull()
 })
 
-test('draws imported artwork at once and ignores the name', () => {
-  const container = render({ icon: artwork('imported'), name: 'never-loaded' })
+test('draws imported artwork at once and ignores the name', async () => {
+  const container = await render({ icon: artwork('imported'), name: 'never-loaded' })
 
   expect(container.querySelector('svg')?.getAttribute('class')).toBe('ui-icon__svg lucide-imported')
   expect(icons.calls).toEqual([])
@@ -142,7 +147,7 @@ test('shares one request between icons with the same name', async () => {
 
   document.body.append(container)
   root = createRoot(container)
-  act(() =>
+  await act(async () => {
     root?.render(
       createElement(
         'div',
@@ -151,7 +156,7 @@ test('shares one request between icons with the same name', async () => {
         createElement(Icon, { name: 'shared-icon' })
       )
     )
-  )
+  })
 
   expect(icons.calls).toEqual(['shared-icon'])
 

@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { clearComboboxes, initComboboxes } from './runtime/controllers/combobox.js'
+
+// Vite rewrites a literal new URL('./…', import.meta.url) into a location-relative asset URL under jsdom.
+const comboboxSource = join(dirname(fileURLToPath(import.meta.url)), 'components', 'Combobox.astro')
 
 afterEach(() => {
   clearComboboxes()
@@ -126,7 +131,7 @@ test('moving a connected combobox into a shadow root rebinds reset without chang
 })
 
 test('select mode renders the label in the field and the value in a hidden input', async () => {
-  const source = await readFile(new URL('./components/Combobox.astro', import.meta.url), 'utf8')
+  const source = await readFile(comboboxSource, 'utf8')
 
   expect(source).toContain('const mode = resolveLumenComboboxMode(modeProp)')
   expect(source).toContain('data-ui-combobox-value')
@@ -170,7 +175,7 @@ test('the runtime enhances select mode: a choice writes the hidden value and sho
 })
 
 test('clearLabel renders a hidden clear button and emptyMessage an empty status', async () => {
-  const source = await readFile(new URL('./components/Combobox.astro', import.meta.url), 'utf8')
+  const source = await readFile(comboboxSource, 'utf8')
 
   expect(source).toContain('const clearName = clearLabel?.trim() ? clearLabel : undefined')
   expect(source).toContain('data-ui-combobox-clear')

@@ -167,7 +167,10 @@ const renderElementsExample = (code: string): HTMLElement => {
   return document.body
 }
 
-const renderChartExamples = (name: string) => {
+/** The custom element tag of a chart component, such as `lumen-bar-chart` for `BarChart`. */
+const chartTagName = (name: string): string => `lumen-${name.replaceAll(/([a-z])([A-Z])/gu, '$1-$2').toLowerCase()}`
+
+const renderChartExamples = async (name: string) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -176,6 +179,9 @@ const renderChartExamples = (name: string) => {
   const snippets = buildSnippets(name, source)
   const preview = renderReactExample(snippets[1]?.code ?? '')
   const copied = renderElementsExample(snippets[2]?.code ?? '')
+
+  // defineLumenElements loads chart elements on demand.
+  await customElements.whenDefined(chartTagName(name))
 
   return { copied, preview }
 }
@@ -208,8 +214,8 @@ test.each([
   'ScatterChart',
   'Sparkline',
   'WaterfallChart'
-])('copied %s Elements data matches its source-derived React preview', name => {
-  const { copied, preview } = renderChartExamples(name)
+])('copied %s Elements data matches its source-derived React preview', async name => {
+  const { copied, preview } = await renderChartExamples(name)
 
   expect(copied.querySelector('.ui-chart__empty')).toBeNull()
   expect(tableRows(copied)).toEqual(tableRows(preview))
@@ -226,8 +232,8 @@ test.each([
   document.body.replaceChildren()
 })
 
-test('copied Sparkline preserves the line geometry and accompanying statistic', () => {
-  const { copied, preview } = renderChartExamples('Sparkline')
+test('copied Sparkline preserves the line geometry and accompanying statistic', async () => {
+  const { copied, preview } = await renderChartExamples('Sparkline')
   const copiedPath = getChart(copied).querySelector('path')
   const expectedPath = getChart(preview).querySelector('path')
 
@@ -242,8 +248,8 @@ test('copied Sparkline preserves the line geometry and accompanying statistic', 
 test.each([
   { name: 'ComboChart', markers: 8 },
   { name: 'RangeChart', markers: 0 }
-])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
-  const { copied, preview } = renderChartExamples(name)
+])('copied $name shows the same readable axes across adapters', async ({ name, markers }) => {
+  const { copied, preview } = await renderChartExamples(name)
 
   for (const selector of ['.ui-chart__grid text', '.ui-chart__axis-labels text']) {
     const expected = [...preview.querySelectorAll(selector)].map(node => node.textContent)

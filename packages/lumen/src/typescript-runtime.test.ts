@@ -39,7 +39,9 @@ describe('lazy TypeScript loading', () => {
     const files = (await readdir(directory)).filter(
       file => file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'typescript-runtime.ts'
     )
-    const runtimeImport = /^import\s+(?!type\b)[^;]*?from\s+'typescript'/msu
+    // Quotes end each import's specifier, so the clause match stays within one statement even
+    // in files without semicolons.
+    const runtimeImport = /^import\s+(?!type\b)[^'"]*?from\s+'typescript'/mu
 
     const offenders: string[] = []
 

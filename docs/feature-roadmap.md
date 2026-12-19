@@ -406,7 +406,8 @@ The items planned for 7.0.0 shipped. After 7.0.0:
     - a scrolled state.
   - SiteFooter's titled `SiteFooterGroup` and `colophon` slot shipped in Astro, React, Elements and
     Dioxus in 7.0.0, and the marketing-shell recipe uses them. What remains is moving the 25
-    hand-built footers to them.
+    hand-built footers to them, and adding a `SiteFooterGroup` Lumen UI Library asset so the Figma
+    plugin recognizes it.
 - **P1: LanguageToggle link mode.** Add an `href` per locale with `hreflang`, `lang` and
   `aria-current`, plus a segmented variant. 10 projects build route links because
   `LumenLocaleOption` has no `href`.

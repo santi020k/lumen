@@ -103,7 +103,9 @@ describe('validateCode', () => {
       [
         "import { Steps, StepsItem, Table, TableCell } from '@santi020k/lumen-astro'",
         '<Steps><StepsItem title="Install">Add the package.</StepsItem></Steps>',
-        '<Table aria-label="Projects"><table><tbody><tr><TableCell record="title">Docs</TableCell></tr></tbody></table></Table>'
+        '<Table aria-label="Projects"><table><tbody><tr><TableCell record="title">Docs</TableCell></tr></tbody></table></Table>',
+        // Table's Astro behavior runs in UIPrimitives.
+        '<UIPrimitives />'
       ].join('\n'),
       'astro'
     )

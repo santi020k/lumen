@@ -3,7 +3,6 @@ import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { LumenBarChartElement } from './chart-elements.js'
 import { defineLumenElements } from './define.js'
-import { LumenCountryFlagElement, LumenPhoneInputElement, LumenPhoneNumberElement } from './phone-elements.js'
 
 const series: LumenChartSeries[] = [
   {
@@ -74,9 +73,12 @@ describe('deferred element families', () => {
 
     await customElements.whenDefined('lumen-phone-input')
 
-    expect(customElements.get('lumen-phone-input')).toBe(LumenPhoneInputElement)
-    expect(customElements.get('lumen-country-flag')).toBe(LumenCountryFlagElement)
-    expect(customElements.get('lumen-phone-number')).toBe(LumenPhoneNumberElement)
+    // Earlier tests reset the module registry, so compare with the module the registration loaded.
+    const phone = await import('./phone-elements.js')
+
+    expect(customElements.get('lumen-phone-input')).toBe(phone.LumenPhoneInputElement)
+    expect(customElements.get('lumen-country-flag')).toBe(phone.LumenCountryFlagElement)
+    expect(customElements.get('lumen-phone-number')).toBe(phone.LumenPhoneNumberElement)
   })
 
   it('reports a chart module that fails to load and loads it on the next registration', async () => {
