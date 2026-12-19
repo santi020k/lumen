@@ -126,7 +126,7 @@ import Testing
         #expect(outline.foreground == LumenBadgePalette.resolve(theme: theme, tone: .success).foreground)
     }
     _ = LumenBadge("Live", tone: .success, variant: .solid).body
-    _ = LumenEmptyState("No projects", icon: .inbox, illustration: .empty).body
+    _ = LumenEmptyState("No projects", systemName: "tray", illustration: .empty).body
 }
 
 @MainActor

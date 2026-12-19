@@ -257,7 +257,7 @@ public struct LumenWatchValueStepper: View {
     }
 
     private func adjustmentButton(
-        name: LumenIconName,
+        name: LumenIconSource,
         label: LumenTextContent,
         enabled canAdjust: Bool,
         nextValue: @escaping () -> Int
@@ -271,7 +271,7 @@ public struct LumenWatchValueStepper: View {
             // changed value, so announce it as the adjustable gestures already speak it.
             lumenAnnouncePolitely(formatValue(next))
         } label: {
-            LumenIcon(name: name, size: .md)
+            LumenIcon(name, size: .md)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }

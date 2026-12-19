@@ -151,7 +151,7 @@ public struct LumenAlert<Content: View>: View {
 
         // Text stays in ink on every tone; the opaque tinted surface carries the status.
         HStack(alignment: .top, spacing: LumenSpacing.md) {
-            LumenIcon(name: statusIcon, size: .md, color: theme.colors.ink)
+            LumenIcon(statusIcon, size: .md, color: theme.colors.ink)
             content.frame(maxWidth: .infinity, alignment: .leading)
         }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,7 +164,7 @@ public struct LumenAlert<Content: View>: View {
             }
     }
 
-    private var statusIcon: LumenIconName {
+    private var statusIcon: LumenIconSource {
         switch variant {
         case .default: .info
         case .destructive: .octagonX

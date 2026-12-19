@@ -79,13 +79,21 @@ func widgetForegroundModes() {
         #expect(resolveLumenWidgetColorChoice(tone: tone, rendering: .accented) == .primary)
         #expect(resolveLumenWidgetColorChoice(tone: tone, rendering: .vibrant) == .primary)
     }
-    #expect(lumenWidgetForeground(palette: LumenWidgetColors.light, tone: .success, rendering: .fullColor)
-        == LumenWidgetColors.light.success)
-    #expect(lumenWidgetForeground(palette: LumenWidgetColors.dark, tone: .accent, rendering: .fullColor)
-        == LumenWidgetColors.dark.accent)
-    #expect(lumenWidgetForeground(palette: LumenWidgetColors.light, tone: .danger, rendering: .vibrant)
+    #expect(lumenWidgetForeground(palette: LumenColors.light, tone: .success, rendering: .fullColor)
+        == LumenColors.light.success)
+    #expect(lumenWidgetForeground(palette: LumenColors.dark, tone: .accent, rendering: .fullColor)
+        == LumenColors.dark.accent)
+    #expect(lumenWidgetForeground(palette: LumenColors.light, tone: .danger, rendering: .vibrant)
         == Color.primary)
-    #expect(lumenWidgetForeground(palette: LumenWidgetColors.dark, tone: .secondary, rendering: .accented)
+    #expect(lumenWidgetForeground(palette: LumenColors.dark, tone: .secondary, rendering: .accented)
         == Color.secondary)
+}
+
+@Test("widgets share the app's foundation token types")
+func sharedFoundationTokens() {
+    let palette: LumenColorPalette = LumenColors.light
+    #expect(palette.success == LumenColors.light.success)
+    #expect(LumenSpacing.sm == 8)
+    #expect(LumenRadius.lg == 12)
 }
 #endif

@@ -54,7 +54,7 @@ public struct LumenAttachment<Leading: View, Trailing: View>: View {
 
     private let name: String
     private let meta: String?
-    private let icon: LumenIconName?
+    private let icon: LumenIconSource?
     private let busy: Bool
     private let busyLabel: String
     private let action: (() -> Void)?
@@ -76,8 +76,8 @@ public struct LumenAttachment<Leading: View, Trailing: View>: View {
                   leading: leading(), trailing: trailing())
     }
 
-    init(_ name: String, meta: String?, icon: LumenIconName?, busy: Bool, busyLabel: String,
-         action: (() -> Void)?, leading: Leading, trailing: Trailing) {
+    package init(_ name: String, meta: String?, icon: LumenIconSource?, busy: Bool, busyLabel: String,
+                 action: (() -> Void)?, leading: Leading, trailing: Trailing) {
         self.name = name
         self.meta = meta.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
         self.icon = icon
@@ -176,18 +176,19 @@ public struct LumenAttachment<Leading: View, Trailing: View>: View {
 }
 
 public extension LumenAttachment where Leading == EmptyView {
-    /// An attachment whose leading tile shows a catalog icon, `file` by default.
+    /// An attachment whose leading tile shows an SF Symbol, a document when `systemName` is nil.
+    /// `LumenIcons` adds the same initializer with a catalog `icon:`.
     init(
         _ name: String,
         meta: String? = nil,
-        icon: LumenIconName = .file,
+        systemName: String? = nil,
         busy: Bool = false,
         busyLabel: String = "Uploading",
         action: (() -> Void)? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
-        self.init(name, meta: meta, icon: icon, busy: busy, busyLabel: busyLabel, action: action,
-                  leading: EmptyView(), trailing: trailing())
+        self.init(name, meta: meta, icon: systemName.map(LumenIconSource.system) ?? .file, busy: busy,
+                  busyLabel: busyLabel, action: action, leading: EmptyView(), trailing: trailing())
     }
 }
 
@@ -196,13 +197,13 @@ public extension LumenAttachment where Leading == EmptyView, Trailing == EmptyVi
     init(
         _ name: String,
         meta: String? = nil,
-        icon: LumenIconName = .file,
+        systemName: String? = nil,
         busy: Bool = false,
         busyLabel: String = "Uploading",
         action: (() -> Void)? = nil
     ) {
-        self.init(name, meta: meta, icon: icon, busy: busy, busyLabel: busyLabel, action: action,
-                  leading: EmptyView(), trailing: EmptyView())
+        self.init(name, meta: meta, icon: systemName.map(LumenIconSource.system) ?? .file, busy: busy,
+                  busyLabel: busyLabel, action: action, leading: EmptyView(), trailing: EmptyView())
     }
 }
 

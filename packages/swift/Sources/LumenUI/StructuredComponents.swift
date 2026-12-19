@@ -56,17 +56,6 @@ public struct LumenEmptyState<Actions: View>: View {
     }
 
     public init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(.localized(title), source: .catalog(icon), description: description.map(LumenTextContent.localized),
-                  layout: layout, illustration: nil, actions: actions)
-    }
-
-    public init(
         _ title: LumenTextContent,
         systemName: String,
         description: LumenTextContent? = nil,
@@ -74,17 +63,6 @@ public struct LumenEmptyState<Actions: View>: View {
         @ViewBuilder actions: () -> Actions
     ) {
         self.init(title, source: .system(systemName), description: description,
-                  layout: layout, illustration: nil, actions: actions)
-    }
-
-    public init(
-        _ title: LumenTextContent,
-        icon: LumenIconName,
-        description: LumenTextContent? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(title, source: .catalog(icon), description: description,
                   layout: layout, illustration: nil, actions: actions)
     }
 
@@ -105,20 +83,6 @@ public struct LumenEmptyState<Actions: View>: View {
     }
 
     public init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        illustration: LumenIllustrationVariant?,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(.localized(title), source: .catalog(icon), description: description.map(LumenTextContent.localized),
-                  layout: layout,
-                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
-                  actions: actions)
-    }
-
-    public init(
         _ title: LumenTextContent,
         systemName: String,
         description: LumenTextContent? = nil,
@@ -131,23 +95,9 @@ public struct LumenEmptyState<Actions: View>: View {
                   illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
                   actions: actions)
     }
-
-    public init(
-        _ title: LumenTextContent,
-        icon: LumenIconName,
-        description: LumenTextContent? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        illustration: LumenIllustrationVariant?,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(title, source: .catalog(icon), description: description,
-                  layout: layout,
-                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
-                  actions: actions)
-    }
     #endif
 
-    private init(
+    package init(
         _ title: LumenTextContent,
         source: LumenIconSource,
         description: LumenTextContent?,
@@ -223,34 +173,12 @@ public extension LumenEmptyState where Actions == EmptyView {
     }
 
     init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default
-    ) {
-        self.init(title, icon: icon, description: description, layout: layout) {
-            EmptyView()
-        }
-    }
-
-    init(
         _ title: LumenTextContent,
         systemName: String,
         description: LumenTextContent? = nil,
         layout: LumenEmptyStateLayout = .default
     ) {
         self.init(title, systemName: systemName, description: description, layout: layout) {
-            EmptyView()
-        }
-    }
-
-    init(
-        _ title: LumenTextContent,
-        icon: LumenIconName,
-        description: LumenTextContent? = nil,
-        layout: LumenEmptyStateLayout = .default
-    ) {
-        self.init(title, icon: icon, description: description, layout: layout) {
             EmptyView()
         }
     }
@@ -271,18 +199,6 @@ public extension LumenEmptyState where Actions == EmptyView {
     }
 
     init(
-        _ title: LocalizedStringKey,
-        icon: LumenIconName,
-        description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        illustration: LumenIllustrationVariant?
-    ) {
-        self.init(title, icon: icon, description: description, layout: layout, illustration: illustration) {
-            EmptyView()
-        }
-    }
-
-    init(
         _ title: LumenTextContent,
         systemName: String,
         description: LumenTextContent? = nil,
@@ -290,18 +206,6 @@ public extension LumenEmptyState where Actions == EmptyView {
         illustration: LumenIllustrationVariant?
     ) {
         self.init(title, systemName: systemName, description: description, layout: layout, illustration: illustration) {
-            EmptyView()
-        }
-    }
-
-    init(
-        _ title: LumenTextContent,
-        icon: LumenIconName,
-        description: LumenTextContent? = nil,
-        layout: LumenEmptyStateLayout = .default,
-        illustration: LumenIllustrationVariant?
-    ) {
-        self.init(title, icon: icon, description: description, layout: layout, illustration: illustration) {
             EmptyView()
         }
     }
@@ -692,20 +596,7 @@ public struct LumenBanner<Actions: View>: View {
                   onDismiss: onDismiss, actions: actions)
     }
 
-    /// A banner led by an icon from the shared Lumen catalog instead of its tone's default icon.
-    public init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        variant: LumenBannerVariant = .default,
-        onDismiss: (() -> Void)? = nil,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(title, description: description, source: .catalog(icon), variant: variant, onDismiss: onDismiss,
-                  actions: actions)
-    }
-
-    private init(
+    package init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey?,
         source: LumenIconSource?,
@@ -740,7 +631,7 @@ public struct LumenBanner<Actions: View>: View {
     private var message: some View {
         HStack(alignment: .top, spacing: LumenSpacing.md) {
             LumenIcon(
-                icon ?? .catalog(LumenStatusIcon.resolve(variant.metricTone)),
+                icon ?? LumenStatusIcon.resolve(variant.metricTone),
                 size: .md,
                 color: accentColor
             )
@@ -765,8 +656,8 @@ public struct LumenBanner<Actions: View>: View {
         Group {
             if let onDismiss {
                 LumenIconButton(
-                    name: .x,
-                    label: "Dismiss",
+                    .x,
+                    label: .localizedKey("Dismiss"),
                     intent: .quiet,
                     size: .sm,
                     action: onDismiss
@@ -835,18 +726,6 @@ public extension LumenBanner where Actions == EmptyView {
             EmptyView()
         }
     }
-
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        variant: LumenBannerVariant = .default,
-        onDismiss: (() -> Void)? = nil
-    ) {
-        self.init(title, description: description, icon: icon, variant: variant, onDismiss: onDismiss) {
-            EmptyView()
-        }
-    }
 }
 
 public enum LumenMetricTone: Sendable {
@@ -860,7 +739,7 @@ public enum LumenMetricTone: Sendable {
 
 /// The default status icon for each tone, shared with the Compose and React Native adapters.
 enum LumenStatusIcon {
-    static func resolve(_ tone: LumenMetricTone) -> LumenIconName {
+    static func resolve(_ tone: LumenMetricTone) -> LumenIconSource {
         switch tone {
         case .accent, .brand: .info
         case .danger: .octagonX
@@ -943,21 +822,7 @@ public struct LumenStat: View {
                   tone: tone, trend: trend)
     }
 
-    /// A stat whose icon tile shows an icon from the shared Lumen catalog.
-    public init(
-        _ label: LocalizedStringKey,
-        value: String,
-        detail: LocalizedStringKey? = nil,
-        density: LumenStatDensity = .default,
-        icon: LumenIconName,
-        tone: LumenMetricTone = .neutral,
-        trend: LumenStatTrend? = nil
-    ) {
-        self.init(label, value: value, detail: detail, density: density, source: .catalog(icon), tone: tone,
-                  trend: trend)
-    }
-
-    private init(
+    package init(
         _ label: LocalizedStringKey,
         value: String,
         detail: LocalizedStringKey?,
@@ -1062,20 +927,7 @@ public struct LumenGauge: View {
                   tone: tone, segments: segments)
     }
 
-    /// A gauge with an icon from the shared Lumen catalog above its value.
-    public init(
-        _ label: LocalizedStringKey,
-        value: Double,
-        max: Double = 100,
-        valueLabel: String,
-        icon: LumenIconName,
-        tone: LumenMetricTone = .brand,
-        segments: Int? = nil
-    ) {
-        self.init(label, value: value, max: max, valueLabel: valueLabel, source: .catalog(icon), tone: tone, segments: segments)
-    }
-
-    private init(
+    package init(
         _ label: LocalizedStringKey,
         value: Double,
         max: Double,
@@ -1296,17 +1148,7 @@ public struct LumenStatusBar<Trailing: View>: View {
         self.init(message, tone: tone, source: systemName.map(LumenIconSource.system), trailing: trailing)
     }
 
-    /// A status bar led by an icon from the shared Lumen catalog instead of its tone's default icon.
-    public init(
-        _ message: LocalizedStringKey,
-        tone: LumenMetricTone = .neutral,
-        icon: LumenIconName,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
-        self.init(message, tone: tone, source: .catalog(icon), trailing: trailing)
-    }
-
-    private init(
+    package init(
         _ message: LocalizedStringKey,
         tone: LumenMetricTone,
         source: LumenIconSource?,
@@ -1321,7 +1163,7 @@ public struct LumenStatusBar<Trailing: View>: View {
     public var body: some View {
         HStack(alignment: .top, spacing: LumenSpacing.sm) {
             LumenIcon(
-                icon ?? .catalog(LumenStatusIcon.resolve(tone)),
+                icon ?? LumenStatusIcon.resolve(tone),
                 size: .sm,
                 color: metricColor(tone, theme: theme)
             )
@@ -1356,16 +1198,6 @@ public extension LumenStatusBar where Trailing == EmptyView {
         systemName: String?
     ) {
         self.init(message, tone: tone, systemName: systemName) {
-            EmptyView()
-        }
-    }
-
-    init(
-        _ message: LocalizedStringKey,
-        tone: LumenMetricTone = .neutral,
-        icon: LumenIconName
-    ) {
-        self.init(message, tone: tone, icon: icon) {
             EmptyView()
         }
     }

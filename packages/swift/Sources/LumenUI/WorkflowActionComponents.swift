@@ -367,14 +367,19 @@ public extension LumenSelectionBar where Actions == EmptyView {
 public struct LumenSpeedDialAction: Identifiable, Equatable, Sendable {
     public let label: String
     public let value: String
-    public let icon: LumenIconName?
+    /// The leading icon: an SF Symbol here, or a catalog icon through `LumenIcons`.
+    package let icon: LumenIconSource?
 
     public var id: String { value }
 
-    public init(_ label: String, value: String? = nil, icon: LumenIconName? = nil) {
+    public init(_ label: String, value: String? = nil, systemName: String? = nil) {
+        self.init(label, value: value, source: systemName.map(LumenIconSource.system))
+    }
+
+    package init(_ label: String, value: String?, source: LumenIconSource?) {
         self.label = label
         self.value = value ?? label
-        self.icon = icon
+        icon = source
     }
 }
 

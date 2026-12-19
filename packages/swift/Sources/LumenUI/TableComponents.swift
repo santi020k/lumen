@@ -100,7 +100,7 @@ struct LumenTableAlignmentLayout: Equatable {
     let text: TextAlignment
     let monospacedDigits: Bool
 
-    static func resolve(_ align: LumenTableColumnAlignment) -> Self {
+    static func resolve(_ align: LumenTableCellAlignment) -> Self {
         switch align {
         case .start: Self(frame: .leading, text: .leading, monospacedDigits: false)
         case .end: Self(frame: .trailing, text: .trailing, monospacedDigits: true)
@@ -111,7 +111,7 @@ struct LumenTableAlignmentLayout: Equatable {
 /// A sortable header's icon and text colors: an up-down chevron at rest, and a brand chevron for
 /// the sorted direction with the header text in ink.
 struct LumenTableSortIndicator: Equatable {
-    let icon: LumenIconName
+    let icon: LumenIconSource
     let iconColor: Color
     let textColor: Color
 

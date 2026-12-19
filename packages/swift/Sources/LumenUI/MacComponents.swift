@@ -183,7 +183,7 @@ public struct LumenShortcutRecorder: View {
             if let errorMessage = state.errorMessage {
                 HStack(spacing: LumenSpacing.sm) {
                     LumenIcon(
-                        name: .triangleExclamationPoint,
+                        .triangleExclamationPoint,
                         size: .sm,
                         color: theme.colors.warning
                     )
@@ -315,7 +315,7 @@ public struct LumenSymbolPicker: View {
             if matchingOptions.isEmpty {
                 LumenEmptyState(
                     "No symbols found",
-                    icon: .searchX,
+                    systemName: "magnifyingglass",
                     description: "Try a different search term."
                 )
             } else {

@@ -104,13 +104,13 @@ private struct AppleComponentCatalogFixture: View {
                         action: {}
                     )
                     LumenIconButton(
-                        name: .x,
+                        systemName: "xmark",
                         label: "Cancel",
                         role: .cancel,
                         action: {}
                     )
                     LumenIconButton(
-                        name: .sparkles,
+                        systemName: "sparkles",
                         label: "Generate caption",
                         intent: .primary,
                         loading: true,
@@ -213,7 +213,7 @@ private struct AppleComponentCatalogFixture: View {
                 LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
                     HStack {
                         LumenGraphic(label: "Component orbit", size: .sm, variant: .orbit) {
-                            LumenIcon(name: .sparkles, size: .lg)
+                            LumenIcon(systemName: "sparkles", size: .lg)
                         }
                         LumenIllustration(
                             variant: .success,

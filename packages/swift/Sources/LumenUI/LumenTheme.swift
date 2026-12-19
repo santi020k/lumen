@@ -50,7 +50,7 @@ public struct LumenTextStyles: Sendable {
 
 public struct LumenTheme: Sendable {
     private(set) var named: LumenNamedTheme? = nil
-    /// The named theme's bundled family, resolved once when the theme is built; nil uses system fonts.
+    /// The theme's enabled font family, resolved once when the theme is built; nil uses system fonts.
     private(set) var fontFamily: String? = nil
     /// Set by the theme environment when the system asks for increased contrast. Brand fills then
     /// stay solid.
@@ -71,14 +71,27 @@ public struct LumenTheme: Sendable {
         self.textStyles = textStyles
     }
 
+    /// A foundation preset. Text uses Inter, as on the web, once `LumenFonts.register()` or
+    /// `LumenFontRegistry.enable(family:)` enables it; until then it uses the system font.
     public init(
         preset: LumenThemePreset, scheme: LumenColorScheme,
         appearance: LumenAppearance? = nil,
         textStyles: LumenTextStyles = LumenTextStyles()
     ) {
-        // Every foundation preset, Glass included, uses Inter as on the web.
-        let typography = LumenThemeTypography(family: "Inter", resource: "Inter")
-        let available = LumenFontRegistry.register(typography)
+        self.init(preset: preset, scheme: scheme, appearance: appearance, textStyles: textStyles,
+                  fontEnabled: LumenFontRegistry.isEnabled(family:))
+    }
+
+    /// `fontEnabled` stands in for `LumenFontRegistry`, so tests don't depend on process-wide state.
+    init(
+        preset: LumenThemePreset, scheme: LumenColorScheme,
+        appearance: LumenAppearance? = nil,
+        textStyles: LumenTextStyles = LumenTextStyles(),
+        fontEnabled: (String) -> Bool
+    ) {
+        // Every foundation preset, Glass included, names Inter as on the web.
+        let typography = LumenThemeTypography(family: "Inter")
+        let available = fontEnabled(typography.family)
         let defaults = LumenTextStyles()
         let usesDefaultStyles = textStyles.body == defaults.body && textStyles.caption == defaults.caption
             && textStyles.label == defaults.label && textStyles.title == defaults.title
@@ -88,12 +101,18 @@ public struct LumenTheme: Sendable {
         self.fontFamily = available ? typography.family : nil
     }
 
-    /// Resolve both the semantic palette and the named theme's component appearance.
+    /// Resolve both the semantic palette and the named theme's component appearance. A theme
+    /// family draws text only once it is enabled in `LumenFontRegistry`.
     public init(_ definition: LumenNamedTheme, scheme: LumenColorScheme, textStyles: LumenTextStyles? = nil) {
+        self.init(definition, scheme: scheme, textStyles: textStyles, fontEnabled: LumenFontRegistry.isEnabled(family:))
+    }
+
+    init(_ definition: LumenNamedTheme, scheme: LumenColorScheme, textStyles: LumenTextStyles? = nil,
+         fontEnabled: (String) -> Bool) {
         let themeStyles: LumenTextStyles
         let fontFamily: String?
         if let typography = definition.typography {
-            let available = LumenFontRegistry.register(typography)
+            let available = fontEnabled(typography.family)
             fontFamily = available ? typography.family : nil
             themeStyles = .resolve(typography, familyAvailable: available)
         } else {
@@ -128,7 +147,7 @@ public struct LumenTheme: Sendable {
     func statusText(_ status: Color) -> Color {
         (scheme == .dark ? named?.darkStatusText : named?.lightStatusText) ?? status
     }
-    var controlRadius: CGFloat { named?.radii?.sm ?? LumenRadius.sm }
+    package var controlRadius: CGFloat { named?.radii?.sm ?? LumenRadius.sm }
 
     func surfaceRadius(_ radius: LumenSurfaceRadius) -> CGFloat {
         if let radii = named?.radii {
@@ -142,8 +161,9 @@ public struct LumenTheme: Sendable {
         return radius.value * appearance.radiusScale
     }
 
-    public static let light = LumenTheme(preset: .default, scheme: .light)
-    public static let dark = LumenTheme(preset: .default, scheme: .dark)
+    // Computed, so fonts enabled at launch apply even when SwiftUI reads the default theme first.
+    public static var light: LumenTheme { LumenTheme(preset: .default, scheme: .light) }
+    public static var dark: LumenTheme { LumenTheme(preset: .default, scheme: .dark) }
 }
 
 public extension LumenColorPalette {
@@ -217,10 +237,12 @@ private struct LumenThemeEnvironment: ViewModifier {
 }
 
 public extension View {
+    /// Install `theme` for this subtree. With `enforceColorScheme`, the theme's scheme also becomes
+    /// the window's preferred color scheme. It is off by default, so the system appearance decides.
     @ViewBuilder
     func lumenTheme(
         _ theme: LumenTheme,
-        enforceColorScheme: Bool = true,
+        enforceColorScheme: Bool = false,
         applyTint: Bool = true
     ) -> some View {
         let preferredScheme = theme.resolvedPreferredColorScheme(enforceColorScheme: enforceColorScheme)

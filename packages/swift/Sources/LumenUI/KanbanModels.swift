@@ -20,13 +20,29 @@ public struct LumenKanbanColumnData: Identifiable, Equatable, Sendable {
         self.id = id; self.label = label; self.cards = cards; self.capacity = capacity; self.disabled = disabled
     }
 }
-/// A validated move request. The zero-based destination index is measured after removing the card.
+/// How a kanban move started: a move button or key command, or a drag and drop.
+public enum LumenKanbanMoveInput: String, Equatable, Sendable {
+    case keyboard
+    case pointer
+}
+
+/// A validated move, shaped like the core `LumenKanbanMoveDetail`. `beforeId` names the card the
+/// moved card now sits before, or nil when it ends its column.
 public struct LumenKanbanMoveDetail: Equatable, Sendable {
-    public let card: LumenKanbanCard
-    public let fromColumnId: String
-    public let toColumnId: String
-    public let fromIndex: Int
-    public let toIndex: Int
+    public let itemId: String
+    public let fromColumn: String
+    public let toColumn: String
+    public let beforeId: String?
+    public let input: LumenKanbanMoveInput
+
+    public init(itemId: String, fromColumn: String, toColumn: String, beforeId: String? = nil,
+                input: LumenKanbanMoveInput) {
+        self.itemId = itemId
+        self.fromColumn = fromColumn
+        self.toColumn = toColumn
+        self.beforeId = beforeId
+        self.input = input
+    }
 }
 
 /// Destination indices are measured after removing the moving card.
@@ -46,12 +62,12 @@ public struct LumenKanbanModel: Sendable {
         }
     }
     public func moving(_ cardId: String, toColumnId: String, toIndex: Int) -> [LumenKanbanColumnData]? {
-        movingWithDetail(cardId, toColumnId: toColumnId, toIndex: toIndex)?.columns
+        movingWithDetail(cardId, toColumnId: toColumnId, toIndex: toIndex, input: .keyboard)?.columns
     }
-    func movingWithDetail(_ cardId: String, toColumnId: String, toIndex: Int) -> (columns: [LumenKanbanColumnData], detail: LumenKanbanMoveDetail)? {
+    func movingWithDetail(_ cardId: String, toColumnId: String, toIndex: Int,
+                          input: LumenKanbanMoveInput) -> (columns: [LumenKanbanColumnData], detail: LumenKanbanMoveDetail)? {
         guard valid, let source = columns.first(where: { $0.cards.contains(where: { $0.id == cardId }) }),
               let target = columns.first(where: { $0.id == toColumnId }),
-              let fromIndex = source.cards.firstIndex(where: { $0.id == cardId }),
               let card = source.cards.first(where: { $0.id == cardId }), !source.disabled, !target.disabled, !card.disabled else { return nil }
         var destination = target.cards.filter { $0.id != cardId }
         guard toIndex >= 0, toIndex <= destination.count,
@@ -64,7 +80,8 @@ public struct LumenKanbanModel: Sendable {
             else if column.id == source.id { next.cards.removeAll { $0.id == cardId } }
             return next
         }
-        return (next, .init(card: card, fromColumnId: source.id, toColumnId: target.id,
-                            fromIndex: fromIndex, toIndex: toIndex))
+        let beforeId = destination.indices.contains(toIndex + 1) ? destination[toIndex + 1].id : nil
+        return (next, .init(itemId: card.id, fromColumn: source.id, toColumn: target.id, beforeId: beforeId,
+                            input: input))
     }
 }

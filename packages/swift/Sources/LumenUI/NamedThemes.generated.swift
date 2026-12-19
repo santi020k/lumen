@@ -90,7 +90,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.03),
+        typography: .init(family: "Manrope", headingWeight: 700, headingTracking: -0.03),
         controlShape: .pill,
         elevation: .soft,
         borderWidth: 1,
@@ -140,7 +140,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025),
+        typography: .init(family: "Inter", headingWeight: 600, headingTracking: -0.025),
         controlShape: .rounded,
         elevation: .ring,
         borderWidth: 1,
@@ -190,7 +190,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Bricolage Grotesque", resource: "BricolageGrotesque", headingWeight: 800, headingTracking: -0.035),
+        typography: .init(family: "Bricolage Grotesque", headingWeight: 800, headingTracking: -0.035),
         controlShape: .rounded,
         elevation: .offset,
         borderWidth: 1.5,
@@ -240,7 +240,7 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.054902, green: 0.376471, blue: 0.466667), darkChartBrand: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
         lightOnSuccess: Color(red: 1.000000, green: 1.000000, blue: 1.000000), darkOnSuccess: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0),
+        typography: .init(family: "Montserrat", headingWeight: 700, headingTracking: 0),
         flatCards: true
     )
 
@@ -287,7 +287,7 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.066667, green: 0.372549, blue: 0.772549), darkChartBrand: Color(red: 0.419608, green: 0.670588, blue: 0.980392),
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02),
+        typography: .init(family: "Inter", headingWeight: 600, headingTracking: -0.02),
         controlShape: .rounded,
         elevation: .ring,
         borderWidth: 1,
@@ -338,7 +338,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Geist", resource: "Geist", headingWeight: 600, headingTracking: -0.03),
+        typography: .init(family: "Geist", headingWeight: 600, headingTracking: -0.03),
         controlShape: .rounded,
         elevation: .glow,
         borderWidth: 1,
@@ -389,6 +389,6 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.388235, green: 0.098039, blue: 0.745098), darkChartBrand: Color(red: 0.580392, green: 0.364706, blue: 0.956863),
         lightOnSuccess: Color(red: 0.000000, green: 0.000000, blue: 0.000000), darkOnSuccess: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
         lightStatusText: Color(red: 0.090196, green: 0.090196, blue: 0.090196), darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter")
+        typography: .init(family: "Inter")
     )
 }

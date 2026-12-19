@@ -50,7 +50,7 @@ import Testing
 @Test @MainActor func watchControlsAcceptControlledAndRuntimeContent() {
     _ = LumenWatchActionRow("Start", detail: "A quick action", action: {})
     _ = LumenWatchActionRow(.verbatim("Stop"), enabled: false, role: .destructive, action: {}) {
-        LumenIcon(name: .square, size: .md)
+        LumenIcon(systemName: "square", size: .md)
     }
     _ = LumenWatchToggle("Reminders", isOn: .constant(true), detail: "Daily")
     _ = LumenWatchToggle(.verbatim("Reminders"), isOn: .constant(false), enabled: false)

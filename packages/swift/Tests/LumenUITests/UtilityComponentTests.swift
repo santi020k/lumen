@@ -45,9 +45,9 @@ import AppKit
         LumenButton(.verbatim("Comment"), intent: .quiet) {}
     }.body
     _ = LumenToolbar("Formatting", orientation: .vertical) {
-        LumenToggleButton("Italic", isPressed: .constant(true), icon: .italic, iconOnly: true)
+        LumenToggleButton("Italic", isPressed: .constant(true), systemName: "italic", iconOnly: true)
         LumenDivider()
-        LumenIconButton(name: .link, label: .verbatim("Link")) {}
+        LumenIconButton(systemName: "link", label: .verbatim("Link")) {}
     }.body
     _ = LumenListBox("Assignee", selection: .constant(Optional("amina")), options: ["amina", "bruno"],
                      autoFocus: true).body
@@ -149,10 +149,10 @@ private func renderedHeight(_ view: some View) throws -> Int {
     let button = try heights(LumenButton(.verbatim("Comment"), intent: .quiet, size: .lg) {})
     #expect(button.inside == compact)
     #expect(button.outside == Int(LumenControlMetrics.lgHeight))
-    let icon = try heights(LumenIconButton(name: .link, label: .verbatim("Link"), intent: .quiet, size: .lg) {})
+    let icon = try heights(LumenIconButton(systemName: "link", label: .verbatim("Link"), intent: .quiet, size: .lg) {})
     #expect(icon.inside == compact)
     #expect(icon.outside == Int(LumenIconButtonMetrics.resolve(.lg, density: .regular).touchTarget))
-    let toggle = try heights(LumenToggleButton("Italic", isPressed: .constant(true), icon: .italic, iconOnly: true))
+    let toggle = try heights(LumenToggleButton("Italic", isPressed: .constant(true), systemName: "italic", iconOnly: true))
     #expect(toggle.inside == compact)
     #expect(toggle.outside == Int(LumenQuietControlMetrics.hitTarget))
 }

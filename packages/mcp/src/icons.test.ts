@@ -102,7 +102,7 @@ describe('icon snapshot', () => {
 
   it('matches the identifiers in the generated SwiftUI, Compose, ArkUI, React Native and Dioxus catalogs', () => {
     const swift = generatedIdentifiers(
-      readRepositoryFile('packages/swift/Sources/LumenUI/Icons.generated.swift'),
+      readRepositoryFile('packages/swift/Sources/LumenIcons/Icons.generated.swift'),
       'case ',
       ' = ',
       '= "'

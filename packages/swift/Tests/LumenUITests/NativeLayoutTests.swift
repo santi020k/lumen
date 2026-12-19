@@ -113,8 +113,8 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
         #expect(loading.width == idle.width + spinnerWidth + LumenSpacing.sm)
         #expect(loading.height == idle.height)
 
-        let icon = measuredSize(of: LumenIconButton(name: .link, label: "Connect", size: size, action: {}))
-        let iconLoading = measuredSize(of: LumenIconButton(name: .link, label: "Connect", size: size,
+        let icon = measuredSize(of: LumenIconButton(systemName: "link", label: "Connect", size: size, action: {}))
+        let iconLoading = measuredSize(of: LumenIconButton(systemName: "link", label: "Connect", size: size,
                                                            loading: true, action: {}))
         #expect(icon.width > 0)
         #expect(iconLoading == icon)

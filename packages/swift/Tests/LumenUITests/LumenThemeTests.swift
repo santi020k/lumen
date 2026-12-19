@@ -283,24 +283,6 @@ import Testing
     #expect(LumenIconButtonMetrics.resolve(.lg, density: .regular).touchTarget == 52)
 }
 
-@Test func sharedIconCatalogHasStableUniqueNames() {
-    let icons = LumenIconName.allCases
-
-    #expect(icons.count == 2_723)
-    #expect(icons.contains(.bangladeshiTaka))
-    #expect(icons.contains(.layoutGridCircles))
-    #expect(icons.contains(.letters))
-    #expect(icons.contains(.printer3d))
-    #expect(icons.contains(.squareBookmark))
-    #expect(icons.contains(.trash))
-    #expect(["album", "trash-2", "triangle-alert", "brand:x"].allSatisfy { LumenIconName(rawValue: $0) == nil })
-    #expect(Set(icons.map(\.rawValue)).count == icons.count)
-    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 572)
-    #expect(icons.contains(.search))
-    #expect(icons.contains(.settings))
-    #expect(icons.contains(.brandGithub))
-}
-
 @Test func progressValuesAreFiniteAndClamped() {
     #expect(LumenProgressValue.resolve(value: 120, max: 100).value == 100)
     #expect(LumenProgressValue.resolve(value: -10, max: 0) == LumenProgressValue(max: 100, value: 0))
@@ -431,7 +413,7 @@ import Testing
 
 @Test func namedThemesResolvePaletteTypeShapesAndComponentActionsIndependently() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let site = LumenTheme(.santi020k, scheme: scheme)
+        let site = LumenTheme(.santi020k, scheme: scheme, fontEnabled: { _ in true })
         #expect(site.actionFill == site.colors.ink)
         #expect(site.actionForeground == site.colors.surface)
         #expect(site.statusText(site.colors.danger) == (scheme == .light ? site.colors.ink : site.colors.danger))

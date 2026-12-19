@@ -1,16 +1,21 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
-/// A section of contextual help. Supply localized strings and an optional decorative icon.
+/// A section of contextual help. Supply localized strings and an optional decorative icon: an SF
+/// Symbol here, or a catalog icon through `LumenIcons`.
 public struct LumenTooltipTopic: Equatable, Sendable {
     public let title: String?
     public let text: String
-    public let icon: LumenIconName?
+    package let icon: LumenIconSource?
 
-    public init(title: String? = nil, text: String, icon: LumenIconName? = nil) {
+    public init(title: String? = nil, text: String, systemName: String? = nil) {
+        self.init(title: title, text: text, source: systemName.map(LumenIconSource.system))
+    }
+
+    package init(title: String?, text: String, source: LumenIconSource?) {
         self.title = title?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? title : nil
         self.text = text
-        self.icon = icon
+        self.icon = source
     }
 }
 
@@ -42,32 +47,33 @@ public struct LumenTooltip: View {
     private let content: LumenTooltipContent
     private let disabled: Bool
     private let dismissLabel: String
-    private let icon: LumenIconName?
+    private let icon: LumenIconSource?
 
     public init(_ label: String, text: String, isPresented: Binding<Bool>, disabled: Bool = false,
                 dismissLabel: String = "Dismiss help") {
-        self.init(label, icon: nil, topics: [.init(text: text)], isPresented: isPresented, disabled: disabled,
+        self.init(label, source: nil, topics: [.init(text: text)], isPresented: isPresented, disabled: disabled,
                   dismissLabel: dismissLabel)
     }
 
-    /// An icon-only help button. The label is its accessible name. Activating the button opens the help.
-    public init(_ label: String, icon: LumenIconName, text: String, isPresented: Binding<Bool>,
+    /// An icon-only help button with an SF Symbol. The label is its accessible name. Activating the
+    /// button opens the help. `LumenIcons` adds the same initializer with a catalog `icon:`.
+    public init(_ label: String, systemName: String, text: String, isPresented: Binding<Bool>,
                 disabled: Bool = false, dismissLabel: String = "Dismiss help") {
-        self.init(label, icon: icon, topics: [.init(text: text)], isPresented: isPresented, disabled: disabled,
-                  dismissLabel: dismissLabel)
+        self.init(label, source: .system(systemName), topics: [.init(text: text)], isPresented: isPresented,
+                  disabled: disabled, dismissLabel: dismissLabel)
     }
 
     /// Show one or more sections from an icon button. Blank explanations are omitted.
-    public init(_ label: String, icon: LumenIconName = .info, topics: [LumenTooltipTopic],
+    public init(_ label: String, systemName: String = "info.circle", topics: [LumenTooltipTopic],
                 isPresented: Binding<Bool>, disabled: Bool = false, dismissLabel: String = "Dismiss help") {
-        self.init(label, icon: .some(icon), topics: topics, isPresented: isPresented, disabled: disabled,
+        self.init(label, source: .system(systemName), topics: topics, isPresented: isPresented, disabled: disabled,
                   dismissLabel: dismissLabel)
     }
 
-    private init(_ label: String, icon: LumenIconName?, topics: [LumenTooltipTopic], isPresented: Binding<Bool>,
+    package init(_ label: String, source: LumenIconSource?, topics: [LumenTooltipTopic], isPresented: Binding<Bool>,
                  disabled: Bool, dismissLabel: String) {
         content = LumenTooltipContent(label: label, topics: topics)
-        self.icon = icon
+        self.icon = source
         _isPresented = isPresented
         self.disabled = disabled
         self.dismissLabel = dismissLabel
@@ -104,7 +110,7 @@ public struct LumenTooltip: View {
     @ViewBuilder
     private var trigger: some View {
         if let icon {
-            LumenIconButton(name: icon, label: .verbatim(content.label), size: .sm, disabled: !canShow, action: toggle)
+            LumenIconButton(icon, label: .verbatim(content.label), size: .sm, disabled: !canShow, action: toggle)
                 .background {
                     if presentation.wrappedValue {
                         Circle().fill(theme.colors.brandSoft).frame(width: 30, height: 30)
@@ -158,7 +164,7 @@ private struct LumenTooltipPanel: View {
     private func section(_ topic: LumenTooltipTopic, first: Bool) -> some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             HStack(alignment: topic.title == nil ? .top : .center, spacing: LumenSpacing.sm) {
-                if let icon = topic.icon { LumenIcon(name: icon, size: .sm, color: theme.colors.brand) }
+                if let icon = topic.icon { LumenIcon(icon, size: .sm, color: theme.colors.brand) }
                 if let title = topic.title {
                     LumenText(.verbatim(title), variant: .label)
                         .accessibilityAddTraits(.isHeader)
@@ -182,7 +188,7 @@ private struct LumenTooltipPanel: View {
     private var closeButton: some View {
         // Keep the touch target intact while the visible circle lines up with the heading.
         let inset = density == .regular ? LumenSpacing.sm : 0
-        return LumenIconButton(name: .x, label: .verbatim(dismissLabel), size: .sm, action: dismiss)
+        return LumenIconButton(.x, label: .verbatim(dismissLabel), size: .sm, action: dismiss)
             .background { Circle().fill(theme.colors.ink.opacity(0.12)).frame(width: 26, height: 26) }
             .padding(.trailing, -inset)
             .padding(.vertical, -inset)

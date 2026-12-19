@@ -1,18 +1,13 @@
 import SwiftUI
 
-public enum LumenButtonGroupOrientation: Sendable {
-    case horizontal
-    case vertical
-}
-
 public struct LumenButtonGroup<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenToolbarScope) private var toolbar
     private let content: Content
-    private let orientation: LumenButtonGroupOrientation
+    private let orientation: Axis
 
     public init(
-        orientation: LumenButtonGroupOrientation = .horizontal,
+        orientation: Axis = .horizontal,
         @ViewBuilder content: () -> Content
     ) {
         self.orientation = orientation
@@ -379,7 +374,7 @@ public struct LumenToast<Actions: View>: View {
             actions
             if let onDismiss {
                 LumenIconButton(
-                    name: .x,
+                    .x,
                     label: dismissLabel,
                     intent: .quiet,
                     size: .sm,
