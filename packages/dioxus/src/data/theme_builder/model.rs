@@ -89,6 +89,8 @@ pub const THEME_BUILDER_TOKEN_NAMES: &[&str] = &[
     "ui-space-xl",
     "ui-space-2xl",
     "ui-space-3xl",
+    "ui-space-4xl",
+    "ui-space-5xl",
 ];
 
 /// Light color and glass tokens from `createThemeFromHue` and `createGlassThemeTokens`, in their
@@ -248,7 +250,7 @@ const MOTION_TOKENS: [(&str, &str); 9] = [
 
 /// Spacing from `lumenSpacing` in `foundations.generated.ts`, converted as `createStructureTokens`
 /// in `theme.ts` does.
-const SPACE_REM: [(&str, f64); 8] = [
+const SPACE_REM: [(&str, f64); 10] = [
     ("ui-space-zero", px_to_rem(0.0)),
     ("ui-space-xs", px_to_rem(4.0)),
     ("ui-space-sm", px_to_rem(8.0)),
@@ -257,6 +259,8 @@ const SPACE_REM: [(&str, f64); 8] = [
     ("ui-space-xl", px_to_rem(24.0)),
     ("ui-space-2xl", px_to_rem(32.0)),
     ("ui-space-3xl", px_to_rem(48.0)),
+    ("ui-space-4xl", px_to_rem(64.0)),
+    ("ui-space-5xl", px_to_rem(96.0)),
 ];
 
 /// Shadow token names that a flat elevation clears (`lumenShadowTokenNames`).
@@ -1269,6 +1273,8 @@ mod tests {
   --ui-space-xl: 1.5rem;
   --ui-space-2xl: 2rem;
   --ui-space-3xl: 3rem;
+  --ui-space-4xl: 4rem;
+  --ui-space-5xl: 6rem;
 }"#;
 
     // `exportThemeBuilderCss` output. Generated dark scheme at hue 221.
@@ -1329,6 +1335,8 @@ mod tests {
   --ui-space-xl: 1.5rem;
   --ui-space-2xl: 2rem;
   --ui-space-3xl: 3rem;
+  --ui-space-4xl: 4rem;
+  --ui-space-5xl: 6rem;
 }"#;
 
     // `exportThemeBuilderCss` output. Manual dark scheme with a 3-digit primary, a secondary,
@@ -1390,6 +1398,8 @@ mod tests {
   --ui-space-xl: 0.75rem;
   --ui-space-2xl: 1rem;
   --ui-space-3xl: 1.5rem;
+  --ui-space-4xl: 2rem;
+  --ui-space-5xl: 3rem;
 }";
 
     // `exportThemeBuilderCss` output. Light scheme with a fractional hue, a negative accent
@@ -1451,6 +1461,8 @@ mod tests {
   --ui-space-xl: 3rem;
   --ui-space-2xl: 4rem;
   --ui-space-3xl: 6rem;
+  --ui-space-4xl: 8rem;
+  --ui-space-5xl: 12rem;
 }";
 
     /// `Object.keys(createThemeBuilderTokens().tokens)` in JavaScript.
@@ -1510,6 +1522,8 @@ mod tests {
         "ui-space-xl",
         "ui-space-2xl",
         "ui-space-3xl",
+        "ui-space-4xl",
+        "ui-space-5xl",
     ];
 
     fn build(options: &ThemeBuilderOptions) -> ThemeBuilderResult {
@@ -1538,7 +1552,7 @@ mod tests {
     fn token_names_follow_the_lumen_lists() {
         let mut names = THEME_BUILDER_TOKEN_NAMES.to_vec();
 
-        assert_eq!(names.len(), 55);
+        assert_eq!(names.len(), 57);
         assert!(names.starts_with(THEME_BUILDER_COLOR_TOKEN_NAMES));
         assert_eq!(names[17], "glass-bg");
         assert_eq!(names[30], "ui-radius-sm");
@@ -1759,49 +1773,50 @@ mod tests {
             (
                 0.0,
                 "0rem 0rem 0rem",
-                "0rem 0rem 0rem 0rem 0rem 0rem 0rem 0rem",
+                "0rem 0rem 0rem 0rem 0rem 0rem 0rem 0rem 0rem 0rem",
             ),
             (
                 0.5,
                 "0.25rem 0.375rem 0.5rem",
-                "0rem 0.125rem 0.25rem 0.375rem 0.5rem 0.75rem 1rem 1.5rem",
+                "0rem 0.125rem 0.25rem 0.375rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem",
             ),
             (
                 1.25,
                 "0.625rem 0.9375rem 1.25rem",
-                "0rem 0.3125rem 0.625rem 0.9375rem 1.25rem 1.875rem 2.5rem 3.75rem",
+                "0rem 0.3125rem 0.625rem 0.9375rem 1.25rem 1.875rem 2.5rem 3.75rem 5rem \
+                 7.5rem",
             ),
             (
                 2.0,
                 "1rem 1.5rem 2rem",
-                "0rem 0.5rem 1rem 1.5rem 2rem 3rem 4rem 6rem",
+                "0rem 0.5rem 1rem 1.5rem 2rem 3rem 4rem 6rem 8rem 12rem",
             ),
             (
                 0.1,
                 "0.05rem 0.07500000000000001rem 0.1rem",
                 "0rem 0.025rem 0.05rem 0.07500000000000001rem 0.1rem 0.15000000000000002rem \
-                 0.2rem 0.30000000000000004rem",
+                 0.2rem 0.30000000000000004rem 0.4rem 0.6000000000000001rem",
             ),
             (
                 -1.0,
                 "0.5rem 0.75rem 1rem",
-                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem",
+                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem 4rem 6rem",
             ),
             (
                 f64::NAN,
                 "0.5rem 0.75rem 1rem",
-                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem",
+                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem 4rem 6rem",
             ),
             (
                 1e-7,
                 "5e-8rem 7.5e-8rem 1e-7rem",
-                "0rem 2.5e-8rem 5e-8rem 7.5e-8rem 1e-7rem 1.5e-7rem 2e-7rem 3e-7rem",
+                "0rem 2.5e-8rem 5e-8rem 7.5e-8rem 1e-7rem 1.5e-7rem 2e-7rem 3e-7rem 4e-7rem 6e-7rem",
             ),
             // Spacing overflows at this scale, so it keeps scale 1; radii still fit.
             (
                 1e308,
                 "5e+307rem 7.5e+307rem 1e+308rem",
-                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem",
+                "0rem 0.25rem 0.5rem 0.75rem 1rem 1.5rem 2rem 3rem 4rem 6rem",
             ),
         ];
 

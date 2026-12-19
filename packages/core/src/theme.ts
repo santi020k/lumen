@@ -104,7 +104,9 @@ export const lumenStructureTokenNames = [
   'ui-space-lg',
   'ui-space-xl',
   'ui-space-2xl',
-  'ui-space-3xl'
+  'ui-space-3xl',
+  'ui-space-4xl',
+  'ui-space-5xl'
 ] as const
 
 export const lumenColorTokenNames = [...lumenSemanticColorTokenNames, ...lumenGlassColorTokenNames] as const
@@ -469,7 +471,9 @@ const createStructureTokens = (
   'ui-space-lg': `${lumenSpacing.lg / 16}rem`,
   'ui-space-xl': `${lumenSpacing.xl / 16}rem`,
   'ui-space-2xl': `${lumenSpacing['2xl'] / 16}rem`,
-  'ui-space-3xl': `${lumenSpacing['3xl'] / 16}rem`
+  'ui-space-3xl': `${lumenSpacing['3xl'] / 16}rem`,
+  'ui-space-4xl': `${lumenSpacing['4xl'] / 16}rem`,
+  'ui-space-5xl': `${lumenSpacing['5xl'] / 16}rem`
 })
 
 export const mergeThemeTokens = (tokens: LumenThemeTokens, overrides: Partial<LumenThemeTokens>): LumenThemeTokens => ({

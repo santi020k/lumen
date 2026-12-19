@@ -12,6 +12,13 @@ published Lumen package.
   description and actions, and the content. `WorkspacePanelLayout::Rail` places the header beside
   the content once the panel is 56rem wide, and `padded` spaces a group of cards. Its markup matches
   `@santi020k/lumen-react`.
+- `Typography` takes `variant: Some(TextRole::Title)` to apply one role of the type scale, from
+  `TextRole::Display` to `TextRole::Micro`. `LUMEN_CSS` publishes each role as `--ui-text-<role>`
+  and `--ui-text-<role>-leading`, component text reads its size from them, and heading slots read
+  `--ui-font-heading`, which Paper sets to its serif. `GridGap`, and so `StackGap`, gains `Xl4`,
+  `Xl5` and `Page`, a gap that grows with the viewport from 48px to 96px. The theme builder emits
+  `ui-space-4xl` and `ui-space-5xl` and scales them with `spacing_scale`. Markup matches
+  `@santi020k/lumen-react`.
 - `Combobox` takes `mode: ComboboxMode::Select` for a searchable choice: the input shows the chosen
   option's label, a hidden input submits its value under the new `name` prop, typed text reverts
   when the list closes, and emptying the text clears the choice. `value`, `default_value` and

@@ -24,23 +24,27 @@ whitespace-only wrappers. Use a nested `Stack` for groups inside `CardContent`.
 `tokens/lumen.tokens.json` owns the scale and role aliases. The platform-token generator emits
 web variables into the shared stylesheet alongside the native numeric foundations.
 
-| Gap       | Default size | CSS variable         |
-| --------- | ------------ | -------------------- |
-| `none`    | 0            | `--ui-space-zero`    |
-| `xs`      | 4px          | `--ui-space-xs`      |
-| `sm`      | 8px          | `--ui-space-sm`      |
-| `md`      | 12px         | `--ui-space-md`      |
-| `lg`      | 16px         | `--ui-space-lg`      |
-| `xl`      | 24px         | `--ui-space-xl`      |
-| `2xl`     | 32px         | `--ui-space-2xl`     |
-| `3xl`     | 48px         | `--ui-space-3xl`     |
-| `related` | `sm` / 8px   | `--ui-space-related` |
-| `group`   | `lg` / 16px  | `--ui-space-group`   |
-| `section` | `2xl` / 32px | `--ui-space-section` |
+| Gap       | Default size          | CSS variable         |
+| --------- | --------------------- | -------------------- |
+| `none`    | 0                     | `--ui-space-zero`    |
+| `xs`      | 4px                   | `--ui-space-xs`      |
+| `sm`      | 8px                   | `--ui-space-sm`      |
+| `md`      | 12px                  | `--ui-space-md`      |
+| `lg`      | 16px                  | `--ui-space-lg`      |
+| `xl`      | 24px                  | `--ui-space-xl`      |
+| `2xl`     | 32px                  | `--ui-space-2xl`     |
+| `3xl`     | 48px                  | `--ui-space-3xl`     |
+| `4xl`     | 64px                  | `--ui-space-4xl`     |
+| `5xl`     | 96px                  | `--ui-space-5xl`     |
+| `related` | `sm` / 8px            | `--ui-space-related` |
+| `group`   | `lg` / 16px           | `--ui-space-group`   |
+| `section` | `2xl` / 32px          | `--ui-space-section` |
+| `page`    | `3xl` to `5xl`, fluid | `--ui-space-page`    |
 
 Web dimensions use `rem`; pixel equivalents assume a 16px root. Stack and Grid default to `group`,
 preserving their previous 16px default. The `inset` role maps to `xl` / 24px for comfortable surface
-padding; it is a CSS token, not a Stack/Grid gap option. Override role aliases at a product or theme
+padding; it is a CSS token, not a Stack/Grid gap option. The `page` role grows with the viewport
+from 48px to 96px for the space between page bands. Override role aliases at a product or theme
 boundary; individual size tokens stay predictable.
 
 ## Settings surface
