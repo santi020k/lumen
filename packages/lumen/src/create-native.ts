@@ -7,15 +7,16 @@ export interface LumenStarterRelease {
   composeVersion: string
 }
 
-// The supported Expo tuple follows pnpm-workspace.yaml's Expo catalog.
+// The supported Expo tuple follows pnpm-workspace.yaml's Expo catalog, which matches the versions
+// `expo install --check` expects for Expo SDK 58.
 export const lumenStarterToolchains = {
-  expo: '58.1.0',
+  expo: '58.1.4',
   react: '19.3.0',
-  reactNative: '0.88.1',
+  reactNative: '0.88.2',
   svg: '15.16.0',
   safeArea: '~5.11.1',
   typescript: '~6.0.3',
-  reactTypes: '19.3.3',
+  reactTypes: '19.3.4',
   reactDomTypes: '19.3.0',
   astro: '^7.4.13',
   vite: '^8.4.0'

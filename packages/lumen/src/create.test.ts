@@ -119,7 +119,7 @@ describe('Lumen Create file plans', () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react' }))
     const manifest = plan.files.find(file => file.path === 'package.json')
 
-    expect(manifest?.source).toContain('"@types/react": "19.3.3"')
+    expect(manifest?.source).toContain('"@types/react": "19.3.4"')
 
     expect(manifest?.source).toContain('"@types/react-dom": "19.3.0"')
   })
@@ -134,9 +134,13 @@ describe('Lumen Create file plans', () => {
 
     expect(file?.source).toContain('"react-native-svg": "15.16.0"')
 
-    expect(file?.source).toContain('"expo": "58.1.0"')
+    expect(file?.source).toContain('"expo": "58.1.4"')
 
-    expect(file?.source).toContain('"@types/react": "19.3.3"')
+    expect(file?.source).toContain('"react-native": "0.88.2"')
+
+    expect(file?.source).toContain('"typescript": "~6.0.3"')
+
+    expect(file?.source).toContain('"@types/react": "19.3.4"')
 
     expect(file?.source).not.toContain('datetimepicker')
   })
