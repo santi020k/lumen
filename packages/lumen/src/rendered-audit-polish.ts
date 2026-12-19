@@ -14,7 +14,7 @@ import {
   type PolishTokenColor
 } from './rendered-audit-polish-kit.js'
 
-export interface PolishCount {
+interface PolishCount {
   value: string
   count: number
   token?: string
@@ -25,19 +25,19 @@ export interface PolishMeasure {
   values: PolishCount[]
 }
 
-export interface PolishOffTokenColor {
+interface PolishOffTokenColor {
   color: string
   usage: 'text' | 'background'
   count: number
 }
 
-export interface MidWordBreakFinding {
+interface MidWordBreakFinding {
   path: string
   wordLength: number
   count: number
 }
 
-export interface ContrastFinding {
+interface ContrastFinding {
   path: string
   ratio: number
   requiredRatio: number
@@ -50,7 +50,7 @@ export interface ContrastFinding {
   count: number
 }
 
-export interface PolishConsistency {
+interface PolishConsistency {
   density: string | null
   tokensResolved: number
   textColors: PolishMeasure
@@ -97,7 +97,7 @@ export interface PolishPageInput {
 export const polishLimits: PolishLimits = { textNodes: 20000, words: 50000, elements: 20000, findings: 100, values: 20 }
 
 /** Findings of each kind printed per pass in text output. JSON keeps up to `polishLimits.findings`. */
-export const polishTextFindingLimit = 20
+const polishTextFindingLimit = 20
 
 export const polishChecksFor = (skip: readonly RenderedAuditCheck[]): PolishChecks => ({
   words: !skip.includes('words'),
@@ -109,7 +109,7 @@ export const polishChecksFor = (skip: readonly RenderedAuditCheck[]): PolishChec
  * Sets a light or dark scheme on the root element and finishes the CSS transitions it starts.
  * Serialized into the page by `themeScript`; keep it self-contained.
  */
-export const applyThemeInPage = (createKit: typeof createPolishKit, theme: RenderedAuditTheme): string => {
+const applyThemeInPage = (createKit: typeof createPolishKit, theme: RenderedAuditTheme): string => {
   const kit = createKit()
   const root = document.documentElement
   const other = theme === 'dark' ? 'light' : 'dark'
@@ -138,7 +138,7 @@ export const applyThemeInPage = (createKit: typeof createPolishKit, theme: Rende
  * Measures the loaded page. Serialized into the page by `polishScript`; keep it self-contained.
  * Reports element paths, word lengths and colors, never page text.
  */
-export const measurePolishInPage = (createKit: typeof createPolishKit, input: PolishPageInput): PolishMeasurement => {
+const measurePolishInPage = (createKit: typeof createPolishKit, input: PolishPageInput): PolishMeasurement => {
   const kit = createKit()
   const root = document.documentElement
   const scope = document.body ?? root

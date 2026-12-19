@@ -2,7 +2,7 @@ import { appendLumenDataTableRecords, getLumenDataTableRecordRows } from './data
 import { createLumenMotionGroupController, type LumenMotionGroupController } from './motion-workflows.js'
 
 /** A sort glides rows into their new places for tables up to this many visible records. */
-export const lumenDataTableSortMotionLimit = 100
+const lumenDataTableSortMotionLimit = 100
 
 export interface LumenDataTableSort {
   key: string

@@ -8,7 +8,7 @@ import {
 
 import { createRootBindingController } from './root-bindings.js'
 
-export const aiSurfaceSelector =
+const aiSurfaceSelector =
   '[data-ui-prompt-composer], [data-ui-approval-card], [data-ui-reasoning], [data-ui-message-actions], [data-ui-prompt-suggestions]'
 
 const bind = (root: HTMLElement): (() => void) => {

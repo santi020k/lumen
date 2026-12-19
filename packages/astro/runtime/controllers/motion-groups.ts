@@ -7,7 +7,7 @@ import {
 
 import { createRootBindingController } from './root-bindings.js'
 
-export const motionGroupSelector = '[data-ui-chart-motion], [data-ui-motion-group]'
+const motionGroupSelector = '[data-ui-chart-motion], [data-ui-motion-group]'
 
 const readDuration = (root: HTMLElement): LumenWorkflowDuration => {
   const duration = root.dataset.uiMotionDuration

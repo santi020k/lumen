@@ -89,27 +89,27 @@ const lumen7ReactNativeExports: ReadonlyMap<string, ReactNativeTarget> = new Map
 /** Modules that exported `getLumenPhoneFlagSource` before Lumen 7 split the flag artwork out. */
 const lumen7FlagSourceModules: ReadonlySet<string> = new Set(['@santi020k/lumen-core', phoneModule])
 
-export interface Lumen7PhoneMove {
+interface Lumen7PhoneMove {
   kind: 'phone-export'
   local: string
   module: string
   moved: string
 }
 
-export interface Lumen7FlagSourceMove {
+interface Lumen7FlagSourceMove {
   kind: 'phone-flag-source'
   local: string
   module: string
 }
 
-export interface Lumen7IconCatalogMove {
+interface Lumen7IconCatalogMove {
   kind: 'icon-catalog-export'
   local: string
   module: string
   moved: string
 }
 
-export interface Lumen7ElementsFamilyMove {
+interface Lumen7ElementsFamilyMove {
   kind: 'elements-family-export'
   local: string
   module: string
