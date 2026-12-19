@@ -34,7 +34,7 @@
     "postcss-selector-parser": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.18.0"
   }

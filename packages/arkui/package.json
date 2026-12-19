@@ -19,7 +19,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

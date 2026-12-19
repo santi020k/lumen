@@ -117506,7 +117506,7 @@
           },
           "@santi020k/lumen-react": {
             "peerDependencies": {
-              "motion": "^14.0.0",
+              "motion": "^14.0.0 || ^15.0.0",
               "react": ">=19"
             },
             "version": "6.2.0"
@@ -118133,7 +118133,7 @@
             "install": false,
             "name": "motion",
             "optional": true,
-            "range": "^14.0.0"
+            "range": "^14.0.0 || ^15.0.0"
           },
           {
             "install": false,

@@ -21,6 +21,7 @@
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

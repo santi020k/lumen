@@ -30,7 +30,7 @@ const typecheck = async consumer => {
 
   await writeFile(join(consumer, 'styles.d.ts'), 'declare module "*.css" {}\n')
 
-  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript/bin/tsc'), '-p', consumer], {
+  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript-7/bin/tsc'), '-p', consumer], {
     cwd: consumer,
     stdio: 'inherit'
   })
@@ -140,7 +140,8 @@ const verifyWebConsumer = async ({
 
   await linkDependency(modules, pkg, adapter)
 
-  for (const name of ['react', 'react-dom', '@types/react', '@types/react-dom', 'typescript']) {
+  // `typescript-7` is the TypeScript 7 compiler; the workspace's `typescript` is TypeScript 6 for API consumers.
+  for (const name of ['react', 'react-dom', '@types/react', '@types/react-dom', 'typescript-7']) {
     await linkDependency(modules, name, join(root, 'node_modules', name))
   }
 

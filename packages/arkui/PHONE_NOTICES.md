@@ -1,6 +1,6 @@
 # Phone metadata notices
 
-The generated ArkUI phone metadata comes from libphonenumber-js 1.13.18
+The generated ArkUI phone metadata comes from libphonenumber-js 1.13.19
 (metadata format 4), pinned by the workspace lockfile.
 Source: https://github.com/catamphetamine/libphonenumber-js
 

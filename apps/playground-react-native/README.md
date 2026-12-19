@@ -196,7 +196,7 @@ for browser regression checks and reproducible preview links.
 
 ## Live iOS text resizing
 
-The workspace applies `patches/react-native@0.88.1.patch` through pnpm's exact-version
+The workspace applies `patches/react-native@0.88.2.patch` through pnpm's exact-version
 `patchedDependencies`. The Expo build-properties configuration builds React Native from source
 and disables precompiled modules, so the corrected Fabric/Yoga layout code reaches iOS builds.
 Installing a JavaScript update alone cannot update the native renderer. Regenerate native projects
@@ -209,10 +209,10 @@ regression fixture. On an already mounted screen, edit the draft, grow system Te
 standard setting to its maximum, scroll to the paragraph's final sentence, and restore the standard
 setting. Both plain React Native and Lumen text must wrap and the edited draft must survive.
 
-This correction is specific to React Native 0.88.1. Reevaluate it against upstream changes before
-upgrading. Native iOS source compilation takes longer than using the prebuilt renderer. The patch
-is local application configuration, not a fix automatically installed by the published Lumen
-package. Downstream apps affected by this version must apply the patch and rebuild their native
+This correction is specific to React Native 0.88.2, whose patched renderer files match 0.88.1.
+Reevaluate it against upstream changes before upgrading. Native iOS source compilation takes longer
+than using the prebuilt renderer. The patch is local application configuration, not a fix
+automatically installed by the published Lumen package. Downstream apps affected by this version must apply the patch and rebuild their native
 iOS renderer themselves. Android source builds and physical-device behavior need separate checks.
 
 ## Resources

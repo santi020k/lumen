@@ -104,12 +104,13 @@
     "astro": "catalog:",
     "jsdom": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
     "astro": ">=5"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.12.0"
   },

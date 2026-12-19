@@ -1765,7 +1765,7 @@ This component uses a client effect to maintain the scaled iframe viewport.
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
 `ToolActivity`, and `ApprovalCard` are exported by the main package. `Tabs` accepts `indicator` for
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
-Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
+Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the

@@ -42,7 +42,8 @@
   "devDependencies": {
     "@playwright/test": "catalog:",
     "@types/react": "catalog:",
-    "typescript": "catalog:",
+    "typescript": "catalog:expo",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   }
 }
