@@ -24,7 +24,7 @@ import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mj
  */
 
 export const umbrellaPackageName = '@santi020k/lumen'
-export const composeMemberName = 'com.santi020k:lumen-compose and lumen-compose-wear'
+export const composeMemberName = 'com.santi020k:lumen-compose artifacts'
 export const dioxusMemberName = 'lumen-dioxus'
 export const gpuiMemberName = 'lumen-gpui'
 export const gpuiCeMemberName = 'lumen-gpui-ce'

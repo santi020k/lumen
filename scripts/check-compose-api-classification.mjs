@@ -3,7 +3,15 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
-const apiPath = resolve(repositoryRoot, 'packages', 'compose', 'api', 'lumen-compose.api')
+// Every published Compose artifact except Wear, which has its own classification.
+const apiPaths = [
+  ['api', 'lumen-compose.api'],
+  ['icons', 'api', 'icons.api'],
+  ['phone', 'api', 'phone.api'],
+  ['qr', 'api', 'qr.api'],
+  ['fonts', 'api', 'fonts.api']
+].map(segments => resolve(repositoryRoot, 'packages', 'compose', ...segments))
+
 const classificationArgumentIndex = process.argv.indexOf('--classification')
 const phoneSourceArgumentIndex = process.argv.indexOf('--phone-source')
 
@@ -32,6 +40,7 @@ const phoneSourcePath = phoneSourceArgument
       repositoryRoot,
       'packages',
       'compose',
+      'phone',
       'src',
       'main',
       'kotlin',
@@ -42,7 +51,7 @@ const phoneSourcePath = phoneSourceArgument
     )
 
 const [api, classification, phoneSource] = await Promise.all([
-  readFile(apiPath, 'utf8'),
+  Promise.all(apiPaths.map(path => readFile(path, 'utf8'))).then(dumps => dumps.map(dump => dump.trim()).join('\n\n')),
   readFile(classificationPath, 'utf8').then(JSON.parse),
   readFile(phoneSourcePath, 'utf8')
 ])
@@ -140,6 +149,7 @@ const fileFacades = new Set([
   'ComparisonComponentsKt',
   'ContentComponentsKt',
   'FormComponentsKt',
+  'LumenFontsKt',
   'LumenThemeKt',
   'MediaComponentsKt',
   'MediaWorkspaceComponentsKt',

@@ -97,7 +97,14 @@ const manifest = {
   schemaVersion: 1,
   release: {
     compose: {
-      artifacts: ['com.santi020k:lumen-compose', 'com.santi020k:lumen-compose-wear'],
+      artifacts: [
+        'com.santi020k:lumen-compose',
+        'com.santi020k:lumen-compose-fonts',
+        'com.santi020k:lumen-compose-icons',
+        'com.santi020k:lumen-compose-phone',
+        'com.santi020k:lumen-compose-qr',
+        'com.santi020k:lumen-compose-wear'
+      ],
       version: composeVersion
     },
     dioxus: {

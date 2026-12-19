@@ -35,7 +35,14 @@ if (testRoot) {
 }
 
 const groupPath = 'com/santi020k'
-const artifactIds = ['lumen-compose', 'lumen-compose-wear']
+const artifactIds = [
+  'lumen-compose',
+  'lumen-compose-fonts',
+  'lumen-compose-icons',
+  'lumen-compose-phone',
+  'lumen-compose-qr',
+  'lumen-compose-wear'
+]
 
 const primarySuffixes = ['.aar', '.module', '.pom', '-sources.jar', '-javadoc.jar']
 
@@ -95,5 +102,6 @@ for (const artifactId of artifactIds) {
 }
 
 process.stdout.write(
-  `Verified 10 signed Maven artifacts and checksums for Compose ${version} at compose-v${version}.\n`
+  `Verified ${artifactIds.length * primarySuffixes.length} signed Maven artifacts and checksums ` +
+    `for Compose ${version} at compose-v${version}.\n`
 )

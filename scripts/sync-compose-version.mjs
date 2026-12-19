@@ -13,7 +13,8 @@ const documentationPaths = [
   '../docs/ai-usage.md',
   '../docs/native-components.md',
   '../docs/playgrounds.md',
-  '../packages/compose/README.md'
+  '../packages/compose/README.md',
+  '../packages/compose/wear/README.md'
 ].map(path => new URL(path, import.meta.url))
 
 const wearableDocumentationPaths = [
@@ -35,8 +36,9 @@ const version = versionMatch[1]
 const consumerGradleProperties = await readFile(consumerGradlePropertiesPath, 'utf8')
 const consumerVersionPattern = /^lumenComposeVersion=.*$/mu
 const expectedConsumerVersion = `lumenComposeVersion=${version}`
-const coordinatePattern = /com\.santi020k:lumen-compose:[0-9A-Za-z][0-9A-Za-z._-]*/gu
-const wearableCoordinatePattern = /com\.santi020k:lumen-compose-wear:[0-9A-Za-z][0-9A-Za-z._-]*/gu
+// The foundation and its add-on artifacts share one version.
+const coordinatePattern = /com\.santi020k:(lumen-compose(?:-(?:fonts|icons|phone|qr))?):[0-9A-Za-z][0-9A-Za-z._-]*/gu
+const wearableCoordinatePattern = /com\.santi020k:(lumen-compose-wear):[0-9A-Za-z][0-9A-Za-z._-]*/gu
 const stalePaths = []
 
 if (!consumerVersionPattern.test(consumerGradleProperties)) {
@@ -56,7 +58,7 @@ if (!consumerVersionPattern.test(consumerGradleProperties)) {
   }
 }
 
-const synchronize = async (paths, pattern, coordinate) => {
+const synchronize = async (paths, pattern) => {
   for (const path of paths) {
     const source = await readFile(path, 'utf8')
     const coordinates = source.match(pattern) ?? []
@@ -65,7 +67,7 @@ const synchronize = async (paths, pattern, coordinate) => {
       throw new Error(`${path.pathname} must include the Maven Central coordinate.`)
     }
 
-    const updated = source.replaceAll(pattern, `${coordinate}:${version}`)
+    const updated = source.replaceAll(pattern, (_coordinate, artifactId) => `com.santi020k:${artifactId}:${version}`)
 
     if (updated === source) continue
 
@@ -79,9 +81,9 @@ const synchronize = async (paths, pattern, coordinate) => {
   }
 }
 
-await synchronize(documentationPaths, coordinatePattern, 'com.santi020k:lumen-compose')
+await synchronize(documentationPaths, coordinatePattern)
 
-await synchronize(wearableDocumentationPaths, wearableCoordinatePattern, 'com.santi020k:lumen-compose-wear')
+await synchronize(wearableDocumentationPaths, wearableCoordinatePattern)
 
 if (stalePaths.length > 0) {
   throw new Error(
