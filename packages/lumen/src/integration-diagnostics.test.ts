@@ -7,6 +7,34 @@ import { describe, expect, test as it, test } from 'vitest'
 import { createLumenSetup, inspectLumenIntegration, type LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 describe('Lumen integration diagnostics', () => {
+  it('warns when density is set only at run time with no default on <html>', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-appearance-'))
+
+    try {
+      await writeFile(
+        join(root, 'index.html'),
+        '<!doctype html>\n<html lang="en" data-theme="dark">\n<body></body>\n</html>\n'
+      )
+      await writeFile(
+        join(root, 'density.ts'),
+        "export const compact = () => document.documentElement.setAttribute('data-ui-density', 'compact')\n"
+      )
+
+      expect((await inspectLumenIntegration(root)).findings).toEqual([
+        expect.objectContaining({ file: 'density.ts', rule: 'appearance-runtime-only', severity: 'advisory' })
+      ])
+
+      await writeFile(
+        join(root, 'index.html'),
+        '<!doctype html>\n<html lang="en" data-theme="dark" data-ui-density="compact">\n<body></body>\n</html>\n'
+      )
+
+      expect((await inspectLumenIntegration(root)).findings).toEqual([])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   it('follows a critical stylesheet through relative imports and flags uncovered components', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-critical-style-'))
 
@@ -742,6 +770,10 @@ describe('Lumen integration diagnostics', () => {
     expect(createLumenSetup('astro')).toContain('<UIPrimitives />')
     expect(createLumenSetup('elements')).toContain('/styles/foundation.css')
     expect(createLumenSetup('elements')).not.toContain('defineLumenElements()')
+    expect(createLumenSetup('react')).toContain('background: hsl(var(--canvas));')
+
+    for (const framework of ['astro', 'elements', 'react'] as const)
+      expect(createLumenSetup(framework)).toContain('<html lang="en" data-theme="light" data-ui-density="comfortable">')
   })
 })
 

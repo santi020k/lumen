@@ -156,6 +156,9 @@ const measure = async (browser, directory, adapter, catalog) => {
         report,
         '--viewport',
         '1280x900',
+        // This measures asset delivery; polish checks have their own suite.
+        '--skip',
+        'words,contrast,consistency',
         '--json'
       ])
 

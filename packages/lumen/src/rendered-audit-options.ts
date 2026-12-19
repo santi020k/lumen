@@ -1,5 +1,10 @@
 export type RenderedAuditBrowser = 'chromium' | 'firefox' | 'webkit'
 
+export type RenderedAuditTheme = 'light' | 'dark'
+
+/** Polish checks that `--skip` can turn off. */
+export type RenderedAuditCheck = 'words' | 'contrast' | 'consistency'
+
 export interface RenderedAuditViewport {
   width: number
   height: number
@@ -15,6 +20,8 @@ export interface RenderedAuditOptions {
   buildReportPath?: string
   textScale?: number
   expectationsPath?: string
+  themes: RenderedAuditTheme[]
+  skip: RenderedAuditCheck[]
 }
 
 interface ParsedArguments {
@@ -27,6 +34,8 @@ interface ParsedArguments {
   buildReportPath?: string
   textScale?: number
   expectationsPath?: string
+  themes: RenderedAuditTheme[]
+  skip: RenderedAuditCheck[]
 }
 
 export class RenderedAuditConfigurationError extends Error {
@@ -130,6 +139,30 @@ const parseBrowser = (value: string): RenderedAuditBrowser => {
   throw new RenderedAuditConfigurationError('invalid-browser', 'Use chromium, firefox, or webkit.')
 }
 
+const parseTheme = (value: string): RenderedAuditTheme => {
+  if (value === 'light' || value === 'dark') return value
+
+  throw new RenderedAuditConfigurationError('invalid-theme', 'Use --theme light or --theme dark.')
+}
+
+const parseChecks = (value: string): RenderedAuditCheck[] =>
+  value.split(',').map(item => {
+    const check = item.trim()
+
+    if (check === 'words' || check === 'contrast' || check === 'consistency') return check
+
+    throw new RenderedAuditConfigurationError(
+      'invalid-skip',
+      'Use --skip with words, contrast, or consistency, separated by commas.'
+    )
+  })
+
+const addUnique = <T>(list: T[], items: readonly T[]): void => {
+  for (const item of items) {
+    if (!list.includes(item)) list.push(item)
+  }
+}
+
 const applyOption = (options: ParsedArguments, flag: string, value: string | undefined): number => {
   switch (flag) {
     case '--json':
@@ -175,6 +208,16 @@ const applyOption = (options: ParsedArguments, flag: string, value: string | und
 
       return 2
 
+    case '--theme':
+      addUnique(options.themes, [parseTheme(requiredValue(flag, value))])
+
+      return 2
+
+    case '--skip':
+      addUnique(options.skip, parseChecks(requiredValue(flag, value)))
+
+      return 2
+
     default:
       return 0
   }
@@ -186,7 +229,9 @@ export const parseRenderedAuditArguments = (args: readonly string[], cwd: string
     browser: 'chromium',
     viewports: [],
     timeoutMs: 10000,
-    settleMs: 200
+    settleMs: 200,
+    themes: [],
+    skip: []
   }
 
   for (let index = 0; index < args.length; ) {
@@ -229,6 +274,7 @@ export const parseRenderedAuditArguments = (args: readonly string[], cwd: string
       : [
           { width: 390, height: 844 },
           { width: 1280, height: 900 }
-        ]
+        ],
+    themes: options.themes.length ? options.themes : ['light', 'dark']
   }
 }

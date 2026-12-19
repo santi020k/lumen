@@ -1513,6 +1513,72 @@ const uniqueFindings = (findings: LumenDiagnosticFinding[]): LumenDiagnosticFind
   ...new Map(findings.map(item => [`${item.file}\u0000${item.rule}\u0000${item.message}`, item])).values()
 ]
 
+/** Appearance attributes a new page or sibling app must copy, by the dataset key that sets them. */
+const appearanceDefaults = [
+  ['data-ui-density', 'uiDensity'],
+  ['data-lumen-preset', 'lumenPreset'],
+  ['data-lumen-palette', 'lumenPalette']
+] as const
+
+/** The opening `<html …>` tag of a root document or layout, or undefined when the source has none. */
+const htmlOpeningTag = (source: string): string | undefined => {
+  const lower = source.toLowerCase()
+  let start = lower.indexOf('<html')
+
+  while (start !== -1) {
+    const next = lower.charAt(start + 5)
+
+    if (next === '' || next === '>' || next === ' ' || next === '\n' || next === '\t' || next === '\r') {
+      const end = lower.indexOf('>', start)
+
+      return source.slice(start, end === -1 ? undefined : end + 1)
+    }
+
+    start = lower.indexOf('<html', start + 5)
+  }
+
+  return undefined
+}
+
+const setsAtRuntime = (source: string, attribute: string, datasetKey: string): boolean =>
+  source.includes(`.dataset.${datasetKey}`) ||
+  ((source.includes(`'${attribute}'`) || source.includes(`"${attribute}"`) || source.includes(`\`${attribute}\``)) &&
+    source.includes('setAttribute'))
+
+/**
+ * A density, preset or palette that code sets at run time with no default on `<html>` leaves a new
+ * page, a sibling app, or a coding agent reading the source with the wrong appearance.
+ */
+const collectAppearanceDefaultFindings = (root: string, sources: readonly SourceEntry[]): LumenDiagnosticFinding[] => {
+  const documents = sources.flatMap(entry => {
+    const tag = entry.file.endsWith('.css') ? undefined : htmlOpeningTag(entry.source)
+
+    return tag === undefined ? [] : [tag]
+  })
+
+  if (documents.length === 0) return []
+
+  return appearanceDefaults.flatMap(([attribute, datasetKey]) => {
+    if (documents.some(tag => tag.includes(attribute))) return []
+
+    const setter = sources.find(
+      entry => !entry.file.endsWith('.css') && setsAtRuntime(entry.source, attribute, datasetKey)
+    )
+
+    return setter
+      ? [
+          finding(
+            relative(root, setter.file),
+            'appearance-runtime-only',
+            `${attribute} is set only at run time; the root document's <html> has no default.`,
+            `Write the default ${attribute} on <html> in the root document or layout, so new pages, sibling apps and coding agents match it before any script runs.`,
+            'advisory'
+          )
+        ]
+      : []
+  })
+}
+
 export const inspectLumenIntegration = async (repository: string): Promise<LumenDiagnosticReport> => {
   const root = resolve(repository)
 
@@ -1537,7 +1603,11 @@ export const inspectLumenIntegration = async (repository: string): Promise<Lumen
 
   const runtimeComponents = new Set<string>()
 
-  const findings = [...collectCompatibilityFindings(root, sources), ...collectCssFindings(root, boundaries)]
+  const findings = [
+    ...collectCompatibilityFindings(root, sources),
+    ...collectCssFindings(root, boundaries),
+    ...collectAppearanceDefaultFindings(root, sources)
+  ]
 
   for (const boundary of boundaries.filter(item => item.kind === 'library')) {
     findings.push(...collectSharedLibraryStyleFindings(root, boundary))
@@ -1586,6 +1656,18 @@ export const formatLumenDiagnostics = (report: LumenDiagnosticReport): string =>
   ].join('\n')
 }
 
+/**
+ * The appearance defaults to write on `<html>`. A user preference may change them at run time, but the
+ * values in source are what a new page, a sibling app or a coding agent reads.
+ */
+const appearanceDefaultsNote = [
+  "Write the app's default appearance on <html> in the root document or layout, even when a",
+  'preference changes it at run time, so new pages, sibling apps and coding agents match it:',
+  '<html lang="en" data-theme="light" data-ui-density="comfortable">',
+  'Add data-lumen-preset and data-lumen-palette when the app uses them. lumen doctor warns about',
+  'a density, preset or palette set only at run time.'
+]
+
 export const createLumenSetup = (framework: 'astro' | 'elements' | 'react', tailwind = false): string => {
   const adapter = `@santi020k/lumen-${framework}`
   const foundation = `@import "${adapter}/styles/foundation.css";`
@@ -1611,13 +1693,26 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 <UIPrimitives />
 <slot />
 
-<!-- For manually authored Lumen markup outside components, explicitly import foundation and its component CSS. -->`
+<!-- For manually authored Lumen markup outside components, explicitly import foundation and its component CSS. -->
+<!--
+${appearanceDefaultsNote.join('\n')}
+-->`
   }
 
   return `${styles}
 
+/* Lumen styles components, not the document: paint the page once. */
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+
 /* Lumen: component wrappers installed by lumen add include their component CSS.
    Elements wrappers register only their selected constructor.
    If importing primitives directly, also import each required styles/components/<name>.css.
-   Full styles.css remains an explicit convenience alternative. */`
+   Full styles.css remains an explicit convenience alternative.
+
+   ${appearanceDefaultsNote.join('\n   ')} */`
 }

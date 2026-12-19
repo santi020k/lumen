@@ -14,6 +14,7 @@ import type {
   Response,
   Route
 } from '@playwright/test'
+import { lumenSemanticColorTokenNames } from '@santi020k/lumen-core'
 
 import { loadBuildReport } from './build-report.js'
 import {
@@ -25,6 +26,17 @@ import {
   type RenderedAuditOptions,
   type RenderedAuditViewport
 } from './rendered-audit-options.js'
+import {
+  formatPolishPass,
+  normalizePolishMeasurement,
+  polishChecksFor,
+  polishLimits,
+  polishPassHasFindings,
+  polishScript,
+  type RenderedPolishPass,
+  themeScript
+} from './rendered-audit-polish.js'
+import { createPolishKit } from './rendered-audit-polish-kit.js'
 
 interface Diagnostic {
   code: string
@@ -69,6 +81,7 @@ interface RenderedRouteReport {
   redirects: { url: string; location: string | null; httpStatus: number }[]
   failedRequests: string[]
   assets: ObservedAsset[]
+  polish: RenderedPolishPass[]
   assetAudit: {
     scope: 'explicit-inventory' | 'build-report' | 'unknown'
     observedLumenAssets: string[]
@@ -283,6 +296,7 @@ const emptyRoute = (url: string, viewport: RenderedAuditViewport): RenderedRoute
   redirects: [],
   failedRequests: [],
   assets: [],
+  polish: [],
   assetAudit: {
     scope: 'unknown',
     observedLumenAssets: [],
@@ -307,6 +321,47 @@ const readLayout = async (page: Page): Promise<LayoutMeasurement> =>
       horizontalOverflowPixels: Math.max(0, documentWidth - viewportWidth)
     }
   })
+
+const polishKit = createPolishKit()
+
+/**
+ * Runs one polish pass per theme on the loaded page: switch the scheme, wait for the settle
+ * period, then measure mid-word breaks, contrast and consistency.
+ */
+const runPolishPasses = async (
+  page: Page,
+  options: RenderedAuditOptions,
+  report: RenderedRouteReport
+): Promise<void> => {
+  const checks = polishChecksFor(options.skip)
+
+  if (!checks.words && !checks.contrast && !checks.consistency) return
+
+  const input = { checks, tokenNames: lumenSemanticColorTokenNames, limits: polishLimits }
+
+  try {
+    for (const theme of options.themes) {
+      await page.emulateMedia({ colorScheme: theme })
+
+      const attribute: unknown = await page.evaluate(themeScript(theme))
+
+      await delay(options.settleMs)
+
+      const measurement: unknown = await page.evaluate(polishScript(input))
+
+      report.polish.push({
+        theme,
+        themeAttribute: polishKit.safeToken(typeof attribute === 'string' ? attribute : null),
+        ...normalizePolishMeasurement(measurement)
+      })
+    }
+  } catch {
+    report.diagnostics.push({
+      code: 'polish-failed',
+      message: 'The theme, word, contrast, and consistency checks could not complete on this route.'
+    })
+  }
+}
 
 const observePage = (page: Page, report: RenderedRouteReport): (() => void) => {
   let truncated = false
@@ -617,6 +672,7 @@ const routeHasIssues = (report: RenderedRouteReport): boolean =>
   report.blockedRequests.length > 0 ||
   report.failedRequests.length > 0 ||
   report.assetAudit.unexpectedLumenAssets.length > 0 ||
+  report.polish.some(polishPassHasFindings) ||
   report.diagnostics.length > 0 ||
   hasHttpErrors(report)
 
@@ -740,6 +796,8 @@ const inspectViewport = async (
       report.finalUrl = assetUrl(page.url(), options.url)
 
       report.layout = await readLayout(page)
+
+      await runPolishPasses(page, options, report)
     } catch {
       report.diagnostics.push({
         code: 'navigation-failed',
@@ -843,6 +901,7 @@ const formatRenderedAudit = (report: RenderedAuditReport): string =>
       `Lumen inventory: ${route.assetAudit.scope}`,
       `Unexpected known Lumen assets: ${String(route.assetAudit.unexpectedLumenAssets.length)}`,
       `Unclassified script/style assets: ${String(route.assetAudit.unclassifiedAssets.length)}`,
+      ...route.polish.flatMap(pass => formatPolishPass(pass)),
       ...route.console.map(message => `Console ${message.type}: ${message.message}`),
       ...route.pageErrors.map(message => `Page error: ${message}`),
       ...route.blockedRequests.map(url => `Blocked request: ${url}`),
@@ -868,6 +927,9 @@ const help = [
   '--settle-ms 0..5000 (default 200, after load)',
   '--build-report <json> explain observed JavaScript from the matching local Vite build',
   '--asset-expectations <json> with exact knownLumenAssets and allowedLumenAssets arrays',
+  '--theme light|dark (repeatable; default both) sets data-theme and prefers-color-scheme for each pass',
+  '--skip words,contrast,consistency turns off polish checks (repeatable)',
+  'Polish checks: mid-word breaks and low text contrast are findings; consistency counts are information.',
   'Uses an already installed project Playwright module and browser. Starts no server and downloads no tools.'
 ].join('\n')
 

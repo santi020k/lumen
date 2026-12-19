@@ -20,7 +20,8 @@ must be from 200 through 4096. --timeout-ms accepts 100 through 60000 and defaul
 --settle-ms accepts 0 through 5000 and defaults to 200 after the load event.
 
 Each route record contains the requested/final route, viewport, document dimensions, horizontal
-overflow, console warnings/errors, page errors, blocked or failed requests, and script/style requests.
+overflow, console warnings/errors, page errors, blocked or failed requests, script/style requests,
+and one polish pass per theme.
 Request records distinguish pending, finished, and failed requests and include HTTP status when
 observed. The tool records browser name and version.
 
@@ -84,6 +85,72 @@ by other elements, and unopened overlays require separate interaction and visual
 measures the loaded state. Repeat the route without the flag for its original size, and verify
 keyboard paths and content manually. A passing result covers only the reported measurements.
 
+## Polish checks
+
+After the layout measurement, the audit runs one pass per theme on the loaded page at each
+viewport. The default is a light pass and a dark pass. Repeat `--theme light` or `--theme dark` to
+choose. Each pass sets `prefers-color-scheme` and the `data-theme` attribute on `<html>`, then waits
+for the settle period. A suffixed theme keeps its family: `santi020k-light` becomes
+`santi020k-dark`. The pass also updates `data-lumen-scheme` and a `light` or `dark` class on
+`<html>` when the page uses them, and finishes running CSS transitions. Overflow, console and
+request records come from the first load.
+
+    pnpm exec lumen audit-rendered http://127.0.0.1:5173/ --viewport 390x844 --theme dark --json
+
+Each pass reports:
+
+- Mid-word breaks. A word whose letters render on more than one line is a finding. Breaks at
+  hyphens, dashes, slashes and soft hyphens are allowed. The check skips `pre`, `code`, `kbd` and
+  `samp` text, URL-like tokens, tokens longer than 30 characters, scripts written without spaces,
+  and hidden, inert or visually hidden elements. Automatic hyphenation counts as a break.
+- Low text contrast. The audit blends the text color, including opacity, over the nearest opaque
+  ancestor background and the canvas, then computes the WCAG 2 contrast ratio. Text needs 4.5:1,
+  or 3:1 when it is at least 24px, or at least 18.66px at weight 700 or more. Disabled controls are
+  skipped. Text over a background image, gradient, filter, blend mode or backdrop filter counts as
+  unmeasured.
+- A consistency summary: distinct text colors, background colors, font sizes, border radii, button
+  heights and text-input heights, with the most frequent values first. Colors are matched to the
+  public Lumen color tokens, resolved through `hsl(var(--token))` on the page. A match allows two
+  units per RGB channel, and an alpha variant prints as `ink/0.45`. Colors that match no token are
+  listed as off-token. Pages that don't define the tokens print "not checked".
+
+Mid-word breaks and low-contrast texts are findings and set exit code 1. The consistency summary is
+information. Turn checks off with `--skip words`, `--skip contrast` or `--skip consistency`, or
+comma-separate them: `--skip words,consistency`.
+
+Findings identify an element by a short CSS path: tag, ID, up to two classes with `ui-*` classes
+first, and one `data-ui-*` attribute. Reports omit the text itself, and a mid-word break gives only
+the word's letter count. Contrast findings list the measured ratio, the required ratio, both blended
+colors with their token names, the font size and the weight. Repeated findings with the same path and
+colors are merged into one entry with a count.
+
+Text output lists findings first, then one line per consistency measure. It shows up to 20 findings
+of each kind per pass and ends the list with "+N more":
+
+    Theme dark (data-theme=dark): 1 mid-word break; 3 low-contrast texts (10 measured, 1 unmeasured)
+      Mid-word break: main#app > section.ui-card.card[data-ui-variant="feature"] > h2.ui-card-title (13-letter word)
+      Low contrast: main#app > section.ui-card.card[data-ui-variant="feature"] > p.muted 1.95:1 (needs 4.5:1), text ink-muted rgb(73 73 80), background surface rgb(25 25 31), 16px 400
+      Low contrast: main#app > p.off 1.07:1 (needs 4.5:1), text rgb(17 24 39), background canvas rgb(16 16 20), 16px 400
+      Low contrast: main#app > button 3.56:1 (needs 4.5:1), text on-brand rgb(255 255 255), background brand rgb(138 117 240), 13.3px 400 x2
+      Text colors: 5 distinct: ink x4, on-brand x2, ink-muted, rgb(17 24 39), ink/0.45
+      Background colors: 3 distinct: surface x3, brand x2, canvas
+      Font sizes: 3 distinct: 13.3px x2, 16px x6, 28px
+      Border radii: 2 distinct: 8px x2, 12px
+      Button heights: 2 distinct: 36px, 44px
+      Input heights: 1 distinct: 44px x2
+      Off-token colors: 1: text rgb(17 24 39)
+
+In JSON, each route has a `polish` array with one entry per theme. An entry holds `theme`,
+`themeAttribute`, `midWordBreaks`, `contrast`, `consistency` and `scanLimitReached`. A skipped check
+is `null`. Totals count every finding. The finding lists keep up to 100 entries: contrast findings
+with the lowest ratio first and mid-word breaks with the highest count first. Each consistency
+measure keeps its 20 most frequent values. A pass stops scanning after 20,000 text nodes, 50,000
+words or 20,000 elements, and then reports `scanLimitReached: true`.
+
+The checks read the light DOM of the loaded state. They don't enter shadow roots, open overlays or
+measure text drawn in images. The contrast check uses the WCAG 2 formula, not APCA. A passing result
+covers only the measured text.
+
 ## Explicit asset expectations
 
 Pass --asset-expectations ./lumen-assets.json to classify known Lumen request URLs.
@@ -120,7 +187,9 @@ measurements.
 Run pnpm run test:rendered-audit from the repository root. Its controlled local HTTP fixture checks
 Chromium and WebKit reports, overflow, console/page errors, explicit asset inventories, redirects,
 blocked external requests, and JSON exit behavior. Separate unit tests cover URL/options validation
-and missing tooling/browser diagnostics. The source-only doctor regression installs a sentinel
+and missing tooling/browser diagnostics. The polish unit tests cover color parsing, blending, contrast
+thresholds, word scanning, paths and text output, and run the page script under jsdom with stubbed
+layout. The source-only doctor regression installs a sentinel
 browser module and verifies that doctor never imports it.
 
 ## Stylesheet provenance
