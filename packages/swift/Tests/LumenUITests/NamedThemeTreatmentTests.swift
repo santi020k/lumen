@@ -7,8 +7,8 @@ import Testing
 
 /// Font availability for theme resolution, injected so these tests never depend on whether a test
 /// in the same process registered fonts. `LumenFontsTests` covers the real registry.
-private let allFonts: (String) -> Bool = { _ in true }
-private let noFonts: (String) -> Bool = { _ in false }
+private let allFonts: @Sendable (String) -> Bool = { _ in true }
+private let noFonts: @Sendable (String) -> Bool = { _ in false }
 
 private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.luminous, LumenThemeTypography(family: "Manrope", headingWeight: 700, headingTracking: -0.03)),

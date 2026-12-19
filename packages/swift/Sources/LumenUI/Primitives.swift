@@ -428,7 +428,7 @@ public struct LumenIcon: View {
 ///
 /// LumenUI draws its own chrome with SF Symbols, so it ships no images. `LumenIcons` turns a
 /// `LumenIconName` into an `.asset` source from its own bundle.
-package enum LumenIconSource: Equatable, Sendable {
+package enum LumenIconSource: Hashable, Sendable {
     case system(String)
     case asset(String, bundle: Bundle)
 

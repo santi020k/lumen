@@ -583,6 +583,10 @@ types. The values don't change.
 | `LumenWidgetSpacing`      | `LumenSpacing`      |
 | `LumenWidgetRadius`       | `LumenRadius`       |
 
+The token types, such as `LumenColors`, `LumenMotion` and `LumenColorPalette`, now belong to the
+`LumenTokens` module. Code that writes them without a module name doesn't change. Replace
+`LumenUI.LumenColors` and other module-qualified names with `LumenTokens.LumenColors`.
+
 ### SwiftUI fonts
 
 Themes draw text in the system font until their family is registered. To keep the Lumen 6 type,

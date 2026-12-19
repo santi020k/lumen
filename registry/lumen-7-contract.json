@@ -50,7 +50,50 @@
         "packages/swift/Tests/LumenPhoneTests/PhoneComponentsTests.swift",
         "scripts/smoke-swift-package-candidate.mjs"
       ],
-      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "accessor LumenNavigationItem.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenNavigationItem.selectedIcon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenSelectionCardOption.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenSpeedDialAction.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "constructor Image.init(lumenIcon:) has been removed",
+        "constructor LumenAttachment.init(_:meta:icon:busy:busyLabel:action:) has been removed",
+        "constructor LumenAttachment.init(_:meta:icon:busy:busyLabel:action:trailing:) has been removed",
+        "constructor LumenBanner.init(_:description:icon:variant:onDismiss:) has been removed",
+        "constructor LumenBanner.init(_:description:icon:variant:onDismiss:actions:) has been removed",
+        "constructor LumenCheckboxCard.init(_:isOn:description:icon:variant:invalid:disabled:) has been removed",
+        "constructor LumenCheckboxCard.init(_:isOn:description:icon:variant:invalid:disabled:addon:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:actions:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:illustration:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:illustration:actions:) has been removed",
+        "constructor LumenGauge.init(_:value:max:valueLabel:icon:tone:segments:) has been removed",
+        "constructor LumenIcon.init(name:size:color:label:) has been removed",
+        "constructor LumenIconButton.init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:) has been removed",
+        "constructor LumenMenuItem.init(_:icon:role:disabled:action:) has been removed",
+        "constructor LumenNavigationItem.init(_:value:icon:selectedIcon:badge:disabled:) has been removed",
+        "constructor LumenSelectionCardOption.init(id:label:description:icon:isDisabled:) has been removed",
+        "constructor LumenSettingsRow.init(_:description:icon:action:) has been removed",
+        "constructor LumenSettingsRow.init(_:description:icon:action:control:) has been removed",
+        "constructor LumenSpeedDialAction.init(_:value:icon:) has been removed",
+        "constructor LumenStat.init(_:value:detail:density:icon:tone:trend:) has been removed",
+        "constructor LumenStatusBar.init(_:tone:icon:) has been removed",
+        "constructor LumenStatusBar.init(_:tone:icon:trailing:) has been removed",
+        "constructor LumenToggleButton.init(_:isPressed:icon:iconOnly:disabled:) has been removed",
+        "enum LumenIconName has been removed",
+        "enum LumenPhoneCountries has been removed",
+        "func resolveLumenPhoneNumber(country:input:locale:) has been removed",
+        "func sanitizeLumenPhoneInput(_:) has been removed",
+        "struct LumenCountryFlag has been removed",
+        "struct LumenPhoneCountry has been removed",
+        "struct LumenPhoneInput has been removed",
+        "struct LumenPhoneNumber has been removed",
+        "struct LumenPhoneNumberView has been removed",
+        "var LumenNavigationItem.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenNavigationItem.selectedIcon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenSelectionCardOption.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenSpeedDialAction.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?"
+      ]
     },
     {
       "id": "swift-shared-tokens",
@@ -58,7 +101,7 @@
       "area": "Swift widget tokens",
       "currentContract": "Lumen 6 LumenWidgetUI generates its own LumenWidgetColors, LumenWidgetColorPalette, LumenWidgetSpacing and LumenWidgetRadius, copies of the LumenUI tokens under other names.",
       "replacement": "Lumen 7 generates the tokens once, in a resource-free LumenTokens module that LumenUI and LumenWidgetUI both re-export. LumenColors, LumenColorPalette, LumenSpacing, LumenRadius and the other token types are the same types in an app and its widget, with unchanged values.",
-      "migration": "In widget code, replace LumenWidgetColors with LumenColors, LumenWidgetColorPalette with LumenColorPalette, LumenWidgetSpacing with LumenSpacing and LumenWidgetRadius with LumenRadius.",
+      "migration": "In widget code, replace LumenWidgetColors with LumenColors, LumenWidgetColorPalette with LumenColorPalette, LumenWidgetSpacing with LumenSpacing and LumenWidgetRadius with LumenRadius. Code that names a token type through its module, such as LumenUI.LumenColors, names LumenTokens instead; unqualified names resolve through the re-export.",
       "packages": ["LumenUI", "LumenWidgetUI"],
       "evidence": [
         "Package.swift",
@@ -72,6 +115,61 @@
         "docs/releases/v7.0.0.md",
         "packages/swift/README.md",
         "packages/swift-widget/README.md"
+      ],
+      "swiftApiBreakages": [
+        "accessor LumenMotion.standardDuration.Get() has been removed",
+        "constructor LumenColorPalette.init(canvas:surface:surfaceMuted:surfaceStrong:line:ink:inkSoft:inkMuted:brand:brandSolid:brandSoft:onBrand:accent:success:warning:danger:onDanger:) has been removed",
+        "enum LumenChartColors has been removed",
+        "enum LumenChartMetrics has been removed",
+        "enum LumenColorMix has been removed",
+        "enum LumenColors has been removed",
+        "enum LumenControlMetrics has been removed",
+        "enum LumenElevation has been removed",
+        "enum LumenGraphics has been removed",
+        "enum LumenMotion has been renamed to enum LumenMotionIntensity",
+        "enum LumenRadius has been removed",
+        "enum LumenShadows has been removed",
+        "enum LumenSpacing has been removed",
+        "enum LumenTypography has been removed",
+        "enumelement LumenMotionIntensity.calm has been added as a new enum case",
+        "enumelement LumenMotionIntensity.expressive has been added as a new enum case",
+        "struct LumenChartColorPalette has been removed",
+        "struct LumenCubicBezier has been removed",
+        "struct LumenShadowScale has been removed",
+        "struct LumenShadowToken has been removed",
+        "struct LumenSpring has been removed",
+        "var LumenColorPalette.accent has been removed",
+        "var LumenColorPalette.brand has been removed",
+        "var LumenColorPalette.brandSoft has been removed",
+        "var LumenColorPalette.brandSolid has been removed",
+        "var LumenColorPalette.canvas has been removed",
+        "var LumenColorPalette.danger has been removed",
+        "var LumenColorPalette.ink has been removed",
+        "var LumenColorPalette.inkMuted has been removed",
+        "var LumenColorPalette.inkSoft has been removed",
+        "var LumenColorPalette.line has been removed",
+        "var LumenColorPalette.onBrand has been removed",
+        "var LumenColorPalette.onDanger has been removed",
+        "var LumenColorPalette.success has been removed",
+        "var LumenColorPalette.surface has been removed",
+        "var LumenColorPalette.surfaceMuted has been removed",
+        "var LumenColorPalette.surfaceStrong has been removed",
+        "var LumenColorPalette.warning has been removed",
+        "var LumenMotion.accelerateEasing has been removed",
+        "var LumenMotion.bouncySpring has been removed",
+        "var LumenMotion.emphasizedEasing has been removed",
+        "var LumenMotion.entranceDuration has been removed",
+        "var LumenMotion.fastDuration has been removed",
+        "var LumenMotion.fastSpring has been removed",
+        "var LumenMotion.inOutEasing has been removed",
+        "var LumenMotion.sceneDuration has been removed",
+        "var LumenMotion.slowDuration has been removed",
+        "var LumenMotion.slowSpring has been removed",
+        "var LumenMotion.standardDuration has been renamed to var standard",
+        "var LumenMotion.standardDuration has declared type change from Swift.Double to (LumenUI.LumenMotionIntensity.Type) -> LumenUI.LumenMotionIntensity",
+        "var LumenMotion.standardDuration is now not static",
+        "var LumenMotion.standardEasing has been removed",
+        "var LumenMotion.standardSpring has been removed"
       ]
     },
     {
@@ -90,7 +188,11 @@
         "packages/swift/Tests/LumenUITests/NamedThemeTreatmentTests.swift",
         "scripts/lib/named-themes.mjs"
       ],
-      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "constructor LumenThemeTypography.init(family:resource:headingWeight:headingTracking:) has been removed",
+        "var LumenThemeTypography.resource has been removed"
+      ]
     },
     {
       "id": "swift-theme-color-scheme-default",
@@ -122,7 +224,25 @@
         "packages/swift/Sources/LumenUI/AdditionalComponents.swift",
         "packages/swift/Tests/LumenUITests/KanbanTests.swift"
       ],
-      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "accessor LumenTableColumn.align.Get() has return type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment",
+        "constructor LumenBoxPlot.init(data:label:domain:heading:description:labels:statisticLabels:showData:) has parameter 6 type change from LumenUI.LumenBoxPlotLabels to LumenUI.LumenBoxPlotStatisticLabels",
+        "constructor LumenButtonGroup.init(orientation:content:) has parameter 0 type change from LumenUI.LumenButtonGroupOrientation to SwiftUI.Axis",
+        "constructor LumenCheckboxGroup.init(_:selection:options:description:errorMessage:orientation:disabled:required:requiredLabel:) has parameter 5 type change from LumenUI.LumenSelectionOrientation to SwiftUI.Axis",
+        "constructor LumenRadioCardGroup.init(_:selection:options:variant:orientation:errorMessage:disabled:) has parameter 4 type change from LumenUI.LumenSelectionOrientation to SwiftUI.Axis",
+        "constructor LumenTableColumn.init(key:label:sortable:align:) has parameter 3 type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment",
+        "enum LumenButtonGroupOrientation has been removed",
+        "enum LumenSelectionOrientation has been removed",
+        "enum LumenTableColumnAlignment has been removed",
+        "struct LumenBoxPlotLabels has been removed",
+        "var LumenKanbanMoveDetail.card has been removed",
+        "var LumenKanbanMoveDetail.fromColumnId has been renamed to var fromColumn",
+        "var LumenKanbanMoveDetail.fromIndex has been removed",
+        "var LumenKanbanMoveDetail.toColumnId has been renamed to var toColumn",
+        "var LumenKanbanMoveDetail.toIndex has been removed",
+        "var LumenTableColumn.align has declared type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment"
+      ]
     },
     {
       "id": "core-phone-subpath",
@@ -131,19 +251,13 @@
       "currentContract": "Lumen 6 re-exports createEmptyLumenPhoneNumber, formatLumenPhoneNumber, getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, getLumenPhoneFlagSource, resolveLumenPhoneNumber, sanitizeLumenPhoneInput and the LumenPhoneCountry, LumenPhoneCountryOptions and LumenPhoneNumber types from the @santi020k/lumen-core root entry, which loads libphonenumber-js and every flag wherever the root entry is evaluated without tree shaking.",
       "replacement": "Lumen 7 exports the phone helpers and types only from the existing @santi020k/lumen-core/phone subpath.",
       "migration": "Import the phone helpers and types from @santi020k/lumen-core/phone. lumen doctor reports moved-phone-export for each root import.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-core"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core"],
       "evidence": [
         "packages/core/src/index.ts",
         "packages/core/src/phone.test.ts",
         "packages/lumen/src/v7-removals.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "packages/core/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md"]
     },
     {
       "id": "phone-flags-on-demand",
@@ -167,11 +281,7 @@
         "packages/elements/src/phone-input.test.ts",
         "packages/astro/phone-input.test.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "flags/README.md",
-        "packages/core/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
     },
     {
       "id": "icons-on-demand",
@@ -180,12 +290,7 @@
       "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
       "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon also loads the map of icon modules, about 35 KB gzip, and each icon is a chunk of a few hundred bytes. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
       "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
       "evidence": [
         "packages/core/src/icon-loader.ts",
         "packages/core/src/icon-loader.test.ts",
@@ -194,11 +299,7 @@
         "packages/elements/src/icon-loading.test.ts",
         "packages/lumen/src/v7-removals.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "packages/core/README.md",
-        "packages/react/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md", "packages/react/README.md"]
     },
     {
       "id": "phone-engine-on-demand",
@@ -207,11 +308,7 @@
       "currentContract": "Lumen 6 React PhoneInput and the Elements lumen-phone-input and lumen-phone-number import libphonenumber-js with its full metadata, about 53 KB gzip, so every bundle that registers the Elements catalog or renders a React PhoneInput ships the phone engine, and each validates a number as soon as it is rendered or typed.",
       "replacement": "Lumen 7 loads the phone engine on demand. @santi020k/lumen-core/phone-loader exports loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the phone helpers that need no engine: getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, formatLumenPhoneNumber, createEmptyLumenPhoneNumber and sanitizeLumenPhoneInput. @santi020k/lumen-core/phone keeps every helper synchronous for servers and native apps. A browser phone input accepts typing and country choices at once, keeps the number as typed and reports no validation error until the engine loads, then formats and validates the number and reports it through onValueChange or ui:phone-change. Streaming React server rendering and hydration wait for the engine; renderToString and renderToStaticMarkup send the number as typed unless the server loaded the engine first. lumen-phone-number shows the number as written until the engine loads. Astro renders phone input on the server with the engine, and its browser controller already loads separately.",
       "migration": "Tests and code that read a React or Elements phone input's validity, e164 or formatted number right after rendering or typing must await loadLumenPhoneEngine from @santi020k/lumen-core/phone-loader first, or wait for the next change report. A React server that renders with renderToString or renderToStaticMarkup should await loadLumenPhoneEngine before rendering. In browser code, import country helpers from @santi020k/lumen-core/phone-loader rather than @santi020k/lumen-core/phone.",
-      "packages": [
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
-      ],
+      "packages": ["@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
       "evidence": [
         "packages/core/src/phone-loader.ts",
         "packages/core/src/phone-loader.test.ts",
@@ -234,10 +331,7 @@
       "currentContract": "Lumen 6 @santi020k/lumen-elements and @santi020k/lumen-elements/define export every element constructor, and defineLumenElements defines every requested element before it returns, so registering any component, even one, loads the chart and phone element code with the rest of the catalog.",
       "replacement": "Lumen 7 moves the sixteen chart elements to @santi020k/lumen-elements/charts, which exports their constructors, defineLumenChartElements, lumenChartElementNames and lumenChartElementDefinitions, and the phone input with lumen-country-flag and lumen-phone-number to @santi020k/lumen-elements/phone, which exports their constructors and defineLumenPhoneElements. defineLumenElements keeps its signature and still accepts every catalog name: it defines the other elements at once and loads the chart or phone module the first time it registers one of them, defining those tags when the module arrives. A module that fails to load is reported through reportError and requested again by the next registration. Every element passes properties set before it was defined to its setters once it upgrades. lumenElementDefinitions lists only the elements the define module registers itself.",
       "migration": "Import chart and phone element constructors from @santi020k/lumen-elements/charts and @santi020k/lumen-elements/phone instead of the Elements root or /define entry; lumen doctor reports each as moved-elements-export. Code that checks instanceof or reads a chart or phone element right after registering should register it with defineLumenChartElements or defineLumenPhoneElements, which define their elements at once, or await customElements.whenDefined for the tag. Combine lumenElementDefinitions with lumenChartElementDefinitions and LumenPhoneInputElement where code lists the full catalog.",
-      "packages": [
-        "@santi020k/lumen-elements",
-        "@santi020k/lumen"
-      ],
+      "packages": ["@santi020k/lumen-elements", "@santi020k/lumen"],
       "evidence": [
         "packages/elements/src/chart-elements.ts",
         "packages/elements/src/phone-elements.ts",
@@ -289,12 +383,7 @@
       "currentContract": "Lumen 6 asks Table consumers to write ui-table__cell--title, --trailing, --actions, --meta, --wide and --secondary classes, data-numeric attributes and ui-table__label spans on native cells.",
       "replacement": "Lumen 7 adds TableCell to @santi020k/lumen-astro and @santi020k/lumen-react, and resolveLumenTableCellClasses with LumenTableCellOptions to @santi020k/lumen-core. TableCell renders the native td, or a th with header, and writes those classes and attributes from its record, secondary, numeric and label props. A column header keeps only title and secondary; a row header takes every record slot. Elements and Dioxus keep the classes on native cells, because a custom element can't sit in a table row.",
       "migration": "In Astro and React, replace td and th cells that carry ui-table__cell--* classes, data-numeric or a ui-table__label span with TableCell and its record, secondary, numeric, label and header props. The classes keep working, so the change can land one table at a time.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-react"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-react"],
       "evidence": [
         "packages/core/src/table.ts",
         "packages/core/src/table.test.ts",
@@ -318,20 +407,13 @@
       "currentContract": "Lumen 6 React Combobox accepts only string options, while Astro accepts { value, label, disabled } objects, and neither offers a clear action or a no-match message.",
       "replacement": "Lumen 7 React Combobox takes strings or ComboboxOption objects. The list shows labels, typing filters by label or value, choosing an option writes its value, and disabled options are skipped. clearLabel adds an in-field clear button and emptyMessage a polite no-match status. ComboboxProps.options widens to readonly (ComboboxOption | string)[], and the Combobox styles now depend on Button.",
       "migration": "No change is needed for string options. Replace a hand-built value and label combobox with ComboboxOption objects, and add clearLabel and emptyMessage where the control needs them. Code that reads ComboboxProps['options'] as string[] handles option objects.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-react"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-react"],
       "evidence": [
         "packages/react/src/combobox.tsx",
         "packages/react/src/combobox.test.ts",
         "packages/react/src/combobox-options.test.tsx"
       ],
-      "docs": [
-        "docs/ai-usage.md",
-        "docs/releases/v7.0.0.md",
-        "packages/react/README.md"
-      ]
+      "docs": ["docs/ai-usage.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
     },
     {
       "id": "combobox-select-mode",
@@ -373,12 +455,7 @@
       "currentContract": "Lumen 6 Combobox offers no clear action or no-match message, so Astro, Elements and Dioxus applications build them by hand.",
       "replacement": "Lumen 7 Astro Combobox takes clearLabel and emptyMessage, and lumen-dioxus takes clear_label and empty_message, as React does. The core controller behind Astro and Elements reads an authored [data-ui-combobox-clear] button and a [data-ui-combobox-empty] status that carries data-message. The button shows while an editable field has text and empties the text, or the choice in select mode; the status replaces the list while a typed query matches no option.",
       "migration": "No change is needed. Replace a hand-built clear button or no-match message with clearLabel and emptyMessage, or in Elements with the documented markup.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-elements"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-elements"],
       "evidence": [
         "packages/core/src/combobox.ts",
         "packages/core/src/combobox.test.ts",
@@ -526,11 +603,7 @@
         "packages/elements/src/content-flow.test.ts",
         "packages/dioxus/src/content/text.rs"
       ],
-      "docs": [
-        "docs/styling-contract.md",
-        "docs/migrating-v6-to-v7.md",
-        "docs/releases/v7.0.0.md"
-      ]
+      "docs": ["docs/styling-contract.md", "docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
     },
     {
       "id": "dioxus-fonts-opt-in",
@@ -539,9 +612,7 @@
       "currentContract": "Lumen 6 lumen-dioxus embeds the theme fonts, Inter, Manrope, Bricolage Grotesque, Montserrat and Geist, in LUMEN_CSS as WOFF2 data URLs, so every app that renders LumenStyles compiles in a 1.70 MB stylesheet, whatever fonts its theme uses.",
       "replacement": "Lumen 7 LUMEN_CSS has no @font-face rules and is 0.68 MB; every theme font stack falls back to the system font. The off-by-default fonts feature adds LUMEN_FONTS_CSS, 0.68 MB with each face declared once, and LumenStyles renders it in a second style element when the feature is on. The gallery examples turn it on.",
       "migration": "To keep the Lumen 6 look, enable the fonts feature: lumen-dioxus = { version = \"7.0\", features = [\"fonts\"] }. An app that loads LUMEN_CSS itself also loads LUMEN_FONTS_CSS. Dioxus Native has no font loader, so it draws the theme faces only with the feature; web, desktop and mobile apps can load the fonts another way.",
-      "packages": [
-        "lumen-dioxus"
-      ],
+      "packages": ["lumen-dioxus"],
       "evidence": [
         "scripts/generate-dioxus-css.mjs",
         "scripts/generate-dioxus-css.test.mjs",
@@ -562,18 +633,13 @@
       "currentContract": "Lumen 6 @santi020k/lumen depends on typescript and imports it when the root entry or CLI loads, so every install of the umbrella package pulls in TypeScript.",
       "replacement": "Lumen 7 lists typescript ^5.9.0 || ^6.0.0 as an optional peer dependency of @santi020k/lumen and loads it on the first source parse. Importing the package or running a command that parses no source doesn't load it.",
       "migration": "Install typescript as a development dependency if the project doesn't already have it. lumen doctor, add, audit-consumer and rollout, and the diagnostics APIs behind them, stop with an install hint when it is missing.",
-      "packages": [
-        "@santi020k/lumen"
-      ],
+      "packages": ["@santi020k/lumen"],
       "evidence": [
         "packages/lumen/package.json",
         "packages/lumen/src/typescript-runtime.ts",
         "packages/lumen/src/typescript-runtime.test.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "packages/lumen/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md"]
     },
     {
       "id": "retired-v5-migration",
@@ -582,10 +648,7 @@
       "currentContract": "The Lumen 6 CLI runs lumen migrate v5 with its --dependencies rollout from the bundled v5-migration.json contract, @santi020k/lumen exports migrateLumenVersion and formatLumenVersionMigration with their types, lumen rollout and audit-consumer accept a 5.0.0 target from the bundled v5 publication graph, and the MCP migration tool serves 5.0.0 and 6.0.0 contracts.",
       "replacement": "Lumen 7 lumen migrate runs no migration and names the CLI that still ships each one: v2 to v4 in Lumen 5, v5 in Lumen 6. The programmatic exports, the --dependencies option, v5-migration.json and registry/lumen-5-contract.json are removed; a 5.x rollout or audit target points to the Lumen 6 CLI. The MCP migration tool serves 6.0.0 and 7.0.0, with 7.0.0 as the default. lumen audit-consumer --version 7.0.0 adds the moved phone import findings and, for consumers below Lumen 6, the v6 behavior reviews.",
       "migration": "Finish the v5 migration with npx @santi020k/lumen@6 migrate v5 before upgrading a Lumen 4 consumer. Replace migrateLumenVersion calls with the Lumen 6 CLI. For Lumen 6 and 7, run lumen doctor and lumen audit-consumer . --version 7.0.0.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-mcp"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
       "evidence": [
         "packages/lumen/src/retired-migrations.ts",
         "packages/lumen/src/retired-migrations.test.ts",
@@ -593,11 +656,7 @@
         "packages/mcp/src/migration.ts",
         "packages/mcp/src/migration.test.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "packages/lumen/README.md",
-        "packages/mcp/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md", "packages/mcp/README.md"]
     },
     {
       "id": "react-native-icon-catalog-subpath",
@@ -724,11 +783,7 @@
         "packages/compose/src/test/kotlin/com/santi020k/lumen/ChromeIconSetTest.kt",
         "scripts/generate-platform-icons.mjs"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "docs/releases/v7.0.0.md",
-        "packages/compose/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
     },
     {
       "id": "compose-system-font",
@@ -764,20 +819,14 @@
       "currentContract": "Most Compose composables take enabled: Boolean = true, while LumenPromptComposer, LumenMessageActions, LumenPromptSuggestions, LumenApprovalCard, LumenCarousel, LumenColorPicker, LumenToggleButton, LumenToggleGroup, LumenCheckboxGroup, LumenCheckboxCard, LumenRadioCardGroup, LumenMentions, LumenThemeToggle, LumenLanguageToggle and LumenListBox take disabled: Boolean = false.",
       "replacement": "Those 15 composables take enabled: Boolean = true, like Material 3 and the rest of Lumen. Option models such as LumenToggleOption keep their disabled property.",
       "migration": "Replace disabled = value with enabled = !value on those composables.",
-      "packages": [
-        "com.santi020k:lumen-compose"
-      ],
+      "packages": ["com.santi020k:lumen-compose"],
       "evidence": [
         "packages/compose/src/main/kotlin/com/santi020k/lumen/AIComponents.kt",
         "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityFormComponents.kt",
         "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AIComponentsAccessibilityTest.kt",
         "packages/compose/api/lumen-compose.api"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "docs/releases/v7.0.0.md",
-        "packages/compose/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
     },
     {
       "id": "compose-orientation",
@@ -786,20 +835,14 @@
       "currentContract": "LumenButtonGroup, LumenCheckboxGroup, LumenRadioCardGroup, LumenDivider and LumenToolbar take one of four Lumen enums: LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation.",
       "replacement": "They take androidx.compose.foundation.gestures.Orientation, and the four enums are removed. The default orientation of each composable does not change.",
       "migration": "Replace LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation with Orientation and import androidx.compose.foundation.gestures.Orientation.",
-      "packages": [
-        "com.santi020k:lumen-compose"
-      ],
+      "packages": ["com.santi020k:lumen-compose"],
       "evidence": [
         "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
         "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityComponents.kt",
         "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/LayoutPrimitivesParityTest.kt",
         "packages/compose/api/lumen-compose.api"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "docs/releases/v7.0.0.md",
-        "packages/compose/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
     },
     {
       "id": "compose-kanban-move-detail",
@@ -808,9 +851,7 @@
       "currentContract": "LumenKanbanBoard reports LumenKanbanMoveDetail(card, fromColumnId, toColumnId, fromIndex, toIndex), a shape no other Lumen platform uses.",
       "replacement": "LumenKanbanMoveDetail matches the core shape: itemId, fromColumn, toColumn, beforeId and input. beforeId names the card the moved card now precedes, or is null at the end of the column. The new LumenKanbanMoveInput reports Keyboard for move buttons and Pointer for drags.",
       "migration": "Read itemId, fromColumn and toColumn instead of card.id, fromColumnId and toColumnId. Use beforeId, or the columns passed to onColumnsChange, instead of fromIndex and toIndex.",
-      "packages": [
-        "com.santi020k:lumen-compose"
-      ],
+      "packages": ["com.santi020k:lumen-compose"],
       "evidence": [
         "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanModels.kt",
         "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanBoardComponents.kt",
@@ -832,19 +873,14 @@
       "currentContract": "Lumen 6 MCP tools declare an output schema and return validated structuredContent beside the text. Clients such as Claude Code give the model the structured JSON instead of the text.",
       "replacement": "Lumen 7 MCP tools return only the text, written for the model, unless the server runs with --structured, LUMEN_MCP_STRUCTURED=1, or an HTTP URL with structured=1. With that option each tool declares its output schema and returns the same structuredContent as Lumen 6.",
       "migration": "A client that parses structuredContent adds --structured to the server arguments, sets LUMEN_MCP_STRUCTURED=1, or adds structured=1 to the hosted or HTTP URL. Clients that read the text need no change.",
-      "packages": [
-        "@santi020k/lumen-mcp"
-      ],
+      "packages": ["@santi020k/lumen-mcp"],
       "evidence": [
         "packages/mcp/src/server.ts",
         "packages/mcp/src/scope.ts",
         "packages/mcp/src/server.test.ts",
         "packages/mcp/src/scope.test.ts"
       ],
-      "docs": [
-        "docs/migrating-v6-to-v7.md",
-        "packages/mcp/README.md"
-      ]
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/mcp/README.md"]
     }
   ],
   "removedExports": [
@@ -899,11 +935,7 @@
     "@santi020k/lumen-react-native#lumenIcons",
     "@santi020k/lumen-react-native#resolveLumenPhoneNumber"
   ],
-  "documentation": [
-    "docs/releases/v7.0.0.md",
-    "docs/migrating-v6-to-v7.md",
-    "CONTRIBUTING.md"
-  ],
+  "documentation": ["docs/releases/v7.0.0.md", "docs/migrating-v6-to-v7.md", "CONTRIBUTING.md"],
   "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
   "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."
 }

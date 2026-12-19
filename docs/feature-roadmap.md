@@ -464,10 +464,10 @@ looked for size, speed and API friction. The [survey record](archive/lumen-7-nat
 holds the evidence. The declaration maps, the duplicate Dioxus font faces, the Rust CI caches,
 Dependabot for Cargo and the GPUI palette starters are already fixed on `release/v7.0.0`.
 
-Done on `release/v7.0.0`, each with a contract entry and a migration section. Nothing below has been
-compiled or tested yet: run `swift build` and `swift test`, Compose `apiDump` with a diff and its
-unit tests, the `lumen-dioxus` cargo tests with the `fonts` feature, and the Vitest suites before
-release. The Swift and widget API baselines and `swiftApiBreakages` also need a build to regenerate.
+Done on `release/v7.0.0`, each with a contract entry and a migration section. The Swift package
+builds, `swift test` passes, and the Swift and widget API baselines and `swiftApiBreakages` are
+regenerated. Before release, still run Compose `apiDump` with a diff and its unit tests, the
+`lumen-dioxus` cargo tests with the `fonts` feature, and the Vitest suites.
 
 - **Swift package mirror.** From 7.0.0 each release is copied to the slim `santi020k/lumen-swift`
   mirror, and consumers change the package URL once; see the
@@ -494,6 +494,10 @@ Still open for 7.0.0:
   public repository and run `git -C .visual-baselines push -u origin main` before pushing
   `release/v7.0.0`: the Apple native `visual` and `framework-visual` checks fetch the pinned commit
   from GitHub. See [Contributing](../CONTRIBUTING.md) for the refresh steps.
+- **P1: Swift API baselines for the split modules.** `check:swift-api-baseline` reads only the
+  `LumenUI` and `LumenWidgetUI` symbol graphs, so the public API in `LumenTokens`, `LumenIcons`,
+  `LumenPhone` and `LumenFonts` has no baseline. Extend the script, its products manifest and the
+  Apple workflow to cover them.
 - **P2: React Native icon codemod** from `name=` to `icon=`, beyond the doctor report.
 - **P2: `@lucide/icons` in core.** It is a runtime dependency for the `/icons` and `/icon-loader`
   subpaths only, and installs 44 MB for React Native apps that never import it. Make it an optional
