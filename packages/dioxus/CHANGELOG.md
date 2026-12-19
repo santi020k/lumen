@@ -29,8 +29,12 @@ published Lumen package.
 
 ### Changed
 
-- `LUMEN_CSS` declares each embedded font face once. The Studio and Voltage themes repeated the
-  base Inter faces, so the stylesheet every app embeds falls from 1.71 MB to 1.35 MB.
+- The theme fonts are opt-in. `LUMEN_CSS` no longer embeds their `@font-face` rules, and text
+  falls back to the system font. The new `fonts` feature adds them as `LUMEN_FONTS_CSS`, which
+  `LumenStyles` renders in a second `<style>` element. Dioxus Native needs it to draw Inter,
+  Manrope, Bricolage Grotesque, Montserrat and Geist. The stylesheet every app embeds falls from
+  1.70 MB in 6.2 to 0.68 MB. With `fonts` it is 1.36 MB, because each face is now declared once;
+  6.2 repeated the base Inter faces for Studio and Voltage.
 - The published crate leaves out `tests/` and `examples/`, about 1.9 MB uncompressed. Run the
   gallery examples from a checkout of the repository.
 

@@ -24,6 +24,7 @@ the replacement.
 | Named web icons           | React `Icon` and the Elements `lumen-icon` load each named icon after render                 | Wait for the svg in tests; see [icon loading](#icon-loading)                                   |
 | Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)               |
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
+| Dioxus fonts              | `LUMEN_CSS` drops the theme fonts, and text falls back to the system font                    | Enable the `fonts` feature; see [Dioxus fonts](#dioxus-fonts)                                  |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
 
@@ -173,6 +174,21 @@ import { defineLumenChartElements, LumenFunnelChartElement } from '@santi020k/lu
 
 defineLumenChartElements(['FunnelChart'])
 ```
+
+### Dioxus fonts
+
+`lumen-dioxus` no longer embeds the theme fonts in `LUMEN_CSS`, so `LumenStyles` renders text in
+the system font. The stylesheet every app embeds falls from 1.70 MB to 0.68 MB. To keep the Lumen 6
+look, turn on the `fonts` feature:
+
+```toml
+lumen-dioxus = { version = "7.0", features = ["fonts"] }
+```
+
+`LumenStyles` then adds the faces in a second `<style>` element. An app that loads `LUMEN_CSS`
+itself also loads `LUMEN_FONTS_CSS`. Dioxus Native has no font loader, so it draws Inter, Manrope,
+Bricolage Grotesque, Montserrat and Geist only with `fonts`. Web, desktop and mobile apps can load
+the fonts another way instead.
 
 ### TypeScript peer dependency
 

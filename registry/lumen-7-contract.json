@@ -301,6 +301,27 @@
       "docs": ["docs/styling-contract.md", "docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
     },
     {
+      "id": "dioxus-fonts-opt-in",
+      "kind": "breaking",
+      "area": "Dioxus fonts",
+      "currentContract": "Lumen 6 lumen-dioxus embeds the theme fonts, Inter, Manrope, Bricolage Grotesque, Montserrat and Geist, in LUMEN_CSS as WOFF2 data URLs, so every app that renders LumenStyles compiles in a 1.70 MB stylesheet, whatever fonts its theme uses.",
+      "replacement": "Lumen 7 LUMEN_CSS has no @font-face rules and is 0.68 MB; every theme font stack falls back to the system font. The off-by-default fonts feature adds LUMEN_FONTS_CSS, 0.68 MB with each face declared once, and LumenStyles renders it in a second style element when the feature is on. The gallery examples turn it on.",
+      "migration": "To keep the Lumen 6 look, enable the fonts feature: lumen-dioxus = { version = \"7.0\", features = [\"fonts\"] }. An app that loads LUMEN_CSS itself also loads LUMEN_FONTS_CSS. Dioxus Native has no font loader, so it draws the theme faces only with the feature; web, desktop and mobile apps can load the fonts another way.",
+      "packages": ["lumen-dioxus"],
+      "evidence": [
+        "scripts/generate-dioxus-css.mjs",
+        "scripts/generate-dioxus-css.test.mjs",
+        "packages/dioxus/src/lib.rs",
+        "packages/dioxus/tests/styles.rs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/dioxus/README.md",
+        "packages/dioxus/CHANGELOG.md"
+      ]
+    },
+    {
       "id": "cli-typescript-peer",
       "kind": "breaking",
       "area": "cli dependencies",

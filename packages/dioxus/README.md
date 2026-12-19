@@ -47,6 +47,7 @@ works with any of them. Optional features:
 | ------------- | ------- | ----------------------------------------------------------------------------------- |
 | `icon-names`  | Yes     | Runtime icon names (`Icon { name: "trash" }`); links the full Lucide catalog        |
 | `brand-icons` | No      | Font Awesome Free brand icons, as `icons::brand` constants and `brand:<name>` names |
+| `fonts`       | No      | The theme fonts, about 680 KB; see [Fonts](#fonts)                                  |
 
 ## Quick start
 
@@ -92,12 +93,29 @@ fn App() -> Element {
 }
 ```
 
-`LumenStyles` embeds the complete stylesheet, including the default fonts, in a `<style>` element.
-If you load styles another way, `lumen_dioxus::LUMEN_CSS` holds the same CSS as a string.
+`LumenStyles` embeds the stylesheet in a `<style>` element. If you load styles another way,
+`lumen_dioxus::LUMEN_CSS` holds the same CSS as a string.
 
 Every component also accepts `class` (appended after the Lumen classes) and any attribute its root
 HTML element accepts, such as `id`, `aria_label`, or `r#for`. Props follow the React adapter in
 snake case: `default_value`, `on_value_change`, and so on.
+
+### Fonts
+
+Text uses the system font by default. Every theme font stack ends in a system family, so an app
+draws text without embedding any font bytes.
+
+To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat and Geist), turn on the
+`fonts` feature:
+
+```toml
+lumen-dioxus = { version = "6.2", features = ["fonts"] }
+```
+
+`LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 680 KB.
+`lumen_dioxus::LUMEN_FONTS_CSS` holds the same CSS if you load styles yourself. Dioxus Native has
+no font loader, so it needs `fonts` to draw the theme faces. Web, desktop and mobile apps can load
+the fonts another way instead.
 
 ## Renderers
 
@@ -326,6 +344,8 @@ with Dioxus Native 0.7, has these limits:
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
   (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
   borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.
+- **Fonts.** Blitz has no font loader, so it draws the theme fonts only from the data URLs that the
+  `fonts` feature embeds. Without the feature, text uses the system font.
 - **Brand gradients.** Aura's gradient is a plain three-stop `linear-gradient`, and its glow
   elevation is made of box shadows; Blitz draws both. A renderer that can't draw the gradient shows
   the solid brand color underneath.
@@ -344,7 +364,7 @@ major. The minimum supported Rust version is 1.88. See the [changelog](https://g
 From the repository root:
 
 ```sh
-pnpm run generate:dioxus-css        # rebuild assets/lumen.css from the Lumen stylesheet
+pnpm run generate:dioxus-css        # rebuild assets/lumen.css and lumen-fonts.css
 pnpm run generate:dioxus-icons      # rebuild the icon constants and notices
 pnpm run generate:dioxus-fixtures   # rebuild lumen-react markup fixtures (needs built packages)
 pnpm run generate:dioxus-docs       # rebuild doc example tests, site data, and this component list
@@ -354,7 +374,8 @@ pnpm run check:dioxus-coverage      # every registry component has a Dioxus comp
 From `packages/dioxus`:
 
 ```sh
-cargo test --features brand-icons   # unit, parity, documentation, and doc tests
+cargo test --features brand-icons          # unit, parity, documentation, and doc tests
+cargo test --features fonts --test styles  # the stylesheets with the opt-in fonts
 cargo clippy --all-targets -- -D warnings
 ```
 
@@ -362,15 +383,16 @@ Inside the Lumen repository, point `CARGO_TARGET_DIR` outside the checkout (or r
 before committing): the repository's lint hook stops at its directory scan limit when
 `packages/dioxus/target` grows large.
 
-`assets/lumen.css` and the icon modules are generated; edit the canonical sources instead. The
-parity tests in `tests/parity_*.rs` render each component with Dioxus SSR and compare it with the
-lumen-react fixture, so both adapters keep producing the markup Lumen's CSS expects. Releases
-follow the [release runbook](https://github.com/santi020k/lumen/blob/main/docs/dioxus-release.md).
+`assets/lumen.css`, `assets/lumen-fonts.css` and the icon modules are generated; edit the
+canonical sources instead. The parity tests in `tests/parity_*.rs` render each component with
+Dioxus SSR and compare it with the lumen-react fixture, so both adapters keep producing the markup
+Lumen's CSS expects. Releases follow the
+[release runbook](https://github.com/santi020k/lumen/blob/main/docs/dioxus-release.md).
 
 ## License
 
-[MIT](https://github.com/santi020k/lumen/blob/main/LICENSE). The bundled fonts use the SIL Open
-Font License ([FONT_NOTICES.md](https://github.com/santi020k/lumen/blob/main/packages/dioxus/FONT_NOTICES.md))
+[MIT](https://github.com/santi020k/lumen/blob/main/LICENSE). The fonts behind the `fonts` feature
+use the SIL Open Font License ([FONT_NOTICES.md](https://github.com/santi020k/lumen/blob/main/packages/dioxus/FONT_NOTICES.md))
 and the icons use the ISC and CC BY 4.0 licenses
 ([THIRD_PARTY_NOTICES.md](https://github.com/santi020k/lumen/blob/main/packages/dioxus/THIRD_PARTY_NOTICES.md)).
 
