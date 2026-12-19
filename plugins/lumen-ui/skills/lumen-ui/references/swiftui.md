@@ -1,6 +1,6 @@
 # SwiftUI Setup
 
-Add `https://github.com/santi020k/lumen` with Swift Package Manager and link the `LumenUI`
+Add `https://github.com/santi020k/lumen-swift` with Swift Package Manager and link the `LumenUI`
 product to the application target. Link `LumenIcons` for the shared icon catalog, `LumenPhone` for
 PhoneInput, and `LumenFonts` for the theme fonts only when the app uses them; `LumenUI` carries no
 resources. Preserve an existing version or revision pin for ordinary UI

@@ -33,6 +33,7 @@ the replacement.
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
 | MCP results               | Tools return text only; `structuredContent` and output schemas need `--structured`           | Add `--structured` for a client that parses JSON; see [MCP results](#mcp-text-results)         |
 | Jetpack Compose           | Phone, QR, icons and fonts move to add-on artifacts; icons become resource references        | Add the artifacts you use; see [Jetpack Compose](#jetpack-compose)                             |
+| SwiftUI package URL       | The package moves to `https://github.com/santi020k/lumen-swift`                              | Change the package URL; see [SwiftUI package URL](#swiftui-package-url)                        |
 | SwiftUI packages          | `LumenUI` has no resources; icons, phone and fonts are separate products                     | Link the products you use; see [SwiftUI](#5-update-swiftui-apps)                               |
 | SwiftUI themes            | System font until `LumenFonts.register()`; appearance left to the app                        | Register fonts at launch; see [SwiftUI fonts](#swiftui-fonts)                                  |
 | React Native icons        | The catalog leaves the root entry; root icon props take a graphic instead of a name          | Pass per-icon graphics; see [React Native icons](#react-native-icons)                          |
@@ -499,6 +500,32 @@ Screenshot tests of Paper pages and phone-width heroes need new baselines.
 Lumen 7 splits the Swift package so an app bundles only the resources it uses. `LumenUI` drops from
 about 26 MB of resources to none.
 
+### SwiftUI package URL
+
+Lumen 7 publishes the Swift package from `https://github.com/santi020k/lumen-swift`, a mirror that
+holds only `Package.swift` and the Swift package folders. SwiftPM clones the whole repository at a
+package URL, so resolving the Lumen 6 URL downloads about 7 GB, mostly test screenshot history; the
+mirror is a few megabytes. Its tags match the Lumen releases, from `v7.0.0`.
+
+Replace the URL, and the package name SwiftPM derives from it, in each manifest that depends on
+Lumen:
+
+```swift
+// Before
+.package(url: "https://github.com/santi020k/lumen", from: "6.2.0")
+.product(name: "LumenUI", package: "lumen")
+
+// After
+.package(url: "https://github.com/santi020k/lumen-swift", from: "7.0.0")
+.product(name: "LumenUI", package: "lumen-swift")
+```
+
+In Xcode, remove the `lumen` package dependency under the project's **Package Dependencies**, add
+`https://github.com/santi020k/lumen-swift`, and link the same products again. XcodeGen projects
+rename the package key and its `url` in `project.yml`. Resource bundles take the new package name,
+so an app that copies `lumen_LumenUI.bundle` by hand now copies `lumen-swift_LumenIcons.bundle`,
+`lumen-swift_LumenPhone.bundle` or `lumen-swift_LumenFonts.bundle` for the products it links.
+
 ### SwiftUI products
 
 | Product         | Holds                                                              | Link it when the app                     |
@@ -513,8 +540,8 @@ about 26 MB of resources to none.
 .target(
     name: "YourApp",
     dependencies: [
-        .product(name: "LumenUI", package: "lumen"),
-        .product(name: "LumenIcons", package: "lumen")
+        .product(name: "LumenUI", package: "lumen-swift"),
+        .product(name: "LumenIcons", package: "lumen-swift")
     ]
 )
 ```

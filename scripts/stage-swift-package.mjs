@@ -1,8 +1,12 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const mirrorRepository = 'santi020k/lumen-swift'
+export const mirrorPackageUrl = `https://github.com/${mirrorRepository}`
+
+// The license and the third-party notices SwiftPM consumers find at the package root.
+export const rootFiles = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
 
 const sourceRepository = 'santi020k/lumen'
 const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u
@@ -54,25 +58,38 @@ regenerates it from [${sourceRepository}](https://github.com/${sourceRepository}
 and pull requests there.
 
 \`\`\`swift
-.package(url: "https://github.com/${mirrorRepository}", from: "${major}.${minor}.0")
+.package(url: "${mirrorPackageUrl}", from: "${major}.${minor}.0")
 \`\`\`
 
 The [package guide](packages/swift/README.md) lists the products and their setup.
 `
 }
 
+// The package as SwiftPM checks it out: the manifest, the root notices and every package folder the
+// manifest names, without local build output. The release smoke check stages its candidate with it.
+export const copySwiftPackage = async (sourceRoot, destination) => {
+  const manifest = await readFile(join(sourceRoot, 'Package.swift'), 'utf8')
+  const roots = readSwiftPackageRoots(manifest)
+  const withoutBuildOutput = source => !source.split(sep).includes('.build')
+
+  await mkdir(destination, { recursive: true })
+  await writeFile(join(destination, 'Package.swift'), manifest)
+
+  for (const file of rootFiles) await cp(join(sourceRoot, file), join(destination, file))
+
+  for (const root of roots) {
+    await cp(join(sourceRoot, root), join(destination, root), { filter: withoutBuildOutput, recursive: true })
+  }
+
+  return roots
+}
+
 export const stageSwiftPackage = async (sourceRoot, destination, tag) => {
   if (!releaseTag.test(tag)) throw new Error(`"${tag}" is not a stable release tag such as v7.0.0.`)
 
-  const manifest = await readFile(join(sourceRoot, 'Package.swift'), 'utf8')
-  const roots = readSwiftPackageRoots(manifest)
-
   await rm(destination, { force: true, recursive: true })
-  await mkdir(destination, { recursive: true })
-  await writeFile(join(destination, 'Package.swift'), manifest)
-  await cp(join(sourceRoot, 'LICENSE'), join(destination, 'LICENSE'))
 
-  for (const root of roots) await cp(join(sourceRoot, root), join(destination, root), { recursive: true })
+  const roots = await copySwiftPackage(sourceRoot, destination)
 
   await writeFile(join(destination, 'README.md'), mirrorReadme(tag))
   await writeFile(join(destination, '.gitignore'), '.build/\n.swiftpm/\n')

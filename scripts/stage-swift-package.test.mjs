@@ -56,7 +56,14 @@ test('the stage holds the manifest, its package folders and mirror metadata', as
   const roots = await stageSwiftPackage(root, destination, 'v7.0.0')
   const entries = (await readdir(destination)).sort()
 
-  assert.deepEqual(entries, ['.gitignore', 'LICENSE', 'Package.swift', 'README.md', 'packages'])
+  assert.deepEqual(entries, [
+    '.gitignore',
+    'LICENSE',
+    'Package.swift',
+    'README.md',
+    'THIRD_PARTY_NOTICES.md',
+    'packages'
+  ])
   assert.deepEqual((await readdir(join(destination, 'packages'))).sort(), roots.map(folder => folder.slice(9)).sort())
   assert.equal(
     await readFile(join(destination, 'Package.swift'), 'utf8'),

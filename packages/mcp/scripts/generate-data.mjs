@@ -1621,7 +1621,7 @@ const nativePlatformConfigs = {
     docsPlatform: 'apple',
     importStatement: () => 'import LumenUI',
     install: () =>
-      'Add https://github.com/santi020k/lumen with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
     setup: 'Apply .lumenTheme(...) near the SwiftUI application root and preserve native environment behavior.'
   }
 }
@@ -1644,7 +1644,7 @@ const nativeImplementationOverrides = [
   {
     importStatement: 'import LumenPhone',
     install: () =>
-      'Add https://github.com/santi020k/lumen with Swift Package Manager and link the LumenUI and LumenPhone products to the application target. LumenPhone carries the flag images and phone metadata.',
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager and link the LumenUI and LumenPhone products to the application target. LumenPhone carries the flag images and phone metadata.',
     packageName: 'LumenPhone',
     platform: 'swiftui',
     setup: 'Apply .lumenTheme(...) near the SwiftUI application root. Import LumenPhone where the phone field is used.',
@@ -1653,7 +1653,7 @@ const nativeImplementationOverrides = [
   {
     importStatement: 'import LumenWidgetUI',
     install: () =>
-      'Add https://github.com/santi020k/lumen with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
     packageName: 'LumenWidgetUI',
     platform: 'swiftui',
     setup:

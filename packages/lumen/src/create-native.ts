@@ -125,8 +125,8 @@ let package = Package(
     name: "LumenStarter",
     platforms: [.iOS(.v16), .macOS(.v13)],
     products: [.library(name: "LumenStarter", targets: ["LumenStarter"])],
-    dependencies: [.package(url: "https://github.com/santi020k/lumen", exact: "${release.swiftVersion}")],
-    targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen")])]
+    dependencies: [.package(url: "https://github.com/santi020k/lumen-swift", exact: "${release.swiftVersion}")],
+    targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen-swift")])]
 )
 `
     },

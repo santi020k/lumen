@@ -11,6 +11,6 @@ trap 'rm -rf "$source_root"' EXIT
 git show "refs/tags/$tag:Package.swift" > "$source_root/Package.swift"
 roots=()
 while IFS= read -r root; do roots+=("$root"); done < <(node scripts/stage-swift-package.mjs --roots "$source_root/Package.swift")
-git archive "refs/tags/$tag" -- LICENSE "${roots[@]}" | tar -x -C "$source_root"
+git archive "refs/tags/$tag" -- LICENSE THIRD_PARTY_NOTICES.md "${roots[@]}" | tar -x -C "$source_root"
 
 node scripts/stage-swift-package.mjs "$source_root" "$destination" "$tag"

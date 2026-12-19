@@ -1,10 +1,12 @@
 // cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+import { copySwiftPackage, mirrorPackageUrl } from './stage-swift-package.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -72,7 +74,11 @@ const resolveRemoteRevision = (url, version) => {
 }
 
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-swift-candidate-'))
-const candidateDirectory = join(temporaryRoot, 'lumen')
+// SwiftPM names the package, its checkout and its resource bundles after the last URL segment.
+const packageIdentity = basename(releaseUrl ?? mirrorPackageUrl)
+  .replace(/\.git$/u, '')
+  .toLowerCase()
+const candidateDirectory = join(temporaryRoot, packageIdentity)
 const consumerDirectory = join(temporaryRoot, 'consumer')
 
 try {
@@ -100,19 +106,8 @@ try {
 
     candidateVersion = candidateLabel.slice(1)
 
-    await Promise.all([
-      cp(join(repositoryRoot, 'packages', 'swift'), join(candidateDirectory, 'packages', 'swift'), {
-        filter: source => !source.split('/').includes('.build'),
-        recursive: true
-      }),
-      cp(join(repositoryRoot, 'packages', 'swift-widget'), join(candidateDirectory, 'packages', 'swift-widget'), {
-        filter: source => !source.split('/').includes('.build'),
-        recursive: true
-      }),
-      cp(join(repositoryRoot, 'Package.swift'), join(candidateDirectory, 'Package.swift')),
-      cp(join(repositoryRoot, 'LICENSE'), join(candidateDirectory, 'LICENSE')),
-      cp(join(repositoryRoot, 'THIRD_PARTY_NOTICES.md'), join(candidateDirectory, 'THIRD_PARTY_NOTICES.md'))
-    ])
+    // The candidate holds what the Swift package mirror publishes.
+    await copySwiftPackage(repositoryRoot, candidateDirectory)
 
     run('git', ['init', '--initial-branch=main'], candidateDirectory)
 
@@ -157,16 +152,16 @@ let package = Package(
         .executableTarget(
             name: "SwiftTaggedConsumer",
             dependencies: [
-                .product(name: "LumenUI", package: "lumen"),
-                .product(name: "LumenIcons", package: "lumen"),
-                .product(name: "LumenPhone", package: "lumen"),
-                .product(name: "LumenFonts", package: "lumen")
+                .product(name: "LumenUI", package: "${packageIdentity}"),
+                .product(name: "LumenIcons", package: "${packageIdentity}"),
+                .product(name: "LumenPhone", package: "${packageIdentity}"),
+                .product(name: "LumenFonts", package: "${packageIdentity}")
             ]
         ),
         .executableTarget(
             name: "SwiftWidgetTaggedConsumer",
             dependencies: [
-                .product(name: "LumenWidgetUI", package: "lumen")
+                .product(name: "LumenWidgetUI", package: "${packageIdentity}")
             ]
         )
     ]
@@ -230,7 +225,7 @@ struct SwiftTaggedConsumer: App {
 
   const resolved = JSON.parse(await readFile(join(consumerDirectory, 'Package.resolved'), 'utf8'))
 
-  const candidatePins = resolved.pins.filter(pin => pin.identity === 'lumen')
+  const candidatePins = resolved.pins.filter(pin => pin.identity === packageIdentity)
 
   assert.equal(candidatePins.length, 1, 'Expected one resolved Lumen package')
 
@@ -242,9 +237,9 @@ struct SwiftTaggedConsumer: App {
 
   const checkouts = await readdir(join(consumerDirectory, '.build', 'checkouts'))
 
-  assert.ok(checkouts.includes('lumen'), 'Expected the Lumen checkout')
+  assert.ok(checkouts.includes(packageIdentity), 'Expected the Lumen checkout')
 
-  const checkoutDirectory = join(consumerDirectory, '.build', 'checkouts', 'lumen')
+  const checkoutDirectory = join(consumerDirectory, '.build', 'checkouts', packageIdentity)
 
   await Promise.all([
     access(join(checkoutDirectory, 'LICENSE')),
@@ -287,11 +282,17 @@ struct SwiftTaggedConsumer: App {
 
   // Only the resource products bundle files; LumenUI, LumenTokens and LumenWidgetUI stay resource-free.
   for (const target of ['LumenIcons', 'LumenPhone', 'LumenFonts']) {
-    assert.ok((await stat(join(macProducts, `lumen_${target}.bundle`))).isDirectory(), `Expected the ${target} bundle`)
+    assert.ok(
+      (await stat(join(macProducts, `${packageIdentity}_${target}.bundle`))).isDirectory(),
+      `Expected the ${target} bundle`
+    )
   }
 
   for (const target of ['LumenUI', 'LumenTokens', 'LumenWidgetUI']) {
-    await assert.rejects(stat(join(macProducts, `lumen_${target}.bundle`)), `${target} must not bundle resources`)
+    await assert.rejects(
+      stat(join(macProducts, `${packageIdentity}_${target}.bundle`)),
+      `${target} must not bundle resources`
+    )
   }
 
   const apiProducts = {

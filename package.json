@@ -74,7 +74,7 @@
     "check:swift-api-baseline": "node scripts/check-swift-api-baseline.mjs && node scripts/check-swift-api-baseline.mjs --module LumenWidgetUI",
     "check:swift-assets": "node scripts/check-swift-assets.mjs",
     "check:swift-package-candidate": "node scripts/smoke-swift-package-candidate.mjs",
-    "check:swift-package-release": "node scripts/smoke-swift-package-candidate.mjs --url https://github.com/santi020k/lumen",
+    "check:swift-package-release": "node scripts/smoke-swift-package-candidate.mjs --url https://github.com/santi020k/lumen-swift",
     "check:swift-phone-metadata": "node scripts/generate-swift-phone-metadata.mjs --check",
     "check:swift-source-compatibility": "node scripts/check-swift-source-compatibility.mjs",
     "check:swift-version": "node scripts/sync-swift-version.mjs --check",

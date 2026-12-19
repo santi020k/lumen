@@ -37,7 +37,7 @@ policy.
 
 ## Install
 
-In Xcode, add `https://github.com/santi020k/lumen` through **File → Add Package Dependencies**.
+In Xcode, add `https://github.com/santi020k/lumen-swift` through **File → Add Package Dependencies**.
 Follow the [Swift package installation policy](https://github.com/santi020k/lumen/blob/main/packages/swift/README.md)
 for the current version and reproducible resolution. Choose the `LumenWidgetUI` product for the
 widget extension target. The package requires Swift 6; check the native compatibility guide below

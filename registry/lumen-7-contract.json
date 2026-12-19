@@ -8,6 +8,31 @@
   "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 7.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files; packages without a breaking change are version-aligned with no API changes. If Lumen 6.2.0 publishes first, move swiftApiBaseline to its Swift tag.",
   "changes": [
     {
+      "id": "swift-package-url",
+      "kind": "breaking",
+      "area": "Swift packages",
+      "currentContract": "Lumen 6 publishes the Swift package from the monorepo, https://github.com/santi020k/lumen. SwiftPM clones the whole repository at a package URL, so every consumer downloads about 7 GB of history, mostly test screenshots, and the package identity is lumen.",
+      "replacement": "Lumen 7 publishes the Swift package from https://github.com/santi020k/lumen-swift, a mirror that each stable release updates with Package.swift, the root notices and the package folders the manifest names, tagged with the same version. The package identity is lumen-swift, so resource bundles are named lumen-swift_<Target>.bundle.",
+      "migration": "Replace the package URL with https://github.com/santi020k/lumen-swift and every package: \"lumen\" product reference with package: \"lumen-swift\". In Xcode, remove the lumen package dependency and add the new URL; XcodeGen projects rename the package key and url. An app that copies resource bundles by hand copies the lumen-swift_ bundles of the products it links.",
+      "packages": ["LumenUI", "LumenWidgetUI"],
+      "evidence": [
+        ".github/workflows/sync-swift-package.yml",
+        ".github/scripts/stage-swift-package.sh",
+        ".github/scripts/sync-swift-package.sh",
+        "scripts/stage-swift-package.mjs",
+        "scripts/stage-swift-package.test.mjs",
+        "scripts/smoke-swift-package-candidate.mjs",
+        "packages/lumen/src/create-native.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "docs/native-release-runbook.md",
+        "packages/swift/README.md",
+        "packages/swift-widget/README.md"
+      ]
+    },
+    {
       "id": "swift-resource-products",
       "kind": "breaking",
       "area": "Swift packages",

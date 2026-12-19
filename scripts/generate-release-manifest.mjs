@@ -127,7 +127,7 @@ const manifest = {
       packages
     },
     swift: {
-      package: 'https://github.com/santi020k/lumen.git',
+      package: 'https://github.com/santi020k/lumen-swift.git',
       revision: null,
       tag: `v${swift.version}`
     },

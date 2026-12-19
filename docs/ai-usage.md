@@ -293,21 +293,21 @@ the application owns requests, streaming, cancellation, storage, and authorizati
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
 
-| App Target                 | Install                                                               | Import Components From                       | Style setup                                      |
-| -------------------------- | --------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
-| Astro                      | `@santi020k/lumen-astro`                                              | `@santi020k/lumen-astro`                     | Automatic component CSS since v5                 |
-| React                      | `@santi020k/lumen-react`                                              | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css` |
-| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                    | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
-| Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
-| React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.2.0` | `LumenUI`                                    | Not applicable                                   |
-| Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension      | `LumenWidgetUI`                              | Not applicable                                   |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.1.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.1.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "6.2"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
-| HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module                    | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
-| Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
-| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
+| App Target                 | Install                                                                     | Import Components From                       | Style setup                                      |
+| -------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| Astro                      | `@santi020k/lumen-astro`                                                    | `@santi020k/lumen-astro`                     | Automatic component CSS since v5                 |
+| React                      | `@santi020k/lumen-react`                                                    | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css` |
+| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                          | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
+| Web Components             | `@santi020k/lumen-elements`                                                 | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
+| React Native / Expo        | `@santi020k/lumen-react-native`                                             | `@santi020k/lumen-react-native`              | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen-swift`, pinned to `6.2.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension            | `LumenWidgetUI`                              | Not applicable                                   |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.1.0`                           | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.1.0`                      | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "6.2"`                                            | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| HarmonyOS / ArkUI pilot    | Pinned checkout with a local `file:` source module                          | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
+| Package metadata           | `@santi020k/lumen-core`                                                     | `@santi020k/lumen-core`                      | Not applicable                                   |
+| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                              | Register once, then use the framework `Icon` | Uses framework styles                            |
 
 Each framework package includes the shared foundation. Install `@santi020k/lumen` separately only
 as a development dependency when you need its framework-neutral CLI or registry metadata. Web

@@ -117,18 +117,21 @@ indicators use the resolved foreground, and disabled/loading semantics and targe
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and use **Exact Version** `6.2.0` for a reproducible production
-build. Choose **Up to Next Major Version** from `6.2.0` when the application intentionally accepts
-compatible Lumen updates. Reserve the `main` branch for local evaluation. Add the `LumenUI` product
-to your application target. The package manifest lives at the repository root, so the Git
-dependency works directly; no npm package, CocoaPod, or copied source is required.
+`https://github.com/santi020k/lumen-swift`, and use **Exact Version** `6.2.0` for a reproducible
+production build. Choose **Up to Next Major Version** from `6.2.0` when the application intentionally
+accepts compatible Lumen updates. Add the `LumenUI` product to your application target. No npm
+package, CocoaPod, or copied source is required.
+
+`santi020k/lumen-swift` is a mirror that each stable release from Lumen 7 on updates with only the
+Swift package, so SwiftPM clones a few megabytes instead of the whole Lumen repository. Lumen 6 and
+earlier releases stay at `https://github.com/santi020k/lumen`.
 
 For a project managed with `Package.swift`, add the package and product explicitly:
 
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/santi020k/lumen",
+        url: "https://github.com/santi020k/lumen-swift",
         exact: "6.2.0"
     )
 ],
@@ -136,7 +139,7 @@ targets: [
     .target(
         name: "YourApp",
         dependencies: [
-            .product(name: "LumenUI", package: "lumen")
+            .product(name: "LumenUI", package: "lumen-swift")
         ]
     )
 ]
@@ -155,7 +158,7 @@ Add only the products the app uses. `LumenUI` carries no resources; the others b
 `LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
 one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
 
-Use `.package(url: "https://github.com/santi020k/lumen", from: "6.2.0")` instead when the
+Use `.package(url: "https://github.com/santi020k/lumen-swift", from: "6.2.0")` instead when the
 application's update policy accepts later compatible releases. Commit `Package.resolved` for
 applications, generated Xcode projects, and CI builds, then verify its `version` is `6.2.0` and its
 `revision` matches the `v6.2.0` tag before shipping. XcodeGen projects use the same policy in

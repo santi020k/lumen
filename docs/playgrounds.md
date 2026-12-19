@@ -249,9 +249,9 @@ verification status.
 ### Install LumenUI in another Xcode project
 
 1. In Xcode, choose File → Add Package Dependencies.
-2. Paste `https://github.com/santi020k/lumen` into the search field.
+2. Paste `https://github.com/santi020k/lumen-swift` into the search field.
 3. Choose Exact Version and enter `6.2.0`. Use Up to Next Major Version from `6.2.0` only when the
-   application intentionally accepts compatible updates; reserve `main` for local evaluation.
+   application intentionally accepts compatible updates.
 4. Select the `LumenUI` product and add it to your application target.
 5. Add `import LumenUI` to the SwiftUI view that uses Lumen components.
 6. Apply `.lumenTheme(.light)`, `.lumenTheme(.dark)`, or your chosen theme near the root view.
@@ -360,7 +360,7 @@ The playgrounds consume local workspace packages. Applications outside this repo
 link the platform package differently:
 
 - React Native installs `@santi020k/lumen-react-native` from npm and mounts one `LumenProvider`.
-- Apple applications add `https://github.com/santi020k/lumen` through Swift Package Manager and
+- Apple applications add `https://github.com/santi020k/lumen-swift` through Swift Package Manager and
   select the `LumenUI` product.
 - Android applications install `com.santi020k:lumen-compose:6.1.0` from Maven Central. The repository
   playground intentionally references the local module so it can exercise unreleased changes.

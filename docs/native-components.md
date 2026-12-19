@@ -46,18 +46,17 @@ Shared icons use `name="search"`; applications can instead pass graphic componen
 ### SwiftUI
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and choose **Exact Version** `6.2.0` for a reproducible
+`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `6.2.0` for a reproducible
 production build. Use **Up to Next Major Version** from `6.2.0` only when the application accepts
-compatible updates, and reserve `main` for local evaluation. Add the `LumenUI` product to the
-application target. The repository-root `Package.swift` is the public package entry point; no
-CocoaPod or npm package is involved.
+compatible updates. Add the `LumenUI` product to the application target. The package is a mirror
+that each release updates with only the Swift sources, so no CocoaPod or npm package is involved.
 
 Projects with their own Swift package manifest can declare the dependency directly:
 
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/santi020k/lumen",
+        url: "https://github.com/santi020k/lumen-swift",
         exact: "6.2.0"
     )
 ]
