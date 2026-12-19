@@ -464,37 +464,39 @@ looked for size, speed and API friction. The [survey record](archive/lumen-7-nat
 holds the evidence. The declaration maps, the duplicate Dioxus font faces, the Rust CI caches,
 Dependabot for Cargo and the GPUI palette starters are already fixed on `release/v7.0.0`.
 
-Decide for 7.0.0. Each breaking item needs a contract entry and a migration section:
+Done on `release/v7.0.0`, each with a contract entry and a migration section. Nothing below has been
+compiled or tested yet: run `swift build` and `swift test`, Compose `apiDump` with a diff and its
+unit tests, the `lumen-dioxus` cargo tests with the `fonts` feature, and the Vitest suites before
+release. The Swift and widget API baselines and `swiftApiBreakages` also need a build to regenerate.
 
-- **P1: Repository weight for SwiftPM.** Every SwiftPM consumer clones the 7.0 GiB monorepo, and
-  6.6 GB of it is the history of the `tests/visual` baselines. Decided: from 7.0.0 each release is
-  copied to the slim `santi020k/lumen-swift` mirror, and consumers change the package URL once (see
-  the [Swift package mirror](native-release-runbook.md#swift-package-mirror)). Still open: create
-  the mirror repository and its deploy key, and decide whether new baselines move to Git LFS or a
+- **Swift package mirror.** From 7.0.0 each release is copied to the slim `santi020k/lumen-swift`
+  mirror, and consumers change the package URL once; see the
+  [Swift package mirror](native-release-runbook.md#swift-package-mirror).
+- **React Native root entry.** The icon catalog moved to `/icons` and the phone field to `/phone`,
+  root icon props take graphics, and `lumen doctor` reports the moved imports.
+- **SwiftPM resource products.** `LumenUI` carries no resources; `LumenIcons`, `LumenPhone` and
+  `LumenFonts` hold them, and a shared `LumenTokens` module replaces the `LumenWidget*` copies.
+- **Compose modules.** `lumen-compose-icons`, `-phone`, `-qr` and `-fonts` split off, icons are
+  direct drawable references, and Wear depends on the foundation only. Charts stay in the foundation.
+- **Fonts opt-in** on SwiftUI, Compose, React Native and `lumen-dioxus`, whose `LUMEN_CSS` drops
+  from 1.36 MB to 0.68 MB.
+- **Naming pass.** Compose `enabled`, one orientation type per platform, matching box plot label
+  and table alignment names, and one `LumenKanbanMoveDetail` shape.
+- **SwiftUI theme default.** `enforceColorScheme` defaults to `false`.
+
+Still open for 7.0.0:
+
+- **P1: Swift mirror setup.** Create the `santi020k/lumen-swift` repository, its deploy key and the
+  Infisical secret before the 7.0.0 release, as the runbook lists.
+- **P2: Visual baselines.** Keep new `tests/visual` baselines out of Git through Git LFS or a
   separate repository. The Apple native workflow compares the `visual` and `framework-visual`
   suites against them on macOS, so CI must still be able to fetch them.
-- **P1: React Native root entry.** Move the named icon catalog to an `/icons` subpath and the phone
-  components to `/phone` with the lazy flag loader, let components import only their own static
-  icons, and add a codemod from `name=` to `icon=`. The root costs kinjar about 2.4 MB, 53% of its
-  web JavaScript, for 34 icons and no phone field.
-- **P1: SwiftPM resource products.** Split `LumenUI`'s 26 MB of resources into opt-in icons, phone
-  and fonts products, and move the tokens into one resource-free target that `LumenWidgetUI`
-  re-exports instead of its `LumenWidget*` copies. coolstead ships a 9.3 MB Lumen bundle it never
-  uses, and doppel and coolstead copy the bundle by hand.
-- **P2: Compose modules.** A foundation artifact plus icons, phone, QR, fonts and charts artifacts,
-  with direct drawable references that R8 can shrink, and a Wear module that depends on the
-  foundation only. The 5.98 MB AAR keeps all 2,723 drawables in every app.
-- **P2: Fonts opt-in.** Default to the system font on SwiftUI, Compose and React Native, and move
-  `lumen-dioxus`'s ten embedded faces (0.68 MB of `LUMEN_CSS`) behind a `fonts` feature or a
-  separate constant that Dioxus Native can still load. Only post-lens uses a bundled font.
+- **P2: React Native icon codemod** from `name=` to `icon=`, beyond the doctor report.
 - **P2: `@lucide/icons` in core.** It is a runtime dependency for the `/icons` and `/icon-loader`
   subpaths only, and installs 44 MB for React Native apps that never import it. Make it an optional
   peer or generate the data those subpaths need.
-- **P2: Naming pass.** Compose `enabled` everywhere, one orientation type per platform, matching box
-  plot label and table alignment names, and one `LumenKanbanMoveDetail` shape across core and the
-  native adapters.
-- **P2: SwiftUI theme default.** Flip `enforceColorScheme`, which all 11 consumer calls turn off,
-  together with the system value for `LumenColorScheme` in the native settings kit.
+- **P2: Native settings kit.** Give `LumenColorScheme` a system value to match the new
+  `enforceColorScheme` default.
 - **P3: `lumen-gpui-theme` types.** Merge `LumenColor` with `LumenOwnedColor` and `LumenPalette`
   with `LumenOwnedPalette`, and align `lumen-gpui-ce`'s asset fallback and `icons` feature with
   `lumen-gpui`.
