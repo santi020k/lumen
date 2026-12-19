@@ -54,7 +54,7 @@ describe('React Native entry graphs', () => {
   const root = readEntryGraph('index.ts')
 
   it('keeps the icon catalog out of the root entry', () => {
-    expect(root.files).not.toContain('icons.generated.ts')
+    expect(root.files).not.toContain('icons.generated.tsx')
     expect(root.files).not.toContain('icon-catalog.tsx')
     expect(root.files).not.toContain('icons.ts')
     expect(root.files).not.toContain('static-icon-exports.generated.ts')
@@ -78,7 +78,9 @@ describe('React Native entry graphs', () => {
     expect(manifest.exports['./icons']?.import).toBe('./dist/icons.js')
     expect(manifest.exports['./phone']?.import).toBe('./dist/phone.js')
 
-    expect(readEntryGraph('icons.ts').files).toEqual(expect.arrayContaining(['icon-catalog.tsx', 'icons.generated.ts']))
+    expect(readEntryGraph('icons.ts').files).toEqual(
+      expect.arrayContaining(['icon-catalog.tsx', 'icons.generated.tsx'])
+    )
 
     const phone = readEntryGraph('phone.ts')
 

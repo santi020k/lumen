@@ -6,7 +6,7 @@ export const mirrorRepository = 'santi020k/lumen-swift'
 export const mirrorPackageUrl = `https://github.com/${mirrorRepository}`
 
 // The license and the third-party notices SwiftPM consumers find at the package root.
-export const rootFiles = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
+const rootFiles = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
 
 // Targets the Swift Package Index documents, built for iOS so iOS-only components are included.
 export const documentationTargets = [

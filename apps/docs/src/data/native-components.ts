@@ -1036,12 +1036,12 @@ import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/sear
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'icon'
+          'react-native': 'icon or name'
         },
         {
           android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconGraphic'
+          'react-native': 'LumenIconGraphic, or LumenIconName from /icons'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'
@@ -1144,12 +1144,12 @@ LumenIconButton(
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'icon'
+          'react-native': 'icon or name'
         },
         {
           android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconGraphic'
+          'react-native': 'LumenIconGraphic, or LumenIconName from /icons'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'

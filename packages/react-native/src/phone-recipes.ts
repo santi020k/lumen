@@ -46,7 +46,7 @@ const createUnresolvedLumenPhoneNumber = (country: LumenPhoneCountry, input: str
   return value
 }
 
-export const isUnresolvedLumenPhoneNumber = (value: LumenPhoneNumber): boolean => unresolvedPhoneNumbers.has(value)
+const isUnresolvedLumenPhoneNumber = (value: LumenPhoneNumber): boolean => unresolvedPhoneNumbers.has(value)
 
 export interface LumenPhoneResolver {
   /** Whether numbers are validated; false until the phone engine loads. */

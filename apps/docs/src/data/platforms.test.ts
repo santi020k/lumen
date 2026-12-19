@@ -115,7 +115,7 @@ describe('platform documentation', () => {
     const expectedExamples: Record<NativePlatformId, string[]> = {
       android: ['LumenIcons.Search', 'LumenIcons.BrandGithub'],
       apple: ['name: .search', 'name: .brandGithub'],
-      'react-native': ['name="search"', 'name="brand:github"']
+      'react-native': ['icon={LumenSearchIconGraphic}', 'icon={LumenBrandGithubIconGraphic}']
     }
 
     for (const platform of Object.keys(expectedExamples) as NativePlatformId[]) {
@@ -123,7 +123,9 @@ describe('platform documentation', () => {
 
       expect(icon).toBeDefined()
       expect(icon?.guidance).toContain('platform')
-      expect(icon?.implementations[platform]?.api[0]?.name).toMatch(/name or (icon|imageVector|systemName)/)
+      expect(icon?.implementations[platform]?.api[0]?.name).toMatch(
+        /^(name or (imageVector|systemName)|icon or name)$/u
+      )
 
       for (const example of expectedExamples[platform]) {
         expect(icon?.implementations[platform]?.example).toContain(example)
@@ -140,7 +142,7 @@ describe('platform documentation', () => {
 
     expect(getPlatformGuide('react-native').components).toHaveLength(146)
     expect(getPlatformGuide('android').components).toHaveLength(155)
-    expect(getPlatformGuide('apple').components).toHaveLength(157)
+    expect(getPlatformGuide('apple').components).toHaveLength(161)
   })
 
   it('gives everyday native controls usable examples rather than empty declarations', () => {
