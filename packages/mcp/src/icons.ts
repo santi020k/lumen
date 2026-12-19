@@ -345,7 +345,7 @@ const iconUsage = (entry: IconEntry): IconUsage => {
   const graphic = `Lumen${pascalIdentifier(entry.name)}IconGraphic`
 
   return {
-    compose: `LumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
+    compose: `LumenIcon(name = LumenIcons.${pascalIdentifier(entry.name)})`,
     dioxus: `Icon { icon: &icons::${entry.pack}::${dioxusConstant(entry.key)} }`,
     dioxusName: `Icon { name: "${entry.name}" }`,
     elements: `<lumen-icon name="${entry.name}"></lumen-icon>`,
@@ -354,7 +354,7 @@ const iconUsage = (entry: IconEntry): IconUsage => {
     reactNativeGraphic: `import { ${graphic} } from '@santi020k/lumen-react-native/icons/${entry.name.replaceAll(':', '-')}'`,
     swiftui: `LumenIcon(name: .${swiftCaseName(entry.name)})`,
     web: `<Icon name="${entry.name}" />`,
-    wearos: `import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
+    wearos: `import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIcons\n\nLumenIcon(name = LumenIcons.${pascalIdentifier(entry.name)})`,
     widgetkit: null
   }
 }
@@ -709,7 +709,7 @@ const widgetKitNote =
   'WidgetKit: canonical icon usage is unavailable (null). The focused LumenWidgetUI product uses LumenWidgetIcon(systemName:) with SF Symbols; Lucide and brand names are not SF Symbol identifiers.'
 
 const wearOsNote =
-  'Wear OS: lumen-compose-wear exposes the Compose foundation dependency. Use its public LumenIcon and LumenIconName for canonical icons inside the wearable theme.'
+  'Wear OS: lumen-compose-wear exposes the Compose foundation. Add com.santi020k:lumen-compose-icons at the same version and use LumenIcon with LumenIcons references for canonical icons inside the wearable theme.'
 
 const webBrandNote =
   'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once before rendering brand: names.'
@@ -726,7 +726,7 @@ const targetNotes: Record<LumenIconFramework, { brand: string | null; usage: str
   compose: {
     brand: bundledBrandNote,
     usage:
-      'Compose: LumenIcon and LumenIconName come from com.santi020k.lumen; LumenIcon(imageVector:) takes an app-provided ImageVector.'
+      'Compose: LumenIcon comes from com.santi020k:lumen-compose and LumenIcons from com.santi020k:lumen-compose-icons, both in package com.santi020k.lumen; each LumenIcons property keeps only that icon in the app. LumenIcon(imageVector:) takes an app-provided ImageVector.'
   },
   dioxus: {
     brand: 'Brand icons: enable the lumen-dioxus brand-icons feature.',
@@ -775,7 +775,7 @@ const searchNotes = (
         catalogNote(index),
         'Web: Astro imports Icon from @santi020k/lumen-astro; React imports Icon and the PascalCase icon from @santi020k/lumen-react/icons; Web Components render <lumen-icon> after defineLumenElements(). Pass framework for one snippet per match.',
         'Native: LumenIcon from @santi020k/lumen-react-native takes the same name, or pair a per-icon graphic with LumenIcon icon={...} from @santi020k/lumen-react-native/graphics. ' +
-          'SwiftUI and Compose use LumenIconName; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
+          'SwiftUI uses LumenIconName and Compose LumenIcons from lumen-compose-icons; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
         'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.',
         harmonyOsNote,
         widgetKitNote,

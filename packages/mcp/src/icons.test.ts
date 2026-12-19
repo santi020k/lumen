@@ -108,12 +108,25 @@ describe('icon snapshot', () => {
       '= "'
     )
 
-    const compose = generatedIdentifiers(
-      readRepositoryFile('packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt'),
+    // LumenIcons maps each property to a drawable, and LumenIconCatalog maps each name to the same drawable.
+    const composeProperties = generatedIdentifiers(
+      readRepositoryFile('packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIcons.generated.kt'),
       'val ',
       ':',
-      'LumenIconName("'
+      'R.drawable.',
+      ')'
     )
+
+    const compose = new Map<string, string>()
+
+    for (const line of readRepositoryFile(
+      'packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIconCatalog.generated.kt'
+    ).split('\n')) {
+      const [name, drawable] = line.trim().split(' -> R.drawable.')
+      const property = drawable === undefined ? undefined : composeProperties.get(drawable)
+
+      if (name?.startsWith('"') && property) compose.set(name.slice(1, -1), property)
+    }
 
     // Biome ignores `*.generated.*`, so the ArkUI catalog keeps the generator's double-quoted strings.
     const arkui = generatedIdentifiers(
@@ -151,6 +164,7 @@ describe('icon snapshot', () => {
     const names = allIconNames()
 
     expect(swift.size).toBe(names.length)
+    expect(compose.size).toBe(names.length)
     expect(arkui.size).toBe(names.length)
 
     for (const name of names) {
@@ -159,7 +173,7 @@ describe('icon snapshot', () => {
       const key = brand ? name.slice('brand:'.length) : name
 
       expect(usage?.swiftui).toBe(`LumenIcon(name: .${swift.get(name)})`)
-      expect(usage?.compose).toBe(`LumenIcon(name = LumenIconName.${compose.get(name)})`)
+      expect(usage?.compose).toBe(`LumenIcon(name = LumenIcons.${compose.get(name)})`)
       expect(usage?.harmonyos).toBe(
         `import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.${arkui.get(name)} })`
       )
@@ -190,7 +204,7 @@ describe('searchIcons', () => {
       pack: 'lucide',
       score: 100,
       usage: {
-        compose: 'LumenIcon(name = LumenIconName.Trash)',
+        compose: 'LumenIcon(name = LumenIcons.Trash)',
         dioxus: 'Icon { icon: &icons::lucide::TRASH }',
         dioxusName: 'Icon { name: "trash" }',
         elements: '<lumen-icon name="trash"></lumen-icon>',
@@ -201,7 +215,7 @@ describe('searchIcons', () => {
         swiftui: 'LumenIcon(name: .trash)',
         web: '<Icon name="trash" />',
         wearos:
-          'import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.Trash)',
+          'import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIcons\n\nLumenIcon(name = LumenIcons.Trash)',
         widgetkit: null
       }
     })
@@ -288,7 +302,7 @@ describe('searchIcons', () => {
         name: 'brand:x-twitter',
         pack: 'brand',
         usage: {
-          compose: 'LumenIcon(name = LumenIconName.BrandXTwitter)',
+          compose: 'LumenIcon(name = LumenIcons.BrandXTwitter)',
           dioxus: 'Icon { icon: &icons::brand::X_TWITTER }',
           swiftui: 'LumenIcon(name: .brandXTwitter)',
           web: '<Icon name="brand:x-twitter" />'
