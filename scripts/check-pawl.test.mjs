@@ -241,7 +241,12 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
 
-  assert.equal(scripts.validate, 'pnpm run check:pawl && pnpm run validate:repo')
+  // The stamp brackets both gates, so pushing a validated tree can skip the pre-push checks.
+  assert.equal(
+    scripts.validate,
+    'node scripts/validation-stamp.mjs begin && pnpm run check:pawl && pnpm run validate:repo && ' +
+      'node scripts/validation-stamp.mjs record'
+  )
 
   assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && '))
 
