@@ -42,3 +42,29 @@ updates:
         update-types:
           - minor
           - patch
+
+  # Each Rust crate and example keeps its own Cargo.lock.
+  - package-ecosystem: cargo
+    directories:
+      - /packages/dioxus
+      - /packages/gpui
+      - /packages/gpui-ce
+      - /packages/gpui-theme
+      - /packages/gpui-theme/examples/gpui-ce
+      - /packages/gpui-theme/examples/showcase
+      - /examples/tauri-ai-workbench/src-tauri
+    schedule:
+      interval: monthly
+      time: "10:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "skip-changelog"
+    groups:
+      rust-dependencies:
+        update-types:
+          - minor
+          - patch
