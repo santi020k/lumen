@@ -123,6 +123,7 @@ const fileFacades = new Set([
   'ToastViewportComponentsKt',
   'UtilityComponentsKt',
   'UtilityFormComponentsKt',
+  'UtilityModelsKt',
 
   'BulletChartComponentsKt',
   'ExpandedChartComponentsKt',

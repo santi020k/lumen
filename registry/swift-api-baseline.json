@@ -9756,6 +9756,104 @@
           "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenMotionIntensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMotionIntensity"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO"
+        },
+        {
+          "declaration": "case expressive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "expressive"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10expressiveyA2CmF"
+        },
+        {
+          "declaration": "var moveSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "moveSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10moveSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var pressScale: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10pressScale14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "var pressSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO11pressSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var durationScale: Double { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "durationScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO13durationScaleSdvp"
+        },
+        {
+          "declaration": "case calm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "calm"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO4calmyA2CmF"
+        },
+        {
+          "declaration": "func seconds(_ duration: LumenMotionDuration) -> Double",
+          "kind": "swift.method",
+          "path": [
+            "LumenMotionIntensity",
+            "seconds(_:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO7secondsySdAA0aC8DurationOF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMotionIntensity",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8standardyA2CmF"
+        },
+        {
+          "declaration": "var hoverLift: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "hoverLift"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO9hoverLift14CoreFoundation7CGFloatVvp"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -41638,6 +41736,15 @@
           "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E19lumenControlDensityAD0egH0Ovp"
         },
         {
+          "declaration": "var lumenMotionIntensity: LumenMotionIntensity { get set }",
+          "kind": "swift.property",
+          "path": [
+            "EnvironmentValues",
+            "lumenMotionIntensity"
+          ],
+          "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E20lumenMotionIntensityAD0egH0Ovp"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabViewBottomAccessory<Accessory>(isEnabled: Bool = true, @ViewBuilder content: () -> Accessory) -> some View where Accessory : View\n",
           "kind": "swift.method",
           "path": [
@@ -41717,6 +41824,15 @@
             "lumenControlDensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E19lumenControlDensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenMotionIntensity(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
@@ -51538,6 +51654,104 @@
           "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenMotionIntensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMotionIntensity"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO"
+        },
+        {
+          "declaration": "case expressive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "expressive"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10expressiveyA2CmF"
+        },
+        {
+          "declaration": "var moveSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "moveSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10moveSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var pressScale: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10pressScale14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "var pressSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO11pressSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var durationScale: Double { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "durationScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO13durationScaleSdvp"
+        },
+        {
+          "declaration": "case calm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "calm"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO4calmyA2CmF"
+        },
+        {
+          "declaration": "func seconds(_ duration: LumenMotionDuration) -> Double",
+          "kind": "swift.method",
+          "path": [
+            "LumenMotionIntensity",
+            "seconds(_:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO7secondsySdAA0aC8DurationOF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMotionIntensity",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8standardyA2CmF"
+        },
+        {
+          "declaration": "var hoverLift: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "hoverLift"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO9hoverLift14CoreFoundation7CGFloatVvp"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -83332,6 +83546,15 @@
           "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E19lumenControlDensityAD0egH0Ovp"
         },
         {
+          "declaration": "var lumenMotionIntensity: LumenMotionIntensity { get set }",
+          "kind": "swift.property",
+          "path": [
+            "EnvironmentValues",
+            "lumenMotionIntensity"
+          ],
+          "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E20lumenMotionIntensityAD0egH0Ovp"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabViewBottomAccessory<Accessory>(isEnabled: Bool = true, @ViewBuilder content: () -> Accessory) -> some View where Accessory : View\n",
           "kind": "swift.method",
           "path": [
@@ -83411,6 +83634,15 @@
             "lumenControlDensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E19lumenControlDensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenMotionIntensity(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
@@ -90612,6 +90844,104 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenMotionIntensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMotionIntensity"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO"
+        },
+        {
+          "declaration": "case expressive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "expressive"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10expressiveyA2CmF"
+        },
+        {
+          "declaration": "var moveSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "moveSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10moveSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var pressScale: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10pressScale14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "var pressSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO11pressSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var durationScale: Double { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "durationScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO13durationScaleSdvp"
+        },
+        {
+          "declaration": "case calm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "calm"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO4calmyA2CmF"
+        },
+        {
+          "declaration": "func seconds(_ duration: LumenMotionDuration) -> Double",
+          "kind": "swift.method",
+          "path": [
+            "LumenMotionIntensity",
+            "seconds(_:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO7secondsySdAA0aC8DurationOF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMotionIntensity",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8standardyA2CmF"
+        },
+        {
+          "declaration": "var hoverLift: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "hoverLift"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO9hoverLift14CoreFoundation7CGFloatVvp"
         },
         {
           "declaration": "enum LumenNavigationBadge",
@@ -120036,6 +120366,15 @@
           "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E19lumenControlDensityAD0egH0Ovp"
         },
         {
+          "declaration": "var lumenMotionIntensity: LumenMotionIntensity { get set }",
+          "kind": "swift.property",
+          "path": [
+            "EnvironmentValues",
+            "lumenMotionIntensity"
+          ],
+          "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E20lumenMotionIntensityAD0egH0Ovp"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabViewBottomAccessory<Accessory>(isEnabled: Bool = true, @ViewBuilder content: () -> Accessory) -> some View where Accessory : View\n",
           "kind": "swift.method",
           "path": [
@@ -120106,6 +120445,15 @@
             "lumenControlDensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E19lumenControlDensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenMotionIntensity(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
@@ -129927,6 +130275,104 @@
           "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenMotionIntensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMotionIntensity"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO"
+        },
+        {
+          "declaration": "case expressive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "expressive"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10expressiveyA2CmF"
+        },
+        {
+          "declaration": "var moveSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "moveSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10moveSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var pressScale: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10pressScale14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "var pressSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO11pressSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var durationScale: Double { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "durationScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO13durationScaleSdvp"
+        },
+        {
+          "declaration": "case calm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "calm"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO4calmyA2CmF"
+        },
+        {
+          "declaration": "func seconds(_ duration: LumenMotionDuration) -> Double",
+          "kind": "swift.method",
+          "path": [
+            "LumenMotionIntensity",
+            "seconds(_:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO7secondsySdAA0aC8DurationOF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMotionIntensity",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8standardyA2CmF"
+        },
+        {
+          "declaration": "var hoverLift: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "hoverLift"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO9hoverLift14CoreFoundation7CGFloatVvp"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -161721,6 +162167,15 @@
           "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E19lumenControlDensityAD0egH0Ovp"
         },
         {
+          "declaration": "var lumenMotionIntensity: LumenMotionIntensity { get set }",
+          "kind": "swift.property",
+          "path": [
+            "EnvironmentValues",
+            "lumenMotionIntensity"
+          ],
+          "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E20lumenMotionIntensityAD0egH0Ovp"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabViewBottomAccessory<Accessory>(isEnabled: Bool = true, @ViewBuilder content: () -> Accessory) -> some View where Accessory : View\n",
           "kind": "swift.method",
           "path": [
@@ -161800,6 +162255,15 @@
             "lumenControlDensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E19lumenControlDensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenMotionIntensity(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
@@ -169253,6 +169717,104 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenMotionIntensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMotionIntensity"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO"
+        },
+        {
+          "declaration": "case expressive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "expressive"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10expressiveyA2CmF"
+        },
+        {
+          "declaration": "var moveSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "moveSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10moveSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var pressScale: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO10pressScale14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "var pressSpring: LumenSpring { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "pressSpring"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO11pressSpringAA0aF0Vvp"
+        },
+        {
+          "declaration": "var durationScale: Double { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "durationScale"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO13durationScaleSdvp"
+        },
+        {
+          "declaration": "case calm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "calm"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO4calmyA2CmF"
+        },
+        {
+          "declaration": "func seconds(_ duration: LumenMotionDuration) -> Double",
+          "kind": "swift.method",
+          "path": [
+            "LumenMotionIntensity",
+            "seconds(_:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO7secondsySdAA0aC8DurationOF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMotionIntensity",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMotionIntensity",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO8standardyA2CmF"
+        },
+        {
+          "declaration": "var hoverLift: CGFloat { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMotionIntensity",
+            "hoverLift"
+          ],
+          "precise": "s:7LumenUI0A15MotionIntensityO9hoverLift14CoreFoundation7CGFloatVvp"
         },
         {
           "declaration": "enum LumenNavigationBadge",
@@ -198720,6 +199282,15 @@
           "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E19lumenControlDensityAD0egH0Ovp"
         },
         {
+          "declaration": "var lumenMotionIntensity: LumenMotionIntensity { get set }",
+          "kind": "swift.property",
+          "path": [
+            "EnvironmentValues",
+            "lumenMotionIntensity"
+          ],
+          "precise": "s:7SwiftUI17EnvironmentValuesV05LumenB0E20lumenMotionIntensityAD0egH0Ovp"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabViewBottomAccessory<Accessory>(isEnabled: Bool = true, @ViewBuilder content: () -> Accessory) -> some View where Accessory : View\n",
           "kind": "swift.method",
           "path": [
@@ -198790,6 +199361,15 @@
             "lumenControlDensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E19lumenControlDensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenMotionIntensity(_ intensity: LumenMotionIntensity) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenMotionIntensity(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",

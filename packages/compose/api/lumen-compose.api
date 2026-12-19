@@ -4823,6 +4823,22 @@ public final class com/santi020k/lumen/LumenMotionDuration : java/lang/Enum {
 	public static fun values ()[Lcom/santi020k/lumen/LumenMotionDuration;
 }
 
+public final class com/santi020k/lumen/LumenMotionIntensity : java/lang/Enum {
+	public static final field Calm Lcom/santi020k/lumen/LumenMotionIntensity;
+	public static final field Expressive Lcom/santi020k/lumen/LumenMotionIntensity;
+	public static final field Standard Lcom/santi020k/lumen/LumenMotionIntensity;
+	public final fun getDurationScale ()F
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getHoverLiftDp ()F
+	public final fun getMoveSpring ()Lcom/santi020k/lumen/LumenSpring;
+	public final fun getPressScale ()F
+	public final fun getPressSpring ()Lcom/santi020k/lumen/LumenSpring;
+	public final fun millis (Lcom/santi020k/lumen/LumenMotionDuration;)I
+	public final fun scaleMillis (I)I
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenMotionIntensity;
+	public static fun values ()[Lcom/santi020k/lumen/LumenMotionIntensity;
+}
+
 public final class com/santi020k/lumen/LumenNamedTheme {
 	public static final field $stable I
 	public synthetic fun <init> (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ZLcom/santi020k/lumen/LumenBrandGradient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -6707,6 +6723,10 @@ public final class com/santi020k/lumen/UtilityFormComponentsKt {
 	public static final fun LumenListBox-2CZ--a4 (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZZZLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;FLandroidx/compose/runtime/Composer;III)V
 	public static final fun LumenSecretValue (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;JZLcom/santi020k/lumen/LumenSecretValueLabels;Ljava/lang/String;IZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSecretValue (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;JZZLcom/santi020k/lumen/LumenSecretValueLabels;Ljava/lang/String;IZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/santi020k/lumen/UtilityModelsKt {
+	public static final fun getLocalLumenMotionIntensity ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class com/santi020k/lumen/WorkflowActionComponentsKt {
