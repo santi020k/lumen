@@ -17,6 +17,10 @@ assert.ok(['react-native', 'swiftui', 'compose'].includes(target), 'Choose react
 const pack = createLumenThemePack({
   name: 'Native compilation fixture',
   rootFontSize: 20,
+  brandGradient: {
+    light: { angle: 135, stops: ['262 72% 52%', '245 67% 55%', '222 82% 46%'] },
+    dark: { angle: 90.25, stops: ['262 90% 78%', '245 84% 75%', '222 96% 72%'] }
+  },
   modes: {
     light: createThemeBuilderTokens({ hue: 210, scheme: 'light', radiusScale: 1.5, spacingScale: 1.25 }).tokens,
     dark: createThemeBuilderTokens({ hue: 210, scheme: 'dark', radiusScale: 2, borderWidth: 2 }).tokens

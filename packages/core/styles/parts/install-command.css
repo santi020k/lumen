@@ -22,6 +22,51 @@
 }
 
 @layer lumen.components {
+  .ui-install-command:has(> .ui-install-command__managers:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__managers:not(:empty) {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__managers > :where(button) {
+    min-height: 2.5rem;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    font: inherit;
+    cursor: pointer;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__managers > :where(button)[aria-pressed="true"] {
+    background: hsl(var(--surface));
+    color: hsl(var(--brand));
+    box-shadow: var(--ui-shadow-sm);
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__managers > :where(button):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer lumen.components {
   .ui-install-command__scroll {
     --_ui-install-command-fade: 1.25rem;
     --_ui-install-command-fade-direction: to right;

@@ -168,6 +168,50 @@ test('combobox switches to select mode when a hidden value input joins it', asyn
   root.remove()
 })
 
+test('combobox keeps the original reset value across rebinds until the hidden input changes', async () => {
+  const form = document.createElement('form')
+  const root = document.createElement('lumen-combobox')
+
+  root.innerHTML = `<input role="combobox">
+    <input type="hidden" name="country" data-ui-combobox-value value="co">
+    <div role="listbox">
+      <button type="button" role="option" data-value="co">Colombia</button>
+      <button type="button" role="option" data-value="jp">Japan</button>
+    </div>`
+  form.append(root)
+  document.body.append(form)
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const japan = root.querySelector<HTMLElement>('[data-value="jp"]')
+
+  if (!input || !hidden || !japan) throw new Error('Expected select-mode combobox parts')
+
+  input.focus()
+  japan.click()
+  expect(hidden.value).toBe('jp')
+  input.insertAdjacentHTML('afterend', '<button data-ui-combobox-clear type="button">Clear</button>')
+  await Promise.resolve()
+  expect(input.value).toBe('Japan')
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(hidden.value).toBe('co')
+  expect(input.value).toBe('Colombia')
+
+  const replacement = document.createElement('input')
+
+  replacement.type = 'hidden'
+  replacement.dataset.uiComboboxValue = ''
+  replacement.value = 'jp'
+  hidden.replaceWith(replacement)
+  await Promise.resolve()
+  replacement.value = 'co'
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(replacement.value).toBe('jp')
+  expect(input.value).toBe('Japan')
+  form.remove()
+})
+
 test('combobox shows a clear button that joins late and fills its no-match status', async () => {
   const root = document.createElement('lumen-combobox')
 

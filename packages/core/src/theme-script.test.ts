@@ -2,7 +2,13 @@
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { createLumenThemeScript, type LumenThemeScriptOptions } from './theme-script.js'
-import { commitLumenTheme, type LumenThemeChangeDetail, lumenThemeChangeEventName } from './theme-toggle.js'
+import {
+  commitLumenTheme,
+  type LumenThemeChangeDetail,
+  lumenThemeChangeEventName,
+  restoreLumenStoredTheme,
+  themeScriptMarker
+} from './theme-toggle.js'
 
 const root = document.documentElement
 
@@ -127,6 +133,8 @@ afterEach(() => {
 
   cleanups = []
 
+  Reflect.deleteProperty(root, Symbol.for(themeScriptMarker))
+
   window.removeEventListener(lumenThemeChangeEventName, recordAnnouncement)
 
   document.head.replaceChildren()
@@ -200,6 +208,56 @@ describe('createLumenThemeScript', () => {
     run({ themes: ['sepia'] })
 
     expect(root.dataset.theme).toBe('sepia')
+  })
+
+  it('keeps a rejected theme out when a toggle mounts and still restores other storage keys', () => {
+    localStorage.setItem('lumen-theme', 'retired-dark')
+    localStorage.setItem('other-theme', 'paper-dark')
+
+    run()
+
+    expect(restoreLumenStoredTheme(root)).toBeUndefined()
+    expect(root.dataset.theme).toBe('light')
+    expect(root.classList.contains('dark')).toBe(false)
+    expect(localStorage.getItem('lumen-theme')).toBe('retired-dark')
+    expect(restoreLumenStoredTheme(root, { storageKey: 'other-theme' })).toBe('paper-dark')
+  })
+
+  it('keeps the alias and later choices across toggle mounts and swaps when storage is read-only', () => {
+    localStorage.setItem('lumen-theme', 'old-light')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('read-only')
+    })
+
+    run({ aliases: { 'old-light': 'light' } })
+
+    expect(restoreLumenStoredTheme(root)).toBeUndefined()
+    expect(root.dataset.theme).toBe('light')
+
+    commitLumenTheme(root, 'dark')
+    document.dispatchEvent(new Event('astro:after-swap'))
+
+    expect(restoreLumenStoredTheme(root)).toBeUndefined()
+    expect(root.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('lumen-theme')).toBe('old-light')
+  })
+
+  it('resumes following the system even when a stale preference cannot be removed', () => {
+    localStorage.setItem('lumen-theme', 'dark')
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('read-only')
+    })
+
+    run()
+    commitLumenTheme(root, 'light', { system: true })
+    document.dispatchEvent(new Event('astro:after-swap'))
+
+    expect(root.dataset.theme).toBe('light')
+
+    setSystemDark(true)
+    expect(root.dataset.theme).toBe('dark')
+    setSystemDark(false)
+    expect(root.dataset.theme).toBe('light')
   })
 
   it('rewrites values saved by an older version through aliases, ignoring prototype keys', () => {

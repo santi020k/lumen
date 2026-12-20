@@ -50,7 +50,7 @@
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
   }
 }

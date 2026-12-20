@@ -88,8 +88,9 @@ jobs:
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
     with:
+      cache-save: default-branch
       node-version: 22.x
       timeout-minutes: 10
       command: pnpm run ci:preflight
@@ -114,8 +115,9 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Android platform
@@ -167,8 +169,9 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Android platform
@@ -303,8 +306,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Bind task cache to the resolved runtime
@@ -373,8 +377,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Playwright Chromium
@@ -436,8 +441,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 20.20.x
 
       - name: Build and test the MCP package
@@ -482,8 +488,9 @@ jobs:
       # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
       # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: ${{ matrix.node-version }}
 
       - name: Bind task cache to the resolved runtime
@@ -492,7 +499,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: ./.github/actions/setup-quality
+        uses: santi020k/quality/actions/setup-quality@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
 
       - name: Resolve release pull request scope
         id: release-scope

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
+import { createEmptyLumenPhoneNumber, getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
 import type { LumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
-import { act, createElement } from 'react'
+import { act, createElement, useState } from 'react'
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
@@ -43,6 +43,7 @@ const colombia = getLumenPhoneCountry('CO')
 if (!colombia) throw new Error('Missing phone fixture country')
 
 const formatted = resolveLumenPhoneNumber(colombia, '6015550123')
+const empty = createEmptyLumenPhoneNumber(colombia)
 
 const settleEngine = async (loaded: LumenPhoneEngine | null) => {
   const pending = phoneEngine.pending
@@ -95,6 +96,23 @@ afterEach(async () => {
   document.body.replaceChildren()
   vi.unstubAllGlobals()
 })
+
+interface ControlledPhoneProps {
+  replacement?: typeof empty | undefined
+  onValueChange: (next: typeof empty) => void
+}
+
+const ControlledPhone = ({ replacement, onValueChange }: ControlledPhoneProps) => {
+  const [value, setValue] = useState(empty)
+
+  return createElement(PhoneInput, {
+    value,
+    onValueChange: next => {
+      onValueChange(next)
+      setValue(replacement ?? { ...next, country: { ...next.country } })
+    }
+  })
+}
 
 describe('PhoneInput phone engine loading', () => {
   it('hydration waits for the engine and keeps the server markup', async () => {
@@ -175,6 +193,31 @@ describe('PhoneInput phone engine loading', () => {
     await typeInto(input, '601 555')
 
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('Enter a complete phone number.')
+  })
+
+  it.each([false, true])('validates a copied edit once unless the form replaces it (replace=%s)', async replace => {
+    const onValueChange = vi.fn()
+    const container = document.createElement('div')
+    const replacement = { ...empty, nationalNumber: '123' }
+
+    document.body.append(container)
+    await act(async () => {
+      await Promise.resolve()
+      root = createRoot(container)
+      root.render(createElement(ControlledPhone, { onValueChange, replacement: replace ? replacement : undefined }))
+    })
+
+    const input = requireInput(container)
+
+    await typeInto(input, '601 555-0123')
+    const typed = { ...empty, nationalNumber: '6015550123' }
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(typed)
+
+    await settleEngine(engine)
+
+    expect(onValueChange.mock.calls).toEqual(replace ? [[typed]] : [[typed], [formatted]])
+    expect(input.value).toBe(replace ? replacement.nationalNumber : formatted.nationalNumber)
   })
 
   it('a failed engine load leaves the input usable without validation, and a remount retries', async () => {

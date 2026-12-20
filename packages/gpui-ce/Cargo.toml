@@ -17,7 +17,7 @@ include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LI
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_ce_elements = "0.3"
-lumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["icons"] }
+lumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["widget-icons"] }
 log = "0.4"
 
 [dev-dependencies]
@@ -25,9 +25,14 @@ gpui = { package = "gpui-ce", version = "0.3", features = ["test-support"] }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 
 [features]
-default = ["fonts"]
+default = ["fonts", "icons"]
+icons = ["lumen-gpui-theme/icons"]
 # Registers Lumen's five bundled variable fonts in `init`.
 fonts = ["lumen-gpui-theme/fonts"]
+
+[[example]]
+name = "workbench"
+required-features = ["icons"]
 
 [lints.rust]
 missing_docs = "warn"

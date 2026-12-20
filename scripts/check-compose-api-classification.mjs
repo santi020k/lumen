@@ -113,6 +113,7 @@ const fileFacades = new Set([
   'RichTextComponentsKt',
   'ScheduleComponentsKt',
   'ScheduleModelsKt',
+  'SettingsKt',
   'StepperComponentsKt',
   'TableComponentsKt',
   'TimelineComponentsKt',

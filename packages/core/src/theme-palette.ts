@@ -2,7 +2,16 @@ import { fitContrast as fitHslContrast, type HslChannels } from './hsl-fit.js'
 import { getContrastRatio, type LumenSemanticColorTokenName, lumenSemanticColorTokenNames } from './theme.js'
 import { auditLumenTheme, type LumenThemeAudit, type LumenThemeAuditFinding } from './theme-audit.js'
 import { themeBuilderHexToHsl } from './theme-builder.js'
+import {
+  type BrandGradient,
+  gradientAngle,
+  gradientCss,
+  type LumenPaletteGradient,
+  parseBrandGradient
+} from './theme-gradient.js'
 import { createLumenThemePack, type LumenThemePack } from './theme-pack.js'
+
+export type { LumenPaletteGradient } from './theme-gradient.js'
 
 /** Palettes fit on the rounded ratio their audit reports. */
 const fitContrast = (
@@ -39,18 +48,12 @@ export interface LumenPaletteSeeds {
   brandGradient?: { to: string; via?: string; angle?: number }
 }
 
-/** A brand gradient for one scheme: a CSS angle in degrees and three opaque `H S% L%` stops. */
-export interface LumenPaletteGradient {
-  angle: number
-  stops: readonly [string, string, string]
-}
-
 /** Semantic color tokens for both schemes, as opaque `H S% L%` channels, and an optional brand gradient. */
 export interface LumenPalette {
   light: Record<LumenSemanticColorTokenName, string>
   dark: Record<LumenSemanticColorTokenName, string>
   /** Present when the seeds include `brandGradient`. `on-brand` reads on every point of it. */
-  gradient?: { light: LumenPaletteGradient; dark: LumenPaletteGradient }
+  gradient?: BrandGradient
 }
 
 export interface LumenPaletteAudit {
@@ -130,14 +133,7 @@ const parseHue = (value: unknown, fallback: number): number => {
 }
 
 /** Angles keep at most two decimals so the CSS output stays a plain decimal number. */
-const parseAngle = (value: unknown, label: string, fallback?: number): number => {
-  if (value === undefined && fallback !== undefined) return fallback
-
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 360)
-    throw new TypeError(`Expected ${label} as a number of degrees from 0 to 360.`)
-
-  return Math.round(value * 100) / 100
-}
+const roundedAngle = (value: number): number => Math.round(value * 100) / 100
 
 const parseChoice = <Choice extends string>(
   value: unknown,
@@ -491,7 +487,8 @@ const parseGradientSeed = (value: unknown): NonNullable<LumenPaletteSeeds['brand
   if (!record(value)) throw new TypeError('Expected brandGradient as an object with a "to" color.')
 
   const to = format(parseSeedColor(value.to, 'brandGradient.to'))
-  const angle = parseAngle(value.angle, 'brandGradient.angle', defaultGradientAngle)
+  const angle =
+    value.angle === undefined ? defaultGradientAngle : roundedAngle(gradientAngle(value.angle, 'brandGradient.angle'))
 
   return value.via === undefined
     ? { to, angle }
@@ -686,26 +683,6 @@ const parseColors = (colors: unknown, scheme: Scheme): Colors => {
   }
 }
 
-const parseGradient = (gradient: unknown, scheme: Scheme): LumenPaletteGradient => {
-  if (!record(gradient)) throw new TypeError(`Expected the ${scheme} brand gradient.`)
-
-  if (!Array.isArray(gradient.stops) || gradient.stops.length !== 3)
-    throw new TypeError(`Expected three ${scheme} brand gradient stops.`)
-
-  const stops: readonly unknown[] = gradient.stops
-
-  const read = (index: 0 | 1 | 2): string => {
-    const value = stops[index]
-    const channels = typeof value === 'string' ? readableChannels(value) : null
-
-    if (!channels) throw new TypeError(`Expected opaque "H S% L%" channels for gradient.${scheme}.stops.${index}.`)
-
-    return format(channels)
-  }
-
-  return { angle: parseAngle(gradient.angle, `gradient.${scheme}.angle`), stops: [read(0), read(1), read(2)] }
-}
-
 /**
  * Validates an untrusted palette, such as stored JSON, and keeps only its semantic color tokens and, when
  * present, its brand gradient.
@@ -717,22 +694,22 @@ export const parseLumenPalette = (input: unknown): LumenPalette => {
 
   if (input.gradient === undefined) return palette
 
-  if (!record(input.gradient)) throw new TypeError('Expected the palette gradient with light and dark stops.')
+  const gradient = parseBrandGradient(input.gradient, value => {
+    const channels = readableChannels(value)
 
-  return {
-    ...palette,
-    gradient: { light: parseGradient(input.gradient.light, 'light'), dark: parseGradient(input.gradient.dark, 'dark') }
-  }
+    return channels && format(channels)
+  })
+
+  gradient.light.angle = roundedAngle(gradient.light.angle)
+  gradient.dark.angle = roundedAngle(gradient.dark.angle)
+
+  return { ...palette, gradient }
 }
 
 const schemeSelectors: Record<Scheme, string> = {
   light: ':where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"])',
   dark: ':where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"])'
 }
-
-// No interpolation space: Dioxus Native and older browsers drop `in oklab` gradients.
-const gradientCss = ({ angle, stops }: LumenPaletteGradient): string =>
-  `linear-gradient(${angle}deg, ${stops.map(stop => `hsl(${stop})`).join(', ')})`
 
 /**
  * Emits CSS that applies the palette wherever `data-lumen-palette="<name>"` is set. Scheme values follow the
@@ -783,19 +760,17 @@ export const exportLumenPaletteCss = (name: string, palette: LumenPalette): stri
   ].join('\n\n')
 }
 
-/**
- * Wraps a palette in a theme pack so the Figma and native exporters can consume it. Theme packs hold colors
- * only, so a brand gradient stays out and those targets show the solid `brand-solid` fill.
- */
+/** Wrap both semantic palettes and their optional, contrast-fitted brand gradient in a portable pack. */
 export const lumenPaletteToThemePack = (
   name: string,
   palette: LumenPalette,
   options: { rootFontSize?: number } = {}
 ): LumenThemePack => {
-  const { light, dark } = parseLumenPalette(palette)
+  const { light, dark, gradient } = parseLumenPalette(palette)
 
   return createLumenThemePack({
     name,
+    ...(gradient ? { brandGradient: gradient } : {}),
     ...(options.rootFontSize === undefined ? {} : { rootFontSize: options.rootFontSize }),
     modes: { light, dark }
   })

@@ -1,3 +1,5 @@
+import { hasReducedMotionScope } from './motion-scope.js'
+
 /** Inline directions drift along the text axis; vertical directions loop within a fixed block size. */
 export type LumenMarqueeDirection = 'start' | 'end' | 'up' | 'down'
 
@@ -98,7 +100,7 @@ const marqueeLoops = (root: HTMLElement): Animation[] => {
 
 /** System or local reduced motion; guarded because some runtimes have no matchMedia. */
 const isLumenMarqueeMotionReduced = (root: HTMLElement, view: Window): boolean =>
-  root.closest('[data-ui-motion="reduce"]') !== null ||
+  hasReducedMotionScope(root) ||
   (typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 const applyLumenMarqueeRate = (root: HTMLElement, rate: number): void => {

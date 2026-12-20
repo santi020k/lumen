@@ -1,6 +1,6 @@
 <h1 align="center">Lumen UI · GPUI</h1>
 
-<p align="center">One-line setup · Live preset and palette switching · Lucide assets · Theme picker · AI workbench widgets for gpui-kit</p>
+<p align="center">One-line setup · Live preset and palette switching · Core controls · Lucide assets · Theme picker · AI workbench widgets for gpui-kit</p>
 
 [Lumen gpui-kit setup and widgets](https://lumen.santi020k.com/docs/frameworks/gpui#lumen-gpui-title)
 
@@ -18,10 +18,11 @@ token crate; this crate adds the runtime pieces that need `gpui-kit`:
 - `LumenThemePicker` switches the eight presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, and native components.
+- Lumen 7 adds buttons, fields, menu choices, status indicators and surfaces for desktop apps.
 
 `gpui-kit` pins Zed's `gpui-pre`, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](../gpui-ce/README.md), which draws the same
-widgets with `gpui-ce`'s own elements.
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](../gpui-ce/README.md) for the theme picker
+and AI workbench widgets.
 
 ## Install
 
@@ -117,9 +118,61 @@ opened or closed it themselves. `resolve_reasoning_open` gives the same answer a
 Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
 `reject_label`, `send_label`, `stop_label`, and `LumenThemePicker::scheme_labels`.
 
+## Core controls in Lumen 7
+
+These controls are in the 7.0 development checkout for `gpui-kit`. The published 6.x crate and
+`lumen-gpui-ce` do not include them.
+
+For file navigation, use `TreeNode::new(id, label).with_children(children)` for each branch.
+Up and Down skip disabled rows, Left and Right close or enter branches, and Home and End move to
+the first and last enabled rows. Enter and Space activate the focused row. Keep the set of open
+IDs in the application so closing a directory preserves the state of its descendants.
+
+Use `LumenAssets::with_fallback(app_assets)` for local files. Lumen icons resolve first, followed
+by the app and then the built-in kit assets.
+
+A toolbar can show the same choices in a row or a dropdown menu. Set `compact` from the layout
+and keep one selected value in the view. The callback receives the option value, even if the
+display label changes with the locale. In the full layout, Tab enters the group once and arrow
+keys skip disabled options. In compact mode, Enter opens the menu and Escape closes it.
+
+```rust
+use lumen_gpui::{ControlSize, Segmented, SelectOption};
+
+let mode = Segmented::new("view")
+    .aria_label("View mode")
+    .size(ControlSize::Sm)
+    .options([
+        SelectOption::new("list", "List"),
+        SelectOption::new("grid", "Grid"),
+    ])
+    .value("list")
+    .compact(true)
+    .on_value_change(|value, _, _| println!("Selected {value}"));
+```
+
+| Component      | Usage                                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Button`       | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
+| `DropdownMenu` | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
+| `Segmented`    | Use the same `SelectOption` values in the full and compact layouts.                                         |
+| `Switch`       | Supply `checked` and handle the next state in `on_change`.                                                  |
+| `Input`        | Keep an `InputState` in the view and set `visual_size` with `ControlSize`.                                  |
+| `Card`         | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
+| `Tree`         | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
+| `SidebarItem`  | Mark a destination as current and add a description, icon or badge.                                         |
+| `Badge`        | Pair a short label with a variant and an optional dot.                                                      |
+| `Spinner`      | Give it a label to announce progress or leave it decorative beside visible text.                            |
+| `Progress`     | Pass a value, maximum and optional value label.                                                             |
+| `StatusDot`    | Set a tone and provide a label if nearby text doesn't name the state.                                       |
+| `Empty`        | Provide a title, description and an optional action.                                                        |
+| `Alert`        | Present a status or error with a title, description and optional icon.                                      |
+| `Eyebrow`      | Add a short label above a heading or group.                                                                 |
+| `Kbd`          | Show a key or shortcut.                                                                                     |
+
 ## Example
 
-Run the workbench, which uses every widget and streams a simulated reply:
+Run the workbench to see the AI widgets stream a simulated reply.
 
 ```sh
 CARGO_TARGET_DIR=/tmp/lumen-gpui-target cargo run --example workbench --manifest-path packages/gpui/Cargo.toml

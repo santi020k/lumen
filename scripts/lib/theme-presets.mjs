@@ -116,14 +116,12 @@ export const generatePresetSwift = (source, presets) => {
     .map(name => `    case ${name === 'default' ? '`default`' : name}`)
     .join(
       '\n'
-    )}\n\n    public var appearance: LumenAppearance {\n        switch self {\n${appearances}\n        }\n    }\n\n    public func colors(for scheme: LumenColorScheme) -> LumenColorPalette {\n        switch (self, scheme) {\n${Object.keys(
+    )}\n\n    public var appearance: LumenAppearance {\n        switch self {\n${appearances}\n        }\n    }\n\n    /// An unresolved .system uses the light palette. Installed themes resolve it against SwiftUI.\n    public func colors(for scheme: LumenColorScheme) -> LumenColorPalette {\n        switch self {\n${Object.keys(
     presets
   )
-    .flatMap(name =>
-      ['light', 'dark'].map(
-        scheme =>
-          `        case (.${name === 'default' ? '`default`' : name}, .${scheme}): LumenPresetColors.${name}${scheme === 'light' ? 'Light' : 'Dark'}`
-      )
+    .map(
+      name =>
+        `        case .${name === 'default' ? '`default`' : name}: scheme == .dark ? LumenPresetColors.${name}Dark : LumenPresetColors.${name}Light`
     )
     .join('\n')}\n        }\n    }\n}\n\npublic enum LumenPresetColors {\n${palettes}\n}\n`
 }

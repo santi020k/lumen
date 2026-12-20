@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::{Glass, compose};
+use crate::motion::transition_attributes;
 
 /// Spacing inside a [`Card`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -58,6 +59,9 @@ impl CardVariant {
 /// Props for [`Card`].
 #[derive(Props, Clone, PartialEq)]
 pub struct CardProps {
+    /// Shared-element name for a browser view transition. Keep it unique on the page.
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Inner spacing.
     #[props(default)]
     pub density: CardDensity,
@@ -81,6 +85,7 @@ pub struct CardProps {
 /// [`CardContent`], and [`CardFooter`].
 #[component]
 pub fn Card(props: CardProps) -> Element {
+    let attributes = transition_attributes(props.attributes, props.transition_name.as_deref());
     let density = format!("ui-card--{}", props.density.as_str());
     let glass_class = props.glass.class("ui-card");
     let class = compose([
@@ -99,7 +104,7 @@ pub fn Card(props: CardProps) -> Element {
             "data-density": props.density.as_str(),
             "data-slot": "card",
             "data-variant": props.variant.as_str(),
-            ..props.attributes,
+            ..attributes,
             {props.children}
         }
     }
@@ -108,6 +113,9 @@ pub fn Card(props: CardProps) -> Element {
 /// Props shared by the card parts.
 #[derive(Props, Clone, PartialEq)]
 pub struct CardPartProps {
+    /// Shared-element name for a browser view transition, for example on a [`CardTitle`].
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -120,9 +128,10 @@ pub struct CardPartProps {
 
 fn card_part(base: &str, slot: &str, props: CardPartProps) -> Element {
     let class = compose([Some(base), props.class.as_deref()]);
+    let attributes = transition_attributes(props.attributes, props.transition_name.as_deref());
 
     rsx! {
-        div { class, "data-slot": slot.to_string(), ..props.attributes, {props.children} }
+        div { class, "data-slot": slot.to_string(), ..attributes, {props.children} }
     }
 }
 

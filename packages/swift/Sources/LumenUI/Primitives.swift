@@ -737,6 +737,34 @@ public struct LumenButtonMetrics: Equatable, Sendable {
     }
 }
 
+private struct LumenButtonInsetKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private extension EnvironmentValues {
+    var lumenButtonInset: CGFloat? {
+        get { self[LumenButtonInsetKey.self] }
+        set { self[LumenButtonInsetKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Override horizontal label insets for Lumen buttons, including zero for flush quiet actions.
+    func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View {
+        environment(\.lumenButtonInset, points.map { $0.isFinite ? max(0, $0) : 0 })
+    }
+}
+
+extension LumenButtonMetrics {
+    var minimumTouchHeight: CGFloat {
+        #if os(iOS) || os(visionOS) || os(watchOS)
+        max(44, minHeight)
+        #else
+        minHeight
+        #endif
+    }
+}
+
 public struct LumenButtonStyle: ButtonStyle {
     private let intent: LumenButtonIntent
     private let tone: LumenButtonTone?
@@ -758,6 +786,7 @@ public struct LumenButtonStyle: ButtonStyle {
 }
 
 private struct LumenButtonBody: View {
+    @Environment(\.lumenButtonInset) private var inset
     @Environment(\.lumenButtonLoading) private var loading
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
@@ -789,7 +818,7 @@ private struct LumenButtonBody: View {
             .frame(minHeight: compact ? LumenToolbarMetrics.controlSize : theme.visibleControlHeight(metrics.minHeight))
             .padding(.horizontal, compact
                 ? LumenToolbarMetrics.horizontalPadding(borderWidth: theme.controlBorderWidth)
-                : metrics.horizontalPadding)
+                : (inset ?? metrics.horizontalPadding))
             .frame(minWidth: compact ? LumenToolbarMetrics.controlSize : nil,
                    maxWidth: toolbar?.vertical == true ? .infinity : nil)
             .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
@@ -810,7 +839,7 @@ private struct LumenButtonBody: View {
             .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
                                               color: theme.colors.line))
             // Compact themes tighten the chrome while the hit target keeps its full height.
-            .frame(minHeight: compact ? nil : metrics.minHeight)
+            .frame(minHeight: compact ? nil : metrics.minimumTouchHeight)
             .contentShape(shape)
             .modifier(LumenToolbarHitTarget(scope: toolbar))
             .opacity(state.opacity)

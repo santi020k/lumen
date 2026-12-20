@@ -54,7 +54,8 @@ describe('migration inventory', () => {
     expect(result.data.publication).toBe('unverified')
     expect(result.data.changes.map(change => change.id)).toEqual(['core-phone-subpath', 'react-flag-loading'])
     expect(result.text).toContain('Lumen 7.0.0 migration (draft).')
-    expect(result.text).toContain('Lumen 7 has no source migration.')
+    expect(result.text).toContain('Lumen 7 has no general source migration.')
+    expect(result.text).toContain('lumen codemod react-native-icons --dry-run')
     expect(result.text).toContain('lumen doctor')
     expect(result.text).toContain('lumen audit-consumer . --version 7.0.0')
     expect(result.text).toContain('@santi020k/lumen-core subpaths')
@@ -78,6 +79,32 @@ describe('migration inventory', () => {
         expect.objectContaining({ id, classification: 'compatibility-review' })
       )
     }
+  })
+
+  it('explains native appearance and slider migration in the relevant package', () => {
+    const swift = getMigration({ packageName: 'LumenUI' })
+    const compose = getMigration({ packageName: 'com.santi020k:lumen-compose' })
+
+    expect(swift.text).toContain('LumenColorScheme.system')
+    expect(compose.text).toContain('showsLabel = false')
+    expect(swift.text).not.toContain('compose-slider')
+  })
+
+  it('offers desktop controls only to the gpui-kit adapter', () => {
+    const gpui = getMigration({ packageName: 'lumen-gpui' })
+
+    expect(gpui.data.changes).toContainEqual(
+      expect.objectContaining({ classification: 'adoption-opportunity', id: 'gpui-desktop-controls' })
+    )
+    expect(getMigration({ packageName: 'lumen-gpui-ce' }).text).not.toContain('gpui-desktop-controls')
+  })
+
+  it('keeps targeted icon guidance in the React Native upgrade', () => {
+    const command = 'lumen codemod react-native-icons --dry-run'
+
+    expect(getMigration({ packageName: '@santi020k/lumen-react-native' }).text).toContain(command)
+    expect(getMigration({ packageName: '@santi020k/lumen-react' }).text).not.toContain(command)
+    expect(getMigration({ targetVersion: '6.0.0' }).text).not.toContain(command)
   })
 
   it('selects v6 explicitly and runs earlier migrations with the CLI that still ships them', () => {

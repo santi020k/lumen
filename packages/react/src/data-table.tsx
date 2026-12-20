@@ -26,6 +26,7 @@ import {
 } from './data-table-model.js'
 import { DataTableViewTableContext } from './data-table-view-context.js'
 import { IconView } from './icon-view.js'
+import { ListMotion } from './list-motion.js'
 import { stickyTableRegionProps } from './table-region.js'
 
 export type DataTableCell =
@@ -822,8 +823,12 @@ export const DataTable = ({
                 {columns.map((column, index) => renderHeader(column, slots[index], headerOptions))}
               </tr>
             </thead>
-            {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
-            <tbody aria-hidden={loading && sortedRows.length === 0 ? 'true' : undefined} role="rowgroup">
+            <ListMotion
+              as="tbody"
+              aria-hidden={loading && sortedRows.length === 0 ? 'true' : undefined}
+              role="rowgroup"
+              sorting={sortMode === 'client' ? criteria : null}
+            >
               {renderBody(
                 sortedRows,
                 {
@@ -853,7 +858,7 @@ export const DataTable = ({
                 },
                 { empty, loading, loadingRows: resolveLoadingRows(loadingRowsProp) }
               )}
-            </tbody>
+            </ListMotion>
           </table>
         ) : (
           children

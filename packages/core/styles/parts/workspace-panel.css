@@ -61,9 +61,9 @@
   .ui-workspace-panel [data-slot="workspace-panel-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+    font-size: var(--ui-text-title);
     font-weight: var(--ui-heading-weight, 700);
-    line-height: 1.15;
+    line-height: var(--ui-text-title-leading);
     letter-spacing: var(--ui-heading-tracking, -0.035em);
     overflow-wrap: anywhere;
     text-wrap: balance;
@@ -74,9 +74,9 @@
   .ui-workspace-panel__header .ui-workspace-panel__title {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+    font-size: var(--ui-text-title);
     font-weight: var(--ui-heading-weight, 700);
-    line-height: 1.15;
+    line-height: var(--ui-text-title-leading);
     letter-spacing: var(--ui-heading-tracking, -0.035em);
     overflow-wrap: anywhere;
     text-wrap: balance;
@@ -214,8 +214,8 @@
 @layer lumen.components {
   @container (min-width: 56rem) {
     .ui-workspace-panel[data-layout="rail"] [data-slot="workspace-panel-title"] {
-      font-size: clamp(1.4rem, 2vw, 2rem);
-      line-height: 1.05;
+      font-size: var(--ui-text-headline);
+      line-height: var(--ui-text-headline-leading);
       letter-spacing: var(--ui-heading-tracking, -0.04em);
     }
   }
@@ -224,8 +224,8 @@
 @layer lumen.components {
   @container (min-width: 56rem) {
     .ui-workspace-panel[data-layout="rail"] .ui-workspace-panel__title {
-      font-size: clamp(1.4rem, 2vw, 2rem);
-      line-height: 1.05;
+      font-size: var(--ui-text-headline);
+      line-height: var(--ui-text-headline-leading);
       letter-spacing: var(--ui-heading-tracking, -0.04em);
     }
   }

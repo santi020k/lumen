@@ -142,6 +142,26 @@ describe('lumen_get_setup targets', () => {
     expect(compose.runtime.code?.code).toContain('LumenTheme {')
   })
 
+  it('installs the Compose add-ons selected by the components and keeps the base example self-contained', () => {
+    const base = setupFor({ target: 'compose' })
+    const setup = setupFor({ components: ['phone-input', 'qr-code'], target: 'compose' })
+    const version = data.meta.packageVersions['com.santi020k:lumen-compose']
+    const gradle = setup.install.snippets.map(snippet => snippet.code).join('\n')
+
+    expect(base.runtime.code?.code).not.toContain('LumenIcons')
+    expect(base.install.snippets).toHaveLength(1)
+
+    for (const name of ['com.santi020k:lumen-compose-phone', 'com.santi020k:lumen-compose-qr']) {
+      expect(adapterVersion(base, name)).toBeUndefined()
+      expect(adapterVersion(setup, name)).toBe(version)
+      expect(setup.components.find(component => component.packageName === name)?.setup[0]).toContain(
+        `implementation("${name}:${version}")`
+      )
+      expect(gradle).toContain(`implementation("${name}:${version}")`)
+      expect(setup.verification.join(' ')).toContain(`${name} ${version}`)
+    }
+  })
+
   it('omits the CLI commands the lumen CLI does not support', () => {
     const native = setupFor({ target: 'swiftui' })
     const web = setupFor({ target: 'astro' })
@@ -268,7 +288,7 @@ describe('lumen_get_setup themes', () => {
       '.lumenThemeScope(.luminous)'
     )
     expect(setupFor({ target: 'swiftui', theme: 'glass' }).theme?.code?.code).toContain(
-      '.lumenTheme(LumenTheme(preset: .glass, scheme: .light))'
+      '.lumenTheme(LumenTheme(preset: .glass, scheme: .system))'
     )
     expect(setupFor({ target: 'compose', theme: 'santi020k' }).theme?.code?.code).toContain(
       'LumenThemeScope(LumenNamedThemes.Santi020k)'

@@ -187,7 +187,7 @@
     margin-block: 2.5rem 1rem;
     border-block-end: 1px solid hsl(var(--line));
     padding-block-end: 0.75rem;
-    font-size: clamp(1.375rem, 3cqi, 1.875rem);
+    font-size: var(--ui-text-headline);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -199,7 +199,7 @@
     margin-block: 2.5rem 1rem;
     border-block-end: 1px solid hsl(var(--line));
     padding-block-end: 0.75rem;
-    font-size: clamp(1.375rem, 3cqi, 1.875rem);
+    font-size: var(--ui-text-headline);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -209,7 +209,7 @@
 @layer lumen.components {
   .ui-prose.ui-prose--editorial > :where(h3) {
     margin-block: 2rem 0.75rem;
-    font-size: clamp(1.125rem, 2.5cqi, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -218,7 +218,7 @@
 @layer lumen.components {
   .ui-prose.ui-prose--editorial > :where(section) > :where(h3) {
     margin-block: 2rem 0.75rem;
-    font-size: clamp(1.125rem, 2.5cqi, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -233,7 +233,7 @@
     padding-block: 0.25rem;
     padding-inline: 1.25rem 0;
     color: hsl(var(--ink));
-    font-size: clamp(1rem, 2.5cqi, 1.125rem);
+    font-size: clamp(var(--ui-text-body), 2.5cqi, var(--ui-text-title-sm));
     line-height: 1.8;
     overflow-wrap: anywhere;
   }

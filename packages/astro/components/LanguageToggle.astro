@@ -9,7 +9,8 @@ import {
   getLumenLocalePair,
   type LumenLocaleOption,
   normalizeLumenLocales,
-  resolveLumenAstroProps
+  resolveLumenAstroProps,
+  resolveLumenLanguageLinks
 } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'button'> {
@@ -18,6 +19,8 @@ interface Props extends HTMLAttributes<'button'> {
   defaultValue?: string
   labelTemplate?: string
   locales?: readonly LumenLocaleOption[]
+  /** Show every translated route instead of the next translation only. */
+  variant?: 'default' | 'segmented'
   storageKey?: string
   value?: string
 }
@@ -31,6 +34,7 @@ const {
   storageKey,
   type = 'button',
   value,
+  variant,
   ...rest
 } = Astro.props
 
@@ -39,26 +43,47 @@ const initialValue = value ?? defaultValue ?? locales[0]?.value
 const { current, next } = getLumenLocalePair(locales, initialValue)
 const accessibleLabel = formatLumenLanguageLabel(labelTemplate, current, next)
 
+const links = resolveLumenLanguageLinks(localeOptions, initialValue, variant)
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-language-toggle'], classProp, className)
 ---
 
-<button
-  type={type}
-  class:list={classList}
-  data-ui-language-toggle
-  data-ui-language-controlled={value === undefined ? undefined : ''}
-  data-ui-language-initial-value={initialValue}
-  data-ui-language-label-template={labelTemplate}
-  data-ui-language-locales={JSON.stringify(locales)}
-  data-ui-language-value={current.value}
-  data-ui-language-next-value={next.value}
-  data-ui-language-storage-key={storageKey}
-  aria-label={accessibleLabel}
-  {...passthrough}
->
-  {
-    Astro.slots.has('default') ?
-      <slot /> :
-      <span data-ui-language-label lang={next.value}>{next.label}</span>
-  }
-</button>
+{
+  links ? (
+    links.length > 0 && (
+      <span class:list={classList} data-variant={variant} data-slot="language-links" id={rest.id} title={rest.title}>
+        {links.map(link => (
+          <a
+            href={link.href}
+            hreflang={link.value}
+            lang={link.value}
+            aria-current={link.current ? 'page' : undefined}
+            aria-label={variant === 'segmented' ? undefined : (rest['aria-label'] ?? formatLumenLanguageLabel(labelTemplate, current, link))}
+          >
+            {variant !== 'segmented' && Astro.slots.has('default') ? <slot /> : link.label}
+          </a>
+        ))}
+      </span>
+    )
+  ) : (
+    <button
+      type={type}
+      class:list={classList}
+      data-ui-language-toggle
+      data-ui-language-controlled={value === undefined ? undefined : ''}
+      data-ui-language-initial-value={initialValue}
+      data-ui-language-label-template={labelTemplate}
+      data-ui-language-locales={JSON.stringify(locales)}
+      data-ui-language-value={current.value}
+      data-ui-language-next-value={next.value}
+      data-ui-language-storage-key={storageKey}
+      aria-label={accessibleLabel}
+      {...passthrough}
+    >
+      {
+        Astro.slots.has('default') ?
+          <slot /> :
+          <span data-ui-language-label lang={next.value}>{next.label}</span>
+      }
+    </button>
+  )
+}

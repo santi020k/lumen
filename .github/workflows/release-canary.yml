@@ -49,10 +49,16 @@ on:
       - "registry/web-api-baseline.json"
       - "registry/web-consumer-evidence.json"
       - "registry/swift-api-baseline.json"
+      - "registry/swift-fonts-api-baseline.json"
+      - "registry/swift-icons-api-baseline.json"
+      - "registry/swift-phone-api-baseline.json"
+      - "registry/swift-tokens-api-baseline.json"
       - "registry/swift-widget-api-baseline.json"
       - "registry/wear-api-classification.json"
       - "registry/release-manifest.json"
       - "scripts/check-swift-api-baseline.mjs"
+      - "scripts/swift-api-products.mjs"
+      - "scripts/swift-api-products.test.mjs"
       - "scripts/check-compose-api-classification.mjs"
       - "scripts/check-approved-release-revision.mjs"
       - "scripts/check-approved-release-revision.test.mjs"
@@ -99,7 +105,6 @@ on:
       - "scripts/prepare-publication.mjs"
       - "quality.yml"
       - ".quality-version"
-      - ".github/actions/setup-quality/action.yml"
       - "scripts/workflow-scope.test.mjs"
       - "scripts/version-packages.mjs"
   workflow_dispatch: {}
@@ -164,12 +169,13 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
       # The release workflow tests plan versions with quality release status.
       - name: Set up Quality
-        uses: ./.github/actions/setup-quality
+        uses: santi020k/quality/actions/setup-quality@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -218,8 +224,9 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-web
@@ -261,8 +268,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           install: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -297,8 +305,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-react-native
@@ -349,8 +358,9 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b89d1ffae989eda64a1476220cb7c8614ee95506 # v4.1.0
+        uses: santi020k/quality/actions/setup-pnpm@b82bbde055109af500c6dce38b2d55970604b565 # v4.3.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-browser-${{ matrix.shard }}

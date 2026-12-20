@@ -36,6 +36,21 @@ import androidx.compose.ui.unit.em
 
 enum class LumenSurfaceMaterial { Solid, Glass }
 
+/** An appearance preference for settings. Pass [isDark] to LumenTheme or LumenThemeScope. */
+enum class LumenColorScheme {
+    System, Light, Dark;
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        System -> systemDark
+        Light -> false
+        Dark -> true
+    }
+
+    /** Read Android's current appearance for System, including configuration changes. */
+    @Composable
+    fun isDark(): Boolean = isDark(isSystemInDarkTheme())
+}
+
 @Immutable
 data class LumenAppearance(
     val radiusScale: Float = 1f,
@@ -151,6 +166,15 @@ data class LumenNamedTheme(
     init {
         require(borderWidth == null || borderWidth in 1f..3f)
     }
+
+    // A palette or gradient override and withBundledFont() keep the preset's motion.
+    internal fun hasStyleOf(preset: LumenNamedTheme): Boolean =
+        this === preset || (
+            radii == preset.radii && controlShape == preset.controlShape && elevation == preset.elevation &&
+                borderWidth == preset.borderWidth && density == preset.density && flatCards == preset.flatCards &&
+                serifHeadings == preset.serifHeadings && inkActions == preset.inkActions &&
+                typography?.copy(fontFamily = null) == preset.typography
+            )
 
     internal fun values(isDark: Boolean): LumenThemeValues {
         val colors = if (isDark) dark else light

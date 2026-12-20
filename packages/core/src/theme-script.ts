@@ -3,7 +3,7 @@
  * paint, so a page never flashes the wrong theme. It follows the theme toggle contract: the same
  * storage key, `data-theme` plus the `dark` class, and the same rule for which theme is dark.
  */
-import { lumenThemeStorageKey } from './theme-toggle.js'
+import { lumenThemeStorageKey, themeScriptMarker } from './theme-toggle.js'
 
 /** The colors the `theme-color` meta tag takes in each mode. */
 export interface LumenThemeScriptColors {
@@ -116,8 +116,10 @@ const themeScriptBody = [
   'if(v!==null&&Object.prototype.hasOwnProperty.call(o.a,v)){v=o.a[v];try{localStorage.setItem(o.k,v)}catch(e){}}',
   'return v!==null&&o.t.indexOf(v)>-1?v:null}',
   'function k(t){return t===o.d||t==="dark"||t.slice(-5)==="-dark"}',
-  // The theme to show: the saved choice, this page's choice, the default, then the system.
-  'function p(){var v=s()||m;if(v)return v;if(o.f!=="system")return o.f;return q&&q.matches?o.d:o.l}',
+  // A failed write leaves a page-local override. An empty override restores system following
+  // when removing the previous stored theme failed.
+  'function v(){return m===null?s():m}',
+  'function p(){var t=v();if(t)return t;if(o.f!=="system")return o.f;return q&&q.matches?o.d:o.l}',
   'function w(e,t){e.setAttribute("data-theme",t);e.classList.toggle("dark",k(t))}',
   // The theme-color meta tag without a media query follows the root's mode.
   'function c(){if(!o.c)return;var h=document.head,n=h&&h.querySelector(\'meta[name="theme-color"]:not([media])\');',
@@ -126,13 +128,15 @@ const themeScriptBody = [
   'if(n.content!==t)n.content=t}',
   'function a(){w(r,p());c()}',
   'a();',
+  `r[Symbol.for(${toInlineJson(themeScriptMarker)})]=o.k;`,
   'if(o.c&&window.MutationObserver)',
   'new MutationObserver(c).observe(r,{attributes:true,attributeFilter:["class","data-theme"]});',
   // Toggles announce each choice; one that returns to the system preference clears it.
   'document.addEventListener("ui:theme-change",function(e){var d=e.detail;',
-  'if(d&&d.storageKey===o.k&&typeof d.theme==="string")m=d.followsSystem?null:d.theme});',
+  'if(d&&d.storageKey===o.k&&typeof d.theme==="string"){var t=d.followsSystem?null:d.theme;',
+  'm=s()===t?null:t||""}});',
   // While nothing is chosen, follow the system and announce the change like a toggle would.
-  'if(o.f==="system"&&q){var g=function(){if(s()||m)return;var b=r.getAttribute("data-theme"),t=p();',
+  'if(o.f==="system"&&q){var g=function(){if(v())return;var b=r.getAttribute("data-theme"),t=p();',
   'if(b===t)return;w(r,t);c();r.dispatchEvent(new CustomEvent("ui:theme-change",{bubbles:true,composed:true,',
   'detail:{followsSystem:true,previousTheme:b||undefined,storageKey:o.k,theme:t}}))};',
   'if(q.addEventListener)q.addEventListener("change",g);else if(q.addListener)q.addListener(g)}',

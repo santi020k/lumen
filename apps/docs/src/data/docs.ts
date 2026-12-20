@@ -1,4 +1,9 @@
-import type { LumenComponentName } from '@santi020k/lumen-core'
+import {
+  formatLumenInstallCommand,
+  type LumenComponentName,
+  type LumenPackageManager,
+  lumenPackageManagers
+} from '@santi020k/lumen-core'
 
 export interface ComponentDoc {
   adapterNotes?: readonly FrameworkUsageNote[]
@@ -48,7 +53,7 @@ type ComponentDocTuple = readonly [name: string, category: ComponentDoc['categor
 
 interface InstallCommand {
   command: string
-  label: 'npm' | 'pnpm' | 'yarn'
+  label: LumenPackageManager
 }
 
 export interface FrameworkSetup {
@@ -82,21 +87,8 @@ export interface ThemeSetup {
   lang: 'css' | 'html' | 'ts'
 }
 
-const packageManagerCommands = [
-  ['pnpm', 'pnpm add'],
-  ['npm', 'npm install'],
-  ['yarn', 'yarn add']
-] as const
-
-const buildInstallCommand =
-  (packages: string[]) =>
-  ([label, command]: (typeof packageManagerCommands)[number]): InstallCommand => ({
-    command: `${command} ${packages.join(' ')}`,
-    label
-  })
-
 const buildInstallCommands = (...packages: string[]): InstallCommand[] =>
-  packageManagerCommands.map(buildInstallCommand(packages))
+  lumenPackageManagers.map(label => ({ command: formatLumenInstallCommand(packages.join(' '), label), label }))
 
 const installCommands = buildInstallCommands('@santi020k/lumen-astro')
 
@@ -3721,7 +3713,13 @@ const apiReferenceByComponent = {
       'locales',
       'LumenLocaleOption[]',
       'English and Spanish',
-      'Defines the ordered locale values and human-readable labels to cycle through.'
+      'Pass label and value to change language in place. Add href to navigate to translated pages with lang and hreflang. Unsafe destinations are omitted.'
+    ),
+    apiRow(
+      'variant',
+      '"default" | "segmented"',
+      '"default"',
+      'In link mode, show the next translation or all translations with aria-current on the active one.'
     ),
     apiRow('defaultValue', 'string', 'first locale', 'Sets the initial locale for uncontrolled usage.'),
     apiRow(
@@ -5064,6 +5062,24 @@ const apiReferenceByComponent = {
   ],
   SiteHeader: [
     apiRow(
+      'items',
+      'LumenSiteHeaderItem[]',
+      '[]',
+      'Pass links or groups with a label and children. Elements takes JSON. Groups open as native disclosures.'
+    ),
+    apiRow(
+      'currentPath',
+      'string',
+      'Astro.url.pathname in Astro',
+      'Marks local links in items with aria-current. Query, hash and trailing slash are ignored. Use current-path in Elements.'
+    ),
+    apiRow(
+      'collapsed',
+      'Astro slot | ReactNode | data-slot="site-header-collapsed"',
+      '-',
+      'Replaces the navigation on narrow screens. Actions remain available.'
+    ),
+    apiRow(
       'brand',
       'Astro slot | ReactNode | data-slot="site-header-brand"',
       '-',
@@ -5176,10 +5192,22 @@ const apiReferenceByComponent = {
   ],
   InstallCommand: [
     apiRow(
+      'managers',
+      'boolean',
+      'false',
+      'Show pnpm, npm, yarn and bun. Pass package names or arguments as command. Each switch updates the command and copy action across the page.'
+    ),
+    apiRow(
+      'operation',
+      '"add" | "dev" | "exec"',
+      '"add"',
+      'Choose the manager command for a dependency, a development dependency or a package runner.'
+    ),
+    apiRow(
       'command',
       'string',
       'required',
-      'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'
+      'The exact text shown and copied, or the arguments when managers is enabled. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'
     ),
     apiRow(
       'prompt',
@@ -7347,9 +7375,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'DataTable does not filter or search. Pair it with FilterBar and filter the rows in your application, or use React DataTableView for search, filters and pagination. Use Table for authored rows and columns, and TreeGrid for hierarchical rows.'
   },
   Dialog: {
-    when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
+    when: 'Use for a task or decision that interrupts the page. Dialog centers by default. In v6, layout="responsive" switches to a bottom drawer at 40rem or less. Use layout="fullscreen" to fill the viewport.',
     distinction:
-      'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content. The dialog opens in the top layer and scrolls its own content; DropdownMenu, Popover and DatePicker panels inside it also open in the top layer, while a Select or Combobox list stays inside the dialog’s scroll area.'
+      'Use AlertDialog for risky decisions, Sheet or Drawer for side panels, and Popover for hints. Dialog scrolls in the top layer. Nested DropdownMenu, Popover and DatePicker panels also use that layer. Select and Combobox lists scroll with Dialog.'
   },
   DialogForm: {
     when: 'Use for a short form inside Dialog or AlertDialog, such as renaming or creating a record. It blocks every way to close the dialog while the request runs, fills the ErrorSummary, focuses the first error, and closes on success.',
@@ -7495,7 +7523,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use RadioGroup for form choices, Select when space is limited, or ToggleGroup when multiple options may be active.'
   },
   Select: {
-    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation. Name it like a native select, with a label whose for matches its id or with aria-label; the enhanced trigger and list reuse that name. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Choose one value from a controlled list. Match the label’s for to the field’s id or set aria-label so the enhanced trigger and list reuse that name. The list opens below the field in the nearest scroll container. It extends a Dialog’s scroll area. An ancestor with overflow: hidden clips it.',
     distinction: 'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
   SettingsRow: {
@@ -7580,12 +7608,12 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   InstallCommand: {
     when: 'Use for a single install or setup command on a landing page, README-style section, or getting-started step.',
     distinction:
-      'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
+      'Use managers for standard package commands, CodeTabs for custom command sequences, Terminal for output, and Code for source files.'
   },
   Terminal: {
     when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
     distinction:
-      'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
+      'Use InstallCommand for one command or its package-manager variants and Code for source files. Color never carries meaning alone; keep the status in the line text.'
   },
   SwipeCard: {
     when: 'Use to triage one item at a time with two choices, such as skip or save, in a deck or a review queue.',
@@ -8547,7 +8575,7 @@ export const componentDocs: ComponentDoc[] = (
       'InstallCommand',
       'Data display',
       'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
-      '<InstallCommand command="pnpm add @santi020k/lumen-astro" label="Install Lumen for Astro" />'
+      '<InstallCommand managers command="@santi020k/lumen-astro" label="Install Lumen for Astro" />'
     ],
     [
       'Item',

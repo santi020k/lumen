@@ -7,6 +7,49 @@ import Testing
     #expect(LumenTheme.dark.scheme == .dark)
 }
 
+@Test func systemPreferenceFollowsTheHostWithoutEnforcingAnAppearance() {
+    #expect(LumenColorScheme.allCases.map(\.rawValue) == ["system", "light", "dark"])
+    #expect(LumenColorScheme(rawValue: "system") == .system)
+    #expect(LumenColorScheme.system.preferredColorScheme == nil)
+    #expect(LumenTheme.system.resolvedPreferredColorScheme(enforceColorScheme: true) == nil)
+    for host in [ColorScheme.light, .dark] {
+        let expected: LumenColorScheme = host == .dark ? .dark : .light
+        #expect(LumenColorScheme.system.resolved(for: host) == expected)
+        #expect(LumenColorScheme.light.resolved(for: host) == .light)
+        #expect(LumenColorScheme.dark.resolved(for: host) == .dark)
+        #expect(LumenTheme.system.resolved(for: host).scheme == expected)
+        #expect(LumenTheme.dark.resolved(for: host).scheme == .dark)
+        #expect(LumenTheme.light.resolved(for: host).scheme == .light)
+    }
+}
+
+@Test func systemThemesKeepCustomTreatmentsAndResolveBothPalettes() {
+    let named = LumenNamedTheme.aura.overridingColors { colors, scheme in
+        colors.overriding(accent: scheme == .dark ? .pink : .purple)
+    }
+    let custom = LumenTheme(named, scheme: .system, textStyles: LumenTextStyles(title: .headline),
+                            fontEnabled: { _ in true })
+    let glass = LumenTheme(preset: .glass, scheme: .system, appearance: LumenAppearance(radiusScale: 2))
+    let fixed = LumenTheme(colors: LumenColors.light.overriding(brand: .green), scheme: .system)
+    for host in [ColorScheme.dark, .light, .dark] {
+        let scheme: LumenColorScheme = host == .dark ? .dark : .light
+        let resolved = custom.resolved(for: host)
+        #expect(resolved.colors.accent == (host == .dark ? .pink : .purple))
+        #expect(resolved.textStyles.title == .headline)
+        #expect(resolved.fontFamily == named.typography?.family)
+        #expect(resolved.named?.motionIntensity == .expressive)
+        #expect(resolved.brandGradient?.stops == named.brandGradient?.stops(for: scheme))
+        let contrast = resolved.increasingContrast()
+        #expect(contrast.colors.line == resolved.colors.inkSoft)
+        #expect(contrast.brandGradient == nil)
+        #expect(glass.resolved(for: host).appearance.radiusScale == 2)
+        #expect(glass.resolved(for: host).colors.canvas == LumenThemePreset.glass.colors(for: scheme).canvas)
+        #expect(fixed.resolved(for: host).colors.brand == .green)
+        #expect(fixed.resolved(for: host).scheme == scheme)
+    }
+    #expect(custom.scheme == .system)
+}
+
 @MainActor @Test func glassPresetsPreserveStatusRolesAndUseSharedAppearance() {
     for scheme in [LumenColorScheme.light, .dark] {
         let theme = LumenTheme(preset: .glass, scheme: scheme)

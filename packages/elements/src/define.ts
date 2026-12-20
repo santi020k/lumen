@@ -73,6 +73,7 @@ import {
   renderLumenIllustrationSvg,
   resolveLumenDataTableRecordValue,
   resolveLumenDateLabels,
+  resolveLumenLanguageLinks,
   resolveLumenLocale,
   resolveLumenNextTheme,
   resolveLumenPaginationTemplateHref,
@@ -1287,6 +1288,7 @@ const elementConfigs = {
   LanguageToggle: {
     baseClassName: 'ui-language-toggle',
     defaults: { 'data-ui-language-toggle': '', role: 'button', tabindex: '0' },
+    observedAttributes: ['default-value', 'label-template', 'locales', 'value', 'variant'],
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
@@ -4545,6 +4547,9 @@ const openContextMenuAt = (menu: HTMLElement, x: number, y: number): void => {
 
 const contextMenuTriggers = new WeakMap<HTMLElement, HTMLElement>()
 
+const activeItemIndex = (items: readonly Element[], active: Element | null) =>
+  active === null ? -1 : items.indexOf(active)
+
 const getScopeActiveElement = (node: Element): Element | null => {
   const root = node.getRootNode()
 
@@ -4640,7 +4645,7 @@ const initContextMenus = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      const currentIndex = items.findIndex(item => item === menu.ownerDocument.activeElement)
+      const currentIndex = activeItemIndex(items, menu.ownerDocument.activeElement)
 
       const nextIndex =
         currentIndex < 0 && event.key === 'ArrowUp'
@@ -5232,18 +5237,16 @@ class LumenIconBehaviorElement extends LumenElement {
     this.#renderIcon()
   }
 
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
+  override attributeChangedCallback(name: string, previous: string | null, value: string | null) {
+    super.attributeChangedCallback(name, previous, value)
+
+    // Server artwork belongs to the first name, even if its request is still pending.
+    if (name === 'name' && previous && previous !== value) this.replaceChildren()
 
     this.#renderIcon()
   }
 
-  // The name whose artwork the element shows, so a newer name's artwork never shows an older icon.
-  #drawnIcon: string | undefined
-
-  #drawIcon(name: string | undefined, svg: string) {
-    this.#drawnIcon = name
-
+  #drawIcon(svg: string) {
     if (svg !== this.innerHTML) {
       this.innerHTML = svg
     }
@@ -5252,23 +5255,15 @@ class LumenIconBehaviorElement extends LumenElement {
   #showIcon(name: string) {
     const svg = renderLoadedLumenIconSvg(name)
 
-    if (svg !== null) {
-      this.#drawIcon(name, svg)
-
-      return
-    }
-
-    // Another icon drawn earlier would be wrong while this one loads; first content is kept.
-    if (this.#drawnIcon !== undefined && this.#drawnIcon !== name) this.#drawIcon(undefined, '')
-
-    this.#loadIcon(name).catch(() => undefined)
+    if (svg === null) this.#loadIcon(name).catch(() => undefined)
+    else this.#drawIcon(svg)
   }
 
   async #loadIcon(name: string) {
     await loadLumenIcon(name)
 
     // An unknown name, or an icon that can't load, leaves the element empty.
-    if (this.getAttribute('name') === name) this.#drawIcon(name, renderLoadedLumenIconSvg(name) ?? '')
+    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
@@ -10803,15 +10798,16 @@ const parseLanguageLocales = (value: string | null): readonly LumenLocaleOption[
 
     if (!isUnknownArray(parsed)) return normalizeLumenLocales(undefined)
 
-    return normalizeLumenLocales(
-      parsed.flatMap(item => {
-        if (!item || typeof item !== 'object' || !('label' in item) || !('value' in item)) return []
+    return parsed.flatMap(item => {
+      if (!item || typeof item !== 'object' || !('label' in item) || !('value' in item)) return []
 
-        const { label, value: localeValue } = item
+      const { label, value: localeValue } = item
+      let href: string | undefined
 
-        return typeof label === 'string' && typeof localeValue === 'string' ? [{ label, value: localeValue }] : []
-      })
-    )
+      if ('href' in item) href = typeof item.href === 'string' ? item.href : ''
+
+      return typeof label === 'string' && typeof localeValue === 'string' ? [{ href, label, value: localeValue }] : []
+    })
   } catch {
     return normalizeLumenLocales(undefined)
   }
@@ -10819,8 +10815,11 @@ const parseLanguageLocales = (value: string | null): readonly LumenLocaleOption[
 
 class LumenLanguageToggleBehaviorElement extends LumenElement {
   private locales = normalizeLumenLocales(undefined)
+  private buttonContent: Node[] | undefined
 
   private readonly handleClick = () => {
+    if (this.buttonContent) return
+
     const { current, next } = getLumenLocalePair(this.locales, this.dataset.uiLanguageValue)
 
     if (!this.hasAttribute('value')) {
@@ -10889,12 +10888,58 @@ class LumenLanguageToggleBehaviorElement extends LumenElement {
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
     super.attributeChangedCallback(name, previousValue, value)
 
-    if (this.isConnected && name && ['default-value', 'label-template', 'locales', 'value'].includes(name))
+    if (this.isConnected && name && ['default-value', 'label-template', 'locales', 'value', 'variant'].includes(name))
       this.#initialize(false)
   }
 
   #initialize(readStorage: boolean): void {
-    this.locales = parseLanguageLocales(this.getAttribute('locales'))
+    const options = parseLanguageLocales(this.getAttribute('locales'))
+    const variant = this.getAttribute('variant') === 'segmented' ? 'segmented' : 'default'
+    const requested =
+      this.getAttribute('value') ?? this.getAttribute('default-value') ?? this.ownerDocument.documentElement.lang
+    const links = resolveLumenLanguageLinks(options, requested, variant)
+
+    this.locales = normalizeLumenLocales(options)
+
+    if (links) {
+      this.buttonContent ??= Array.from(this.childNodes)
+      this.removeAttribute('role')
+      this.removeAttribute('tabindex')
+      this.removeAttribute('aria-label')
+      this.removeAttribute('data-ui-language-toggle')
+      this.dataset.slot = 'language-links'
+      this.dataset.variant = variant
+
+      const { current } = getLumenLocalePair(this.locales, requested)
+      const template = this.getAttribute('label-template') ?? 'Change language from {current} to {next}'
+
+      const fragment = this.ownerDocument.createDocumentFragment()
+      for (const link of links) {
+        const anchor = this.ownerDocument.createElement('a')
+
+        anchor.href = link.href
+        anchor.hreflang = link.value
+        anchor.lang = link.value
+        anchor.textContent = link.label
+        if (link.current) anchor.setAttribute('aria-current', 'page')
+        if (variant === 'default') anchor.setAttribute('aria-label', formatLumenLanguageLabel(template, current, link))
+
+        fragment.append(anchor)
+      }
+      this.replaceChildren(fragment)
+
+      return
+    }
+
+    if (this.buttonContent) {
+      this.replaceChildren(...this.buttonContent)
+      this.buttonContent = undefined
+      this.setAttribute('role', 'button')
+      this.tabIndex = 0
+      this.dataset.uiLanguageToggle = ''
+      delete this.dataset.slot
+      delete this.dataset.variant
+    }
 
     const controlled = this.hasAttribute('value')
     let storedValue: string | null = null
@@ -11755,7 +11800,7 @@ class LumenSpeedDialBehaviorElement extends LumenElement {
     if (!items.length) return
 
     const active = getScopeActiveElement(this)
-    const currentIndex = items.findIndex(item => item === active)
+    const currentIndex = activeItemIndex(items, active)
     const targetIndex = getSpeedDialTargetIndex(event.key, currentIndex, items.length)
 
     event.preventDefault()

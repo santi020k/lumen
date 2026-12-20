@@ -344,7 +344,7 @@
     "group": "foundation"
   },
   "CardTitle": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader { CardTitle { \"Billing\" } }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader { CardTitle { transition_name: \"billing-title\", \"Billing\" } }\n        }\n    }\n}",
     "group": "foundation"
   },
   "CardDescription": {

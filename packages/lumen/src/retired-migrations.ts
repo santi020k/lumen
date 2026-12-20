@@ -13,5 +13,5 @@ export const describeRetiredLumenMigration = (version: string | undefined): stri
     return 'The v5 migration was removed in Lumen 7. Run it with the Lumen 6 CLI first: npx @santi020k/lumen@6 migrate v5 --dry-run'
   }
 
-  return `Lumen 6 and 7 have no source migration. Upgrade every Lumen package together, then run lumen doctor and lumen audit-consumer . --version 7.0.0, and follow ${migrationGuide}.`
+  return `Lumen 6 and 7 have no general source migration. Upgrade every Lumen package together, then run lumen doctor and lumen audit-consumer . --version 7.0.0, and follow ${migrationGuide}. For React Native icons in Lumen 7, preview changes with lumen codemod react-native-icons --dry-run.`
 }

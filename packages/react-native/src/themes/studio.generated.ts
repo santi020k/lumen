@@ -62,5 +62,6 @@ export const studioTheme = {
   "elevation": "ring",
   "borderWidth": 1,
   "density": "compact",
+  "motionIntensity": "calm",
   "flatCards": true
 } as const

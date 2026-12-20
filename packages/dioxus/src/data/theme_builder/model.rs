@@ -1466,7 +1466,7 @@ mod tests {
 }";
 
     /// `Object.keys(createThemeBuilderTokens().tokens)` in JavaScript.
-    const JAVASCRIPT_KEY_ORDER: [&str; 55] = [
+    const JAVASCRIPT_KEY_ORDER: [&str; 57] = [
         "accent",
         "brand",
         "brand-soft",

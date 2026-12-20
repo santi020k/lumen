@@ -349,6 +349,9 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("install-command-managers", || {
+            rsx! { InstallCommand { command: "lumen", managers: true, operation: InstallOperation::Dev } }
+        }),
         ("install-command-default", || {
             rsx! { InstallCommand { command: "pnpm add @santi020k/lumen" } }
         }),

@@ -19,6 +19,15 @@ import org.junit.Test
 
 class NamedThemeTest {
     @Test
+    fun onlySystemFollowsTheDeviceAppearance() {
+        for (systemDark in listOf(false, true, false)) {
+            assertEquals(systemDark, LumenColorScheme.System.isDark(systemDark))
+            assertTrue(LumenColorScheme.Dark.isDark(systemDark))
+            assertFalse(LumenColorScheme.Light.isDark(systemDark))
+        }
+    }
+
+    @Test
     fun classicPreservesTealActionsAndNamesMontserrat() {
         val definition = LumenNamedThemes.Classic
         assertEquals("Montserrat", definition.typography?.family)

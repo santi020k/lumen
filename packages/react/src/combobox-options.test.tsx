@@ -370,6 +370,24 @@ describe('Combobox clear action', () => {
     expect(container.querySelector('[data-ui-combobox-clear]')).toBeNull()
   })
 
+  it('uses Escape on the clear button to dismiss the popup and return focus without clearing', async () => {
+    const changes: string[] = []
+    const { container, input, listbox } = mount(() => <ControlledSelect changes={changes} />)
+    const clear = requireElement(container, '[data-ui-combobox-clear]')
+
+    focus(input)
+    typeInto(input, 'col')
+    focus(clear)
+
+    expect(listbox.hidden).toBe(false)
+    expect((await press(clear, 'Escape')).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(input)
+    expect(listbox.hidden).toBe(true)
+    expect(input.value).toBe('Chile')
+    expect(changes).toEqual([])
+    expect((await press(input, 'Escape')).defaultPrevented).toBe(false)
+  })
+
   it('notifies a controlled consumer and returns focus from the clear button to the input', () => {
     const changes: string[] = []
     const { container, input, listbox } = mount(() => <ControlledCountry changes={changes} initial="cl" />)

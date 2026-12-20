@@ -139,7 +139,7 @@
   .ui-steps__title {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
     line-height: 1.5rem;
     overflow-wrap: anywhere;
@@ -151,7 +151,7 @@
   .ui-steps [data-slot="steps-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
     line-height: 1.5rem;
     overflow-wrap: anywhere;

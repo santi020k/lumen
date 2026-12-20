@@ -159,7 +159,7 @@
   .ui-input--lg {
     min-height: 3.25rem;
     height: 3.25rem;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
   }
 }
 

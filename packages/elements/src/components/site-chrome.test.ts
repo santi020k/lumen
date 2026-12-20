@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // cspell:words contentinfo
-import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import {
   defineLumenAppHeader,
@@ -653,4 +653,18 @@ describe('page chrome child contract and landmarks', () => {
     expect(query(footer, 'a.ui-site-footer__brand').textContent).toBe('Acme')
     expect(query(footer, 'p.ui-site-footer__legal').hidden).toBe(false)
   })
+})
+
+test('updates structured links without discarding authored navigation', () => {
+  const host = mount(
+    '<lumen-site-header><a href="/about">About</a><nav data-slot="site-header-collapsed">Mobile</nav></lumen-site-header>'
+  )
+
+  host.setAttribute('items', JSON.stringify([{ label: 'Learn', children: [{ label: 'Guide', href: '/docs/' }] }]))
+  host.setAttribute('current-path', '/docs')
+  expect(query(host, 'details a').getAttribute('aria-current')).toBe('page')
+  expect(query(host, '[data-slot="site-header-nav"]').hasAttribute('data-has-collapsed')).toBe(true)
+  host.setAttribute('items', '[]')
+  expect(host.querySelector('details')).toBeNull()
+  expect(query(host, 'a[href="/about"]').textContent).toBe('About')
 })

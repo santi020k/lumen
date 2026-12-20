@@ -307,7 +307,7 @@
     }
 
     .ui-card__description {
-      font-size: 0.9375rem;
+      font-size: var(--ui-text-body-md);
       line-height: 1.85;
     }
 

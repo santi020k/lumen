@@ -96,6 +96,9 @@ for `ThemeRegistry::watch_dir(...)`.
 
 ## Runtime custom palettes
 
+In Lumen 7, `LumenColor` and `LumenPalette` work for both presets and custom palettes.
+`LumenColor::rgb(17, 34, 51).to_hex_string()` returns `"#112233"`. The owned names remain aliases.
+
 Generate WCAG AA or AAA light and dark themes from any brand hex color at runtime without extra
 dependencies:
 

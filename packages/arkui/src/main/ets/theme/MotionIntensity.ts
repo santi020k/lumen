@@ -1,4 +1,5 @@
 import { LumenMotion, type LumenSpring } from '../tokens/Tokens.generated'
+import { presetMotionIntensity } from './MotionPresets.generated'
 
 /**
  * How much Lumen components move. It matches lumen-core's `LumenMotionIntensity` and the web's
@@ -44,15 +45,15 @@ const intensityValues: Record<LumenMotionIntensity, LumenMotionIntensityValues> 
   }
 }
 
-/** Reads an uncontrolled intensity; anything unknown moves at standard intensity. */
-export const normalizeLumenMotionIntensity = (value: unknown): LumenMotionIntensity =>
-  value === 'calm' || value === 'expressive' ? value : 'standard'
+/** An explicit intensity overrides the host application's named preset. */
+export const normalizeLumenMotionIntensity = (value: unknown, preset?: string): LumenMotionIntensity =>
+  value === 'calm' || value === 'standard' || value === 'expressive' ? value : presetMotionIntensity(preset)
 
-export const lumenMotionIntensityValues = (value: unknown): LumenMotionIntensityValues =>
-  intensityValues[normalizeLumenMotionIntensity(value)]
+export const lumenMotionIntensityValues = (value: unknown, preset?: string): LumenMotionIntensityValues =>
+  intensityValues[normalizeLumenMotionIntensity(value, preset)]
 
 /** A duration in milliseconds scaled by the intensity and rounded, never negative. */
-export const lumenMotionIntensityDuration = (durationMillis: number, value: unknown): number =>
+export const lumenMotionIntensityDuration = (durationMillis: number, value: unknown, preset?: string): number =>
   Number.isFinite(durationMillis) && durationMillis > 0
-    ? Math.round(durationMillis * lumenMotionIntensityValues(value).durationScale)
+    ? Math.round(durationMillis * lumenMotionIntensityValues(value, preset).durationScale)
     : 0

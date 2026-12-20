@@ -8,6 +8,10 @@
 /** The localStorage key a toggle remembers the visitor's choice under unless it names its own. */
 export const lumenThemeStorageKey = 'lumen-theme'
 
+// The inline script and adapter bundles share this symbol without adding an HTML attribute.
+export const themeScriptMarker = 'lumen.theme-script.storage-key'
+const scriptKey = Symbol.for(themeScriptMarker)
+
 /** Dispatched from the toggle that changed the theme, or from the root; it bubbles out of shadow roots to `window`. */
 export const lumenThemeChangeEventName = 'ui:theme-change'
 
@@ -106,6 +110,11 @@ export const restoreLumenStoredTheme = (
   options: LumenThemeToggleOptions = {}
 ): string | undefined => {
   const { darkTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+
+  // ThemeScript already resolved aliases and rejected unknown values before first paint. A
+  // toggle mounting later must not put the raw stored value back, even when storage is read-only.
+  if (root.dataset.theme && scriptKey in root && root[scriptKey] === storageKey) return undefined
+
   const storedTheme = readLumenStoredTheme(storageKey)
 
   if (!storedTheme || storedTheme === root.dataset.theme) return undefined

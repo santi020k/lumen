@@ -258,8 +258,8 @@ const pack = lumenPaletteToThemePack('Brand', palette)
 - Pass `brandGradient: { to, via?, angle? }` for a [brand gradient](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
   `brand` is the first stop, the middle stop is the Oklab midpoint unless `via` is given, and the angle defaults to
   135. The 17 colors don't change; the result gains `gradient` with `light` and `dark` stops, and
-  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`, and theme
-  packs use the solid brand.
+  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`.
+  `lumenPaletteToThemePack` copies the fitted pair into `pack.brandGradient`.
 - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
   retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. For the dense Lumen 6 Studio
   look, use the Studio product theme instead.
@@ -272,6 +272,11 @@ and Elements language controls. `normalizeLumenLocales` trims labels and values,
 falls back to `lumenDefaultLocales`. `getLumenLocalePair` resolves the current locale and the next
 cyclic option, while `formatLumenLanguageLabel` fills the `{current}` and `{next}` placeholders in
 an accessible-label template.
+
+In Lumen 7, `resolveLumenLanguageLinks(locales, value, "segmented")` returns every safe destination
+and marks the current language. Omit the variant for the next translation. A result of
+`undefined` selects the in-place button. An empty array means the supplied options have no usable
+destination.
 
 ```ts
 import {
@@ -289,6 +294,16 @@ const locales: readonly LumenLocaleOption[] = normalizeLumenLocales([
 const { current, next } = getLumenLocalePair(locales, 'en')
 const label = formatLumenLanguageLabel('Change language from {current} to {next}', current, next)
 ```
+
+## Navigation and install commands in Lumen 7
+
+`resolveLumenSiteHeaderItems(items, currentPath)` accepts links and one level of labelled groups.
+It compares local paths without query strings, hashes or trailing slashes. The header controller
+maintains `--ui-site-header-offset` on the header’s parent and restores it on teardown.
+
+`formatLumenInstallCommand("ui", "npm", "dev")` returns `npm install -D ui`. Use
+`lumenPackageManagers` for the available choices. The web adapters share the page’s preference
+through `readLumenInstallManager`, `selectLumenInstallManager` and `subscribeLumenInstallManager`.
 
 ## Date Helpers
 
@@ -469,7 +484,7 @@ else image.removeAttribute('src')
 
 `@santi020k/lumen-core/icon-loader` loads one Lucide icon at a time, by any name `getLumenIcon`
 takes. Each icon is its own module of a few hundred bytes, so a browser downloads only the icons a
-page shows; the first icon also loads a 35 KB gzip map of icon modules. `getLoadedLumenIcon` returns
+page shows. The first icon also loads the map of icon modules. `getLoadedLumenIcon` returns
 an icon that has already loaded, and registered packs such as `brand:github` are available at once.
 
 ```ts
@@ -480,7 +495,7 @@ element.innerHTML = renderLoadedLumenIconSvg('search') ?? ''
 ```
 
 `@santi020k/lumen-core/icons` holds the whole Lucide-backed map (`lumenIcons`, `lumenIconNames`)
-with `getLumenIcon`, `resolveLumenIconName` and `renderLumenIconSvg`, about 170 KB gzip. Use it on
+with `getLumenIcon`, `resolveLumenIconName` and `renderLumenIconSvg`. Use it on
 servers, in build scripts and on pages that list the catalog. Since Lumen 7 the root entry no longer
 re-exports them; it keeps `registerLumenIconPack`, `createLumenIconElement`, `renderLumenIconDataSvg`
 and the icon types.
@@ -605,8 +620,16 @@ unresolved color values, rule injection and external-resource values instead of 
 palette. JSON retains original CSS units and values. The CSS uses `data-lumen-theme-pack="light"`
 and `data-lumen-theme-pack="dark"` boundaries; the application selects the scheme.
 
+An optional `brandGradient` holds a `light` and a `dark` object. Each has an `angle` from 0 to 360
+degrees and exactly three opaque `H S% L%` strings in `stops`. The CSS sets `--ui-brand-fill` for each
+mode and clears any inherited gradient on a solid pack. The native exporters set
+`appearance.brandGradient` in React Native and `LumenBrandGradient` in SwiftUI and Compose.
+Keep `brand-solid` as the fallback and verify `on-brand` contrast after manually editing stops.
+
 Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
-using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
+using `rootFontSize`, and `STRING` variables for CSS-only values. A gradient adds three `COLOR`
+variables under `color/brand-fill/` and the `FLOAT` angle `appearance/brand-fill/angle` in degrees.
+A STRING shadow or font stack
 still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
 
 Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
@@ -644,8 +667,9 @@ build time. This entrypoint has no runtime registry and allows unused definition
 import { Search, X } from '@santi020k/lumen-core/icon-data'
 ```
 
-Unbundled, this entrypoint loads Lucide's barrel, which imports every icon as its own module, so
-a dev server or server renderer that imports it loads them all. Lumen's own components import the
+Lumen generates the static exports and lazy loaders from the same pinned Lucide catalog. Applications
+can use either API without installing `@lucide/icons`. An unbundled dev server or server renderer
+that imports the static entrypoint loads every icon module. Lumen's own components import the
 few icons they draw from `@santi020k/lumen-core/component-icons` instead, a small copy generated
 from the same catalog.
 

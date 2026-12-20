@@ -32,7 +32,7 @@ catalog:
   "@react-native-community/datetimepicker": 9.2.1
   "@rive-app/canvas": 2.61.0
   "@santi020k/astro-doctor": 2.0.0
-  "@santi020k/commitprompt": ^2.0.0
+  "@santi020k/commitprompt": ^2.1.0
   "@santi020k/og": 2.0.1
   "@santi020k/pawl": 1.0.0
   "@santi020k/theme": 5.0.1

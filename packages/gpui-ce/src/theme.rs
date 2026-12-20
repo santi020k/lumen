@@ -11,8 +11,7 @@ use gpui::{
 };
 use lumen_gpui_theme::{
     LumenAppearance, LumenColor, LumenControlShape, LumenControlTokens, LumenCustomPalette,
-    LumenOwnedColor, LumenOwnedPalette, LumenPalette, LumenPreset, LumenRadii, LumenScheme,
-    LumenThemeSpec, LumenTypography,
+    LumenPalette, LumenPreset, LumenRadii, LumenScheme, LumenThemeSpec, LumenTypography,
 };
 
 /// The Lumen theme an application is showing.
@@ -96,87 +95,47 @@ fn color(token: LumenColor) -> Hsla {
     rgb_to_hsla(rgba(token.to_u32_rgba()))
 }
 
-fn owned(token: LumenOwnedColor) -> Hsla {
-    rgb_to_hsla(rgba(token.to_u32_rgba()))
-}
-
 /// The black or white ink that reads best on `background`, for custom palettes, which don't
 /// carry `on_success` and `on_warning`.
-fn readable_on(background: LumenOwnedColor) -> Hsla {
-    let black = LumenOwnedColor::rgb(0, 0, 0);
-    let white = LumenOwnedColor::rgb(255, 255, 255);
+fn readable_on(background: LumenColor) -> Hsla {
+    let black = LumenColor::rgb(0, 0, 0);
+    let white = LumenColor::rgb(255, 255, 255);
 
     if background.contrast_ratio(black) >= background.contrast_ratio(white) {
-        owned(black)
+        color(black)
     } else {
-        owned(white)
+        color(white)
     }
 }
 
 impl LumenColors {
     fn from_spec(spec: &LumenThemeSpec) -> Self {
-        let LumenPalette {
-            canvas,
-            surface,
-            surface_muted,
-            surface_strong,
-            line,
-            ink,
-            ink_soft,
-            ink_muted,
-            brand,
-            brand_solid,
-            brand_soft,
-            on_brand,
-            accent,
-            success,
-            warning,
-            danger,
-            on_danger,
-        } = spec.palette;
-
         Self {
-            canvas: color(canvas),
-            surface: color(surface),
-            surface_muted: color(surface_muted),
-            surface_strong: color(surface_strong),
-            line: color(line),
-            ink: color(ink),
-            ink_soft: color(ink_soft),
-            ink_muted: color(ink_muted),
-            brand: color(brand),
-            brand_solid: color(brand_solid),
-            brand_soft: color(brand_soft),
-            on_brand: color(on_brand),
-            accent: color(accent),
-            success: color(success),
-            warning: color(warning),
-            danger: color(danger),
-            on_danger: color(on_danger),
             on_success: color(spec.on_success),
             on_warning: color(spec.on_warning),
+            ..Self::from_palette(&spec.palette)
         }
     }
 
-    fn from_palette(palette: &LumenOwnedPalette) -> Self {
+    fn from_palette(palette: &LumenPalette) -> Self {
         Self {
-            canvas: owned(palette.canvas),
-            surface: owned(palette.surface),
-            surface_muted: owned(palette.surface_muted),
-            surface_strong: owned(palette.surface_strong),
-            line: owned(palette.line),
-            ink: owned(palette.ink),
-            ink_soft: owned(palette.ink_soft),
-            ink_muted: owned(palette.ink_muted),
-            brand: owned(palette.brand),
-            brand_solid: owned(palette.brand_solid),
-            brand_soft: owned(palette.brand_soft),
-            on_brand: owned(palette.on_brand),
-            accent: owned(palette.accent),
-            success: owned(palette.success),
-            warning: owned(palette.warning),
-            danger: owned(palette.danger),
-            on_danger: owned(palette.on_danger),
+            canvas: color(palette.canvas),
+            surface: color(palette.surface),
+            surface_muted: color(palette.surface_muted),
+            surface_strong: color(palette.surface_strong),
+            line: color(palette.line),
+            ink: color(palette.ink),
+            ink_soft: color(palette.ink_soft),
+            ink_muted: color(palette.ink_muted),
+            brand: color(palette.brand),
+            brand_solid: color(palette.brand_solid),
+            brand_soft: color(palette.brand_soft),
+            on_brand: color(palette.on_brand),
+            accent: color(palette.accent),
+            success: color(palette.success),
+            warning: color(palette.warning),
+            danger: color(palette.danger),
+            on_danger: color(palette.on_danger),
             on_success: readable_on(palette.success),
             on_warning: readable_on(palette.warning),
         }
@@ -430,24 +389,24 @@ mod tests {
 
         assert_eq!(theme.selection.custom.as_deref(), Some("Kin Jar"));
         assert_eq!(theme.selection.preset, LumenPreset::Luminous);
-        assert_eq!(theme.colors.brand, owned(palette.light.brand));
+        assert_eq!(theme.colors.brand, color(palette.light.brand));
         assert_eq!(theme.typography, LumenPreset::Luminous.light().typography);
 
         let dark = theme.with_scheme(LumenScheme::Dark);
         assert_eq!(dark.selection.custom.as_deref(), Some("Kin Jar"));
         assert_eq!(dark.selection.scheme, LumenScheme::Dark);
-        assert_eq!(dark.colors.brand, owned(palette.dark.brand));
+        assert_eq!(dark.colors.brand, color(palette.dark.brand));
     }
 
     #[test]
     fn readable_ink_follows_contrast() {
         assert_eq!(
-            readable_on(LumenOwnedColor::rgb(250, 204, 21)),
-            owned(LumenOwnedColor::rgb(0, 0, 0))
+            readable_on(LumenColor::rgb(250, 204, 21)),
+            color(LumenColor::rgb(0, 0, 0))
         );
         assert_eq!(
-            readable_on(LumenOwnedColor::rgb(22, 101, 52)),
-            owned(LumenOwnedColor::rgb(255, 255, 255))
+            readable_on(LumenColor::rgb(22, 101, 52)),
+            color(LumenColor::rgb(255, 255, 255))
         );
     }
 

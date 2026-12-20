@@ -26,7 +26,7 @@ pub mod color;
 #[cfg(feature = "fonts")]
 pub mod fonts;
 pub mod generated;
-#[cfg(feature = "icons")]
+#[cfg(any(feature = "icons", feature = "widget-icons"))]
 pub mod icons;
 pub mod palette;
 pub mod theme;

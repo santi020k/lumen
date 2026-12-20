@@ -4,7 +4,8 @@ import {
   type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
   resolveLumenHeadingLevel,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems
 } from '@santi020k/lumen-core'
 
 import {
@@ -241,7 +242,16 @@ export const lumenSiteHeaderElementConfig = {
   },
   baseClassName: 'ui-site-header',
   defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },
-  observedAttributes: ['close-label', 'collapse', 'hide-on-scroll', 'menu-label', 'nav-label', 'sticky'],
+  observedAttributes: [
+    'close-label',
+    'collapse',
+    'current-path',
+    'hide-on-scroll',
+    'items',
+    'menu-label',
+    'nav-label',
+    'sticky'
+  ],
   tagName: 'lumen-site-header'
 } as const satisfies LumenElementConfig
 
@@ -306,6 +316,55 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
   private controller: LumenSiteHeaderController | undefined
   private header: SiteHeaderParts | undefined
 
+  private itemSource: string | undefined
+
+  private syncItems(nav: HTMLElement): void {
+    const raw = this.getAttribute('items')
+    const path = this.getAttribute('current-path')
+    const source = JSON.stringify([raw, path])
+
+    if (this.itemSource === source) return
+    this.itemSource = source
+
+    for (const child of nav.querySelectorAll(':scope > [data-ui-header-item]')) child.remove()
+    if (!raw) return
+
+    let items: unknown
+    try {
+      items = JSON.parse(raw)
+    } catch {
+      return
+    }
+
+    const link = ({ href, label, current }: { href: string; label: string; current: boolean }) => {
+      const anchor = this.ownerDocument.createElement('a')
+      anchor.href = href
+      anchor.textContent = label
+      if (current) anchor.setAttribute('aria-current', 'page')
+      return anchor
+    }
+
+    const fragment = this.ownerDocument.createDocumentFragment()
+    for (const item of resolveLumenSiteHeaderItems(items, path)) {
+      if ('children' in item) {
+        const details = part(this, 'details', 'ui-site-header__submenu', 'site-header-submenu')
+        const summary = this.ownerDocument.createElement('summary')
+        const list = this.ownerDocument.createElement('div')
+
+        details.dataset.uiHeaderItem = ''
+        summary.textContent = item.label
+        for (const child of item.children) list.append(link(child))
+        details.append(summary, list)
+        fragment.append(details)
+      } else {
+        const anchor = link(item)
+        anchor.dataset.uiHeaderItem = ''
+        fragment.append(anchor)
+      }
+    }
+    nav.prepend(fragment)
+  }
+
   /** Opens the collapsed menu. */
   open(): void {
     this.controller?.open()
@@ -335,6 +394,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
     const closeIcon = part(this, 'span', 'ui-site-header__toggle-icon', 'site-header-close-icon')
     const closeLabel = part(this, 'span', 'ui-site-header__toggle-label', 'site-header-close-label')
     const nav = part(this, 'nav', 'ui-site-header__nav', 'site-header-nav')
+    const collapsed = part(this, 'nav', 'ui-site-header__collapsed', 'site-header-collapsed')
     const actions = part(this, 'div', 'ui-site-header__actions', 'site-header-actions')
 
     nextSiteHeaderId += 1
@@ -366,7 +426,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     close.append(closeIcon, closeLabel)
 
-    panel.append(nav, actions)
+    panel.append(nav, collapsed, actions)
 
     inner.append(brand, toggle, panel)
 
@@ -377,7 +437,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
     return {
       fallback: nav,
       nodes: [inner],
-      parts: { 'site-header-actions': actions, 'site-header-brand': brand }
+      parts: { 'site-header-actions': actions, 'site-header-brand': brand, 'site-header-collapsed': collapsed }
     }
   }
 
@@ -386,7 +446,14 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     if (!parts) return
 
-    parts.nav.setAttribute('aria-label', textAttribute(this, 'nav-label', 'Main'))
+    const label = textAttribute(this, 'nav-label', 'Main')
+    const collapsed = this.partElement('site-header-collapsed')
+
+    parts.nav.setAttribute('aria-label', label)
+    collapsed?.setAttribute('aria-label', label)
+    parts.nav.toggleAttribute('data-has-collapsed', Boolean(collapsed && hasContent(collapsed)))
+    this.hideWhenEmpty(collapsed)
+    this.syncItems(parts.nav)
 
     parts.label.textContent = textAttribute(this, 'menu-label', 'Menu')
 

@@ -96,6 +96,14 @@ export default ({ h, L }) => ({
   ),
   'heading-anchor-no-copy': h(L.HeadingAnchor, { copy: false, id: 'api', level: 4 }, 'API'),
   'heading-anchor-no-id': h(L.HeadingAnchor, { id: '  ' }, 'Untitled'),
+  'language-toggle-links': h(L.LanguageToggle, {
+    locales: [
+      { label: 'English', value: 'en', href: '/en' },
+      { label: 'Español', value: 'es', href: '/es' }
+    ],
+    value: 'en',
+    variant: 'segmented'
+  }),
   'language-toggle-default': h(L.LanguageToggle),
   'language-toggle-locales': h(L.LanguageToggle, {
     defaultValue: 'fr',
@@ -239,6 +247,20 @@ export default ({ h, L }) => ({
       { href: '/blank', label: '  ' }
     ],
     title: 'Product'
+  }),
+  'site-header-submenu': h(L.SiteHeader, {
+    id: 'pages',
+    currentPath: '/docs/',
+    collapsed: h('a', { href: '/all' }, 'All'),
+    items: [
+      {
+        label: 'Explore',
+        children: [
+          { label: 'Docs', href: '/docs' },
+          { label: 'Unsafe', href: 'javascript:void(0)' }
+        ]
+      }
+    ]
   }),
   'site-header-default': h(L.SiteHeader, { actions: 'Theme', brand: 'Lumen' }, h('a', { href: '/' }, 'Home')),
   'site-header-id': h(

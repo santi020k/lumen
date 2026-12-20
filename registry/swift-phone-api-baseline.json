@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "module": "LumenPhone",
+  "maturity": "stable",
+  "platforms": {
+    "macOS": {
+      "minimumVersion": "13",
+      "supported": [
+        {
+          "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
+          "kind": "swift.func",
+          "path": ["resolveLumenPhoneNumber(country:input:locale:)"],
+          "precise": "s:10LumenPhone07resolveaB6Number7country5input6localeAA0abD0VAA0aB7CountryV_SS10Foundation6LocaleVtF"
+        },
+        {
+          "declaration": "func sanitizeLumenPhoneInput(_ input: String) -> String",
+          "kind": "swift.func",
+          "path": ["sanitizeLumenPhoneInput(_:)"],
+          "precise": "s:10LumenPhone08sanitizeaB5InputyS2SF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCountryFlag",
+          "kind": "swift.struct",
+          "path": ["LumenCountryFlag"],
+          "precise": "s:10LumenPhone0A11CountryFlagV"
+        },
+        {
+          "declaration": "@MainActor init(regionCode: String, decorative: Bool = false)",
+          "kind": "swift.init",
+          "path": ["LumenCountryFlag", "init(regionCode:decorative:)"],
+          "precise": "s:10LumenPhone0A11CountryFlagV10regionCode10decorativeACSS_Sbtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenCountryFlag", "body"],
+          "precise": "s:10LumenPhone0A11CountryFlagV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneNumberView",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumberView"],
+          "precise": "s:10LumenPhone0aB10NumberViewV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumberView", "body"],
+          "precise": "s:10LumenPhone0aB10NumberViewV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(value: LumenPhoneNumber)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumberView", "init(value:)"],
+          "precise": "s:10LumenPhone0aB10NumberViewV5valueAcA0abC0V_tcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneInput",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneInput"],
+          "precise": "s:10LumenPhone0aB5InputV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, value: Binding<LumenPhoneNumber>, countries: [LumenPhoneCountry]? = nil, locale: Locale = .current, description: String? = nil, errorMessage: String? = nil, showValidationError: Bool = true, invalidNumberMessage: String = \"Enter a complete phone number.\", numberLabel: String = \"Phone number\", countrySelectorLabel: String = \"Country code\", countryPickerTitle: String = \"Select country\", countrySearchLabel: String = \"Search countries\", required: Bool = false, enabled: Bool = true, readOnly: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPhoneInput",
+            "init(_:value:countries:locale:description:errorMessage:showValidationError:invalidNumberMessage:numberLabel:countrySelectorLabel:countryPickerTitle:countrySearchLabel:required:enabled:readOnly:)"
+          ],
+          "precise": "s:10LumenPhone0aB5InputV_5value9countries6locale11description12errorMessage19showValidationError013invalidNumberI011numberLabel015countrySelectorP00Q11PickerTitle0q6SearchP08required7enabled8readOnlyACSS_7SwiftUI7BindingVyAA0abN0VGSayAA0aB7CountryVGSg10Foundation6LocaleVSSSgA3_SbS5SS3btcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneInput", "body"],
+          "precise": "s:10LumenPhone0aB5InputV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenPhoneNumber",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV"
+        },
+        {
+          "declaration": "let nationalNumber: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "nationalNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV08nationalC0SSvp"
+        },
+        {
+          "declaration": "let e164: String?",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "e164"],
+          "precise": "s:10LumenPhone0aB6NumberV4e164SSSgvp"
+        },
+        {
+          "declaration": "static func empty(country: LumenPhoneCountry) -> LumenPhoneNumber",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneNumber", "empty(country:)"],
+          "precise": "s:10LumenPhone0aB6NumberV5empty7countryAcA0aB7CountryV_tFZ"
+        },
+        {
+          "declaration": "init(country: LumenPhoneCountry, nationalNumber: String, e164: String?, isValid: Bool)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumber", "init(country:nationalNumber:e164:isValid:)"],
+          "precise": "s:10LumenPhone0aB6NumberV7country08nationalC04e1647isValidAcA0aB7CountryV_S2SSgSbtcfc"
+        },
+        {
+          "declaration": "let country: LumenPhoneCountry",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "country"],
+          "precise": "s:10LumenPhone0aB6NumberV7countryAA0aB7CountryVvp"
+        },
+        {
+          "declaration": "let isValid: Bool",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "isValid"],
+          "precise": "s:10LumenPhone0aB6NumberV7isValidSbvp"
+        },
+        {
+          "declaration": "struct LumenPhoneCountry",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneCountry"],
+          "precise": "s:10LumenPhone0aB7CountryV"
+        },
+        {
+          "declaration": "init(regionCode: String, callingCode: String, displayName: String)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneCountry", "init(regionCode:callingCode:displayName:)"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCode07callingE011displayNameACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let regionCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "regionCode"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCodeSSvp"
+        },
+        {
+          "declaration": "let callingCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "callingCode"],
+          "precise": "s:10LumenPhone0aB7CountryV11callingCodeSSvp"
+        },
+        {
+          "declaration": "let displayName: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "displayName"],
+          "precise": "s:10LumenPhone0aB7CountryV11displayNameSSvp"
+        },
+        {
+          "declaration": "var pickerLabel: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "pickerLabel"],
+          "precise": "s:10LumenPhone0aB7CountryV11pickerLabelSSvp"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "id"],
+          "precise": "s:10LumenPhone0aB7CountryV2idSSvp"
+        },
+        {
+          "declaration": "var flag: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "flag"],
+          "precise": "s:10LumenPhone0aB7CountryV4flagSSvp"
+        },
+        {
+          "declaration": "enum LumenPhoneCountries",
+          "kind": "swift.enum",
+          "path": ["LumenPhoneCountries"],
+          "precise": "s:10LumenPhone0aB9CountriesO"
+        },
+        {
+          "declaration": "static func all(locale: Locale = .current) -> [LumenPhoneCountry]",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "all(locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO3all6localeSayAA0aB7CountryVG10Foundation6LocaleV_tFZ"
+        },
+        {
+          "declaration": "static func forRegion(_ regionCode: String, locale: Locale = .current) -> LumenPhoneCountry?",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "forRegion(_:locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO9forRegion_6localeAA0aB7CountryVSgSS_10Foundation6LocaleVtFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "iOS": {
+      "minimumVersion": "16",
+      "supported": [
+        {
+          "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
+          "kind": "swift.func",
+          "path": ["resolveLumenPhoneNumber(country:input:locale:)"],
+          "precise": "s:10LumenPhone07resolveaB6Number7country5input6localeAA0abD0VAA0aB7CountryV_SS10Foundation6LocaleVtF"
+        },
+        {
+          "declaration": "func sanitizeLumenPhoneInput(_ input: String) -> String",
+          "kind": "swift.func",
+          "path": ["sanitizeLumenPhoneInput(_:)"],
+          "precise": "s:10LumenPhone08sanitizeaB5InputyS2SF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCountryFlag",
+          "kind": "swift.struct",
+          "path": ["LumenCountryFlag"],
+          "precise": "s:10LumenPhone0A11CountryFlagV"
+        },
+        {
+          "declaration": "@MainActor init(regionCode: String, decorative: Bool = false)",
+          "kind": "swift.init",
+          "path": ["LumenCountryFlag", "init(regionCode:decorative:)"],
+          "precise": "s:10LumenPhone0A11CountryFlagV10regionCode10decorativeACSS_Sbtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenCountryFlag", "body"],
+          "precise": "s:10LumenPhone0A11CountryFlagV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneNumberView",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumberView"],
+          "precise": "s:10LumenPhone0aB10NumberViewV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumberView", "body"],
+          "precise": "s:10LumenPhone0aB10NumberViewV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(value: LumenPhoneNumber)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumberView", "init(value:)"],
+          "precise": "s:10LumenPhone0aB10NumberViewV5valueAcA0abC0V_tcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneInput",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneInput"],
+          "precise": "s:10LumenPhone0aB5InputV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, value: Binding<LumenPhoneNumber>, countries: [LumenPhoneCountry]? = nil, locale: Locale = .current, description: String? = nil, errorMessage: String? = nil, showValidationError: Bool = true, invalidNumberMessage: String = \"Enter a complete phone number.\", numberLabel: String = \"Phone number\", countrySelectorLabel: String = \"Country code\", countryPickerTitle: String = \"Select country\", countrySearchLabel: String = \"Search countries\", required: Bool = false, enabled: Bool = true, readOnly: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPhoneInput",
+            "init(_:value:countries:locale:description:errorMessage:showValidationError:invalidNumberMessage:numberLabel:countrySelectorLabel:countryPickerTitle:countrySearchLabel:required:enabled:readOnly:)"
+          ],
+          "precise": "s:10LumenPhone0aB5InputV_5value9countries6locale11description12errorMessage19showValidationError013invalidNumberI011numberLabel015countrySelectorP00Q11PickerTitle0q6SearchP08required7enabled8readOnlyACSS_7SwiftUI7BindingVyAA0abN0VGSayAA0aB7CountryVGSg10Foundation6LocaleVSSSgA3_SbS5SS3btcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneInput", "body"],
+          "precise": "s:10LumenPhone0aB5InputV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenPhoneNumber",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV"
+        },
+        {
+          "declaration": "let nationalNumber: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "nationalNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV08nationalC0SSvp"
+        },
+        {
+          "declaration": "let e164: String?",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "e164"],
+          "precise": "s:10LumenPhone0aB6NumberV4e164SSSgvp"
+        },
+        {
+          "declaration": "static func empty(country: LumenPhoneCountry) -> LumenPhoneNumber",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneNumber", "empty(country:)"],
+          "precise": "s:10LumenPhone0aB6NumberV5empty7countryAcA0aB7CountryV_tFZ"
+        },
+        {
+          "declaration": "init(country: LumenPhoneCountry, nationalNumber: String, e164: String?, isValid: Bool)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumber", "init(country:nationalNumber:e164:isValid:)"],
+          "precise": "s:10LumenPhone0aB6NumberV7country08nationalC04e1647isValidAcA0aB7CountryV_S2SSgSbtcfc"
+        },
+        {
+          "declaration": "let country: LumenPhoneCountry",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "country"],
+          "precise": "s:10LumenPhone0aB6NumberV7countryAA0aB7CountryVvp"
+        },
+        {
+          "declaration": "let isValid: Bool",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "isValid"],
+          "precise": "s:10LumenPhone0aB6NumberV7isValidSbvp"
+        },
+        {
+          "declaration": "struct LumenPhoneCountry",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneCountry"],
+          "precise": "s:10LumenPhone0aB7CountryV"
+        },
+        {
+          "declaration": "init(regionCode: String, callingCode: String, displayName: String)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneCountry", "init(regionCode:callingCode:displayName:)"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCode07callingE011displayNameACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let regionCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "regionCode"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCodeSSvp"
+        },
+        {
+          "declaration": "let callingCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "callingCode"],
+          "precise": "s:10LumenPhone0aB7CountryV11callingCodeSSvp"
+        },
+        {
+          "declaration": "let displayName: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "displayName"],
+          "precise": "s:10LumenPhone0aB7CountryV11displayNameSSvp"
+        },
+        {
+          "declaration": "var pickerLabel: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "pickerLabel"],
+          "precise": "s:10LumenPhone0aB7CountryV11pickerLabelSSvp"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "id"],
+          "precise": "s:10LumenPhone0aB7CountryV2idSSvp"
+        },
+        {
+          "declaration": "var flag: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "flag"],
+          "precise": "s:10LumenPhone0aB7CountryV4flagSSvp"
+        },
+        {
+          "declaration": "enum LumenPhoneCountries",
+          "kind": "swift.enum",
+          "path": ["LumenPhoneCountries"],
+          "precise": "s:10LumenPhone0aB9CountriesO"
+        },
+        {
+          "declaration": "static func all(locale: Locale = .current) -> [LumenPhoneCountry]",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "all(locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO3all6localeSayAA0aB7CountryVG10Foundation6LocaleV_tFZ"
+        },
+        {
+          "declaration": "static func forRegion(_ regionCode: String, locale: Locale = .current) -> LumenPhoneCountry?",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "forRegion(_:locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO9forRegion_6localeAA0aB7CountryVSgSS_10Foundation6LocaleVtFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "tvOS": {
+      "minimumVersion": "16",
+      "supported": [],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "visionOS": {
+      "minimumVersion": "1",
+      "supported": [
+        {
+          "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
+          "kind": "swift.func",
+          "path": ["resolveLumenPhoneNumber(country:input:locale:)"],
+          "precise": "s:10LumenPhone07resolveaB6Number7country5input6localeAA0abD0VAA0aB7CountryV_SS10Foundation6LocaleVtF"
+        },
+        {
+          "declaration": "func sanitizeLumenPhoneInput(_ input: String) -> String",
+          "kind": "swift.func",
+          "path": ["sanitizeLumenPhoneInput(_:)"],
+          "precise": "s:10LumenPhone08sanitizeaB5InputyS2SF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCountryFlag",
+          "kind": "swift.struct",
+          "path": ["LumenCountryFlag"],
+          "precise": "s:10LumenPhone0A11CountryFlagV"
+        },
+        {
+          "declaration": "@MainActor init(regionCode: String, decorative: Bool = false)",
+          "kind": "swift.init",
+          "path": ["LumenCountryFlag", "init(regionCode:decorative:)"],
+          "precise": "s:10LumenPhone0A11CountryFlagV10regionCode10decorativeACSS_Sbtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenCountryFlag", "body"],
+          "precise": "s:10LumenPhone0A11CountryFlagV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneNumberView",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumberView"],
+          "precise": "s:10LumenPhone0aB10NumberViewV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumberView", "body"],
+          "precise": "s:10LumenPhone0aB10NumberViewV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(value: LumenPhoneNumber)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumberView", "init(value:)"],
+          "precise": "s:10LumenPhone0aB10NumberViewV5valueAcA0abC0V_tcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenPhoneInput",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneInput"],
+          "precise": "s:10LumenPhone0aB5InputV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, value: Binding<LumenPhoneNumber>, countries: [LumenPhoneCountry]? = nil, locale: Locale = .current, description: String? = nil, errorMessage: String? = nil, showValidationError: Bool = true, invalidNumberMessage: String = \"Enter a complete phone number.\", numberLabel: String = \"Phone number\", countrySelectorLabel: String = \"Country code\", countryPickerTitle: String = \"Select country\", countrySearchLabel: String = \"Search countries\", required: Bool = false, enabled: Bool = true, readOnly: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPhoneInput",
+            "init(_:value:countries:locale:description:errorMessage:showValidationError:invalidNumberMessage:numberLabel:countrySelectorLabel:countryPickerTitle:countrySearchLabel:required:enabled:readOnly:)"
+          ],
+          "precise": "s:10LumenPhone0aB5InputV_5value9countries6locale11description12errorMessage19showValidationError013invalidNumberI011numberLabel015countrySelectorP00Q11PickerTitle0q6SearchP08required7enabled8readOnlyACSS_7SwiftUI7BindingVyAA0abN0VGSayAA0aB7CountryVGSg10Foundation6LocaleVSSSgA3_SbS5SS3btcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneInput", "body"],
+          "precise": "s:10LumenPhone0aB5InputV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenPhoneNumber",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV"
+        },
+        {
+          "declaration": "let nationalNumber: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "nationalNumber"],
+          "precise": "s:10LumenPhone0aB6NumberV08nationalC0SSvp"
+        },
+        {
+          "declaration": "let e164: String?",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "e164"],
+          "precise": "s:10LumenPhone0aB6NumberV4e164SSSgvp"
+        },
+        {
+          "declaration": "static func empty(country: LumenPhoneCountry) -> LumenPhoneNumber",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneNumber", "empty(country:)"],
+          "precise": "s:10LumenPhone0aB6NumberV5empty7countryAcA0aB7CountryV_tFZ"
+        },
+        {
+          "declaration": "init(country: LumenPhoneCountry, nationalNumber: String, e164: String?, isValid: Bool)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneNumber", "init(country:nationalNumber:e164:isValid:)"],
+          "precise": "s:10LumenPhone0aB6NumberV7country08nationalC04e1647isValidAcA0aB7CountryV_S2SSgSbtcfc"
+        },
+        {
+          "declaration": "let country: LumenPhoneCountry",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "country"],
+          "precise": "s:10LumenPhone0aB6NumberV7countryAA0aB7CountryVvp"
+        },
+        {
+          "declaration": "let isValid: Bool",
+          "kind": "swift.property",
+          "path": ["LumenPhoneNumber", "isValid"],
+          "precise": "s:10LumenPhone0aB6NumberV7isValidSbvp"
+        },
+        {
+          "declaration": "struct LumenPhoneCountry",
+          "kind": "swift.struct",
+          "path": ["LumenPhoneCountry"],
+          "precise": "s:10LumenPhone0aB7CountryV"
+        },
+        {
+          "declaration": "init(regionCode: String, callingCode: String, displayName: String)",
+          "kind": "swift.init",
+          "path": ["LumenPhoneCountry", "init(regionCode:callingCode:displayName:)"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCode07callingE011displayNameACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let regionCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "regionCode"],
+          "precise": "s:10LumenPhone0aB7CountryV10regionCodeSSvp"
+        },
+        {
+          "declaration": "let callingCode: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "callingCode"],
+          "precise": "s:10LumenPhone0aB7CountryV11callingCodeSSvp"
+        },
+        {
+          "declaration": "let displayName: String",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "displayName"],
+          "precise": "s:10LumenPhone0aB7CountryV11displayNameSSvp"
+        },
+        {
+          "declaration": "var pickerLabel: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "pickerLabel"],
+          "precise": "s:10LumenPhone0aB7CountryV11pickerLabelSSvp"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "id"],
+          "precise": "s:10LumenPhone0aB7CountryV2idSSvp"
+        },
+        {
+          "declaration": "var flag: String { get }",
+          "kind": "swift.property",
+          "path": ["LumenPhoneCountry", "flag"],
+          "precise": "s:10LumenPhone0aB7CountryV4flagSSvp"
+        },
+        {
+          "declaration": "enum LumenPhoneCountries",
+          "kind": "swift.enum",
+          "path": ["LumenPhoneCountries"],
+          "precise": "s:10LumenPhone0aB9CountriesO"
+        },
+        {
+          "declaration": "static func all(locale: Locale = .current) -> [LumenPhoneCountry]",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "all(locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO3all6localeSayAA0aB7CountryVG10Foundation6LocaleV_tFZ"
+        },
+        {
+          "declaration": "static func forRegion(_ regionCode: String, locale: Locale = .current) -> LumenPhoneCountry?",
+          "kind": "swift.type.method",
+          "path": ["LumenPhoneCountries", "forRegion(_:locale:)"],
+          "precise": "s:10LumenPhone0aB9CountriesO9forRegion_6localeAA0aB7CountryVSgSS_10Foundation6LocaleVtFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "watchOS": {
+      "minimumVersion": "9",
+      "supported": [],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    }
+  }
+}

@@ -149,7 +149,7 @@ struct ComponentsCatalogView: View {
     @State private var playgroundSection = PlaygroundCatalogSection.appUI
     @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
-    @Binding private var themePreference: PlaygroundThemePreference
+    @Binding private var themePreference: LumenColorScheme
     @State private var notificationsEnabled = true
     @State private var notes = "Native components now share one documented contract."
     @State private var phoneNumber = LumenPhoneNumber.empty(
@@ -185,7 +185,7 @@ struct ComponentsCatalogView: View {
     private let componentNames = PlaygroundCatalog.componentNames
 
     init(
-        themePreference: Binding<PlaygroundThemePreference>,
+        themePreference: Binding<LumenColorScheme>,
         componentFilter: String? = nil,
         initialCategory: PlaygroundComponentCategory = .all,
         initialSection: PlaygroundCatalogSection = .appUI
@@ -431,10 +431,10 @@ struct ComponentsCatalogView: View {
 
     private var themeButton: some View {
         LumenIconButton(
-            name: themePreference == .dark ? .sun : .moon,
-            label: themePreference == .dark ? "Use light theme" : "Use dark theme"
+            name: theme.scheme == .dark ? .sun : .moon,
+            label: theme.scheme == .dark ? "Use light theme" : "Use dark theme"
         ) {
-            themePreference = themePreference == .dark ? .light : .dark
+            themePreference = theme.scheme == .dark ? .light : .dark
         }
     }
 
@@ -931,7 +931,8 @@ struct ComponentsCatalogView: View {
                             value: $progress,
                             in: 0...100,
                             step: 1,
-                            valueLabel: "\(Int(progress))%"
+                            valueLabel: "\(Int(progress))%",
+                            tone: progress == 100 ? .success : .brand
                         )
                     }
                     if matches("Range slider") {
@@ -1474,7 +1475,7 @@ private enum CatalogSection {
 }
 
 /// An open section header above one contained preview surface. Settings rows use
-/// `PlaygroundSettingsSection`, which holds a Lumen settings group instead of a card.
+/// `LumenSettingsSection`, which holds a Lumen settings group instead of a card.
 struct PlaygroundSection<Content: View>: View {
     private let content: Content
     private let description: LocalizedStringKey

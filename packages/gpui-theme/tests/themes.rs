@@ -31,15 +31,15 @@ fn all_presets_and_schemes_pass_color_and_contrast_invariants() {
                 preset.slug()
             );
             assert!(
-                json.contains(spec.palette.canvas.hex),
+                json.contains(&spec.palette.canvas.to_hex_string()),
                 "missing canvas hex {} in {} JSON",
-                spec.palette.canvas.hex,
+                spec.palette.canvas.to_hex_string(),
                 spec.name
             );
             assert!(
-                json.contains(spec.palette.brand_solid.hex),
+                json.contains(&spec.palette.brand_solid.to_hex_string()),
                 "missing brand_solid hex {} in {} JSON",
-                spec.palette.brand_solid.hex,
+                spec.palette.brand_solid.to_hex_string(),
                 spec.name
             );
 
@@ -93,7 +93,7 @@ fn all_presets_and_schemes_pass_color_and_contrast_invariants() {
 
 #[test]
 fn color_packing_matches_gpui_rgb_and_rgba_conventions() {
-    let color = LumenColor::rgb("#123456", 0x12, 0x34, 0x56);
+    let color = LumenColor::rgb(0x12, 0x34, 0x56);
     assert_eq!(color.to_u32_rgb(), 0x0012_3456);
     assert_eq!(color.to_u32_rgba(), 0x1234_56FF);
     assert_eq!(color.with_alpha(0x80).to_u32_rgba(), 0x1234_5680);
@@ -151,7 +151,7 @@ fn aura_preset_glows_with_geist_and_a_solid_brand_fill() {
         assert_eq!(spec.typography.heading_weight, 600);
         let primary = format!(
             "\"button.primary.background\": \"{}\"",
-            spec.palette.brand_solid.hex
+            spec.palette.brand_solid.to_hex_string()
         );
         assert!(
             json.contains(&primary),
@@ -290,4 +290,13 @@ fn icons_feature_renders_valid_lucide_svg_assets() {
         .expect("canonical asset path resolves");
     assert_eq!(bytes, svg.into_bytes());
     assert_eq!(icons::load_asset_path("images/logo.png"), None);
+}
+
+#[test]
+fn runtime_and_generated_colors_are_interchangeable() {
+    let color: lumen_gpui_theme::LumenOwnedColor = LumenColor::rgb(17, 34, 51);
+    assert_eq!(LumenColor::from_hex("#123"), Some(color));
+    assert_eq!(color.to_hex_string(), "#112233");
+    assert_eq!(LumenColor::from_hex("#a\u{e9}abc"), None);
+    assert_eq!(LumenColor::from_hex("#+1+2+3"), None);
 }

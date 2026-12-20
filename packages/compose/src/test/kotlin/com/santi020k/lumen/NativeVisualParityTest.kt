@@ -88,6 +88,21 @@ class NativeVisualParityTest {
     }
 
     @Test
+    fun slidersUseTheSelectedMetricToneUntilDisabled() {
+        for (colors in listOf(light, dark, dark.copy(warning = Color.Magenta))) {
+            val tones = mapOf(
+                LumenMetricTone.Brand to colors.brand, LumenMetricTone.Accent to colors.accent,
+                LumenMetricTone.Neutral to colors.inkMuted, LumenMetricTone.Success to colors.success,
+                LumenMetricTone.Warning to colors.warning, LumenMetricTone.Danger to colors.danger
+            )
+            for (tone in LumenMetricTone.entries) {
+                assertEquals(tones.getValue(tone), lumenSliderActiveColor(colors, enabled = true, tone = tone))
+                assertEquals(colors.inkMuted, lumenSliderActiveColor(colors, enabled = false, tone = tone))
+            }
+        }
+    }
+
+    @Test
     fun slidersDrawStepTicksOnlyForTenIntervalsOrFewer() {
         assertEquals(0, lumenSliderTickCount(0))
         assertEquals(0, lumenSliderTickCount(-4))

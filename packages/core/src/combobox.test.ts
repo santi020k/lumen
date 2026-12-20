@@ -740,6 +740,58 @@ describe('Combobox select mode', () => {
     expect(input.value).toBe('Japan')
   })
 
+  it('tracks the choice and late labels while focused without overwriting a query', async () => {
+    const { input, hidden, list } = selectFixture('co')
+
+    input.focus()
+    hidden.value = 'br'
+    await Promise.resolve()
+    expect(input.value).toBe('br')
+
+    list.insertAdjacentHTML('beforeend', '<button type="button" role="option" data-value="br">Brazil</button>')
+    await Promise.resolve()
+    expect(input.value).toBe('Brazil')
+    expect(list.hidden).toBe(false)
+
+    type(input, 'col')
+    hidden.value = 'jp'
+    await Promise.resolve()
+    expect(input.value).toBe('col')
+    expect(visibleLabels(list)).toEqual(['Colombia'])
+
+    press(input, 'Escape')
+    expect(input.value).toBe('Japan')
+  })
+
+  it('preserves composing text when the application updates the choice', async () => {
+    const { input, hidden } = selectFixture('co')
+
+    input.focus()
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    type(input, 'に')
+    hidden.value = 'jp'
+    await Promise.resolve()
+    expect(input.value).toBe('に')
+
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    input.blur()
+    expect(input.value).toBe('Japan')
+  })
+
+  it('keeps a separately disabled submission control disabled when the field is enabled again', async () => {
+    const form = document.createElement('form')
+    const { input, hidden } = selectFixture('co', form)
+
+    hidden.disabled = true
+    input.disabled = true
+    await Promise.resolve()
+    input.disabled = false
+    await Promise.resolve()
+
+    expect(hidden.disabled).toBe(true)
+    expect(new FormData(form).has('country')).toBe(false)
+  })
+
   it('shows a value that no option carries as text', () => {
     const { input } = selectFixture('br')
 
@@ -820,6 +872,21 @@ describe('Combobox clear button and no-match status', () => {
     clear.dispatchEvent(press)
 
     expect(press.defaultPrevented).toBe(true)
+  })
+
+  it('dismisses the popup with Escape from the clear button before an enclosing control', () => {
+    const { input, clear, list } = partsFixture({ mode: 'select', value: 'co' })
+
+    input.focus()
+    type(input, 'jap')
+    clear.focus()
+    expect(list.hidden).toBe(false)
+    expect(press(clear, 'Escape', { isComposing: true }).defaultPrevented).toBe(false)
+    expect(press(clear, 'Escape').defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('Colombia')
+    expect(list.hidden).toBe(true)
+    expect(press(input, 'Escape').defaultPrevented).toBe(false)
   })
 
   it('clears the choice in select mode', () => {

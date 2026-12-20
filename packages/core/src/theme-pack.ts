@@ -1,4 +1,4 @@
-import type { LumenFigmaVariable } from './figma.js'
+import { hslTokenToFigmaColor, type LumenFigmaVariable } from './figma.js'
 import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   exportThemeCss,
@@ -7,6 +7,7 @@ import {
   lumenSemanticColorTokenNames,
   lumenTokenNames
 } from './theme.js'
+import { type BrandGradient, gradientCss, parseBrandGradient } from './theme-gradient.js'
 
 export interface LumenThemePack {
   schemaVersion: 1
@@ -14,12 +15,15 @@ export interface LumenThemePack {
   /** Explicit conversion basis for rem values in design and native output; web CSS retains rem. */
   rootFontSize: number
   modes: { light: LumenThemeTokens; dark: LumenThemeTokens }
+  /** Resolved stops per mode. The semantic brand-solid color remains the solid fallback. */
+  brandGradient?: BrandGradient
 }
 
 export interface LumenThemePackInput {
   name: string
   rootFontSize?: number
   modes: LumenThemePack['modes']
+  brandGradient?: BrandGradient
 }
 
 export type LumenThemePackFigmaVariable =
@@ -89,6 +93,13 @@ const validColor = (value: string): boolean => {
   const alpha = pieces[1]?.trim()
 
   return pieces.length <= 2 && validChannels(channels) && validAlpha(alpha)
+}
+
+const gradientStop = (value: string): string | null => {
+  const channels = value.split(' ')
+  const hue = Number(channels[0])
+
+  return validChannels(channels) && hue >= 0 && hue <= 360 ? value : null
 }
 
 /** Numeric dimensions are exported as px; unsupported expressions are never guessed. */
@@ -173,6 +184,9 @@ export const parseLumenThemePack = (input: unknown): LumenThemePack => {
     schemaVersion: 1,
     name: input.name.trim(),
     rootFontSize: input.rootFontSize,
+    ...(input.brandGradient === undefined
+      ? {}
+      : { brandGradient: parseBrandGradient(input.brandGradient, gradientStop) }),
     modes: { light, dark }
   }
 }
@@ -194,11 +208,16 @@ export const exportLumenThemePackCss = (input: LumenThemePack): string => {
   return (['light', 'dark'] as const)
     .map(scheme => {
       const selector = `[data-lumen-theme-pack="${scheme}"]`
+      const fill = pack.brandGradient ? gradientCss(pack.brandGradient[scheme]) : 'initial'
 
-      return `${selector} { color-scheme: ${scheme}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
+      return `${selector} { color-scheme: ${scheme}; --ui-brand-fill: ${fill}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
     })
     .join('\n\n')
 }
+
+// Figma COLOR variables describe the stops individually. An adapter binds them to a gradient paint.
+export const gradientStopVariables = ['color/brand-fill/start', 'color/brand-fill/mid', 'color/brand-fill/end'] as const
+export const gradientAngleVariable = 'appearance/brand-fill/angle'
 
 /** Both modes share variable names; dimensions use FLOAT while CSS-only values remain STRING. */
 export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePackFigmaCollection => {
@@ -219,6 +238,29 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
       const tokens = pack.modes[scheme]
       const colorMode = createFigmaColorCollection(tokens).modes[0]
       const variables: LumenThemePackFigmaVariable[] = [...(colorMode?.variables ?? [])]
+      const gradient = pack.brandGradient?.[scheme]
+
+      if (gradient) {
+        for (const index of [0, 1, 2] as const) {
+          const stop = gradient.stops[index]
+
+          variables.push({
+            cssValue: `hsl(${stop})`,
+            description: 'Opaque brand gradient stop.',
+            name: gradientStopVariables[index],
+            type: 'COLOR',
+            value: hslTokenToFigmaColor(stop)
+          })
+        }
+
+        variables.push({
+          cssValue: `${gradient.angle}deg`,
+          description: 'Brand gradient angle in CSS degrees.',
+          name: gradientAngleVariable,
+          type: 'FLOAT',
+          value: gradient.angle
+        })
+      }
 
       for (const token of lumenTokenNames) {
         const value = tokens[token]

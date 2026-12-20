@@ -76,4 +76,14 @@ describe('Lumen React Native phone recipes', () => {
     expect(isLumenPhoneValueAwaitingEngine(loaded, resolved)).toBe(false)
     expect(resolveLumenPhoneControlledValue(loaded, [unitedStates], resolved)).toBe(resolved)
   })
+
+  it('validates an early edit in the current country when the picker has no choices', () => {
+    const unitedStates = country('US')
+    const typed = createLumenPhoneResolver(null, [], {}).resolveOffered(unitedStates, '2015550123')
+    const resolved = resolveLumenPhoneControlledValue(createLumenPhoneResolver(engine, [], {}), [], typed)
+
+    expect(resolved).toEqual(resolveLumenPhoneNumber(unitedStates, '2015550123'))
+    expect(resolved.e164).toBe('+12015550123')
+    expect(resolved.isValid).toBe(true)
+  })
 })

@@ -325,7 +325,8 @@ the pinned dependency and generator policy.
 
 ## Image
 
-A responsive image with Lumen's fit, radius, and dark-mode treatments.
+A responsive image with Lumen's fit, radius, and dark-mode treatments. Set `transition_name`
+to the same unique value in both views to share the image during a browser view transition.
 
 ```rust
 rsx! {
@@ -383,7 +384,11 @@ pointer; Dioxus Native cannot measure the frame, so a drag moves it by the drag 
 
 ## InstallCommand
 
-A one-line command with a copy button.
+A one-line command with a copy button. Pass `managers: true` with package names or arguments
+in `command` to let readers choose pnpm, npm, yarn or bun. The default operation is
+`InstallOperation::Add`. Use `InstallOperation::Dev` for development dependencies and
+`InstallOperation::Exec` for a package runner. The selection is shared within the application
+and restored from browser storage where available.
 
 ```rust
 rsx! {
@@ -477,7 +482,9 @@ rsx! {
 
 ## MediaThumbnail
 
-A selectable thumbnail: a toggle button with a preview, label, order badge, and state.
+A selectable thumbnail with a preview, label, order badge, and state. Set `transition_name`
+on the thumbnail to share the entire button between browser views, or on its `Image` to
+share just the preview.
 
 ```rust
 rsx! {

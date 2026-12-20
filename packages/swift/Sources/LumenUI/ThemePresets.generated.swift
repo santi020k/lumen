@@ -12,12 +12,11 @@ public enum LumenThemePreset: String, CaseIterable, Sendable {
         }
     }
 
+    /// An unresolved .system uses the light palette. Installed themes resolve it against SwiftUI.
     public func colors(for scheme: LumenColorScheme) -> LumenColorPalette {
-        switch (self, scheme) {
-        case (.`default`, .light): LumenPresetColors.defaultLight
-        case (.`default`, .dark): LumenPresetColors.defaultDark
-        case (.glass, .light): LumenPresetColors.glassLight
-        case (.glass, .dark): LumenPresetColors.glassDark
+        switch self {
+        case .`default`: scheme == .dark ? LumenPresetColors.defaultDark : LumenPresetColors.defaultLight
+        case .glass: scheme == .dark ? LumenPresetColors.glassDark : LumenPresetColors.glassLight
         }
     }
 }

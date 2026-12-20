@@ -408,7 +408,7 @@ test('CI delegates path decisions and keeps package-family gates independent', (
   assert.match(changeFileGate[1], /quality release status --since origin\/main/u)
 
   assert.ok(
-    ci.indexOf('uses: ./.github/actions/setup-quality') < ci.indexOf('- name: Require a change file'),
+    ci.indexOf('uses: santi020k/quality/actions/setup-quality@') < ci.indexOf('- name: Require a change file'),
     'CI must install the pinned Quality release before it checks change files'
   )
 })
@@ -1061,29 +1061,28 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.1.0 revision', async () => {
+test('shared Quality actions use the published immutable v4.3.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], 'b89d1ffae989eda64a1476220cb7c8614ee95506', name)
+      assert.equal(reference[1], 'b82bbde055109af500c6dce38b2d55970604b565', name)
     }
   }
 })
 
 test('workflows install the Quality release that .quality-version pins', async () => {
-  const action = await readRepositoryFile('.github/actions/setup-quality/action.yml')
   const pinned = (await readRepositoryFile('.quality-version')).trim()
+  const workflow = await readRepositoryFile('.github/workflows/ci.yml')
+  const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.match(pinned, /^\d+\.\d+\.\d+$/u)
-
-  assert.match(action, /version="\$\(tr -d '\[:space:\]' < \.quality-version\)"/u)
-
-  assert.match(action, /santi020k\/quality\/v\$\{version\}\/install\.sh/u)
-
-  assert.match(action, /test "\$\("\$QUALITY_INSTALL_DIR\/quality" --version\)" = "quality \$\{version\}"/u)
+  assert.equal(pinned, '4.3.0')
+  assert.ok(step)
+  assert.ok(step.includes(`# v${pinned}`))
+  // Omitting version and version-file selects .quality-version from the checkout.
+  assert.doesNotMatch(step, /^(?: +)version(?:-file)?:/mu)
 })
 
 test('Quality impact remains shadow planning with explicit full release selection', async () => {
@@ -1093,7 +1092,7 @@ test('Quality impact remains shadow planning with explicit full release selectio
 
   assert.match(workflow, /persist-credentials: false/u)
 
-  assert.match(workflow, /uses: \.\/\.github\/actions\/setup-quality/u)
+  assert.match(workflow, /uses: santi020k\/quality\/actions\/setup-quality@/u)
 
   assert.match(workflow, /quality impact plan --full --head HEAD/u)
 
@@ -1125,7 +1124,7 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(plan, /fetch-depth: 0/u)
 
-  assert.match(plan, /uses: \.\/\.github\/actions\/setup-quality/u)
+  assert.match(plan, /uses: santi020k\/quality\/actions\/setup-quality@/u)
 
   assert.match(plan, /args=\(deploy plan --target docs --github-output\)/u)
 
@@ -1185,7 +1184,7 @@ test('CI checks the santi020k tool stack with the pinned Quality release', () =>
 
   assert.match(step[1], /run: quality stack check$/mu)
 
-  assert.ok(ci.indexOf('uses: ./.github/actions/setup-quality') < ci.indexOf('quality stack check'))
+  assert.ok(ci.indexOf('uses: santi020k/quality/actions/setup-quality@') < ci.indexOf('quality stack check'))
 })
 
 test('docs deployment retries restore the same verified archive without rebuilding', async () => {

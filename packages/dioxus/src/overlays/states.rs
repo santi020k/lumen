@@ -354,7 +354,11 @@ pub fn ErrorState(props: ErrorStateProps) -> Element {
         }))
     };
     let show_details = has_content(&props.children);
-    let title = error_title(props.heading_level, title_id.clone(), resolved_title.clone());
+    let title = error_title(
+        props.heading_level,
+        title_id.clone(),
+        resolved_title.clone(),
+    );
     let aria_label = title_id.is_none().then_some(resolved_title);
 
     rsx! {
@@ -696,7 +700,9 @@ fn has_name(value: Option<&String>) -> bool {
 #[component]
 pub fn Skeleton(props: SkeletonProps) -> Element {
     let named = has_name(props.aria_label.as_ref()) || has_name(props.aria_labelledby.as_ref());
-    let state = props.loaded.map(|loaded| if loaded { "loaded" } else { "loading" });
+    let state = props
+        .loaded
+        .map(|loaded| if loaded { "loaded" } else { "loading" });
     let placeholder = props.loaded != Some(true);
     let aria_hidden = match props.aria_hidden {
         Some(hidden) => Some(hidden.to_string()),

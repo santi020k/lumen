@@ -70,7 +70,7 @@ fn fonts_stylesheet_declares_each_theme_face_once() {
     let faces: Vec<&str> = LUMEN_FONTS_CSS.split("@font-face").skip(1).collect();
     let distinct: std::collections::HashSet<&str> = faces.iter().copied().collect();
 
-    assert!(!faces.is_empty());
+    assert_ne!(faces, Vec::<&str>::new());
     assert_eq!(distinct.len(), faces.len(), "a face is declared twice");
 
     for face in &faces {

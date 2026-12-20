@@ -33,7 +33,7 @@ const { setups } = Astro.props
       id={`setup-panel-${setup.id}`}
       role="tabpanel"
     >
-      <InstallCommandList commands={setup.installCommands} subject={setup.label} />
+      <InstallCommandList packageName={setup.packageName} subject={setup.label} />
       <p class="text-sm/7 text-ink-soft">{setup.note}</p>
       <CodeBlock code={setup.usage} codeLabel={`${setup.label} component usage example`} lang={setup.lang} />
     </section>

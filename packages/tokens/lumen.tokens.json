@@ -205,6 +205,7 @@
           "controlShape": "rounded",
           "elevation": "offset",
           "borderWidth": 1.5,
+          "motionIntensity": "expressive",
           "density": "comfortable"
         },
         "classic": {
@@ -325,7 +326,8 @@
           "controlShape": "rounded",
           "elevation": "ring",
           "borderWidth": 1,
-          "density": "compact"
+          "density": "compact",
+          "motionIntensity": "calm"
         },
         "aura": {
           "light": {
@@ -379,6 +381,7 @@
           "elevation": "glow",
           "borderWidth": 1,
           "density": "comfortable",
+          "motionIntensity": "expressive",
           "brandGradient": {
             "angle": 135,
             "light": ["262 72% 52%", "245 67% 55%", "222 82% 46%"],

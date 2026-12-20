@@ -360,17 +360,32 @@ const iconUsage = (entry: IconEntry): IconUsage => {
   }
 }
 
-/**
- * React usage: Lucide icons import their definition from the static entrypoint so bundles keep only the
- * icons they use; an export that shares a component's name, such as Calendar, gets an Icon suffix.
- * Brand icons have no static export and resolve by name after registerLumenBrandIcons().
- */
-const reactIconCode = (entry: IconEntry, index: IconIndex): string => {
-  if (entry.pack === 'brand') return `import { Icon } from '@santi020k/lumen-react'\n\n<Icon name="${entry.name}" />`
-
+/** A static definition that shares a component's name, such as Calendar, gets an Icon suffix. */
+const reactIconBinding = (entry: IconEntry, index: IconIndex) => {
   const exportName = pascalIdentifier(entry.name)
   const binding = index.componentNames.has(exportName) ? `${exportName}Icon` : exportName
   const specifier = binding === exportName ? exportName : `${exportName} as ${binding}`
+
+  return { binding, specifier }
+}
+
+/** Exact catalog lookup for component examples. Brand icons only resolve by name after registration. */
+export const webExampleIcon = (name: string, data: LumenData) => {
+  const index = iconIndex(data)
+  const entry = entryForName(index.webAliases.get(name) ?? name, index)
+
+  if (!entry) return
+
+  return {
+    name: entry.name,
+    react: entry.pack === 'lucide' ? reactIconBinding(entry, index) : undefined
+  }
+}
+
+const reactIconCode = (entry: IconEntry, index: IconIndex): string => {
+  if (entry.pack === 'brand') return `import { Icon } from '@santi020k/lumen-react'\n\n<Icon name="${entry.name}" />`
+
+  const { binding, specifier } = reactIconBinding(entry, index)
 
   return `import { Icon, ${specifier} } from '@santi020k/lumen-react/icons'\n\n<Icon icon={${binding}} />`
 }

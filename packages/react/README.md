@@ -827,6 +827,30 @@ export function MarketingHeader() {
 
 Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
 
+## Translated pages and install commands in Lumen 7
+
+Add `href` to the locales for route navigation. Without destinations, the existing language
+button still cycles in place. The segmented variant marks the active translation with
+`aria-current="page"`.
+
+```tsx
+<LanguageToggle value="en" variant="segmented" locales={[
+  { label: 'English', value: 'en', href: '/en/' },
+  { label: 'Español', value: 'es', href: '/es/' }
+]} />
+<SiteHeader
+  currentPath="/docs"
+  items={[{ label: 'Learn', children: [{ label: 'Docs', href: '/docs' }] }]}
+  collapsed={<a href="/docs">Docs</a>}
+/>
+<InstallCommand managers command="@santi020k/lumen-react" />
+```
+
+The header publishes its measured height
+as `--ui-site-header-offset` on its parent. With `managers`, pass only package names or arguments.
+Use `operation="dev"` for development dependencies or `operation="exec"` for a package runner.
+The selected manager updates every opted-in command and its copy button on the page.
+
 ## Site footer
 
 `SiteFooter` lays out a brand column, link groups inside a footer navigation landmark, and a bottom
@@ -1147,8 +1171,8 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ```
 
 The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
-loads each catalog icon on demand, a few hundred bytes per icon plus a 35 KB map with the first icon,
-instead of the 170 KB catalog, and shows its children until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
+loads a map with the first named icon and fetches each definition on demand. It shows its children
+until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
 imported artwork at once. A server that should send named icons in its HTML loads them first with
 `loadLumenIcon` from `@santi020k/lumen-core/icon-loader`, or streams the page so React waits for them.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
@@ -1298,7 +1322,13 @@ the supplied row order, even when a header is activated. Apply the requested sor
 to the complete dataset on the server before selecting the page, then supply the
 returned rows and controlled sort. Keep authentication, query validation, loading
 state, and network errors in the application. The default `sortMode="client"`
-sorts a copy of the supplied rows.
+sorts a copy of the supplied rows. Client sorts animate up to 100 visible records. Manual sorts,
+larger tables and reduced motion apply the new order immediately.
+
+### Removing tags
+
+Give each direct child of `TagGroup` a stable React `key` and `role="listitem"`. When you remove
+a tag from the list, the remaining tags glide into place unless reduced motion is active.
 
 ### Dialog dismissal and focus
 
@@ -1370,13 +1400,13 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 ## Combobox keyboard behavior
 
 Combobox `options` take strings, `{ value, label, disabled? }` objects (`ComboboxOption`), or a
-mix. The list shows each label, and typing filters by label or value, ignoring case. Choosing an
-option writes its `value` into the input and reaches `onChange` like typed text. Disabled options
+mix. The list shows each label, and typing filters by label or value, ignoring case. In the default
+text mode, choosing an option writes its `value` into the input and fires `onChange`. Disabled options
 carry `aria-disabled="true"`, Arrow keys skip them, and they can't be chosen. A decoded collection
 must be dense and well formed: one invalid entry exposes no options.
 
-Pass `clearLabel` to show an in-field clear button while an editable field has a value. It empties
-the value through `onChange`, closes the list and returns focus to the input. Pass `emptyMessage` to
+Pass `clearLabel` to show an in-field clear button while an editable field has a value. It clears
+the text or selection, closes the list and returns focus to the input. Pass `emptyMessage` to
 replace the empty list with a polite status message when a typed query matches nothing. Localize
 both with the surrounding copy.
 
@@ -1390,10 +1420,10 @@ both with the surrounding copy.
 />
 ```
 
-In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
-Enter commits an active option; text editing and composition remain native. Escape dismisses one
-nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
-for dynamic options, controlled inputs and migration guidance.
+Combobox retains input focus and exposes its active option through `aria-activedescendant`.
+Enter commits an active option. Text editing and composition remain native. Escape dismisses one
+nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior)
+for dynamic options, controlled inputs and form values.
 
 Combobox also supports native form reset: resetting the owning form restores an uncontrolled
 `defaultValue`, closes the open option list, and clears the active selection without emitting

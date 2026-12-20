@@ -179,6 +179,7 @@ const styleRules = {
   elevation: value => elevations.includes(value),
   borderWidth: value => Number.isFinite(value) && value >= 1 && value <= 3,
   density: value => densities.includes(value),
+  motionIntensity: value => ['calm', 'standard', 'expressive'].includes(value),
   flatCards: value => typeof value === 'boolean'
 }
 
@@ -187,6 +188,7 @@ const styleLabels = {
   elevation: 'elevation',
   borderWidth: 'border width',
   density: 'density',
+  motionIntensity: 'motion intensity',
   flatCards: 'flat cards'
 }
 
@@ -628,11 +630,12 @@ const paletteArgs = (colors, separator, color) =>
     .join(',\n')
 
 const swiftTheme = ([name, theme]) => {
+  const motion = theme.motionIntensity ? `.withMotionIntensity(.${theme.motionIntensity})` : ''
   const palette = scheme => `LumenColorPalette(\n${paletteArgs(theme[scheme], ': ', swiftColor)}\n        )`
   const radii = theme.radii ? `.init(sm: ${theme.radii.sm}, md: ${theme.radii.md}, lg: ${theme.radii.lg})` : 'nil'
   const optionalColor = (values, scheme) => (values?.[scheme] ? swiftColor(values[scheme]) : 'nil')
 
-  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )`
+  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )${motion}`
 }
 
 const kotlinTheme = ([name, theme]) => {
@@ -651,6 +654,14 @@ export const namedThemeOutputs = async (source, root) => {
   const fonts = await readFontCatalog(root)
   const resolved = resolveNamedThemes(source, await readSanti020kSiteColors(), fonts)
   const themes = Object.entries(resolved)
+  const motion = themes
+    .filter(([, theme]) => theme.motionIntensity)
+    .map(([name, theme]) => [name, theme.motionIntensity])
+    .sort(([first], [second]) => first.localeCompare(second))
+  const kotlinMotion = motion.map(
+    ([name, intensity]) => `        theme.hasStyleOf(${pascal(name)}) -> LumenMotionIntensity.${pascal(intensity)}`
+  )
+  const arkMotion = motion.map(([name, intensity]) => `  if (preset === '${name}') return '${intensity}'`)
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
   const foundation = source.$extensions['com.santi020k.lumen'].themePresets.default
 
@@ -667,6 +678,19 @@ export const namedThemeOutputs = async (source, root) => {
 
   return [
     ...css,
+    [
+      'packages/core/src/motion-presets.generated.ts',
+      `${generated}\nexport const lumenPresetMotionIntensities = ${JSON.stringify(Object.fromEntries(motion), null, 2)} as const\n`
+    ],
+    [
+      'packages/arkui/src/main/ets/theme/MotionPresets.generated.ts',
+      `${generated}
+export const presetMotionIntensity = (preset?: string): 'calm' | 'standard' | 'expressive' => {
+${arkMotion.join('\n')}
+  return 'standard'
+}
+`
+    ],
     ...themes.map(([name, theme]) => [
       `packages/react-native/src/themes/${name}.generated.ts`,
       `${generated}\nexport const ${name}Theme = ${JSON.stringify(theme, null, 2)} as const\n`
@@ -677,7 +701,14 @@ export const namedThemeOutputs = async (source, root) => {
     ],
     [
       'packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt',
-      `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}\n}\n`
+      `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}
+
+    internal fun motionIntensity(theme: LumenNamedTheme): LumenMotionIntensity = when {
+${kotlinMotion.join('\n')}
+        else -> LumenMotionIntensity.Standard
+    }
+}
+`
     ]
   ]
 }

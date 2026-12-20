@@ -90,13 +90,13 @@ public enum LumenMotionIntensity: String, CaseIterable, Equatable, Sendable {
 }
 
 private struct LumenMotionIntensityKey: EnvironmentKey {
-    static let defaultValue = LumenMotionIntensity.standard
+    static let defaultValue: LumenMotionIntensity? = nil
 }
 
 public extension EnvironmentValues {
-    /// The motion intensity Lumen components use in this hierarchy.
+    /// An explicit intensity takes precedence over the current named theme.
     var lumenMotionIntensity: LumenMotionIntensity {
-        get { self[LumenMotionIntensityKey.self] }
+        get { self[LumenMotionIntensityKey.self] ?? lumenTheme.named?.motionIntensity ?? .standard }
         set { self[LumenMotionIntensityKey.self] = newValue }
     }
 }

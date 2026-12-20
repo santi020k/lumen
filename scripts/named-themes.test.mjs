@@ -99,6 +99,10 @@ test('resolves product-theme typography, shape, elevation, border and density fr
   assert.equal(themes.voltage.elevation, 'ring')
 
   assert.equal(themes.signal.elevation, 'offset')
+  assert.equal(themes.signal.motionIntensity, 'expressive')
+  assert.equal(themes.studio.motionIntensity, 'calm')
+  assert.equal(themes.aura.motionIntensity, 'expressive')
+  assert.equal(themes.luminous.motionIntensity, undefined)
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
@@ -175,6 +179,12 @@ test('rejects unknown fonts and out-of-range product-theme treatments', () => {
         recipe.density = 'spacious'
       },
       /Invalid luminous density/u
+    ],
+    [
+      recipe => {
+        recipe.motionIntensity = 'reduce'
+      },
+      /Invalid luminous motion intensity/u
     ]
   ]
 

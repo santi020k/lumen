@@ -160,9 +160,14 @@ element.innerHTML = renderLoadedLumenIconSvg('search') ?? ''
 import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 ```
 
-The first icon a page loads also loads the map of icon modules, about 35 KB gzip; each icon is a
-chunk of a few hundred bytes. `loadLumenIcon` resolves to `null` for an unknown name, including the
-former Lucide names Lumen 6 removed, and when a chunk fails to load; a later call retries.
+The first icon a page loads also loads the map of icon modules. Core ships the generated definitions
+and no longer installs `@lucide/icons` in consumer apps. `loadLumenIcon` resolves to `null` for an
+unknown name, including the former Lucide names Lumen 6 removed. If a chunk fails to load, it
+returns `null` and a later call retries.
+
+Static definitions now type SVG attribute values as `string | number`. If you read an attribute
+directly, check `typeof value === 'string'` before calling string methods. Code that passes an icon
+to a Lumen renderer can keep using the same import and props.
 
 ### Elements chart and phone constructors
 
@@ -205,6 +210,42 @@ itself also loads `LUMEN_FONTS_CSS`. Dioxus Native has no font loader, so it dra
 Bricolage Grotesque, Montserrat and Geist only with `fonts`. Web, desktop and mobile apps can load
 the fonts another way instead.
 
+### Dioxus language routes
+
+For a `LanguageToggleLocale` struct literal, add `href: None` or use
+`LanguageToggleLocale::new("English", "en")`. The constructor keeps the existing change handler.
+To navigate to translated pages, call `.href("/en/")` on each locale and pass the current
+language as `value`. Use `segmented: true` to show all available translations.
+
+### GPUI palette types
+
+Preset and custom colors share `LumenColor`. Replace
+`LumenColor::rgb("#123456", 0x12, 0x34, 0x56)` with `LumenColor::rgb(0x12, 0x34, 0x56)` and
+remove the first argument from `rgba` as well. Use `color.to_hex_string()` for an owned
+`#RRGGBB` value. Remove the old `hex` field from struct literals. The `LumenOwnedColor` and
+`LumenOwnedPalette` aliases allow existing custom palette code to keep its imports.
+
+### GPUI CE icon assets
+
+With `default-features = false`, CE embeds the glyphs its widgets draw. Enable
+`features = ["icons"]` to keep the full Lucide catalog without bundled fonts. Both GPUI
+adapters accept `LumenAssets::with_fallback(app_assets)` for application images.
+
+### GPUI desktop controls
+
+`lumen_gpui::prelude::*` now includes [16 core controls](../packages/gpui/README.md#core-controls-in-lumen-7).
+If another glob import also exports `Button`, `Input` or a similar name, choose the type explicitly.
+These imports let you keep existing kit buttons while adopting Lumen one control at a time.
+
+```rust
+use gpui_kit::component::button::Button;
+use lumen_gpui::Button as LumenButton;
+```
+
+For a toolbar that switches between a row of options and a menu, pass the layout decision to
+`Segmented::compact`. Both layouts take the same `SelectOption` values and `on_value_change`
+callback. These controls require `gpui-kit` 0.12 and only ship in `lumen-gpui`.
+
 ### React Native icons
 
 `@santi020k/lumen-react-native` stopped exporting `lumenIcons`, `lumenIconNames`,
@@ -219,7 +260,18 @@ that imported the root bundled all 2,723 icons. The root `LumenIcon` and `LumenI
 - `LumenToggleButton`, `LumenToggleGroup` items, `LumenCheckboxCard`, `LumenRadioCardGroup`
   options, `LumenSpeedDial` actions and `LumenAttachment` take a graphic as `icon` instead of a name.
 
-Import the graphic for each icon the app draws:
+With the Lumen 7 CLI, React Native adapter and TypeScript installed, preview the changes from
+the app directory. The second command writes the reviewed changes.
+
+```bash
+lumen codemod react-native-icons --dry-run
+lumen codemod react-native-icons --apply
+```
+
+The command rewrites literal `name` props on root `LumenIcon` and `LumenIconButton` imports in
+`.tsx`, `.jsx` and `.js` files. It reports dynamic names, unknown graphics, spreads and conflicting
+props for manual review. Update the other components above by hand. Each static icon uses its
+own graphic import.
 
 ```tsx
 // Before
@@ -280,8 +332,8 @@ the root entry exports the `LumenKanbanMoveInput` type.
 
 ### TypeScript peer dependency
 
-`@santi020k/lumen` no longer installs TypeScript. `lumen doctor`, `add`, `audit-consumer` and
-`rollout`, and the diagnostics APIs behind them, parse sources with the project's own `typescript`,
+`@santi020k/lumen` no longer installs TypeScript. `lumen doctor`, `add`, `audit-consumer`,
+`rollout`, `codemod` and the diagnostics APIs parse sources with the project's own `typescript`,
 `^5.9.0 || ^6.0.0`, and load it on the first parse. Importing the package doesn't load it. Most
 projects already have TypeScript; otherwise add it:
 
@@ -384,6 +436,16 @@ LumenThemeScope(LumenNamedThemes.Classic.withBundledFont()) { App() }
 
 `LumenThemeTypography` takes an optional `fontFamily` instead of `fontResource`.
 `lumenBundledTypography()` builds a Material 3 `Typography` in a bundled family.
+
+#### Slider and appearance settings
+
+Recompile any Android library that calls `LumenSlider`. Its JVM signature adds `tone` and
+`showsLabel` with defaults, so ordinary Kotlin calls still work. Remove duplicate
+`contentDescription` modifiers from slider containers. The adjustable control now owns its name
+and formatted value. Pass `showsLabel = false` if the app supplies the heading.
+
+An app with a System, Light and Dark picker can pass `darkTheme = preference.isDark()` to
+`LumenTheme` with a `LumenColorScheme` preference. Existing Boolean arguments still work.
 
 #### Parameters
 
@@ -642,6 +704,13 @@ struct ExampleApp: App {
 scene keeps the system or app appearance, and Lumen components still read the theme's palette.
 Pass `enforceColorScheme: true` where the theme should set the appearance. A call that passes
 `false` can drop the argument.
+
+Handle the new `LumenColorScheme.system` case in exhaustive switches. Use
+`.lumenTheme(.system)` or `LumenTheme(.studio, scheme: .system)` to track the host appearance
+without setting a window preference. For a settings picker, bind a `LumenColorScheme` and pass
+it to the theme. Its `preferredColorScheme` is nil for System. Outside a view, use
+`preference.resolved(for: colorScheme)` for the concrete value. A single custom palette stays
+fixed. Supply both palettes with `LumenNamedTheme(light:dark:)` to switch colors.
 
 ### SwiftUI names
 

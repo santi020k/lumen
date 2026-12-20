@@ -1,4 +1,5 @@
 import { ambiguousComponentCandidates, resolveComponentAlias } from './aliases.js'
+import { type BatchIcon, batchIconSummary, type ExampleIcon, readExampleIcons } from './batch-icons.js'
 import {
   hasComponentFramework,
   type LumenCatalogManifest,
@@ -1529,7 +1530,7 @@ export interface BatchRecipeSuggestion {
 }
 
 /**
- * Most characters of component entries, hooks, related parts and types one lumen_get_components
+ * Most characters of component entries, icons, hooks, related parts and types one lumen_get_components
  * result carries: web entries count the text the model reads, Dioxus entries their JSON. MCP clients
  * cap a tool result (Claude Code at 25,000 tokens by default); components past the budget are named
  * in `deferred` for a second call instead of overflowing the result.
@@ -1844,6 +1845,8 @@ const batchNameFilter =
   (module: string, name: string): boolean => {
     if (![...packages].some(packageName => module === packageName || module.startsWith(`${packageName}/`))) return true
 
+    // Registration is shared by all custom elements, regardless of the requested tag names.
+    if (module === '@santi020k/lumen-elements/define' && name === 'defineLumenElements') return true
     if (hooks.has(name)) return true
 
     const bare = name.startsWith('use') ? name.slice('use'.length) : name
@@ -1891,8 +1894,10 @@ interface BatchSummary {
   deferred: string[]
   groups?: LumenDioxusGroup[]
   hooks?: Record<string, BatchHook>
+  icons?: BatchIcon[]
   imports: string[]
   missing: { message: string; name: string; suggestions?: string[] }[]
+  optionalIconImports?: string[]
   /** React: related catalog parts of a listed component that were not requested, such as DialogTitle. */
   parts?: WebPart[]
   recipes: BatchRecipeSuggestion[]
@@ -2163,6 +2168,27 @@ const formatBatchHooks = (hooks: Readonly<Record<string, BatchHook>>, used: Read
   ]
 }
 
+const formatBatchIcon = (icon: BatchIcon): string => `- ${icon.name}: \`${icon.code}\``
+
+const formatBatchIcons = ({ icons, optionalIconImports }: BatchSummary): string[] => {
+  if (!icons) return []
+
+  const examples = icons.filter(icon => !icon.optional)
+  const triggers = icons.filter(icon => icon.optional)
+
+  return [
+    ...(examples.length > 0 ? ['', '## Icons in examples', ...examples.map(formatBatchIcon)] : []),
+    ...(triggers.length > 0
+      ? [
+          '',
+          '## Optional trigger icons',
+          ...(optionalIconImports ? ['```ts', ...optionalIconImports, '```'] : []),
+          ...triggers.map(formatBatchIcon)
+        ]
+      : [])
+  ]
+}
+
 const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): string[] => [
   ...(summary.setup ? ['', '## Setup', summary.setup] : []),
   ...(context.behaviorSetups.length > 0 ? ['', '## Behavior', ...context.behaviorSetups] : []),
@@ -2207,6 +2233,7 @@ const formatBatchText = (
     ...summary.styles,
     '```',
     ...(summary.styleNote ? [summary.styleNote] : []),
+    ...formatBatchIcons(summary),
     ...(summary.recipes.length > 0
       ? [
           '',
@@ -2262,12 +2289,16 @@ export const getComponents = (
   const groups = new Map<string, LumenDioxusGroup>()
   const importLines: string[] = []
   const styleImports: string[] = []
+  const exampleIcons = new Map<string, ExampleIcon>()
+  let rendersIcon = false
+  let namedIcon = false
   const importHooks = new Set<string>()
   const packages = new Set<string>()
   const parts = new Map<string, WebPart>()
   const types = new Map<string, string>()
   const names = args.names.slice(0, maxBatchComponents)
   const overflow = args.names.slice(maxBatchComponents, maxRequestedComponents)
+  const budget = framework !== 'dioxus' && !options.structured ? maxWebBatchCharacters : maxBatchCharacters
   // Requested components keep their own entries, so they are never listed again as related parts.
   const requested = new Set(names.flatMap(name => findComponent(name, data)?.component.name ?? []))
   let used = 0
@@ -2303,6 +2334,13 @@ export const getComponents = (
 
     if (!entry) continue
 
+    const scanned =
+      framework !== 'dioxus' && web?.entry.example ? readExampleIcons(web.entry.example, framework, data) : undefined
+
+    if (web && scanned) web.entry.example = scanned.example
+
+    const newIcons = [...(scanned?.icons.values() ?? [])].filter(icon => !exampleIcons.has(icon.name))
+
     const hook = web?.hook && !hooks.has(web.hook.name) ? web.hook : undefined
     const group = dioxusEntry?.group && !groups.has(dioxusEntry.group.name) ? dioxusEntry.group : undefined
 
@@ -2324,14 +2362,27 @@ export const getComponents = (
           (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
           (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
 
-    if (included.size > 0 && used + size > (web && !options.structured ? maxWebBatchCharacters : maxBatchCharacters)) {
+    const iconSize = newIcons.reduce(
+      (total, icon) => total + (options.structured ? jsonLength(icon) : formatBatchIcon(icon).length + 1),
+      0
+    )
+
+    if (included.size > 0 && used + size + iconSize > budget) {
       deferred.push(component.name)
 
       continue
     }
 
-    used += size
+    used += size + iconSize
     included.add(component.name)
+
+    if (scanned) {
+      if (scanned.rendersIcon) rendersIcon = true
+      if (scanned.named) namedIcon = true
+      for (const [key, icon] of scanned.icons) {
+        if (!exampleIcons.has(key) || icon.specifier) exampleIcons.set(key, icon)
+      }
+    }
 
     if (web) webEntries.push(web.entry)
 
@@ -2368,8 +2419,21 @@ export const getComponents = (
     deferred.push(deferredName)
   }
 
+  const staticIcon =
+    framework === 'react' && rendersIcon && !namedIcon ? webEntries.find(entry => entry.name === 'Icon') : undefined
+
+  if (staticIcon) {
+    // The static renderer has the same span, sizing and accessibility props, but no runtime lookup.
+    staticIcon.typesFile = 'node_modules/@santi020k/lumen-react/dist/icons.d.ts'
+    if (staticIcon.props) staticIcon.props = staticIcon.props.filter(prop => prop.name !== 'name')
+    if (staticIcon.apiReference)
+      staticIcon.apiReference = staticIcon.apiReference.filter(row => row.attribute !== 'name')
+  }
+
   const shared = hoistSharedAttributes(webEntries)
-  const setup = dioxusEntries[0]?.setup
+  const setup = staticIcon
+    ? 'The static Icon takes the icon prop. For a name chosen at runtime, import Icon from @santi020k/lumen-react.'
+    : dioxusEntries[0]?.setup
 
   const dioxusComponents = dioxusEntries.map(entry => {
     if (entry.setup !== setup) return entry
@@ -2381,15 +2445,43 @@ export const getComponents = (
 
   const components: BatchComponent[] = framework === 'dioxus' ? dioxusComponents : shared.components
 
+  const importNames = new Set([...included, ...parts.keys()])
+  const iconSummary =
+    framework !== 'dioxus' && detail === 'usage'
+      ? batchIconSummary(framework, included, exampleIcons, rendersIcon, namedIcon, data)
+      : undefined
+
+  if (iconSummary && framework !== 'dioxus' && (rendersIcon || iconSummary.icons.length > 0)) {
+    if (rendersIcon) {
+      if (framework === 'react' && !namedIcon) importNames.delete('Icon')
+      else importNames.add('Icon')
+    }
+
+    const icon = resolveComponent('Icon', data)
+    const style = icon && webFrameworkDetail(icon, framework, data).styleImport
+
+    if (style && rendersIcon) styleImports.push(style)
+    else if (style && iconSummary.icons.some(item => item.optional)) iconSummary.optionalImports.push(style)
+
+    // Trigger suggestions should never cause a requested contract to be deferred.
+    const triggers = iconSummary.icons.filter(icon => icon.optional)
+
+    if (triggers.length > 0 && used + jsonLength(triggers) + jsonLength(iconSummary.optionalImports) > budget) {
+      iconSummary.icons = iconSummary.icons.filter(icon => !icon.optional)
+      iconSummary.optionalImports = []
+    }
+  }
+
+  const merged = mergeImportStatements(importLines, batchNameFilter(importNames, importHooks, packages))
+
   const summary: BatchSummary = {
     deferred,
     ...(groups.size > 0 ? { groups: [...groups.values()] } : {}),
     ...(hooks.size > 0 ? { hooks: Object.fromEntries(hooks) } : {}),
-    imports: mergeImportStatements(
-      importLines,
-      batchNameFilter(new Set([...included, ...parts.keys()]), importHooks, packages)
-    ),
+    ...(iconSummary?.icons.length ? { icons: iconSummary.icons } : {}),
+    imports: [...merged, ...(iconSummary?.imports ?? [])],
     missing,
+    ...(iconSummary?.optionalImports.length ? { optionalIconImports: iconSummary.optionalImports } : {}),
     ...(parts.size > 0 ? { parts: [...parts.values()] } : {}),
     recipes: suggestRecipes(resolved, framework, data),
     ...(renamed.length > 0 ? { resolved: renamed } : {}),

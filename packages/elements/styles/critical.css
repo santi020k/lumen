@@ -1507,7 +1507,7 @@
     color: hsl(var(--ink-muted));
     cursor: pointer;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.2;
     padding: 0.15rem;
   }
@@ -1576,6 +1576,10 @@
 
   .ui-alert {
     padding: 0.875rem 1rem;
+  }
+
+  .ui-alert > :where(*) {
+    margin: 0;
   }
 
   .ui-alert > :first-child,
@@ -3865,7 +3869,7 @@
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 1.25rem;
+    font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     transition:
       background-color var(--ui-duration-fast, 120ms) ease,
@@ -4079,7 +4083,7 @@
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
     font-family: inherit;
-    font-size: 1.125rem;
+    font-size: max(1rem, var(--ui-text-title-sm));
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     line-height: 1;
@@ -4708,7 +4712,7 @@
   .ui-select--lg {
     min-height: 3.25rem;
     height: 3.25rem;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
   }
 }
 
@@ -5506,7 +5510,9 @@
     --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
   }
 
-  [data-ui-motion="reduce"] {
+  /* A nested preset or intensity sets its own travel, so repeat the reset at each boundary. */
+  [data-ui-motion="reduce"],
+  [data-ui-motion="reduce"] :is([data-lumen-preset], [data-ui-motion]) {
     --ui-press-scale: 1;
     --ui-hover-lift: 0px;
   }
@@ -6046,7 +6052,7 @@
     }
 
     .ui-card__description {
-      font-size: 0.9375rem;
+      font-size: var(--ui-text-body-md);
       line-height: 1.85;
     }
 

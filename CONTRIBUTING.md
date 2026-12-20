@@ -35,8 +35,8 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.1.0](https://github.com/santi020k/quality/releases/tag/v4.1.0) before running the hook installer.
-`.quality-version` pins that release, and Quality refuses to run at another version.
+Install [Quality CLI 4.3.0](https://github.com/santi020k/quality/releases/tag/v4.3.0) before running the hook installer.
+`.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -249,9 +249,9 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.1.0 source revision
-`b89d1ffae989eda64a1476220cb7c8614ee95506`. Workflows that run the CLI itself use
-`.github/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
+All shared Quality workflows and setup actions are pinned to the published v4.3.0 source revision
+`b82bbde055109af500c6dce38b2d55970604b565`. Workflows that run the CLI itself use
+`santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
 **Quality impact plan** workflow records a shadow plan
@@ -356,13 +356,17 @@ file before installing system dependencies. When the image's mirror list contain
 Ubuntu HTTPS archive, setup removes its repeatedly stalled Azure HTTP mirror entry and retains
 the configured fallback entries. Package signature checks and TLS verification remain enabled.
 
-The Swift API baseline builds only arm64 because its symbol extraction targets arm64 on every
-Apple SDK. It still checks all supported platforms and both public modules against the unchanged
-classified baselines. This avoids compiling architectures the API checker does not consume.
-Apple CI runs `pnpm run check:swift-package-candidate --check-api-baseline` to check those same
-baselines from the clean tagged consumer's compiled modules, avoiding duplicate library builds.
-Use `pnpm run check:swift-api-baseline` for a standalone source check; baseline updates always
-build repository sources. No compiled consumer products are restored from cache.
+The Swift API baselines cover `LumenUI`, `LumenTokens`, `LumenIcons`, `LumenPhone` and `LumenFonts`
+on macOS, iOS, tvOS, visionOS and watchOS, plus `LumenWidgetUI` on macOS, iOS and watchOS.
+Apple CI runs `pnpm run check:swift-package-candidate --check-api-baseline` to extract arm64 symbol
+graphs from the clean tagged consumer's compiled modules. It reuses that run's products across
+modules. No compiled consumer products are restored from cache.
+
+Use `pnpm run check:swift-api-baseline` for a standalone source check. Baseline updates always
+build repository sources. To regenerate one module, run
+`pnpm run generate:swift-api-baseline --module LumenIcons` with its module name. The icon baseline
+lists identical supported declarations once in `sharedSupported`. Each platform check includes
+those declarations and its own classifications.
 
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview

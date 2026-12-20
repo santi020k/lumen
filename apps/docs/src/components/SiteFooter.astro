@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Icon, Link, Separator } from '@santi020k/lumen-astro'
+import { ButtonLink, Icon, Link, Separator, SiteFooter, SiteFooterGroup } from '@santi020k/lumen-astro'
 
 import LumenLogo from './LumenLogo.astro'
 
@@ -64,7 +64,7 @@ const getPrimaryAction = (path: string): { href: string; label: string } => {
 const primaryAction = getPrimaryAction(currentPath)
 ---
 
-<footer class="docs-site-footer">
+<div class="docs-site-footer">
   <div class="
     docs-site-footer__inner mx-auto w-full max-w-7xl px-5
     sm:px-8
@@ -96,8 +96,8 @@ const primaryAction = getPrimaryAction(currentPath)
 
     <Separator />
 
-    <div class="docs-site-footer__directory">
-      <div class="docs-site-footer__brand">
+    <SiteFooter class="docs-site-footer__directory">
+      <div slot="brand" class="docs-site-footer__brand">
         <Link class="docs-site-footer__logo text-ink no-underline" href="/">
           <LumenLogo markClass="size-9" />
         </Link>
@@ -110,46 +110,38 @@ const primaryAction = getPrimaryAction(currentPath)
         </span>
       </div>
 
-      <nav class="docs-site-footer__nav" aria-label="Footer">
-        {footerGroups.map(group => (
-          <section>
-            <h2>{group.title}</h2>
-            <ul>
-              {group.links.map(link => {
-                const isExternal = link.href.startsWith('http')
+      {footerGroups.map(group => (
+        <SiteFooterGroup title={group.title}>
+          {group.links.map(link => {
+            const isExternal = link.href.startsWith('http')
 
-                return (
-                  <li>
-                    <Link
-                      href={link.href}
-                      rel={isExternal ? 'noopener noreferrer' : undefined}
-                      target={isExternal ? '_blank' : undefined}
-                    >
-                      {link.label}
-                      {isExternal && <Icon name="arrow-up-right" size="sm" />}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ))}
-      </nav>
-    </div>
-
-    <div class="docs-site-footer__meta">
-      <p>
+            return (
+              <li>
+                <Link
+                  href={link.href}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  target={isExternal ? '_blank' : undefined}
+                >
+                  {link.label}
+                  {isExternal && <Icon name="arrow-up-right" size="sm" />}
+                </Link>
+              </li>
+            )
+          })}
+        </SiteFooterGroup>
+      ))}
+      <p slot="colophon">
         © {currentYear} Lumen UI. Crafted by{' '}
         <Link href="https://santi020k.com" rel="noopener noreferrer" target="_blank">
           santi020k
           <Icon name="arrow-up-right" size="sm" />
         </Link>
       </p>
-      <div class="docs-site-footer__status">
+      <div slot="legal" class="docs-site-footer__status">
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <span>Accessible by default</span>
       </div>
-    </div>
+    </SiteFooter>
   </div>
-</footer>
+</div>

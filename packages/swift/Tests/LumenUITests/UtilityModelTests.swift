@@ -26,6 +26,22 @@ import Testing
     #expect(environment.lumenMotionIntensity == .calm)
 }
 
+@Test func motionIntensityFollowsTheLocalThemeUntilExplicitlySet() {
+    var environment = EnvironmentValues()
+    environment.lumenTheme = LumenTheme(.aura.overridingBrandGradient(nil), scheme: .light)
+    #expect(environment.lumenMotionIntensity == .expressive)
+    environment.lumenTheme = LumenTheme(.studio, scheme: .dark)
+    #expect(environment.lumenMotionIntensity == .calm)
+    environment.lumenTheme = LumenTheme(.paper, scheme: .light)
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenTheme = LumenTheme(.signal, scheme: .light)
+    #expect(environment.lumenMotionIntensity == .expressive)
+    environment.lumenMotionIntensity = .standard
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenTheme = LumenTheme(.studio, scheme: .dark)
+    #expect(environment.lumenMotionIntensity == .standard)
+}
+
 // MARK: - Animated number
 
 @Test func animatedNumberFormatClampsDecimalsAndRoundsHalfAwayFromZero() {

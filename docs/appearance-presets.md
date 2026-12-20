@@ -353,9 +353,10 @@ value, each an `angle` and three `stops`. `exportLumenPaletteCss` writes `--ui-b
 schemes. A palette without a gradient writes `--ui-brand-fill: initial`, so it never shows Aura's
 gradient, or an outer palette's, under its own label color. `auditLumenPalette` reports any point
 along the gradient where the label falls below the contrast target. `brandGradient` with
-`actions: 'ink'` throws a `TypeError`, because an ink action can't also be a gradient. Theme packs
-don't carry gradients yet, so `lumenPaletteToThemePack` and its Figma and native exports use the
-solid brand.
+`actions: 'ink'` throws a `TypeError`, because an ink action can't also be a gradient.
+`lumenPaletteToThemePack` keeps the fitted stops and angle for each scheme in `pack.brandGradient`.
+CSS, [Figma variables](figma.md#theme-tokens) and the native theme exports use those values and
+retain the solid fallback.
 
 `lumenPaletteStarters` has four starting points, `field`, `clay`, `kinjar` and `studio`, based on
 the retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. They keep each theme's hues

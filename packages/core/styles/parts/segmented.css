@@ -55,7 +55,7 @@
 @layer lumen.components {
   .ui-segmented--lg .ui-segmented__label {
     padding: 0.5rem 1.125rem;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
   }
 }
 

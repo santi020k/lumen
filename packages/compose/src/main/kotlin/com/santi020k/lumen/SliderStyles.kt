@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 /** The slider track height, as the web range input's thin track. */
 internal val LumenSliderTrackHeight: Dp = 4.dp
 
-/** The slider thumb diameter: a brand disc inside a 2 dp surface ring. */
+/** The slider thumb diameter includes a 2 dp surface ring. */
 internal val LumenSliderThumbSize: Dp = 20.dp
 
 /** The diameter of a step tick drawn on the track. */
@@ -49,13 +49,19 @@ internal fun lumenSliderFraction(value: Float, range: ClosedFloatingPointRange<F
     return ((value - range.start) / span).coerceIn(0f, 1f)
 }
 
-/** The active slider color: brand, or muted ink when the control is disabled. */
-internal fun lumenSliderActiveColor(colors: LumenColorPalette, enabled: Boolean): Color =
-    if (enabled) colors.brand else colors.inkMuted
+internal fun lumenSliderActiveColor(
+    colors: LumenColorPalette,
+    enabled: Boolean,
+    tone: LumenMetricTone = LumenMetricTone.Brand
+): Color = if (enabled) lumenMetricColor(colors, tone) else colors.inkMuted
 
-/** A brand disc with a surface ring and the small depth, as the slider and range slider thumbs. */
+/** A disc with a surface ring and the small depth, shared by both kinds of slider. */
 @Composable
-internal fun LumenSliderThumb(enabled: Boolean, modifier: Modifier = Modifier) {
+internal fun LumenSliderThumb(
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    tone: LumenMetricTone = LumenMetricTone.Brand
+) {
     val colors = LocalLumenTheme.current.colors
     Box(
         modifier
@@ -63,19 +69,25 @@ internal fun LumenSliderThumb(enabled: Boolean, modifier: Modifier = Modifier) {
             .lumenDepth(lumenScopedDepth(LumenShadowLevel.Sm), CircleShape)
             .background(colors.surface, CircleShape)
             .padding(2.dp)
-            .background(lumenSliderActiveColor(colors, enabled), CircleShape)
+            .background(lumenSliderActiveColor(colors, enabled, tone), CircleShape)
     )
 }
 
 /**
- * A thin rounded track: a strong-surface rest with a brand segment from [activeStart] to
+ * A thin rounded track has a strong-surface rest with a colored segment from [activeStart] to
  * [activeEnd] (fractions of the width, mirrored in right-to-left layouts). With
  * [lumenSliderTickCount] above zero, small ticks sit on the track itself.
  */
 @Composable
-internal fun LumenSliderTrack(activeStart: Float, activeEnd: Float, steps: Int, enabled: Boolean) {
+internal fun LumenSliderTrack(
+    activeStart: Float,
+    activeEnd: Float,
+    steps: Int,
+    enabled: Boolean,
+    tone: LumenMetricTone = LumenMetricTone.Brand
+) {
     val colors = LocalLumenTheme.current.colors
-    val active = lumenSliderActiveColor(colors, enabled)
+    val active = lumenSliderActiveColor(colors, enabled, tone)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val ticks = lumenSliderTickCount(steps)
     Canvas(Modifier.fillMaxWidth().height(LumenSliderTrackHeight)) {

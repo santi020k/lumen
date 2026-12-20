@@ -1,4 +1,9 @@
-import { lumenTerminalDefaultPrompt } from '@santi020k/lumen-core'
+import {
+  bindLumenInstallManagers,
+  formatLumenInstallCommand,
+  type LumenPackageManager,
+  lumenTerminalDefaultPrompt
+} from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
 import { readLumenTextAttribute, syncLumenCopyStateText, whenLumenChildrenParsed } from '../parse-ready.js'
@@ -6,7 +11,16 @@ import { readLumenTextAttribute, syncLumenCopyStateText, whenLumenChildrenParsed
 export const lumenInstallCommandElementConfig = {
   baseClassName: 'ui-install-command',
   defaults: { 'data-slot': 'install-command', role: 'group' },
-  observedAttributes: ['command', 'copied-label', 'copy-label', 'error-label', 'label', 'prompt'],
+  observedAttributes: [
+    'command',
+    'copied-label',
+    'copy-label',
+    'error-label',
+    'label',
+    'managers',
+    'operation',
+    'prompt'
+  ],
   tagName: 'lumen-install-command'
 } as const satisfies LumenElementConfig
 
@@ -31,6 +45,9 @@ export class LumenInstallCommandElement extends LumenElement {
   #parseWait: AbortController | undefined
   #prompt: HTMLSpanElement | undefined
   #scroll: HTMLSpanElement | undefined
+  #managers: HTMLSpanElement | undefined
+  #selected: LumenPackageManager = 'pnpm'
+  #stop: (() => void) | undefined
 
   override connectedCallback(): void {
     super.connectedCallback()
@@ -59,6 +76,10 @@ export class LumenInstallCommandElement extends LumenElement {
 
     this.#parseWait = undefined
 
+    this.#stop?.()
+    this.#stop = undefined
+    this.#managers?.remove()
+    this.#managers = undefined
     super.disconnectedCallback()
   }
 
@@ -125,7 +146,33 @@ export class LumenInstallCommandElement extends LumenElement {
 
     if (!code || !prompt || !scroll) return
 
-    const command = (this.getAttribute('command') ?? this.#authoredCommand).trim()
+    const input = (this.getAttribute('command') ?? this.#authoredCommand).trim()
+    const managers = input !== '' && this.hasAttribute('managers') && this.getAttribute('managers') !== 'false'
+    if (managers && !this.#managers) {
+      this.#managers = this.ownerDocument.createElement('span')
+      this.#managers.className = 'ui-install-command__managers'
+      this.prepend(this.#managers)
+      this.#stop = bindLumenInstallManagers(this.#managers, manager => {
+        this.#selected = manager
+        this.#sync()
+      })
+      return
+    }
+    if (!managers && this.#managers) {
+      this.#stop?.()
+      this.#stop = undefined
+      this.#managers.remove()
+      this.#managers = undefined
+    }
+
+    const operation = this.getAttribute('operation')
+    const command = managers
+      ? formatLumenInstallCommand(
+          input,
+          this.#selected,
+          operation === 'exec' || operation === 'dev' ? operation : 'add'
+        )
+      : input
     const promptText = this.getAttribute('prompt') ?? lumenTerminalDefaultPrompt
     const label = readLumenTextAttribute(this, 'label')
     const groupLabel = label ?? defaultLabel

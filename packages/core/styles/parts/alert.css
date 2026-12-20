@@ -19,6 +19,12 @@
 }
 
 @layer lumen.components {
+  .ui-alert > :where(*) {
+    margin: 0;
+  }
+}
+
+@layer lumen.components {
   .ui-alert > :first-child {
     color: hsl(var(--ink));
   }

@@ -45,9 +45,11 @@ describe('SiteHeader', () => {
     // The default panel toggle stays hidden and collapsed until the runtime enhances it.
     expect(source).toContain("aria-expanded={sheet ? undefined : 'false'}")
     expect(source).toContain('hidden={!sheet}')
-    expect(source).toContain(
-      '<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">'
-    )
+    const navigation = /<nav\s[^>]*>/u.exec(source)?.[0]
+    expect(navigation).toContain('class="ui-site-header__nav"')
+    expect(navigation).toContain("aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}")
+    expect(navigation).toContain('data-slot="site-header-nav"')
+    expect(navigation).toContain("data-has-collapsed={hasCollapsed ? '' : undefined}")
     expect(source).toContain("navLabel = 'Main'")
     expect(source).toContain("menuLabel = 'Menu'")
     expect(source).toContain('sticky = true')

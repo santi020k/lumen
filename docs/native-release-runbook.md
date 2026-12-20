@@ -35,17 +35,18 @@ mirror. It commits only when the package changed, and tags every release with th
 name, because SwiftPM resolves versions from tags. A rerun for a tag the mirror already has changes
 nothing. Every target path in `Package.swift` must stay inside a `packages/<name>/` folder.
 
-For one-time setup:
+The public mirror uses `main` as its default branch. The workflow uses the write-enabled
+`sync-swift-package v7 (santi020k/lumen)` deploy key scoped to that repository. Keep the original
+`sync-swift-package workflow (santi020k/lumen)` key intact.
 
-1. Create the empty public `santi020k/lumen-swift` repository with `main` as its default branch.
-   Done on 2026-12-19, with issues and the wiki turned off.
-2. Add a write-enabled deploy key restricted to that repository.
-   Done on 2026-12-19 as `sync-swift-package workflow (santi020k/lumen)`.
-3. Store its private key in a dedicated **Lumen Swift Package** Infisical project at
-   `prod:/swift-package` as `SWIFT_PACKAGE_DEPLOY_KEY`.
-4. Set the `INFISICAL_SWIFT_PACKAGE_IDENTITY_ID` and `INFISICAL_SWIFT_PACKAGE_PROJECT_SLUG`
-   repository variables. The shared `github-actions-secrets` OIDC identity needs a viewer role in
-   that project.
+The dedicated **Lumen Swift Package** Infisical project holds the v7 key as
+`SWIFT_PACKAGE_DEPLOY_KEY` at `prod:/swift-package`. Keep this project limited to the mirror
+credential. The shared `github-actions-secrets` OIDC identity has the Viewer role there.
+The `INFISICAL_SWIFT_PACKAGE_IDENTITY_ID` and `INFISICAL_SWIFT_PACKAGE_PROJECT_SLUG` variables
+on `santi020k/lumen` select that identity and project.
+
+For the first stable v7 release, confirm the sync workflow retrieved the key and published the
+matching tag on the mirror. A local SSH connection only verifies the deploy key itself.
 
 After the first sync publishes `v7.0.0`, list the mirror on the
 [Swift Package Index](https://swiftpackageindex.com), the search site for Swift packages. Open the

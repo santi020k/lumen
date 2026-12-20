@@ -1,14 +1,12 @@
 //! Color values and GPUI-ready conversion helpers.
 
-/// A canonical sRGB color generated from `tokens/lumen.tokens.json`.
+/// An sRGB color shared by preset tokens and runtime palettes.
 ///
 /// The helpers match GPUI's constructors (`gpui::rgb(color.to_u32_rgb())`,
 /// `gpui::rgba(color.to_u32_rgba())`, and `let [h, s, l, a] = color.to_hsla(); gpui::hsla(h, s, l, a)`)
 /// without requiring a direct Cargo dependency on a specific pre-1.0 `gpui` release.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct LumenColor {
-    /// Uppercase `#RRGGBB` hex string from the canonical token source.
-    pub hex: &'static str,
     /// Red channel (`0..=255`).
     pub r: u8,
     /// Green channel (`0..=255`).
@@ -21,19 +19,13 @@ pub struct LumenColor {
 
 impl LumenColor {
     /// Creates an opaque sRGB color.
-    pub const fn rgb(hex: &'static str, r: u8, g: u8, b: u8) -> Self {
-        Self {
-            hex,
-            r,
-            g,
-            b,
-            a: 255,
-        }
+    pub const fn rgb(r: u8, g: u8, b: u8) -> Self {
+        Self { r, g, b, a: 255 }
     }
 
     /// Creates an sRGB color with an explicit alpha byte.
-    pub const fn rgba(hex: &'static str, r: u8, g: u8, b: u8, a: u8) -> Self {
-        Self { hex, r, g, b, a }
+    pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self {
+        Self { r, g, b, a }
     }
 
     /// Returns a copy of this color with a different alpha byte (`0..=255`).

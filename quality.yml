@@ -7,6 +7,9 @@ version: 1
 output: pretty
 baseline: .quality-baseline.json
 tools:
+  actionlint:
+    enabled: true
+    required: true
   android-lint:
     enabled: true
     check: false
@@ -155,6 +158,11 @@ hooks:
       - name: Check staged files
         command: pnpm
         args: [run, pre-commit]
+  pre-pull:
+    steps:
+      - name: Check local changes for whitespace errors
+        command: git
+        args: [diff, --check, HEAD, --]
   pre-push:
     # Quality exports QUALITY_PUSH_BASE and QUALITY_PUSH_HEAD for one fast-forward update of an existing
     # branch; scripts/pre-push.mjs then checks only what changed since the remote branch.

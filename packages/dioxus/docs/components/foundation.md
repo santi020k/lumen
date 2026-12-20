@@ -33,6 +33,11 @@ Renderer notes: identical on every renderer.
 Groups related content on a surface. Compose it with `CardHeader`, `CardTitle`, `CardDescription`,
 `CardContent`, and `CardFooter`.
 
+For a browser view transition, give the card or one of its parts a `transition_name` and use
+the same name in the destination view. Each name must be unique on a page. The prop sets
+`view-transition-name` and `view-transition-class: ui-shared`. An explicit inline style wins.
+Blank names, reserved CSS keywords and names over 128 UTF-16 code units are ignored.
+
 | Prop      | Type          | Default       | Description                                      |
 | --------- | ------------- | ------------- | ------------------------------------------------ |
 | `variant` | `CardVariant` | `Default`     | `Default`, `Interactive`, `Muted`, or `Unstyled` |
@@ -75,12 +80,12 @@ rsx! {
 
 ## CardTitle
 
-The heading of a `Card`. See also the `Card` example.
+The heading of a `Card`. Use `transition_name` here to share just the title between views.
 
 ```rust
 rsx! {
     Card {
-        CardHeader { CardTitle { "Billing" } }
+        CardHeader { CardTitle { transition_name: "billing-title", "Billing" } }
     }
 }
 ```
@@ -191,7 +196,8 @@ rsx! {
 
 ## Avatar
 
-A person or entity image with a text fallback.
+A person or entity image with a text fallback. Set `transition_name` to share the avatar
+between browser views. The name stays on the outer element when its image changes.
 
 | Prop       | Type             | Default | Description                                                                        |
 | ---------- | ---------------- | ------- | ---------------------------------------------------------------------------------- |

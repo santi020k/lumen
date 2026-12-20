@@ -250,8 +250,8 @@ catalogs:
       specifier: 2.0.0
       version: 2.0.0
     '@santi020k/commitprompt':
-      specifier: ^2.0.0
-      version: 2.0.0
+      specifier: ^2.1.0
+      version: 2.1.0
     '@santi020k/og':
       specifier: 2.0.1
       version: 2.0.1
@@ -596,7 +596,7 @@ importers:
         version: 1.66.1
       '@santi020k/commitprompt':
         specifier: 'catalog:'
-        version: 2.0.0
+        version: 2.1.0
       '@santi020k/lumen-astro':
         specifier: workspace:*
         version: link:packages/astro
@@ -1127,13 +1127,13 @@ importers:
 
   packages/core:
     dependencies:
-      '@lucide/icons':
-        specifier: 'catalog:'
-        version: 1.94.0
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.19
     devDependencies:
+      '@lucide/icons':
+        specifier: 'catalog:'
+        version: 1.94.0
       '@rive-app/canvas':
         specifier: 'catalog:'
         version: 2.61.0
@@ -4818,8 +4818,8 @@ packages:
     engines: {node: ^22.22.3 || ^24.16.0 || >=26.3.0}
     hasBin: true
 
-  '@santi020k/commitprompt@2.0.0':
-    resolution: {integrity: sha512-oDQL6MjxhH6qehDiZazlrKzHZ7d2KQo32VXSB7NeEzqefhKx16fdUOnvc5pkaDGBowtqoLO+VDcNIHAj7clbXA==}
+  '@santi020k/commitprompt@2.1.0':
+    resolution: {integrity: sha512-mRfv2dbIJ5eR1hnMCK/zxuFdo6JMoCnlu1XwQPTeXBym5OPLjgf91BvKnZDUVLFeyCwMSMQ/yq+cjGN07Vkypg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -15098,7 +15098,7 @@ snapshots:
       - tsrs
       - typescript-eslint
 
-  '@santi020k/commitprompt@2.0.0':
+  '@santi020k/commitprompt@2.1.0':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@commitlint/config-validator': 21.3.0

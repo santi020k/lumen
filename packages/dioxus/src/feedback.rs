@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::{Orientation, compose};
+use crate::motion::transition_attributes;
 
 const DEFAULT_PROGRESS_MAX: f64 = 100.0;
 
@@ -205,6 +206,9 @@ impl AvatarSize {
 /// Props for [`Avatar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AvatarProps {
+    /// Shared-element name for a browser view transition. Keep it unique on the page.
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Image URL. Without it, the fallback renders.
     #[props(into)]
     pub src: Option<String>,
@@ -232,6 +236,7 @@ pub struct AvatarProps {
 /// an image.
 #[component]
 pub fn Avatar(props: AvatarProps) -> Element {
+    let attributes = transition_attributes(props.attributes, props.transition_name.as_deref());
     let class = compose([
         Some("ui-avatar"),
         props.size.class(),
@@ -242,7 +247,7 @@ pub fn Avatar(props: AvatarProps) -> Element {
     let aria_label = named.then(|| props.alt.clone());
 
     rsx! {
-        span { aria_label, class, role, ..props.attributes,
+        span { aria_label, class, role, ..attributes,
             if let Some(src) = props.src {
                 img { alt: props.alt, src }
             } else if !props.fallback.is_empty() {

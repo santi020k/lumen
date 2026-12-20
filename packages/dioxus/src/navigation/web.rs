@@ -272,7 +272,8 @@ pub(crate) fn watch_scroll_hide(
 
 /// Whether a hide-on-scroll `SiteHeader` is hidden, tracked on web and desktop while `panel_id`
 /// is set. Always `false` during server rendering and on Dioxus Native.
-pub(crate) fn use_scroll_hidden(panel_id: Option<String>) -> Signal<bool> {
+pub(crate) fn use_scroll_hidden(panel_id: Option<&str>) -> Signal<bool> {
+    let panel_id = panel_id.map(str::to_string);
     let mut hidden = use_signal(|| false);
     let mut watcher = use_hook(|| CopyValue::new(None::<Watcher>));
 
@@ -561,4 +562,73 @@ pub(crate) fn use_site_header_sheet(panel_id: Option<&str>) -> Signal<Option<boo
     });
 
     open
+}
+
+/// Keep the offset on the parent so sibling sticky elements can consume it. Own the browser
+/// listeners for exactly the lifetime of this panel, including changes to its id.
+pub(crate) fn use_site_header_layout(panel_id: &str, mut open: Signal<bool>) {
+    let mut watcher = use_hook(|| CopyValue::new(None::<Watcher>));
+    let panel_id = panel_id.to_owned();
+    use_effect(use_reactive((&panel_id,), move |(id,)| {
+        if let Some(old) = watcher.write().take() {
+            old.stop();
+        }
+        let mut eval = document::eval(
+            r#"
+const panel = document.getElementById(await dioxus.recv());
+const root = panel?.closest('[data-ui-site-header]');
+const parent = root?.parentElement;
+if (!parent) return;
+const property = '--ui-site-header-offset';
+const original = parent.style.getPropertyValue(property);
+const update = () => parent.style.setProperty(property, root.offsetHeight + 'px');
+const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+observer?.observe(root);
+update();
+const controller = new AbortController();
+const { signal } = controller;
+const selector = 'details[data-slot="site-header-submenu"][open]';
+const close = except => {
+  for (const menu of root.querySelectorAll(selector)) if (menu !== except) menu.open = false;
+};
+document.addEventListener('click', e => {
+  if (e.button || e.metaKey || e.shiftKey || e.altKey || e.ctrlKey) return;
+  close(e.target.closest('a[href]') ? null : e.target.closest('details'));
+}, { signal });
+root.addEventListener('focusout', e => {
+  if (e.relatedTarget instanceof Element) close(e.relatedTarget.closest('details'));
+}, { signal });
+root.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+  const menu = e.target.closest(selector);
+  if (!menu) return;
+  e.preventDefault();
+  e.stopPropagation();
+  menu.open = false;
+  menu.querySelector('summary')?.focus();
+}, { signal, capture: true });
+document.addEventListener('astro:before-swap', () => {
+  close();
+  if (panel.hidePopover && panel.matches(':popover-open')) panel.hidePopover();
+  dioxus.send(false);
+}, { signal });
+await dioxus.recv();
+controller.abort();
+observer?.disconnect();
+parent.style.setProperty(property, original);
+"#,
+        );
+        let _ = eval.send(id);
+        spawn(async move {
+            while let Ok(value) = eval.recv::<bool>().await {
+                open.set(value);
+            }
+        });
+        watcher.set(Some(Watcher { eval }));
+    }));
+    use_drop(move || {
+        if let Some(old) = watcher.write().take() {
+            old.stop();
+        }
+    });
 }

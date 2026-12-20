@@ -28,6 +28,9 @@ version: call `lumen_check_compatibility`, then `lumen_get_setup` with `target: 
   }
   ```
 
+- For known icons, use `import { Ellipsis, Icon, Menu } from '@santi020k/lumen-react/icons'` and
+  `<Icon icon={Menu} decorative />`. Import the icon stylesheet as usual. Reserve the root
+  `Icon name` for runtime names so a static menu doesn't emit chunks for the whole catalog.
 - Interactive behavior comes from the components and hooks such as `useDialog` and `useTabs`; don't
   mount the Astro runtime.
 - Themes: import `styles/themes/<name>.css` and set `data-lumen-preset="<name>"`. For brand colors,

@@ -342,6 +342,11 @@ text and an optional sort value. In a number column, cells that do not parse as 
 after every number in both directions. Without multi-sort, a header cycles ascending,
 descending, then the original order.
 
+On web and webviews, a client sort glides up to 100 visible records into their new order.
+Expanded details follow their record and count toward the limit only once. A controlled table
+waits for `sorting` to change. Manual sorts, larger tables, reduced motion and Dioxus Native
+show the new order immediately.
+
 | Prop                                            | Type                              | Default        | Description                                              |
 | ----------------------------------------------- | --------------------------------- | -------------- | -------------------------------------------------------- |
 | `columns`                                       | `Vec<DataTableColumn>`            | `[]`           | Unique keys; invalid columns render the children instead |

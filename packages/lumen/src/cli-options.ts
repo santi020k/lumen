@@ -66,7 +66,7 @@ const getPositionals = (args: readonly string[]): string[] => {
 
 export interface ParsedCliOptions {
   allowDirty: boolean
-  applyRollout: boolean
+  apply: boolean
   command: string
   conflict: 'error' | 'merge' | 'skip'
   create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
@@ -153,15 +153,32 @@ export const parseCliOptions = (
   const excludeOption = readOptionValues(args, '--exclude', 'Provide a path after --exclude.')
   const positionals = getPositionals(args)
   const registryToken = registryTokenOption.present ? registryTokenOption.values[0] : envToken
+  const apply = args.includes('--apply')
+  const dryRun = args.includes('--dry-run')
+
+  if ((command === 'codemod' || command === 'rollout') && apply && dryRun)
+    throw new Error('Choose either --dry-run or --apply.')
+
+  if (command === 'codemod') {
+    const flags = new Set(['--cwd', '--json', '--apply', '--dry-run'])
+
+    if (
+      positionals.length !== 1 ||
+      positionals[0] !== 'react-native-icons' ||
+      cwdOption.values.length > 1 ||
+      args.some(arg => arg.startsWith('--') && !flags.has(arg))
+    )
+      throw new Error('Usage: lumen codemod react-native-icons [--cwd <path>] [--dry-run | --apply] [--json]')
+  }
 
   return {
     allowDirty: args.includes('--allow-dirty'),
-    applyRollout: args.includes('--apply'),
+    apply,
     command,
     conflict: resolveConflictMode(args),
     create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
-    dryRun: args.includes('--dry-run'),
+    dryRun,
     excludeValues: excludeOption.values,
     force: args.includes('--force'),
     ...optionalEntry('frameworkValue', frameworkOption.values[0]),

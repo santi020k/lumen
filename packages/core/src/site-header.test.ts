@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test as it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, test } from 'vitest'
 
 import {
   createLumenSiteHeaderController,
@@ -8,6 +8,7 @@ import {
   lumenSiteHeaderScrollHideTolerance,
   lumenSiteHeaderScrollThreshold,
   resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems,
   resolveLumenSiteHeaderScrollHide
 } from './site-header.js'
 
@@ -661,4 +662,61 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     expect(root.hasAttribute('data-collapsible')).toBe(false)
     expect(toggle.hasAttribute('aria-expanded')).toBe(false)
   })
+})
+
+test('matches local pathnames in safe submenus without matching an external origin', () => {
+  const children = [
+    { label: 'Guide', href: '/docs/?q=x' },
+    { label: 'External', href: 'https://example.org/docs/' },
+    { label: 'Unsafe', href: 'javascript:bad' }
+  ]
+
+  expect(resolveLumenSiteHeaderItems([{ label: 'Learn', children }], '/docs#intro')).toEqual([
+    {
+      children: [
+        { ...children[0], current: true },
+        { ...children[1], current: false }
+      ],
+      label: 'Learn'
+    }
+  ])
+  expect(resolveLumenSiteHeaderItems([{ label: 'Empty', children: [] }], '/'.repeat(100_000))).toEqual([])
+})
+
+test('publishes the current height and restores the original offset on teardown', () => {
+  const style = document.body.style
+  const key = '--ui-site-header-offset'
+
+  style.setProperty(key, '2rem')
+  const { root } = mount()
+
+  Object.defineProperty(root, 'offsetHeight', { value: 72 })
+  window.dispatchEvent(new Event('resize'))
+  expect(style.getPropertyValue(key)).toBe('72px')
+  controllers.pop()?.destroy()
+  expect(style.getPropertyValue(key)).toBe('2rem')
+  style.removeProperty(key)
+})
+
+test('closes a submenu before its panel on Escape and clears both on navigation', () => {
+  const { panel, toggle } = mount()
+  const menu = document.createElement('details')
+  const summary = document.createElement('summary')
+  const link = document.createElement('a')
+
+  menu.dataset.slot = 'site-header-submenu'
+  link.href = '#docs'
+  menu.append(summary, link)
+  panel.append(menu)
+  toggle.click()
+  menu.open = true
+  link.focus()
+  expect(pressEscape(link).defaultPrevented).toBe(true)
+  expect(menu.open).toBe(false)
+  expect(document.activeElement).toBe(summary)
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  menu.open = true
+  document.dispatchEvent(new Event('astro:before-swap'))
+  expect(menu.open).toBe(false)
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
 })

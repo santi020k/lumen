@@ -19,7 +19,7 @@ import {
   Item,
   Label,
   Link,
-  NativeSelect,
+  Select,
   Sheet,
   Spinner,
   Stack
@@ -77,7 +77,7 @@ const relatedComponents = [
     <DocsPageHero
       eyebrow="Motion playground"
       title="Make a change easier to follow."
-      description="Try real component transitions. Keep motion brief, purposeful, and optional. All examples use local browser animation with no external service."
+      description="Choose a base duration and compare calm, standard, and expressive motion. Your system’s reduced motion setting always takes priority."
     >
       <MotionPlaygroundVisual slot="visual" />
     </DocsPageHero>
@@ -86,8 +86,9 @@ const relatedComponents = [
       <Grid minItemWidth="12rem" gap="lg">
         <Field>
           <Label for="motion-preset">Presence preset</Label>
-          <NativeSelect
+          <Select
             id="motion-preset"
+            value="fade"
             options={[
               { value: 'fade', label: 'Fade' },
               { value: 'slide-up', label: 'Slide up' },
@@ -97,8 +98,9 @@ const relatedComponents = [
         </Field>
         <Field>
           <Label for="motion-duration">Duration</Label>
-          <NativeSelect
+          <Select
             id="motion-duration"
+            value="standard"
             options={[
               { value: 'standard', label: 'Standard · 160 ms' },
               { value: 'fast', label: 'Fast · 120 ms' },
@@ -110,16 +112,20 @@ const relatedComponents = [
         </Field>
         <Field>
           <Label for="motion-preference">Motion preference</Label>
-          <NativeSelect
+          <Select
             id="motion-preference"
+            value="system"
             options={[
               { value: 'system', label: 'Follow system' },
+              { value: 'calm', label: 'Calm' },
+              { value: 'standard', label: 'Standard' },
+              { value: 'expressive', label: 'Expressive' },
               { value: 'reduce', label: 'Reduce motion' }
             ]}
           />
         </Field>
       </Grid>
-      <p class="motion-controls__status" data-motion-preference-status role="status">System preference is respected automatically.</p>
+      <p class="motion-controls__status" data-motion-preference-status role="status">Your system’s reduced motion setting always takes priority.</p>
     </Card>
 
     <Card as="section" id="motion-choreography" aria-label="Motion choreography">
@@ -263,8 +269,15 @@ const relatedComponents = [
 </DocsLayout>
 
 <script>
-  import type { LumenMotionDuration, LumenMotionPreset } from '@santi020k/lumen-core'
-import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
+  import {
+    animateLumenPresence,
+    lumenDurations,
+    type LumenMotionDuration,
+    lumenMotionIntensities,
+    type LumenMotionPreset,
+    readLumenMotionIntensity,
+    resolveLumenMotionDuration
+  } from '@santi020k/lumen-core'
 
   const initialized = new WeakSet<HTMLElement>()
 
@@ -275,9 +288,10 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
   }
 
   const initializePlayground = () => {
-  const root = document.querySelector<HTMLElement>('[data-motion-playground]')
+    const root = document.querySelector<HTMLElement>('[data-motion-playground]')
 
-  if (root && !initialized.has(root)) {
+    if (!root || initialized.has(root)) return
+
     initialized.add(root)
 
     const presetControl = root.querySelector<HTMLSelectElement>('#motion-preset')
@@ -294,6 +308,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
     const template = root.querySelector<HTMLTemplateElement>('[data-motion-item-template]')
     const addButton = root.querySelector<HTMLButtonElement>('[data-motion-add]')
     const removeButton = root.querySelector<HTMLButtonElement>('[data-motion-remove]')
+    const lifetime = new AbortController()
+    const listeners = { signal: lifetime.signal }
     let controller = new AbortController()
     let sequence = 1
     let removing = false
@@ -306,10 +322,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       if (presetControl?.value === 'slide-up') preset = 'slide-up'
 
-      const selectedDuration = durationControl?.value
-      const duration: LumenMotionDuration = isMotionDuration(selectedDuration) ? selectedDuration : 'standard'
-
-      return { duration, preset, signal: controller.signal }
+      // Presence and the cover picker both read the scaled time from --ui-duration.
+      return { preset, signal: controller.signal }
     }
 
     const updatePreference = () => {
@@ -317,21 +331,33 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       controller = new AbortController()
 
-      const reduced = preferenceControl?.value === 'reduce' || preference.matches
+      const selected = preferenceControl?.value
+      const mode = lumenMotionIntensities.find(intensity => intensity === selected) ?? 'system'
+      const inheritedReduction = root.parentElement?.closest('[data-ui-motion="reduce"]')
+      const reduced = selected === 'reduce' || preference.matches || Boolean(inheritedReduction)
 
-      root.dataset.uiMotion = reduced ? 'reduce' : 'system'
+      root.dataset.uiMotion = reduced ? 'reduce' : mode
 
-      const timing = `${lumenDurations[options().duration]}ms`
+      const intensity = readLumenMotionIntensity(root)
+      const selectedDuration = durationControl?.value
+      const duration = isMotionDuration(selectedDuration) ? selectedDuration : 'standard'
+      const milliseconds = reduced ? 0 : resolveLumenMotionDuration(duration, intensity)
 
-      root.style.setProperty('--ui-duration', timing)
+      root.style.setProperty('--ui-duration', `${milliseconds}ms`)
+      root.style.setProperty('--ui-duration-slow', `${milliseconds}ms`)
+      root.dataset.motionSelectedDuration = duration
 
-      root.style.setProperty('--ui-duration-slow', timing)
+      if (!preferenceStatus) return
 
-      root.dataset.motionSelectedDuration = options().duration
+      if (reduced) {
+        preferenceStatus.textContent = preference.matches
+          ? 'Your system requests reduced motion. Transitions are immediate.'
+          : 'Reduced motion is on. Transitions are immediate.'
+      } else {
+        const source = mode === 'system' ? `Your theme uses ${intensity} motion.` : `You chose ${intensity} motion.`
 
-      if (preferenceStatus) preferenceStatus.textContent = reduced ?
-        'Reduced motion: transitions are immediate.' :
-'Motion follows your system preference.'
+        preferenceStatus.textContent = `${source} The entrance lasts ${milliseconds} ms.`
+      }
     }
 
     const updateList = () => {
@@ -348,7 +374,7 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
     root.querySelector('[data-motion-replay]')?.addEventListener('click', () => {
       if (sample) void animateLumenPresence(sample, options()).catch(showError)
-    })
+    }, listeners)
 
     saveButton?.addEventListener('click', async () => {
       if (!feedback || !spinner || !success || saveButton.getAttribute('aria-busy') === 'true') return
@@ -365,6 +391,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       await new Promise<void>(resolve => window.setTimeout(resolve, 700))
 
+      if (lifetime.signal.aborted) return
+
       spinner.hidden = true
 
       feedback.textContent = 'Demonstration saved.'
@@ -372,15 +400,15 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
       success.hidden = false
 
       try {
- await animateLumenPresence(success, options())
-} catch (error: unknown) {
- showError(error)
-}
+        await animateLumenPresence(success, options())
+      } catch (error: unknown) {
+        showError(error)
+      }
 
       saveButton.removeAttribute('aria-disabled')
 
       saveButton.removeAttribute('aria-busy')
-    })
+    }, listeners)
 
     addButton?.addEventListener('click', () => {
       if (!list || !template) return
@@ -401,7 +429,7 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
       updateList()
 
       void animateLumenPresence(item, options()).catch(showError)
-    })
+    }, listeners)
 
     removeButton?.addEventListener('click', async () => {
       const item = list?.lastElementChild
@@ -420,30 +448,34 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
         if (result !== 'cancelled') item.remove()
       } catch (error: unknown) {
- showError(error)
-}
+        showError(error)
+      }
 
       removing = false
 
       updateList()
-    })
+    }, listeners)
 
-    preferenceControl?.addEventListener('change', updatePreference)
+    preferenceControl?.addEventListener('change', updatePreference, listeners)
 
-    durationControl?.addEventListener('change', updatePreference)
+    durationControl?.addEventListener('change', updatePreference, listeners)
 
-    preference.addEventListener('change', updatePreference)
+    preference.addEventListener('change', updatePreference, listeners)
+
+    const themeObserver = new MutationObserver(updatePreference)
+
+    themeObserver.observe(document.documentElement, { attributeFilter: ['data-lumen-preset', 'data-ui-motion'] })
 
     document.addEventListener('astro:before-swap', () => {
       controller.abort()
-
-      preference.removeEventListener('change', updatePreference)
+      lifetime.abort()
+      themeObserver.disconnect()
+      initialized.delete(root)
     }, { once: true })
 
     updatePreference()
 
     updateList()
-  }
   }
 
   initializePlayground()

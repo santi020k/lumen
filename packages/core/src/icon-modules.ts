@@ -1,12 +1,6 @@
-import { lucideDynamicIconImports } from '@lucide/icons/dynamic'
-import { lumenIconModuleAliases, lumenRetiredIconModuleNames } from './icon-modules.generated.js'
+import { lumenIconLoaders as loaders } from './icon-loaders.generated.js'
+import { lumenIconModuleAliases } from './icon-modules.generated.js'
 import type { LumenIconData } from './icon-packs.js'
-
-// The icon loader imports this module on first use, so the map of about 2,500 icon modules, roughly
-// 30 KB gzip once bundled, stays out of a page's first bundle.
-const loaders: Readonly<Record<string, () => Promise<{ default: LumenIconData }>>> = lucideDynamicIconImports
-
-const retiredModuleNames = new Set(lumenRetiredIconModuleNames)
 
 export interface LumenIconModule {
   load: () => Promise<{ default: LumenIconData }>
@@ -20,7 +14,7 @@ export interface LumenIconModule {
 export const findLumenIconModule = (iconName: string): LumenIconModule | undefined => {
   const name = Object.hasOwn(lumenIconModuleAliases, iconName) ? lumenIconModuleAliases[iconName] : iconName
 
-  if (!name || retiredModuleNames.has(name) || !Object.hasOwn(loaders, name)) return undefined
+  if (!name || !Object.hasOwn(loaders, name)) return undefined
 
   const load = loaders[name]
 

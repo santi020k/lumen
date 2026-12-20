@@ -196,7 +196,7 @@ const readRustStarters = source => {
   return starters
 }
 
-// Mirrors LumenOwnedColor::from_hsl, which rounds each channel half away from zero.
+// Mirrors LumenColor::from_hsl, which rounds each channel half away from zero.
 const hslToRgb = value => {
   const [hue, saturation, lightness] = value.split(' ').map(part => Number.parseFloat(part))
   const unitLightness = lightness / 100

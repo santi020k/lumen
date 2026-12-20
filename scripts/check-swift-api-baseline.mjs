@@ -7,18 +7,21 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { formatGenerated } from './format-generated.mjs'
-import { findSwiftModuleSearchPath, readSwiftApiProducts } from './swift-api-products.mjs'
+import {
+  findSwiftModuleSearchPath,
+  readSwiftApiProducts,
+  shareSupportedSymbols,
+  swiftApiBaselines
+} from './swift-api-products.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const moduleIndex = process.argv.indexOf('--module')
-const moduleName = moduleIndex >= 0 ? process.argv[moduleIndex + 1] : 'LumenUI'
-const supportedModules = new Set(['LumenUI', 'LumenWidgetUI'])
+const moduleNames = Object.keys(swiftApiBaselines)
+const selectedModule = moduleIndex >= 0 ? process.argv[moduleIndex + 1] : undefined
 
-assert.ok(moduleName && supportedModules.has(moduleName), 'Use --module LumenUI or --module LumenWidgetUI')
-
-const baselinePath = resolve(
-  repositoryRoot,
-  moduleName === 'LumenUI' ? 'registry/swift-api-baseline.json' : 'registry/swift-widget-api-baseline.json'
+assert.ok(
+  moduleIndex < 0 || moduleNames.includes(selectedModule),
+  `Use --module with one of: ${moduleNames.join(', ')}`
 )
 
 const shouldUpdate = process.argv.includes('--update')
@@ -70,15 +73,10 @@ const platforms = [
   }
 ]
 
-const activePlatforms =
-  moduleName === 'LumenWidgetUI'
-    ? platforms.filter(platform => platform.key !== 'tvOS' && platform.key !== 'visionOS')
-    : platforms
-
 // The clean consumer can supply its same-run products, avoiding a second build of every SDK.
 // Standalone invocations still build from the repository as before.
 const productsIndex = process.argv.indexOf('--products-manifest')
-let suppliedProducts
+let manifest
 
 if (productsIndex >= 0) {
   const manifestPath = process.argv[productsIndex + 1]
@@ -87,12 +85,21 @@ if (productsIndex >= 0) {
 
   assert.ok(!shouldUpdate, 'Baseline updates must build the repository sources')
 
-  suppliedProducts = readSwiftApiProducts(
-    JSON.parse(readFileSync(manifestPath, 'utf8')),
-    moduleName,
-    activePlatforms.map(platform => platform.key)
-  )
+  manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 }
+
+const modules = (selectedModule ? [selectedModule] : moduleNames).map(moduleName => {
+  const activePlatforms =
+    moduleName === 'LumenWidgetUI'
+      ? platforms.filter(platform => platform.key !== 'tvOS' && platform.key !== 'visionOS')
+      : platforms
+
+  const platformKeys = activePlatforms.map(platform => platform.key)
+  const suppliedProducts = productsIndex < 0 ? undefined : readSwiftApiProducts(manifest, moduleName, platformKeys)
+  const baselinePath = resolve(repositoryRoot, swiftApiBaselines[moduleName])
+
+  return { moduleName, activePlatforms, suppliedProducts, baselinePath }
+})
 
 const execute = (command, arguments_, options = {}) =>
   execFileSync(command, arguments_, {
@@ -116,21 +123,26 @@ const normalizeSymbol = symbol => {
   return normalized
 }
 
-const extractPlatformSymbols = (platform, temporaryRoot) => {
+// Share derived data between schemes on each SDK so the add-ons reuse the foundation.
+const builtSchemes = new Set()
+
+const extractPlatformSymbols = ({ moduleName, suppliedProducts }, platform, temporaryRoot) => {
+  const scheme = moduleName === 'LumenTokens' ? 'LumenUI' : moduleName
+  const buildKey = `${platform.key}-${scheme}`
   const derivedData = join(temporaryRoot, `${platform.key}-derived-data`)
-  const outputDirectory = join(temporaryRoot, `${platform.key}-symbols`)
+  const outputDirectory = join(temporaryRoot, `${platform.key}-${moduleName}-symbols`)
 
   mkdirSync(outputDirectory)
 
   process.stdout.write(
-    `${suppliedProducts ? 'Extracting consumer' : 'Building and extracting'} ${platform.key} public API...\n`
+    `${suppliedProducts ? 'Extracting consumer' : 'Building and extracting'} ${moduleName} ${platform.key} public API...\n`
   )
 
-  if (!suppliedProducts)
+  if (!suppliedProducts && !builtSchemes.has(buildKey)) {
     execute('xcodebuild', [
       '-quiet',
       '-scheme',
-      moduleName,
+      scheme,
       '-destination',
       platform.destination,
       '-derivedDataPath',
@@ -141,6 +153,9 @@ const extractPlatformSymbols = (platform, temporaryRoot) => {
       'CODE_SIGNING_ALLOWED=NO',
       'build'
     ])
+
+    builtSchemes.add(buildKey)
+  }
 
   const productsDirectory = suppliedProducts?.[platform.key] ?? join(derivedData, 'Build/Products')
   const moduleSearchPath = findSwiftModuleSearchPath(productsDirectory, moduleName)
@@ -196,13 +211,13 @@ const extractPlatformSymbols = (platform, temporaryRoot) => {
   return [...symbolsByIdentifier.values()].sort((left, right) => left.precise.localeCompare(right.precise))
 }
 
-const readBaseline = () => JSON.parse(readFileSync(baselinePath, 'utf8'))
+const readBaseline = baselinePath => JSON.parse(readFileSync(baselinePath, 'utf8'))
 
-const validatePlatformBaseline = (platformName, platformBaseline) => {
+const validatePlatformBaseline = (platformName, platformBaseline, sharedSupported = []) => {
   const classified = []
 
-  for (const classification of classificationNames) {
-    const symbols = platformBaseline[classification]
+  for (const classification of [...classificationNames, 'sharedSupported']) {
+    const symbols = classification === 'sharedSupported' ? sharedSupported : platformBaseline[classification]
 
     assert.ok(Array.isArray(symbols), `${platformName}.${classification} must be an array`)
 
@@ -267,8 +282,8 @@ const compareSymbols = (platformName, expected, actual) => {
   )
 }
 
-const getClassificationsByIdentifier = existingPlatform => {
-  const classificationsByIdentifier = new Map()
+const getClassificationsByIdentifier = (existingPlatform, sharedSupported = []) => {
+  const classificationsByIdentifier = new Map(sharedSupported.map(symbol => [symbol.precise, 'supported']))
 
   if (!existingPlatform) return classificationsByIdentifier
 
@@ -295,12 +310,15 @@ const getUpdatedClassification = (classificationsByIdentifier, symbol, hasExisti
   return classifyNew ?? 'unclassified'
 }
 
-const createUpdatedBaseline = (extracted, existingBaseline) => {
+const createUpdatedBaseline = ({ moduleName, activePlatforms }, extracted, existingBaseline) => {
   const updatedPlatforms = {}
 
   for (const platform of activePlatforms) {
     const existingPlatform = existingBaseline?.platforms?.[platform.key]
-    const classificationsByIdentifier = getClassificationsByIdentifier(existingPlatform)
+    const classificationsByIdentifier = getClassificationsByIdentifier(
+      existingPlatform,
+      existingBaseline?.sharedSupported
+    )
     const classified = Object.fromEntries(classificationNames.map(name => [name, []]))
 
     for (const symbol of extracted[platform.key]) {
@@ -323,7 +341,7 @@ const createUpdatedBaseline = (extracted, existingBaseline) => {
     schemaVersion: 1,
     module: moduleName,
     maturity: expectedMaturity,
-    platforms: updatedPlatforms
+    ...(moduleName === 'LumenIcons' ? shareSupportedSymbols(updatedPlatforms) : { platforms: updatedPlatforms })
   }
 }
 
@@ -333,35 +351,37 @@ if (process.platform !== 'darwin') {
 
 const temporaryRoot = mkdtempSync(join(tmpdir(), 'lumen-swift-api-'))
 
-try {
+const processBaseline = config => {
+  const { moduleName, activePlatforms, baselinePath } = config
   const extracted = Object.fromEntries(
-    activePlatforms.map(platform => [platform.key, extractPlatformSymbols(platform, temporaryRoot)])
+    activePlatforms.map(platform => [platform.key, extractPlatformSymbols(config, platform, temporaryRoot)])
   )
 
   if (shouldUpdate) {
     let existingBaseline
 
     try {
-      existingBaseline = readBaseline()
+      existingBaseline = readBaseline(baselinePath)
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
 
-    const updatedBaseline = createUpdatedBaseline(extracted, existingBaseline)
+    const updatedBaseline = createUpdatedBaseline(config, extracted, existingBaseline)
 
     writeFileSync(baselinePath, formatGenerated(baselinePath, `${JSON.stringify(updatedBaseline, null, 2)}\n`))
 
     for (const platform of activePlatforms) {
       const baseline = updatedBaseline.platforms[platform.key]
+      const supported = baseline.supported.length + (updatedBaseline.sharedSupported?.length ?? 0)
 
       process.stdout.write(
-        `Updated ${platform.key}: ${baseline.supported.length} supported, ` +
+        `Updated ${platform.key}: ${supported} supported, ` +
           `${baseline.experimental.length} experimental, ${baseline.deprecated.length} deprecated, ` +
           `${baseline.unclassified.length} unclassified.\n`
       )
     }
   } else {
-    const baseline = readBaseline()
+    const baseline = readBaseline(baselinePath)
 
     assert.equal(baseline.schemaVersion, 1, 'Unsupported Swift API baseline schema version')
 
@@ -386,13 +406,17 @@ try {
 
       assert.equal(platformBaseline.minimumVersion, platform.minimumVersion, `${platform.key} minimum version changed`)
 
-      const classified = validatePlatformBaseline(platform.key, platformBaseline)
+      const classified = validatePlatformBaseline(platform.key, platformBaseline, baseline.sharedSupported)
 
       compareSymbols(platform.key, classified, extracted[platform.key])
 
       process.stdout.write(`Checked ${classified.length} classified ${platform.key} symbols.\n`)
     }
   }
+}
+
+try {
+  for (const config of modules) processBaseline(config)
 } finally {
   rmSync(temporaryRoot, { recursive: true, force: true })
 }

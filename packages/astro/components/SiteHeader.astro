@@ -6,9 +6,11 @@ import '../styles/components/site-header.css'
 
 import {
   type LumenSiteHeaderCollapse,
+  type LumenSiteHeaderItem,
   resolveLumenAstroProps,
   resolveLumenOptionalText,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems
 } from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
@@ -28,6 +30,10 @@ interface Props extends HTMLAttributes<'header'> {
    * stays in view while it holds focus or its menu is open. Needs the Lumen runtime.
    */
   hideOnScroll?: boolean
+  /** Local pathname used to mark links in items. Defaults to Astro.url.pathname. */
+  currentPath?: string
+  /** Primary destinations or submenu disclosures. Authored links can follow them. */
+  items?: readonly LumenSiteHeaderItem[]
   /** Accessible name of the collapsed-menu toggle. */
   menuLabel?: string
   /** Accessible name of the primary navigation landmark. */
@@ -41,7 +47,9 @@ const {
   className = '',
   closeLabel = 'Close menu',
   collapse,
+  currentPath = Astro.url.pathname,
   hideOnScroll = false,
+  items,
   id,
   menuLabel = 'Menu',
   navLabel = 'Main',
@@ -60,6 +68,8 @@ const { classList, passthrough } = resolveLumenAstroProps(
 )
 
 const panelId = `${id || createLumenAstroRenderId(Astro.request, 'ui-site-header')}-panel`
+const navigation = resolveLumenSiteHeaderItems(items, currentPath)
+const hasCollapsed = Astro.slots.has('collapsed')
 const hasActions = Astro.slots.has('actions')
 ---
 
@@ -105,9 +115,31 @@ const hasActions = Astro.slots.has('actions')
           <span class="ui-site-header__toggle-label">{resolveLumenOptionalText(closeLabel) ?? 'Close menu'}</span>
         </button>
       )}
-      <nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot="site-header-nav">
+      <nav
+        class="ui-site-header__nav"
+        aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}
+        data-slot="site-header-nav"
+        data-has-collapsed={hasCollapsed ? '' : undefined}
+      >
+        {navigation.map(item => 'children' in item ? (
+          <details class="ui-site-header__submenu" data-slot="site-header-submenu">
+            <summary>{item.label}</summary>
+            <div>
+              {item.children.map(link => (
+                <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
+              ))}
+            </div>
+          </details>
+        ) : (
+          <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
+        ))}
         <slot />
       </nav>
+      {hasCollapsed && (
+        <nav class="ui-site-header__collapsed" data-slot="site-header-collapsed" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}>
+          <slot name="collapsed" />
+        </nav>
+      )}
       {hasActions && (
         <div class="ui-site-header__actions" data-slot="site-header-actions">
           <slot name="actions" />

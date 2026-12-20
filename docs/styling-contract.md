@@ -70,7 +70,9 @@ their container's inline size between the two values.
 | `--ui-text-caption`  | 12px                  | Badges, tooltips, eyebrows, and counts                |
 | `--ui-text-micro`    | 11px                  | Chart ticks and dense annotations                     |
 
-Override a role at a theme boundary, as with any token:
+Themes can change the scale by overriding individual roles and their `-leading` values at a theme
+boundary. Keep the roles in size order and check line wrapping at narrow widths. All components
+share the same roles, so there is no separate theme multiplier.
 
 ```css
 .editorial {
@@ -78,6 +80,14 @@ Override a role at a theme boundary, as with any token:
   --ui-text-body-sm: 0.9375rem;
 }
 ```
+
+ErrorState and WorkspacePanel use the title role. Rail panels and editorial second-level headings
+use headline. HeadingAnchor steps from headline to body-sm, keeping its second level at least
+0.125rem above title-sm. Large selects, phone fields and OTP segments keep a 1rem floor. Calendar
+arrows and rating stars scale with body text at 1.25 times its size.
+
+Inline code, editor headings and separators use `em` to follow surrounding text. SVG labels use
+chart coordinates. Decorative marks, flags and wordmarks fit their artwork or container.
 
 Headings in Hero, PageHeader, SectionHeader, Card, Dialog, ErrorState, Prose and Typography use
 `--ui-font-heading`. Unset, they keep the face they inherit: `--ui-font` inside components and the
@@ -162,8 +172,8 @@ The two headers expose `-leading`, and SectionHeader adds `section-header-count`
 `PhoneInput` owns one continuous frame with `data-slot="phone-input"`, the compact selector at
 `data-slot="phone-country"`, and `data-slot="country-flag"` artwork. Use `--ui-phone-height`,
 `--ui-phone-padding`, and `--ui-phone-country-gap` to tune sizing without hiding or replacing native
-controls. Default sizes are 40, 44, and 48 pixels; the number text stays at 16 pixels on web to avoid
-mobile focus zoom. Disabled and read-only states lock the country selector; error borders, messages,
+controls. Default sizes are 40, 44, and 48 pixels. The number text uses body with a 1rem minimum to
+avoid mobile focus zoom. Disabled and read-only states lock the country selector. Error borders, messages,
 and focus indicators remain synchronized. `CountryFlag` and `PhoneNumber` share the same artwork.
 
 Astro and React `id` targets the number input; Elements use `input-id`. Pass native attributes through

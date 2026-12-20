@@ -533,6 +533,26 @@ returns focus to the menu button. Browsers without popover support keep the link
 </lumen-site-header>
 ```
 
+## Translated pages and install commands in Lumen 7
+
+Pass JSON in the `locales` and `items` attributes. A locale with `href` switches the control
+to native links. Set `variant="segmented"` to display all translations.
+
+```html
+<lumen-language-toggle value="en" variant="segmented"
+  locales='[{"label":"English","value":"en","href":"/en/"},{"label":"Español","value":"es","href":"/es/"}]'>
+</lumen-language-toggle>
+<lumen-site-header current-path="/docs" items='[{"label":"Learn","children":[{"label":"Docs","href":"/docs"}]}]'>
+  <nav data-slot="site-header-collapsed"><a href="/docs">Docs</a></nav>
+</lumen-site-header>
+<lumen-install-command managers command="@santi020k/lumen-elements"></lumen-install-command>
+```
+
+Register `CopyButton` alongside `InstallCommand`. The header publishes its measured height
+as `--ui-site-header-offset` on its parent. With `managers`, pass only package names or arguments.
+Use `operation="dev"` for development dependencies or `operation="exec"` for a package runner.
+The selected manager updates every opted-in command and its copy button on the page.
+
 ## Site footer
 
 `lumen-site-footer` lays out a brand column, link groups inside a footer navigation landmark, and a
@@ -1165,10 +1185,10 @@ optional `locale`) once the phone module loads; `defineLumenPhoneElements` from
 
 ## Combobox keyboard behavior
 
-In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
-Enter commits an active option; text editing and composition remain native. Escape dismisses one
-nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
-for dynamic options, controlled inputs and migration guidance.
+Combobox retains input focus and exposes its active option through `aria-activedescendant`.
+Enter commits an active option. Text editing and composition remain native. Escape dismisses one
+nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior)
+for dynamic options, controlled inputs and form values.
 
 For select mode, add a hidden `input[data-ui-combobox-value]` that carries the `name` and the chosen
 value, and leave the visible input without a name. The element shows the chosen option's label,

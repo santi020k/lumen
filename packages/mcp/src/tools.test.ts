@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { readExampleIcons } from './batch-icons.js'
 import { componentsOutputSchema, nativeComponentsOutputSchema, webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
@@ -2081,6 +2082,139 @@ describe('getComponents', () => {
     expect(new Set(result.data.styles).size).toBe(result.data.styles.length)
     expect(result.text).toContain('## Imports')
     expect(componentsOutputSchema.parse(result.data).framework).toBe('react')
+  })
+
+  it('bundles the static React definitions in the examples once, including nested JSX', () => {
+    const result = getComponents({
+      framework: 'react',
+      names: ['Icon', 'VisuallyHidden', 'SidebarItem', 'Graphic', 'StatIcon']
+    })
+    const parsed = componentsOutputSchema.parse(result.data)
+
+    expect(parsed.icons?.map(icon => icon.name)).toEqual(['search', 'wand-sparkles', 'inbox', 'sparkles', 'users'])
+    expect(parsed.imports).toContain(
+      "import { Icon, Search, WandSparkles, Inbox, Sparkles, Users } from '@santi020k/lumen-react/icons'"
+    )
+    expect(parsed.imports.filter(line => line.endsWith(rootImport)).join(' ')).not.toMatch(/\bIcon\b/u)
+    expect(parsed.styles.filter(line => line.endsWith("/icon.css'"))).toHaveLength(1)
+    expect(result.text).toContain('## Icons in examples')
+    expect(result.text).toContain('<Icon icon={Search} label="Search" />')
+    expect(result.text).toContain('icon={<Icon icon={Inbox} />}')
+    expect(result.text).toContain('<Icon icon={Sparkles} decorative size="xl" />')
+    expect(result.text).not.toContain('<Icon name=')
+    expect(result.data.setup).toContain('For a name chosen at runtime')
+    const renderer = result.data.components.find(entry => entry.name === 'Icon')
+    expect(renderer).toMatchObject({ typesFile: 'node_modules/@santi020k/lumen-react/dist/icons.d.ts' })
+    const props = renderer?.props?.map(prop => prop.name)
+    expect(props).toContain('icon')
+    expect(props).not.toContain('name')
+  })
+
+  it('includes Astro and Elements icon dependencies even when Icon was not requested', () => {
+    const astro = getComponents({ framework: 'astro', names: ['Graphic'] })
+    const elements = getComponents({ framework: 'elements', names: ['Graphic'] })
+
+    expect(astro.data.icons).toEqual([{ code: '<Icon name="sparkles" />', name: 'sparkles' }])
+    expect(astro.data.imports).toContain("import { Graphic, Icon } from '@santi020k/lumen-astro'")
+    expect(astro.data.styles).toEqual([])
+    expect(elements.data.icons).toEqual([{ code: '<lumen-icon name="sparkles"></lumen-icon>', name: 'sparkles' }])
+    expect(elements.data.styles).toContain("import '@santi020k/lumen-elements/styles/components/icon.css'")
+    expect(elements.data.imports).toEqual(["import { defineLumenElements } from '@santi020k/lumen-elements/define'"])
+  })
+
+  it('keeps SpeedDial action keys as strings without adding unused React imports', () => {
+    const result = getComponents({ framework: 'react', names: ['SpeedDial'] })
+
+    expect(result.data.icons).toEqual([
+      { code: 'icon: "file-plus-corner"', name: 'file-plus-corner' },
+      { code: 'icon: "folder-plus"', name: 'folder-plus' }
+    ])
+    expect(result.data.imports.join('\n')).not.toContain('/icons')
+  })
+
+  it('rewrites nested icons in source order even when the parent name comes last', () => {
+    const example = '<Icon children={<Icon name="search" />} name="menu" label="Name" />'
+    expect(readExampleIcons(example, 'react', loadLumenData()).example).toBe(
+      '<Icon children={<Icon icon={Search} />} icon={Menu} label="Name" />'
+    )
+  })
+
+  it('ignores long unknown icon names and nonliteral action values', () => {
+    const unknown = 'not-an-icon-'.repeat(20_000)
+    const example = `<SpeedDial actions={[{ icon: "${unknown}" }, { icon: "menu" + suffix }]} /><Icon name="${unknown}" />`
+    const result = readExampleIcons(example, 'react', loadLumenData())
+
+    expect(result.example).toBe(example)
+    expect(result.icons.size).toBe(0)
+  })
+
+  it('offers each common trigger once and keeps its optional imports separate', () => {
+    const result = getComponents({ framework: 'react', names: ['AppHeader', 'Drawer', 'DropdownMenu'] })
+    const { icons, imports, optionalIconImports, styles } = componentsOutputSchema.parse(result.data)
+
+    expect(icons).toEqual([
+      { code: '<Icon icon={Menu} />', name: 'menu', optional: true },
+      { code: '<Icon icon={Ellipsis} />', name: 'ellipsis', optional: true }
+    ])
+    expect(optionalIconImports).toEqual([
+      "import { Icon, Menu, Ellipsis } from '@santi020k/lumen-react/icons'",
+      "import '@santi020k/lumen-react/styles/components/icon.css'"
+    ])
+    expect(imports.join('\n')).not.toContain('/icons')
+    expect(styles.join('\n')).not.toContain('/icon.css')
+    expect(result.text).toContain('## Optional trigger icons')
+    expect(getComponents({ framework: 'react', names: ['Icon', 'Drawer'] }).data.optionalIconImports).toEqual([
+      "import { Menu } from '@santi020k/lumen-react/icons'"
+    ])
+  })
+
+  it('skips summaries, deferred components and non-web contracts', () => {
+    const summary = getComponents({ detail: 'summary', framework: 'react', names: ['Icon', 'Drawer'] })
+
+    expect(summary.data.icons).toBeUndefined()
+    expect(getComponents({ framework: 'dioxus', names: ['Icon', 'Drawer'] }).data.icons).toBeUndefined()
+    const names = [...Array.from({ length: maxBatchComponents }, () => 'Button'), 'Graphic', 'Drawer']
+    const result = getComponents({ framework: 'react', names })
+
+    expect(result.data.deferred).toEqual(['Graphic', 'Drawer'])
+    expect(result.data.icons).toBeUndefined()
+    expect(result.data.optionalIconImports).toBeUndefined()
+    expect(result.text).not.toContain('/icons')
+  })
+
+  it('preserves runtime names, skips unknown definitions and aliases conflicting React bindings', () => {
+    const data = loadLumenData()
+    const example = [
+      '<Icon name={current} />',
+      '<Icon name="brand:github" />',
+      '<Icon name="unknown-icon-name" />',
+      '<Icon name={"calendar"} />',
+      '<!-- <Icon name="menu" /> -->',
+      '<Input name="search" />'
+    ].join('\n')
+    const components = data.components.map(component => {
+      if (component.name !== 'Icon') return component
+
+      const { frameworkDetails } = component
+
+      return {
+        ...component,
+        frameworkDetails: { ...frameworkDetails, react: { ...frameworkDetails.react, example } }
+      }
+    })
+    const result = getComponents({ framework: 'react', names: ['Icon'] }, { ...data, components })
+
+    expect(result.data.icons).toEqual([
+      { code: '<Icon name="brand:github" />', name: 'brand:github' },
+      { code: '<Icon icon={CalendarIcon} />', name: 'calendar' }
+    ])
+    expect(result.data.imports).toContain("import { Icon } from '@santi020k/lumen-react'")
+    expect(result.data.imports).toContain("import { Calendar as CalendarIcon } from '@santi020k/lumen-react/icons'")
+    expect(result.text).toContain('<Icon name={current} />')
+    expect(result.text).toContain('<Icon name="unknown-icon-name" />')
+    const icon = result.data.components[0]
+    expect(icon).toHaveProperty('typesFile', 'node_modules/@santi020k/lumen-react/dist/types/icon.d.ts')
+    expect(icon).toHaveProperty('props', expect.arrayContaining([expect.objectContaining({ name: 'name' })]))
   })
 
   it('points React contracts at the generated per-component declaration file', () => {

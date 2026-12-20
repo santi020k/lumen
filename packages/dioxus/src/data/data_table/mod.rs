@@ -22,6 +22,7 @@ use crate::class::{Glass, compose};
 use crate::data::has_content;
 use crate::hooks::{use_controllable, use_unique_id};
 use crate::icons::lucide;
+use crate::motion::{ListMotion, use_list_motion};
 use crate::{Button, ButtonSize, ButtonVariant, Checkbox, Field, Icon, Label};
 
 /// The empty row's text when `empty` gives none, like lumen-core's `lumenDataTableDefaults`.
@@ -32,6 +33,32 @@ const DEFAULT_LOADING_LABEL: &str = "Loading rows";
 const DEFAULT_LOADING_ROWS: usize = 3;
 /// At most this many placeholder rows render, so a large count cannot stall rendering.
 const MAX_LOADING_ROWS: usize = 100;
+/// Count visible records once, including those with an expanded detail row.
+const SORT_MOTION_LIMIT: usize = 100;
+
+fn sort_motion(mode: DataTableSortMode, records: usize) -> Option<ListMotion> {
+    (mode == DataTableSortMode::Client && (2..=SORT_MOTION_LIMIT).contains(&records))
+        .then_some(ListMotion::Sort)
+}
+
+/// Advance only when the effective criteria change. Controlled requests that the owner
+/// declines, page replacements, selections and expanding a detail are not sort transitions.
+#[derive(Default)]
+struct SortRevision {
+    criteria: Vec<DataTableSort>,
+    revision: usize,
+}
+
+impl SortRevision {
+    fn update(&mut self, criteria: &[DataTableSort]) -> usize {
+        if self.criteria != criteria {
+            criteria.clone_into(&mut self.criteria);
+            self.revision = self.revision.wrapping_add(1);
+        }
+
+        self.revision
+    }
+}
 
 /// When rows are sorted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -246,6 +273,9 @@ fn detail_region_id(details_id: &str, row_id: &str) -> String {
 /// narrow and repeat under the title. Placeholder and empty rows are never selectable, sortable,
 /// or counted.
 ///
+/// Client sorts animate up to 100 records on the web and in webviews. Manual sorting, larger
+/// tables, reduced motion and Dioxus Native apply the new order immediately.
+///
 /// The root always starts with a visually hidden `role="status"` region, with or without
 /// columns. It holds `loading_label` while `loading` and is empty otherwise.
 ///
@@ -288,6 +318,10 @@ pub fn DataTable(props: DataTableProps) -> Element {
         props.class.as_deref(),
     ]);
     let columns = valid_data_table_columns(&props.columns).to_vec();
+    let valid_rows = !columns.is_empty() && valid_data_table_rows(&props.rows);
+    let record_count = if valid_rows { props.rows.len() } else { 0 };
+    let motion = use_list_motion(sort_motion(props.sort_mode, record_count));
+    let mut revision = use_hook(|| CopyValue::new(SortRevision::default()));
     let loading = props.loading;
     // Screen readers can miss a live region inserted with its text, so the status region is
     // always mounted and only its text changes.
@@ -326,12 +360,15 @@ pub fn DataTable(props: DataTableProps) -> Element {
         return root(props.children.clone());
     }
 
-    let rows: Vec<DataTableRow> = if valid_data_table_rows(&props.rows) {
+    let rows: Vec<DataTableRow> = if valid_rows {
         props.rows.clone()
     } else {
         Vec::new()
     };
     let criteria = sorting.get();
+    let motion_sort = motion
+        .as_ref()
+        .map(|_| revision.write().update(&criteria).to_string());
     let order = sort_data_table_rows(
         &rows,
         &columns,
@@ -463,6 +500,8 @@ pub fn DataTable(props: DataTableProps) -> Element {
             }
             tbody {
                 aria_hidden: (rows.is_empty() && loading).then_some("true"),
+                "data-ui-list-motion": motion,
+                "data-ui-motion-sort": motion_sort,
                 role: "rowgroup",
                 if rows.is_empty() && loading {
                     for index in 0..props.loading_rows.min(MAX_LOADING_ROWS) {
@@ -716,7 +755,35 @@ pub fn DataTableSortControls(props: DataTableSortControlsProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::detail_region_id;
+    use super::{DataTableSort, DataTableSortMode, SortRevision, detail_region_id, sort_motion};
+
+    #[test]
+    fn only_small_client_tables_bind_sort_motion() {
+        for count in [0, 1, 101, usize::MAX] {
+            assert!(sort_motion(DataTableSortMode::Client, count).is_none());
+        }
+        for count in [2, 100] {
+            assert!(sort_motion(DataTableSortMode::Client, count).is_some());
+            assert!(sort_motion(DataTableSortMode::Manual, count).is_none());
+        }
+    }
+
+    #[test]
+    fn sort_motion_tracks_actual_ordered_criteria_through_clearing() {
+        let mut revision = SortRevision::default();
+        let mut sorts = vec![DataTableSort::ascending("name")];
+
+        assert_eq!(revision.update(&[]), 0);
+        assert_eq!(revision.update(&sorts), 1);
+        assert_eq!(revision.update(&sorts), 1);
+        sorts.push(DataTableSort::descending("score"));
+        assert_eq!(revision.update(&sorts), 2);
+        sorts.reverse();
+        assert_eq!(revision.update(&sorts), 3);
+        sorts[0] = DataTableSort::ascending("score");
+        assert_eq!(revision.update(&sorts), 4);
+        assert_eq!(revision.update(&[]), 5);
+    }
 
     #[test]
     fn detail_ids_encode_code_points() {

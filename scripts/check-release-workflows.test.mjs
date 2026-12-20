@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import test from 'node:test'
 
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
+import { swiftApiBaselines } from './swift-api-products.mjs'
 
 // cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
 
@@ -80,8 +81,7 @@ const releaseInputs = [
   'registry/lumen-6-contract.json',
   'registry/lumen-7-contract.json',
   'registry/native-api-baseline.json',
-  'registry/swift-api-baseline.json',
-  'registry/swift-widget-api-baseline.json',
+  ...Object.values(swiftApiBaselines),
   'registry/wear-api-classification.json',
   'registry/web-api-baseline.json',
   'registry/web-consumer-evidence.json',
@@ -111,9 +111,12 @@ const releaseInputs = [
   'scripts/check-release-workflows.test.mjs'
 ]
 
-const swiftWidgetInputs = [
-  'packages/swift-widget/Sources/LumenWidgetUI/WidgetComponents.swift',
-  'registry/swift-widget-api-baseline.json'
+const swiftApiInputs = [
+  ...Object.values(swiftApiBaselines),
+  'scripts/check-swift-api-baseline.mjs',
+  'scripts/smoke-swift-package-candidate.mjs',
+  'scripts/swift-api-products.mjs',
+  'scripts/swift-api-products.test.mjs'
 ]
 
 const assertOrderedCommands = (workflow, workflowName, commands) => {
@@ -375,13 +378,13 @@ test('watch tests share one deadline and retry only before any test has started'
   assert.equal(watch.match(/^test_deadline=/gmu)?.length, 1)
 })
 
-test('the combined Swift gate checks both API baselines from disposable consumer builds', async () => {
+test('the combined Swift gate checks all API baselines from disposable consumer builds', async () => {
   const consumer = await readFile(resolve(repositoryRoot, 'scripts/smoke-swift-package-candidate.mjs'), 'utf8')
 
   assertOrderedCommands(consumer, 'clean Swift consumer API coverage', [
     "run('swift', ['build'], consumerDirectory)",
     'if (checkApiBaseline)',
-    "for (const moduleName of ['LumenUI', 'LumenWidgetUI'])",
+    'createSwiftApiProducts(appProducts, widgetProducts)',
     'scripts/check-swift-api-baseline.mjs',
     "'--products-manifest',"
   ])
@@ -578,19 +581,18 @@ test('coordinated revision checks select both release decision canaries', () => 
   }
 })
 
-test('WidgetKit changes select the Swift canary and validate both Swift API baselines', () => {
-  for (const input of swiftWidgetInputs) {
+test('changes to any Swift API baseline select the Swift canary', () => {
+  assertSelectsCanary('packages/swift-widget/Sources/LumenWidgetUI/WidgetComponents.swift', 'swift')
+
+  for (const input of swiftApiInputs) {
+    assert.ok(canaryWorkflow.includes(`      - "${input}"`), `${input} must trigger the workflow`)
+
     assertSelectsCanary(input, 'swift')
   }
 
   assert.ok(
-    canaryWorkflow.includes('      - "registry/swift-widget-api-baseline.json"'),
-    'the WidgetKit API baseline must trigger the release canary'
-  )
-
-  assert.ok(
     xcodeCloudChecks.includes('pnpm run check:swift-package-candidate --check-api-baseline'),
-    'Xcode Cloud must validate both Swift package products'
+    'Apple CI must validate every Swift module'
   )
 
   assert.ok(
@@ -1304,7 +1306,7 @@ test('Quality versions and publishes npm packages through the repository release
 
   assertOrderedCommands(npmWorkflow, 'Quality release workflow', [
     'persist-credentials: false',
-    'uses: ./.github/actions/setup-quality',
+    'uses: santi020k/quality/actions/setup-quality@',
     'node scripts/release-scope.mjs --github-output',
     'node scripts/check-release-contract.mjs --require-approved',
     'pnpm run build:release-scope',

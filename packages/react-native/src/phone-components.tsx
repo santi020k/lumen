@@ -308,24 +308,29 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
     [availableCountries, engine, phoneOptions]
   )
 
+  const [pendingEdit, setPendingEdit] = useState<LumenPhoneNumber>()
+  const awaitsEngine = isLumenPhoneValueAwaitingEngine(resolver, props.value, pendingEdit)
+
+  if (resolver.canValidate && pendingEdit && !awaitsEngine) setPendingEdit(undefined)
+
   const value = useMemo(
-    () => resolveLumenPhoneControlledValue(resolver, availableCountries, props.value),
-    [availableCountries, props.value, resolver]
+    () => resolveLumenPhoneControlledValue(resolver, availableCountries, props.value, awaitsEngine),
+    [availableCountries, awaitsEngine, props.value, resolver]
   )
 
-  const awaitsEngine = isLumenPhoneValueAwaitingEngine(resolver, props.value)
+  const sourceValue = pendingEdit ?? props.value
   const { onValueChange } = props
   const reportedValue = useRef<LumenPhoneNumber | null>(null)
 
   // A number typed before the engine loaded is formatted and validated once it has. Report it once,
   // so the application's state holds the validated number.
   useEffect(() => {
-    if (!awaitsEngine || reportedValue.current === props.value) return
+    if (!awaitsEngine || reportedValue.current === sourceValue) return
 
-    reportedValue.current = props.value
+    reportedValue.current = sourceValue
 
     onValueChange(value)
-  }, [awaitsEngine, onValueChange, props.value, value])
+  }, [awaitsEngine, onValueChange, sourceValue, value])
 
   const effectiveError = getPhoneError(
     props.errorMessage,
@@ -340,8 +345,16 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
     setCountryQuery('')
   }
 
+  const commitValue = (country: LumenPhoneCountry, input: string): void => {
+    const next = resolver.resolveOffered(country, input)
+
+    setPendingEdit(resolver.canValidate ? undefined : next)
+
+    onValueChange(next)
+  }
+
   const selectCountry = (country: LumenPhoneCountry): void => {
-    props.onValueChange(resolver.resolveOffered(country, value.nationalNumber))
+    commitValue(country, value.nationalNumber)
 
     dismissPicker()
   }
@@ -439,7 +452,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
               setNumberFocused(false)
             }}
             onChangeText={input => {
-              props.onValueChange(resolver.resolveOffered(value.country, input))
+              commitValue(value.country, input)
             }}
             placeholder={labels.numberLabel}
             placeholderTextColor={theme.colors.inkMuted}

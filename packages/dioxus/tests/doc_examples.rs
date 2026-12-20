@@ -2081,7 +2081,7 @@ mod examples {
         fn Example() -> Element {
             rsx! {
                 Card {
-                    CardHeader { CardTitle { "Billing" } }
+                    CardHeader { CardTitle { transition_name: "billing-title", "Billing" } }
                 }
             }
         }

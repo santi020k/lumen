@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +12,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -32,6 +35,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -42,6 +46,65 @@ import org.junit.Test
 class AccessibilityTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun systemChoiceTracksNightModeAndPinnedChoicesIgnoreIt() {
+        val night = mutableStateOf(false)
+        val choice = mutableStateOf(LumenColorScheme.System)
+        var observed: LumenThemeValues? = null
+        composeRule.setContent {
+            val configuration = Configuration(LocalConfiguration.current).apply {
+                val mode = if (night.value) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or mode
+            }
+            CompositionLocalProvider(LocalConfiguration provides configuration) {
+                LumenThemeScope(LumenNamedThemes.Studio, darkTheme = choice.value.isDark()) {
+                    observed = LocalLumenTheme.current
+                }
+            }
+        }
+
+        fun expectAppearance(dark: Boolean) = composeRule.runOnIdle {
+            assertEquals(dark, observed?.isDark)
+            assertEquals(LumenNamedThemes.Studio.values(dark).colors, observed?.colors)
+        }
+
+        expectAppearance(false)
+        composeRule.runOnIdle { night.value = true }
+        expectAppearance(true)
+        composeRule.runOnIdle { choice.value = LumenColorScheme.Light }
+        expectAppearance(false)
+        composeRule.runOnIdle { choice.value = LumenColorScheme.System }
+        expectAppearance(true)
+    }
+
+    @Test
+    fun sliderRetainsOneAdjustableNameAndFormattedValueWithoutAHeading() {
+        val value = mutableStateOf(4f)
+        val showLabel = mutableStateOf(false)
+        composeRule.setContent {
+            LumenTheme {
+                val high = value.value >= 8f
+                LumenSlider(
+                    "Intensity", value.value, { value.value = it }, valueRange = 1f..10f, steps = 8,
+                    valueLabel = if (high) "High" else "Low",
+                    tone = if (high) LumenMetricTone.Warning else LumenMetricTone.Success,
+                    showsLabel = showLabel.value
+                )
+            }
+        }
+        composeRule.onNodeWithText("Intensity", useUnmergedTree = true).assertDoesNotExist()
+        val control = composeRule.onNodeWithContentDescription("Intensity")
+        control.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Low"))
+        control.performSemanticsAction(SemanticsActions.SetProgress) { it(8f) }
+        composeRule.runOnIdle {
+            assertEquals(8f, value.value, 0.001f)
+            showLabel.value = true
+        }
+        composeRule.onNodeWithText("Intensity", useUnmergedTree = true).assertIsDisplayed()
+        control.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "High"))
+        control.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+    }
 
     @Test
     fun productMaterialThemePopulatesMaterialAndLumenScopesTogether() {

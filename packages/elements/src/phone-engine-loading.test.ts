@@ -139,6 +139,42 @@ describe('phone elements before the phone engine loads', () => {
     expect(host.dataset.valid).toBe('false')
   })
 
+  it('honors application errors while the engine is pending and after a failed load', async () => {
+    const { host, input } = mountInput()
+    const error = host.querySelector<HTMLElement>('[role="alert"]')
+    const message = 'This number is already in use.'
+
+    if (!error) throw new Error('Missing phone error')
+
+    host.setAttribute('aria-describedby', 'hint')
+    host.setAttribute('error-message', message)
+    type(input, '601 555 0123')
+
+    expect(input.checkValidity()).toBe(false)
+    expect(input.validationMessage).toBe(message)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-errormessage')).toBe(error.id)
+    expect(input.getAttribute('aria-describedby')).toBe(`hint ${error.id}`)
+    expect(error.textContent).toBe(message)
+    expect(error.hidden).toBe(false)
+    expect(host.dataset.valid).toBeUndefined()
+
+    await settleEngine(null)
+    expect(input.validationMessage).toBe(message)
+
+    host.removeAttribute('error-message')
+    expect(input.checkValidity()).toBe(true)
+    expect(input.getAttribute('aria-invalid')).toBe('false')
+    expect(input.hasAttribute('aria-errormessage')).toBe(false)
+    expect(input.getAttribute('aria-describedby')).toBe('hint')
+    expect(error.hidden).toBe(true)
+
+    host.setAttribute('error-message', message)
+    await settleEngine(engine)
+    expect(host.dataset.valid).toBe('true')
+    expect(input.validationMessage).toBe(message)
+  })
+
   it('a phone number shows the number as written, then formats it', async () => {
     const number = document.createElement('lumen-phone-number')
 

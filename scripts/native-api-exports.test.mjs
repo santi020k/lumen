@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import swiftBaseline from '../registry/swift-api-baseline.json' with { type: 'json' }
-import widgetBaseline from '../registry/swift-widget-api-baseline.json' with { type: 'json' }
-
 import { collectTypeScriptExports, validateIconMembers } from './lib/native-api-exports.mjs'
+import { swiftApiBaselines } from './swift-api-products.mjs'
 
 test('classifies explicit named, aliased and type exports', () => {
   assert.deepEqual(
@@ -102,10 +100,15 @@ test('checks every icon member against the reviewed index and package targets', 
   }
 })
 
-test('Swift classifications preserve canonical precise-identifier ordering before native builds', () => {
-  for (const baseline of [swiftBaseline, widgetBaseline]) {
+test('Swift classifications preserve canonical precise-identifier ordering before native builds', async () => {
+  for (const [moduleName, path] of Object.entries(swiftApiBaselines)) {
+    const baseline = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'))
+
+    assert.equal(baseline.module, moduleName)
+
     for (const [platform, classifications] of Object.entries(baseline.platforms)) {
       for (const [classification, symbols] of Object.entries({
+        sharedSupported: baseline.sharedSupported ?? [],
         supported: classifications.supported,
         experimental: classifications.experimental,
         deprecated: classifications.deprecated,

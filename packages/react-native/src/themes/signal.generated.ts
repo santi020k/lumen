@@ -58,5 +58,6 @@ export const signalTheme = {
   "controlShape": "rounded",
   "elevation": "offset",
   "borderWidth": 1.5,
-  "density": "comfortable"
+  "density": "comfortable",
+  "motionIntensity": "expressive"
 } as const

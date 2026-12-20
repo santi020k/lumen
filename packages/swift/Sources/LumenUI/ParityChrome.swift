@@ -344,7 +344,7 @@ struct LumenScrim: Equatable {
 
     static func resolve(scheme: LumenColorScheme, reduceTransparency: Bool) -> Self {
         switch scheme {
-        case .light: Self(color: lightTint, opacity: reduceTransparency ? denseOpacity : lightOpacity)
+        case .light, .system: Self(color: lightTint, opacity: reduceTransparency ? denseOpacity : lightOpacity)
         case .dark: Self(color: darkTint, opacity: denseOpacity)
         }
     }

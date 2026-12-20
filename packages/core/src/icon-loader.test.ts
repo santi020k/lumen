@@ -6,7 +6,7 @@ import { findLumenIconModule } from './icon-modules.js'
 import { getLumenIcon, lumenIconNames, renderLumenIconSvg, resolveLumenIconName } from './icons.js'
 
 afterEach(() => {
-  vi.doUnmock('@lucide/icons/dynamic')
+  vi.doUnmock('./icon-loaders.generated.js')
   vi.resetModules()
 })
 
@@ -105,6 +105,19 @@ describe('icon loader', () => {
     }
   })
 
+  it('shares a pending lookup without keeping arbitrary unknown names after it settles', async () => {
+    const { loadLumenIcon } = await import('./icon-loader.js')
+    const first = loadLumenIcon('missing-icon')
+
+    expect(loadLumenIcon('MissingIcon')).toBe(first)
+    await expect(first).resolves.toBeNull()
+
+    const next = loadLumenIcon('missing-icon')
+
+    expect(next).not.toBe(first)
+    await expect(next).resolves.toBeNull()
+  })
+
   it('serves registered pack icons at once', async () => {
     const { registerLumenIconPack } = await import('./icon-packs.js')
     const { getLoadedLumenIcon, loadLumenIcon } = await import('./icon-loader.js')
@@ -123,7 +136,7 @@ describe('icon loader', () => {
       .mockRejectedValueOnce(new Error('chunk failed'))
       .mockResolvedValue(search)
 
-    vi.doMock('@lucide/icons/dynamic', () => ({ lucideDynamicIconImports: { search: loadSearch } }))
+    vi.doMock('./icon-loaders.generated.js', () => ({ lumenIconLoaders: { search: loadSearch } }))
 
     const { getLoadedLumenIcon, loadLumenIcon } = await import('./icon-loader.js')
 

@@ -3250,6 +3250,39 @@ lumen-button-link {
     padding: 0.5rem 0.75rem;
   }
 
+.ui-language-toggle[data-slot="language-links"] {
+    padding: 0;
+    gap: 0;
+  }
+
+.ui-language-toggle[data-slot="language-links"]:empty {
+    display: none;
+  }
+
+.ui-language-toggle:where([data-slot="language-links"]) > :where(a) {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    border-radius: inherit;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+.ui-language-toggle:where([data-slot="language-links"]) > :where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+
+.ui-language-toggle:where([data-slot="language-links"]) > :where(a)[aria-current="page"] {
+    background: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+
+.ui-language-toggle:where([data-slot="language-links"]) > :where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
 .ui-language-toggle:has(> span[lang]:only-child)::before {
     content: "";
     flex: none;
@@ -3423,7 +3456,7 @@ lumen-button-link {
   }
 
 .ui-section-header--sm :is(.ui-section-header__title, [data-slot="section-header-title"]) {
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 1.375;
   }
 
@@ -3782,9 +3815,9 @@ lumen-button-link {
   .ui-workspace-panel__header .ui-workspace-panel__title {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+    font-size: var(--ui-text-title);
     font-weight: var(--ui-heading-weight, 700);
-    line-height: 1.15;
+    line-height: var(--ui-text-title-leading);
     letter-spacing: var(--ui-heading-tracking, -0.035em);
     overflow-wrap: anywhere;
     text-wrap: balance;
@@ -3850,8 +3883,8 @@ lumen-button-link {
 
     .ui-workspace-panel[data-layout="rail"] [data-slot="workspace-panel-title"],
     .ui-workspace-panel[data-layout="rail"] .ui-workspace-panel__title {
-      font-size: clamp(1.4rem, 2vw, 2rem);
-      line-height: 1.05;
+      font-size: var(--ui-text-headline);
+      line-height: var(--ui-text-headline-leading);
       letter-spacing: var(--ui-heading-tracking, -0.04em);
     }
   }
@@ -3928,7 +3961,7 @@ lumen-button-link {
   .ui-steps [data-slot="steps-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
     line-height: 1.5rem;
     overflow-wrap: anywhere;
@@ -4062,9 +4095,9 @@ lumen-button-link {
   .ui-feature-grid [data-slot="feature-grid-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 650;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-sm-leading);
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
@@ -4404,7 +4437,7 @@ lumen-button-link {
     margin-block: 2.5rem 1rem;
     border-block-end: 1px solid hsl(var(--line));
     padding-block-end: 0.75rem;
-    font-size: clamp(1.375rem, 3cqi, 1.875rem);
+    font-size: var(--ui-text-headline);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -4413,7 +4446,7 @@ lumen-button-link {
 .ui-prose.ui-prose--editorial > :where(h3),
   .ui-prose.ui-prose--editorial > :where(section) > :where(h3) {
     margin-block: 2rem 0.75rem;
-    font-size: clamp(1.125rem, 2.5cqi, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -4426,7 +4459,7 @@ lumen-button-link {
     padding-block: 0.25rem;
     padding-inline: 1.25rem 0;
     color: hsl(var(--ink));
-    font-size: clamp(1rem, 2.5cqi, 1.125rem);
+    font-size: clamp(var(--ui-text-body), 2.5cqi, var(--ui-text-title-sm));
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
@@ -5539,7 +5572,7 @@ lumen-button-link {
     color: hsl(var(--ink-muted));
     cursor: pointer;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.2;
     padding: 0.15rem;
   }
@@ -5608,6 +5641,10 @@ lumen-button-link {
 
 .ui-alert {
     padding: 0.875rem 1rem;
+  }
+
+.ui-alert > :where(*) {
+    margin: 0;
   }
 
 .ui-alert > :first-child,
@@ -6042,7 +6079,7 @@ lumen-button-link {
 .ui-swipe-card__content > :where(h2, h3, h4) {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -6717,7 +6754,7 @@ lumen-date-picker.ui-date-picker-field {
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
     opacity: 1;
   }
 
@@ -8723,6 +8760,41 @@ lumen-search-dialog-trigger {
     font-family: var(--ui-font-mono);
   }
 
+.ui-install-command:has(> .ui-install-command__managers:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+.ui-install-command__managers:not(:empty) {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+.ui-install-command__managers > :where(button) {
+    min-height: 2.5rem;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    font: inherit;
+    cursor: pointer;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+  }
+
+.ui-install-command__managers > :where(button)[aria-pressed="true"] {
+    background: hsl(var(--surface));
+    color: hsl(var(--brand));
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+.ui-install-command__managers > :where(button):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
 .ui-install-command__scroll {
     --_ui-install-command-fade: 1.25rem;
     --_ui-install-command-fade-direction: to right;
@@ -10377,7 +10449,48 @@ lumen-sidebar-trigger {
     gap: 0.25rem;
   }
 
-.ui-site-header__nav :where(a) {
+.ui-site-header__collapsed {
+    display: none;
+  }
+
+.ui-site-header__submenu {
+    position: relative;
+  }
+
+.ui-site-header__submenu > :where(summary) {
+    display: list-item;
+    align-content: center;
+    list-style-position: inside;
+    cursor: pointer;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--ui-radius-sm);
+    font-size: var(--ui-text-body-md);
+    font-weight: 600;
+  }
+
+.ui-site-header__submenu > :where(summary):focus-visible,
+  .ui-site-header__collapsed :where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+.ui-site-header__submenu > div {
+    display: grid;
+    position: absolute;
+    inset-inline-end: 0;
+    min-width: min(13rem, 80vw);
+    max-height: 65dvh;
+    overflow-y: auto;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    padding: 0.25rem;
+    box-shadow: var(--ui-shadow-lg);
+  }
+
+.ui-site-header__collapsed :where(a),
+  .ui-site-header__nav :where(a) {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -10389,7 +10502,10 @@ lumen-sidebar-trigger {
     text-decoration: none;
   }
 
-.ui-site-header__nav :where(a):hover,
+.ui-site-header__submenu[open] > :where(summary),
+  .ui-site-header__collapsed :where(a):hover,
+  .ui-site-header__collapsed :where(a)[aria-current="page"],
+  .ui-site-header__nav :where(a):hover,
   .ui-site-header__nav :where(a)[aria-current="page"] {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -10507,6 +10623,22 @@ lumen-sidebar-trigger {
   }
 
 @container ui-site-header (width < 40rem) {
+    .ui-site-header .ui-site-header__panel .ui-site-header__nav[data-has-collapsed] {
+      display: none;
+    }
+
+    .ui-site-header__collapsed:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .ui-site-header__submenu > div {
+      position: static;
+      box-shadow: none;
+      min-width: 0;
+    }
+
     .ui-site-header__panel {
       flex-basis: 100%;
     }
@@ -10743,7 +10875,7 @@ lumen-sidebar-trigger {
   }
 
 .ui-site-footer__brand > :where(a, strong, span):first-child {
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -10877,7 +11009,7 @@ lumen-sidebar-trigger {
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
   }
 
@@ -11007,10 +11139,10 @@ lumen-sidebar-trigger {
   .ui-error-state [data-slot="error-state-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     letter-spacing: -0.01em;
-    line-height: 1.25;
+    line-height: var(--ui-text-title-leading);
   }
 
 .ui-error-state__description,
@@ -11566,28 +11698,28 @@ lumen-sidebar-trigger {
     color: hsl(var(--ink));
     font-weight: var(--ui-heading-weight, 650);
     letter-spacing: var(--ui-heading-tracking, -0.02em);
-    line-height: 1.25;
+    line-height: var(--ui-text-title-leading);
     text-wrap: balance;
   }
 
 :where(h1.ui-heading-anchor__heading) {
-    font-size: 2rem;
+    font-size: var(--ui-text-headline);
   }
 
 :where(h2.ui-heading-anchor__heading) {
-    font-size: 1.5rem;
+    font-size: max(var(--ui-text-title), calc(var(--ui-text-title-sm) + 0.125rem));
   }
 
 :where(h3.ui-heading-anchor__heading) {
-    font-size: 1.25rem;
+    font-size: var(--ui-text-title-sm);
   }
 
 :where(h4.ui-heading-anchor__heading) {
-    font-size: 1.125rem;
+    font-size: var(--ui-text-body);
   }
 
 :where(h5.ui-heading-anchor__heading) {
-    font-size: 1rem;
+    font-size: var(--ui-text-body-md);
   }
 
 :where(h6.ui-heading-anchor__heading) {
@@ -11622,7 +11754,7 @@ lumen-sidebar-trigger {
     padding: 0;
     border-radius: var(--ui-radius);
     color: hsl(var(--ink-muted));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1;
     place-items: center;
@@ -12165,7 +12297,7 @@ lumen-sidebar-trigger {
     background: transparent;
     padding: 0;
     color: hsl(var(--brand));
-    font-size: 0.625rem;
+    font-size: var(--ui-text-micro);
     font-weight: 650;
     letter-spacing: 0.08em;
     line-height: 1.4;
@@ -12780,7 +12912,7 @@ lumen-sidebar-trigger {
     border-color: transparent;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 
@@ -13064,7 +13196,7 @@ lumen-sidebar-trigger {
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 1.25rem;
+    font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     transition:
       background-color var(--ui-duration-fast, 120ms) ease,
@@ -13292,7 +13424,7 @@ lumen-sidebar-trigger {
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
     font-family: inherit;
-    font-size: 1.125rem;
+    font-size: max(1rem, var(--ui-text-title-sm));
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     line-height: 1;
@@ -16566,7 +16698,7 @@ lumen-sidebar-trigger {
   .ui-select--lg {
     min-height: 3.25rem;
     height: 3.25rem;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
   }
 }
 
@@ -16877,7 +17009,7 @@ lumen-sidebar-trigger {
 
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: 1.75rem;
+    font-size: min(var(--ui-text-headline), 1.75rem);
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);
@@ -16915,7 +17047,7 @@ lumen-sidebar-trigger {
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--brand-soft));
     color: var(--ui-stat-tone-color, hsl(var(--brand)));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 1;
   }
 
@@ -17052,7 +17184,7 @@ lumen-sidebar-trigger {
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--line));
-    font-size: 1.25rem;
+    font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -17988,7 +18120,7 @@ lumen-sidebar-trigger {
   }
   .ui-segmented--lg .ui-segmented__label {
     padding: 0.5rem 1.125rem;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
   }
   .ui-segmented__input:checked + .ui-segmented__label {
     background: hsl(var(--surface));
@@ -19110,7 +19242,7 @@ lumen-sidebar-trigger {
 
   .ui-password-field__icon {
     display: inline-flex;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 0;
   }
 
@@ -20352,7 +20484,9 @@ lumen-sidebar-trigger {
     --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
   }
 
-  [data-ui-motion="reduce"] {
+  /* A nested preset or intensity sets its own travel, so repeat the reset at each boundary. */
+  [data-ui-motion="reduce"],
+  [data-ui-motion="reduce"] :is([data-lumen-preset], [data-ui-motion]) {
     --ui-press-scale: 1;
     --ui-hover-lift: 0px;
   }
@@ -22537,7 +22671,7 @@ lumen-sidebar-trigger {
     }
 
     .ui-card__description {
-      font-size: 0.9375rem;
+      font-size: var(--ui-text-body-md);
       line-height: 1.85;
     }
 
@@ -23162,7 +23296,7 @@ lumen-sidebar-trigger {
   .ui-testimonial__quote {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-lead);
     line-height: 1.7;
     letter-spacing: -0.012em;
     text-wrap: pretty;
@@ -23202,7 +23336,7 @@ lumen-sidebar-trigger {
     border-color: transparent;
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-testimonial__identity {
@@ -23253,7 +23387,7 @@ lumen-sidebar-trigger {
 
   .ui-testimonial[data-featured="true"] .ui-testimonial__quote,
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child .ui-testimonial__quote {
-    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.625rem);
+    font-size: var(--ui-text-title);
     line-height: 1.5;
     letter-spacing: -0.022em;
   }
@@ -23272,7 +23406,7 @@ lumen-sidebar-trigger {
       text-align: start;
     }
     .ui-testimonial__quote {
-      font-size: 1rem;
+      font-size: var(--ui-text-body);
     }
   }
 

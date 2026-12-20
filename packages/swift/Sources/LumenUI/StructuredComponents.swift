@@ -1203,7 +1203,7 @@ public extension LumenStatusBar where Trailing == EmptyView {
     }
 }
 
-private func metricColor(_ tone: LumenMetricTone, theme: LumenTheme) -> Color {
+func metricColor(_ tone: LumenMetricTone, theme: LumenTheme) -> Color {
     switch tone {
     case .accent: theme.colors.accent
     case .brand: theme.colors.brand

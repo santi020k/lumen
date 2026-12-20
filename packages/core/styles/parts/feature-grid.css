@@ -160,9 +160,9 @@
   .ui-feature-grid__title {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 650;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-sm-leading);
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
@@ -172,9 +172,9 @@
   .ui-feature-grid [data-slot="feature-grid-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 650;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-sm-leading);
     overflow-wrap: anywhere;
     text-wrap: balance;
   }

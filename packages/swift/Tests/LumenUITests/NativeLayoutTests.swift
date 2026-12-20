@@ -136,7 +136,8 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
         in: 1000...4000,
         step: 100,
         valueLabel: "1,600 RPM",
-        showsLabel: false
+        showsLabel: false,
+        tone: .warning
     ).frame(width: 240))
 
     #expect(compact.height > 0)

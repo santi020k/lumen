@@ -152,6 +152,11 @@ Success buttons preserve `onBrand` when it meets 4.5:1 contrast against an opaqu
 in other notations retain `onBrand`, so their contrast must be checked by the application.
 
 ArkUI ignores universal attributes such as `.width()` on a component that takes a trailing closure.
+If your application tracks a Lumen preset, pass its name to the motion helpers. For example,
+`lumenMotionIntensityDuration(160, undefined, 'studio')` returns 120 ms. Aura and Signal default
+to expressive, Studio to calm. An explicit intensity such as `'standard'` takes precedence.
+The host still controls reduced motion and supplies the palette separately.
+
 `LumenTheme` fills its parent unless `fillsParent` is `false`. `LumenSurface` and `LumenCard` hug
 their content unless `fillsWidth` is `true`.
 

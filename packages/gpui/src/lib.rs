@@ -12,6 +12,10 @@
 //! - [`LumenThemePicker`] switches presets and light or dark mode.
 //! - The [`ai`] widgets ([`Reasoning`], [`ToolActivity`], [`ApprovalCard`], [`StreamMessage`],
 //!   [`PromptComposer`]) and [`Stat`] match Lumen's web, Dioxus, and native contracts.
+//! - Core controls and surfaces ([`Button`], [`Badge`], [`Switch`], [`Input`], [`Spinner`],
+//!   [`Card`], [`Segmented`], [`DropdownMenu`], [`Empty`], [`Alert`], [`Progress`], [`SidebarItem`],
+//!   [`StatusDot`], [`Eyebrow`], [`Kbd`], [`Tree`]) follow the contracts of the Lumen components of the
+//!   same names.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -47,6 +51,7 @@
 
 pub mod ai;
 mod assets;
+mod components;
 #[cfg(feature = "icons")]
 mod icon;
 mod picker;
@@ -62,7 +67,13 @@ pub use ai::{
     PromptComposer, PromptComposerEvent, PromptComposerSubmitDetail, Reasoning,
     ReasoningDisclosure, StreamMessage, StreamMessageStatus, ToolActivity, ToolActivityStatus,
 };
-pub use assets::LumenAssets;
+pub use assets::{LumenAssets, LumenAssetsWith};
+pub use components::{
+    Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant, Card,
+    CardDensity, CardVariant, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant,
+    Eyebrow, Input, InputEvent, InputState, Kbd, Progress, Segmented, SelectOption, SidebarItem,
+    Spinner, StatusDot, StatusDotTone, Switch, Tree, TreeNode,
+};
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
@@ -149,6 +160,12 @@ pub fn register_fonts(cx: &App) -> gpui_kit::Result<()> {
 pub mod prelude {
     #[cfg(feature = "icons")]
     pub use crate::LumenIcon;
+    pub use crate::{
+        Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant,
+        Card, CardDensity, CardVariant, ControlSize, DropdownMenu, DropdownMenuItem, Empty,
+        EmptyVariant, Eyebrow, Input, InputEvent, InputState, Kbd, Progress, Segmented,
+        SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone, Switch, Tree, TreeNode,
+    };
     pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
         LumenAssets, LumenGpuiOptions, LumenThemePicker, LumenThemeSelection, PromptComposer,

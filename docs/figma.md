@@ -213,6 +213,14 @@ require a consumer mapping to appropriate Figma styles; they are not executable 
 for token importers. The single-mode `exportThemeFigmaVariables` API was removed in Lumen 6; migrate
 to the paired theme-pack exporter.
 
+For a [palette with a brand gradient](appearance-presets.md#brand-gradient-fills), pass
+`lumenPaletteToThemePack('Harbor', palette)` to the same exporter. Each mode includes three opaque
+`COLOR` variables named `color/brand-fill/start`, `color/brand-fill/mid` and `color/brand-fill/end`
+and a `FLOAT` named `appearance/brand-fill/angle` in CSS degrees. Bind the colors to the 0%, 50%
+and 100% stops of a linear gradient above the solid fill. The offline collection carries the
+variables. Creating the paint is a separate step in the design tool. Keep all four variables in
+both modes and check label contrast after editing the colors.
+
 Keep the validated JSON pack as the interchange source of truth. `serializeLumenThemePack` and
 `parseLumenThemePack` preserve its original values and units. To return a reviewed collection from
 a design-tool adapter, call `importLumenThemePackFigma(collection)`. The exported collection keeps

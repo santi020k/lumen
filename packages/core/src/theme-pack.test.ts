@@ -12,6 +12,11 @@ import {
 } from './theme-pack.js'
 import { exportLumenThemePackNative } from './theme-pack-native.js'
 
+const brandGradient = {
+  light: { angle: 0, stops: ['0 100% 50%', '120 100% 50%', '240 100% 50%'] },
+  dark: { angle: 135.25, stops: ['0 0% 100%', '0 0% 80%', '0 0% 0%'] }
+} as const
+
 const makePack = () =>
   createLumenThemePack({
     name: 'Harbor',
@@ -121,11 +126,57 @@ describe('portable theme packs', () => {
     pack.name = 'A "special" theme'
     const css = exportLumenThemePackCss(pack)
 
-    expect(css).toContain('[data-lumen-theme-pack="light"] { color-scheme: light; }')
-    expect(css).toContain('[data-lumen-theme-pack="dark"] { color-scheme: dark; }')
+    expect(css).toContain('[data-lumen-theme-pack="light"] { color-scheme: light; --ui-brand-fill: initial; }')
+    expect(css).toContain('[data-lumen-theme-pack="dark"] { color-scheme: dark; --ui-brand-fill: initial; }')
     expect(css).not.toContain(pack.name)
     expect(css).toContain('--ui-radius-lg: 1rem;')
     expect(css).toContain('--ui-radius-lg: 20px;')
+  })
+
+  it('preserves separate brand gradients through JSON and emits only resolved CSS stops', () => {
+    const pack = createLumenThemePack({ ...makePack(), brandGradient })
+    const restored = parseLumenThemePack(JSON.parse(serializeLumenThemePack(pack)))
+
+    expect(restored.brandGradient).toEqual(brandGradient)
+    expect(pack.brandGradient?.dark.stops).not.toBe(brandGradient.dark.stops)
+    const css = exportLumenThemePackCss(restored)
+
+    expect(css).toContain(
+      'color-scheme: light; --ui-brand-fill: linear-gradient(0deg, hsl(0 100% 50%), hsl(120 100% 50%), hsl(240 100% 50%));'
+    )
+    expect(css).toContain(
+      'color-scheme: dark; --ui-brand-fill: linear-gradient(135.25deg, hsl(0 0% 100%), hsl(0 0% 80%), hsl(0 0% 0%));'
+    )
+  })
+
+  it.each([
+    null,
+    'linear-gradient(red, blue)',
+    { light: brandGradient.light },
+    { ...brandGradient, light: { angle: -1, stops: brandGradient.light.stops } },
+    { ...brandGradient, dark: { angle: 361, stops: brandGradient.dark.stops } },
+    { ...brandGradient, dark: { angle: Number.NaN, stops: brandGradient.dark.stops } },
+    { ...brandGradient, dark: { angle: '135', stops: brandGradient.dark.stops } },
+    { ...brandGradient, light: { angle: 90, stops: ['red', 'blue'] } },
+    { ...brandGradient, light: { angle: 90, stops: Array.from({ length: 100_000 }, () => '0 0% 0%') } }
+  ])('rejects incomplete, malformed or oversized gradients (%#)', input => {
+    expect(() => parseLumenThemePack({ ...makePack(), brandGradient: input })).toThrow(TypeError)
+  })
+
+  it.each([
+    '361 50% 50%',
+    '0 100% 100% / 0.4',
+    '0 100% 100%); } body { color: red',
+    'url(https://example.com)',
+    'var(--brand)',
+    '0'.repeat(100_000)
+  ])('revalidates opaque gradient channels at every export boundary (%#)', stop => {
+    const pack = createLumenThemePack({ ...makePack(), brandGradient })
+    pack.brandGradient = { ...brandGradient, dark: { angle: 90, stops: ['0 0% 0%', stop, '0 0% 100%'] } }
+
+    expect(() => exportLumenThemePackCss(pack)).toThrow(TypeError)
+    expect(() => exportLumenThemePackFigma(pack)).toThrow(TypeError)
+    expect(() => exportLumenThemePackNative(pack, 'swiftui')).toThrow(TypeError)
   })
 
   it('exports paired Figma colors and dimensions without changing the legacy color-only export', () => {
@@ -167,6 +218,28 @@ describe('portable theme packs', () => {
 })
 
 describe('editable native theme output', () => {
+  it('emits native gradients with the selected angle, both sets of stops and existing appearance settings', () => {
+    const pack = createLumenThemePack({ ...makePack(), brandGradient })
+    const react = exportLumenThemePackNative(pack, 'react-native').source
+    const swift = exportLumenThemePackNative(pack, 'swiftui').source
+    const compose = exportLumenThemePackNative(pack, 'compose').source
+
+    expect(react).toContain(
+      'appearance: { borderWidth: 1, brandGradient: { angle: 0, stops: ["#ff0000", "#00ff00", "#0000ff"] }'
+    )
+    expect(react).toContain('brandGradient: { angle: 135.25, stops: ["#ffffff", "#cccccc", "#000000"] }')
+    expect(swift).toContain('private static let lightStops = [')
+    expect(swift).toContain('Color(red: 1, green: 0, blue: 0, opacity: 1)')
+    expect(compose).toContain('import com.santi020k.lumen.LumenBrandGradient')
+    expect(compose).toContain('private val darkStops = listOf(')
+    expect(compose).toContain('Color(red = 0.8f, green = 0.8f, blue = 0.8f, alpha = 1f)')
+
+    for (const angle of [0, 135.25]) {
+      expect(swift).toContain(`LumenBrandGradient(angle: ${angle}, light: lightStops, dark: darkStops)`)
+      expect(compose).toContain(`LumenBrandGradient(angle = ${angle}f, light = lightStops, dark = darkStops)`)
+    }
+  })
+
   it('emits React Native paired theme options including exact spacing and borders', () => {
     const result = exportLumenThemePackNative(makePack(), 'react-native')
     expect(result.filename).toBe('lumen-theme.ts')

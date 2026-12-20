@@ -195,7 +195,7 @@ public extension LumenNamedTheme {
         elevation: .offset,
         borderWidth: 1.5,
         density: .comfortable
-    )
+    ).withMotionIntensity(.expressive)
 
     static let classic = LumenNamedTheme(
         light: LumenColorPalette(
@@ -293,7 +293,7 @@ public extension LumenNamedTheme {
         borderWidth: 1,
         density: .compact,
         flatCards: true
-    )
+    ).withMotionIntensity(.calm)
 
     static let aura = LumenNamedTheme(
         light: LumenColorPalette(
@@ -344,7 +344,7 @@ public extension LumenNamedTheme {
         borderWidth: 1,
         density: .comfortable,
         brandGradient: LumenBrandGradient(angle: 135, light: [Color(red: 0.427451, green: 0.172549, blue: 0.866667), Color(red: 0.298039, green: 0.247059, blue: 0.850980), Color(red: 0.082353, green: 0.309804, blue: 0.835294)], dark: [Color(red: 0.701961, green: 0.549020, blue: 0.972549), Color(red: 0.576471, green: 0.568627, blue: 0.968627), Color(red: 0.431373, green: 0.592157, blue: 0.968627)])
-    )
+    ).withMotionIntensity(.expressive)
 
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(

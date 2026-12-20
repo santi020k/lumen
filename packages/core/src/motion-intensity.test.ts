@@ -41,6 +41,7 @@ describe('motion intensity model', () => {
         <section data-ui-motion="calm"><p id="calm">Calm</p></section>
         <section data-lumen-preset="paper"><p id="paper">Paper</p></section>
         <section data-lumen-preset="studio" data-ui-motion="reduce"><p id="reduced">Reduced</p></section>
+        <section data-lumen-preset="studio" data-ui-motion="system"><p id="system">System</p></section>
       </div>
       <p id="plain">Plain</p>`
 
@@ -56,6 +57,7 @@ describe('motion intensity model', () => {
     expect(read('calm')).toBe('calm')
     expect(read('paper')).toBe('standard')
     expect(read('reduced')).toBe('expressive')
+    expect(read('system')).toBe('expressive')
     expect(read('plain')).toBe('standard')
   })
 })

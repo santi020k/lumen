@@ -44,7 +44,7 @@
 
 @layer lumen.components {
   .ui-site-footer__brand > :where(a, strong, span):first-child {
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
   }

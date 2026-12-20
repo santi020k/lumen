@@ -393,4 +393,11 @@ object LumenNamedThemes {
         lightStatusText = Color(0xFF383838), darkStatusText = null,
         typography = LumenThemeTypography(family = "Inter", headingWeight = 700, headingTracking = 0f)
     )
+
+    internal fun motionIntensity(theme: LumenNamedTheme): LumenMotionIntensity = when {
+        theme.hasStyleOf(Aura) -> LumenMotionIntensity.Expressive
+        theme.hasStyleOf(Signal) -> LumenMotionIntensity.Expressive
+        theme.hasStyleOf(Studio) -> LumenMotionIntensity.Calm
+        else -> LumenMotionIntensity.Standard
+    }
 }

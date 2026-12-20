@@ -22,6 +22,7 @@ import {
   Label,
   Select,
   SiteFooter,
+  SiteFooterGroup,
   SiteHeader,
   SkipLink,
   ThemeToggle,
@@ -80,6 +81,8 @@ const feedHref = starterHref(basePath, 'rss.xml')
 const imageAlt = `${title} social preview`
 const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
 const currentNav = page === 'post' ? 'blog' : page
+const destinations = starterPages.map(item => ({ href: starterHref(basePath, item.path), label: item.label }))
+const activePath = destinations[starterPages.findIndex(item => item.id === currentNav)]?.href ?? ''
 
 const structuredData = JSON.stringify(
   article
@@ -112,6 +115,8 @@ const structuredData = JSON.stringify(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9f9fb" />
+    {showStarterLinks && <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />}
     <link rel="icon" href={lumenIcon} type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
@@ -220,16 +225,17 @@ const structuredData = JSON.stringify(
   </head>
   <body class="starter-body">
     <SkipLink href="#main">Skip to content</SkipLink>
-    <SiteHeader class="starter-header" menuLabel="Pages and themes" navLabel="Template previews">
+    <SiteHeader
+      class="starter-header"
+      items={destinations}
+      currentPath={activePath}
+      menuLabel="Pages and themes"
+      navLabel="Template previews"
+    >
       <a slot="brand" class="starter-brand" href={starterHref(basePath)}>
         <img src={lumenIcon} alt="" width="28" height="28" />
         <span>{site.shortName}</span>
       </a>
-      {starterPages.map(item => (
-        <a aria-current={currentNav === item.id ? 'page' : undefined} href={starterHref(basePath, item.path)}>
-          {item.label}
-        </a>
-      ))}
       <div slot="actions" class="starter-appearance">
         <Button
           id="starter-command-trigger"
@@ -282,40 +288,25 @@ const structuredData = JSON.stringify(
           Use this starter
         </ButtonLink>
       )}
-      <div data-slot="site-footer-group">
-        <h2>Templates</h2>
-        <ul>
-          {starterPages.map(item => (
-            <li>
-              <a href={starterHref(basePath, item.path)}>{item.label}</a>
-            </li>
-          ))}
+      <SiteFooterGroup title="Templates" links={[...destinations, { href: feedHref, label: 'RSS feed' }]} />
+      <SiteFooterGroup title="Lumen UI">
+        {site.footerLinks.map(link => (
           <li>
-            <a href={feedHref}>RSS feed</a>
+            <a href={link.href}>{link.label}</a>
           </li>
-        </ul>
-      </div>
-      <div data-slot="site-footer-group">
-        <h2>Lumen UI</h2>
-        <ul>
-          {site.footerLinks.map(link => (
+        ))}
+        {showStarterLinks && (
+          <>
+            <li><a href="/downloads/lumen-astro-starter.zip" download>Download ZIP</a></li>
             <li>
-              <a href={link.href}>{link.label}</a>
+              <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
+                View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+              </a>
             </li>
-          ))}
-          {showStarterLinks && (
-            <>
-              <li><a href="/downloads/lumen-astro-starter.zip" download>Download ZIP</a></li>
-              <li>
-                <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
-                  View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-                </a>
-              </li>
-            </>
-          )}
-        </ul>
-      </div>
-      <p slot="legal">MIT license · Built with Astro and Lumen UI</p>
+          </>
+        )}
+      </SiteFooterGroup>
+      <p slot="colophon">MIT license · Built with Astro and Lumen UI</p>
       <p slot="legal">Made by <a href={site.author.url}>santi020k</a></p>
     </SiteFooter>
     <UIPrimitives />

@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { AppHeader, SiteFooter, SiteFooterGroup, SiteHeader } from './index.js'
+import { AppHeader, LanguageToggle, SiteFooter, SiteFooterGroup, SiteHeader } from './index.js'
 
 // Untyped callers can pass any number; the component clamps it like the other adapters.
 const invalidLevel = (value: number): LumenHeadingLevel => value as LumenHeadingLevel
@@ -72,6 +72,32 @@ const press = (target: HTMLElement, key: string): KeyboardEvent => {
 }
 
 describe('SiteHeader', () => {
+  it('renders translated routes and accessible disclosures before hydration', () => {
+    container.innerHTML = renderToStaticMarkup(
+      <SiteHeader
+        items={[{ label: 'Explore', children: [{ href: '/guide/', label: 'Guide' }] }]}
+        currentPath="/guide"
+        collapsed={<a href="/mobile">Menu</a>}
+        actions={
+          <LanguageToggle
+            variant="segmented"
+            value="es"
+            locales={[
+              { label: 'English', value: 'en', href: '/en' },
+              { label: 'Español', value: 'es', href: '/es' }
+            ]}
+          />
+        }
+      />
+    )
+    expect(query('summary').textContent).toBe('Explore')
+    expect(query('details a').getAttribute('aria-current')).toBe('page')
+    expect(query('[data-slot="site-header-collapsed"] a').textContent).toBe('Menu')
+    expect(query('a[hreflang="es"]').getAttribute('lang')).toBe('es')
+    expect(query('a[hreflang="es"]').getAttribute('aria-current')).toBe('page')
+    expect(container.querySelector('[data-ui-language-toggle]')).toBeNull()
+  })
+
   it('server markup keeps the navigation visible and the toggle hidden', () => {
     const markup = renderToStaticMarkup(
       <SiteHeader brand={<a href="/">Acme</a>} id="site">

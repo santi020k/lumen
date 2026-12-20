@@ -472,7 +472,7 @@ const reactNativeExportFinding = (
       file,
       'moved-react-native-export',
       `${message}; the icon catalog moved to a subpath because Metro bundles all of it wherever it is imported.`,
-      `Import a known icon's graphic, such as import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search', and pass it as icon. To choose icons by name at runtime, import it from the catalog subpath: import { ${binding} } from '@santi020k/lumen-react-native/icons'.`
+      `Preview static icon prop changes with lumen codemod react-native-icons --dry-run. Import a known icon's graphic, such as import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search', and pass it as icon. To choose icons by name at runtime, use import { ${binding} } from '@santi020k/lumen-react-native/icons'.`
     )
   }
 

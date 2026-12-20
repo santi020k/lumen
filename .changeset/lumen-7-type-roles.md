@@ -10,8 +10,8 @@
 
 Add type roles and page rhythm. The canonical tokens gain eleven roles under
 `typography.text-style`, from `display` to `micro`, exposed on the web as `--ui-text-<role>` and
-`--ui-text-<role>-leading`. Every component reads its text sizes from them, and sizes render as
-before. `Typography` takes a `variant` to apply one role. Heading slots read `--ui-font-heading`,
+`--ui-text-<role>-leading`. Components share these roles, including headings that previously used
+local sizes. `Typography` takes a `variant` to apply one role. Heading slots read `--ui-font-heading`,
 falling back to the face they inherit, and Paper sets its serif through it, so WorkspacePanel,
 ErrorState and Empty titles now share Paper's serif. Spacing gains `4xl`, `5xl` and a fluid `page`
 role: Stack and Grid accept them as `gap`, and Hero's block padding uses `page`, which grows from

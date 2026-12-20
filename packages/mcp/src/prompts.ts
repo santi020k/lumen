@@ -3,7 +3,7 @@ import * as z from 'zod'
 
 import { type LumenSetupTarget, lumenNativeSetupPlatforms, lumenSetupTargets } from './data.js'
 import { lumenIconFrameworks } from './icons.js'
-import { lumenMigrationTargets } from './migration.js'
+import { lumenMigrationTargets, reactNativeIconMigration } from './migration.js'
 
 /** Web frameworks, Dioxus, and native platforms a workflow prompt can target; the same set as lumen_get_setup. */
 export const lumenPromptTargets = lumenSetupTargets
@@ -122,7 +122,7 @@ const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'dioxus')
     return 'Read each selected contract with lumen_get_component, framework "dioxus", at detail "usage"; request "source" only for a specific missing detail.'
 
-  return 'Read every selected contract in one lumen_get_components call for the target framework, then write the code; use lumen_get_component only for a name the batch deferred or lumen_validate keeps rejecting.'
+  return 'Read every selected contract in one lumen_get_components call for the target framework. Reuse its icon snippets and search only for missing icons. Use lumen_get_component only for a name the batch deferred or lumen_validate keeps rejecting.'
 }
 
 const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
@@ -168,7 +168,7 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
         '3. If Lumen is not set up yet, call lumen_get_setup for the target, the package manager, and any requested theme.',
         `4. Plan the screen as product structure and states. ${discoveryStep(args.target)} Widen only when results do not cover the need.`,
         `5. ${contractStep(args.target)} ${isWebTarget(args.target) ? 'For a supported web target, inspect a related recipe with lumen_get_recipe when several primitives compose one flow.' : 'Editable web recipes do not support this target; compose its documented primitives.'}`,
-        `6. Use lumen_get_tokens before custom styling (pass theme only when applying one), and ${iconSearchCall(args.target)} for canonical icon names where the adapter supports that catalog; collect icon needs into few searches. Respect platform-specific icon boundaries.`,
+        `6. Use lumen_get_tokens before custom styling (pass theme only when applying one). Group remaining icon needs into a single ${iconSearchCall(args.target)} call where the adapter supports that catalog. Respect platform-specific icon boundaries.`,
         isWebTarget(args.target)
           ? '7. Run lumen_validate on each generated Astro, React, or Elements file and fix reported errors; treat warnings as review prompts.'
           : '7. Verify the generated code against the installed adapter types; lumen_validate checks Astro, React, and Elements only.',
@@ -197,13 +197,16 @@ const migrationPreviewStep = (
   target: LumenPromptTarget,
   targetVersion: (typeof lumenMigrationTargets)[number]
 ): string => {
+  if (target === 'react-native' && targetVersion === '7.0.0')
+    return `3. Compare the installed adapter contracts with lumen_get_migration. ${reactNativeIconMigration} Verify the result with the native toolchain.`
+
   if (!isWebTarget(target))
     return '3. Compare the installed adapter contracts and platform release notes with lumen_get_migration. Web migration tools and lumen doctor do not validate native or Rust source; compile with the target toolchain and preserve platform-specific package boundaries.'
 
   if (targetVersion === '6.0.0')
     return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first, in order from their version: run v2, v3 and v4 with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, then v3 and v4), then v5 with the Lumen 6 CLI (npx @santi020k/lumen@6 migrate v5), each with --dry-run before --apply. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
 
-  return '3. Lumen 7 has no source migration. Bring projects older than Lumen 6 to Lumen 6 first: call lumen_get_migration with targetVersion "6.0.0" and follow its steps. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 7.0.0 --json in the consumer: the doctor reports phone helper and flag imports that moved to @santi020k/lumen-core subpaths, and the audit flags behavior to review.'
+  return '3. Bring projects older than Lumen 6 to Lumen 6 first by calling lumen_get_migration with targetVersion "6.0.0" and following its steps. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 7.0.0 --json in the consumer. The doctor reports phone helper and flag imports that moved to @santi020k/lumen-core subpaths. The audit flags behavior to review.'
 }
 
 export const migratePromptText = (args: {

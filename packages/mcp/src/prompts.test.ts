@@ -137,6 +137,7 @@ describe('Lumen workflow prompts', () => {
     const detected = buildPromptText({ request: 'A toolbar' })
 
     expect(react).toContain('lumen_search_icons with framework "react"')
+    expect(react).toContain('Reuse its icon snippets and search only for missing icons')
     expect(react).toContain('pass theme only when applying one')
     expect(reviewPromptText({ scope: 'src/App.tsx', target: 'react' })).toContain(
       'lumen_search_icons with framework "react"'
@@ -183,6 +184,16 @@ describe('Lumen workflow prompts', () => {
       expect(prompt).not.toContain('lumen doctor --json')
       expect(prompt).not.toContain('lumen audit-consumer')
     }
+  })
+
+  it('previews the icon codemod only when upgrading React Native to Lumen 7', () => {
+    const command = 'lumen codemod react-native-icons --dry-run'
+    const prompt = migratePromptText({ target: 'react-native', targetVersion: '7.0.0' })
+
+    expect(prompt).toContain(command)
+    expect(prompt).toContain('@santi020k/lumen-react-native/icons')
+    expect(migratePromptText({ target: 'react-native', targetVersion: '6.0.0' })).not.toContain(command)
+    expect(migratePromptText({ target: 'react', targetVersion: '7.0.0' })).not.toContain(command)
   })
 
   it('defaults migration to Lumen 7 and runs earlier migrations with the CLI that still ships them', async () => {

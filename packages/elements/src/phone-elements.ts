@@ -305,9 +305,10 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
 
     const engine = getLoadedLumenPhoneEngine()
 
-    // Typing and choosing a country work before the phone engine loads. The number is resolved and
-    // validated once it has.
+    // The application can supply or clear an error even before the engine can validate the number.
     if (!engine) {
+      this.#syncValidation()
+
       this.#showCountry(country)
 
       this.#commitWhenLoaded().catch(() => undefined)
@@ -325,17 +326,34 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
           detected.nationalNumber.startsWith('+') ? detected.nationalNumber.slice(1) : detected.nationalNumber,
           this.#phoneOptions
         )
-    const hasInput = phoneNumber.nationalNumber.length > 0
-
-    const invalidMessage = this.getAttribute('invalid-number-message') ?? 'Enter a complete phone number.'
 
     this.numberInput.value = phoneNumber.nationalNumber
 
     this.countrySelect.value = phoneNumber.country.regionCode
 
+    this.#syncValidation(phoneNumber.nationalNumber.length > 0 && !phoneNumber.isValid)
+
+    this.#showCountry(phoneNumber.country)
+
+    this.dataset.e164 = phoneNumber.e164 ?? ''
+
+    this.dataset.valid = String(phoneNumber.isValid)
+
+    this.dispatchEvent(
+      new CustomEvent('ui:phone-change', {
+        bubbles: true,
+        detail: phoneNumber
+      })
+    )
+  }
+
+  #syncValidation(invalidNumber = false) {
+    if (!this.numberInput) return
+
+    const invalidMessage = this.getAttribute('invalid-number-message') ?? 'Enter a complete phone number.'
     const errorMessage =
       this.getAttribute('error-message') ||
-      (this.getAttribute('show-validation-error') !== 'false' && hasInput && !phoneNumber.isValid ? invalidMessage : '')
+      (this.getAttribute('show-validation-error') !== 'false' && invalidNumber ? invalidMessage : '')
 
     this.numberInput.setCustomValidity(errorMessage)
 
@@ -350,7 +368,7 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
     const error = this.querySelector<HTMLElement>('.ui-phone-input__error')
 
     if (error) {
-      error.textContent = errorMessage
+      if (error.textContent !== errorMessage) error.textContent = errorMessage
 
       error.hidden = !errorMessage
 
@@ -363,19 +381,6 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
       if (describedBy) this.numberInput.setAttribute('aria-describedby', describedBy)
       else this.numberInput.removeAttribute('aria-describedby')
     }
-
-    this.#showCountry(phoneNumber.country)
-
-    this.dataset.e164 = phoneNumber.e164 ?? ''
-
-    this.dataset.valid = String(phoneNumber.isValid)
-
-    this.dispatchEvent(
-      new CustomEvent('ui:phone-change', {
-        bubbles: true,
-        detail: phoneNumber
-      })
-    )
   }
 
   async #commitWhenLoaded() {

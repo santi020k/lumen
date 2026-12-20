@@ -29,6 +29,17 @@ import {
 } from './tokens.generated.js'
 
 describe('native appearance presets', () => {
+  it.each(['light', 'dark'] as const)('uses named motion defaults and accepts explicit standard in %s', scheme => {
+    for (const definition of [auraTheme, signalTheme]) {
+      const theme = createLumenTheme(scheme, { definition })
+      expect(theme.motion).toMatchObject({ intensity: 'expressive', moveSpring: 'bouncy' })
+      expect(theme.durations.standard).toBe(192)
+      expect(createLumenTheme(scheme, { definition, motionIntensity: 'standard' }).durations.standard).toBe(160)
+    }
+    expect(createLumenTheme(scheme, { definition: studioTheme }).durations.standard).toBe(120)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).durations.standard).toBe(160)
+  })
+
   it.each(['light', 'dark'] as const)('retains default foundations in %s', scheme => {
     const theme = createLumenTheme(scheme)
 

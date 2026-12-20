@@ -1,6 +1,11 @@
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
-import { formatLumenLanguageLabel, getLumenLocalePair, normalizeLumenLocales } from './language.js'
+import {
+  formatLumenLanguageLabel,
+  getLumenLocalePair,
+  normalizeLumenLocales,
+  resolveLumenLanguageLinks
+} from './language.js'
 
 describe('language toggle contracts', () => {
   it('normalizes unique non-empty locale options', () => {
@@ -34,4 +39,21 @@ describe('language toggle contracts', () => {
       'English ({next}) $& to Español ({current}) $$; English ({next}) $& / Español ({current}) $$; {unknown}'
     )
   })
+})
+
+test('navigates between safe translations without turning bad links into a language change', () => {
+  const locales = [
+    { href: '/', label: 'English', value: 'en' },
+    { href: 'javascript:bad', label: 'Bad', value: 'bad' },
+    { href: '/es/', label: 'Español', value: 'es' }
+  ]
+
+  expect(resolveLumenLanguageLinks(locales, 'en')).toEqual([{ ...locales[2], current: false }])
+  expect(resolveLumenLanguageLinks(locales, 'es')).toEqual([{ ...locales[0], current: false }])
+  expect(resolveLumenLanguageLinks(locales, 'es', 'segmented')).toEqual([
+    { ...locales[0], current: false },
+    { ...locales[2], current: true }
+  ])
+  expect(resolveLumenLanguageLinks([{ href: 'x'.repeat(100_000), label: 'Bad', value: 'x' }])).toEqual([])
+  expect(resolveLumenLanguageLinks([{ label: 'English', value: 'en' }])).toBeUndefined()
 })

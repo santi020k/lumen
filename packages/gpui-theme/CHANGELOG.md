@@ -6,6 +6,10 @@ All notable changes to `lumen-gpui-theme` are documented in this file.
 
 ## Unreleased
 
+- Merged preset and runtime palette types. Drop the hex argument to `rgb` and `rgba`, and use
+  `to_hex_string()` in place of the `hex` field.
+- Added the `widget-icons` feature for the subset of Lucide icons used by CE.
+
 ### Changed
 
 - `palette::starters` now matches the `lumenPaletteStarters` in `@santi020k/lumen-core`. `clay()`,

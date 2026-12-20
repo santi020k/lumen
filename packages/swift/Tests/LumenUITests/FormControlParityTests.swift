@@ -16,6 +16,21 @@ import Testing
     }
 }
 
+@Test func sliderTonesUseTheInstalledPaletteAndMuteWhenDisabled() {
+    for theme in [LumenTheme.light, LumenTheme.dark,
+                  LumenTheme(colors: LumenColors.dark.overriding(warning: .purple), scheme: .dark)] {
+        let colors = theme.colors
+        let tones: [(LumenMetricTone, Color)] = [
+            (.brand, colors.brand), (.accent, colors.accent), (.neutral, colors.inkMuted),
+            (.success, colors.success), (.warning, colors.warning), (.danger, colors.danger)
+        ]
+        for (tone, color) in tones {
+            #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: true) == color)
+            #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: false) == colors.inkMuted)
+        }
+    }
+}
+
 @Test func sliderTicksStaySparseAndRespectReachableSteps() {
     #expect(LumenSliderMetrics.tickFractions(bounds: 0...100, step: 1).isEmpty)
     #expect(LumenSliderMetrics.tickFractions(bounds: 0...1, step: nil).isEmpty)

@@ -440,7 +440,7 @@ describe('component docs snippets', () => {
     expect(frameworkSetups.map(setup => setup.id)).toEqual(['astro', 'react', 'elements'])
 
     for (const setup of frameworkSetups) {
-      expect(setup.installCommands.map(command => command.label)).toEqual(['pnpm', 'npm', 'yarn'])
+      expect(setup.installCommands.map(command => command.label)).toEqual(['pnpm', 'npm', 'yarn', 'bun'])
       expect(setup.usage).toContain(setup.packageName)
     }
 

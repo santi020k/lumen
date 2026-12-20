@@ -7,6 +7,7 @@ import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { copySwiftPackage, mirrorPackageUrl } from './stage-swift-package.mjs'
+import { createSwiftApiProducts } from './swift-api-products.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -295,10 +296,8 @@ struct SwiftTaggedConsumer: App {
     )
   }
 
-  const apiProducts = {
-    LumenUI: { macOS: macProducts },
-    LumenWidgetUI: { macOS: macProducts }
-  }
+  const appProducts = { macOS: macProducts }
+  const widgetProducts = { macOS: macProducts }
 
   const destinations = [
     ['iOS', 'generic/platform=iOS Simulator'],
@@ -336,36 +335,33 @@ struct SwiftTaggedConsumer: App {
 
     buildConsumer('SwiftTaggedConsumer', destination, derivedData)
 
-    apiProducts.LumenUI[platform] = join(derivedData, 'Build/Products')
+    appProducts[platform] = join(derivedData, 'Build/Products')
 
     if (widgetPlatforms.has(platform)) {
       buildConsumer('SwiftWidgetTaggedConsumer', destination, derivedData)
 
-      apiProducts.LumenWidgetUI[platform] = join(derivedData, 'Build/Products')
+      widgetProducts[platform] = join(derivedData, 'Build/Products')
     }
   }
 
   if (checkApiBaseline) {
     const productsManifest = join(temporaryRoot, 'api-products.json')
 
-    await writeFile(productsManifest, JSON.stringify(apiProducts))
+    await writeFile(productsManifest, JSON.stringify(createSwiftApiProducts(appProducts, widgetProducts)))
 
-    for (const moduleName of ['LumenUI', 'LumenWidgetUI']) {
-      process.stdout.write(
-        run(process.execPath, [
-          join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
-          '--module',
-          moduleName,
-          '--products-manifest',
-          productsManifest
-        ])
-      )
-    }
+    process.stdout.write(
+      run(process.execPath, [
+        join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
+        '--products-manifest',
+        productsManifest
+      ])
+    )
   }
 
   process.stdout.write(
     `Resolved Swift candidate ${candidateLabel} at ${candidateRevision.slice(0, 12)} and ` +
-      'built LumenUI for macOS, iOS, tvOS, visionOS, and watchOS plus LumenWidgetUI for ' +
+      'built LumenUI, LumenTokens, LumenIcons, LumenPhone and LumenFonts for macOS, iOS, tvOS, visionOS ' +
+      'and watchOS plus LumenWidgetUI for ' +
       'macOS, iOS, and watchOS with notices and resources.\n'
   )
 } finally {

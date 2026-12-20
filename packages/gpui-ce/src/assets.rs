@@ -29,16 +29,10 @@ impl LumenAssets {
     }
 }
 
-fn lumen_icon_paths() -> impl Iterator<Item = SharedString> {
+fn lumen_icon_paths(path: &str) -> impl Iterator<Item = SharedString> {
     icons::icon_names()
         .map(|name| SharedString::from(format!("{}{name}.svg", icons::ICON_ASSET_PREFIX)))
-}
-
-/// Whether listing `path` should include Lumen's icons: the icon folder itself or one of its
-/// parents, including the root. `gpui-ce` registers an asset source by listing `""`, so a source
-/// that leaves its files out of the root listing serves nothing.
-fn lists_lumen_icons(path: &str) -> bool {
-    path.starts_with(icons::ICON_ASSET_PREFIX) || icons::ICON_ASSET_PREFIX.starts_with(path)
+        .filter(move |name| name.starts_with(path))
 }
 
 impl AssetSource for LumenAssets {
@@ -47,11 +41,7 @@ impl AssetSource for LumenAssets {
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        Ok(if lists_lumen_icons(path) {
-            lumen_icon_paths().collect()
-        } else {
-            Vec::new()
-        })
+        Ok(lumen_icon_paths(path).collect())
     }
 }
 
@@ -74,9 +64,9 @@ impl<A: AssetSource> AssetSource for LumenAssetsWith<A> {
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
         let mut entries = self.fallback.list(path)?;
 
-        if lists_lumen_icons(path) {
-            entries.extend(lumen_icon_paths());
-        }
+        entries.extend(lumen_icon_paths(path));
+        entries.sort_unstable();
+        entries.dedup();
 
         Ok(entries)
     }

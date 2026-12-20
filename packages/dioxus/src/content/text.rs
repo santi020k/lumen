@@ -404,8 +404,14 @@ pub struct TypographyProps {
 /// Applies Lumen's type scale to plain HTML content inside it.
 #[component]
 pub fn Typography(props: TypographyProps) -> Element {
-    let variant = props.variant.map(|role| format!("ui-typography--{}", role.as_str()));
-    let class = compose([Some("ui-typography"), variant.as_deref(), props.class.as_deref()]);
+    let variant = props
+        .variant
+        .map(|role| format!("ui-typography--{}", role.as_str()));
+    let class = compose([
+        Some("ui-typography"),
+        variant.as_deref(),
+        props.class.as_deref(),
+    ]);
 
     rsx! {
         div { class, ..props.attributes, {props.children} }

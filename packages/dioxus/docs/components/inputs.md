@@ -1139,9 +1139,7 @@ rsx! {
 }
 ```
 
-The markup matches lumen-react's documented tag markup: `<span data-ui-tag role="listitem">` with an
-optional `<button data-ui-tag-remove aria-label="…">Remove</button>`. Removal is state-driven:
-lumen-react relies on the Lumen web runtime to delete the element and emit `ui:tag-remove`, while
-here the button calls the item's and the group's `on_remove` and the app drops the tag. The remove
-button responds once to click, Enter, and Space on every renderer, including Dioxus Native, where
-buttons do not activate from the keyboard by themselves.
+The remove button calls the item's and the group's `on_remove` once for a click, Enter or Space
+on every renderer. The application decides whether to drop the tag. Give each item a stable
+`key` and a unique `value`. When a tag leaves the list, the remaining tags glide into place on
+web and webviews. Reduced motion and Dioxus Native show the updated list immediately.

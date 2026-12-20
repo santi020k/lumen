@@ -36,9 +36,8 @@ gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 lumen-gpui-ce = "6.0"
 ```
 
-The `fonts` feature is on by default. Turn it off with `default-features = false` to leave the
-fonts out of the binary; the presets then fall back to the system font. The Lucide icons are always
-included, because the widgets draw them.
+The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
+the small set of icons used by the widgets. Add `features = ["icons"]` for the full catalog.
 
 ## Usage
 

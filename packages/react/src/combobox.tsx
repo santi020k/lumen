@@ -408,6 +408,15 @@ export const Combobox = ({
             if (selecting) choose('')
             else commitValue('')
           }}
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !expanded || ignoresComboboxKeyboard(event, composingRef.current)) return
+
+            event.preventDefault()
+
+            rootRef.current?.querySelector('input')?.focus({ preventScroll: true })
+
+            close()
+          }}
           onMouseDown={event => {
             event.preventDefault()
           }}

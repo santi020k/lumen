@@ -558,7 +558,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         'it names the Lumen form of names other libraries use, such as DialogContent or TableRow, so fix what it reports instead of reading type files. ' +
         'Use lumen_get_component only for a component the batch left out or the validator keeps rejecting. ' +
         'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
-        'and lumen_search_icons with framework for icon names and target snippets. ' +
+        'and lumen_search_icons with framework for icons missing from the component examples. ' +
         'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.' +
         (localProject
           ? ' Before adding a page or a sibling app, read the existing app with lumen_get_project, copy its <html> attributes and runtime setters, ' +
@@ -709,7 +709,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
         description:
           'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
-          'parts, keyboard support and an example, plus one merged import block with stylesheets in load ' +
+          'parts, keyboard support and an example, plus web icon snippets and merged imports with stylesheets in load ' +
           `order, each shared hook once, and recipes that already compose the set. Names past ${maxBatchComponents} or ` +
           'the size limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
         inputSchema: z.strictObject({

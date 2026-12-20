@@ -303,9 +303,25 @@ const targetPackages = (snapshot: LumenSetupTargetSnapshot): LumenSetupPackage[]
   }))
 ]
 
-const installSetup = (snapshot: LumenSetupTargetSnapshot, packageManager: LumenPackageManager) => {
+const installSetup = (
+  snapshot: LumenSetupTargetSnapshot,
+  packageManager: LumenPackageManager,
+  adapters: LumenSetupPackage[]
+) => {
   if (snapshot.ecosystem !== 'npm') {
-    return { commands: snapshot.installCommands, notes: snapshot.installNotes, snippets: snapshot.installSnippets }
+    const snippets = [...snapshot.installSnippets]
+
+    if (snapshot.ecosystem === 'gradle') {
+      const dependencies = adapters
+        .filter(adapter => !snapshot.packages.some(entry => entry.name === adapter.name))
+        .map(adapter => `    implementation("${adapter.name}:${adapter.version}")`)
+
+      if (dependencies.length > 0) {
+        snippets.push({ code: `dependencies {\n${dependencies.join('\n')}\n}`, language: 'kotlin' })
+      }
+    }
+
+    return { commands: snapshot.installCommands, notes: snapshot.installNotes, snippets }
   }
 
   const specs = [
@@ -841,13 +857,13 @@ const cliSetup = (
 const verificationSteps = (
   target: LumenSetupTarget,
   packageManager: LumenPackageManager,
-  snapshot: LumenSetupTargetSnapshot,
+  adapters: LumenSetupPackage[],
   data: LumenData,
   theme: LumenThemeSnapshot | undefined
 ): string[] => {
   const exec = execPrefixes[packageManager]
-  const tracked = snapshot.packages.filter(entry => Object.hasOwn(data.meta.packageVersions, entry.name))
-  const untracked = snapshot.packages.filter(entry => !tracked.includes(entry))
+  const tracked = adapters.filter(entry => Object.hasOwn(data.meta.packageVersions, entry.name))
+  const untracked = adapters.filter(entry => !tracked.includes(entry))
   const steps: string[] = []
 
   if (tracked.length > 0) {
@@ -979,13 +995,15 @@ const buildDetails = (
     })
   }
 
+  const adapters = packages.filter(entry => entry.role === 'adapter')
+
   return {
     appearance: appearanceNotes(target),
     availableThemes: data.tokens.themes.filter(entry => themeAvailable(entry, target)).map(entry => entry.id),
     cli,
     components,
     docs: snapshot.docs,
-    install: installSetup(snapshot, packageManager),
+    install: installSetup(snapshot, packageManager, adapters),
     label: snapshot.label,
     packageManager,
     packages,
@@ -1007,7 +1025,7 @@ const buildDetails = (
     styles: styleSetup(target, snapshot, components),
     target,
     theme,
-    verification: verificationSteps(target, packageManager, snapshot, data, inputs.theme)
+    verification: verificationSteps(target, packageManager, adapters, data, inputs.theme)
   }
 }
 

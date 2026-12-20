@@ -1,4 +1,6 @@
-import { lumenDurations, lumenEasings } from './foundations.generated.js'
+import { lumenEasings } from './foundations.generated.js'
+import { readLumenDuration } from './motion-duration.js'
+import { hasReducedMotionScope } from './motion-scope.js'
 import { trackLumenPointerInput } from './pointer-input.js'
 import type { LumenRouteMove } from './route-motion.js'
 
@@ -56,28 +58,15 @@ interface MotionSnapshot {
   rect: DOMRect
 }
 
-const durationPattern = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/i
-
-const durationMilliseconds = (value: string): number => {
-  const match = durationPattern.exec(value.trim())
-
-  if (!match?.[1] || !match[2]) return Number.NaN
-
-  return Number(match[1]) * (match[2].toLowerCase() === 's' ? 1000 : 1)
-}
-
 /** Resolve shared motion tokens without requiring a browser during import. */
 export const getLumenWorkflowTiming = (
   element: Element,
   duration: LumenWorkflowDuration = 'standard'
 ): { duration: number; easing: string } => {
   const style = element.ownerDocument.defaultView?.getComputedStyle(element)
-  const token = duration === 'standard' ? '--ui-duration' : `--ui-duration-${duration}`
-  const value = style?.getPropertyValue(token).trim() ?? ''
-  const milliseconds = durationMilliseconds(value)
 
   return {
-    duration: Number.isFinite(milliseconds) && milliseconds >= 0 ? milliseconds : lumenDurations[duration],
+    duration: readLumenDuration(element, style, duration),
     easing: style?.getPropertyValue('--ui-ease').trim() || `cubic-bezier(${lumenEasings.standard.join(',')})`
   }
 }
@@ -87,8 +76,7 @@ const reducedMotionQuery = (view: Window | null | undefined): MediaQueryList | u
   typeof view?.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : undefined
 
 export const isLumenWorkflowMotionReduced = (element: Element): boolean =>
-  Boolean(element.closest('[data-ui-motion="reduce"]')) ||
-  Boolean(reducedMotionQuery(element.ownerDocument.defaultView)?.matches)
+  hasReducedMotionScope(element) || Boolean(reducedMotionQuery(element.ownerDocument.defaultView)?.matches)
 
 const snapshots = (root: HTMLElement): Map<string, MotionSnapshot> => {
   const result = new Map<string, MotionSnapshot>()

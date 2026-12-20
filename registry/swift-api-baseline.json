@@ -2322,6 +2322,15 @@
           "precise": "s:7LumenUI0A11ColorSchemeO"
         },
         {
+          "declaration": "var preferredColorScheme: ColorScheme? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScheme",
+            "preferredColorScheme"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO09preferredcD005SwiftB00cD0OSgvp"
+        },
+        {
           "declaration": "case dark",
           "kind": "swift.enum.case",
           "path": [
@@ -2338,6 +2347,33 @@
             "light"
           ],
           "precise": "s:7LumenUI0A11ColorSchemeO5lightyA2CmF"
+        },
+        {
+          "declaration": "case system",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenColorScheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO6systemyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScheme",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenColorScheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenColorScheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8resolved3forAC05SwiftB00cD0O_tF"
         },
         {
           "declaration": "struct LumenColorSwatch",
@@ -3423,6 +3459,15 @@
             "localizedResource(_:)"
           ],
           "precise": "s:7LumenUI0A11TextContentO17localizedResourceyAC10Foundation015LocalizedStringF0VcACmF"
+        },
+        {
+          "declaration": "var text: Text { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextContent",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A11TextContentO4text05SwiftB00C0Vvp"
         },
         {
           "declaration": "case verbatim(String)",
@@ -5042,6 +5087,32 @@
             "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
           ],
           "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSettingsLink",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsLink"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, destination: URL)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV_11description11destinationAC05SwiftB018LocalizedStringKeyV_AHSg10Foundation3URLVtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV4bodyQrvp"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -9245,6 +9316,32 @@
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsSection"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, footer: LocalizedStringKey? = nil, @ViewBuilder rows: () -> Rows)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsSection",
+            "init(_:description:footer:rows:)"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV_11description6footer4rowsACyxG05SwiftB018LocalizedStringKeyV_AJSgAKxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsSection",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -11925,6 +12022,32 @@
           "precise": "s:7LumenUI0A22CharacterCountSnapshotV9remainingSiSgvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsNavigationLink<Destination> where Destination : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsNavigationLink"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, @ViewBuilder destination: @escaping () -> Destination)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV_11description11destinationACyxG05SwiftB018LocalizedStringKeyV_AISgxyctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenTabBarMinimizeBehavior",
           "kind": "swift.enum",
           "path": [
@@ -12775,6 +12898,24 @@
           "precise": "s:7LumenUI0A5ThemeV6schemeAA0A11ColorSchemeOvp"
         },
         {
+          "declaration": "static var system: LumenTheme { get }",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV6systemACvpZ"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenTheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV8resolved3forAC05SwiftB011ColorSchemeO_tF"
+        },
+        {
           "declaration": "@MainActor struct LumenTimer",
           "kind": "swift.struct",
           "path": [
@@ -13116,6 +13257,32 @@
           "precise": "s:7LumenUI0A6RatingV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenScreen<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScreen"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenScreen",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(maxWidth: CGFloat = 720, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScreen",
+            "init(maxWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV8maxWidth7contentACyxG14CoreFoundation7CGFloatV_xyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenSlider",
           "kind": "swift.struct",
           "path": [
@@ -13131,6 +13298,15 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOySbctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -15851,6 +16027,15 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
+          "declaration": "@MainActor func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenButtonHorizontalInset(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E26lumenButtonHorizontalInsetyQr14CoreFoundation7CGFloatVSgF"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
           "kind": "swift.method",
           "path": [
@@ -18183,6 +18368,15 @@
           "precise": "s:7LumenUI0A11ColorSchemeO"
         },
         {
+          "declaration": "var preferredColorScheme: ColorScheme? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScheme",
+            "preferredColorScheme"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO09preferredcD005SwiftB00cD0OSgvp"
+        },
+        {
           "declaration": "case dark",
           "kind": "swift.enum.case",
           "path": [
@@ -18199,6 +18393,33 @@
             "light"
           ],
           "precise": "s:7LumenUI0A11ColorSchemeO5lightyA2CmF"
+        },
+        {
+          "declaration": "case system",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenColorScheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO6systemyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScheme",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenColorScheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenColorScheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8resolved3forAC05SwiftB00cD0O_tF"
         },
         {
           "declaration": "struct LumenColorSwatch",
@@ -19284,6 +19505,15 @@
             "localizedResource(_:)"
           ],
           "precise": "s:7LumenUI0A11TextContentO17localizedResourceyAC10Foundation015LocalizedStringF0VcACmF"
+        },
+        {
+          "declaration": "var text: Text { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextContent",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A11TextContentO4text05SwiftB00C0Vvp"
         },
         {
           "declaration": "case verbatim(String)",
@@ -20903,6 +21133,32 @@
             "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
           ],
           "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSettingsLink",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsLink"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, destination: URL)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV_11description11destinationAC05SwiftB018LocalizedStringKeyV_AHSg10Foundation3URLVtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV4bodyQrvp"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -25150,6 +25406,32 @@
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsSection"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, footer: LocalizedStringKey? = nil, @ViewBuilder rows: () -> Rows)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsSection",
+            "init(_:description:footer:rows:)"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV_11description6footer4rowsACyxG05SwiftB018LocalizedStringKeyV_AJSgAKxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsSection",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -27778,6 +28060,32 @@
           "precise": "s:7LumenUI0A22CharacterCountSnapshotV9remainingSiSgvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsNavigationLink<Destination> where Destination : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsNavigationLink"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, @ViewBuilder destination: @escaping () -> Destination)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV_11description11destinationACyxG05SwiftB018LocalizedStringKeyV_AISgxyctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenTabBarMinimizeBehavior",
           "kind": "swift.enum",
           "path": [
@@ -28628,6 +28936,24 @@
           "precise": "s:7LumenUI0A5ThemeV6schemeAA0A11ColorSchemeOvp"
         },
         {
+          "declaration": "static var system: LumenTheme { get }",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV6systemACvpZ"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenTheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV8resolved3forAC05SwiftB011ColorSchemeO_tF"
+        },
+        {
           "declaration": "@MainActor struct LumenTimer",
           "kind": "swift.struct",
           "path": [
@@ -28969,6 +29295,32 @@
           "precise": "s:7LumenUI0A6RatingV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenScreen<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScreen"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenScreen",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(maxWidth: CGFloat = 720, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScreen",
+            "init(maxWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV8maxWidth7contentACyxG14CoreFoundation7CGFloatV_xyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenSlider",
           "kind": "swift.struct",
           "path": [
@@ -28984,6 +29336,15 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOySbctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -31668,6 +32029,15 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
+          "declaration": "@MainActor func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenButtonHorizontalInset(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E26lumenButtonHorizontalInsetyQr14CoreFoundation7CGFloatVSgF"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
           "kind": "swift.method",
           "path": [
@@ -33648,6 +34018,15 @@
           "precise": "s:7LumenUI0A11ColorSchemeO"
         },
         {
+          "declaration": "var preferredColorScheme: ColorScheme? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScheme",
+            "preferredColorScheme"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO09preferredcD005SwiftB00cD0OSgvp"
+        },
+        {
           "declaration": "case dark",
           "kind": "swift.enum.case",
           "path": [
@@ -33664,6 +34043,33 @@
             "light"
           ],
           "precise": "s:7LumenUI0A11ColorSchemeO5lightyA2CmF"
+        },
+        {
+          "declaration": "case system",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenColorScheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO6systemyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScheme",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenColorScheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenColorScheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8resolved3forAC05SwiftB00cD0O_tF"
         },
         {
           "declaration": "struct LumenColorSwatch",
@@ -34244,6 +34650,15 @@
             "localizedResource(_:)"
           ],
           "precise": "s:7LumenUI0A11TextContentO17localizedResourceyAC10Foundation015LocalizedStringF0VcACmF"
+        },
+        {
+          "declaration": "var text: Text { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextContent",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A11TextContentO4text05SwiftB00C0Vvp"
         },
         {
           "declaration": "case verbatim(String)",
@@ -40691,6 +41106,24 @@
           "precise": "s:7LumenUI0A5ThemeV6schemeAA0A11ColorSchemeOvp"
         },
         {
+          "declaration": "static var system: LumenTheme { get }",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV6systemACvpZ"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenTheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV8resolved3forAC05SwiftB011ColorSchemeO_tF"
+        },
+        {
           "declaration": "@MainActor struct LumenTimer",
           "kind": "swift.struct",
           "path": [
@@ -42463,6 +42896,15 @@
             "lumenMotionIntensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenButtonHorizontalInset(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E26lumenButtonHorizontalInsetyQr14CoreFoundation7CGFloatVSgF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
@@ -44797,6 +45239,15 @@
           "precise": "s:7LumenUI0A11ColorSchemeO"
         },
         {
+          "declaration": "var preferredColorScheme: ColorScheme? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScheme",
+            "preferredColorScheme"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO09preferredcD005SwiftB00cD0OSgvp"
+        },
+        {
           "declaration": "case dark",
           "kind": "swift.enum.case",
           "path": [
@@ -44813,6 +45264,33 @@
             "light"
           ],
           "precise": "s:7LumenUI0A11ColorSchemeO5lightyA2CmF"
+        },
+        {
+          "declaration": "case system",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenColorScheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO6systemyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScheme",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenColorScheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenColorScheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8resolved3forAC05SwiftB00cD0O_tF"
         },
         {
           "declaration": "struct LumenColorSwatch",
@@ -45898,6 +46376,15 @@
             "localizedResource(_:)"
           ],
           "precise": "s:7LumenUI0A11TextContentO17localizedResourceyAC10Foundation015LocalizedStringF0VcACmF"
+        },
+        {
+          "declaration": "var text: Text { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextContent",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A11TextContentO4text05SwiftB00C0Vvp"
         },
         {
           "declaration": "case verbatim(String)",
@@ -47517,6 +48004,32 @@
             "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
           ],
           "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSettingsLink",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsLink"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, destination: URL)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV_11description11destinationAC05SwiftB018LocalizedStringKeyV_AHSg10Foundation3URLVtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SettingsLinkV4bodyQrvp"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -51764,6 +52277,32 @@
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsSection"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, footer: LocalizedStringKey? = nil, @ViewBuilder rows: () -> Rows)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsSection",
+            "init(_:description:footer:rows:)"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV_11description6footer4rowsACyxG05SwiftB018LocalizedStringKeyV_AJSgAKxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsSection",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -54392,6 +54931,32 @@
           "precise": "s:7LumenUI0A22CharacterCountSnapshotV9remainingSiSgvp"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsNavigationLink<Destination> where Destination : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsNavigationLink"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, @ViewBuilder destination: @escaping () -> Destination)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "init(_:description:destination:)"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV_11description11destinationACyxG05SwiftB018LocalizedStringKeyV_AISgxyctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsNavigationLink",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A22SettingsNavigationLinkV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenTabBarMinimizeBehavior",
           "kind": "swift.enum",
           "path": [
@@ -55242,6 +55807,24 @@
           "precise": "s:7LumenUI0A5ThemeV6schemeAA0A11ColorSchemeOvp"
         },
         {
+          "declaration": "static var system: LumenTheme { get }",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV6systemACvpZ"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenTheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV8resolved3forAC05SwiftB011ColorSchemeO_tF"
+        },
+        {
           "declaration": "@MainActor struct LumenTimer",
           "kind": "swift.struct",
           "path": [
@@ -55583,6 +56166,32 @@
           "precise": "s:7LumenUI0A6RatingV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenScreen<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScreen"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenScreen",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(maxWidth: CGFloat = 720, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScreen",
+            "init(maxWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A6ScreenV8maxWidth7contentACyxG14CoreFoundation7CGFloatV_xyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenSlider",
           "kind": "swift.struct",
           "path": [
@@ -55598,6 +56207,15 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOySbctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -58282,6 +58900,15 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
         },
         {
+          "declaration": "@MainActor func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenButtonHorizontalInset(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E26lumenButtonHorizontalInsetyQr14CoreFoundation7CGFloatVSgF"
+        },
+        {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",
           "kind": "swift.method",
           "path": [
@@ -60262,6 +60889,15 @@
           "precise": "s:7LumenUI0A11ColorSchemeO"
         },
         {
+          "declaration": "var preferredColorScheme: ColorScheme? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScheme",
+            "preferredColorScheme"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO09preferredcD005SwiftB00cD0OSgvp"
+        },
+        {
           "declaration": "case dark",
           "kind": "swift.enum.case",
           "path": [
@@ -60278,6 +60914,33 @@
             "light"
           ],
           "precise": "s:7LumenUI0A11ColorSchemeO5lightyA2CmF"
+        },
+        {
+          "declaration": "case system",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenColorScheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO6systemyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScheme",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenColorScheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenColorScheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A11ColorSchemeO8resolved3forAC05SwiftB00cD0O_tF"
         },
         {
           "declaration": "struct LumenColorSwatch",
@@ -60926,6 +61589,15 @@
             "localizedResource(_:)"
           ],
           "precise": "s:7LumenUI0A11TextContentO17localizedResourceyAC10Foundation015LocalizedStringF0VcACmF"
+        },
+        {
+          "declaration": "var text: Text { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextContent",
+            "text"
+          ],
+          "precise": "s:7LumenUI0A11TextContentO4text05SwiftB00C0Vvp"
         },
         {
           "declaration": "case verbatim(String)",
@@ -67591,6 +68263,24 @@
           "precise": "s:7LumenUI0A5ThemeV6schemeAA0A11ColorSchemeOvp"
         },
         {
+          "declaration": "static var system: LumenTheme { get }",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenTheme",
+            "system"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV6systemACvpZ"
+        },
+        {
+          "declaration": "func resolved(for systemScheme: ColorScheme) -> LumenTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenTheme",
+            "resolved(for:)"
+          ],
+          "precise": "s:7LumenUI0A5ThemeV8resolved3forAC05SwiftB011ColorSchemeO_tF"
+        },
+        {
           "declaration": "@MainActor struct LumenTimer",
           "kind": "swift.struct",
           "path": [
@@ -69363,6 +70053,15 @@
             "lumenMotionIntensity(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E20lumenMotionIntensityyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenButtonHorizontalInset(_:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E26lumenButtonHorizontalInsetyQr14CoreFoundation7CGFloatVSgF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTabBarMinimizeBehavior(_ behavior: LumenTabBarMinimizeBehavior) -> some View\n",

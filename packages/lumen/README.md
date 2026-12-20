@@ -69,9 +69,10 @@ also want to import its framework-neutral registry or diagnostics APIs:
 pnpm add @santi020k/lumen
 ```
 
-`typescript` is an optional peer dependency. `lumen doctor`, `add`, `audit-consumer` and `rollout`, and the diagnostics APIs behind them, parse project sources with the project's own
-TypeScript, `^5.9.0 || ^6.0.0`. Install it as a development dependency if the project doesn't
-already have it. Importing the package doesn't load TypeScript; it loads on the first parse.
+`typescript` is an optional peer dependency. `lumen doctor`, `add`, `audit-consumer`, `rollout`,
+`codemod` and the diagnostics APIs use the project's own TypeScript, `^5.9.0 || ^6.0.0`.
+Install it as a development dependency if the project doesn't already have it. The CLI loads
+TypeScript on the first parse.
 
 Set direction with the `dir` attribute on `html` or a containing element. Select and NativeSelect
 place their chevron from the nearest `dir="rtl"` or `dir="ltr"` ancestor, so nested LTR regions
@@ -328,6 +329,19 @@ to the version, patch and CSS review:
 | `moved-elements-export`     | Chart and phone element constructors imported from the Elements root or `/define` |
 | `moved-react-native-export` | Icon catalog and phone names imported from the React Native root entry            |
 
+For React Native, install the Lumen 7 adapter and preview the icon changes before applying them.
+
+```bash
+lumen codemod react-native-icons --cwd ./mobile --dry-run --json
+lumen codemod react-native-icons --cwd ./mobile --apply
+```
+
+The command previews changes by default. It scans `.tsx`, `.jsx` and `.js` files under `--cwd`
+(the current directory by default). It rewrites literal `name` props on the root `LumenIcon` and
+`LumenIconButton`, including aliased and namespace imports. It resolves each graphic from the
+installed adapter's per-icon declaration. Review skipped names, spreads and conflicting props
+manually. Components from `@santi020k/lumen-react-native/icons` keep their runtime names.
+
 See the
 [v6-to-v7 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md).
 
@@ -392,8 +406,11 @@ After committing an intentional baseline in each consumer, apply the upgrade ser
 lumen rollout 0.2.0 ../site ../dashboard --apply --report ./lumen-rollout.json
 ```
 
-For v5, rollout always uses the CLI's bundled npm package targets. For a pre-v5 release, supply
-its manifest to use the historical package map and report Swift and Compose separately:
+For the bundled release, pass its exact umbrella version. Rollout reads each npm package's
+target from `release-manifest.json`, so companions can have their own minor and patch versions.
+Apply stops before running pnpm if a declared minimum or locked resolution exceeds its target.
+Use the Lumen 6 CLI for a 5.x target. For a pre-v5 release, supply its manifest to use the
+historical package map and report Swift and Compose separately.
 
 ```bash
 git show v4.2.0:registry/release-manifest.json > /tmp/lumen-4.2-release.json

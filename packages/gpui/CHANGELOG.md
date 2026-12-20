@@ -4,6 +4,15 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## Unreleased
+
+- Added the controlled `Tree` and `TreeNode` components and `LumenAssets::with_fallback`.
+
+- Added `Button`, `Badge`, `Switch`, `Input`, `Spinner`, `Card`, `Empty`, `Alert`, `Progress`,
+  `SidebarItem`, `StatusDot`, `Eyebrow` and `Kbd` for `gpui-kit`.
+- Added `DropdownMenu` and `Segmented`. Use `compact(true)` to show the same choices in a menu
+  when the toolbar is narrow.
+
 ## 6.0.0
 
 - First release of `lumen-gpui`, Lumen UI for `gpui-kit` 0.12 (`gpui-component` on Zed's

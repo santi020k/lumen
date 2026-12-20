@@ -546,6 +546,25 @@ test('collapsed tree branches hide the group they own in every web stylesheet', 
   }
 })
 
+test('components follow the shared type scale and retain control size floors', async () => {
+  const rules = styleRules(await read('packages/lumen/styles.css'))
+
+  for (const [selector, size] of [
+    ['.ui-workspace-panel__header .ui-workspace-panel__title', 'var(--ui-text-title)'],
+    ['.ui-error-state__title', 'var(--ui-text-title)'],
+    ['.ui-prose.ui-prose--editorial > :where(h2)', 'var(--ui-text-headline)'],
+    [':where(h3.ui-heading-anchor__heading)', 'var(--ui-text-title-sm)'],
+    ['.ui-input-otp__segment', 'max(1rem, var(--ui-text-title-sm))'],
+    ['.ui-rating__star', 'calc(var(--ui-text-body) * 1.25)'],
+    ['.ui-calendar__nav', 'calc(var(--ui-text-body) * 1.25)']
+  ]) {
+    assert.ok(
+      rules.some(rule => rule.selectors.includes(selector) && rule.body.includes(`font-size: ${size};`)),
+      `${selector} should use ${size}`
+    )
+  }
+})
+
 test('error summary titles keep their weight under CSS resets', async () => {
   // The v6 form refresh gives the title the same semibold weight as the alert and empty state
   // titles. It must stay explicit, because resets such as Tailwind preflight make headings inherit 400.

@@ -362,9 +362,9 @@ fun <T> LumenPicker(
 }
 
 /**
- * A labeled slider with a thin strong-surface track, a brand active segment and a brand thumb, as
- * the web range input with a brand accent. Step ticks show on the track only when there are ten
- * or fewer intervals.
+ * [tone] colors the active track and thumb. Include its meaning in [valueLabel].
+ * Use [showsLabel] to hide the heading when the host draws it. The adjustable control keeps
+ * its accessible label and value. Step ticks show for ten or fewer intervals.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -376,22 +376,26 @@ fun LumenSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     valueLabel: String = value.toString(),
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    showsLabel: Boolean = true
 ) {
     val interaction = remember { MutableInteractionSource() }
     val stepCount = steps.coerceAtLeast(0)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
-            Text(
-                valueLabel,
-                color = LocalLumenTheme.current.colors.inkMuted,
-                style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
-            )
+        if (showsLabel) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
+                Text(
+                    valueLabel,
+                    color = LocalLumenTheme.current.colors.inkMuted,
+                    style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+                )
+            }
         }
         Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
@@ -400,10 +404,13 @@ fun LumenSlider(
             valueRange = valueRange,
             steps = stepCount,
             interactionSource = interaction,
-            modifier = Modifier.semantics { stateDescription = valueLabel },
-            thumb = { LumenSliderThumb(enabled) },
+            modifier = Modifier.semantics {
+                contentDescription = label
+                stateDescription = valueLabel
+            },
+            thumb = { LumenSliderThumb(enabled, tone = tone) },
             track = { state ->
-                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled)
+                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled, tone)
             }
         )
     }

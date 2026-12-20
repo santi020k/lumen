@@ -573,6 +573,17 @@ const loadDocsData = async (source, modules = new Map()) => {
       const values = modules.get(specifier)
       if (values === undefined) throw new Error(`Unbound documentation data import: ${specifier}`)
       if (clause === undefined) return
+      // A source module keeps its formatter and the constants it closes over together.
+      // Only the caller can supply a URL. Never resolve a workspace import from the docs.
+      if (values instanceof URL) {
+        return ts.factory.updateImportDeclaration(
+          node,
+          node.modifiers,
+          clause,
+          ts.factory.createStringLiteral(values.href),
+          node.attributes
+        )
+      }
       const declarations = []
       const bind = (local, exported) => {
         if (!Object.hasOwn(values, exported))
@@ -1455,6 +1466,7 @@ const loadWorkspaceFiles = async p => ({
   aiUsage: await readIfExists(p('docs/ai-usage.md')),
   componentsSource: await readIfExists(p('packages/core/src/components.ts')),
   docsSource: await readIfExists(p('apps/docs/src/data/docs.ts')),
+  installCommandSource: await readIfExists(p('packages/core/src/install-command.ts')),
   nativeDocsSource: await readIfExists(p('apps/docs/src/data/native-components.ts')),
   arkuiDocsSource: await readIfExists(p('apps/docs/src/data/arkui-components.generated.ts')),
   elementsSource: [
@@ -1638,14 +1650,22 @@ const nativeSourceExtensions = {
   swiftui: new Set(['.swift'])
 }
 
-const nativeImplementationOverrides = [
-  {
-    install: ({ compose }) => mavenCentralInstall('com.santi020k:lumen-compose-wear', compose.version),
-    packageName: 'com.santi020k:lumen-compose-wear',
+const composeAddOn = (moduleName, setup) => {
+  const packageName = `com.santi020k:lumen-compose-${moduleName}`
+
+  return {
+    install: ({ compose }) => mavenCentralInstall(packageName, compose.version),
+    packageName,
     platform: 'compose',
-    setup: 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
-    sourcePrefix: 'packages/compose/wear/'
-  },
+    setup,
+    sourcePrefix: `packages/compose/${moduleName}/`
+  }
+}
+
+const nativeImplementationOverrides = [
+  composeAddOn('phone', nativePlatformConfigs.compose.setup),
+  composeAddOn('qr', nativePlatformConfigs.compose.setup),
+  composeAddOn('wear', 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.'),
   {
     importStatement: 'import LumenPhone',
     install: () =>
@@ -1834,7 +1854,17 @@ const mapRecipesByComponent = registry => {
 }
 
 const buildContextData = async (files, registry, names) => {
-  const docsData = await loadDocsData(files.docsSource)
+  const modules = new Map()
+  if (files.installCommandSource) {
+    const { outputText } = ts.transpileModule(files.installCommandSource, {
+      compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 }
+    })
+    modules.set(
+      '@santi020k/lumen-core',
+      new URL(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
+    )
+  }
+  const docsData = await loadDocsData(files.docsSource, modules)
   const componentBehavior = parseComponentBehavior(files.componentsSource)
   const missingBehavior = names.filter(name => !componentBehavior.has(name))
 
@@ -2555,9 +2585,9 @@ const main = async () => {
   packageVersions.LumenWidgetUI = packageVersions.LumenUI
   packageVersions.LumenPhone = packageVersions.LumenUI
 
-  packageVersions['com.santi020k:lumen-compose'] = releaseManifest.release.compose.version
-
-  packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
+  for (const artifact of releaseManifest.release.compose.artifacts) {
+    packageVersions[artifact] = releaseManifest.release.compose.version
+  }
 
   packageVersions[dioxus.crate.crate] = dioxus.crate.version
   packageVersions['lumen-gpui-theme'] = readCrateVersion(await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8'))

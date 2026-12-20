@@ -7,7 +7,7 @@ use crate::class::compose;
 use crate::hooks::use_controllable;
 use crate::icons::{Icon, lucide};
 
-use super::util::format_template;
+use super::util::{format_template, resolve_safe_href};
 use super::web::{apply_root_lang, apply_root_theme};
 
 /// Whether `theme` is a dark theme: the configured dark theme or any `*-dark` preset, like the
@@ -108,6 +108,8 @@ pub fn ThemeToggle(props: ThemeToggleProps) -> Element {
 /// One language offered by a [`LanguageToggle`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LanguageToggleLocale {
+    /// Translation destination. When present, the toggle uses links.
+    pub href: Option<String>,
     /// Name shown to users, in its own language, such as `Español`.
     pub label: String,
     /// Language tag, such as `es`.
@@ -120,6 +122,16 @@ impl LanguageToggleLocale {
         Self {
             label: label.into(),
             value: value.into(),
+            href: None,
+        }
+    }
+
+    /// Navigate to this translation, preserving native link behavior.
+    #[must_use]
+    pub fn href(self, href: impl Into<String>) -> Self {
+        Self {
+            href: Some(href.into()),
+            ..self
         }
     }
 }
@@ -135,20 +147,21 @@ pub fn language_toggle_default_locales() -> Vec<LanguageToggleLocale> {
 /// Trims locales and drops blank or duplicate entries, like `normalizeLumenLocales`. An empty
 /// result falls back to the defaults.
 pub fn language_toggle_locales(locales: &[LanguageToggleLocale]) -> Vec<LanguageToggleLocale> {
-    let mut normalized: Vec<LanguageToggleLocale> = Vec::new();
+    let mut normalized = Vec::new();
+    let mut seen = std::collections::HashSet::new();
 
     for locale in locales {
         let label = locale.label.trim();
         let value = locale.value.trim();
 
-        if label.is_empty()
-            || value.is_empty()
-            || normalized.iter().any(|entry| entry.value == value)
-        {
+        if label.is_empty() || value.is_empty() || !seen.insert(value) {
             continue;
         }
 
-        normalized.push(LanguageToggleLocale::new(label, value));
+        normalized.push(LanguageToggleLocale {
+            href: locale.href.as_deref().and_then(resolve_safe_href),
+            ..LanguageToggleLocale::new(label, value)
+        });
     }
 
     if normalized.is_empty() {
@@ -193,6 +206,9 @@ pub struct LanguageToggleProps {
     /// The languages to cycle through. Defaults to English and Spanish.
     #[props(default = language_toggle_default_locales())]
     pub locales: Vec<LanguageToggleLocale>,
+    /// Show all available translated routes and mark the current one.
+    #[props(default)]
+    pub segmented: bool,
     /// Accessible name; `{current}` and `{next}` are locale labels.
     #[props(default = "Change language from {current} to {next}".to_string(), into)]
     pub label_template: String,
@@ -215,6 +231,7 @@ pub struct LanguageToggleProps {
 /// A button that switches to the next language in a list.
 #[component]
 pub fn LanguageToggle(props: LanguageToggleProps) -> Element {
+    let links = props.locales.iter().any(|locale| locale.href.is_some());
     let locales = language_toggle_locales(&props.locales);
     let initial = language_toggle_pair(&locales, props.default_value.as_deref())
         .0
@@ -232,13 +249,52 @@ pub fn LanguageToggle(props: LanguageToggleProps) -> Element {
     let onclick = props.onclick;
 
     use_effect(use_reactive(
-        (&current.value, &props.apply_to_root),
+        (&current.value, &(props.apply_to_root && !links)),
         move |(value, apply)| {
             if apply {
                 apply_root_lang(value);
             }
         },
     ));
+
+    if links {
+        let index = locales
+            .iter()
+            .position(|l| l.value == current.value)
+            .unwrap_or_default();
+        let mut destinations = locales;
+        if !props.segmented {
+            destinations.rotate_left(index);
+            destinations.remove(0);
+        }
+        destinations.retain(|locale| locale.href.is_some());
+        if !props.segmented {
+            destinations.truncate(1);
+        }
+        if destinations.is_empty() {
+            return rsx! {};
+        }
+        return rsx! {
+            span {
+                class,
+                "data-slot": "language-links",
+                "data-variant": props.segmented.then_some("segmented"),
+                ..props.attributes,
+                for locale in destinations {
+                    a {
+                        href: locale.href.clone(),
+                        "hreflang": locale.value.clone(),
+                        lang: locale.value.clone(),
+                        aria_current: (locale.value == current.value).then_some("page"),
+                        aria_label: (!props.segmented).then(|| format_template(
+                            &props.label_template, &[("current", &current.label), ("next", &locale.label)]
+                        )),
+                        if custom && !props.segmented { {props.children.clone()} } else { "{locale.label}" }
+                    }
+                }
+            }
+        };
+    }
 
     rsx! {
         button {

@@ -490,8 +490,10 @@ Use this sequence:
 4. Search for the use case with `lumen_search`, passing the target `framework` (including
    `dioxus`) when known, or the native `platform` for native components.
 5. Inspect every selected web component in one `lumen_get_components` call with the target
-   `framework` and `detail: "usage"`; it returns one merged import block, each shared hook once, and
-   recipes that already compose the set. Names past its size limit come back in `deferred`; request
+   `framework` and `detail: "usage"`. It returns merged imports, shared hooks, and recipes that
+   already compose the set. Astro, React and Elements batches include `icons` from the examples.
+   Use `optionalIconImports` only for the suggested triggers you choose.
+   Names past the size limit come back in `deferred`. Request
    them when you build the screen that uses them. React batches add the props of parts you didn't
    request (`parts`) and the Lumen types the contracts reference (`types`); each contract still names a
    `typesFile`, the component's small generated declaration file, for a type it leaves out. React
@@ -506,7 +508,7 @@ Use this sequence:
    `lumen list recipes --target <framework>` lists them.
 8. Request `detail: "source"` only when the usage contract is insufficient.
 9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
-   when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.
+   when applying one. Look up missing icons with `lumen_search_icons` and the target `framework`.
 10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
     It names the Lumen form of names and props from shadcn/ui or Radix, such as `DialogContent`,
     `TableRow` or `onCheckedChange`, so write the first draft from the batch contracts and let the
@@ -875,8 +877,9 @@ The shared catalog includes:
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names work; Lumen 6 removed the old Lucide alias names, so look names up with
   `lumen_search_icons` or the icon catalog. In React, import icons known at build time from
-  `@santi020k/lumen-react/icons` and render `<Icon icon={Search} />`; the root `Icon name` loads every
-  icon. Pair decorative icons with `decorative`, and pass `label` only
+  `@santi020k/lumen-react/icons`, including `Icon` itself, and render `<Icon icon={Search} />`.
+  The root `Icon name` loads artwork on demand, but bundlers can emit a chunk for every name.
+  Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or
@@ -1242,16 +1245,23 @@ text editing. Composition input and canceled keyboard events do not trigger sele
 Escape closes the innermost open control first, preserving an enclosing popup or dialog until the
 next Escape. Tab dismisses the list when focus leaves the component.
 
-Astro and Elements observe added, removed, relabeled and disabled options, and delegate pointer
-selection to the current list. React derives options from its current props and reports committed
-selections through `onChange`, including controlled inputs. Disabled and read-only inputs stay closed.
-Applications should keep focus on the input and observe `aria-activedescendant` instead of calling
-focus on option buttons. Astro, React and Elements match both option labels and values. Astro and
-React take strings or `{ value, label, disabled }` options, and Elements reads authored options with
-`data-value`; choosing one writes its value into the input. Astro, React and Dioxus take
-`clearLabel` (`clear_label`) for an in-field clear button and `emptyMessage` (`empty_message`) for a
-polite no-match status. Elements reads an authored `[data-ui-combobox-clear]` button and a
-`[data-ui-combobox-empty]` status with the message in `data-message`.
+Astro and Elements observe added, removed, relabeled and disabled options. React derives options
+from its current props. Disabled and read-only inputs stay closed. All three match both option labels
+and values. Astro and React take strings or `{ value, label, disabled }` options. Elements reads
+authored options with `data-value`.
+
+- In text mode, choosing an option writes its value into the visible input. React reports typing
+  and selections through both `onChange` and `onValueChange`.
+- With `mode="select"` in Astro or React, the input displays the label and a hidden input submits
+  the option value under `name`. In Elements, supply that hidden `input[data-ui-combobox-value]`
+  and omit the visible input's name. Closing the list restores the chosen label unless the user
+  emptied the field, which clears the choice. React reports typing through `onChange` and changes
+  to the submitted value through `onValueChange`.
+
+Astro, React and Dioxus take `clearLabel` (`clear_label`) for an in-field clear button and
+`emptyMessage` (`empty_message`) for a polite no-match status. Elements reads an authored
+`[data-ui-combobox-clear]` button and a `[data-ui-combobox-empty]` status with the message in
+`data-message`.
 
 ## Fonts and typography
 
@@ -1326,9 +1336,10 @@ inspect installed public types and README or use a matching MCP package. Do not 
 Search supports English and Spanish queries with framework and platform filters.
 
 For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` (the default), then
-run `lumen doctor --json` and `lumen audit-consumer . --version 7.0.0 --json`. Lumen 7 has no source
-migration; the doctor reports phone helpers that moved to `@santi020k/lumen-core/phone` and the
-audit adds them to its review. See [the v7 migration guide](migrating-v6-to-v7.md).
+run `lumen doctor --json` and `lumen audit-consumer . --version 7.0.0 --json`. Both report phone
+helpers that moved to `@santi020k/lumen-core/phone`. After installing the v7 CLI and React Native
+adapter, preview `lumen codemod react-native-icons --dry-run` and review skipped names before
+using `--apply`. See [the v7 migration guide](migrating-v6-to-v7.md).
 
 For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"`, then run
 `lumen doctor --json` and `lumen audit-consumer . --version 6.0.0 --json`. Lumen 6 has no source

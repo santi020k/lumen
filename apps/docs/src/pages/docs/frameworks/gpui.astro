@@ -283,13 +283,19 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 
     <section class="docs-section space-y-4" aria-labelledby="lumen-gpui-title">
       <div class="docs-section-heading">
-        <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui: setup, theme picker &amp; AI widgets</h2>
+        <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui controls, theme picker &amp; AI widgets</h2>
         <p class="text-sm/6 text-ink-soft">
           <code>lumen-gpui</code> builds on <code>gpui-kit</code> 0.12 and this crate. One{' '}
           <code>init</code> call registers the fonts and installs a preset, theme switches survive{' '}
           <code>gpui-component</code>'s system-appearance sync, and the AI widgets follow the same
           contracts as Lumen's web, Dioxus, and native components. It doesn't run on gpui-ce; use{' '}
           <Link href="#lumen-gpui-ce-title">lumen-gpui-ce</Link> there.
+        </p>
+        <p class="text-sm/6 text-ink-soft">
+          The Lumen 7 development version of <code>lumen-gpui</code> adds controls including{' '}
+          <code>Button</code>, <code>Input</code>, <code>Switch</code>, <code>SidebarItem</code> and{' '}
+          <code>DropdownMenu</code>. For narrow toolbars, use <code>compact(true)</code> on{' '}
+          <code>Segmented</code> to show the same options and selection in a menu.
         </p>
       </div>
       <Table>

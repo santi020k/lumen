@@ -6,6 +6,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use super::shared::{js_number, merge_style, use_motion_support};
+use super::{ListMotion, use_list_motion};
 use crate::class::compose;
 
 /// The effect a [`VisualEffect`] draws.
@@ -197,10 +198,10 @@ impl MotionGroupDuration {
 /// Props for [`MotionGroup`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MotionGroupProps {
-    /// Reflow animation length in lumen-react's browser runtime.
+    /// Reflow animation length on web and webviews.
     #[props(default)]
     pub duration: MotionGroupDuration,
-    /// Fades children in and out in lumen-react's browser runtime.
+    /// Fades entering and departing children on web and webviews.
     #[props(default = true)]
     pub enter_exit: bool,
     /// Extra classes appended after the Lumen class.
@@ -215,16 +216,17 @@ pub struct MotionGroupProps {
 
 /// A container whose keyed children (`data-ui-motion-key`) keep their identity across updates.
 ///
-/// It renders the same markup as lumen-react. The FLIP reorder, enter, and exit animation is a
-/// browser runtime built on `MutationObserver` and Web Animations that lumen-dioxus does not run,
-/// so children move to their new places at once, as they do in React under reduced motion.
+/// Web and webview renderers animate moves and optional entrances and exits. Use stable,
+/// unique keys on direct children. Dioxus Native and reduced motion show updates immediately.
 #[component]
 pub fn MotionGroup(props: MotionGroupProps) -> Element {
     let class = compose([Some("ui-motion-group"), props.class.as_deref()]);
+    let motion = use_list_motion(Some(ListMotion::Group(props.duration, props.enter_exit)));
 
     rsx! {
         div {
             class,
+            "data-ui-list-motion": motion,
             "data-ui-motion-group": "true",
             ..props.attributes,
             {props.children}

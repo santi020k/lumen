@@ -438,6 +438,16 @@ export {
   resolveLumenInlineEditLabels
 } from './inline-edit.js'
 export {
+  bindLumenInstallManagers,
+  formatLumenInstallCommand,
+  type LumenInstallOperation,
+  type LumenPackageManager,
+  lumenPackageManagers,
+  readLumenInstallManager,
+  selectLumenInstallManager,
+  subscribeLumenInstallManager
+} from './install-command.js'
+export {
   createLumenKanbanMoveDetail,
   createLumenKanbanMoveResultDetail,
   formatLumenKanbanMessage,
@@ -459,9 +469,11 @@ export {
 export {
   formatLumenLanguageLabel,
   getLumenLocalePair,
+  type LumenLanguageLink,
   type LumenLocaleOption,
   lumenDefaultLocales,
-  normalizeLumenLocales
+  normalizeLumenLocales,
+  resolveLumenLanguageLinks
 } from './language.js'
 export {
   createLumenLoadMoreController,
@@ -811,11 +823,13 @@ export {
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
+  type LumenSiteHeaderItem,
   type LumenSiteHeaderScrollHideInput,
   type LumenSiteHeaderScrollHideState,
   lumenSiteHeaderScrollHideTolerance,
   lumenSiteHeaderScrollThreshold,
   resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems,
   resolveLumenSiteHeaderScrollHide
 } from './site-header.js'
 export {

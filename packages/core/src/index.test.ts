@@ -963,5 +963,6 @@ describe('lumen theme tokens', () => {
 
     expect(resolved.classList).toEqual(['ui-chart', 'ui-chart--glass', false, 'custom-class', 'custom-name'])
     expect(resolved.passthrough).toBe(rest)
+    expect(resolveLumenAstroProps(rest, ['ui-chart'], null).classList).toEqual(['ui-chart', null, ''])
   })
 })

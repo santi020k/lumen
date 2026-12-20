@@ -225,10 +225,11 @@ const help = [
   '  lumen init             Print canonical framework setup without changing files',
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
-  '  lumen migrate          Lumen 7 has no source migration: run lumen doctor and audit-consumer --version 7.0.0',
+  '  lumen codemod react-native-icons  Preview static name to icon prop changes for Lumen 7',
+  '  lumen migrate          Retired in Lumen 7. Run lumen doctor and audit-consumer --version 7.0.0',
   '',
   'Options:',
-  '  --cwd <path>           Target directory for lumen add, context and the audits',
+  '  --cwd <path>           Target directory for lumen add, codemod, context and the audits',
   '  --dry-run              Print files and setup steps without writing files',
   '  --fail-on-conflict     Exit if a target recipe file already exists',
   '  --force                Overwrite existing recipe files',
@@ -243,10 +244,10 @@ const help = [
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
-  '  --json                 Print JSON for add, list, show, create, context, doctor and audits',
+  '  --json                 Print JSON for add, list, show, create, codemod, context, doctor and audits',
   '  --version <semver>     Explicit target for audit-consumer (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
-  '  --apply                Apply a rollout',
+  '  --apply                Apply a rollout or codemod',
   '  --allow-dirty          Allow rollout after recording an uncommitted baseline',
   '  --exclude <path>       Exclude a repository (repeatable)',
   '  --no-verify            Skip downstream check, typecheck, build, and browser scripts',
@@ -271,7 +272,7 @@ const run = async () => {
 
   const {
     allowDirty,
-    applyRollout,
+    apply,
     cwd,
     dryRun,
     excludeValues,
@@ -426,6 +427,15 @@ const run = async () => {
       break
     }
 
+    case 'codemod': {
+      const { formatIconCodemod, runIconCodemod } = await import('./react-native-icon-codemod.js')
+      const report = await runIconCodemod(cwd ?? process.cwd(), apply)
+
+      output = json ? JSON.stringify(report, undefined, 2) : formatIconCodemod(report)
+
+      break
+    }
+
     case 'migrate': {
       throw new Error(describeRetiredLumenMigration(name))
     }
@@ -433,7 +443,7 @@ const run = async () => {
     case 'rollout': {
       const report = await runConsumerRollout({
         allowDirty,
-        apply: applyRollout,
+        apply,
         exclude: excludeValues,
         ...(manifestPath ? { manifestPath } : {}),
         ...(reportPath ? { report: reportPath } : {}),

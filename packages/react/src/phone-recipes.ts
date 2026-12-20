@@ -68,7 +68,14 @@ const createUnresolvedReactPhoneNumber = (country: LumenPhoneCountry, input: str
   return value
 }
 
-export const isUnresolvedReactPhoneNumber = (value: LumenPhoneNumber): boolean => unresolvedPhoneNumbers.has(value)
+/** A controlled form may copy the pending edit before passing it back to this field. */
+export const isUnresolvedReactPhoneNumber = (value: LumenPhoneNumber, pending?: LumenPhoneNumber): boolean =>
+  unresolvedPhoneNumbers.has(value) ||
+  (pending !== undefined &&
+    value.e164 === null &&
+    !value.isValid &&
+    value.country.regionCode === pending.country.regionCode &&
+    value.nationalNumber === pending.nationalNumber)
 
 export interface ReactPhoneResolver {
   /** Whether numbers are validated; false until the phone engine loads. */

@@ -46,7 +46,14 @@ const createUnresolvedLumenPhoneNumber = (country: LumenPhoneCountry, input: str
   return value
 }
 
-const isUnresolvedLumenPhoneNumber = (value: LumenPhoneNumber): boolean => unresolvedPhoneNumbers.has(value)
+/** A controlled form may copy the pending edit before passing it back to this field. */
+const isUnresolvedLumenPhoneNumber = (value: LumenPhoneNumber, pending?: LumenPhoneNumber): boolean =>
+  unresolvedPhoneNumbers.has(value) ||
+  (pending !== undefined &&
+    value.e164 === null &&
+    !value.isValid &&
+    value.country.regionCode === pending.country.regionCode &&
+    value.nationalNumber === pending.nationalNumber)
 
 export interface LumenPhoneResolver {
   /** Whether numbers are validated; false until the phone engine loads. */
@@ -72,21 +79,26 @@ export const createLumenPhoneResolver = (
 }
 
 /** Whether a controlled value was typed before the engine loaded and the engine can now resolve it. */
-export const isLumenPhoneValueAwaitingEngine = (resolver: LumenPhoneResolver, value: LumenPhoneNumber): boolean =>
-  resolver.canValidate && isUnresolvedLumenPhoneNumber(value)
+export const isLumenPhoneValueAwaitingEngine = (
+  resolver: LumenPhoneResolver,
+  value: LumenPhoneNumber,
+  pending?: LumenPhoneNumber
+): boolean => resolver.canValidate && isUnresolvedLumenPhoneNumber(value, pending)
 
 export const resolveLumenPhoneControlledValue = (
   resolver: LumenPhoneResolver,
   countries: readonly LumenPhoneCountry[],
-  value: LumenPhoneNumber
+  value: LumenPhoneNumber,
+  awaitsEngine = isLumenPhoneValueAwaitingEngine(resolver, value)
 ): LumenPhoneNumber => {
-  const offered = countries.some(country => country.regionCode === value.country.regionCode)
-  const awaitsEngine = isLumenPhoneValueAwaitingEngine(resolver, value)
+  // An empty list disables country selection but still lets the user edit the current number.
+  const keepsCountry =
+    countries.length === 0 || countries.some(country => country.regionCode === value.country.regionCode)
 
-  if (offered && !awaitsEngine) return value
+  if (keepsCountry && !awaitsEngine) return value
 
   // A country the list no longer offers falls back to the first offered country.
-  const country = offered ? value.country : countries[0]
+  const country = keepsCountry ? value.country : countries[0]
 
   return country ? resolver.resolveOffered(country, value.nationalNumber) : value
 }

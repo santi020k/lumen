@@ -148,7 +148,7 @@ describe('InstallCommand', () => {
   it('keeps class and data hooks identical across adapters', async () => {
     const sources = await Promise.all([
       read('./components/InstallCommand.astro'),
-      reactSource('install-command'),
+      reactSource('install-command-line'),
       elementsSource('install-command')
     ])
 

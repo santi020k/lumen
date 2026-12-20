@@ -20,7 +20,7 @@ public final class com/santi020k/lumen/AdditionalComponentsKt {
 	public static final fun LumenFieldGroup (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenGauge (Ljava/lang/String;FLandroidx/compose/ui/Modifier;FLjava/lang/String;Lcom/santi020k/lumen/LumenMetricTone;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenPicker (Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
-	public static final fun LumenSlider (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;ILjava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSlider (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;ILjava/lang/String;ZLcom/santi020k/lumen/LumenMetricTone;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenTextarea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenToast (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenBannerVariant;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
@@ -1172,6 +1172,17 @@ public final class com/santi020k/lumen/LumenColorPickerLabels {
 	public final fun getSaturation ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenColorScheme : java/lang/Enum {
+	public static final field Dark Lcom/santi020k/lumen/LumenColorScheme;
+	public static final field Light Lcom/santi020k/lumen/LumenColorScheme;
+	public static final field System Lcom/santi020k/lumen/LumenColorScheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isDark (Landroidx/compose/runtime/Composer;I)Z
+	public final fun isDark (Z)Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenColorScheme;
+	public static fun values ()[Lcom/santi020k/lumen/LumenColorScheme;
 }
 
 public final class com/santi020k/lumen/LumenColorSwatch {
@@ -3773,6 +3784,13 @@ public final class com/santi020k/lumen/SelectionComponentsKt {
 	public static final fun LumenRadioGroup (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSegmentedControl (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenTabs (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/santi020k/lumen/SettingsKt {
+	public static final fun LumenAboutHeader (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenScreen-uFdPcIQ (Landroidx/compose/ui/Modifier;FLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSettingsLink (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSettingsSection (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/santi020k/lumen/SharedComponentsKt {

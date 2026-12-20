@@ -269,10 +269,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lucide/icons": "catalog:",
     "libphonenumber-js": "catalog:"
   },
   "devDependencies": {
+    "@lucide/icons": "catalog:",
     "@rive-app/canvas": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",

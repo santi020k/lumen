@@ -28,6 +28,32 @@ for (const width of [390, 1440]) {
   })
 }
 
+test('paired previews retain a palette gradient through Figma and clear it on a solid pack', async ({ page }) => {
+  await page.goto('/docs/palettes')
+  await page.locator('[data-palette-generator-ready="true"] label[for="palette-gradient"]').click()
+  const palette = page.locator('#palette-pack')
+  await expect(palette).toHaveValue(/"brandGradient"/)
+  const gradient = await palette.inputValue()
+
+  await page.goto('/docs/theme-packs')
+  const input = page.locator('#theme-pack-input')
+  const output = page.locator('#theme-pack-output')
+  const solid = await input.inputValue()
+  await input.fill(gradient)
+  await page.getByRole('button', { name: 'Export Figma variables' }).click()
+  await expect(output).toHaveValue(/color\/brand-fill\/mid/)
+  await input.fill(await output.inputValue())
+  await page.getByRole('button', { name: 'Export CSS', exact: true }).click()
+  await expect(output).toHaveValue(/--ui-brand-fill: linear-gradient\(135deg/)
+  const buttons = page.locator('[data-pack-preview]').getByRole('button', { name: 'Primary action' })
+  await expect(buttons).toHaveCount(2)
+  for (const button of await buttons.all()) await expect(button).toHaveCSS('background-image', /linear-gradient/)
+
+  await input.fill(solid)
+  await page.getByRole('button', { name: 'Export CSS', exact: true }).click()
+  for (const button of await buttons.all()) await expect(button).toHaveCSS('background-image', 'none')
+})
+
 test('adaptive overlay preserves the same draft and restores focus after resizing', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/docs/web/adaptive-overlay')

@@ -30,6 +30,51 @@
 }
 
 @layer lumen.components {
+  .ui-language-toggle[data-slot="language-links"] {
+    padding: 0;
+    gap: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-language-toggle[data-slot="language-links"]:empty {
+    display: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a) {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    border-radius: inherit;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a)[aria-current="page"] {
+    background: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+}
+
+@layer lumen.components {
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer lumen.components {
   .ui-language-toggle:has(> span[lang]:only-child)::before {
     content: "";
     flex: none;

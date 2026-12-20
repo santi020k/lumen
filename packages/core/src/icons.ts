@@ -1,5 +1,4 @@
-import { icons as lucideIcons } from '@lucide/icons'
-
+import * as lucideIcons from './icon-data.generated.js'
 import { type LumenIconSvgOptions, renderLumenIconDataSvg } from './icon-element.js'
 import { lumenIconModuleAliases } from './icon-modules.generated.js'
 import {
@@ -10,8 +9,8 @@ import {
   toLumenIconKebabCase
 } from './icon-packs.js'
 
-// The whole catalog, about 170 KB gzip. Servers, native generators and catalog pages import it from
-// `@santi020k/lumen-core/icons`; browsers load single icons from `@santi020k/lumen-core/icon-loader`.
+// Servers, native generators and catalog pages import the full catalog from
+// `@santi020k/lumen-core/icons`. Browsers load single icons from `@santi020k/lumen-core/icon-loader`.
 
 export type { LumenIconSvgOptions } from './icon-element.js'
 export {

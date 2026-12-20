@@ -235,7 +235,10 @@ Dioxus Native has no page location, so the button stays hidden there.
 
 ## LanguageToggle
 
-A button that switches to the next language in a list.
+A button that switches to the next language in a list. For translated pages, use
+`LanguageToggleLocale::new("Español", "es").href("/es/")` for each locale. The default link goes
+to the next translation. Set `segmented: true` to show all translations. Links leave the document
+language and routing to the destination page.
 
 ```rust
 let mut language = use_signal(|| "en".to_string());
@@ -614,7 +617,11 @@ Renderer notes: identical markup to lumen-react on every renderer.
 ## SiteHeader
 
 A public website header whose navigation collapses behind a menu toggle on narrow widths, inline
-below the brand or as an off-canvas sheet.
+below the brand or as an off-canvas sheet. Pass `items` containing
+`SiteHeaderItem::Link(SiteFooterLink::new("Docs", "/docs"))` or
+`SiteHeaderItem::Submenu { label, children }` for a disclosure. Set `current_path` for automatic
+`aria-current` matching. Use `collapsed` to supply a separate navigation element on narrow screens.
+The parent exposes `--ui-site-header-offset` on web and desktop.
 
 ```rust
 let mut theme = use_signal(|| "light".to_string());

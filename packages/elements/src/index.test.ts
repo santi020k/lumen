@@ -300,6 +300,32 @@ describe('@santi020k/lumen-elements', () => {
     expect(illustration.getAttribute('role')).toBe('img')
   })
 
+  it('renders translated routes without changing page language and restores button behavior', () => {
+    document.documentElement.lang = 'en'
+    const host = document.createElement('lumen-language-toggle')
+    host.setAttribute('variant', 'segmented')
+    host.setAttribute('value', 'es')
+    host.setAttribute(
+      'locales',
+      JSON.stringify([
+        { href: '/en', label: 'English', value: 'en' },
+        { href: '/es', label: 'Español', value: 'es' },
+        { href: 'javascript:bad', label: 'Other', value: 'xx' }
+      ])
+    )
+    document.body.append(host)
+
+    expect(host.hasAttribute('role')).toBe(false)
+    expect(host.hasAttribute('tabindex')).toBe(false)
+    expect(host.querySelectorAll('a')).toHaveLength(2)
+    expect(host.querySelector('[aria-current="page"]')?.getAttribute('hreflang')).toBe('es')
+    expect(document.documentElement.lang).toBe('en')
+    host.removeAttribute('locales')
+    expect(host.querySelector('a')).toBeNull()
+    expect(host.getAttribute('role')).toBe('button')
+    expect(host.tabIndex).toBe(0)
+  })
+
   it('coordinates uncontrolled language state, persistence, labels, and events', () => {
     window.localStorage.clear()
 

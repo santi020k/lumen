@@ -1,6 +1,7 @@
 /** Linear scanners for markup and imports in Astro, JSX/TSX and HTML snippets. */
 
 export interface TagAttribute {
+  end: number
   expression: boolean
   name: string
   raw: string
@@ -196,7 +197,7 @@ const readAttribute = (code: string, state: TagState): void => {
   index = skipWhitespace(code, index)
 
   if (code[index] !== '=') {
-    state.attributes.push({ expression: false, name, raw: '', start: nameStart, value: null })
+    state.attributes.push({ end: index, expression: false, name, raw: '', start: nameStart, value: null })
 
     state.index = index
 
@@ -205,7 +206,14 @@ const readAttribute = (code: string, state: TagState): void => {
 
   const value = readAttributeValue(code, skipWhitespace(code, index + 1))
 
-  state.attributes.push({ expression: value.expression, name, raw: value.raw, start: nameStart, value: value.value })
+  state.attributes.push({
+    end: value.end,
+    expression: value.expression,
+    name,
+    raw: value.raw,
+    start: nameStart,
+    value: value.value
+  })
 
   state.index = value.end
 }
@@ -357,7 +365,11 @@ const shiftTag = (tag: ScannedTag, offset: number): ScannedTag =>
     ? tag
     : {
         ...tag,
-        attributes: tag.attributes.map(attribute => ({ ...attribute, start: attribute.start + offset })),
+        attributes: tag.attributes.map(attribute => ({
+          ...attribute,
+          end: attribute.end + offset,
+          start: attribute.start + offset
+        })),
         openEnd: tag.openEnd + offset,
         start: tag.start + offset
       }

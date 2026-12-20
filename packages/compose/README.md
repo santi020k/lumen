@@ -135,6 +135,24 @@ the field row as outline icon buttons. The cascader trigger shows a chevron-down
 step ticks on the track only when there are ten or fewer intervals. Multi-select value chips use the
 neutral muted chip, and a chip label stays on one line.
 
+Use `tone` on `LumenSlider` to change both the active track and the thumb. It defaults to
+`LumenMetricTone.Brand`. The disabled state uses muted ink. An app that renders its own heading
+can hide the built-in row with `showsLabel = false`. The adjustable control keeps its name and
+formatted value. Include the meaning of the tone in the value.
+
+```kotlin
+LumenSlider(
+    label = "Intensity",
+    value = intensity,
+    onValueChange = { intensity = it },
+    valueRange = 1f..10f,
+    steps = 8,
+    valueLabel = "${intensity.toInt()} of 10, $description",
+    tone = intensityTone,
+    showsLabel = false
+)
+```
+
 `LumenInputOTP` draws one cell per digit over a single transparent native input. Six- and
 eight-digit codes split into two groups with a dash between them. `LumenRating` draws solid stars,
 `LumenStat` puts the label above the value, and empty states, error states and disclosures use the
@@ -316,26 +334,39 @@ dependencies {
 }
 ```
 
+## Settings in Lumen 7
+
+Use `LumenScreen` for a scrollable, centered column. Group rows with `LumenSettingsSection`,
+which accepts a heading, optional description and footer. Use `LumenSettingsLink` for web links
+and `LumenAboutHeader` for the app mark, story and localized version and build text.
+Pass your localized version and build string to `version`. Web links use the host's
+`LocalUriHandler`. Invalid URLs render a row without an action.
+
 ## Usage
 
 Sync Gradle and wrap the application content in `LumenTheme`:
 
 ```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenSurface
+import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTheme
-import com.santi020k.lumen.LumenIcons
-import com.santi020k.lumen.LocalLumenTheme
 
-LumenTheme {
-    LumenSurface {
-        LumenText("Welcome", variant = LumenTextVariant.Title)
-        LumenButton(onClick = ::continueFlow) {
-            Text("Continue")
+@Composable
+fun WelcomeScreen(onContinue: () -> Unit) {
+    LumenTheme {
+        LumenSurface {
+            Column {
+                LumenText("Welcome", variant = LumenTextVariant.Title)
+                LumenButton(onClick = onContinue) {
+                    Text("Continue")
+                }
+            }
         }
-        LumenIconButton(
-            name = LumenIcons.Search,
-            contentDescription = "Search",
-            onClick = ::openSearch
-        )
     }
 }
 ```
@@ -552,6 +583,12 @@ LumenThemeScope(LumenNamedThemes.Luminous) {
 }
 ```
 
+For an appearance picker, keep a `LumenColorScheme.System`, `.Light` or `.Dark` in app state.
+Pass `darkTheme = preference.isDark()` to `LumenTheme` or `LumenThemeScope`. System reads the
+current Android configuration even inside a pinned parent. Omit `darkTheme` on nested scopes
+that should inherit the parent. Outside composition, `preference.isDark(systemDark)` accepts
+the device setting from the host.
+
 Paper uses compact corners and serif titles.
 `LumenNamedThemes.Luminous` uses Manrope, pill buttons and a soft brand-tinted card shadow.
 `LumenNamedThemes.Voltage` uses Inter, a ring card outline and compact control padding; touch
@@ -644,6 +681,10 @@ val auraDefaultColors = LumenNamedThemes.Aura.copy(
 Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
 Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Glass)` when a single
 picker switches between named themes and the existing presets.
+
+Aura and Signal use expressive motion. Studio uses calm motion. Recoloring a preset or installing
+its bundled font preserves that choice. To override it across nested scopes, wrap the content in
+`CompositionLocalProvider(LocalLumenMotionIntensity provides LumenMotionIntensity.Standard)`.
 
 ### New themes and values in minor releases
 

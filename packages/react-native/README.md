@@ -694,6 +694,11 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+Aura and Signal use expressive motion, Studio uses calm motion, and other themes use standard
+motion. Each `LumenThemeScope` follows its own definition. Set `motionIntensity="standard"` on
+`LumenProvider` to override preset defaults in all its scopes. When you supply a complete `theme`,
+its resolved motion intensity applies to the scopes too.
+
 Recoloring the brand fill drops the definition's brand gradient, as the web palette reset does. When
 `colors` replaces `brandSolid` or `onBrand` with a different value, the resolved theme has no
 `appearance.brandGradient`, so actions fill with your solid color. Pass `appearance.brandGradient` to

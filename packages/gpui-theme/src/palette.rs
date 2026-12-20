@@ -39,47 +39,13 @@ impl LumenPaletteContrast {
     }
 }
 
-/// Runtime-computed sRGB color used by custom palettes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct LumenOwnedColor {
-    /// Red channel (`0..=255`).
-    pub r: u8,
-    /// Green channel (`0..=255`).
-    pub g: u8,
-    /// Blue channel (`0..=255`).
-    pub b: u8,
-    /// Alpha channel (`0..=255`).
-    pub a: u8,
-}
+/// Compatibility name for a color created at runtime.
+pub type LumenOwnedColor = LumenColor;
 
-impl From<LumenColor> for LumenOwnedColor {
-    fn from(color: LumenColor) -> Self {
-        Self {
-            r: color.r,
-            g: color.g,
-            b: color.b,
-            a: color.a,
-        }
-    }
-}
+/// Compatibility name for a palette created at runtime.
+pub type LumenOwnedPalette = LumenPalette;
 
-impl LumenOwnedColor {
-    /// Creates an opaque runtime sRGB color.
-    pub const fn rgb(r: u8, g: u8, b: u8) -> Self {
-        Self { r, g, b, a: 255 }
-    }
-
-    /// Creates a runtime sRGB color with explicit alpha.
-    pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self {
-        Self { r, g, b, a }
-    }
-
-    /// Returns a copy with a different alpha byte (`0..=255`).
-    #[must_use]
-    pub const fn with_alpha(self, a: u8) -> Self {
-        Self { a, ..self }
-    }
-
+impl LumenColor {
     /// Parses `#RGB` or `#RRGGBB` hex strings into an opaque color.
     pub fn from_hex(input: &str) -> Option<Self> {
         let trimmed = input.trim().strip_prefix('#')?;
@@ -91,7 +57,7 @@ impl LumenOwnedColor {
                 let b = hex_nibble(bytes.next()?)?;
                 Some(Self::rgb(r * 17, g * 17, b * 17))
             }
-            6 => {
+            6 if trimmed.bytes().all(|byte| byte.is_ascii_hexdigit()) => {
                 let r = u8::from_str_radix(&trimmed[0..2], 16).ok()?;
                 let g = u8::from_str_radix(&trimmed[2..4], 16).ok()?;
                 let b = u8::from_str_radix(&trimmed[4..6], 16).ok()?;
@@ -162,16 +128,6 @@ impl LumenOwnedColor {
         Self::rgb(float_to_u8(red), float_to_u8(green), float_to_u8(blue))
     }
 
-    /// Packs RGB channels into `0x00RRGGBB` for `gpui::rgb(...)`.
-    pub const fn to_u32_rgb(self) -> u32 {
-        u32::from_be_bytes([0, self.r, self.g, self.b])
-    }
-
-    /// Packs RGBA channels into `0xRRGGBBAA` for `gpui::rgba(...)`.
-    pub const fn to_u32_rgba(self) -> u32 {
-        u32::from_be_bytes([self.r, self.g, self.b, self.a])
-    }
-
     /// Formats as `#RRGGBB` uppercase hex.
     pub fn to_hex_string(self) -> String {
         format!("#{:02X}{:02X}{:02X}", self.r, self.g, self.b)
@@ -185,101 +141,15 @@ impl LumenOwnedColor {
             self.r, self.g, self.b
         )
     }
-
-    /// WCAG 2.x relative luminance in `0.0..=1.0`.
-    pub fn relative_luminance(self) -> f64 {
-        fn linear(channel: u8) -> f64 {
-            let unit = f64::from(channel) / 255.0;
-            if unit <= 0.040_45 {
-                unit / 12.92
-            } else {
-                ((unit + 0.055) / 1.055).powf(2.4)
-            }
-        }
-
-        0.2126 * linear(self.r) + 0.7152 * linear(self.g) + 0.0722 * linear(self.b)
-    }
-
-    /// WCAG 2.x contrast ratio between two opaque colors (`1.0..=21.0`).
-    pub fn contrast_ratio(self, other: Self) -> f64 {
-        let first = self.relative_luminance();
-        let second = other.relative_luminance();
-        let lighter = first.max(second);
-        let darker = first.min(second);
-        (lighter + 0.05) / (darker + 0.05)
-    }
-}
-
-/// Owned equivalent of [`LumenPalette`] for runtime-generated custom palettes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LumenOwnedPalette {
-    /// Primary application background.
-    pub canvas: LumenOwnedColor,
-    /// Elevated card and popover surface.
-    pub surface: LumenOwnedColor,
-    /// Subdued sidebar and secondary surface.
-    pub surface_muted: LumenOwnedColor,
-    /// Hover and active emphasis surface.
-    pub surface_strong: LumenOwnedColor,
-    /// Divider and control border.
-    pub line: LumenOwnedColor,
-    /// Primary text ink.
-    pub ink: LumenOwnedColor,
-    /// Secondary body ink.
-    pub ink_soft: LumenOwnedColor,
-    /// Muted helper and placeholder ink.
-    pub ink_muted: LumenOwnedColor,
-    /// Brand text, link, and focus ring accent.
-    pub brand: LumenOwnedColor,
-    /// Solid primary action fill.
-    pub brand_solid: LumenOwnedColor,
-    /// Soft tinted brand selection fill.
-    pub brand_soft: LumenOwnedColor,
-    /// Foreground ink on `brand_solid`.
-    pub on_brand: LumenOwnedColor,
-    /// Secondary accent and informational highlight.
-    pub accent: LumenOwnedColor,
-    /// Positive status color.
-    pub success: LumenOwnedColor,
-    /// Warning status color.
-    pub warning: LumenOwnedColor,
-    /// Destructive action and error color.
-    pub danger: LumenOwnedColor,
-    /// Foreground ink on `danger`.
-    pub on_danger: LumenOwnedColor,
-}
-
-impl From<LumenPalette> for LumenOwnedPalette {
-    fn from(palette: LumenPalette) -> Self {
-        Self {
-            canvas: palette.canvas.into(),
-            surface: palette.surface.into(),
-            surface_muted: palette.surface_muted.into(),
-            surface_strong: palette.surface_strong.into(),
-            line: palette.line.into(),
-            ink: palette.ink.into(),
-            ink_soft: palette.ink_soft.into(),
-            ink_muted: palette.ink_muted.into(),
-            brand: palette.brand.into(),
-            brand_solid: palette.brand_solid.into(),
-            brand_soft: palette.brand_soft.into(),
-            on_brand: palette.on_brand.into(),
-            accent: palette.accent.into(),
-            success: palette.success.into(),
-            warning: palette.warning.into(),
-            danger: palette.danger.into(),
-            on_danger: palette.on_danger.into(),
-        }
-    }
 }
 
 /// Seeds for generating a contrast-checked light and dark Lumen palette at runtime.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LumenPaletteSeeds {
     /// Brand color seed.
-    pub brand: LumenOwnedColor,
+    pub brand: LumenColor,
     /// Optional secondary accent color; defaults to rotating the brand hue by 150 degrees.
-    pub accent: Option<LumenOwnedColor>,
+    pub accent: Option<LumenColor>,
     /// Optional neutral tint hue in degrees; defaults to the brand hue.
     pub neutral_hue: Option<f64>,
     /// Neutral tint strength in `0.0..=1.0` (defaults to `0.3`).
@@ -292,7 +162,7 @@ pub struct LumenPaletteSeeds {
 
 impl LumenPaletteSeeds {
     /// Creates default seeds from a brand color.
-    pub const fn new(brand: LumenOwnedColor) -> Self {
+    pub const fn new(brand: LumenColor) -> Self {
         Self {
             brand,
             accent: None,
@@ -305,12 +175,12 @@ impl LumenPaletteSeeds {
 
     /// Creates default seeds by parsing a `#RGB` or `#RRGGBB` brand hex string.
     pub fn from_hex(brand_hex: &str) -> Option<Self> {
-        LumenOwnedColor::from_hex(brand_hex).map(Self::new)
+        LumenColor::from_hex(brand_hex).map(Self::new)
     }
 
     /// Sets an explicit secondary accent color.
     #[must_use]
-    pub const fn with_accent(mut self, accent: LumenOwnedColor) -> Self {
+    pub const fn with_accent(mut self, accent: LumenColor) -> Self {
         self.accent = Some(accent);
         self
     }
@@ -342,14 +212,14 @@ impl LumenPaletteSeeds {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LumenCustomPalette {
     /// Light color scheme tokens.
-    pub light: LumenOwnedPalette,
+    pub light: LumenPalette,
     /// Dark color scheme tokens.
-    pub dark: LumenOwnedPalette,
+    pub dark: LumenPalette,
 }
 
 impl LumenCustomPalette {
     /// Returns the light or dark palette for `scheme`.
-    pub const fn for_scheme(&self, scheme: LumenScheme) -> &LumenOwnedPalette {
+    pub const fn for_scheme(&self, scheme: LumenScheme) -> &LumenPalette {
         match scheme {
             LumenScheme::Light => &self.light,
             LumenScheme::Dark => &self.dark,
@@ -366,32 +236,32 @@ impl LumenCustomPalette {
 
 /// Curated palette starter seeds matching core's `lumenPaletteStarters`.
 pub mod starters {
-    use super::{LumenOwnedColor, LumenPaletteActions, LumenPaletteSeeds};
+    use super::{LumenColor, LumenPaletteActions, LumenPaletteSeeds};
 
     /// Botanical green and copper on sage neutrals (`field`).
     pub const fn field() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x2B, 0x5F, 0x43))
-            .with_accent(LumenOwnedColor::rgb(0x91, 0x55, 0x27))
+        LumenPaletteSeeds::new(LumenColor::rgb(0x2B, 0x5F, 0x43))
+            .with_accent(LumenColor::rgb(0x91, 0x55, 0x27))
             .with_neutral(104.0, 0.5)
     }
 
     /// Terracotta and ochre on warm stone neutrals (`clay`).
     pub const fn clay() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0xA9, 0x47, 0x19))
-            .with_accent(LumenOwnedColor::rgb(0x8E, 0x60, 0x10))
+        LumenPaletteSeeds::new(LumenColor::rgb(0xA9, 0x47, 0x19))
+            .with_accent(LumenColor::rgb(0x8E, 0x60, 0x10))
             .with_neutral(40.0, 0.45)
     }
 
     /// Deep teal and amber on warm paper neutrals (`kinjar`).
     pub const fn kinjar() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x0B, 0x74, 0x5C))
-            .with_accent(LumenOwnedColor::rgb(0x98, 0x59, 0x06))
+        LumenPaletteSeeds::new(LumenColor::rgb(0x0B, 0x74, 0x5C))
+            .with_accent(LumenColor::rgb(0x98, 0x59, 0x06))
             .with_neutral(40.0, 0.6)
     }
 
     /// Pure greys with monochrome ink actions (`studio`).
     pub const fn studio() -> LumenPaletteSeeds {
-        LumenPaletteSeeds::new(LumenOwnedColor::rgb(0x17, 0x17, 0x17))
+        LumenPaletteSeeds::new(LumenColor::rgb(0x17, 0x17, 0x17))
             .with_neutral(0.0, 0.0)
             .with_actions(LumenPaletteActions::Ink)
     }
@@ -428,12 +298,12 @@ pub fn create_palette(seeds: LumenPaletteSeeds) -> LumenCustomPalette {
     }
 }
 
-/// Serializes any light and dark [`LumenOwnedPalette`] pair into a complete `gpui-component`
+/// Serializes any light and dark [`LumenPalette`] pair into a complete `gpui-component`
 /// `ThemeSet` JSON string containing all 100+ color keys and harmonized syntax highlighting.
 pub fn render_gpui_component_theme_set_json(
     name: &str,
-    light: &LumenOwnedPalette,
-    dark: &LumenOwnedPalette,
+    light: &LumenPalette,
+    dark: &LumenPalette,
     base: LumenPreset,
 ) -> String {
     let safe_name = if name.trim().is_empty() {
@@ -481,14 +351,14 @@ fn fit_contrast(
     hue: f64,
     saturation: f64,
     start_lightness: f64,
-    backgrounds: &[LumenOwnedColor],
+    backgrounds: &[LumenColor],
     step: i32,
     minimum: f64,
-) -> (LumenOwnedColor, f64) {
+) -> (LumenColor, f64) {
     #[allow(clippy::cast_possible_truncation)]
     let mut lightness = start_lightness.round().clamp(0.0, 100.0) as i32;
     while (0..=100).contains(&lightness) {
-        let candidate = LumenOwnedColor::from_hsl(hue, saturation, f64::from(lightness));
+        let candidate = LumenColor::from_hsl(hue, saturation, f64::from(lightness));
         if backgrounds
             .iter()
             .all(|bg| candidate.contrast_ratio(*bg) >= minimum)
@@ -499,17 +369,17 @@ fn fit_contrast(
     }
     let fallback_l = if step > 0 { 100.0 } else { 0.0 };
     (
-        LumenOwnedColor::from_hsl(hue, saturation, fallback_l),
+        LumenColor::from_hsl(hue, saturation, fallback_l),
         fallback_l,
     )
 }
 
 fn fill_with_label(
     brand: (f64, f64, f64),
-    dark_label: LumenOwnedColor,
+    dark_label: LumenColor,
     minimum: f64,
-) -> (LumenOwnedColor, LumenOwnedColor) {
-    let white = LumenOwnedColor::rgb(255, 255, 255);
+) -> (LumenColor, LumenColor) {
+    let white = LumenColor::rgb(255, 255, 255);
     let (light_fill, light_l) = fit_contrast(brand.0, brand.1, brand.2, &[white], -1, minimum);
     let (dark_fill, dark_l) = fit_contrast(brand.0, brand.1, brand.2, &[dark_label], 1, minimum);
 
@@ -520,9 +390,9 @@ fn fill_with_label(
     }
 }
 
-fn highest_contrast_ink(background: LumenOwnedColor) -> LumenOwnedColor {
-    let white = LumenOwnedColor::rgb(255, 255, 255);
-    let dark = LumenOwnedColor::rgb(9, 9, 11);
+fn highest_contrast_ink(background: LumenColor) -> LumenColor {
+    let white = LumenColor::rgb(255, 255, 255);
+    let dark = LumenColor::rgb(9, 9, 11);
     if background.contrast_ratio(white) >= background.contrast_ratio(dark) {
         white
     } else {
@@ -537,13 +407,13 @@ fn build_light_palette(
     tint: f64,
     actions: LumenPaletteActions,
     minimum: f64,
-) -> LumenOwnedPalette {
-    let white = LumenOwnedColor::rgb(255, 255, 255);
-    let canvas = LumenOwnedColor::from_hsl(neutral_h, 40.0 * tint, 97.0);
-    let surface = LumenOwnedColor::from_hsl(neutral_h, 60.0 * tint, 99.0);
-    let surface_muted = LumenOwnedColor::from_hsl(neutral_h, 30.0 * tint, 94.0);
-    let surface_strong = LumenOwnedColor::from_hsl(neutral_h, 25.0 * tint, 88.0);
-    let line = LumenOwnedColor::from_hsl(neutral_h, 14.0 * tint, 80.0);
+) -> LumenPalette {
+    let white = LumenColor::rgb(255, 255, 255);
+    let canvas = LumenColor::from_hsl(neutral_h, 40.0 * tint, 97.0);
+    let surface = LumenColor::from_hsl(neutral_h, 60.0 * tint, 99.0);
+    let surface_muted = LumenColor::from_hsl(neutral_h, 30.0 * tint, 94.0);
+    let surface_strong = LumenColor::from_hsl(neutral_h, 25.0 * tint, 88.0);
+    let line = LumenColor::from_hsl(neutral_h, 14.0 * tint, 80.0);
     let reading = [canvas, surface, surface_muted];
     let reading_strong = [canvas, surface, surface_muted, surface_strong];
     let (ink, _) = fit_contrast(neutral_h, 25.0 * tint, 12.0, &reading_strong, -1, minimum);
@@ -564,12 +434,12 @@ fn build_light_palette(
         LumenPaletteActions::Ink => (
             ink,
             ink,
-            LumenOwnedColor::from_hsl(neutral_h, 25.0 * tint, 92.0),
+            LumenColor::from_hsl(neutral_h, 25.0 * tint, 92.0),
             surface,
             ink,
         ),
         LumenPaletteActions::Brand => {
-            let soft = LumenOwnedColor::from_hsl(brand.0, brand.1.min(70.0), 94.0);
+            let soft = LumenColor::from_hsl(brand.0, brand.1.min(70.0), 94.0);
             let (solid, label) = fill_with_label(brand, ink, minimum);
             let (brand_text, _) = fit_contrast(
                 brand.0,
@@ -585,7 +455,7 @@ fn build_light_palette(
         }
     };
 
-    LumenOwnedPalette {
+    LumenPalette {
         canvas,
         surface,
         surface_muted,
@@ -613,12 +483,12 @@ fn build_dark_palette(
     tint: f64,
     actions: LumenPaletteActions,
     minimum: f64,
-) -> LumenOwnedPalette {
-    let canvas = LumenOwnedColor::from_hsl(neutral_h, 22.0 * tint, 8.0);
-    let surface = LumenOwnedColor::from_hsl(neutral_h, 20.0 * tint, 11.0);
-    let surface_muted = LumenOwnedColor::from_hsl(neutral_h, 16.0 * tint, 15.0);
-    let surface_strong = LumenOwnedColor::from_hsl(neutral_h, 14.0 * tint, 21.0);
-    let line = LumenOwnedColor::from_hsl(neutral_h, 12.0 * tint, 30.0);
+) -> LumenPalette {
+    let canvas = LumenColor::from_hsl(neutral_h, 22.0 * tint, 8.0);
+    let surface = LumenColor::from_hsl(neutral_h, 20.0 * tint, 11.0);
+    let surface_muted = LumenColor::from_hsl(neutral_h, 16.0 * tint, 15.0);
+    let surface_strong = LumenColor::from_hsl(neutral_h, 14.0 * tint, 21.0);
+    let line = LumenColor::from_hsl(neutral_h, 12.0 * tint, 30.0);
     let reading = [canvas, surface, surface_muted];
     let reading_strong = [canvas, surface, surface_muted, surface_strong];
     let (ink, _) = fit_contrast(neutral_h, 20.0 * tint, 95.0, &reading_strong, 1, minimum);
@@ -632,12 +502,12 @@ fn build_dark_palette(
         LumenPaletteActions::Ink => (
             ink,
             ink,
-            LumenOwnedColor::from_hsl(neutral_h, 14.0 * tint, 18.0),
+            LumenColor::from_hsl(neutral_h, 14.0 * tint, 18.0),
             canvas,
             ink,
         ),
         LumenPaletteActions::Brand => {
-            let soft = LumenOwnedColor::from_hsl(brand.0, brand.1.min(45.0), 18.0);
+            let soft = LumenColor::from_hsl(brand.0, brand.1.min(45.0), 18.0);
             let (solid, solid_l) = fit_contrast(
                 brand.0,
                 brand.1.min(85.0),
@@ -667,7 +537,7 @@ fn build_dark_palette(
         }
     };
 
-    LumenOwnedPalette {
+    LumenPalette {
         canvas,
         surface,
         surface_muted,
@@ -710,7 +580,7 @@ fn push_json_string(out: &mut String, value: &str) {
 fn write_theme_config_json(
     out: &mut String,
     base_name: &str,
-    p: &LumenOwnedPalette,
+    p: &LumenPalette,
     base: LumenPreset,
     scheme: LumenScheme,
 ) {
@@ -745,14 +615,14 @@ fn write_theme_config_json(
         .line
         .to_hex_rgba_string(if scheme.is_dark() { 0.55 } else { 0.65 });
     let even_row = p.surface.mix(p.surface_muted, 0.45);
-    let chart_series: [LumenOwnedColor; 5] = [
+    let chart_series: [LumenColor; 5] = [
         p.brand,
-        spec.chart.series[1].into(),
-        spec.chart.series[2].into(),
-        spec.chart.series[3].into(),
-        spec.chart.series[4].into(),
+        spec.chart.series[1],
+        spec.chart.series[2],
+        spec.chart.series[3],
+        spec.chart.series[4],
     ];
-    let chart_grid = LumenOwnedColor::from(spec.chart.grid).to_hex_rgba_string(0.7);
+    let chart_grid = spec.chart.grid.to_hex_rgba_string(0.7);
 
     let pairs: Vec<(&str, String)> = vec![
         ("accent.background", p.surface_strong.to_hex_string()),

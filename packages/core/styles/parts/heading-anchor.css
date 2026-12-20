@@ -25,38 +25,38 @@
     color: hsl(var(--ink));
     font-weight: var(--ui-heading-weight, 650);
     letter-spacing: var(--ui-heading-tracking, -0.02em);
-    line-height: 1.25;
+    line-height: var(--ui-text-title-leading);
     text-wrap: balance;
   }
 }
 
 @layer lumen.components {
   :where(h1.ui-heading-anchor__heading) {
-    font-size: 2rem;
+    font-size: var(--ui-text-headline);
   }
 }
 
 @layer lumen.components {
   :where(h2.ui-heading-anchor__heading) {
-    font-size: 1.5rem;
+    font-size: max(var(--ui-text-title), calc(var(--ui-text-title-sm) + 0.125rem));
   }
 }
 
 @layer lumen.components {
   :where(h3.ui-heading-anchor__heading) {
-    font-size: 1.25rem;
+    font-size: var(--ui-text-title-sm);
   }
 }
 
 @layer lumen.components {
   :where(h4.ui-heading-anchor__heading) {
-    font-size: 1.125rem;
+    font-size: var(--ui-text-body);
   }
 }
 
 @layer lumen.components {
   :where(h5.ui-heading-anchor__heading) {
-    font-size: 1rem;
+    font-size: var(--ui-text-body-md);
   }
 }
 
@@ -105,7 +105,7 @@
     padding: 0;
     border-radius: var(--ui-radius);
     color: hsl(var(--ink-muted));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1;
     place-items: center;
@@ -121,7 +121,7 @@
     padding: 0;
     border-radius: var(--ui-radius);
     color: hsl(var(--ink-muted));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1;
     place-items: center;

@@ -198,9 +198,9 @@
       "id": "swift-theme-color-scheme-default",
       "kind": "breaking",
       "area": "Swift theme appearance",
-      "currentContract": "Lumen 6 lumenTheme(_:enforceColorScheme:applyTint:) defaults enforceColorScheme to true, so a theme sets its scene's appearance unless the call passes false.",
-      "replacement": "Lumen 7 defaults enforceColorScheme to false. The scene keeps the system or application appearance, and Lumen components still read the theme's palette.",
-      "migration": "Pass enforceColorScheme: true where the theme should set the scene's appearance. Calls that pass false can drop the argument.",
+      "currentContract": "Lumen 6 LumenColorScheme has light and dark cases. lumenTheme(_:enforceColorScheme:applyTint:) defaults enforceColorScheme to true, so a theme sets its scene's appearance unless the call passes false.",
+      "replacement": "Lumen 7 defaults enforceColorScheme to false. Explicit palettes still apply. LumenColorScheme.system follows the local SwiftUI appearance and never sets a window preference.",
+      "migration": "Handle the new LumenColorScheme.system case in exhaustive switches. Use .lumenTheme(.system) to follow the host or pass enforceColorScheme: true for a pinned appearance. Calls that pass false can drop the argument.",
       "packages": ["LumenUI"],
       "evidence": [
         "packages/swift/Sources/LumenUI/LumenTheme.swift",
@@ -288,13 +288,16 @@
       "kind": "breaking",
       "area": "icons",
       "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
-      "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon also loads the map of icon modules, about 35 KB gzip, and each icon is a chunk of a few hundred bytes. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
-      "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export.",
+      "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon loads the map of generated icon modules. Core no longer installs @lucide/icons in consumer apps. Static SVG attribute values are typed as string | number. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
+      "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export. When reading attributes on a static icon, narrow the value to a string before calling string methods.",
       "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
       "evidence": [
         "packages/core/src/icon-loader.ts",
         "packages/core/src/icon-loader.test.ts",
         "packages/core/src/icon-modules.ts",
+        "packages/core/src/icon-packs.ts",
+        "packages/core/src/icon-data.test.ts",
+        "scripts/generate-web-icons.mjs",
         "packages/react/src/named-icon.test.ts",
         "packages/elements/src/icon-loading.test.ts",
         "packages/lumen/src/v7-removals.ts"
@@ -627,6 +630,65 @@
       ]
     },
     {
+      "id": "gpui-palette-types",
+      "kind": "breaking",
+      "area": "GPUI palette types",
+      "currentContract": "Lumen 6 uses LumenColor for generated colors and LumenOwnedColor for runtime colors. LumenColor stores a hex string and takes it as the first argument to rgb and rgba.",
+      "replacement": "The same LumenColor and LumenPalette types work with preset and custom themes. LumenOwnedColor and LumenOwnedPalette remain as aliases.",
+      "migration": "Drop the hex argument from LumenColor::rgb and LumenColor::rgba. Replace color.hex with color.to_hex_string() and remove conversions between owned and preset types.",
+      "packages": ["lumen-gpui-theme", "lumen-gpui", "lumen-gpui-ce"],
+      "evidence": [
+        "packages/gpui-theme/src/color.rs",
+        "packages/gpui-theme/src/palette.rs",
+        "packages/gpui-theme/tests/themes.rs",
+        "packages/gpui-ce/src/theme.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui-theme/README.md"]
+    },
+    {
+      "id": "gpui-ce-icon-feature",
+      "kind": "breaking",
+      "area": "GPUI CE icon assets",
+      "currentContract": "Disabling the default features of lumen-gpui-ce still includes the complete Lucide catalog in Lumen 6.",
+      "replacement": "Lumen 7 enables fonts and icons by default. Without icons, CE bundles the subset used by its widgets.",
+      "migration": "If your application disables default features and uses other Lucide glyphs, explicitly enable the icons feature. Chain local assets with LumenAssets::with_fallback.",
+      "packages": ["lumen-gpui-ce", "lumen-gpui-theme"],
+      "evidence": [
+        "packages/gpui-ce/Cargo.toml",
+        "packages/gpui-theme/src/icons/mod.rs",
+        "scripts/generate-gpui-icons.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui-ce/README.md"]
+    },
+    {
+      "id": "dioxus-locale-routes",
+      "kind": "breaking",
+      "area": "Dioxus language routes",
+      "currentContract": "LanguageToggleLocale struct literals in Lumen 6 have label and value fields.",
+      "replacement": "The optional href field supplies a translation URL. The constructor continues to default to in-place changes.",
+      "migration": "Use LanguageToggleLocale::new(label, value) or add href: None to struct literals. Add .href(url) to link translations and segmented: true to show every language.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/src/navigation/theme.rs", "packages/dioxus/tests/parity_navigation.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/docs/components/navigation.md"]
+    },
+    {
+      "id": "gpui-desktop-controls",
+      "kind": "adoption",
+      "area": "GPUI desktop controls",
+      "currentContract": "Lumen 6 provides themes, a picker and AI widgets for gpui-kit. Desktop apps build their own form controls and toolbar menus or import them from gpui-component.",
+      "replacement": "Lumen 7 exports 16 core controls from lumen_gpui and its prelude, including Tree, Button, Input, Segmented and DropdownMenu. The controls use the active gpui-kit theme.",
+      "migration": "Use explicit imports or aliases when both preludes name a control. Pass compact(true) to Segmented for a narrow toolbar and keep the same SelectOption values and on_value_change handler. Existing gpui-kit controls can stay in place.",
+      "packages": ["lumen-gpui"],
+      "evidence": [
+        "packages/gpui/src/lib.rs",
+        "packages/gpui/src/components/tree.rs",
+        "packages/gpui/src/components/segmented.rs",
+        "packages/gpui/src/components/dropdown_menu.rs",
+        "packages/gpui/tests/components.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui/README.md"]
+    },
+    {
       "id": "cli-typescript-peer",
       "kind": "breaking",
       "area": "cli dependencies",
@@ -664,7 +726,7 @@
       "area": "react native icons",
       "currentContract": "Lumen 6 @santi020k/lumen-react-native exports lumenIcons, lumenIconNames, getLumenIconGraphic and LumenIconName from its root entry. The root LumenIcon and LumenIconButton take a catalog name or a graphic, and LumenToggleButton, LumenToggleGroup items, LumenCheckboxCard, LumenRadioCardGroup options, LumenSpeedDial actions and LumenAttachment take icon names, LumenNavigationBar items take iconName and selectedIconName, and LumenStatusBar takes iconName. Metro doesn't tree-shake, so any app that imports the root entry bundles all 2,723 icons.",
       "replacement": "Lumen 7 serves the catalog, and LumenIcon and LumenIconButton that draw by name, from @santi020k/lumen-react-native/icons. The root LumenIcon and LumenIconButton take an icon graphic only, as /graphics does, and every root component icon prop takes a LumenIconGraphic: LumenNavigationBar items keep icon and selectedIcon, and LumenStatusBar takes icon. Root components import only the icons they draw.",
-      "migration": "Pass per-icon graphics such as LumenSearchIconGraphic from @santi020k/lumen-react-native/icons/search to icon props. Code that picks icons by name at runtime imports LumenIcon, lumenIcons or getLumenIconGraphic from @santi020k/lumen-react-native/icons. TypeScript reports each name left at the root, and lumen doctor reports moved-react-native-export for each moved import.",
+      "migration": "Use the react-native-icons codemod to preview static name props on LumenIcon and LumenIconButton. Pass per-icon graphics such as LumenSearchIconGraphic from @santi020k/lumen-react-native/icons/search to icon props. Code that picks icons by name at runtime imports LumenIcon, lumenIcons or getLumenIconGraphic from @santi020k/lumen-react-native/icons. TypeScript reports each name left at the root, and lumen doctor reports moved-react-native-export for each moved import.",
       "packages": ["@santi020k/lumen-react-native", "@santi020k/lumen"],
       "evidence": [
         "packages/react-native/src/icons.ts",
@@ -672,6 +734,8 @@
         "packages/react-native/src/primitives.tsx",
         "packages/react-native/src/root-entry-graph.test.ts",
         "packages/react-native/src/icon-usage.test.tsx",
+        "packages/lumen/src/react-native-icon-codemod.ts",
+        "packages/lumen/src/react-native-icon-codemod.test.ts",
         "packages/lumen/src/v7-removals.ts",
         "packages/lumen/src/integration-diagnostics.test.ts"
       ],
@@ -824,6 +888,21 @@
         "packages/compose/src/main/kotlin/com/santi020k/lumen/AIComponents.kt",
         "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityFormComponents.kt",
         "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AIComponentsAccessibilityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-slider",
+      "kind": "breaking",
+      "area": "compose slider",
+      "currentContract": "LumenSlider uses brand for its active track and thumb. A visible row carries the label and the slider exposes its formatted value.",
+      "replacement": "LumenSlider adds tone and showsLabel with defaults. The slider owns its accessible name and value, including when its heading is hidden.",
+      "migration": "Recompile libraries that call LumenSlider for its new JVM signature. Remove duplicate container descriptions. Use showsLabel = false for a custom heading and set tone to a LumenMetricTone if needed.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/AdditionalComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AccessibilityTest.kt",
         "packages/compose/api/lumen-compose.api"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]

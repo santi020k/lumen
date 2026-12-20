@@ -59,6 +59,7 @@ export const auraTheme = {
   "elevation": "glow",
   "borderWidth": 1,
   "density": "comfortable",
+  "motionIntensity": "expressive",
   "brandGradient": {
     "angle": 135,
     "light": [

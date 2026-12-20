@@ -288,6 +288,17 @@ fn cases() -> Vec<Case> {
             "heading-anchor-no-id",
             || rsx! { HeadingAnchor { id: "  ", "Untitled" } },
         ),
+        ("language-toggle-links", || {
+            rsx! {
+                LanguageToggle {
+                    value: "en", segmented: true,
+                    locales: vec![
+                        LanguageToggleLocale::new("English", "en").href("/en"),
+                        LanguageToggleLocale::new("Español", "es").href("/es")
+                    ]
+                }
+            }
+        }),
         ("language-toggle-default", || rsx! { LanguageToggle {} }),
         ("language-toggle-locales", || {
             rsx! {
@@ -611,6 +622,19 @@ fn cases() -> Vec<Case> {
                         SiteFooterLink::new("  ", "/blank"),
                     ],
                     title: "Product",
+                }
+            }
+        }),
+        ("site-header-submenu", || {
+            rsx! {
+                SiteHeader {
+                    id: "pages",
+                    current_path: "/docs/",
+                    collapsed: rsx! { a { href: "/all", "All" } },
+                    items: vec![SiteHeaderItem::Submenu {
+                        label: "Explore".to_owned(),
+                        children: vec![SiteFooterLink::new("Docs", "/docs"), SiteFooterLink::new("Unsafe", "javascript:void(0)")],
+                    }]
                 }
             }
         }),

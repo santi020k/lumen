@@ -159,6 +159,7 @@ export default ({ h, L }) => ({
     },
     h('span', null, 'Caption')
   ),
+  'install-command-managers': h(L.InstallCommand, { command: 'lumen', managers: true, operation: 'dev' }),
   'install-command-default': h(L.InstallCommand, { command: 'pnpm add @santi020k/lumen' }),
   'install-command-labelled': h(L.InstallCommand, {
     className: 'extra',

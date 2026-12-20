@@ -2,7 +2,7 @@ package com.santi020k.lumen
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalWithComputedDefaultOf
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
@@ -55,8 +55,13 @@ enum class LumenMotionIntensity(
     fun scaleMillis(millis: Int): Int = (millis * durationScale).roundToInt()
 }
 
-/** The motion intensity Lumen components use in this scope; [LumenMotionIntensity.Standard] by default. */
-val LocalLumenMotionIntensity = staticCompositionLocalOf { LumenMotionIntensity.Standard }
+internal fun lumenPresetMotionIntensity(theme: LumenNamedTheme?): LumenMotionIntensity =
+    if (theme == null) LumenMotionIntensity.Standard else LumenNamedThemes.motionIntensity(theme)
+
+/** Reads the nearest named theme unless a parent explicitly provided an intensity. */
+val LocalLumenMotionIntensity = compositionLocalWithComputedDefaultOf {
+    lumenPresetMotionIntensity(LocalLumenNamedTheme.currentValue)
+}
 
 /** The most fraction digits an animated number shows, as the web's clamp. */
 internal const val LumenAnimatedNumberMaxDecimals = 20

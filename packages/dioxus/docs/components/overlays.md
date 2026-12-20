@@ -373,7 +373,10 @@ toast rather than state of a component that may unmount first. `use_toast()` pan
 
 ## ToastViewport
 
-A fixed notification region that stacks static `Toast`s. `ToastProvider` renders its own.
+A fixed notification region that stacks static `Toast`s. `ToastProvider` renders one per placement.
+On web and webviews, existing toasts glide when another toast joins or leaves the stack.
+Provider toasts use the toast id for identity. Give manually rendered toasts stable keys.
+Reduced motion and Dioxus Native show the new positions immediately.
 
 | Prop          | Type             | Default           | Description                                                                        |
 | ------------- | ---------------- | ----------------- | ---------------------------------------------------------------------------------- |

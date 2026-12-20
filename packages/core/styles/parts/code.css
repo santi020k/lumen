@@ -379,7 +379,7 @@
     background: transparent;
     padding: 0;
     color: hsl(var(--brand));
-    font-size: 0.625rem;
+    font-size: var(--ui-text-micro);
     font-weight: 650;
     letter-spacing: 0.08em;
     line-height: 1.4;

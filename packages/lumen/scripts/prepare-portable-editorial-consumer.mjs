@@ -58,8 +58,6 @@ await linkDependency('@types/react-dom', join(root, 'packages/react/node_modules
 
 await linkDependency('libphonenumber-js', join(root, 'packages/core/node_modules/libphonenumber-js'))
 
-await linkDependency('@lucide/icons', join(root, 'packages/core/node_modules/@lucide/icons'))
-
 for (const target of ['react', 'elements']) {
   const installed = join(consumer, `${target}-source`)
 

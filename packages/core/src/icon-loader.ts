@@ -6,9 +6,9 @@ export type { LumenIconData, LumenIconName } from './icon-packs.js'
 
 // Each Lucide icon is its own module, so a bundler splits it into a chunk of a few hundred bytes that
 // downloads only when the icon is shown. The map of names to those modules loads with the first
-// icon. The whole catalog in `@santi020k/lumen-core/icons` is about 170 KB gzip.
+// icon. The whole catalog remains available from `@santi020k/lumen-core/icons`.
 
-const requests = new Map<string, Promise<LumenIconData | null>>()
+const pending = new Map<string, Promise<LumenIconData | null>>()
 const loaded = new Map<string, LumenIconData>()
 
 /**
@@ -52,17 +52,18 @@ export const loadLumenIcon = (name: string): Promise<LumenIconData | null> => {
 
   if (prefix || !iconName) return Promise.resolve(null)
 
-  const existing = requests.get(iconName)
+  const existing = pending.get(iconName)
 
   if (existing) return existing
 
-  const request = requestIcon(iconName).catch(() => {
-    requests.delete(iconName)
+  // Only catalog names belong in the persistent cache. A miss can be any user-supplied string.
+  const request = requestIcon(iconName)
+    .catch(() => null)
+    .finally(() => {
+      pending.delete(iconName)
+    })
 
-    return null
-  })
-
-  requests.set(iconName, request)
+  pending.set(iconName, request)
 
   return request
 }

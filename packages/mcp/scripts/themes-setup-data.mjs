@@ -390,6 +390,7 @@ const parseSwiftThemes = async p => {
   requireText(theme, 'func lumenThemeScope(_ definition: LumenNamedTheme', 'SwiftUI LumenTheme.swift')
   requireText(theme, 'preset: LumenThemePreset, scheme: LumenColorScheme', 'SwiftUI LumenTheme.swift')
   requireText(theme, 'func lumenTheme(', 'SwiftUI LumenTheme.swift')
+  requireText(theme, 'public static var system: LumenTheme', 'SwiftUI LumenTheme.swift')
 
   const enumStart = presetSource.indexOf('enum LumenThemePreset')
 
@@ -638,7 +639,7 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
       importStatement: 'import LumenUI',
       notes: swiftFontNotes,
       platform: 'swiftui',
-      usage: `.lumenTheme(LumenTheme(preset: .${swiftPreset}, scheme: .light))`
+      usage: `.lumenTheme(LumenTheme(preset: .${swiftPreset}, scheme: .system))`
     })
   }
 

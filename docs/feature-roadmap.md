@@ -201,9 +201,6 @@ Renderer-independent number localization is included in the
 Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consumer-upgrade-findings.md).
 Re-check each one against the current CLI before starting work.
 
-- **P1: Release-map-aware rollout.** `lumen rollout` and `lumen migrate --dry-run` should read the
-  release manifest so companions on a different minor or patch version do not report false
-  mismatches or downgrade newer compatible packages.
 - **P2: Verify the transitive umbrella.** `lumen audit-consumer` should compare the resolved graph
   with the release manifest and suggest the smallest package-manager-specific update.
 - **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and
@@ -374,18 +371,15 @@ deserve a public alias or part, measured by whether the next benchmark round fet
 ### Found by the Orbit benchmark round
 
 The [18 December 2026 round](../examples/ai-benchmark/v7-round/README.md#results-18-december-2026)
-left Lumen 7 short of the [acceptance bar](ai-efficiency.md#lumen-7-acceptance-bar) and found:
+left Lumen 7 short of the [acceptance bar](ai-efficiency.md#lumen-7-acceptance-bar).
+The release branch now resets direct child margins in `Alert` and retains the 0.25rem text gap.
+The [React guide](../packages/react/AGENTS.md) points agents at `@santi020k/lumen-react/icons`
+for static icons. A root `Icon name` import can still make Vite emit the whole catalog as lazy chunks.
 
-- `Alert` keeps the default bottom margin of a `<p>` child, the form `packages/react/AGENTS.md`
-  recommends, so a banner has more space below its text than above. Reset the margins of the
-  alert's direct children and keep the 0.25rem gap between them.
-- `Icon` from the root of `@santi020k/lumen-react` can load icons by name, so a Vite build that
-  imports it emits all 2,198 icons as lazy chunks (about 600 KB gzipped on disk). Point agents at
-  `@santi020k/lumen-react/icons`, or keep the name loader out of the root `Icon`.
-- Lumen agents made 16 model requests at about 80k of context against vanilla's 7 at 48k. Every
-  Lumen agent searched icons, usually for a menu and an ellipsis, and read setup separately. Bundle the icons
-  a contract's example uses into `lumen_get_components`, and measure whether one call can replace
-  setup, contracts and icon searches.
+- Lumen agents made 16 model requests at about 80k of context against vanilla's 7 at 48k.
+  `lumen_get_components` now includes icons from web examples and suggests menu and ellipsis
+  triggers where relevant. Measure the effect on icon searches and context use in the next
+  authenticated round, then assess whether setup and contracts should share a call.
 
 ### Lumen 7 consumer survey
 
@@ -393,24 +387,22 @@ On 2026-12-18 a survey of 32 sibling projects counted the UI they build themselv
 [survey record](archive/lumen-7-consumer-survey.md) holds the evidence, paths and counts. Apply the
 [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a component.
 
-The items planned for 7.0.0 shipped. After 7.0.0:
+The 7.0 draft includes [translated routes, header submenus, package-manager choices and
+native settings screens](releases/v7.0.0.md#translated-routes-and-navigation). The Astro starter
+uses structured header links and footer groups. The docs use the shared footer and manager picker.
 
-- **P1: SiteHeader and SiteFooter features, then adoption.** 24 projects hand-build the header and
-  25 the footer.
-  - SiteHeader needs:
-    - submenu items;
-    - a collapsed-menu slot that differs from the desktop nav;
-    - `aria-current` matching;
-    - a published header height;
-    - closing on view-transition swaps;
-    - a scrolled state.
-  - SiteFooter's titled `SiteFooterGroup` and `colophon` slot shipped in Astro, React, Elements and
-    Dioxus in 7.0.0, and the marketing-shell recipe uses them. What remains is moving the 25
-    hand-built footers to them, and adding a `SiteFooterGroup` Lumen UI Library asset so the Figma
-    plugin recognizes it.
-- **P1: LanguageToggle link mode.** Add an `href` per locale with `hreflang`, `lang` and
-  `aria-current`, plus a segmented variant. 10 projects build route links because
-  `LumenLocaleOption` has no `href`.
+Remaining adoption work:
+
+- **P1: Consumer compatibility.** The auth integration declares `^6.1.0`, the fenix UI package
+  pins `6.1.0` and site declares `>=6.0.0 <7`. Exercise their published package installs before
+  updating the dependency ranges. In fenix, move both apps’ `shared/phone.ts` imports and
+  `cartera/src/components/PhoneField.tsx` to [the phone entry](migrating-v6-to-v7.md#core-phone-helpers).
+  This works on 6.1.0 and 7. When upgrading, remove the 6.1.0 React patch for
+  `styles/workspace-panel.css`. Lumen 7 exports that stylesheet. Review the rail layout at
+  narrow widths because Lumen sizes it against its container.
+- **P1: SiteHeader and SiteFooter adoption.** Migrate the sibling sites as they adopt Lumen 7.
+  The survey counted 24 custom headers and 25 custom footers. Add a `SiteFooterGroup` asset
+  to the Lumen UI Library for the Figma plugin.
 - **P2: `WorkspacePanel` beyond the web.** 7.0.0 ships it for Astro, React, Elements and Dioxus.
   Map it to SwiftUI, Compose, React Native and ArkUI panel conventions or record why a platform
   keeps its own grouping, and add a Lumen UI Library asset so the Figma plugin recognizes it.
@@ -421,19 +413,11 @@ The items planned for 7.0.0 shipped. After 7.0.0:
     kind to SwiftUI, Compose, React Native and ArkUI when an app needs it, and decide whether
     `lumen-error-state` should generate the default copy as well as the styling.
   - Promote the docs site's internal `LegalPage` to a `legal-page` recipe (11 projects).
-- **P2: InstallCommand `managers` mode.** pnpm, npm, yarn and bun; add, dev and exec forms; one
-  persisted choice per page. 8 projects build these tabs, and so does Lumen's docs.
 - **P2: Web `Banner`.** A top banner that publishes its height for sticky headers, matching the
   native `banner`. 8 projects build one, four of them the same archive notice.
 - **P2: Feedback and captcha.**
   - Port `captcha-field` to Astro and Elements (5 projects wire Turnstile by hand).
   - Add a `support-feedback` recipe for web and native that keeps submission in the application.
-- **P2: Native settings kit** (6 apps).
-  - SwiftUI and Compose `LumenScreen`.
-  - A settings section with help and footer.
-  - External-link and SwiftUI `NavigationLink` settings rows.
-  - An about section with version and build.
-  - A system value for `LumenColorScheme`.
 - **P2: Section help.** A help action on `SectionHeader` with popover and inline modes, on web and
   native, and topics for Compose `LumenTooltip`. 4 projects build it.
 - **P2: SearchDialog static JSON provider.** 4 projects write the same fetch-and-rank provider.
@@ -465,16 +449,23 @@ looked for size, speed and API friction. The [survey record](archive/lumen-7-nat
 holds the evidence. The declaration maps, the duplicate Dioxus font faces, the Rust CI caches,
 Dependabot for Cargo and the GPUI palette starters are already fixed on `release/v7.0.0`.
 
-Done on `release/v7.0.0`, each with a contract entry and a migration section. The Swift package
-builds, `swift test` passes, and the Swift and widget API baselines and `swiftApiBreakages` are
-regenerated. Before release, still run Compose `apiDump` with a diff and its unit tests, the
-`lumen-dioxus` cargo tests with the `fonts` feature, and the Vitest suites.
+The changes below are on `release/v7.0.0`. The Swift and widget API baselines, `swiftApiBreakages`
+and the Compose API dump are regenerated. Before release, verify the final API diffs, run the
+Swift and Compose tests, the `lumen-dioxus` tests with the `fonts` feature, the `lumen-gpui`
+headless tests and the Vitest suites.
 
-- **Swift package mirror.** From 7.0.0 each release is copied to the slim `santi020k/lumen-swift`
-  mirror, and consumers change the package URL once; see the
+- **Swift package mirror.** The dedicated v7 deploy key, Infisical project, Viewer access and
+  GitHub variables are configured. The first stable 7.0.0 release starts the
   [Swift package mirror](native-release-runbook.md#swift-package-mirror).
-- **React Native root entry.** The icon catalog moved to `/icons` and the phone field to `/phone`,
-  root icon props take graphics, and `lumen doctor` reports the moved imports.
+- **React Native root entry.** The icon catalog moved to `/icons` and the phone field to `/phone`.
+  `lumen doctor` reports the moved imports and `lumen codemod react-native-icons` previews
+  converting literal names to graphics.
+- **Icon delivery.** Core generates its catalog, static exports and lazy modules from a development
+  dependency on `@lucide/icons`. Consumers no longer install that package through core.
+- **Visual baselines.** The [public screenshot repository](https://github.com/santi020k/lumen-visual-baselines)
+  hosts the seed commit pinned by `tests/visual/baselines.json`.
+- **Swift API baselines.** The clean consumer and standalone checks cover all six modules,
+  including the shared token types and the three new resource products.
 - **SwiftPM resource products.** `LumenUI` carries no resources; `LumenIcons`, `LumenPhone` and
   `LumenFonts` hold them, and a shared `LumenTokens` module replaces the `LumenWidget*` copies.
 - **Compose modules.** `lumen-compose-icons`, `-phone`, `-qr` and `-fonts` split off, icons are
@@ -483,43 +474,27 @@ regenerated. Before release, still run Compose `apiDump` with a diff and its uni
   from 1.36 MB to 0.68 MB.
 - **Naming pass.** Compose `enabled`, one orientation type per platform, matching box plot label
   and table alignment names, and one `LumenKanbanMoveDetail` shape.
-- **SwiftUI theme default.** `enforceColorScheme` defaults to `false`.
-
-Still open for 7.0.0:
-
-- **P1: Swift mirror setup.** The empty public `santi020k/lumen-swift` repository exists and has
-  a write-enabled deploy key. Before the 7.0.0 release, store the key's private half in Infisical
-  and set the two repository variables, as the
-  [runbook](native-release-runbook.md#swift-package-mirror) lists. After the first sync, list the
-  mirror on the Swift Package Index.
-- **P1: Visual baselines repository.** The Playwright screenshots moved to
-  `santi020k/lumen-visual-baselines`, and `tests/visual/baselines.json` pins its seed commit
-  `cf528bf7d`, which so far exists only in the local `.visual-baselines/` checkout. Create the empty
-  public repository and run `git -C .visual-baselines push -u origin main` before pushing
-  `release/v7.0.0`: the Apple native `visual` and `framework-visual` checks fetch the pinned commit
-  from GitHub. See [Contributing](../CONTRIBUTING.md) for the refresh steps.
-- **P1: Swift API baselines for the split modules.** `check:swift-api-baseline` reads only the
-  `LumenUI` and `LumenWidgetUI` symbol graphs, so the public API in `LumenTokens`, `LumenIcons`,
-  `LumenPhone` and `LumenFonts` has no baseline. Extend the script, its products manifest and the
-  Apple workflow to cover them.
-- **P2: React Native icon codemod** from `name=` to `icon=`, beyond the doctor report.
-- **P2: `@lucide/icons` in core.** It is a runtime dependency for the `/icons` and `/icon-loader`
-  subpaths only, and installs 44 MB for React Native apps that never import it. Make it an optional
-  peer or generate the data those subpaths need.
-- **P2: Native settings kit.** Give `LumenColorScheme` a system value to match the new
-  `enforceColorScheme` default.
-- **P3: `lumen-gpui-theme` types.** Merge `LumenColor` with `LumenOwnedColor` and `LumenPalette`
-  with `LumenOwnedPalette`, and align `lumen-gpui-ce`'s asset fallback and `icons` feature with
-  `lumen-gpui`.
+- **Native appearance and sliders.** SwiftUI and Compose have a System preference and semantic
+  slider tones. Both playgrounds use the shared preference. See the
+  [native changes](releases/v7.0.0.md#native-appearance-settings-and-sliders). SwiftUI
+  `enforceColorScheme` defaults to `false`.
+- **GPUI desktop controls.** [16 controls for gpui-kit](releases/v7.0.0.md#gpui-desktop-controls)
+  cover common desktop forms, status indicators and navigation. A compact `Segmented` reuses the
+  same selection and change handler in a dropdown menu.
+  `Tree` handles controlled file navigation. Embedded browsers stay in the host application.
+  Presets and runtime palettes share the same types. Both adapters support application
+  asset fallbacks and an optional full icon catalog.
+- **SwiftUI controls.** Small buttons have a 44-point minimum touch height on touch platforms,
+  horizontal padding accepts zero and `LumenTextContent.text` preserves localization.
 
 After 7.0.0:
 
+- **P1: Swift Package Index.** Confirm the first sync published `v7.0.0` to
+  `santi020k/lumen-swift`, then [submit the mirror](native-release-runbook.md#swift-package-mirror)
+  and add the index badges once it is listed.
 - **P2: Native string catalogs.** A SwiftUI string catalog for the about 275 English defaults, then
   shared default labels generated for every adapter. `LumenProgress` takes `LumenTextContent` and
   a percent formatter instead of building `"\(n) percent"`.
-- **P2: SwiftUI fixes from post-lens.** A 44-pt tap area for `.sm` buttons on touch platforms, a
-  public `LumenTextContent.text` and a zero-inset button option.
-- **P2: Slider tone** on SwiftUI and Compose, still a P0 request in betweencontractions.
 - **P2: watchOS form controls.** 13 types, including `LumenToggle`, `LumenPicker`, `LumenSlider` and
   `LumenSettingsRow`, compile only for iOS, macOS and visionOS.
 - **P2: Compose text and fields.** `maxLines`, `overflow`, `textAlign` and `autoSize` on
@@ -547,44 +522,29 @@ After 7.0.0:
 Lumen 7 adds motion intensity, press feedback on selection controls, shared-element transitions,
 list motion for toasts, tags and sorted tables, hide-on-scroll `SiteHeader`, settled icon swaps, a
 `Skeleton` crossfade and `TextRoll` slot content; [visual interactions](visual-interactions.md#motion-intensity)
-documents them.
-
-- **P2: Native preset intensity.** SwiftUI, Compose, React Native and ArkUI take an explicit
-  intensity but don't yet default Aura and Signal to expressive and Studio to calm, as the web does.
-- **P2: Dioxus parity.** Port `transitionName`, the toast-stack and `DataTable` sort motion, and
-  the `TagGroup` removal glide to `lumen-dioxus`.
-- **P3: React list motion.** React `DataTable` sorting and `TagGroup` removal don't glide yet;
-  wrap them in the `MotionGroup` controller as Astro does.
-- **P3: Playground intensity control.** Add calm, standard and expressive to the motion
-  playground's motion selector, and update `tests/motion/playground.spec.ts`.
+documents them. Dioxus browsers and webviews support `transition_name` and list motion.
+Dioxus Native applies list updates immediately.
 
 ### Themes
 
 Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; the
 [design record](gradient-fills-and-aura.md) keeps the decisions.
 
-- **P3: Gradient follow-ups.** Carry `brandGradient` in theme packs, so
-  `lumenPaletteToThemePack` and its Figma and native exports keep the gradient; add Figma gradient
-  paint and glow effect styles and an Aura library mode; and give ArkUI named themes.
+- **P3: Gradient follow-ups.** Theme packs now preserve both schemes in CSS, Figma variables and
+  native exports. Add Figma gradient paint and glow effect styles, an Aura library mode and ArkUI
+  named themes.
 - **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
   needs a mono font in the catalog and its own plan.
 
 ### Type roles and rhythm
 
 Lumen 7 adds `typography.text-style` roles, `--ui-font-heading` and the `4xl`, `5xl` and `page`
-spacing steps; the [styling contract](styling-contract.md#type-and-rhythm) documents them. The first
-pass moved literal sizes to roles only where the rendered size stayed the same.
+spacing steps. The [styling contract](styling-contract.md#type-and-rhythm) documents theme overrides
+and the sizing constraints for controls, glyphs and headings.
 
-- **P2: Tune the remaining sizes.** About 20 component sizes still sit between roles or use local
-  `clamp()` values: ErrorState and editorial prose titles, WorkspacePanel, OTP, Rating, calendar
-  navigation, heading anchors and em-relative glyphs. Move each to the nearest role or justify it,
-  and decide whether themes may set their own type ratio.
 - **P2: Heading and body pairing on native.** Signal pairs Bricolage Grotesque headings with an
   interface face on the web only if it sets `--ui-font-heading`. SwiftUI, Compose and React Native
   need a heading family in their theme typography before themes can split the two.
-- **P3: Scale the new spacing steps.** ThemeBuilder's `spacingScale`, theme packs, Figma variables
-  and the Dioxus theme builder scale `zero` to `3xl` only. Add `4xl` and `5xl` to the core
-  structure tokens when a theme needs to change them.
 - **P3: Figma text styles.** Export the type roles as Figma text styles beside the color and
   spacing variables, so design files and code share role names.
 

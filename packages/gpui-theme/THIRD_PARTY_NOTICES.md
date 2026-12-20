@@ -1,7 +1,7 @@
 # Third-Party Icon Notices
 
-lumen-gpui-theme embeds Lucide interface icon geometry under its optional `icons` feature in
-`src/icons/lucide.rs` without changing their paths. The notices below cover that artwork.
+lumen-gpui-theme embeds Lucide interface icon geometry under the optional `icons` and
+`widget-icons` features without changing their paths. The notices below cover that artwork.
 
 Lumen's source code and original assets remain licensed under the repository's MIT License. The
 generated cross-platform icon resources also contain the separately licensed artwork described

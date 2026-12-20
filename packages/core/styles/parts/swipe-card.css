@@ -190,7 +190,7 @@
   .ui-swipe-card__content > :where(h2, h3, h4) {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1.4;
   }

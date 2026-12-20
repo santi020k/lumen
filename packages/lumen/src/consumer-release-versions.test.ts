@@ -259,3 +259,16 @@ test('a rollout cannot downgrade a consumer that is already newer than the targe
   expect(await readFile(lockPath, 'utf8')).toBe(installed)
   expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
 })
+
+test('guards a newer locked companion even when the declared range accepts its release target', async () => {
+  const root = await fixture()
+  const path = join(root, 'pnpm-lock.yaml')
+  const installed = lock({ '@santi020k/lumen-react-hook-form': '6.0.3' })
+
+  await writeFile(path, installed)
+  await expect(
+    runConsumerRollout({ allowDirty: true, apply: true, repositories: [root], targetVersion: '7.0.0', verify: false })
+  ).rejects.toThrow('would downgrade @santi020k/lumen-react-hook-form from 6.0.3 to 6.0.2')
+  expect(await readFile(path, 'utf8')).toBe(installed)
+  expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
+})

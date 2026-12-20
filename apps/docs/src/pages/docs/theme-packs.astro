@@ -23,6 +23,7 @@ const initial = serializeLumenThemePack(
     <section aria-labelledby="validate-pack-title">
       <h2 id="validate-pack-title">Validate a pack</h2>
       <p>Paste a paired theme or a Figma variable collection. Each export validates the pack first, previews both modes, and lists compatibility findings for appearance settings a native adapter can't express.</p>
+      <p>Generate a pack with the <Link href="/docs/palettes">palette generator</Link> to include a brand gradient. Each mode keeps three opaque stops and its own angle. After editing the stops, check that the label stays readable across the whole button.</p>
       <Field><Label for="theme-pack-input">Paired theme or Figma collection JSON</Label><Textarea id="theme-pack-input" rows={12}>{initial}</Textarea></Field>
       <div class="theme-pack-actions" role="group" aria-label="Export format">
         <Button data-pack-format="css" variant="outline">Export CSS</Button>
@@ -78,9 +79,9 @@ const initial = serializeLumenThemePack(
         try {
           const value: unknown = JSON.parse(input.value)
 
-          const pack = typeof value === 'object' && value !== null && 'collectionName' in value ?
-            importLumenThemePackFigma(value) :
-parseLumenThemePack(value)
+          const pack = typeof value === 'object' && value !== null && 'collectionName' in value
+            ? importLumenThemePackFigma(value)
+            : parseLumenThemePack(value)
 
           const result = exportPack(pack, button.dataset.packFormat)
 
@@ -95,6 +96,13 @@ parseLumenThemePack(value)
               preview.removeAttribute('style')
 
               for (const [key, token] of Object.entries(pack.modes[mode])) preview.style.setProperty(`--${key}`, token)
+
+              const gradient = pack.brandGradient?.[mode]
+              const fill = gradient
+                ? `linear-gradient(${gradient.angle}deg, ${gradient.stops.map(stop => `hsl(${stop})`).join(', ')})`
+                : 'initial'
+
+              preview.style.setProperty('--ui-brand-fill', fill)
             }
           }
 

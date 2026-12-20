@@ -42,21 +42,44 @@ const dimensions = (
   return result
 }
 
+const nativeColor = (value: string, target: LumenThemePackNativeTarget): string => {
+  if (target === 'react-native') return JSON.stringify(hslTokenToHexColor(value))
+
+  const { r, g, b, a } = hslTokenToFigmaColor(value)
+
+  if (target === 'swiftui') return `Color(red: ${r}, green: ${g}, blue: ${b}, opacity: ${a})`
+
+  return `Color(red = ${r}f, green = ${g}f, blue = ${b}f, alpha = ${a}f)`
+}
+
 const palette = (tokens: LumenThemeTokens, target: LumenThemePackNativeTarget): string =>
   lumenSemanticColorTokenNames
     .map(token => {
-      const value = tokens[token] ?? ''
+      const color = nativeColor(tokens[token] ?? '', target)
       const name = camelCase(token)
 
-      if (target === 'react-native') return `    ${name}: ${JSON.stringify(hslTokenToHexColor(value))}`
+      if (target === 'react-native') return `    ${name}: ${color}`
 
-      const { r, g, b, a } = hslTokenToFigmaColor(value)
-
-      if (target === 'swiftui') return `        ${name}: Color(red: ${r}, green: ${g}, blue: ${b}, opacity: ${a})`
-
-      return `        ${name} = Color(red = ${r}f, green = ${g}f, blue = ${b}f, alpha = ${a}f)`
+      return `        ${name}${target === 'swiftui' ? ': ' : ' = '}${color}`
     })
     .join(',\n')
+
+/** A named theme takes both sets of stops and the angle for the selected scheme. */
+const namedThemeStops = (pack: LumenThemePack, target: 'swiftui' | 'compose'): string => {
+  const { brandGradient } = pack
+
+  if (!brandGradient) return ''
+
+  return (['light', 'dark'] as const)
+    .map(scheme => {
+      const stops = brandGradient[scheme].stops.map(stop => nativeColor(stop, target)).join(',\n        ')
+
+      return target === 'swiftui'
+        ? `    private static let ${scheme}Stops = [\n        ${stops}\n    ]\n`
+        : `    private val ${scheme}Stops = listOf(\n        ${stops}\n    )\n`
+    })
+    .join('')
+}
 
 const sharedRadii = (tokens: LumenThemeTokens, rootFontSize: number): { sm: number; md: number; lg: number } | null => {
   const { sm, md, lg } = dimensions(tokens, radii, rootFontSize)
@@ -78,7 +101,18 @@ const reactNativeSource = (pack: LumenThemePack): string => {
         ? null
         : themePackDimensionToPixels(tokens['ui-border-width'], pack.rootFontSize)
 
-    return `  ${scheme}: createLumenTheme('${scheme}', {\n    colors: {\n${palette(tokens, 'react-native')}\n    },\n    radii: ${JSON.stringify(radiusValues)},\n    spacing: ${JSON.stringify(spacingValues)}${borderWidth === null ? '' : `,\n    appearance: { borderWidth: ${borderWidth} }`}\n  })`
+    const gradient = pack.brandGradient?.[scheme]
+    const appearance = borderWidth === null ? [] : [`borderWidth: ${borderWidth}`]
+
+    if (gradient) {
+      const stops = gradient.stops.map(stop => nativeColor(stop, 'react-native'))
+
+      appearance.push(`brandGradient: { angle: ${gradient.angle}, stops: [${stops.join(', ')}] }`)
+    }
+
+    const options = appearance.length > 0 ? `,\n    appearance: { ${appearance.join(', ')} }` : ''
+
+    return `  ${scheme}: createLumenTheme('${scheme}', {\n    colors: {\n${palette(tokens, 'react-native')}\n    },\n    radii: ${JSON.stringify(radiusValues)},\n    spacing: ${JSON.stringify(spacingValues)}${options}\n  })`
   })
 
   return `import { createLumenTheme } from '@santi020k/lumen-react-native/foundations'\n\n// Pass lumenThemes.light or lumenThemes.dark to LumenProvider's theme prop.\nexport const lumenThemes = {\n${values.join(',\n')}\n}\n`
@@ -91,10 +125,14 @@ const swiftSource = (pack: LumenThemePack): string => {
       ? `,\n            radii: LumenThemeRadii(sm: ${sizes.sm}, md: ${sizes.md}, lg: ${sizes.lg})`
       : ''
 
-    return `    static let ${scheme} = LumenTheme(\n        LumenNamedTheme(light: lightColors, dark: darkColors${radius}),\n        scheme: .${scheme}\n    )`
+    const gradient = pack.brandGradient
+      ? `,\n            brandGradient: LumenBrandGradient(angle: ${pack.brandGradient[scheme].angle}, light: lightStops, dark: darkStops)`
+      : ''
+
+    return `    static let ${scheme} = LumenTheme(\n        LumenNamedTheme(light: lightColors, dark: darkColors${radius}${gradient}),\n        scheme: .${scheme}\n    )`
   })
 
-  return `import SwiftUI\nimport LumenUI\n\n// Apply .lumenTheme(AppLumenThemes.light) or .lumenTheme(AppLumenThemes.dark).\nenum AppLumenThemes {\n    private static let lightColors = LumenColorPalette(\n${palette(pack.modes.light, 'swiftui')}\n    )\n    private static let darkColors = LumenColorPalette(\n${palette(pack.modes.dark, 'swiftui')}\n    )\n${values.join('\n')}\n}\n`
+  return `import SwiftUI\nimport LumenUI\n\n// Apply .lumenTheme(AppLumenThemes.light) or .lumenTheme(AppLumenThemes.dark).\nenum AppLumenThemes {\n    private static let lightColors = LumenColorPalette(\n${palette(pack.modes.light, 'swiftui')}\n    )\n    private static let darkColors = LumenColorPalette(\n${palette(pack.modes.dark, 'swiftui')}\n    )\n${namedThemeStops(pack, 'swiftui')}${values.join('\n')}\n}\n`
 }
 
 const composeSource = (pack: LumenThemePack): string => {
@@ -104,10 +142,15 @@ const composeSource = (pack: LumenThemePack): string => {
       ? `,\n        radii = LumenThemeRadii(sm = ${sizes.sm}f, md = ${sizes.md}f, lg = ${sizes.lg}f)`
       : ''
 
-    return `    val ${scheme === 'light' ? 'Light' : 'Dark'} = LumenNamedTheme(light = lightColors, dark = darkColors${radius})`
-  })
+    const gradient = pack.brandGradient
+      ? `,\n        brandGradient = LumenBrandGradient(angle = ${pack.brandGradient[scheme].angle}f, light = lightStops, dark = darkStops)`
+      : ''
 
-  return `import androidx.compose.ui.graphics.Color\nimport com.santi020k.lumen.LumenColorPalette\nimport com.santi020k.lumen.LumenNamedTheme\nimport com.santi020k.lumen.LumenThemeRadii\n\n// Pass Light or Dark to LumenThemeScope with the matching darkTheme value.\nobject AppLumenThemes {\n    private val lightColors = LumenColorPalette(\n${palette(pack.modes.light, 'compose')}\n    )\n    private val darkColors = LumenColorPalette(\n${palette(pack.modes.dark, 'compose')}\n    )\n${values.join('\n')}\n}\n`
+    return `    val ${scheme === 'light' ? 'Light' : 'Dark'} = LumenNamedTheme(light = lightColors, dark = darkColors${radius}${gradient})`
+  })
+  const gradientImport = pack.brandGradient ? 'import com.santi020k.lumen.LumenBrandGradient\n' : ''
+
+  return `import androidx.compose.ui.graphics.Color\n${gradientImport}import com.santi020k.lumen.LumenColorPalette\nimport com.santi020k.lumen.LumenNamedTheme\nimport com.santi020k.lumen.LumenThemeRadii\n\n// Pass Light or Dark to LumenThemeScope with the matching darkTheme value.\nobject AppLumenThemes {\n    private val lightColors = LumenColorPalette(\n${palette(pack.modes.light, 'compose')}\n    )\n    private val darkColors = LumenColorPalette(\n${palette(pack.modes.dark, 'compose')}\n    )\n${namedThemeStops(pack, 'compose')}${values.join('\n')}\n}\n`
 }
 
 const hasMapping = (

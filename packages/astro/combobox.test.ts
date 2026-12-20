@@ -174,6 +174,39 @@ test('the runtime enhances select mode: a choice writes the hidden value and sho
   expect(input.value).toBe('Japan')
 })
 
+test('select mode submits only while the field is enabled, including an initially disabled field', async () => {
+  const form = document.createElement('form')
+
+  form.innerHTML = `<div data-ui-combobox data-mode="select">
+    <input role="combobox" disabled value="Colombia">
+    <input type="hidden" data-ui-combobox-value name="country" disabled value="co">
+    <div role="listbox" hidden>
+      <button type="button" role="option" data-value="co">Colombia</button>
+    </div>
+  </div>`
+
+  document.body.append(form)
+  const input = form.querySelector<HTMLInputElement>('input[role="combobox"]')
+
+  if (!input) throw new Error('Missing select-mode combobox input')
+
+  initComboboxes(document)
+  expect(new FormData(form).has('country')).toBe(false)
+
+  input.disabled = false
+  await settle()
+  expect(new FormData(form).get('country')).toBe('co')
+
+  input.disabled = true
+  await settle()
+  expect(new FormData(form).has('country')).toBe(false)
+
+  input.disabled = false
+  input.readOnly = true
+  await settle()
+  expect(new FormData(form).get('country')).toBe('co')
+})
+
 test('clearLabel renders a hidden clear button and emptyMessage an empty status', async () => {
   const source = await readFile(comboboxSource, 'utf8')
 

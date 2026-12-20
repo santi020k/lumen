@@ -35,6 +35,14 @@ describe('static React icons', () => {
     expect(markup).not.toContain('*')
   })
 
+  it('finishes streaming with the children when the icon is unknown', async () => {
+    const { prelude } = await prerender(createElement(NamedIcon, { name: 'missing-icon' }, 'No artwork'))
+    const markup = await new Response(prelude).text()
+
+    expect(markup).toContain('No artwork')
+    expect(markup).not.toContain('<svg')
+  })
+
   it('preserves labels, custom attributes, classes, and nested SVG data', () => {
     const markup = renderToStaticMarkup(
       createElement(Icon, {

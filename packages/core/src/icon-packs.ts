@@ -1,12 +1,26 @@
-import type { LucideIconData } from '@lucide/icons'
-
 export type LumenIconNode = readonly [
   tagName: string,
   attributes: Readonly<Record<string, number | string>>,
   children?: readonly LumenIconNode[]
 ]
 export type LumenIconStyle = 'fill' | 'stroke'
-export type LumenIconData = Omit<LucideIconData, 'node'> & {
+// Static exports retain the mutable tuple and dimension contract of the Lucide definitions.
+type InterfaceIconAttributes = Record<string, number | string>
+type InterfaceIconNode =
+  | [name: string, attributes: InterfaceIconAttributes]
+  | [name: string, attributes: InterfaceIconAttributes, children: InterfaceIconNode[]]
+export type InterfaceIconData = {
+  aliases?: string[]
+  name?: string
+  node: InterfaceIconNode[]
+} & ({ size?: number; width?: never; height?: never } | { size?: never; width?: number; height?: number })
+
+export interface LumenIconData {
+  aliases?: string[]
+  name?: string
+  size?: number
+  width?: number
+  height?: number
   node: readonly LumenIconNode[]
   source?: string
   style?: LumenIconStyle

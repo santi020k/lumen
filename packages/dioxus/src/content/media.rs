@@ -12,6 +12,7 @@ use super::number_format::{
 use super::util::js_number;
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
+use crate::motion::transition_attributes;
 use crate::{Button, ButtonVariant};
 
 /// Zoom and pan of a [`MediaViewport`]. `zoom` is relative to fit; `x` and `y` are fractions of
@@ -509,6 +510,9 @@ impl MediaThumbnailState {
 /// Props for [`MediaThumbnail`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MediaThumbnailProps {
+    /// Shared-element name for a browser view transition. Keep it unique on the page.
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Visible name of the media.
     #[props(into)]
     pub label: String,
@@ -574,7 +578,8 @@ pub fn MediaThumbnail(props: MediaThumbnailProps) -> Element {
         attributes.push(Attribute::new("data-media-id", media_id, None, false));
     }
 
-    attributes.extend(props.attributes.iter().cloned());
+    attributes.extend(props.attributes);
+    let attributes = transition_attributes(attributes, props.transition_name.as_deref());
 
     rsx! {
         Button {

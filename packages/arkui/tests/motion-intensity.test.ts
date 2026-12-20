@@ -16,6 +16,17 @@ describe('motion intensity', () => {
     for (const value of ['reduce', '', undefined, 3]) expect(normalizeLumenMotionIntensity(value)).toBe('standard')
   })
 
+  it('resolves the host preset when the intensity is absent and honors explicit standard', () => {
+    for (const preset of ['aura', 'signal']) {
+      expect(normalizeLumenMotionIntensity(undefined, preset)).toBe('expressive')
+      expect(lumenMotionIntensityValues(undefined, preset).moveSpring).toEqual(LumenMotion.bouncySpring)
+      expect(lumenMotionIntensityDuration(160, 'standard', preset)).toBe(160)
+    }
+    expect(lumenMotionIntensityDuration(160, undefined, 'studio')).toBe(120)
+    expect(lumenMotionIntensityDuration(160, undefined, 'paper')).toBe(160)
+    expect(normalizeLumenMotionIntensity(null, 'constructor')).toBe('standard')
+  })
+
   it('matches the web model', () => {
     expect(lumenMotionIntensityValues('calm')).toEqual({
       durationScale: 0.75,

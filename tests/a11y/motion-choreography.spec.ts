@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { expect, type Page, test } from '@playwright/test'
 
+import { chooseMotionOption } from '../motion/playground-controls.js'
+
 const openPicker = async (page: Page) => {
   await page.goto('/docs/motion-playground#motion-choreography')
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/u)
@@ -10,11 +12,14 @@ const openPicker = async (page: Page) => {
   return picker
 }
 
-test('replay staggers the choices before the cover uses the selected preset and duration', async ({ page }) => {
+test('replay staggers the choices before the cover uses the selected preset, duration and intensity', async ({
+  page
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const picker = await openPicker(page)
-  await page.getByLabel('Presence preset').selectOption('scale')
-  await page.getByLabel('Duration', { exact: true }).selectOption('scene')
+  await chooseMotionOption(page, 'Presence preset', 'Scale')
+  await chooseMotionOption(page, 'Duration', 'Scene · 1000 ms')
+  await chooseMotionOption(page, 'Motion preference', 'Expressive')
 
   const stages = await picker.evaluate(async root => {
     const replay = root.querySelector<HTMLButtonElement>('[data-replay]')
@@ -37,7 +42,7 @@ test('replay staggers the choices before the cover uses the selected preset and 
       start: effect instanceof KeyframeEffect ? effect.getKeyframes()[0]?.transform : undefined
     }
   })
-  expect(stages).toEqual({ delays: [0, 60, 120], waiting: '0', duration: 1000, start: 'scale(0.96)' })
+  expect(stages).toEqual({ delays: [0, 60, 120], waiting: '0', duration: 1200, start: 'scale(0.96)' })
 
   await picker.getByRole('button', { name: 'Replay sequence' }).press('Enter')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -49,7 +54,7 @@ test('keyboard selection cancels replay without replacing the draft or moving fo
   const picker = await openPicker(page)
   const replay = picker.getByRole('button', { name: 'Replay sequence' })
   const status = picker.getByRole('status')
-  await page.getByLabel('Duration', { exact: true }).selectOption('scene')
+  await chooseMotionOption(page, 'Duration', 'Scene · 1000 ms')
   await replay.press('Enter')
   await replay.press('Enter')
   await picker.getByRole('radio', { name: 'The tide line' }).press('ArrowDown')
@@ -66,7 +71,7 @@ test('keyboard selection cancels replay without replacing the draft or moving fo
   await pass.press('ArrowDown')
   await expect(picker.getByRole('img')).toHaveAccessibleName(/purple lake/u)
   await expect(status).toContainText('Over the pass')
-  await page.getByLabel('Motion preference').selectOption('reduce')
+  await chooseMotionOption(page, 'Motion preference', 'Reduce motion')
   await expect(picker.locator('[data-proof]')).toHaveCSS('opacity', '1')
   await picker.getByRole('button', { name: 'Set cover' }).click()
   await expect(status).toContainText('Still water')
@@ -82,7 +87,7 @@ test('both reduced motion settings skip the sequence and leave the source availa
   const animations = () => picker.evaluate(root => root.getAnimations({ subtree: true }).length)
   await replay.click()
   expect(await animations()).toBe(0)
-  await page.getByLabel('Motion preference').selectOption('reduce')
+  await chooseMotionOption(page, 'Motion preference', 'Reduce motion')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await replay.click()
   await picker.getByRole('radio', { name: 'Still water' }).check()

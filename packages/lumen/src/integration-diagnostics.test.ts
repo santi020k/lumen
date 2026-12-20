@@ -1400,6 +1400,7 @@ describe('Lumen 7 moved React Native imports', () => {
 
     const remediation = findings.map(item => item.remediation)
 
+    expect(remediation).toContainEqual(expect.stringContaining('lumen codemod react-native-icons --dry-run'))
     expect(remediation).toContainEqual(
       expect.stringContaining("import { lumenIcons as icons } from '@santi020k/lumen-react-native/icons'")
     )

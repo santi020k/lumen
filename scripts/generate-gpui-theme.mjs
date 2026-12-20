@@ -146,9 +146,9 @@ const formatRustFloat = value => {
 }
 
 const rustColorExpr = hex => {
-  const { hex: normalized, r, g, b } = parseHexRgb(hex)
+  const { r, g, b } = parseHexRgb(hex)
 
-  return `LumenColor::rgb(${JSON.stringify(normalized)}, ${r}, ${g}, ${b})`
+  return `LumenColor::rgb(${r}, ${g}, ${b})`
 }
 
 const readColorMap = (group, path) => {

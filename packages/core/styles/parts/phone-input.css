@@ -124,7 +124,7 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
     opacity: 1;
   }
 }

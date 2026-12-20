@@ -73,6 +73,22 @@ class UtilityComponentsInteractionTest {
     private fun SemanticsNodeInteraction.text(): String =
         fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
 
+    @Test fun motionIntensityFollowsNestedPresetsAndRespectsExplicitStandard() {
+        rule.setContent {
+            LumenThemeScope(LumenNamedThemes.Aura) {
+                assertEquals(LumenMotionIntensity.Expressive, LocalLumenMotionIntensity.current)
+                LumenThemeScope(LumenNamedThemes.Studio) {
+                    assertEquals(LumenMotionIntensity.Calm, LocalLumenMotionIntensity.current)
+                }
+                CompositionLocalProvider(LocalLumenMotionIntensity provides LumenMotionIntensity.Standard) {
+                    LumenThemeScope(LumenNamedThemes.Signal) {
+                        assertEquals(LumenMotionIntensity.Standard, LocalLumenMotionIntensity.current)
+                    }
+                }
+            }
+        }
+    }
+
     // Secret value -------------------------------------------------------------------------------
 
     @Test fun secretValueDropsALoadThatFinishesAfterItWasHiddenOrRequestedAgain() {

@@ -9,6 +9,7 @@ use dioxus::prelude::*;
 
 use super::radio_group::is_space;
 use crate::class::compose;
+use crate::motion::{ListMotion, use_list_motion};
 
 #[derive(Clone, Copy)]
 struct TagGroupContext {
@@ -35,6 +36,9 @@ pub struct TagGroupProps {
 }
 
 /// A wrapping list of tags, such as selected filters or entered keywords.
+///
+/// Give each item a stable key and value. Web and webview renderers glide the remaining tags
+/// into place when the application removes an item. Reduced motion and Native update immediately.
 #[component]
 pub fn TagGroup(props: TagGroupProps) -> Element {
     let mut on_remove = use_hook(|| CopyValue::new(None::<EventHandler<String>>));
@@ -42,9 +46,12 @@ pub fn TagGroup(props: TagGroupProps) -> Element {
     use_context_provider(|| TagGroupContext { on_remove });
 
     let class = compose([Some("ui-tag-group"), props.class.as_deref()]);
+    let motion = use_list_motion(Some(ListMotion::Tags));
 
     rsx! {
-        div { class, role: props.role, ..props.attributes, {props.children} }
+        div { class, "data-ui-list-motion": motion, role: props.role, ..props.attributes,
+            {props.children}
+        }
     }
 }
 

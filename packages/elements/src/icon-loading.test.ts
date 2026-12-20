@@ -87,6 +87,27 @@ test('keeps first content while an icon loads, then draws it', async () => {
   expect(drawnIcon(icon)).toBe('ui-icon__svg lucide-search')
 })
 
+test('drops server artwork if the name changes before the first request settles', async () => {
+  const icon = mount('check', '<svg class="server"></svg>')
+
+  icon.setAttribute('label', 'Saved')
+  expect(drawnIcon(icon)).toBe('server')
+
+  icon.setAttribute('name', 'search')
+  expect(icon.innerHTML).toBe('')
+
+  settle('check', artwork('check'))
+  await flush()
+  expect(icon.innerHTML).toBe('')
+
+  settle('search', artwork('search'))
+  await flush()
+  expect(drawnIcon(icon)).toBe('ui-icon__svg lucide-search')
+
+  icon.removeAttribute('name')
+  expect(icon.innerHTML).toBe('')
+})
+
 test('draws a loaded icon without a request', () => {
   icons.loaded.set('check', artwork('check'))
 

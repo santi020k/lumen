@@ -5,7 +5,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { findSwiftModuleSearchPath, readSwiftApiProducts } from './swift-api-products.mjs'
+import {
+  createSwiftApiProducts,
+  findSwiftModuleSearchPath,
+  readSwiftApiProducts,
+  shareSupportedSymbols,
+  swiftApiBaselines
+} from './swift-api-products.mjs'
 
 test('finds both SwiftPM module files and Xcode module directories', () => {
   const root = mkdtempSync(join(tmpdir(), 'lumen-api-products-'))
@@ -39,9 +45,18 @@ test('requires a complete products map for each module and rejects incomplete co
   const widgetPlatforms = ['macOS', 'iOS', 'watchOS']
   const products = Object.fromEntries(platforms.map(platform => [platform, `/consumer/${platform}`]))
   const widgetProducts = Object.fromEntries(widgetPlatforms.map(platform => [platform, `/widget/${platform}`]))
-  const manifest = { LumenUI: products, LumenWidgetUI: widgetProducts }
+  const manifest = createSwiftApiProducts(products, widgetProducts)
+  const appModules = ['LumenUI', 'LumenTokens', 'LumenIcons', 'LumenPhone', 'LumenFonts']
 
-  assert.deepEqual(readSwiftApiProducts(manifest, 'LumenUI', platforms), products)
+  assert.deepEqual(Object.keys(manifest).sort(), [...appModules, 'LumenWidgetUI'].sort())
+
+  assert.equal(new Set(Object.values(swiftApiBaselines)).size, appModules.length + 1)
+
+  for (const moduleName of appModules) {
+    assert.deepEqual(readSwiftApiProducts(manifest, moduleName, platforms), products)
+
+    assert.throws(() => readSwiftApiProducts({ ...manifest, [moduleName]: widgetProducts }, moduleName, platforms))
+  }
 
   assert.deepEqual(readSwiftApiProducts(manifest, 'LumenWidgetUI', widgetPlatforms), widgetProducts)
 
@@ -56,6 +71,27 @@ test('requires a complete products map for each module and rejects incomplete co
   }
 
   assert.throws(() => readSwiftApiProducts(manifest, 'LumenWidgetUI', platforms), /every supported platform/u)
+})
+
+test('the catalog shares only identical supported symbols across every SDK', () => {
+  const shared = { declaration: 'case search', precise: 'search' }
+  const limited = { declaration: 'case star', precise: 'star' }
+  const changed = { ...limited, availability: [{ domain: 'iOS', introduced: { major: 17 } }] }
+  const legacy = { declaration: 'case old', precise: 'old' }
+  const platforms = {
+    macOS: { supported: [shared, limited, legacy], deprecated: [] },
+    iOS: { supported: [shared, changed], deprecated: [legacy] },
+    watchOS: { supported: [shared], deprecated: [] }
+  }
+
+  const compact = shareSupportedSymbols(platforms)
+
+  assert.deepEqual(compact.sharedSupported, [shared])
+
+  for (const [name, platform] of Object.entries(platforms)) {
+    assert.deepEqual([...compact.sharedSupported, ...compact.platforms[name].supported], platform.supported)
+    assert.deepEqual(compact.platforms[name].deprecated, platform.deprecated)
+  }
 })
 
 test('the API command rejects incomplete products and cannot update baselines from supplied products', () => {

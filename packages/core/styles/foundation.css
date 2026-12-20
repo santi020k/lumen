@@ -992,7 +992,8 @@
 }
 
 @layer lumen.tokens.foundation {
-  [data-ui-motion="reduce"] {
+  [data-ui-motion="reduce"],
+  [data-ui-motion="reduce"] :is([data-lumen-preset], [data-ui-motion]) {
     --ui-press-scale: 1;
     --ui-hover-lift: 0px;
   }

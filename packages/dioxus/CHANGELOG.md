@@ -8,6 +8,9 @@ published Lumen package.
 
 ### Added
 
+- Added `LanguageToggleLocale::href`, segmented language links, header navigation groups and
+  `InstallCommand` manager selection. Add `href: None` to existing locale struct literals.
+
 - `SiteHeader` takes `hide_on_scroll`: a sticky header slides away while the page scrolls down and
   returns on any scroll up, an open menu or focus inside it. `Skeleton` takes `loaded` with
   `children` to wrap the real content and crossfade to it, and `TextRoll` rolls `children` as one

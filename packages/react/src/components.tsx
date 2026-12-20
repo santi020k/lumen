@@ -30,6 +30,7 @@ import {
   getLumenChartTicks,
   getLumenChartToneClassName,
   getLumenHeatmapColor,
+  getLumenLocalePair,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
   hasLumenChartData,
@@ -77,6 +78,7 @@ import {
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
+  normalizeLumenLocales,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels,
   resolveLumenBreadcrumbItems,
@@ -84,6 +86,7 @@ import {
   resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenErrorStateCopy,
+  resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
   tokenizeLumenCode
@@ -218,6 +221,7 @@ import {
 } from './hooks.js'
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
+import { ListMotion } from './list-motion.js'
 import {
   createReactPhoneResolver,
   isUnresolvedReactPhoneNumber,
@@ -4126,40 +4130,26 @@ type IconRequest = FulfilledReactPromise<LumenIconData | null> | Promise<LumenIc
 const settledRequest = <Value,>(value: Value): FulfilledReactPromise<Value> =>
   Object.assign(Promise.resolve(value), { status: 'fulfilled' as const, value })
 
-// Core shares one request per icon while it loads. Keeping each request here as well means a failed
-// load keeps its result until the icon unmounts, instead of starting a new request on every render.
-const iconRequests = new Map<string, Promise<LumenIconData | null>>()
-
-const getIconRequest = (name: string): IconRequest => {
-  const loadedIcon = getLoadedLumenIcon(name)
-
-  if (loadedIcon) return settledRequest<LumenIconData | null>(loadedIcon)
-
-  const existing = iconRequests.get(name)
-
-  if (existing) return existing
-
-  const request = loadLumenIcon(name)
-
-  iconRequests.set(name, request)
-
-  return request
-}
-
-const NamedIconSvg = ({ fallback, name }: { fallback: ReactNode; name: string }) => {
-  const request = getIconRequest(name)
+const NamedIconSvg = ({ fallback, request }: { fallback: ReactNode; request: IconRequest }) => {
   const icon = use(request)
 
-  // An unknown name or a failed load keeps showing the children, and the next icon with this name to
-  // mount asks again.
-  useEffect(
-    () => () => {
-      if (!icon && iconRequests.get(name) === request) iconRequests.delete(name)
-    },
-    [icon, name, request]
+  return icon ? renderCatalogIconSvg(icon) : fallback
+}
+
+// Core shares pending loads. Keep the request above Suspense so retries read the same promise,
+// while a failed lookup lasts only for this mount or server render.
+const NamedIcon = ({ children, name }: { children: ReactNode; name: string }) => {
+  const loadedIcon = getLoadedLumenIcon(name)
+  const request = useMemo(
+    () => (loadedIcon ? settledRequest<LumenIconData | null>(loadedIcon) : loadLumenIcon(name)),
+    [loadedIcon, name]
   )
 
-  return icon ? renderCatalogIconSvg(icon) : fallback
+  return (
+    <Suspense fallback={children}>
+      <NamedIconSvg fallback={children} request={request} />
+    </Suspense>
+  )
 }
 
 // A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
@@ -4171,9 +4161,7 @@ export const Icon = ({ children, icon, name, ...props }: IconProps) =>
     </IconView>
   ) : (
     <IconView {...props}>
-      <Suspense fallback={children}>
-        <NamedIconSvg fallback={children} name={name} />
-      </Suspense>
+      <NamedIcon name={name}>{children}</NamedIcon>
     </IconView>
   )
 
@@ -4790,6 +4778,7 @@ const PhoneCountryValue = ({
 }) => (readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null)
 
 interface OfferedPhoneValueInput {
+  awaitsEngine: boolean
   countries: readonly LumenPhoneCountry[]
   defaultCountryValue: string
   initialCountry: LumenPhoneCountry
@@ -4800,6 +4789,7 @@ interface OfferedPhoneValueInput {
 }
 
 const resolveOfferedPhoneValue = ({
+  awaitsEngine,
   countries,
   defaultCountryValue,
   initialCountry,
@@ -4808,9 +4798,6 @@ const resolveOfferedPhoneValue = ({
   sourceValue,
   value
 }: OfferedPhoneValueInput): LumenPhoneNumber => {
-  // Input typed before the phone engine loaded is formatted and validated once it has.
-  const awaitsEngine = resolver.canValidate && isUnresolvedReactPhoneNumber(sourceValue)
-
   if (value !== undefined) {
     return value.country.regionCode === initialCountry.regionCode && !awaitsEngine
       ? value
@@ -4886,9 +4873,14 @@ const MetadataPhoneInput = ({
       : { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
   )
 
+  const [pendingEdit, setPendingEdit] = useState<LumenPhoneNumber>()
   const sourceValue = value ?? internalValue
+  const awaitsEngine = resolver.canValidate && isUnresolvedReactPhoneNumber(sourceValue, pendingEdit)
+
+  if (resolver.canValidate && pendingEdit && !awaitsEngine) setPendingEdit(undefined)
 
   const phoneValue = resolveOfferedPhoneValue({
+    awaitsEngine,
     countries: metadataCountries,
     defaultCountryValue,
     initialCountry,
@@ -4908,6 +4900,7 @@ const MetadataPhoneInput = ({
 
   const commitValue = (nextValue: LumenPhoneNumber): void => {
     if (value === undefined) setInternalValue(nextValue)
+    else setPendingEdit(resolver.canValidate ? undefined : nextValue)
 
     onValueChange?.(nextValue)
   }
@@ -6825,7 +6818,7 @@ export const CodeTabs = ({
 
 export type TagGroupProps = ComponentPropsWithoutRef<'div'>
 export const TagGroup = ({ className, role = 'list', ...props }: TagGroupProps) => (
-  <div className={composeClassName('ui-tag-group', className)} role={role} {...props} />
+  <ListMotion className={composeClassName('ui-tag-group', className)} role={role} {...props} as="div" />
 )
 
 export interface ThemeBuilderProps extends ComponentPropsWithoutRef<'section'> {
@@ -7327,10 +7320,49 @@ export const ThemeToggle = ({ className, type = 'button', ...props }: ThemeToggl
 export interface LanguageToggleProps
   extends Omit<ComponentPropsWithoutRef<'button'>, 'defaultValue' | 'value'>,
     LanguageToggleOptions {
+  variant?: 'default' | 'segmented' | undefined
   labelTemplate?: string | undefined
 }
 
-export const LanguageToggle = ({
+export const LanguageToggle = ({ variant, ...props }: LanguageToggleProps) => {
+  const value = props.value ?? props.defaultValue
+  const links = resolveLumenLanguageLinks(props.locales, value, variant)
+
+  if (!links) return <LanguageButton {...props} />
+  if (!links.length) return null
+
+  const { current } = getLumenLocalePair(normalizeLumenLocales(props.locales), value)
+  const template = props.labelTemplate ?? 'Change language from {current} to {next}'
+
+  return (
+    <span
+      className={composeClassName('ui-language-toggle', props.className)}
+      data-slot="language-links"
+      data-variant={variant}
+      id={props.id}
+      title={props.title}
+    >
+      {links.map(link => (
+        <a
+          aria-current={link.current ? 'page' : undefined}
+          aria-label={
+            variant === 'segmented'
+              ? undefined
+              : (props['aria-label'] ?? formatLumenLanguageLabel(template, current, link))
+          }
+          href={link.href}
+          hrefLang={link.value}
+          key={link.value}
+          lang={link.value}
+        >
+          {variant === 'segmented' ? link.label : (props.children ?? link.label)}
+        </a>
+      ))}
+    </span>
+  )
+}
+
+const LanguageButton = ({
   children,
   className,
   defaultValue,

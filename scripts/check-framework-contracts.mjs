@@ -116,6 +116,8 @@ const [
       'testimonial',
       'text-roll',
       'install-command',
+      'install-command-line',
+      'install-managers',
       'terminal',
       'reorderable-list',
       'selection-bar',

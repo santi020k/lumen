@@ -276,7 +276,7 @@ impl Render for LumenShowcase {
                                                 .border_color(border),
                                         )
                                         .child(
-                                            Label::new(format!("{label} {}", color.hex)).text_xs(),
+                                            Label::new(format!("{label} {}", color.to_hex_string())).text_xs(),
                                         )
                                 }),
                             ))

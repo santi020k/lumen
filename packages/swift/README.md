@@ -166,6 +166,15 @@ applications, generated Xcode projects, and CI builds, then verify its `version`
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
+## Settings in Lumen 7
+
+Use `LumenScreen` for a scrollable, centered column. Group rows with `LumenSettingsSection`,
+which accepts a heading, optional description and footer. Use `LumenSettingsLink` for web links
+and `LumenAboutHeader` for the app mark, story and localized version and build text.
+Inside a `NavigationStack`, `LumenSettingsNavigationLink` pushes an app-owned view.
+`LumenTextContent.text` preserves SwiftUI localization. Use `.lumenButtonHorizontalInset(0)`
+for a flush action without shrinking its touch height.
+
 ## Usage
 
 After Xcode resolves the package, import `LumenUI` in the SwiftUI view that owns the application
@@ -322,8 +331,10 @@ Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned 
 `valueLabel` supplies the adjustable control's accessible value as well as its visible value.
 Sliders support keyboard focus and arrow adjustment. iOS 16 retains the native slider; iOS 17
 and later, macOS, and visionOS use the Lumen-drawn track.
-Set `showsLabel: false` for a slider embedded in an already labeled setting; the native control
-keeps its accessible name and formatted value:
+Use `tone` to color the thumb and active track with a `LumenMetricTone` from the current palette.
+The default is `.brand`. Disabled sliders use muted ink. Include the meaning in `valueLabel` so
+it remains available without color. Set `showsLabel: false` when a setting has its own heading.
+The adjustable control keeps its accessible name and value.
 
 ```swift
 LumenSlider(
@@ -331,65 +342,41 @@ LumenSlider(
     value: $minimumSpeed,
     in: 1_000...5_000,
     step: 100,
-    valueLabel: "\(Int(minimumSpeed)) RPM",
-    showsLabel: false
+    valueLabel: "\(Int(minimumSpeed)) RPM, \(speedDescription)",
+    showsLabel: false,
+    tone: speedTone
 )
 ```
 
 Without `valueLabel`, the slider retains the platform's value announcement. Keep haptics,
 persistence, caption generation, and other domain workflows outside Lumen.
 
-Applications can construct `LumenColorPalette` directly when they already own light and dark
-product palettes. If a stored System/Light/Dark preference is application-owned, inject the chosen
-semantic values without forcing SwiftUI's appearance:
+For an app that follows the host appearance, use `.lumenTheme(.system)`. Store a
+`LumenColorScheme` in settings to offer System, Light and Dark. Its raw values are
+`system`, `light` and `dark`. The following root keeps the two product palettes together.
 
 ```swift
-enum AppAppearance {
-    case system, light, dark
-}
-
 struct ThemedAppRoot: View {
-    @Environment(\.colorScheme) private var systemColorScheme
+    @AppStorage("appearance") private var appearance: LumenColorScheme = .system
 
-    let applicationOwnsTint: Bool
-    let selectedAppearance: AppAppearance
-
-    private var baseTheme: LumenTheme {
-        switch selectedAppearance {
-        case .system:
-            systemColorScheme == .dark ? .dark : .light
-        case .light:
-            .light
-        case .dark:
-            .dark
-        }
-    }
-
-    private var productTheme: LumenTheme {
-        LumenTheme(
-            colors: baseTheme.colors.overriding(
-                brand: Color("BrandAccent"),
-                brandSoft: Color("BrandAccentSoft"),
-                accent: Color("BrandAccent")
-            ),
-            scheme: baseTheme.scheme
-        )
+    private let product = LumenNamedTheme.studio.overridingColors { colors, _ in
+        colors.overriding(brand: Color("BrandAccent"), brandSoft: Color("BrandAccentSoft"))
     }
 
     var body: some View {
         AppContent()
-            .lumenTheme(
-                productTheme,
-                enforceColorScheme: selectedAppearance != .system,
-                applyTint: !applicationOwnsTint
-            )
+            .lumenTheme(LumenTheme(product, scheme: appearance), enforceColorScheme: true)
     }
 }
 ```
 
-Use `overriding(...)` for additive product customization: omitted semantic colors continue to use
-the selected Lumen light or dark palette. Construct `LumenColorPalette` directly only when the
-application intentionally owns every semantic color.
+With `.system`, the modifier follows SwiftUI's current appearance even when enforcement is on.
+Light and dark choices set a window preference only with enforcement. If your app owns the
+preference, pass `appearance.preferredColorScheme` to SwiftUI's `.preferredColorScheme(_:)`.
+The installed theme always reports `.light` or `.dark`. Outside a view, call
+`theme.resolved(for: colorScheme)` before reading colors. Until resolution a paired theme exposes
+its light palette. A single `LumenTheme(colors:scheme:)` keeps its supplied colors in both modes.
+Use `LumenNamedTheme(light:dark:)` when your app supplies two complete palettes.
 
 Apply the modifier to every independent scene that presents Lumen content, including macOS window,
 settings, menu-bar, widget, and preview roots. By default, system appearance changes remain
@@ -701,10 +688,16 @@ Swift, and Xcode baselines, and use the
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
 `.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
 `.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
-At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
+At the root the view follows the system. A nested scope follows the nearest Lumen theme.
+Pass `scheme: .system` to follow SwiftUI's local appearance when the parent uses a different
+Lumen palette. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
 modifier. Apply the same scope explicitly inside a separately constructed window or presentation.
+
+Aura and Signal use expressive motion, Studio uses calm motion, and other themes use standard
+motion. Apply `.lumenMotionIntensity(.standard)` to keep the same intensity across nested scopes.
+Recoloring a theme preserves its motion.
 
 ```swift
 import LumenUI
@@ -1494,7 +1487,8 @@ LumenLanguageToggle(value: $language)
   the toolbar keep their usual sizes. A sheet or popover of your own inherits the toolbar look, so
   attach it outside the toolbar.
 - `LumenThemeToggle` shows the sun in light mode and the moon in dark mode, and pressing switches
-  `scheme`; the host applies it. Dark reads as on to assistive technologies.
+  `scheme`. With `.system` the first press selects the opposite of the current appearance.
+  Use a three-way picker to offer a return to System. Dark reads as on to assistive technologies.
 - `LumenLanguageToggle` shows the next locale's label, and pressing selects it. Blank and repeated
   locale values are dropped (the first wins), an empty list falls back to English and Spanish, and
   `labelTemplate` names the action with `{current}` and `{next}`. Each locale label in the text and

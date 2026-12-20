@@ -86,7 +86,7 @@ struct PlaygroundSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
     @Environment(\.openURL) private var openURL
-    @Binding var themePreference: PlaygroundThemePreference
+    @Binding var themePreference: LumenColorScheme
     @Binding var themePreset: PlaygroundThemePreset
     @State private var locale = PlaygroundRuntimeLocale.english
     @State private var releaseNote = ""
@@ -133,7 +133,7 @@ struct PlaygroundSettingsView: View {
                         LumenSegmentedControl(
                             "Appearance",
                             selection: $themePreference,
-                            options: PlaygroundThemePreference.allCases.map { LumenSelectionOption($0.title, value: $0) },
+                            options: LumenColorScheme.allCases.map { LumenSelectionOption($0.rawValue.capitalized, value: $0) },
                             showsLabel: false
                         )
                         LumenText(
@@ -203,7 +203,7 @@ struct PlaygroundSettingsView: View {
     }
 
     private var accessibilitySection: some View {
-        PlaygroundSettingsSection(
+        LumenSettingsSection(
             "Accessibility",
             description: "Your current device preferences.",
             footer: "VoiceOver, focus, Dynamic Type, contrast, and reduced motion remain platform-owned."
@@ -227,7 +227,7 @@ struct PlaygroundSettingsView: View {
     }
 
     private var appSection: some View {
-        PlaygroundSettingsSection(
+        LumenSettingsSection(
             "App and platform",
             description: "Version, platform, and privacy details.",
             footer: "A local reference app. It works offline and needs no account."
@@ -278,7 +278,7 @@ struct PlaygroundSettingsView: View {
     }
 
     private var resourcesSection: some View {
-        PlaygroundSettingsSection(
+        LumenSettingsSection(
             "Privacy and resources",
             description: "The playground requires no account and links directly to canonical project information."
         ) {
@@ -371,42 +371,10 @@ struct PlaygroundSettingsView: View {
     }
 }
 
-/// An open section header above one Lumen settings group, with an optional muted note below.
-struct PlaygroundSettingsSection<Rows: View>: View {
-    private let description: LocalizedStringKey
-    private let footer: LocalizedStringKey?
-    private let rows: Rows
-    private let title: LocalizedStringKey
-
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey,
-        footer: LocalizedStringKey? = nil,
-        @ViewBuilder rows: () -> Rows
-    ) {
-        self.title = title
-        self.description = description
-        self.footer = footer
-        self.rows = rows()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenSectionHeader(title, subtitle: description)
-            LumenSettingsGroup { rows }
-            if let footer {
-                LumenText(footer, variant: .caption, tone: .muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-}
-
 private struct PlaygroundNoteEditor: View {
     @Environment(\.colorScheme) private var scheme
     @Binding var note: String
-    @Binding var preference: PlaygroundThemePreference
+    @Binding var preference: LumenColorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
@@ -415,7 +383,7 @@ private struct PlaygroundNoteEditor: View {
             LumenSegmentedControl(
                 "App appearance",
                 selection: $preference,
-                options: PlaygroundThemePreference.allCases.map { LumenSelectionOption($0.title, value: $0) }
+                options: LumenColorScheme.allCases.map { LumenSelectionOption($0.rawValue.capitalized, value: $0) }
             )
         }
     }

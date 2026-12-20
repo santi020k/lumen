@@ -4,6 +4,11 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
 
 `lumen-gpui-ce` shares the Lumen major version and follows semantic versioning within it.
 
+## Unreleased
+
+- Added the default `icons` feature. With it disabled, CE keeps the glyphs used in its own widgets.
+- Deduplicated asset listings when chaining the application source.
+
 ## 6.0.0
 
 - First version of `lumen-gpui-ce`, Lumen UI for GPUI Community Edition (`gpui-ce` 0.3)

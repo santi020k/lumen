@@ -59,7 +59,7 @@ describe('palette generator page model', () => {
     expect(isNativeTarget('flutter')).toBe(false)
   })
 
-  it('exports the brand gradient as a palette fill and keeps it out of the theme pack', () => {
+  it('exports the same gradient in the palette CSS, theme pack and native source', () => {
     const result = buildPaletteOutputs({
       name: 'brand',
       seeds: { ...lumenPaletteStarters.clay.seeds, brandGradient: { ...gradientDefaults } },
@@ -71,7 +71,8 @@ describe('palette generator page model', () => {
     expect(result.palette.gradient?.light.stops).toHaveLength(3)
     expect(result.css).toContain('  --_palette-brand-fill: linear-gradient(135deg, hsl(')
     expect(result.css).toContain('  --ui-brand-fill: var(--_palette-brand-fill);')
-    expect(result.pack).not.toContain('gradient')
+    expect(JSON.parse(result.pack)).toMatchObject({ brandGradient: result.palette.gradient })
+    expect(result.native).toContain('brandGradient: LumenBrandGradient(angle: 135')
     expect(result.findings).toBe(0)
   })
 
@@ -86,6 +87,8 @@ describe('palette generator page model', () => {
 
     expect(result.palette.gradient).toBeUndefined()
     expect(result.css).toContain('  --ui-brand-fill: initial;')
+    expect(result.pack).not.toContain('brandGradient')
+    expect(result.native).not.toContain('LumenBrandGradient')
   })
 
   it('reports a gradient on monochrome ink actions as a seed error', () => {

@@ -9,7 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.Orientation
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -140,7 +139,7 @@ import com.santi020k.lumen.LumenSlider
 import com.santi020k.lumen.LumenStat
 import com.santi020k.lumen.LumenStatTrend
 import com.santi020k.lumen.LumenStatTrendDirection
-import com.santi020k.lumen.LumenSettingsGroup
+import com.santi020k.lumen.LumenSettingsSection
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenStatusBar
 import com.santi020k.lumen.LumenSurface
@@ -214,11 +213,7 @@ internal fun LumenAndroidPlayground(
 ) {
     var scheme by rememberSaveable(initialScheme) { mutableStateOf(initialScheme) }
     var themePreset by rememberSaveable(initialTheme) { mutableStateOf(initialTheme) }
-    val darkTheme = when (scheme) {
-        PlaygroundScheme.System -> isSystemInDarkTheme()
-        PlaygroundScheme.Light -> false
-        PlaygroundScheme.Dark -> true
-    }
+    val darkTheme = scheme.isDark()
     // System bar styling follows the resolved scheme, so it only reruns when the scheme changes.
     val resolveScheme by rememberUpdatedState(onResolvedScheme)
     LaunchedEffect(darkTheme) { resolveScheme(darkTheme) }
@@ -843,7 +838,7 @@ private fun ButtonMatrixRow(label: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsChange: (Boolean) -> Unit) {
-    LumenSettingsGroup(rows = listOf(
+    LumenSettingsSection(title = "Preferences", footer = "Changes apply only to this demo.", rows = listOf(
         {
             LumenSettingsRow(
                 title = "Demo automatic updates",
@@ -1095,7 +1090,8 @@ private fun SliderExample() {
             onValueChange = { sliderValue = it },
             valueRange = 0f..100f,
             steps = 99,
-            valueLabel = "${sliderValue.toInt()}%"
+            valueLabel = "${sliderValue.toInt()}%",
+            tone = if (sliderValue == 100f) LumenMetricTone.Success else LumenMetricTone.Brand
         )
         // Ten intervals or fewer draw step ticks on the track.
         LumenSlider(

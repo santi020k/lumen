@@ -720,7 +720,7 @@ private fun HarborPreview(
                 LumenTextField(draft, onDraftChange, label = "Draft")
                 LumenPicker(
                     label = "App appearance", value = scheme,
-                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.label) },
+                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.name) },
                     onValueChange = onSchemeChange
                 )
             }
@@ -768,7 +768,7 @@ private fun AppearanceSettings(
         PlaygroundGroupBlock {
             LumenSegmentedControl(
                 label = "Color scheme",
-                options = PlaygroundScheme.pickerOrder.map { LumenSelectionOption(it.name, it.label) },
+                options = schemePickerOrder.map { LumenSelectionOption(it.name, it.name) },
                 value = scheme.name,
                 onValueChange = { value ->
                     val selected = PlaygroundScheme.valueOf(value)

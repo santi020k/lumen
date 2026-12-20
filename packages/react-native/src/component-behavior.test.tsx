@@ -3,6 +3,7 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 import { getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
+import * as phoneLoader from '@santi020k/lumen-core/phone-loader'
 import {
   act,
   type ComponentRef,
@@ -82,6 +83,7 @@ import { useLumenTheme } from './theme-context.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
 import { LumenTimeField, type LumenTimeFieldProps } from './time-components.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
 import { lumenColorMix } from './tokens.generated.js'
@@ -539,6 +541,27 @@ afterEach(async () => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
+
+interface ControlledPhoneProps {
+  empty: ReturnType<typeof phoneLoader.createEmptyLumenPhoneNumber>
+  onValueChange: (next: ReturnType<typeof resolveLumenPhoneNumber>) => void
+}
+
+const ControlledPhone = ({ empty, onValueChange }: ControlledPhoneProps) => {
+  const [value, setValue] = useState(empty)
+
+  return (
+    <LumenPhoneInput
+      countries={[]}
+      label="Phone"
+      onValueChange={next => {
+        onValueChange(next)
+        setValue({ ...next, country: { ...next.country } })
+      }}
+      value={value}
+    />
+  )
+}
 
 describe('Lumen React Native component behavior', () => {
   it.each(['bar', 'line', 'scatter', 'range', 'combo'] as const)(
@@ -1370,6 +1393,47 @@ describe('Lumen React Native component behavior', () => {
       disabled: true,
       expanded: false
     })
+  })
+
+  it('reports a copied phone edit once more when the engine loads with an empty country list', async () => {
+    const country = getLumenPhoneCountry('US')
+
+    if (!country) throw new Error('Missing phone fixture')
+
+    const empty = phoneLoader.createEmptyLumenPhoneNumber(country)
+    const formatted = resolveLumenPhoneNumber(country, '2015550123')
+    const onValueChange = vi.fn()
+    const engine = { resolveLumenPhoneNumber }
+    let finishLoading: () => void = () => undefined
+    const request = new Promise<phoneLoader.LumenPhoneEngine>(resolve => {
+      finishLoading = () => {
+        resolve(engine)
+      }
+    })
+    const snapshot = vi.spyOn(phoneLoader, 'getLoadedLumenPhoneEngine').mockReturnValue(null)
+    const load = vi.spyOn(phoneLoader, 'loadLumenPhoneEngine').mockReturnValue(request)
+
+    try {
+      const root = await renderNative(<ControlledPhone empty={empty} onValueChange={onValueChange} />)
+      const number = () => findByAccessibilityLabel(root, 'Phone number')
+      const typed = { ...empty, nationalNumber: '2015550123' }
+
+      await runNativeAction(() => {
+        callInputAction(readProp(number(), 'onChangeText'), '201 555-0123')
+      })
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(typed)
+
+      await act(async () => {
+        snapshot.mockReturnValue(engine)
+        finishLoading()
+        await request
+      })
+      expect(onValueChange.mock.calls).toEqual([[typed], [formatted]])
+      expect(readProp(number(), 'value')).toBe(formatted.nationalNumber)
+    } finally {
+      load.mockRestore()
+      snapshot.mockRestore()
+    }
   })
 
   it('generic picker disables empty options and does not reopen after disabling', async () => {
@@ -3917,6 +3981,40 @@ test.each([true, false])('media pinch-to-pan preserves the host-accepted zoom (a
   expect(change).not.toHaveBeenCalled()
   await dispatch('onResponderMove', { pageX: 175, pageY: 50, touches: [touch(175, 50)] })
   expect(change).toHaveBeenLastCalledWith({ zoom: accept ? 4 : 2, x: accept ? 1 / 12 : 0.25, y: 0 })
+})
+
+const MotionLabel = ({ name }: { name: string }): ReactElement => {
+  const { durations } = useLumenTheme()
+  return <LumenText accessibilityLabel={`${name} ${durations.standard}`} />
+}
+
+test('scopes use local preset motion unless the provider fixes the intensity', async () => {
+  const root = await renderNative(
+    <LumenProvider definition={signalTheme}>
+      <MotionLabel name="Signal" />
+      <LumenThemeScope definition={studioTheme}>
+        <MotionLabel name="Studio" />
+        <LumenThemeScope definition={paperTheme}>
+          <MotionLabel name="Paper" />
+        </LumenThemeScope>
+      </LumenThemeScope>
+      <LumenProvider motionIntensity="standard">
+        <LumenThemeScope definition={signalTheme}>
+          <MotionLabel name="Fixed" />
+        </LumenThemeScope>
+      </LumenProvider>
+      <LumenProvider theme={createLumenTheme('light', { motionIntensity: 'calm' })}>
+        <LumenThemeScope definition={signalTheme}>
+          <MotionLabel name="Custom" />
+        </LumenThemeScope>
+      </LumenProvider>
+    </LumenProvider>
+  )
+  expect(findByAccessibilityLabel(root, 'Signal 192')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Studio 120')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Paper 160')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Fixed 160')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Custom 120')).toBeDefined()
 })
 
 test('scopes follow the parent scheme or pin a sheet while a draft and sibling keep their owners', async () => {

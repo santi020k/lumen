@@ -12,6 +12,7 @@ use dioxus::prelude::*;
 
 use super::shared::surface;
 use crate::class::{Glass, compose};
+use crate::motion::{ListMotion, use_list_motion};
 use crate::overlay::is_escape;
 use crate::time::sleep;
 
@@ -214,6 +215,7 @@ pub struct ToastViewportProps {
 #[component]
 pub fn ToastViewport(props: ToastViewportProps) -> Element {
     let class = compose([Some("ui-tvp"), props.class.as_deref()]);
+    let motion = use_list_motion(Some(ListMotion::Toasts));
 
     rsx! {
         div {
@@ -222,6 +224,7 @@ pub fn ToastViewport(props: ToastViewportProps) -> Element {
             aria_live: props.aria_live,
             class,
             "data-placement": props.placement.as_str(),
+            "data-ui-list-motion": motion,
             "data-ui-toast-viewport": "true",
             "data-ui-toast-max": "{props.max_count}",
             role: "region",
@@ -597,16 +600,10 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
     rsx! {
         {props.children}
         for stack in placements {
-            div {
+            ToastViewport {
                 key: "{stack.as_str()}",
-                aria_atomic: "false",
-                aria_label: "Notifications",
-                aria_live: "off",
-                class: "ui-tvp",
-                "data-placement": stack.as_str(),
-                "data-ui-toast-viewport": "true",
-                "data-ui-toast-max": "{max}",
-                role: "region",
+                placement: stack,
+                max_count: max,
                 for toast in toasts.iter().filter(|toast| toast.placement == stack).cloned() {
                     ToastItem { key: "{toast.id}", record: toast }
                 }
@@ -787,6 +784,7 @@ fn ToastItem(record: ToastRecord) -> Element {
             "data-description": description.clone(),
             "data-state": if record.open { "open" } else { "closed" },
             "data-title": record.title.clone(),
+            "data-ui-motion-key": id.clone(),
             "data-ui-toast": "true",
             "data-variant": variant.as_str(),
             id: id.clone(),

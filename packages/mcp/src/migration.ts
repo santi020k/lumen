@@ -7,6 +7,9 @@ export type LumenMigrationTarget = (typeof lumenMigrationTargets)[number]
 
 const latestMigrationTarget: LumenMigrationTarget = '7.0.0'
 
+export const reactNativeIconMigration =
+  'For React Native apps, install the Lumen 7 adapter and CLI, then run lumen codemod react-native-icons --dry-run. Review the static icon changes before using --apply. Handle dynamic names manually with @santi020k/lumen-react-native/icons.'
+
 const isMigrationTarget = (value: string): value is LumenMigrationTarget => {
   const targets: readonly string[] = lumenMigrationTargets
 
@@ -43,7 +46,7 @@ const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): 
     contract: data.migrationV7,
     contractSource: 'registry/lumen-7-contract.json',
     guidance:
-      'Lumen 7 has no source migration. Bring projects older than Lumen 6 to Lumen 6 first by following the targetVersion "6.0.0" guidance. Then upgrade every Lumen package together and run lumen doctor and lumen audit-consumer . --version 7.0.0 in the consumer: the doctor reports phone helper and flag imports that moved to @santi020k/lumen-core subpaths, and the audit flags behavior to review. Review application-specific behavior and dependency versions before applying changes.'
+      'Lumen 7 has no general source migration. Bring projects older than Lumen 6 to Lumen 6 first by following the targetVersion "6.0.0" guidance. Then upgrade every Lumen package together and run lumen doctor and lumen audit-consumer . --version 7.0.0 in the consumer. The doctor reports phone helper and flag imports that moved to @santi020k/lumen-core subpaths. The audit flags behavior to review. Review application-specific behavior and dependency versions before applying changes.'
   }
 }
 
@@ -85,6 +88,9 @@ export const getMigration = (
     text: [
       `Lumen ${contract.targetVersion} migration (${contract.status}).`,
       guidance,
+      ...(targetVersion === '7.0.0' && (!args.packageName || args.packageName === '@santi020k/lumen-react-native')
+        ? [reactNativeIconMigration]
+        : []),
       ...(contract.publication
         ? [
             `Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`

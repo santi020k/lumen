@@ -1,4 +1,6 @@
 import { type LumenSpringName, lumenDurations } from './foundations.generated.js'
+import { lumenPresetMotionIntensities } from './motion-presets.generated.js'
+import { motionParent } from './motion-scope.js'
 
 /**
  * How much a subtree moves. On the web it is `data-ui-motion` on any element, alongside
@@ -33,11 +35,7 @@ export const lumenMotionIntensityModels: Readonly<Record<LumenMotionIntensity, R
 }
 
 /** Style presets with a motion character of their own; every other preset is standard. */
-export const lumenPresetMotionIntensities = {
-  aura: 'expressive',
-  signal: 'expressive',
-  studio: 'calm'
-} as const satisfies Readonly<Record<string, LumenMotionIntensity>>
+export { lumenPresetMotionIntensities }
 
 const isLumenMotionIntensity = (value: unknown): value is LumenMotionIntensity =>
   typeof value === 'string' && (lumenMotionIntensities as readonly string[]).includes(value)
@@ -74,12 +72,12 @@ export const resolveLumenMotionDuration = (
  * the intensity around it; check it with `isLumenWorkflowMotionReduced`.
  */
 export const readLumenMotionIntensity = (element: Element): LumenMotionIntensity => {
-  for (let current: Element | null = element; current; current = current.parentElement) {
+  for (let current: Element | null = element; current; current = motionParent(current)) {
     const value = current.getAttribute('data-ui-motion')
 
     if (isLumenMotionIntensity(value)) return value
 
-    if (current.hasAttribute('data-lumen-preset') && value !== 'reduce')
+    if (current.hasAttribute('data-lumen-preset') && value === null)
       return resolveLumenMotionIntensity({ preset: current.getAttribute('data-lumen-preset') })
   }
 

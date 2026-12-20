@@ -21,8 +21,8 @@ Work through each major in order. Separate required changes from optional adopti
   PhoneInput country options. Check dynamic names and spreads by hand. Verify native signatures
   and Rust enum changes against the actual target.
 - For Lumen 7, move phone helpers and flag sources to the `@santi020k/lumen-core` subpaths that
-  the `7.0.0` contract names. The Lumen 7 CLI runs no source migration, so finish the v5 step with
-  the Lumen 6 CLI first.
+  the `7.0.0` contract names. Finish the v5 step with the Lumen 6 CLI first. In React Native apps,
+  review the static icon conversion preview and handle dynamic names separately.
 
 Review the diff and keep workarounds until equivalent behavior is verified. Check types,
 interaction evidence, platform compilation, keyboard focus and responsive layout as applicable.

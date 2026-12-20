@@ -15,6 +15,25 @@ const binPath = fileURLToPath(new URL('../bin/lumen.mjs', import.meta.url))
 const distCliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 
 describe('CLI option validation', () => {
+  it('previews a scoped icon codemod by default and requires an explicit apply', () => {
+    const argv = ['codemod', 'react-native-icons', '--cwd', './mobile', '--json']
+
+    expect(parseCliOptions(argv)).toMatchObject({ apply: false, cwd: './mobile', json: true })
+    expect(parseCliOptions([...argv, '--apply'])).toMatchObject({ apply: true })
+    expect(() => parseCliOptions([...argv, '--apply', '--dry-run'])).toThrow('either --dry-run or --apply')
+    expect(() => parseCliOptions(['rollout', '--apply', '--dry-run'])).toThrow('either --dry-run or --apply')
+  })
+
+  it.each([
+    ['other'],
+    ['react-native-icons', '../elsewhere'],
+    ['react-native-icons', '--cwd=elsewhere'],
+    ['react-native-icons', '--cwd', 'mobile', '--cwd', 'other'],
+    ['react-native-icons', '--force']
+  ])('rejects ambiguous codemod apply arguments %#', (...args) => {
+    expect(() => parseCliOptions(['codemod', ...args, '--apply'])).toThrow('Usage: lumen codemod')
+  })
+
   it('audit-tokens uses --cwd instead of treating --cwd as a filename', () => {
     const parsed = parseCliOptions(['audit-tokens', '--cwd', './src'])
 
@@ -222,15 +241,16 @@ describe('CLI option validation', () => {
     30_000
   )
 
-  it.skipIf(!existsSync(distCliPath))('help lists no source migration', async () => {
+  it.skipIf(!existsSync(distCliPath))('help lists the icon codemod and retires versioned migrations', async () => {
     const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
 
-    expect(stdout).toContain('Lumen 7 has no source migration')
+    expect(stdout).toContain('lumen codemod react-native-icons')
+    expect(stdout).toContain('Retired in Lumen 7')
     expect(stdout).not.toContain('lumen migrate v5')
     expect(stdout).not.toContain('--dependencies')
   })
 
-  it.skipIf(!existsSync(distCliPath))('explains that Lumen 7 has no source migration', async () => {
+  it.skipIf(!existsSync(distCliPath))('explains how to upgrade without a general migration', async () => {
     await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v7', '--dry-run'])).rejects.toThrow(
       'run lumen doctor and lumen audit-consumer . --version 7.0.0'
     )

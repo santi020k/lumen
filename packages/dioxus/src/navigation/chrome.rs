@@ -234,10 +234,12 @@ fn site_footer_group_title(level: Option<i64>, title: String) -> Element {
 pub fn SiteFooterGroup(props: SiteFooterGroupProps) -> Element {
     let class = compose([Some("ui-site-footer__group"), props.class.as_deref()]);
     let title = site_footer_group_title(props.heading_level, props.title.clone());
-    let links = props
-        .links
-        .as_ref()
-        .map(|links| links.iter().filter_map(SiteFooterLink::resolve).collect::<Vec<_>>());
+    let links = props.links.as_ref().map(|links| {
+        links
+            .iter()
+            .filter_map(SiteFooterLink::resolve)
+            .collect::<Vec<_>>()
+    });
 
     rsx! {
         div { class, "data-slot": "site-footer-group", ..props.attributes,
@@ -280,9 +282,64 @@ impl SiteHeaderCollapse {
     }
 }
 
+/// A destination or one level of links in a native disclosure.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SiteHeaderItem {
+    /// A single link.
+    Link(SiteFooterLink),
+    /// A labelled list of destinations.
+    Submenu {
+        /// Disclosure title.
+        label: String,
+        /// Links shown when expanded.
+        children: Vec<SiteFooterLink>,
+    },
+}
+
+fn local_route(href: &str) -> Option<&str> {
+    let path = href.split(['?', '#']).next()?;
+    (path.starts_with('/') && !path.starts_with("//")).then(|| path.trim_end_matches('/'))
+}
+
+fn header_navigation(items: &[SiteHeaderItem], path: Option<&str>) -> Element {
+    let route = path.and_then(local_route);
+    let anchor = |link: SiteFooterLink| {
+        let current = route.is_some() && local_route(&link.href) == route;
+        rsx! { a { href: link.href, aria_current: current.then_some("page"), "{link.label}" } }
+    };
+    rsx! {
+        for item in items {
+            match item {
+                SiteHeaderItem::Link(link) => rsx! { {link.resolve().map(anchor)} },
+                SiteHeaderItem::Submenu { label, children } => {
+                    let links: Vec<_> = children.iter().filter_map(SiteFooterLink::resolve).collect();
+                    rsx! {
+                        if !label.trim().is_empty() && !links.is_empty() {
+                            details {
+                                class: "ui-site-header__submenu",
+                                "data-slot": "site-header-submenu",
+                                summary { onclick: move |event| event.stop_propagation(), {label.trim()} }
+                                div { for link in links { {anchor(link)} } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Props for [`SiteHeader`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SiteHeaderProps {
+    /// Links rendered before the default children.
+    #[props(default)]
+    pub items: Vec<SiteHeaderItem>,
+    /// Local pathname to mark with aria-current.
+    #[props(into)]
+    pub current_path: Option<String>,
+    /// Alternate navigation for narrow layouts.
+    pub collapsed: Option<Element>,
     /// Logo lockup, usually a link to the home page.
     pub brand: Option<Element>,
     /// Theme toggle, repository link, or call to action. Collapses with the navigation.
@@ -362,7 +419,7 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     let mut toggle_node = use_signal(|| None::<Rc<MountedData>>);
     let scrolled = use_scroll_past(Some(8.0));
     let hide_on_scroll = props.hide_on_scroll && props.sticky;
-    let scroll_hidden = use_scroll_hidden(hide_on_scroll.then(|| panel_id.clone()));
+    let scroll_hidden = use_scroll_hidden(hide_on_scroll.then_some(panel_id.as_str()));
     // The native popover owns the sheet's open state; this mirrors it once the script reports.
     let sheet_open = use_site_header_sheet(sheet.then_some(panel_id.as_str()));
 
@@ -394,6 +451,11 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     let nav_label = optional_text(Some(&props.nav_label)).unwrap_or_else(|| "Main".to_string());
     let toggle_target = sheet.then(|| panel_id.clone());
     let close_target = panel_id.clone();
+    let collapsed = props.collapsed.filter(|slot| has_slot(Some(slot)));
+    let has_collapsed = collapsed.is_some().then_some("");
+    let collapsed_label = nav_label.clone();
+    let navigation = header_navigation(&props.items, props.current_path.as_deref());
+    super::web::use_site_header_layout(&panel_id, open);
 
     rsx! {
         header {
@@ -463,6 +525,7 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                     nav {
                         aria_label: nav_label,
                         class: "ui-site-header__nav",
+                        "data-has-collapsed": has_collapsed,
                         "data-slot": "site-header-nav",
                         // Following a navigation link should leave the page with the menu closed.
                         onclick: move |_| {
@@ -470,7 +533,17 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                                 open.set(false);
                             }
                         },
+                        {navigation}
                         {props.children}
+                    }
+                    if let Some(collapsed) = collapsed {
+                        nav {
+                            aria_label: collapsed_label,
+                            class: "ui-site-header__collapsed",
+                            "data-slot": "site-header-collapsed",
+                            onclick: move |_| open.set(false),
+                            {collapsed}
+                        }
                     }
                     if let Some(actions) = actions {
                         div { class: "ui-site-header__actions", "data-slot": "site-header-actions", {actions} }

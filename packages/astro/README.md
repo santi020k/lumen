@@ -1127,10 +1127,10 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 
 ## Combobox keyboard behavior
 
-In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
-Enter commits an active option; text editing and composition remain native. Escape dismisses one
-nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
-for dynamic options, controlled inputs and migration guidance.
+Combobox retains input focus and exposes its active option through `aria-activedescendant`.
+Enter commits an active option. Text editing and composition remain native. Escape dismisses one
+nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior)
+for dynamic options, controlled inputs and form values.
 
 Set `mode="select"` when the field must submit an option's value instead of the typed text. The
 field shows the chosen option's label and a hidden input submits its value under `name`; `value`
@@ -1417,6 +1417,31 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Translated pages and install commands in Lumen 7
+
+Add `href` to the locales for route navigation. Without destinations, the existing language
+button still cycles in place. The segmented variant marks the active translation with
+`aria-current="page"`.
+
+```astro
+<LanguageToggle value="en" variant="segmented" locales={[
+  { label: 'English', value: 'en', href: '/en/' },
+  { label: 'Español', value: 'es', href: '/es/' }
+]} />
+<SiteHeader
+  currentPath="/docs"
+  items={[{ label: 'Learn', children: [{ label: 'Docs', href: '/docs' }] }]}
+>
+  <a slot="collapsed" href="/docs">Docs</a>
+</SiteHeader>
+<InstallCommand managers command="@santi020k/lumen-astro" />
+```
+
+Astro defaults `currentPath` to the request pathname. Mount `UIPrimitives` once. The header publishes its measured height
+as `--ui-site-header-offset` on its parent. With `managers`, pass only package names or arguments.
+Use `operation="dev"` for development dependencies or `operation="exec"` for a package runner.
+The selected manager updates every opted-in command and its copy button on the page.
 
 ## Site footer
 

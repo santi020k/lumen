@@ -9,6 +9,11 @@ ignore-patterns = [
     "c2patool",
 ]
 words = [
+    "fieldset",
+    "hreflang",
+    "rescanning",
+    "nonliteral",
+    "discardable",
     "Fieldnote",
     "Formwerk",
     "antd",
@@ -772,6 +777,19 @@ path = "./icons/native-icon-words.generated.txt"
 enabled = false
 require-accents = false
 
+[[dictionaries]]
+name = "lumen-web-icon-words"
+path = "./icons/web-icon-words.generated.txt"
+enabled = false
+require-accents = false
+
+[[overrides]]
+files = [
+    "packages/core/src/interface-icons/*.generated.ts",
+    "icons/web-icon-words.generated.txt",
+]
+use-dictionaries = ["lumen-web-icon-words"]
+
 [[overrides]]
 files = [
     "cspell.config.yaml",
@@ -854,6 +872,7 @@ files = [
     "packages/react-native/src/static-icon-exports.generated.ts",
     "packages/arkui/src/main/ets/icons/*.generated.ts",
     "registry/native-api-baseline.json",
+    "registry/swift-icons-api-baseline.json",
     "icons/native-icon-words.generated.txt",
 ]
 use-dictionaries = ["lumen-native-icons"]

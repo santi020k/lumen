@@ -51,6 +51,10 @@ works with any of them. Optional features:
 
 ## Quick start
 
+For translated pages, build locales with `LanguageToggleLocale::new("Español", "es").href("/es")`.
+See the [navigation guide](docs/components/navigation.md#languagetoggle) for route links and
+header submenus and the [content guide](docs/components/content.md#installcommand) for install commands.
+
 Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from
 the prelude:
 
@@ -179,6 +183,20 @@ are starting points based on the retired themes. Load the CSS after `LumenStyles
 with `LumenPreset::Default`.
 On Dioxus Native or another CSS engine without `@scope`, repeat `data-lumen-palette` on each nested
 scheme or preset boundary; the direct palette rule works without scoped CSS support.
+
+## Motion
+
+On the web and in desktop and mobile webviews, `MotionGroup` animates changes to direct children
+with stable `key` and `"data-ui-motion-key"` values. Toast stacks, tag removals and client sorts
+of up to 100 table records use the same behavior automatically. With reduced motion, on Dioxus
+Native or without Web Animations, the list updates immediately.
+
+For browser view transitions, give `Card`, `CardTitle`, `Image`, `MediaThumbnail` or `Avatar` a
+`transition_name` and reuse it in the next view. Keep each name unique within a page. The prop
+emits the CSS name and the `ui-shared` class, including in server-rendered HTML. To opt into
+same-origin page transitions, serve Lumen's
+[page transition stylesheet](https://github.com/santi020k/lumen/blob/main/packages/lumen/styles/page-transitions.css)
+after `LumenStyles`. Dioxus Native ignores these browser declarations.
 
 ## Icons
 

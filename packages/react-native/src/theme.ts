@@ -1,7 +1,8 @@
 import {
   type LumenMotionIntensity,
   type LumenMotionIntensityModel,
-  lumenMotionIntensityModels
+  lumenMotionIntensityModels,
+  normalizeLumenMotionIntensity
 } from '@santi020k/lumen-core/motion-intensity'
 
 import {
@@ -170,6 +171,8 @@ export interface LumenThemeDefinition {
   elevation?: LumenThemeElevation
   borderWidth?: number
   density?: LumenThemeDensity
+  /** Default motion for this named appearance, unless the provider chooses an intensity. */
+  motionIntensity?: LumenMotionIntensity
   /**
    * Fills primary actions and other large brand surfaces with a gradient. Needs at least two stops in
    * a scheme; set to `null` to keep the solid `brandSolid` fill.
@@ -181,7 +184,7 @@ export interface LumenThemeOptions {
   definition?: LumenThemeDefinition
   /** Renders the bundled font a theme names instead of the system font. Defaults to `system`. */
   fonts?: LumenThemeFonts
-  /** How much components move: `calm`, `standard` (the default) or `expressive`. */
+  /** Overrides the definition's motion intensity. */
   motionIntensity?: LumenMotionIntensity
   chartColors?: Partial<LumenChartColorPalette>
   preset?: LumenThemePreset
@@ -294,7 +297,7 @@ export const resolveLumenThemeMotion = (theme: Pick<LumenTheme, 'motion'>): Lume
 
 export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOptions = {}): LumenTheme => {
   const preset = lumenThemePresetDefinitions[options.preset ?? 'default']
-  const intensity = options.motionIntensity ?? 'standard'
+  const intensity = normalizeLumenMotionIntensity(options.motionIntensity ?? options.definition?.motionIntensity)
   const motion: LumenThemeMotion = { intensity, ...lumenMotionIntensityModels[intensity] }
   const radius = preset.radiusScale
   const spacing = preset.spacingScale
