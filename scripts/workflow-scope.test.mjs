@@ -234,7 +234,7 @@ test('motion browser tests wait for their preview build and inherit the browser 
   assert.ok(task.resolvedTaskDefinition.passThroughEnv.includes('LUMEN_MOTION_PORT'))
 })
 
-test('docs build hashes change when imported repository Markdown changes', async () => {
+test('docs builds cache the social image manifest and track imported Markdown', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-docs-build-inputs-'))
 
   try {
@@ -291,6 +291,7 @@ test('docs build hashes change when imported repository Markdown changes', async
       const task = JSON.parse(result.stdout).tasks.find(item => item.taskId === '@santi020k/lumen-docs#build')
 
       assert.ok(task, 'The fixture must resolve the docs build task')
+      assert.ok(task.outputs.includes('.og-cache.json'), 'A cache hit must restore the OG fingerprints')
 
       return task.hash
     }
