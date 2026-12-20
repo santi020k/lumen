@@ -26,6 +26,11 @@ tools:
     enabled: true
     check: false
     required: true
+  # The generator reads the built site. Run the same check as a dependent task below.
+  santi-og:
+    enabled: true
+    check: false
+    required: true
   tilde:
     enabled: true
     check: false
@@ -71,6 +76,14 @@ tasks:
       - validate:repo
     required: true
     parser: generic
+  og-check:
+    name: Docs social image freshness
+    command: pnpm
+    args: [--silent, exec, santi-og, check, --json]
+    working_directory: apps/docs
+    required: true
+    depends_on: [repository-check]
+    parser: santi-og-json
   # Reports the built docs' social image and metadata findings by route. The docs postbuild runs the
   # same audit to gate every build; after a docs build, `quality check --only og-audit` runs it alone.
   og-audit:
@@ -82,7 +95,7 @@ tasks:
     # validate:repo builds the docs that the audit reads.
     depends_on: [repository-check]
     parser: santi-og-json
-    # The report lists every page, about 1.7 MB for the docs' 998 pages.
+    # The report lists every page and exceeds the default output limit.
     max_output_bytes: 4194304
 # .github/workflows/release.yml prepares the release pull request and publishes merged versions.
 release:
