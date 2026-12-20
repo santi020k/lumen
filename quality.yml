@@ -4,6 +4,8 @@
 # A canonical repository script replaces analyzer checks when one is detected,
 # while the analyzers remain available to `quality format` and `quality fix`.
 version: 1
+stack:
+  required: [quality, pawl, commitprompt, tilde, og, lumen, astro-doctor]
 output: pretty
 baseline: .quality-baseline.json
 tools:
@@ -26,10 +28,11 @@ tools:
     enabled: true
     check: false
     required: true
-  # The generator reads the built site. Run the same check as a dependent task below.
   santi-og:
     enabled: true
-    check: false
+    working_directory: apps/docs
+    depends_on: [repository-check]
+    requires_files: [apps/docs/.og-cache.json, apps/docs/dist/index.html]
     required: true
   tilde:
     enabled: true
@@ -69,6 +72,7 @@ tasks:
       - pnpm-lock.yaml
     parser: github-annotations
   repository-check:
+    outputs: [apps/docs/.og-cache.json, apps/docs/dist/index.html]
     name: Repository validation
     command: pnpm
     args:
@@ -76,17 +80,10 @@ tasks:
       - validate:repo
     required: true
     parser: generic
-  og-check:
-    name: Docs social image freshness
-    command: pnpm
-    args: [--silent, exec, santi-og, check, --json]
-    working_directory: apps/docs
-    required: true
-    depends_on: [repository-check]
-    parser: santi-og-json
   # Reports the built docs' social image and metadata findings by route. The docs postbuild runs the
   # same audit to gate every build; after a docs build, `quality check --only og-audit` runs it alone.
   og-audit:
+    requires_files: [apps/docs/dist/index.html]
     name: Docs social image and metadata audit
     command: pnpm
     args: [--silent, exec, santi-og, audit, --json]

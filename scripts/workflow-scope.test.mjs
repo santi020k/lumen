@@ -1062,14 +1062,14 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.3.0 revision', async () => {
+test('shared Quality actions use the published immutable v4.4.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], 'b82bbde055109af500c6dce38b2d55970604b565', name)
+      assert.equal(reference[1], '9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab', name)
     }
   }
 })
@@ -1079,7 +1079,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '4.3.0')
+  assert.equal(pinned, '4.4.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1123,13 +1123,11 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(plan, /deployments: read/u)
 
-  assert.match(plan, /fetch-depth: 0/u)
+  assert.match(plan, /uses: santi020k\/quality\/\.github\/workflows\/reusable-deploy-plan\.yml@[a-f0-9]{40}/u)
 
-  assert.match(plan, /uses: santi020k\/quality\/actions\/setup-quality@/u)
+  assert.match(plan, /target: docs/u)
 
-  assert.match(plan, /args=\(deploy plan --target docs --github-output\)/u)
-
-  assert.match(plan, /deploy: \$\{\{ steps\.plan\.outputs\.docs \}\}/u)
+  assert.match(plan, /force: \$\{\{ inputs\.force \|\| false \}\}/u)
 
   assert.doesNotMatch(plan, /setup-pnpm|secrets\./u, 'the plan must finish before any install or secret')
 
