@@ -434,11 +434,9 @@ test('scroll-linked keyframes and the progress registration travel with their co
 
   assert.match(await read('packages/core/styles/parts/view-progress.css'), /@property --ui-view-progress/u)
 
-  // The foundation's theme-font rule names the .ui-parallax and .ui-view-progress roots on purpose; only their
-  // keyframes, progress property and animation rules belong to the component parts.
   const foundation = await read('packages/core/styles/foundation.css')
 
-  assert.doesNotMatch(foundation, /--ui-view-progress|@keyframes ui-(?:parallax|view-progress)|animation: ui-parallax/u)
+  assert.doesNotMatch(foundation, /ui-parallax|ui-view-progress/u)
 })
 
 test('component keyframes and property registrations stay out of the shared foundation', async () => {
@@ -910,19 +908,20 @@ test('standalone foundation ships the default font with resolvable package URLs'
 })
 
 /** Read the zero-specificity base rule that gives component roots the theme font. */
-const themeFontRoots = css => {
+const themeFontRoots = (css, layer = 'lumen.base') => {
   const base = readCssNodes(css)
-    .filter(node => node.header === '@layer lumen.base' && node.body !== null)
+    .filter(node => node.header === `@layer ${layer}` && node.body !== null)
     .flatMap(node => readCssNodes(node.body))
 
-  const rule = base.find(node => node.body !== null && /font-family: var\(--ui-font\);/u.test(node.body))
+  return base
+    .filter(node => node.body?.includes('font-family: var(--ui-font);'))
+    .flatMap(rule => {
+      // :where() keeps the rule at zero specificity so consumer classes still win.
+      assert.match(rule.header, /^:where\(/u)
+      assert.match(rule.body, /box-sizing: border-box;/u)
 
-  assert.ok(rule, 'the base layer gives component roots the theme font')
-
-  // :where() keeps the rule at zero specificity, so mono parts, presets and consumer classes still win.
-  assert.match(rule.header, /^:where\(/u)
-
-  return splitCssSelectors(rule.header.slice(rule.header.indexOf('(') + 1, rule.header.lastIndexOf(')')))
+      return splitCssSelectors(rule.header.slice(rule.header.indexOf('(') + 1, rule.header.lastIndexOf(')')))
+    })
 }
 
 const componentClassName = name =>
@@ -1027,14 +1026,33 @@ test('every component root sets the theme font instead of falling back to the pa
   assert.deepEqual(missing, [], 'add these roots to the theme-font rule in packages/lumen/styles.css')
 })
 
-test('generated stylesheets carry the same theme-font roots as the canonical CSS', async () => {
+test('selective styles ship each theme-font root with its owning component', async () => {
   const expected = themeFontRoots(await read('packages/lumen/styles.css'))
+  const manifest = JSON.parse(await read('packages/core/styles/manifest.json'))
+  const parts = new Set(Object.values(manifest).flatMap(entry => entry.parts))
+  const roots = new Map()
 
   // Stat is the benchmark case: its tiles fell back to the browser font in apps without a body font.
   assert.ok(expected.includes('.ui-stat'))
+  assert.deepEqual(themeFontRoots(await read('packages/core/styles/lumen.css')), expected)
+  assert.deepEqual(themeFontRoots(await read('packages/core/styles/foundation.css')), [])
 
-  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css'])
-    assert.deepEqual(themeFontRoots(await read(path)), expected, path)
+  for (const part of parts) {
+    roots.set(part, themeFontRoots(await read(`packages/core/styles/parts/${part}.css`), 'lumen.base.roots'))
+  }
+
+  assert.deepEqual([...roots.values()].flat().sort(), expected.toSorted())
+
+  for (const [name, entry] of Object.entries(manifest)) {
+    if (themeFontInheritors.has(name) || themeFontParts[name]) continue
+
+    const selector = `.${themeFontRootClasses[name] ?? componentClassName(name)}`
+
+    assert.ok(
+      entry.parts.some(part => roots.get(part).includes(selector)),
+      `${name} needs ${selector}`
+    )
+  }
 })
 
 test('compound dialogs reset child spacing without a page-wide :has() subject', async () => {

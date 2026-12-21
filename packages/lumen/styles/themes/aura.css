@@ -140,6 +140,16 @@
     --ui-brand-fill: var(--_aura-brand-fill);
     /* END:generated-appearance */
   }
+
+  :where([data-lumen-preset="aura"]):not([data-ui-motion]) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
 }
 
 /* Foundation layer: nested presets and explicit data-ui-density keep priority. */

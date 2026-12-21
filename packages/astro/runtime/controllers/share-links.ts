@@ -12,7 +12,7 @@ import { queryScope, shareButtonScope } from '../scope.js'
 const bindings = new Map<HTMLButtonElement, AbortController>()
 const stale = new WeakSet<HTMLButtonElement>()
 
-const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promise<void> => {
+const share = async (button: HTMLButtonElement, signal: AbortSignal) => {
   if (!button.matches(shareButtonScope.selector) || button.ariaBusy === 'true') return
 
   button.focus({ preventScroll: true })
@@ -65,7 +65,7 @@ export const initShareLinks = (scope: ParentNode): void => {
     button.addEventListener(
       'click',
       () => {
-        shareFrom(button, signal).catch(() => undefined)
+        share(button, signal).catch(() => undefined)
       },
       { signal }
     )
@@ -77,3 +77,5 @@ export const cleanupShareLinks = (): void => {
 
   bindings.clear()
 }
+
+export const runtimeController = { init: initShareLinks, cleanup: cleanupShareLinks }

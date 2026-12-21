@@ -160,7 +160,7 @@ export default defineConfig({
       project('react-hook-form', 'packages/react-hook-form', {
         include: ['src/**/*.test.ts', 'src/**/*.test.tsx']
       }),
-      project('elements', 'packages/elements', { environment: 'jsdom' }),
+      project('elements', 'packages/elements', { environment: 'jsdom', setupFiles: ['./vitest.setup.ts'] }),
       project('icons-brand', 'packages/icons-brand'),
       project('astro', 'packages/astro', { include: ['*.test.ts'] }),
       project('templates', 'packages/templates'),

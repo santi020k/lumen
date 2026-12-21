@@ -161,3 +161,8 @@ export const initDocumentNavigationControllers = (scope: ParentNode): void => {
 
   initScrollProgress(scope)
 }
+
+export const runtimeController = {
+  init: initDocumentNavigationControllers,
+  cleanup: cleanupDocumentNavigationControllers
+}

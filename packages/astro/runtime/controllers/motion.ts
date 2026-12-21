@@ -189,3 +189,5 @@ export const initMotionControllers = (scope: ParentNode): void => {
 
   initAnimatedNumbers(scope)
 }
+
+export const runtimeController = { init: initMotionControllers, cleanup: cleanupMotionControllers }

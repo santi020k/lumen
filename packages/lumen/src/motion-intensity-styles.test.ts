@@ -9,16 +9,16 @@ const compact = (value: string): string => value.replaceAll(/\s/gu, '')
 const stylesheet = compact(await readFile(new URL('../styles.css', import.meta.url), 'utf8'))
 
 /** Returns the declarations of the first rule whose selector starts with the given text. */
-const declarations = (selectorStart: string): Map<string, string> => {
-  const start = stylesheet.indexOf(compact(selectorStart))
+const declarations = (selectorStart: string, source = stylesheet): Map<string, string> => {
+  const start = source.indexOf(compact(selectorStart))
 
-  if (start === -1) throw new Error(`No rule in styles.css starts with ${selectorStart}`)
+  if (start === -1) throw new Error(`No rule starts with ${selectorStart}`)
 
-  const open = stylesheet.indexOf('{', start)
-  const close = stylesheet.indexOf('}', open)
+  const open = source.indexOf('{', start)
+  const close = source.indexOf('}', open)
   const result = new Map<string, string>()
 
-  for (const declaration of stylesheet.slice(open + 1, close).split(';')) {
+  for (const declaration of source.slice(open + 1, close).split(';')) {
     const colon = declaration.indexOf(':')
 
     if (colon > -1) result.set(declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim())
@@ -43,15 +43,9 @@ describe('motion intensity stylesheet', () => {
   })
 
   it.each([
-    ['standard', ':is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion]))'],
-    [
-      'calm',
-      ':is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion]), [data-lumen-preset="mono"]:not([data-ui-motion]))'
-    ],
-    [
-      'expressive',
-      ':is([data-ui-motion="expressive"], [data-lumen-preset="aura"]:not([data-ui-motion]), [data-lumen-preset="signal"]:not([data-ui-motion]))'
-    ]
+    ['standard', ':where([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion]))'],
+    ['calm', '[data-ui-motion="calm"] {'],
+    ['expressive', '[data-ui-motion="expressive"] {']
   ] as const)('matches the %s model', (intensity, selector) => {
     const model = lumenMotionIntensityModels[intensity]
     const rule = declarations(selector)
@@ -63,5 +57,17 @@ describe('motion intensity stylesheet', () => {
     expect(rule.get('--ui-spring-move-duration')).toBe(`var(--ui-spring-${model.moveSpring}-duration)`)
     expect(rule.get('--ui-spring-press')).toBe(`var(--ui-spring-${model.pressSpring})`)
     expect(rule.get('--ui-spring-press-duration')).toBe(`var(--ui-spring-${model.pressSpring}-duration)`)
+  })
+
+  it.each([
+    ['studio', 'calm'],
+    ['mono', 'calm'],
+    ['aura', 'expressive'],
+    ['signal', 'expressive']
+  ])('ships the %s motion defaults with its theme', async (preset, intensity) => {
+    const css = compact(await readFile(new URL(`../styles/themes/${preset}.css`, import.meta.url), 'utf8'))
+    const defaults = declarations(`:where([data-lumen-preset="${preset}"]):not([data-ui-motion])`, css)
+
+    expect(defaults).toEqual(declarations(`[data-ui-motion="${intensity}"] {`))
   })
 })

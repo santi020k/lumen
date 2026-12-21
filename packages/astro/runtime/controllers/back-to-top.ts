@@ -128,3 +128,5 @@ export const cleanupBackToTopButtons = (): void => {
 
   backToTopControllers.clear()
 }
+
+export const runtimeController = { init: initBackToTopButtons, cleanup: cleanupBackToTopButtons }

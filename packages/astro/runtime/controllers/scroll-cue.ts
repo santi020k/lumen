@@ -203,3 +203,5 @@ export const refreshScrollCues = (scope: ParentNode): void => {
 
   renderCues(cues)
 }
+
+export const runtimeController = { init: initScrollCues, cleanup: clearScrollCues }

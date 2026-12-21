@@ -1,5 +1,6 @@
 import { getScopeActiveElement } from '../relationships.js'
 import { queryScope } from '../scope.js'
+import type { LumenRuntimeController } from '../types.js'
 
 import { getLoopedIndex } from './shared.js'
 
@@ -20,7 +21,7 @@ const getSpeedDialItems = (root: HTMLElement, actions: HTMLElement): HTMLElement
       !isSpeedDialHiddenOrInert(item)
   )
 
-export const closeSpeedDial = (root: HTMLElement, restoreFocus = false): void => {
+const closeSpeedDial = (root: HTMLElement, restoreFocus = false): void => {
   const trigger = root.querySelector<HTMLButtonElement>('[data-ui-speed-dial-trigger]')
 
   root.dataset.state = 'closed'
@@ -178,4 +179,12 @@ const bindSpeedDials = (root: HTMLElement): void => {
 
 export const initSpeedDials = (scope: ParentNode): void => {
   for (const root of queryScope(scope, '[data-ui-speed-dial]')) bindSpeedDials(root)
+}
+
+const dismissal = { selector: '[data-ui-speed-dial][data-ui-bound="true"][data-state="open"]', close: closeSpeedDial }
+
+export const runtimeController: LumenRuntimeController = {
+  init: initSpeedDials,
+  outside: dismissal,
+  escape: dismissal
 }

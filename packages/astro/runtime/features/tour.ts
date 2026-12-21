@@ -173,3 +173,5 @@ export const initTours = (scope: ParentNode): void => {
 
   for (const root of queryScope(scope, '[data-ui-tour]')) bindTours(root)
 }
+
+export const runtimeController = { init: initTours, cleanup: cleanupTours }

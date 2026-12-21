@@ -6,6 +6,7 @@ import {
 } from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
+import type { LumenRuntimeController } from '../types.js'
 
 import { getCalendarLocale, renderCalendar } from './calendar-shared.js'
 import { isOwnedByAnotherAdapter } from './shared.js'
@@ -25,7 +26,7 @@ const formatDatePickerValue = (value: string, placeholder: string, locale: strin
 
 const datePickerPanels = new WeakMap<HTMLElement, () => void>()
 
-export const closeDatePicker = (root: HTMLElement, restoreFocus = false): void => {
+const closeDatePicker = (root: HTMLElement, restoreFocus = false): void => {
   if (isOwnedByAnotherAdapter(root)) return
 
   const trigger = root.querySelector<HTMLButtonElement>('[data-ui-date-picker-trigger]')
@@ -313,6 +314,16 @@ const bindDatePickers = (root: HTMLElement): void => {
   })
 }
 
-export const initDatePickers = (scope: ParentNode): void => {
+const initDatePickers = (scope: ParentNode): void => {
   for (const root of queryScope(scope, '[data-ui-date-picker]')) bindDatePickers(root)
+}
+
+const dismissal = { selector: '[data-ui-date-picker][data-ui-date-picker-bound="true"]', close: closeDatePicker }
+
+export const runtimeController: LumenRuntimeController = {
+  init: scope => {
+    initDatePickers(scope)
+  },
+  outside: dismissal,
+  escape: { ...dismissal, isOpen: root => root.querySelector('[aria-expanded="true"]') !== null }
 }

@@ -4,7 +4,7 @@ import { queryScope } from '../scope.js'
 
 const virtualListControllers = new Map<HTMLElement, { destroy: () => void; ownerDocument: Document }>()
 
-export const initVirtualLists = (scope: ParentNode): void => {
+const initVirtualLists = (scope: ParentNode): void => {
   for (const [root, controller] of virtualListControllers) {
     if (!root.isConnected || root.ownerDocument !== controller.ownerDocument) {
       controller.destroy()
@@ -22,8 +22,10 @@ export const initVirtualLists = (scope: ParentNode): void => {
   }
 }
 
-export const clearVirtualLists = (): void => {
+const clearVirtualLists = (): void => {
   for (const controller of virtualListControllers.values()) controller.destroy()
 
   virtualListControllers.clear()
 }
+
+export const runtimeController = { init: initVirtualLists, cleanup: clearVirtualLists }

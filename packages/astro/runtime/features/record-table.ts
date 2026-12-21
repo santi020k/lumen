@@ -26,3 +26,5 @@ export const cleanupRecordTables = (): void => {
 
   cleanups.clear()
 }
+
+export const runtimeController = { init: initRecordTables, cleanup: cleanupRecordTables }

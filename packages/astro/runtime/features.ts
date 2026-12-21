@@ -1,6 +1,7 @@
 import { amountFieldScope, comboboxScope, scrollCueScope, shareButtonScope } from './scope.js'
 import type { LumenRuntimeFeature } from './types.js'
 
+// Keep cleanup and dismissal hooks in the lazy modules so unrelated pages only pay for the lookup.
 export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'forms',
@@ -18,13 +19,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'character-count',
     selector: '[data-ui-character-count]',
-    load: () =>
-      import('./features/character-count.js').then(m => ({
-        init: scope => {
-          m.initCharacterCounts(scope)
-        },
-        cleanup: m.cleanupCharacterCounts
-      }))
+    load: () => import('./features/character-count.js').then(m => m.runtimeController)
   },
   {
     name: 'password',
@@ -39,24 +34,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'secret-value',
     selector: '[data-ui-secret-value]',
-    load: () =>
-      import('./features/secret-value.js').then(m => ({
-        init: scope => {
-          m.initSecretValues(scope)
-        },
-        cleanup: m.cleanupSecretValues
-      }))
+    load: () => import('./features/secret-value.js').then(m => m.runtimeController)
   },
   {
     name: 'inline-edit',
     selector: '[data-ui-inline-edit]',
-    load: () =>
-      import('./features/inline-edit.js').then(m => ({
-        init: scope => {
-          m.initInlineEdits(scope)
-        },
-        cleanup: m.cleanupInlineEdits
-      }))
+    load: () => import('./features/inline-edit.js').then(m => m.runtimeController)
   },
   {
     name: 'list-box',
@@ -71,38 +54,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'disclosures',
     selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
-    load: () =>
-      import('./features/disclosures.js').then(m => ({
-        init: scope => {
-          m.initDisclosures(scope)
-        },
-        cleanup: m.cleanupHoverCardTimers,
-        outside: {
-          selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
-          isOpen: m.isBoundDisclosure,
-          close: m.closeDisclosure
-        },
-        escape: {
-          selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
-          isOpen: m.isOpenDisclosure,
-          close: root => {
-            m.closeDisclosure(root)
-
-            m.focusDisclosureTrigger(root)
-          }
-        }
-      }))
+    load: () => import('./features/disclosures.js').then(m => m.runtimeController)
   },
   {
     name: 'tabs',
     selector: '[data-ui-tabs]',
-    load: () =>
-      import('./features/tabs.js').then(m => ({
-        init: scope => {
-          m.initTabs(scope)
-        },
-        cleanup: m.clearTabLayout
-      }))
+    load: () => import('./features/tabs.js').then(m => m.runtimeController)
   },
   {
     name: 'roving',
@@ -127,117 +84,57 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'heading-anchor',
     selector: '[data-ui-heading-anchor]',
-    load: () =>
-      import('./features/heading-anchor.js').then(m => ({
-        init: scope => {
-          m.initHeadingAnchors(scope)
-        },
-        cleanup: m.cleanupHeadingAnchors
-      }))
+    load: () => import('./features/heading-anchor.js').then(m => m.runtimeController)
   },
   {
     name: 'load-more',
     selector: '[data-ui-load-more]',
-    load: () =>
-      import('./features/load-more.js').then(m => ({
-        init: scope => {
-          m.initLoadMore(scope)
-        },
-        cleanup: m.cleanupLoadMore
-      }))
+    load: () => import('./features/load-more.js').then(m => m.runtimeController)
   },
   {
     name: 'route-progress',
     selector: '[data-ui-route-progress]',
-    load: () =>
-      import('./features/route-progress.js').then(m => ({
-        init: scope => {
-          m.initRouteProgress(scope)
-        },
-        cleanup: m.cleanupRouteProgress
-      }))
+    load: () => import('./features/route-progress.js').then(m => m.runtimeController)
   },
   {
     name: 'reorderable-list',
     selector: '[data-ui-reorderable-list]',
-    load: () =>
-      import('./features/reorderable-list.js').then(m => ({
-        init: scope => {
-          m.initReorderableLists(scope)
-        },
-        cleanup: m.cleanupReorderableLists
-      }))
+    load: () => import('./features/reorderable-list.js').then(m => m.runtimeController)
   },
   {
     name: 'search-dialog',
     selector: '[data-ui-search-dialog], [data-ui-search-dialog-trigger]',
-    load: () =>
-      import('./features/search-dialog.js').then(m => ({
-        init: scope => {
-          m.initSearchDialogs(scope)
-        },
-        cleanup: m.cleanupSearchDialogs
-      }))
+    load: () => import('./features/search-dialog.js').then(m => m.runtimeController)
   },
   {
     name: 'selection-bar',
     selector: '[data-ui-selection-bar]',
-    load: () =>
-      import('./features/selection-bar.js').then(m => ({
-        init: scope => {
-          m.initSelectionBars(scope)
-        },
-        cleanup: m.cleanupSelectionBars
-      }))
+    load: () => import('./features/selection-bar.js').then(m => m.runtimeController)
   },
   {
     name: 'sidebar',
     selector: '[data-ui-sidebar]',
-    load: () =>
-      import('./features/sidebar.js').then(m => ({
-        init: scope => {
-          m.initSidebars(scope)
-        },
-        cleanup: m.cleanupSidebars
-      }))
+    load: () => import('./features/sidebar.js').then(m => m.runtimeController)
   },
   {
     name: 'banner',
     selector: '[data-ui-banner]',
-    load: () => import('./features/banner.js').then(m => ({ init: m.initBanners, cleanup: m.cleanupBanners }))
+    load: () => import('./features/banner.js').then(m => m.runtimeController)
   },
   {
     name: 'site-header',
     selector: '[data-ui-site-header]',
-    load: () =>
-      import('./features/site-header.js').then(m => ({
-        init: scope => {
-          m.initSiteHeaders(scope)
-        },
-        cleanup: m.cleanupSiteHeaders
-      }))
+    load: () => import('./features/site-header.js').then(m => m.runtimeController)
   },
   {
     name: 'timer',
     selector: '[data-ui-timer]',
-    load: () =>
-      import('./features/timer.js').then(m => ({
-        init: scope => {
-          m.initTimers(scope)
-        },
-        cleanup: m.cleanupTimers
-      }))
+    load: () => import('./features/timer.js').then(m => m.runtimeController)
   },
   {
     name: 'swipe-card',
     selector: '[data-ui-swipe-card]',
-    load: () =>
-      import('./features/swipe-card.js').then(m => ({
-        init: scope => {
-          m.initSwipeCards(scope)
-        },
-        cleanup: m.cleanupSwipeCards
-      }))
+    load: () => import('./features/swipe-card.js').then(m => m.runtimeController)
   },
   {
     name: 'theme-toggle',
@@ -272,25 +169,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'combobox',
     ...comboboxScope,
-    load: () =>
-      import('./controllers/combobox.js').then(m => ({
-        init: scope => {
-          m.initComboboxes(scope)
-        },
-        cleanup: m.clearComboboxes,
-        outside: { selector: comboboxScope.selector, close: m.closeCombobox }
-      }))
+    load: () => import('./controllers/combobox.js').then(m => m.runtimeController)
   },
   {
     name: 'select',
     selector: '[data-ui-select]:not([data-ui-owner])',
-    load: () =>
-      import('./features/select.js').then(m => ({
-        init: scope => {
-          m.initSelects(scope)
-        },
-        outside: { selector: '[data-ui-select][data-ui-bound="true"]', close: m.closeSelect }
-      }))
+    load: () => import('./features/select.js').then(m => m.runtimeController)
   },
   {
     name: 'resizable',
@@ -325,13 +209,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'record-table',
     selector: '[data-ui-record-table]',
-    load: () =>
-      import('./features/record-table.js').then(m => ({
-        init: scope => {
-          m.initRecordTables(scope)
-        },
-        cleanup: m.cleanupRecordTables
-      }))
+    load: () => import('./features/record-table.js').then(m => m.runtimeController)
   },
   {
     name: 'calendar',
@@ -346,40 +224,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'date-picker',
     selector: '[data-ui-date-picker]',
-    load: () =>
-      import('./features/date-picker.js').then(m => ({
-        init: scope => {
-          m.initDatePickers(scope)
-        },
-        outside: { selector: '[data-ui-date-picker][data-ui-date-picker-bound="true"]', close: m.closeDatePicker },
-        escape: {
-          selector: '[data-ui-date-picker][data-ui-date-picker-bound="true"]',
-          isOpen: root => root.querySelector('[aria-expanded="true"]') !== null,
-          close: m.closeDatePicker
-        }
-      }))
+    load: () => import('./features/date-picker.js').then(m => m.runtimeController)
   },
   {
     name: 'amount-field',
     ...amountFieldScope,
-    load: () =>
-      import('./controllers/amount-field.js').then(m => ({
-        init: scope => {
-          m.initAmountFields(scope)
-        },
-        cleanup: m.cleanupAmountFields
-      }))
+    load: () => import('./controllers/amount-field.js').then(m => m.runtimeController)
   },
   {
     name: 'message-scroller',
     selector: '[data-ui-message-scroller]',
-    load: () =>
-      import('./controllers/message-scroller.js').then(m => ({
-        init: scope => {
-          m.initMessageFeeds(scope)
-        },
-        cleanup: m.cleanupMessageFeeds
-      }))
+    load: () => import('./controllers/message-scroller.js').then(m => m.runtimeController)
   },
   {
     name: 'code',
@@ -397,13 +252,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'scroll-cue',
     ...scrollCueScope,
-    load: () =>
-      import('./controllers/scroll-cue.js').then(m => ({
-        init: scope => {
-          m.initScrollCues(scope)
-        },
-        cleanup: m.clearScrollCues
-      }))
+    load: () => import('./controllers/scroll-cue.js').then(m => m.runtimeController)
   },
   {
     name: 'progress',
@@ -438,13 +287,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'kanban',
     selector: '[data-ui-kanban]',
-    load: () =>
-      import('./features/kanban.js').then(m => ({
-        init: scope => {
-          m.initKanbanBoards(scope)
-        },
-        cleanup: m.cleanupKanbanBoards
-      }))
+    load: () => import('./features/kanban.js').then(m => m.runtimeController)
   },
   {
     name: 'tree',
@@ -459,13 +302,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'virtual-list',
     selector: '[data-ui-virtual-list]',
-    load: () =>
-      import('./features/virtual-list.js').then(m => ({
-        init: scope => {
-          m.initVirtualLists(scope)
-        },
-        cleanup: m.clearVirtualLists
-      }))
+    load: () => import('./features/virtual-list.js').then(m => m.runtimeController)
   },
   {
     name: 'tags',
@@ -510,20 +347,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'context-menu',
     selector: '[data-ui-context-menu-trigger], [data-ui-context-menu]',
-    load: () =>
-      import('./features/context-menu.js').then(m => ({
-        init: scope => {
-          m.initContextMenus(scope)
-        },
-        outside: {
-          selector: '[data-ui-context-menu][data-ui-context-menu-bound][data-state="open"]',
-          close: m.closeContextMenu
-        },
-        escape: {
-          selector: '[data-ui-context-menu][data-ui-context-menu-bound][data-state="open"]',
-          close: m.closeContextMenu
-        }
-      }))
+    load: () => import('./features/context-menu.js').then(m => m.runtimeController)
   },
   {
     name: 'date-range',
@@ -548,13 +372,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'tour',
     selector: '[data-ui-tour]',
-    load: () =>
-      import('./features/tour.js').then(m => ({
-        init: scope => {
-          m.initTours(scope)
-        },
-        cleanup: m.cleanupTours
-      }))
+    load: () => import('./features/tour.js').then(m => m.runtimeController)
   },
   {
     name: 'transfer',
@@ -579,14 +397,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'speed-dial',
     selector: '[data-ui-speed-dial]',
-    load: () =>
-      import('./features/speed-dial.js').then(m => ({
-        init: scope => {
-          m.initSpeedDials(scope)
-        },
-        outside: { selector: '[data-ui-speed-dial][data-ui-bound="true"][data-state="open"]', close: m.closeSpeedDial },
-        escape: { selector: '[data-ui-speed-dial][data-ui-bound="true"][data-state="open"]', close: m.closeSpeedDial }
-      }))
+    load: () => import('./features/speed-dial.js').then(m => m.runtimeController)
   },
   {
     name: 'cascader',
@@ -702,58 +513,28 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'marquee-velocity',
     selector: '[data-ui-marquee-velocity]',
-    load: () =>
-      import('./controllers/marquee.js').then(m => ({
-        init: scope => {
-          m.initMarqueeVelocity(scope)
-        },
-        cleanup: m.cleanupMarqueeVelocity
-      }))
+    load: () => import('./controllers/marquee.js').then(m => m.runtimeController)
   },
   {
     name: 'back-to-top',
     selector: '[data-ui-back-to-top]',
-    load: () =>
-      import('./controllers/back-to-top.js').then(m => ({
-        init: scope => {
-          m.initBackToTopButtons(scope)
-        },
-        cleanup: m.cleanupBackToTopButtons
-      }))
+    load: () => import('./controllers/back-to-top.js').then(m => m.runtimeController)
   },
   {
     name: 'motion',
     selector:
       '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-split-text][data-by="line"], [data-ui-animated-number]',
-    load: () =>
-      import('./controllers/motion.js').then(m => ({
-        init: scope => {
-          m.initMotionControllers(scope)
-        },
-        cleanup: m.cleanupMotionControllers
-      }))
+    load: () => import('./controllers/motion.js').then(m => m.runtimeController)
   },
   {
     name: 'share-links',
     ...shareButtonScope,
-    load: () =>
-      import('./controllers/share-links.js').then(m => ({
-        init: scope => {
-          m.initShareLinks(scope)
-        },
-        cleanup: m.cleanupShareLinks
-      }))
+    load: () => import('./controllers/share-links.js').then(m => m.runtimeController)
   },
   {
     name: 'attachments',
     selector: '[data-ui-attachment-preview]',
-    load: () =>
-      import('./controllers/attachments.js').then(m => ({
-        init: scope => {
-          m.initAttachmentPreviewControllers(scope)
-        },
-        cleanup: m.cleanupAttachmentPreviewControllers
-      }))
+    load: () => import('./controllers/attachments.js').then(m => m.runtimeController)
   },
   {
     name: 'chart-activation',
@@ -789,24 +570,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'dialog-form',
     selector: 'form[data-ui-dialog-form]',
-    load: () =>
-      import('./features/dialog-form.js').then(m => ({
-        init: scope => {
-          m.initDialogForms(scope)
-        },
-        cleanup: m.cleanupDialogForms
-      }))
+    load: () => import('./features/dialog-form.js').then(m => m.runtimeController)
   },
   {
     name: 'document-navigation',
     selector: '[data-ui-anchor], [data-ui-scroll-progress]',
-    load: () =>
-      import('./controllers/document-navigation.js').then(m => ({
-        init: scope => {
-          m.initDocumentNavigationControllers(scope)
-        },
-        cleanup: m.cleanupDocumentNavigationControllers
-      }))
+    load: () => import('./controllers/document-navigation.js').then(m => m.runtimeController)
   },
   {
     name: 'toast',

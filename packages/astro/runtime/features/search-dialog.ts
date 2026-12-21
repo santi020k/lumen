@@ -38,3 +38,5 @@ export const cleanupSearchDialogs = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initSearchDialogs, cleanup: cleanupSearchDialogs }

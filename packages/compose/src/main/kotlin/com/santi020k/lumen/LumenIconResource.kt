@@ -6,7 +6,7 @@ import androidx.annotation.DrawableRes
  * A vector drawable that Lumen components draw as an icon, tinted where it is shown.
  *
  * Take catalog icons from `LumenIcons` in the `lumen-compose-icons` artifact, such as
- * `LumenIcons.Search`, or wrap an app drawable: `LumenIconResource(R.drawable.logo)`. Each
+ * `LumenIcons.Search`, or pass an app drawable ID to `LumenIconResource(drawableId)`. Each
  * reference points at one drawable, so R8 and resource shrinking keep only the icons an app uses.
  */
 @JvmInline

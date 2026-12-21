@@ -318,6 +318,12 @@ for (const theme of themes) {
     test(`${slug} template renders consistently (${theme})`, async ({ page }) => {
       await preparePage(page, `/templates/${slug}`, theme)
 
+      if (slug === 'auth-onboarding') {
+        // The email code segments load after the native input and change the page height.
+        await expect(page.locator('#login-code')).toHaveAttribute('data-ui-enhanced', 'true')
+        await expect(page.locator('[data-ui-input-otp-segments]')).toBeVisible()
+      }
+
       await expect(page).toHaveScreenshot(`template-${slug}-${theme}.png`, {
         fullPage: true
       })

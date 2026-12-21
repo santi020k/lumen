@@ -273,9 +273,7 @@ impl RenderOnce for Filmstrip {
                 .when_some(nav.focus[index].as_ref(), |d, focus| {
                     let keys = nav.clone();
                     let click = nav.clone();
-                    d.track_focus(focus)
-                        .tab_index(0)
-                        .tab_stop(entry == Some(index))
+                    d.track_focus(&focus.clone().tab_stop(entry == Some(index)))
                         .cursor_pointer()
                         .hover(move |s| s.border_color(hover))
                         .focus_visible(move |s| s.border_color(ring))

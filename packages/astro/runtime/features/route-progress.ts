@@ -90,3 +90,5 @@ export const cleanupRouteProgress = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initRouteProgress, cleanup: cleanupRouteProgress }

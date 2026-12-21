@@ -36,3 +36,5 @@ export const initAmountFields = (scope: ParentNode): void => {
     }
   }
 }
+
+export const runtimeController = { init: initAmountFields, cleanup: cleanupAmountFields }

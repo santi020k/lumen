@@ -171,7 +171,11 @@ const partitionTokens = (source, foundation, appearances, ancestors) => {
     const entry = presetAppearanceEntry(rule)
     // Keep optional palettes above base defaults even if a bundler reverses the imports.
     // Base and scoped default resets use the same selectors for their glass variables.
-    const layer = entry ? '@layer lumen.tokens' : '@layer lumen.tokens.foundation'
+    // Reduced travel must outrank a nested preset's motion defaults regardless of import order.
+    const layer =
+      entry || rule.header.startsWith('[data-ui-motion="reduce"]')
+        ? '@layer lumen.tokens'
+        : '@layer lumen.tokens.foundation'
     const palette = entry ? appearances[entry] : foundation
     const declarations = readCssNodes(`${rule.body.trimEnd()};`).filter(node => node.header)
 
@@ -192,6 +196,7 @@ export const partitionComponentCss = sources => {
   const foundation = []
   const appearances = { 'themes/santi020k': [], 'effects/glass': [] }
   const rules = []
+  const rootStyles = []
   const parents = new Map()
 
   const representative = family => {
@@ -248,6 +253,31 @@ export const partitionComponentCss = sources => {
     if (!header.startsWith('@import')) foundation.push(wrapRule(text, ancestors))
   }
 
+  // Ship each root's font and box sizing with its component. A nested layer keeps the
+  // zero-specificity heading overrides ahead of these defaults in either import order.
+  const addBase = (body, ancestors) => {
+    const shared = []
+
+    for (const rule of readCssNodes(body)) {
+      if (!rule.header.startsWith(':where(') || !rule.body?.includes('font-family: var(--ui-font);')) {
+        shared.push(rule.text)
+
+        continue
+      }
+
+      for (const selector of splitCssSelectors(rule.header.slice(':where('.length, -1))) {
+        if (!/^\.ui-[a-z][a-z\d-]*$/u.test(selector)) throw new Error(`Unexpected font root: ${selector}`)
+
+        const family = normalizeCssFamily(selector.slice('.ui-'.length))
+        const text = wrapRule(`:where(${selector}) {${rule.body}}`, [...ancestors, '@layer lumen.base.roots'])
+
+        rootStyles.push({ family, text })
+      }
+    }
+
+    if (shared.length) foundation.push(wrapRule(shared.join('\n\n'), [...ancestors, '@layer lumen.base']))
+  }
+
   const visit = (source, ancestors = []) => {
     for (const node of readCssNodes(source)) {
       const { header, body, text } = node
@@ -266,7 +296,7 @@ export const partitionComponentCss = sources => {
       } else if (appearance) {
         appearances[appearance].push(wrapRule(text, ancestors))
       } else if (header === '@layer lumen.base') {
-        foundation.push(wrapRule(text, ancestors))
+        addBase(body, ancestors)
       } else if (/^@(layer|media|supports|container|scope|starting-style)\b/u.test(header)) {
         visit(body, [...ancestors, header])
       } else if (animationOwner) {
@@ -292,6 +322,15 @@ export const partitionComponentCss = sources => {
     previous.push(rule.text)
 
     parts.set(owner, previous)
+  }
+
+  // Resolve aliases after collecting all selectors, without changing the order of component parts.
+  for (const { family, text } of rootStyles) {
+    const owner = representative(family)
+    const part = parts.get(owner) ?? []
+
+    part.unshift(text)
+    parts.set(owner, part)
   }
 
   return {

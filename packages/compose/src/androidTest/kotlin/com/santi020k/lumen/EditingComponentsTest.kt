@@ -86,7 +86,9 @@ class EditingComponentsTest {
             }
         }
         rule.onNodeWithText("Message").assertExists()
-        rule.onNodeWithTag("note").performTextInput("abc").performTextInput("d")
+        val note = rule.onNodeWithTag("note")
+        note.performTextInput("abc")
+        note.performTextInput("d")
         rule.onNodeWithContentDescription("Clear query").performClick()
         rule.runOnIdle {
             assertEquals("abc", state.text.toString())

@@ -264,14 +264,16 @@ const bindTabs = (root: HTMLElement): void => {
   bindKeyboard(context, activate)
 }
 
-export const initTabs = (scope: ParentNode): void => {
+const initTabs = (scope: ParentNode): void => {
   for (const root of queryScope(scope, '[data-ui-tabs]')) bindTabs(root)
 }
 
-export const clearTabLayout = (): void => {
+const clearTabLayout = (): void => {
   cancelAnimationFrame(tabLayoutFrame)
 
   tabLayoutFrame = 0
 
   document.documentElement.removeAttribute('data-ui-tabs-layout')
 }
+
+export const runtimeController = { init: initTabs, cleanup: clearTabLayout }

@@ -26,3 +26,5 @@ export const cleanupSwipeCards = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initSwipeCards, cleanup: cleanupSwipeCards }

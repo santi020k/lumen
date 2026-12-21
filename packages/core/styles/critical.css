@@ -5464,7 +5464,7 @@
 }
 
 @layer lumen.tokens {
-  :root {
+  :where(:root) {
     --ui-press-scale: 0.975;
     --ui-hover-lift: -2px;
     --ui-spring-move: var(--ui-spring-standard);
@@ -5486,7 +5486,7 @@
     --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
   }
 
-  :is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+  :where([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
     --_ui-motion-scale: 1;
     --ui-press-scale: 0.975;
     --ui-hover-lift: -2px;
@@ -5496,11 +5496,7 @@
     --ui-spring-press-duration: var(--ui-spring-fast-duration);
   }
 
-  :is(
-    [data-ui-motion="calm"],
-    [data-lumen-preset="studio"]:not([data-ui-motion]),
-    [data-lumen-preset="mono"]:not([data-ui-motion])
-  ) {
+  [data-ui-motion="calm"] {
     --_ui-motion-scale: 0.75;
     --ui-press-scale: 0.985;
     --ui-hover-lift: 0px;
@@ -5510,11 +5506,7 @@
     --ui-spring-press-duration: var(--ui-spring-fast-duration);
   }
 
-  :is(
-    [data-ui-motion="expressive"],
-    [data-lumen-preset="aura"]:not([data-ui-motion]),
-    [data-lumen-preset="signal"]:not([data-ui-motion])
-  ) {
+  [data-ui-motion="expressive"] {
     --_ui-motion-scale: 1.2;
     --ui-press-scale: 0.95;
     --ui-hover-lift: -4px;

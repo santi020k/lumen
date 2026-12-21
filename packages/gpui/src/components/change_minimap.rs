@@ -275,9 +275,8 @@ impl RenderOnce for ChangeMinimap {
                         .opacity(if selected { 1. } else { 0.55 })
                         .when_some(navigation.clone(), |item, nav| {
                             let keyboard = nav.clone();
-                            item.track_focus(&nav.targets[position].1)
-                                .tab_index(0)
-                                .tab_stop(entry == position)
+                            let focus = nav.targets[position].1.clone().tab_stop(entry == position);
+                            item.track_focus(&focus)
                                 .cursor_pointer()
                                 .block_mouse_except_scroll()
                                 .hover(|s| s.opacity(1.))

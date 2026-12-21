@@ -1,5 +1,6 @@
 import { getScopeActiveElement } from '../relationships.js'
 import { queryScope } from '../scope.js'
+import type { LumenRuntimeController } from '../types.js'
 
 import { getLoopedIndex, isOwnedByAnotherAdapter } from './shared.js'
 
@@ -449,4 +450,9 @@ const bindSelects = (root: HTMLElement): void => {
 
 export const initSelects = (scope: ParentNode): void => {
   for (const root of queryScope(scope, '[data-ui-select]')) bindSelects(root)
+}
+
+export const runtimeController: LumenRuntimeController = {
+  init: initSelects,
+  outside: { selector: '[data-ui-select][data-ui-bound="true"]', close: closeSelect }
 }

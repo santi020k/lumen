@@ -135,6 +135,16 @@
     --ui-shadow-lg: 0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36);
     /* END:generated-appearance */
   }
+
+  :where([data-lumen-preset="studio"]):not([data-ui-motion]) {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
 }
 
 @layer lumen.tokens.foundation {

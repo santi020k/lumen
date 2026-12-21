@@ -26,3 +26,5 @@ export const cleanupLoadMore = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initLoadMore, cleanup: cleanupLoadMore }

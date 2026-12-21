@@ -35,3 +35,5 @@ export const initSecretValues = (scope: ParentNode): void => {
     enhanced.set(root, controller)
   }
 }
+
+export const runtimeController = { init: initSecretValues, cleanup: cleanupSecretValues }

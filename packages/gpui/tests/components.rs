@@ -316,6 +316,15 @@ impl Render for Toolbar {
     }
 }
 
+fn assert_menu_closed(window: AnyWindowHandle, cx: &mut TestAppContext) {
+    // GPUI delivers the menu's DismissEvent after the window update returns.
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        assert!(window.try_find("popup-menu").is_none());
+    })
+    .expect("the window is open");
+}
+
 #[gpui_kit::test]
 fn compact_choices_keep_their_names_and_skip_disabled_options(cx: &mut TestAppContext) {
     let (window, view) = open(cx, |_, cx| {
@@ -341,9 +350,11 @@ fn compact_choices_keep_their_names_and_skip_disabled_options(cx: &mut TestAppCo
         );
         window.press("down", cx);
         window.press("enter", cx);
-        window.render_frame(cx);
-        assert!(window.try_find("popup-menu").is_none());
+    })
+    .expect("the window is open");
+    assert_menu_closed(window, cx);
 
+    cx.update_window(window, |_, window, cx| {
         window.click("view", cx);
         window.render_frame(cx);
         window.press("down", cx);
@@ -353,6 +364,7 @@ fn compact_choices_keep_their_names_and_skip_disabled_options(cx: &mut TestAppCo
         assert_eq!(window.find("view").label(), Some("View, Map"));
     })
     .expect("the window is open");
+    assert_menu_closed(window, cx);
     cx.read(|cx| {
         assert_eq!(view.read(cx).mode.as_ref(), "map");
         assert_eq!(view.read(cx).changes, 1);
@@ -375,10 +387,9 @@ fn menu_announces_trailing_status_and_dismisses_with_escape(cx: &mut TestAppCont
         assert_eq!(item.label(), Some("Desktop, Local"));
         assert_eq!(item.checked(), Some(true));
         window.press("escape", cx);
-        window.render_frame(cx);
-        assert!(window.try_find("popup-menu").is_none());
     })
     .expect("the window is open");
+    assert_menu_closed(window, cx);
 }
 
 #[derive(Default)]
@@ -409,6 +420,25 @@ impl Render for Files {
                 cx.notify();
             }))
     }
+}
+
+#[gpui_kit::test]
+fn tree_has_one_tab_stop_on_the_selected_node(cx: &mut TestAppContext) {
+    let (window, _) = open(cx, |_, cx| {
+        cx.new(|_| Files {
+            open: vec!["src".into()],
+            selected: Some("lib".into()),
+        })
+    });
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        for _ in 0..2 {
+            window.focus_next(cx);
+            window.render_frame(cx);
+            assert_eq!(window.within("files").find("lib").focused(), Some(true));
+        }
+    })
+    .expect("the window is open");
 }
 
 #[gpui_kit::test]

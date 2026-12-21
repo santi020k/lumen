@@ -351,9 +351,8 @@ impl RenderOnce for Tree {
                         parent,
                         open,
                     };
+                    let focus = focus.tab_stop(entry == Some(i));
                     row.track_focus(&focus)
-                        .tab_index(0)
-                        .tab_stop(entry == Some(i))
                         .cursor_pointer()
                         .focus_visible(move |s| s.border_color(ring))
                         .hover(move |s| s.bg(accent.opacity(0.7)))
