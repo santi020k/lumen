@@ -783,9 +783,12 @@ Lumen:
 
 In Xcode, remove the `lumen` package dependency under the project's **Package Dependencies**, add
 `https://github.com/santi020k/lumen-swift`, and link the same products again. XcodeGen projects
-rename the package key and its `url` in `project.yml`. Resource bundles take the new package name,
-so an app that copies `lumen_LumenUI.bundle` by hand now copies `lumen-swift_LumenIcons.bundle`,
-`lumen-swift_LumenPhone.bundle` or `lumen-swift_LumenFonts.bundle` for the products it links.
+rename the package key and its `url` in `project.yml`.
+
+SwiftPM uses the manifest name `LumenUI` for resource bundles. If your app copies bundles
+manually, copy only the ones for the products you link. The new bundles are
+`LumenUI_LumenIcons.bundle`, `LumenUI_LumenPhone.bundle` and `LumenUI_LumenFonts.bundle`.
+`LumenUI`, `LumenTokens` and `LumenWidgetUI` have no resources to copy.
 
 ### SwiftUI products
 

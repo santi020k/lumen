@@ -1,13 +1,13 @@
 // cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { copySwiftPackage, mirrorPackageUrl } from './stage-swift-package.mjs'
-import { createSwiftApiProducts } from './swift-api-products.mjs'
+import { assertSwiftResourceBundles, createSwiftApiProducts } from './swift-api-products.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -75,7 +75,7 @@ const resolveRemoteRevision = (url, version) => {
 }
 
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-swift-candidate-'))
-// SwiftPM names the package, its checkout and its resource bundles after the last URL segment.
+// SwiftPM derives the package identity and checkout name from the last URL segment.
 const packageIdentity = basename(releaseUrl ?? mirrorPackageUrl)
   .replace(/\.git$/u, '')
   .toLowerCase()
@@ -281,20 +281,7 @@ struct SwiftTaggedConsumer: App {
 
   const macProducts = run('swift', ['build', '--show-bin-path'], consumerDirectory).trim()
 
-  // Only the resource products bundle files; LumenUI, LumenTokens and LumenWidgetUI stay resource-free.
-  for (const target of ['LumenIcons', 'LumenPhone', 'LumenFonts']) {
-    assert.ok(
-      (await stat(join(macProducts, `${packageIdentity}_${target}.bundle`))).isDirectory(),
-      `Expected the ${target} bundle`
-    )
-  }
-
-  for (const target of ['LumenUI', 'LumenTokens', 'LumenWidgetUI']) {
-    await assert.rejects(
-      stat(join(macProducts, `${packageIdentity}_${target}.bundle`)),
-      `${target} must not bundle resources`
-    )
-  }
+  assertSwiftResourceBundles(macProducts)
 
   const appProducts = { macOS: macProducts }
   const widgetProducts = { macOS: macProducts }

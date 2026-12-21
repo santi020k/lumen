@@ -82353,7 +82353,7 @@
     }
   },
   "meta": {
-    "catalogHash": "0448c9bc67c11b7652790e506ec272068c14eb2cd192d07a508b2282fd27a1a5",
+    "catalogHash": "a9c5279c77422766d60355032fdb7ed827e49a2ddab3fdd9ab6fe90eb56845e0",
     "componentCount": 242,
     "nativeComponentCount": 176,
     "packages": [
@@ -83401,8 +83401,8 @@
         "kind": "breaking",
         "area": "Swift packages",
         "currentContract": "Lumen 6 publishes the Swift package from the monorepo, https://github.com/santi020k/lumen. SwiftPM clones the whole repository at a package URL, so every consumer downloads about 7 GB of history, mostly test screenshots, and the package identity is lumen.",
-        "replacement": "Lumen 7 publishes the Swift package from https://github.com/santi020k/lumen-swift, a mirror that each stable release updates with Package.swift, the root notices and the package folders the manifest names, tagged with the same version. The package identity is lumen-swift, so resource bundles are named lumen-swift_<Target>.bundle.",
-        "migration": "Replace the package URL with https://github.com/santi020k/lumen-swift and every package: \"lumen\" product reference with package: \"lumen-swift\". In Xcode, remove the lumen package dependency and add the new URL; XcodeGen projects rename the package key and url. An app that copies resource bundles by hand copies the lumen-swift_ bundles of the products it links.",
+        "replacement": "Lumen 7 publishes the Swift package from https://github.com/santi020k/lumen-swift, a mirror that each stable release updates with Package.swift, the root notices and the package folders the manifest names, tagged with the same version. The package identity is lumen-swift. SwiftPM uses the manifest name LumenUI for the LumenUI_<Target>.bundle resource bundles.",
+        "migration": "Replace the package URL with https://github.com/santi020k/lumen-swift and every package: \"lumen\" product reference with package: \"lumen-swift\". In Xcode, remove the lumen package dependency and add the new URL. XcodeGen projects rename the package key and url. An app that copies resources manually needs LumenUI_LumenIcons.bundle, LumenUI_LumenPhone.bundle or LumenUI_LumenFonts.bundle for the products it links.",
         "packages": [
           "LumenUI",
           "LumenWidgetUI"

@@ -5182,7 +5182,13 @@ const EnginePhoneInput = (props: ResolvedMetadataPhoneInputProps) => {
   // The server snapshot is read on the server and while hydrating; later renders read the browser's.
   const matchesServerMarkup = useSyncExternalStore(subscribeToNothing, rendersInBrowser, rendersServerMarkup)
   const loadedEngine = useSyncExternalStore(subscribePhoneEngine, getLoadedLumenPhoneEngine, getLoadedLumenPhoneEngine)
-  const engine = matchesServerMarkup ? use(getPhoneEngineRequest()) : loadedEngine
+  // A suspended hydration can retry with the browser snapshot. Keep reading through use() on
+  // that retry, with an already fulfilled request so a client-only input never suspends.
+  const request = useMemo(
+    () => (matchesServerMarkup ? getPhoneEngineRequest() : settledRequest(loadedEngine)),
+    [matchesServerMarkup, loadedEngine]
+  )
+  const engine = use(request)
 
   return <MetadataPhoneInput {...props} engine={engine} />
 }

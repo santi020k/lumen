@@ -24,9 +24,22 @@ test('static icon exports provide the canonical Lucide names', () => {
   for (const name of canonicalNames) expect(iconData).toHaveProperty(name)
 })
 
-test('generated static definitions and lazy modules cover the pinned catalog', () => {
+test('generated static definitions and lazy modules cover the pinned catalog', async () => {
   const definitions = new Map(Object.entries(iconData))
-  for (const [name, icon] of Object.entries(icons)) expect(definitions.get(name)).toEqual(icon)
+  const loaders = new Map(Object.entries(lumenIconLoaders))
+
+  for (const [name, icon] of Object.entries(icons)) {
+    if (!icon.name) throw new Error(`Missing catalog name for ${name}`)
+
+    const definition = definitions.get(name)
+    const load = loaders.get(icon.name)
+
+    expect(definition).toEqual(icon)
+    if (!load) throw new Error(`Missing lazy loader for ${icon.name}`)
+
+    expect((await load()).default).toBe(definition)
+  }
+
   expect(Object.keys(lumenIconLoaders).sort()).toEqual(
     Object.values(icons)
       .map(icon => icon.name)

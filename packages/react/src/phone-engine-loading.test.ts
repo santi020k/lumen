@@ -94,6 +94,7 @@ afterEach(async () => {
   })
   root = undefined
   document.body.replaceChildren()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -115,7 +116,8 @@ const ControlledPhone = ({ replacement, onValueChange }: ControlledPhoneProps) =
 }
 
 describe('PhoneInput phone engine loading', () => {
-  it('hydration waits for the engine and keeps the server markup', async () => {
+  it('hydration waits for the engine and keeps the server markup without React errors', async () => {
+    const errors = vi.spyOn(console, 'error')
     const onValueChange = vi.fn()
     const element = createElement(PhoneInput, { defaultCountryValue: 'CO', defaultValue: '6015550123', onValueChange })
     const container = document.createElement('div')
@@ -149,6 +151,7 @@ describe('PhoneInput phone engine loading', () => {
     await settleEngine(engine)
 
     expect(recoverableErrors).toEqual([])
+    expect(errors).not.toHaveBeenCalled()
     expect(requireInput(container)).toBe(input)
 
     await typeInto(input, '+57 601 555 0124')

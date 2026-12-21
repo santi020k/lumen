@@ -119,12 +119,15 @@ class LayoutPrimitivesParityTest {
         rule.onNodeWithTag("vertical").assertWidthIsEqualTo(1.5.dp).assertHeightIsEqualTo(56.dp)
         // Without a bounded height, a vertical rule keeps the web separator's 1.5rem minimum.
         rule.onNodeWithTag("unbounded").assertHeightIsEqualTo(LumenDividerVerticalMinHeight)
-        // Only the test tag and the fill's shape: no text, description, role or action to announce.
-        val decorative = setOf(SemanticsProperties.TestTag, SemanticsProperties.Shape)
-        for (tag in listOf("horizontal", "vertical")) {
-            rule.onNodeWithTag(tag).assert(SemanticsMatcher("carries no accessibility semantics") { node ->
+        // Modifier.background exposes shape and color for inspection. Neither is announced.
+        val decorative = setOf(SemanticsProperties.TestTag, SemanticsProperties.Shape, SemanticsProperties.BackgroundColor)
+        for (tag in listOf("horizontal", "vertical", "unbounded")) {
+            val divider = rule.onNodeWithTag(tag)
+            divider.assert(SemanticsMatcher("carries no accessibility semantics") { node ->
                 node.config.all { it.key in decorative }
             })
+            val fill = divider.fetchSemanticsNode().config[SemanticsProperties.BackgroundColor]
+            assertEquals(LumenNamedThemes.Signal.light.line, fill())
         }
     }
 

@@ -17,6 +17,18 @@ export const createSwiftApiProducts = (appProducts, widgetProducts) =>
     Object.keys(swiftApiBaselines).map(name => [name, name === 'LumenWidgetUI' ? widgetProducts : appProducts])
   )
 
+// SwiftPM uses Package.name for the bundle prefix, independently of the mirror URL.
+// This consumer has no other dependencies. An exact list also keeps the foundations resource-free.
+export const assertSwiftResourceBundles = products => {
+  const bundles = readdirSync(products, { withFileTypes: true }).filter(entry => entry.name.endsWith('.bundle'))
+  const names = bundles.map(entry => entry.name).sort()
+  const expected = ['LumenUI_LumenFonts.bundle', 'LumenUI_LumenIcons.bundle', 'LumenUI_LumenPhone.bundle']
+
+  assert.deepEqual(names, expected, 'Only LumenFonts, LumenIcons and LumenPhone must bundle resources')
+
+  for (const bundle of bundles) assert.ok(bundle.isDirectory(), `Expected ${bundle.name} to be a directory`)
+}
+
 // Store the catalog once. A symbol can move here only when its full declaration, availability
 // and supported classification match on every platform.
 export const shareSupportedSymbols = platforms => {

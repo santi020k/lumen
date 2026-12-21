@@ -6,12 +6,56 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import {
+  assertSwiftResourceBundles,
   createSwiftApiProducts,
   findSwiftModuleSearchPath,
   readSwiftApiProducts,
   shareSupportedSymbols,
   swiftApiBaselines
 } from './swift-api-products.mjs'
+
+test('the tagged consumer requires exactly the three manifest-named resource bundles', () => {
+  const products = mkdtempSync(join(tmpdir(), 'lumen-swift-bundles-'))
+
+  try {
+    for (const target of ['LumenFonts', 'LumenPhone']) mkdirSync(join(products, `LumenUI_${target}.bundle`))
+
+    assert.throws(() => assertSwiftResourceBundles(products), /LumenIcons/u)
+
+    const icons = join(products, 'LumenUI_LumenIcons.bundle')
+    const checkoutName = join(products, 'lumen-swift_LumenIcons.bundle')
+
+    mkdirSync(checkoutName)
+
+    assert.throws(() => assertSwiftResourceBundles(products), /LumenIcons/u)
+
+    rmSync(checkoutName, { recursive: true })
+
+    writeFileSync(icons, 'wrong product type')
+
+    assert.throws(() => assertSwiftResourceBundles(products), /directory/u)
+
+    rmSync(icons)
+
+    mkdirSync(icons)
+
+    mkdirSync(join(products, 'LumenUI.swiftmodule'))
+
+    assertSwiftResourceBundles(products)
+
+    for (const target of ['LumenUI', 'LumenTokens', 'LumenWidgetUI']) {
+      const unexpected = join(products, `LumenUI_${target}.bundle`)
+
+      mkdirSync(unexpected)
+
+      assert.throws(() => assertSwiftResourceBundles(products), /must bundle resources/u)
+
+      rmSync(unexpected, { recursive: true })
+    }
+  } finally {
+    rmSync(products, { recursive: true, force: true })
+  }
+})
 
 test('finds both SwiftPM module files and Xcode module directories', () => {
   const root = mkdtempSync(join(tmpdir(), 'lumen-api-products-'))
