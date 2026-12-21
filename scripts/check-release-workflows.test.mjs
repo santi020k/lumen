@@ -1063,6 +1063,7 @@ test('Dioxus screenshot comparison is opt-in and keeps artifacts on threshold fa
     'limits:',
     'persist-credentials: false',
     'pnpm exec playwright install --with-deps chromium',
+    `CARGO_TARGET_DIR: \${{ runner.temp }}/dioxus-visual-target`,
     `LUMEN_GALLERY_LIMITS: \${{ inputs.limits }}`,
     'manifest=packages/dioxus/visual/Cargo.toml',
     'test --locked --manifest-path "$manifest"',
