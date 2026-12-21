@@ -87,12 +87,13 @@ const palettes = [
   { label: 'Luminous', light: '210 33% 98%', dark: '224 40% 6%' },
   { label: 'Voltage', light: '220 14% 97%', dark: '228 12% 5%' },
   { label: 'Studio', light: '0 0% 98%', dark: '0 0% 4%' },
+  { label: 'Mono', light: '0 0% 98%', dark: '0 0% 4%' },
   { label: 'Aura', light: '248 33% 98%', dark: '246 30% 6%' },
   { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
   { label: 'Lumen Classic', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Glass', light: '240 20% 98%', dark: '240 12% 7%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
-  { label: 'Santi020k', light: '0 0% 100%', dark: '0 0% 4%' },
+  { label: 'Santi020k', light: '0 0% 98%', dark: '0 0% 8%' },
   { label: 'Santi020k Mono', light: '0 0% 100%', dark: '0 0% 4%' },
   { label: 'Lumen', light: '240 20% 98%', dark: '240 12% 7%' }
 ]
@@ -121,6 +122,7 @@ for (const { label, light, dark } of palettes) {
     if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '14px')
     // Studio uses a 6px base radius instead of the default 10px.
     if (label === 'Studio') await expect(toggle).toHaveCSS('border-top-left-radius', '6px')
+    if (label === 'Mono') await expect(toggle).toHaveCSS('border-top-left-radius', '0px')
     // Aura uses a 12px base radius.
     if (label === 'Aura') await expect(toggle).toHaveCSS('border-top-left-radius', '12px')
   })

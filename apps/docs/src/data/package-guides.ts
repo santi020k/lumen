@@ -114,6 +114,7 @@ interface PackageGuide extends PackageGuidance {
   manager: 'npm' | 'Swift Package Manager' | 'Maven Central' | 'crates.io' | 'OHPM'
   name: string
   packageName: string
+  previewSource?: 'GitHub'
   registry: string
   slug: string
   version: string
@@ -279,7 +280,10 @@ export const getNativePackageGuides = (published: boolean): PackageGuide[] => [
       'Six variable TrueType fonts for GPUI. Theme users can enable the fonts feature instead.',
       '/docs/frameworks/gpui#install-title'
     ),
-    ...(!published && { registry: 'https://github.com/santi020k/lumen/tree/release/v7.0.0/packages/gpui-fonts' })
+    ...(!published && {
+      previewSource: 'GitHub' as const,
+      registry: 'https://github.com/santi020k/lumen/tree/release/v7.0.0/packages/gpui-fonts'
+    })
   },
   rustPackage(
     release.gpui,

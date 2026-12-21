@@ -11,6 +11,14 @@ const adapters = [
   { id: 'elements', name: 'Web Components' }
 ]
 
+const openSynchronizedCharts = async (page: Page): Promise<void> => {
+  await page.goto('/docs/web/data-visualization/gallery')
+  // Each adapter joins the sync group independently. Earlier cursor events aren't replayed.
+  for (const { id } of adapters) {
+    await expect(page.locator(`[data-chart-demo="${id}"] [data-ui-chart-toggle]`).first()).toBeEnabled()
+  }
+}
+
 const expectScrollableDataPanel = async (page: Page, chart: Locator, chartWidth: number): Promise<void> => {
   const disclosure = chart.locator('.ui-chart__data')
   const tableRegion = disclosure.getByRole('group')
@@ -132,8 +140,7 @@ for (const width of [390, 1440]) {
 }
 
 test('cursor synchronization uses the same X identity across the three adapters', async ({ page }) => {
-  await page.goto('/docs/web/data-visualization/gallery')
-  await expect(page.locator('[data-chart-demo="react"] [data-ui-chart-toggle]').first()).toBeEnabled()
+  await openSynchronizedCharts(page)
   await page.locator('[data-chart-demo="astro"] [data-ui-chart-interaction-plot]').focus()
   await page.keyboard.press('End')
   for (const adapter of ['astro', 'react', 'elements']) {
@@ -144,7 +151,7 @@ test('cursor synchronization uses the same X identity across the three adapters'
 })
 
 test('leaving a previously hovered chart does not clear the active keyboard cursor', async ({ page }) => {
-  await page.goto('/docs/web/data-visualization/gallery')
+  await openSynchronizedCharts(page)
   const active = page.locator('[data-chart-demo="react"] .ui-line-chart')
   const passive = page.locator('[data-chart-demo="astro"] .ui-line-chart')
   await expect(passive).toHaveAttribute('data-ui-chart-enhanced', 'true')
@@ -160,7 +167,7 @@ test('leaving a previously hovered chart does not clear the active keyboard curs
 
 test('a pinned inspection stays inside the card after resizing and switching frameworks', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto('/docs/web/data-visualization/gallery')
+  await openSynchronizedCharts(page)
   await page.locator('[data-chart-demo="astro"] [data-ui-chart-interaction-plot]').press('End')
   await page.setViewportSize({ width: 390, height: 900 })
   for (const { id, name } of adapters) {

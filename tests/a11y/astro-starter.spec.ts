@@ -116,6 +116,7 @@ test('starter keeps appearance across templates and supports keyboard theme sele
 
 test('theme picker previews preserve accessible names and keyboard typeahead', async ({ page }) => {
   await page.goto('/starters/astro')
+  await expect(page.locator('#starter-theme-trigger')).toBeVisible()
   await page.locator('#starter-theme-trigger').focus()
   await page.keyboard.press('Enter')
 

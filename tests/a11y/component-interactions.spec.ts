@@ -1116,12 +1116,17 @@ behaviorTest(['InputOTP'], 'InputOTP synchronizes typed digits with its visual s
   const root = page.locator('.component-doc-preview [data-ui-input-otp]')
   const input = root.locator('[data-ui-input-otp-native]')
 
+  await expect(root.getByRole('textbox', { name: 'Verification code' })).toHaveCount(1)
+  await expect(root.getByRole('button')).toHaveCount(0)
   await input.fill('')
   await input.focus()
   await page.keyboard.type('654321')
 
   await expect(input).toHaveValue('654321')
   await expect(root.locator('[data-ui-input-otp-char]')).toHaveText(['6', '5', '4', '3', '2', '1', '\u00a0', '\u00a0'])
+  await root.locator('[data-ui-input-otp-segment]').nth(2).click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveJSProperty('selectionStart', 2)
 })
 
 behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection', async ({ page }) => {

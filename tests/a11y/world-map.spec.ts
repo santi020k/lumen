@@ -2,6 +2,8 @@ import { createRequire } from 'node:module'
 
 import { expect, type Locator, test } from '@playwright/test'
 
+import { lumen7 } from '../../apps/docs/src/data/release-state.js'
+
 const chooseCountry = async (map: Locator, value: string) => {
   await map.locator('[data-ui-select-trigger]').click()
   await map.locator(`[data-ui-select-option][data-value="${value}"]`).click()
@@ -322,11 +324,33 @@ test('package directory links every platform to its registry and setup guide', a
   for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(10)
-  await expect(page.getByRole('link', { name: / on crates\.io \(opens in a new tab\)$/u })).toHaveCount(4)
+  const crates = ['lumen-dioxus', 'lumen-gpui', 'lumen-gpui-ce', 'lumen-gpui-theme']
+  if (lumen7.published) crates.push('lumen-gpui-fonts')
+  const crateLink = { name: / on crates\.io \(opens in a new tab\)$/u }
+  await expect(page.getByRole('link', crateLink)).toHaveCount(crates.length)
+  for (const crate of crates) {
+    await expect(page.locator(`#${crate}`).getByRole('link', crateLink)).toHaveAttribute(
+      'href',
+      `https://crates.io/crates/${crate}`
+    )
+  }
+  const fonts = page.locator('#lumen-gpui-fonts')
+  await expect(fonts.getByRole('link', { name: 'Setup guide for Lumen GPUI Fonts', exact: true })).toHaveAttribute(
+    'href',
+    '/docs/frameworks/gpui#install-title'
+  )
+  await expect(fonts.locator('[data-ui-copy-button]')).toHaveAttribute('data-copy-value', 'cargo add lumen-gpui-fonts')
+  if (!lumen7.published) {
+    await expect(
+      fonts.getByRole('link', { name: 'Lumen GPUI Fonts on GitHub (opens in a new tab)', exact: true })
+    ).toHaveAttribute('href', 'https://github.com/santi020k/lumen/tree/release/v7.0.0/packages/gpui-fonts')
+    await expect(fonts).toContainText('Use after publication')
+    await expect(fonts).not.toContainText('Installs the latest release')
+  }
   await expect(page.getByRole('link', { name: / on Maven Central \(opens in a new tab\)$/u })).toHaveCount(6)
   await expect(page.getByRole('link', { name: / on Swift Package Manager /u })).toHaveCount(1)
   await expect(page.getByRole('link', { name: / on OHPM /u })).toHaveCount(1)
-  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(22)
+  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(23)
   await page.getByRole('link', { name: 'Setup guide for Lumen Astro', exact: true }).click()
   await expect(page).toHaveURL(/\/docs\/frameworks\/astro$/u)
 })

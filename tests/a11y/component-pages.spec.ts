@@ -105,7 +105,16 @@ const assertPreviewContract = async (preview: Locator) => {
     }
 
     const unlabeledControls = controls
-      .filter(control => !getControlName(control))
+      .filter(control => {
+        // OTP cells redirect pointer clicks to one named text field. Only the field is exposed.
+        if (control.matches('[data-ui-input-otp-segment][aria-hidden="true"][tabindex="-1"]')) {
+          const input = control
+            .closest('[data-ui-input-otp]')
+            ?.querySelector<HTMLInputElement>('[data-ui-input-otp-native]')
+          return !input || input.tabIndex < 0 || input.getAttribute('aria-hidden') === 'true' || !getControlName(input)
+        }
+        return !getControlName(control)
+      })
       .map(control => ({
         className: control.className,
         role: control.getAttribute('role'),

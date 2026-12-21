@@ -89,7 +89,12 @@ test('keeps v6 installs available during preview and switches to the mirror and 
 
     expect(guide?.stable?.command).toBe(`implementation("com.santi020k:${artifact}:6.1.0")`)
   }
-  expect(preview.find(pkg => pkg.packageName === 'lumen-gpui-fonts')?.registry).toContain('/packages/gpui-fonts')
+  expect(preview.find(pkg => pkg.packageName === 'lumen-gpui-fonts')).toMatchObject({
+    manager: 'crates.io',
+    previewSource: 'GitHub',
+    registry: 'https://github.com/santi020k/lumen/tree/release/v7.0.0/packages/gpui-fonts'
+  })
+  expect(published.every(pkg => !pkg.previewSource)).toBe(true)
   expect(preview.filter(pkg => pkg.stable)).toHaveLength(3)
   expect(published.every(pkg => !pkg.stable)).toBe(true)
   expect(published.find(pkg => pkg.packageName === 'LumenUI')?.registry).toBe(apple?.command)

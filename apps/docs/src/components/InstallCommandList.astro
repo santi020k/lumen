@@ -13,7 +13,8 @@ const { packageName, subject } = Astro.props
 const pkg = getPackageGuide(packageName)
 const name = subject ?? pkg.name
 const preview = !lumen7.published && pkg.manager !== 'OHPM'
-const latest = pkg.manager === 'npm' || pkg.manager === 'crates.io'
+const source = pkg.previewSource ?? pkg.manager
+const latest = source === 'npm' || source === 'crates.io'
 const actionLabels: Partial<Record<typeof pkg.manager, string>> = {
   'Swift Package Manager': 'Xcode package URL',
   'Maven Central': 'Gradle dependency'
@@ -25,7 +26,7 @@ const action = actionLabels[pkg.manager] ?? 'install command'
   <div class="docs-package-install__source">
     <Link href={pkg.registry} newTab variant="inherit">
       <Badge variant="outline">
-        <VisuallyHidden>{`${name} on `}</VisuallyHidden>{pkg.manager}<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden>
+        <VisuallyHidden>{`${name} on `}</VisuallyHidden>{source}<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden>
         <Icon decorative name="arrow-up-right" size="sm" />
       </Badge>
     </Link>
