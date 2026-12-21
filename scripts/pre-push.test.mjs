@@ -86,6 +86,12 @@ test('local platform checks use the canonical tests and never update baselines o
 
   assert.ok(web.includes('tasks=(build typecheck test)'))
 
+  assert.ok(web.includes('pnpm --filter @santi020k/lumen-figma-plugin run package'))
+
+  assert.ok(rust.includes('for features in none icon-names locale-data default'))
+
+  assert.ok(rust.includes('cargo run --locked --release --example feature_size'))
+
   for (const mode of ['swift-package', 'watch', 'react-native', 'visual', 'framework-visual', 'captures'])
     assert.ok(apple.includes(`"$gate" ${mode}`), mode)
 

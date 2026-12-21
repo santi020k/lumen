@@ -33,6 +33,7 @@ LUMEN_VITEST_MAX_WORKERS=4 pnpm run test:web-coverage
 pnpm run test:interactions
 pnpm run test:framework-conformance
 pnpm run test:figma-plugin
+pnpm --filter @santi020k/lumen-figma-plugin run package
 pnpm --filter @santi020k/lumen-motion run test:browser
 pnpm run test:motion
 pnpm run check:route-delivery
