@@ -148,7 +148,9 @@ browser suites, packed consumers and native tests. The full gate can take consid
 - For Android install JDK 21, SDK command-line tools, platform-tools, platforms 37.0 and 37.1,
   build-tools 36.0.0, the React Native NDK, the emulator and the Android 35 Google APIs image
   for the host architecture. Set `ANDROID_HOME` and `JAVA_HOME` for custom installations.
-  The device tests run in a separate emulator with a private data directory.
+  The device tests run in a separate emulator with a private data directory. Gradle builds
+  the test APKs. The hook runs each one through the private adb server and requires a
+  successful test count for every module with instrumentation tests.
 
 Run the gate from the revision you intend to push. Local checks do not sign, publish, change
 production data or replace CI approval of the exact revision.

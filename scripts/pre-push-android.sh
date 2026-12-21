@@ -75,20 +75,35 @@ nc -z 127.0.0.1 "$ANDROID_ADB_SERVER_PORT"
 "$sdk/emulator/emulator" -avd lumen-ci -port 5678 -no-window -no-audio -no-snapshot \
   -no-boot-anim -gpu swiftshader_indirect > "$work/emulator.log" 2>&1 &
 emulator_pid=$!
+device_running() {
+  kill -0 "$emulator_pid" 2>/dev/null && kill -0 "$adb_pid" 2>/dev/null
+}
 for _ in {1..120}; do
-  if ! kill -0 "$emulator_pid" 2>/dev/null; then break; fi
+  if ! device_running; then break; fi
   if [[ $("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
   sleep 2
 done
-if ! kill -0 "$emulator_pid" 2>/dev/null || [[ $("$adb" shell getprop sys.boot_completed | tr -d '\r') != 1 ]]; then
-  tail -100 "$work/emulator.log" >&2
+if ! device_running || [[ $("$adb" shell getprop sys.boot_completed | tr -d '\r') != 1 ]]; then
+  tail -n 100 "$work/adb.log" "$work/emulator.log" >&2
   exit 1
 fi
 "$adb" shell svc power stayon true
 "$adb" shell settings put system screen_off_timeout 2147483647
 "$adb" shell input keyevent 224
 "$adb" shell wm dismiss-keyguard
-"$gradle" --no-daemon -p packages/compose connectedDebugAndroidTest
+
+# Gradle's test worker can contact the default adb server and report success with
+# zero tests. Run each test APK on the private emulator and require a JUnit result.
+"$gradle" --no-daemon -p packages/compose assembleDebugAndroidTest
+for sources in packages/compose/src/androidTest packages/compose/*/src/androidTest; do
+  output="${sources%/src/androidTest}/build/outputs/apk/androidTest/debug"
+  package_id=$(node -p "require('./' + process.argv[1]).applicationId" "$output/output-metadata.json")
+  echo "Running $package_id on $ANDROID_SERIAL"
+  "$adb" install -r -t "$output"/*.apk
+  "$adb" shell am instrument -w "$package_id/androidx.test.runner.AndroidJUnitRunner" \
+    | node scripts/check-android-instrumentation.mjs
+done
+
 "$gradle" --no-daemon -p apps/playground-android :app:assembleDebug :app:installDebug
 apps/playground-android/scripts/capture-component-screenshots.sh apps/playground-android/build/screenshots
 pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \

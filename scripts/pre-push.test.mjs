@@ -45,6 +45,31 @@ test('a workspace validation failure reaches the hook with its exit code', async
   }
 })
 
+test('Android instrumentation requires a successful nonempty result for each test APK', () => {
+  const android = read('scripts/pre-push-android.sh')
+
+  assert.ok(android.includes('packages/compose/src/androidTest packages/compose/*/src/androidTest'))
+
+  assert.ok(android.includes('shell am instrument -w'))
+
+  assert.ok(android.includes('| node scripts/check-android-instrumentation.mjs'))
+
+  const check = input =>
+    spawnSync(process.execPath, ['scripts/check-android-instrumentation.mjs'], { cwd: root, encoding: 'utf8', input })
+
+  for (const output of ['OK (1 test)\n', 'Time: 5.404\r\n\r\nOK (25 tests)\r\n\r\n']) {
+    const result = check(output)
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.equal(result.stdout, output)
+  }
+
+  for (const output of ['', 'OK (0 tests)', 'FAILURES!!!', 'OK (3 tests)\nINSTRUMENTATION_FAILED']) {
+    assert.equal(check(output).status, 1)
+  }
+})
+
 test('the workspace stamp cannot skip the CI-only failures seen on release pushes', () => {
   for (const required of [
     'stack, check',
