@@ -19,7 +19,7 @@ const {
 ---
 
 <SearchDialog
-  class={`docs-search ${inline ? 'max-w-2xl' : 'docs-global-search-dialog'} ${classProp}`}
+  class:list={['docs-search', { 'max-w-2xl': inline, 'docs-global-search-dialog': !inline }, classProp]}
   clearable
   commands
   data-docs-search

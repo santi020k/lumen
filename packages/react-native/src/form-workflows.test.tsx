@@ -87,7 +87,10 @@ test('a rejected edit retains the draft, and closing discards it', async () => {
 })
 
 test('search cancels stale requests, retries failures and passes the ranked result through', async () => {
-  interface Match { id: string; label: string }
+  interface Match {
+    id: string
+    label: string
+  }
   let complete: (items: Match[]) => void = () => undefined
   const first = new Promise<Match[]>(resolve => {
     complete = resolve

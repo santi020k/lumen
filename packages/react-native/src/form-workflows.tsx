@@ -77,7 +77,13 @@ const Draft = (props: LumenInlineEditProps) => {
       />
       {props.error ? <LumenText accessibilityRole="alert">{props.error}</LumenText> : null}
       <LumenStack direction="row" gap="sm" wrap>
-        <LumenButton disabled={props.pending === true} intent="quiet" onPress={() => { props.onEditingChange(false); }}>
+        <LumenButton
+          disabled={props.pending === true}
+          intent="quiet"
+          onPress={() => {
+            props.onEditingChange(false)
+          }}
+        >
           {props.cancelLabel ?? nativeLabels.cancel[lang]}
         </LumenButton>
         <LumenButton loading={props.pending === true} onPress={save}>
@@ -97,7 +103,9 @@ export const LumenInlineEdit = (props: LumenInlineEditProps): ReactElement => {
       <LumenButton
         accessibilityLabel={`${edit} ${props.label}`}
         intent="quiet"
-        onPress={() => { props.onEditingChange(true); }}
+        onPress={() => {
+          props.onEditingChange(true)
+        }}
       >
         {edit}
       </LumenButton>
@@ -147,14 +155,20 @@ const Results = ({ query, options }: { query: string; options: LumenSearchDialog
       }
     }
     void load()
-    return () => { controller.abort(); }
+    return () => {
+      controller.abort()
+    }
   }, [attempt, provider, query])
 
   if (items === 'error') {
     return (
       <LumenStack gap="sm">
         <LumenText accessibilityRole="alert">{options.errorLabel ?? nativeLabels.search_unavailable[lang]}</LumenText>
-        <LumenButton onPress={() => { setAttempt(value => value + 1); }}>
+        <LumenButton
+          onPress={() => {
+            setAttempt(value => value + 1)
+          }}
+        >
           {options.retryLabel ?? nativeLabels.retry[lang]}
         </LumenButton>
       </LumenStack>
@@ -177,7 +191,9 @@ const Results = ({ query, options }: { query: string; options: LumenSearchDialog
             disabled={item.disabled === true}
             intent="quiet"
             key={item.id}
-            onPress={() => { options.onSelect(item); }}
+            onPress={() => {
+              options.onSelect(item)
+            }}
           >
             {label}
           </LumenButton>
