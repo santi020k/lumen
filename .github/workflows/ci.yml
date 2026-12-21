@@ -440,14 +440,26 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Install the minimum MCP runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20.20.x
+
+      - name: Save the consumer runtime for the packed server
+        run: echo "MCP_NODE_20=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+
+      # pnpm and Vitest need a newer Node than the published server.
       - name: Set up pnpm workspace
         uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
-          node-version: 20.20.x
+          node-version: 22.x
 
       - name: Build and test the MCP package
         run: pnpm --filter @santi020k/lumen-mcp run build && pnpm --filter @santi020k/lumen-mcp run typecheck && pnpm --filter @santi020k/lumen-mcp run test
+
+      - name: Verify packed stdio and HTTP servers on Node 20
+        run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
   build:
     name: Build and validate

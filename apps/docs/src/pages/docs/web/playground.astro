@@ -583,7 +583,14 @@ const heroThemes = playgroundAppearances.filter(appearance =>
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
     font-family: var(--ui-font, inherit);
-    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  /* Keep the canvas and its text in the same scheme, even during the 1ms reduced-motion reset. */
+  .web-framework-playground__viewport,
+  :global(.web-framework-preview__heading h2),
+  :global(.web-framework-preview__heading p),
+  :global(.web-framework-preview__surface [role="tabpanel"]) {
+    transition-property: none;
   }
 
   .web-framework-playground__footer {
@@ -755,8 +762,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.playground-path__card),
-    .web-framework-playground__viewport {
+    :global(.playground-path__card) {
       transition: none;
     }
   }

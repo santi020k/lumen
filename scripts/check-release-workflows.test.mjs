@@ -509,6 +509,11 @@ test('release pull requests run source checks and social-image regressions', asy
     assert.ok(!definition.includes('release-pr'), `${job} must also cover release source changes`)
   }
 
+  const mcpJob = ciWorkflow.split('  mcp-node-20:\n')[1]?.split('\n  build:')[0]
+  assert.ok(mcpJob, 'missing MCP consumer job')
+  assert.match(mcpJob, /node-version: 20\.20\.x[\s\S]+MCP_NODE_20=[\s\S]+node-version: 22\.x/u)
+  assert.ok(mcpJob.includes('"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'))
+
   const manifest = JSON.parse(await readFile(resolve(repositoryRoot, 'package.json'), 'utf8'))
 
   assert.ok(manifest.scripts['ci:preflight'].includes('pnpm run test:og-urls'))
