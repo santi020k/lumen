@@ -35,7 +35,7 @@ const repository = async () => {
   return { commit, directory }
 }
 
-test('a passed validation of a clean checkout lets that exact tree skip the pre-push checks', async () => {
+test('a passed validation of a clean checkout lets that exact tree reuse workspace validation', async () => {
   const { commit, directory } = await repository()
 
   try {

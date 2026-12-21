@@ -5,12 +5,12 @@ const [command] = process.argv.slice(2)
 
 if (command === 'begin') {
   if (!beginValidation(process.cwd())) {
-    process.stdout.write('The checkout has local changes, so this validation will not let the pre-push hook skip.\n')
+    process.stdout.write('The checkout has local changes, so the pre-push hook will repeat workspace validation.\n')
   }
 } else if (command === 'record') {
   const tree = recordValidation(process.cwd())
 
-  if (tree) process.stdout.write(`Validated tree ${tree.slice(0, 12)}: pushing it skips the pre-push checks.\n`)
+  if (tree) process.stdout.write(`Validated tree ${tree.slice(0, 12)}. Platform checks still run on push.\n`)
 } else {
   process.stderr.write('Usage: node scripts/validation-stamp.mjs begin|record\n')
 

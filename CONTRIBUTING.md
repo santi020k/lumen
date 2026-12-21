@@ -121,10 +121,37 @@ Use `pnpm run check:affected` for the normal development loop. It compares the c
 `origin/main`, runs build, typecheck, and tests only for changed packages and their downstream
 consumers, then lints and spell-checks the changed files.
 
-The pre-push hook runs `scripts/pre-push.mjs`. When `pnpm run validate` last passed on the exact
-tree being pushed, from a checkout with no local changes, the hook skips its checks. Otherwise it
-runs `check:affected`: against the remote branch when Quality reports one fast-forward of an
-existing branch (`expose_push_range`), and against `origin/main` for a new branch or any other push.
+### Before pushing
+
+Install the managed hooks with `quality hooks install` after cloning. Every push runs the steps in
+`quality.yml` in order and stops on failure. Use `quality ci plan` to inspect them, `quality ci local`
+or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
+failed step. Keep this list aligned with the workflows when adding a check.
+
+The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
+restores the build outputs from the workspace cache where available. The other steps always run,
+including the deployment archive tests, Rust checks, documentation build and performance budgets,
+browser suites, packed consumers and native tests. The full gate can take considerable time.
+
+- Install the pinned Quality and pnpm versions and the workspace dependencies. The hook installs
+  matching Playwright browsers and caches the pinned Rust audit utility in the user cache. It
+  checks Node 22 and 24, using the active runtime and a second runtime from nvm or pnpm.
+- Release branches resolve the packages pending publication. Feature branches check change files
+  against `origin/main`. A GitHub pull request label is unavailable to the local hook.
+- Install stable Rust with Clippy, rustfmt, the `wasm32-unknown-unknown` target and the crates'
+  minimum toolchains. Build products stay under the user cache outside the checkout.
+- On macOS install CocoaPods and full Xcode with the iOS and watchOS 27.2 simulator runtimes.
+  Set `DEVELOPER_DIR` to choose an Xcode. The hook prefers Xcode 27.2 when available and creates
+  disposable devices for the Watch, iPhone and iPad checks. Other installed Xcode versions can
+  run the local tests. Release approval still requires the verified CI toolchain. Other systems
+  leave Apple and Darwin screenshot checks to macOS CI.
+- For Android install JDK 21, SDK command-line tools, platform-tools, platforms 37.0 and 37.1,
+  build-tools 36.0.0, the React Native NDK, the emulator and the Android 35 Google APIs image
+  for the host architecture. Set `ANDROID_HOME` and `JAVA_HOME` for custom installations.
+  The device tests run in a separate emulator with a private data directory.
+
+Run the gate from the revision you intend to push. Local checks do not sign, publish, change
+production data or replace CI approval of the exact revision.
 
 Set `TURBO_SCM_BASE` and, when needed, `TURBO_SCM_HEAD` to compare another range. Use the individual
 `build:affected`, `typecheck:affected`, `test:affected`, and `lint:affected` commands when iterating

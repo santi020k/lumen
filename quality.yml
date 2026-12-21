@@ -174,10 +174,99 @@ hooks:
         command: git
         args: [diff, --check, HEAD, --]
   pre-push:
-    # Quality exports QUALITY_PUSH_BASE and QUALITY_PUSH_HEAD for one fast-forward update of an existing
-    # branch; scripts/pre-push.mjs then checks only what changed since the remote branch.
-    expose_push_range: true
+    # Keep independent gates outside the workspace validation stamp. Quality runs
+    # these in order, stops on errors and can rerun one step with quality ci local.
     steps:
-      - name: Run pre-push gate
+      - name: Check tool versions
+        command: quality
+        args: [stack, check]
+      - name: Install the locked workspace dependencies
         command: pnpm
-        args: [run, pre-push]
+        args: [install, --frozen-lockfile]
+      - name: Lint GitHub Actions
+        command: quality
+        args: [check, --only, actionlint, --require-checks]
+      - name: Check the release scope and change files
+        command: sh
+        args:
+          - -ec
+          - |
+            branch=$(git branch --show-current)
+            case "$branch" in
+              release/next|release/v*)
+                output=$(mktemp)
+                trap 'rm -f "$output"' EXIT
+                GITHUB_OUTPUT="$output" node scripts/release-scope.mjs --github-output
+                ;;
+              main|chore/*|ci/*|docs/*|renovate/*|dependabot/*) quality release status ;;
+              *) quality release status --since origin/main ;;
+            esac
+      - name: Test workflow, release and deployment contracts
+        command: node
+        args:
+          - --test
+          - .github/scripts/docs-deployment-artifact.test.mjs
+          - scripts/generate-release-manifest.test.mjs
+          - scripts/quality-impact.test.mjs
+          - scripts/pre-push.test.mjs
+      - name: Check Rust formatting, shared code and dependency advisories
+        command: bash
+        args: [scripts/pre-push-rust.sh, preflight]
+      - name: Run Swift package and consumer tests on macOS
+        command: bash
+        args: [scripts/pre-push-apple.sh, swift-package]
+      - name: Validate the complete workspace or restore its validated build
+        command: node
+        args: [scripts/pre-push.mjs]
+      - name: Prepare the CI browsers
+        command: pnpm
+        args: [exec, playwright, install, chromium, firefox, webkit]
+      - name: Compare the pinned docs and framework screenshots on macOS
+        command: bash
+        args: [scripts/pre-push-apple.sh, visual]
+      - name: Check the deployment output and mobile performance
+        command: sh
+        args:
+          - -ec
+          - |
+            pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews
+            pnpm --filter @santi020k/lumen-docs exec astro build
+            pnpm --filter @santi020k/lumen-docs run generate:og
+            pnpm --filter @santi020k/lumen-docs run postbuild
+            pnpm --filter @santi020k/lumen-docs run prepare:cloudflare
+            dist=apps/docs/cloudflare/dist
+            test -s "$dist/index.html"
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+            tar -czf "$work/docs.tar.gz" -C "$dist" .
+            artifact=.github/scripts/docs-deployment-artifact.mjs
+            digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
+            node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
+            pnpm run check:docs-performance
+      - name: Check Rust lints, tests, docs and native examples
+        command: bash
+        args: [scripts/pre-push-rust.sh, crates]
+      - name: Check workspace compatibility with Node 22 and 24
+        command: bash
+        args: [scripts/pre-push-web.sh, compatibility]
+      - name: Verify UI, accessibility, motion and browser contracts
+        command: bash
+        args: [scripts/pre-push-web.sh]
+      - name: Test the packed iOS consumer and SwiftUI exports on macOS
+        command: bash
+        args: [scripts/pre-push-apple.sh, consumers]
+      - name: Test Compose, Android consumers and mobile exports
+        command: bash
+        args: [scripts/pre-push-android.sh, packages]
+      - name: Compare packed React Native captures and accessibility
+        command: bash
+        args: [scripts/pre-push-react-native.sh]
+      - name: Test Apple Watch controls and VoiceOver on macOS
+        command: bash
+        args: [scripts/pre-push-apple.sh, watch]
+      - name: Run iPhone and iPad smoke tests and compare Apple captures on macOS
+        command: bash
+        args: [scripts/pre-push-apple.sh, captures]
+      - name: Run Compose instrumentation and compare Android captures
+        command: bash
+        args: [scripts/pre-push-android.sh, device]

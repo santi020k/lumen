@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// `pnpm run validate` records the Git trees it passed on, so the pre-push hook can skip its slower
-// affected checks for a tree that was just validated. Only a clean checkout is recorded: the hook
+// `pnpm run validate` records the Git trees it passed on, so the pre-push hook can reuse
+// workspace validation for a tree that was just validated. Only a clean checkout is recorded: the hook
 // cannot tell what an uncommitted or untracked file did to a run.
 
 const keptTrees = 20

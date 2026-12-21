@@ -165,7 +165,7 @@
     "playground:react-native:web": "pnpm --filter @santi020k/lumen-playground-react-native web",
     "playground:store-assets": "apps/playground-apple/scripts/generate-app-icons.sh && apps/playground-android/scripts/generate-app-icons.sh && apps/playground-react-native/scripts/generate-app-assets.sh && apps/playground-harmony/scripts/generate-app-icons.sh",
     "pre-commit": "lint-staged",
-    "pre-push": "node scripts/pre-push.mjs",
+    "pre-push": "quality ci local",
     "prepare:a11y": "turbo run build --filter=@santi020k/lumen-docs^... --concurrency=2 && pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews && LUMEN_DOCS_OUT_DIR=.astro/a11y-dist-${LUMEN_A11Y_PORT:-4323} pnpm --filter @santi020k/lumen-docs exec astro build",
     "prepare:docs-browser": "turbo run build --filter=@santi020k/lumen-icons-brand... --filter=@santi020k/lumen-react --filter=@santi020k/lumen-elements --filter=@santi020k/lumen --concurrency=2",
     "prepare:frameworks": "turbo run build --filter=@santi020k/lumen-next-smoke --concurrency=2",
