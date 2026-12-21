@@ -12,6 +12,7 @@
     ".": {
       "commitlint": true,
       "entry": [
+        "scripts/check-android-instrumentation.mjs",
         "scripts/check-maven-pom-metadata.mjs",
         "scripts/check-theme-pack-native.mjs",
         "scripts/prepare-publication.mjs",
