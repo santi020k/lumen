@@ -184,7 +184,9 @@ test.describe('React native form boundaries', () => {
     const framework = page.getByRole('combobox', { name: 'Framework' })
     const country = page.getByRole('combobox', { name: 'Contact country' })
     const phone = page.getByLabel('Contact phone')
-    const initialPhone = await phone.inputValue()
+    // The first paint can still show the raw digits while the lazy phone engine loads.
+    const initialPhone = '(601) 5550123'
+    await expect(phone).toHaveValue(initialPhone)
     await framework.fill('React')
     await country.selectOption('US')
     await page.getByRole('button', { name: /Period/ }).click()
